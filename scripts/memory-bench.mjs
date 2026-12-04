@@ -8,6 +8,7 @@
 //                                   [--only SCENARIO[,..]] [--majordomus BIN] [--out DIR]
 //   scripts/memory-bench.mjs report [--runs-dir DIR] [--check]   (report beside DIR)
 //   scripts/memory-bench.mjs page   --out FILE [--runs-dir DIR]
+//   scripts/memory-bench.mjs page   --site DIR [--runs-dir DIR]   (as majordomus.dev serves it)
 //
 // fetch clones the dataset at the commit methodology.json pins and verifies it; run
 // replays a suite through one adapter and writes one raw record per run under
@@ -26,8 +27,12 @@ import { COST_RULES, adapters as makeAdapters } from './lib/memory-bench/adapter
 import { claudeTransport, fakeTransport } from './lib/memory-bench/llm.mjs';
 import { loadPrompts } from './lib/memory-bench/prompts.mjs';
 import { executableIdentity, portablePath } from './lib/memory-bench/identity.mjs';
-import { renderPage } from './lib/memory-bench/page.mjs';
-import { compileCss, inlineCss } from './lib/memory-bench/css.mjs';
+import { renderPage, designOf, VERSIONS } from './lib/memory-bench/page.mjs';
+import { LANGS } from './lib/memory-bench/i18n.mjs';
+import { CSS_SLOT, compileCss, inlineCss } from './lib/memory-bench/css.mjs';
+import { anchorsOf, termPages } from './lib/memory-bench/terms.mjs';
+import { copyLibraries, joinSitemap, localGroups, selfHosted, siteChrome, siteGroups, LIBRARIES } from './lib/memory-bench/site.mjs';
+import { SITE } from './lib/memory-bench/explain.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
 
@@ -58,7 +63,7 @@ function parse(argv) {
     else if (a === '--concurrency') opts.concurrency = Number(next());
     else if (a === '--only') opts.only = next().split(',');
     else if (a === '--majordomus') opts.majordomus = next();
-    else if (a === '--out' || a === '--runs-dir') opts[a.slice(2)] = path.resolve(next());
+    else if (a === '--out' || a === '--runs-dir' || a === '--site') opts[a.slice(2)] = path.resolve(next());
     else if (a === '--check') opts.check = true;
     else usage(`unknown argument ${a}`);
   }
@@ -205,21 +210,81 @@ function reportCommand(opts) {
 }
 
 function pageCommand(opts) {
-  if (!opts.out) usage('page needs --out FILE');
+  // --site DIR writes the page as majordomus.dev serves it, under DIR/benchmarks/memory/, with
+  // its libraries copied beside it and nothing loaded from another origin
+  if (opts.site) opts.out = path.join(opts.site, 'benchmarks', 'memory', 'index.html');
+  if (!opts.out) usage('page needs --out FILE or --site DIR');
   const report = buildReport(readRuns(opts['runs-dir'] || path.join(HOME, 'runs')), methodology());
-  fs.mkdirSync(path.dirname(opts.out), { recursive: true });
-  const html = renderPage(report);
   // compiled Tailwind, inlined; MEMORY_BENCH_NODE_MODULES names another installed node_modules
   const modules = process.env.MEMORY_BENCH_NODE_MODULES || path.join(ROOT, 'node_modules');
-  let css;
-  try {
-    css = compileCss(html, { modules });
-  } catch (e) {
-    process.stderr.write(`memory-bench: ${e.message}\n`);
-    process.exit(5);
+  // one page per language: English at --out, each other language in a folder of its name beside
+  // it; then, per language, a page for every term and their index under terms/, so the pages'
+  // relative links hold wherever the set is put
+  const dir = path.dirname(opts.out);
+  const file = path.basename(opts.out);
+  const own = LANGS.map((lang) => [lang === 'en' ? file : path.join(lang, file), renderPage(report, undefined, lang, file)]);
+  const pages = own.concat(termPages(report, { design: designOf(), versions: VERSIONS, cssSlot: CSS_SLOT,
+    anchors: anchorsOf(own[0][1]) }));
+  // on the site: its libraries from its own origin and its bar above every page, before the
+  // stylesheet is compiled, so that the bar's classes are compiled with the page's; a term page
+  // loads ECharts alone, the benchmark page every library
+  const groups = opts.site ? siteGroups(fs.readFileSync(path.join(ROOT, 'site', 'data', 'nav.toml'), 'utf8')) : null;
+  // the site's search, as its built homepage of each language carries it; none where no site
+  // was built (a bare --site directory), which site-check refuses on the published build
+  const chrome = Object.fromEntries(LANGS.map((l) => [l, opts.site ? siteChrome(opts.site, l) : null]));
+  const langOf = (rel) => (LANGS.includes(rel.split('/')[0]) ? rel.split('/')[0] : 'en');
+  for (const [rel, raw] of pages) {
+    let html = raw;
+    if (opts.site) {
+      try {
+        const libraries = own.some(([r]) => r === rel) ? LIBRARIES : LIBRARIES.filter((l) => l.name === 'echarts');
+        // the site's sections in the page's language: the site keeps each language under its prefix
+        const lang = langOf(rel);
+        html = selfHosted(html, localGroups(groups, lang), { libraries, chrome: chrome[lang] });
+      } catch (e) {
+        process.stderr.write(`memory-bench: ${rel}: ${e.message}\n`);
+        process.exit(5);
+      }
+    }
+    let css;
+    try {
+      css = compileCss(html, { modules });
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+    // on the site another language lives under its own prefix, /<lang>/benchmarks/memory/...,
+    // as every page of the site does; in a file pair, in a folder of its name beside English
+    const [first, ...rest] = rel.split('/');
+    const out = opts.site && first !== 'en' && LANGS.includes(first)
+      ? path.join(opts.site, first, path.relative(opts.site, dir), ...rest)
+      : path.join(dir, rel);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, inlineCss(html, css));
   }
-  fs.writeFileSync(opts.out, inlineCss(html, css));
-  process.stdout.write(`memory-bench: wrote ${opts.out}\n`);
+  if (opts.site && chrome.en) {
+    // every English page and its copies join the sitemap the site built
+    const routes = pages.map(([rel]) => rel).filter((rel) => langOf(rel) === 'en')
+      .map((rel) => `/${path.relative(opts.site, path.join(dir, rel)).split(path.sep).join('/')}`);
+    try {
+      const n = joinSitemap(opts.site, routes, { base: SITE, languages: LANGS });
+      process.stdout.write(`memory-bench: ${n} sitemap entries added\n`);
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+  } else if (opts.site) {
+    process.stdout.write(`memory-bench: no site is built under ${opts.site}: the pages carry no search and join no sitemap\n`);
+  }
+  if (opts.site) {
+    try {
+      copyLibraries(modules, opts.site);
+    } catch (e) {
+      process.stderr.write(`memory-bench: ${e.message}\n`);
+      process.exit(5);
+    }
+  }
+  process.stdout.write(`memory-bench: wrote ${pages.length} pages under ${dir}\n`);
 }
 
 const opts = parse(process.argv.slice(2));

@@ -730,6 +730,17 @@ if [ -d "$PUBLIC" ] && [ -f "$SITE/i18n/languages.json" ]; then
   node "$ROOT/scripts/lib/site-i18n.mjs" build "$PUBLIC" "$SITE/i18n" "$I18N_BASE" \
     "$ROOT/target/site-i18n/missing.json" || exit 10
 fi
+# The memory benchmark (docs/MEMORY-BENCHMARK.md, I4975): its page and a page per term, in every
+# language, derived from the recorded runs under .ai/repo/benchmarks/memory/ and written into
+# the built site at /benchmarks/memory/ and /<lang>/benchmarks/memory/. After Zola and the
+# languages, because each page carries the search the site's own homepage rendered in its
+# language and joins the sitemap with its alternates; before the documentation index, which
+# reads it. Its libraries are served beside it under /js/bench/; a page that loads anything
+# from another origin is refused.
+if [ -d "$PUBLIC" ] && [ "$NOCSS" = 0 ]; then
+  echo "== memory benchmark"
+  node "$ROOT/scripts/memory-bench.mjs" page --site "$PUBLIC" || exit 10
+fi
 # the site's own routes, counted before another surface's pages join them
 routes="$(find "$PUBLIC" -name 'index.html' | wc -l | tr -d ' ')"
 # The composition. After Zola, which empties its output directory on every build, and after

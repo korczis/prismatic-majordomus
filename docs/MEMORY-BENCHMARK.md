@@ -32,6 +32,7 @@ run record.
 | `structured-store` | Not Majordomus: an LLM-assisted structured reference store. The synthesis model folds each write into one JSON state of typed objects and relations under the dataset's published schema; a read hands that state to synthesis. Its writes cost model calls, and that cost counts toward its cost per correct answer. A write the model could not fold is recorded as lost. |
 | `majordomus-recall-<budget>` | Majordomus native through `majordomus knowledge recall --budget <budget>` (methodology version 2): the whole store when it fits the budget (rung `fits-budget`), otherwise the records BM25 scores highest (from version 3, most score per token first), then records sharing rare words with them, while they fit, and from version 3 the remaining records newest first while they fit (rung `fill`); in write order. From version 3 a date written as ISO, "Month D[th], YYYY", "D Month YYYY" or M/D/YYYY is one word in the index and in the query. The report states the share of reads answered by `fits-budget`, where recall is full history. |
 | `bm25@<budget>` | The independent baseline at the same budget: BM25 over the writes, the best-scoring while they fit, each charged what recall charges its record under the version's `cost_rule`: bytes of title and body over four (`title-and-body`, versions 1 and 2), and from version 3 the title left out when the body's first non-blank line begins with it (`title-once`). |
+| `majordomus-structured-<budget>` | Majordomus as a structured store. The structured-store model folds each write into typed objects under the same rules, plus one: what the instance setup says later questions will ask about is kept computed in the state. Each object is one Majordomus knowledge record, rewritten when it changes and removed when it goes; the instance setup governs the fold and is not stored. A read is `majordomus knowledge recall --budget <budget>`, as for `majordomus-recall-<budget>`. The fold's cost counts toward its cost per correct answer. Majordomus contributes the store and the budgeted recall; the extraction is the model's. |
 | `full-history` | No retrieval: every write so far goes to synthesis. It never sees a label; it is the ceiling a retrieval layer can reach under the same synthesis and judge. |
 
 The recall sweep (`recall_budgets` in `methodology.json`: 256, 512 and 1024 tokens) was declared
@@ -193,17 +194,128 @@ scripts/memory-bench.mjs report --check              # refuse a report its runs 
 scripts/memory-bench.mjs page --out report.html      # the same report as one interactive page
 ```
 
-`page` writes one self-contained HTML page derived from the same runs: the score of every adapter
-beside the published systems (hatched, labelled as published), the breakdown by category and
-domain, the failure classes, cost against latency, and every failed read with its question,
-label, answer and the command that replays it. It is what is published as the benchmark's
+`page` writes one self-contained HTML page derived from the same runs. It opens on a landing
+(`scripts/lib/memory-bench/landing.mjs`, in English and Czech): the headline with the runs and
+the budget share it rests on, the key figures, what is measured in three cards, who competes,
+the questions the page answers (each a link to the section that answers it), the sources, and a
+guided tour whose step is in the address (`?tour=N`). Then the findings
+in plain words: paragraphs assembled from the report (what is compared, end-to-end, Splitwise,
+where Majordomus is measured worse, why reads fail, what it costs), each with the figures it
+states, and "not measured" wherever no run measured a figure. Then the score of every adapter
+beside the published systems (hatched, labelled as published); the score by budget for recall
+and BM25 with the full-history ceiling; why recall picked each record (its rungs); the score
+on the design scenarios beside the held-out ones; the score by question form (lookup, count, aggregate, yes or no), read from the question text
+by fixed patterns after the runs and choosing nothing; the synthesis model's input per question;
+the breakdown by
+category and domain; the failure classes; every paired difference with its interval, as a
+chart and a table; cost against latency; every failed read with its question, label, answer
+and the command that replays it; and a glossary of the page's terms. "Measured worse" lists
+each paired comparison in which a Majordomus adapter is below a retrieving baseline (not full
+history, not another Majordomus adapter) with an interval wholly under zero. One suite switch,
+the metric, the breakdown and the comparisons filter live in an Alpine store that the controls
+bind to, so the suite is in the address. It is what is published as the benchmark's
 artifact; `scripts/lib/memory-bench/page.e2e.mjs` drives it in a real browser. Its stylesheet
 is compiled Tailwind (`scripts/lib/memory-bench/css.mjs`): the pinned Tailwind 4 CLI with the
 Flowbite plugin compiles exactly the classes the rendered page holds and the page carries the
 result inline, so no Tailwind runtime runs in the reader's browser. Without an installed
 `node_modules` (`npm ci`) `page` refuses with exit 5 rather than write an unstyled page.
+`page --site DIR` writes the page as majordomus.dev serves it, at
+`DIR/benchmarks/memory/index.html` (`scripts/lib/memory-bench/site.mjs`): its three libraries
+copied from `node_modules` to `DIR/js/bench/` at the versions the page pins, the web font left
+out for the site's system fonts, the site's icon, a description from the headline, and the
+site's bar (its sections from `site/data/nav.toml`, opened on a phone by `site/nav.js`) above
+the page; a page that still loads anything from another origin is refused with exit 5.
+`scripts/site-build` runs it, so the site publishes the page at `/benchmarks/memory/` from
+the recorded runs of the commit it builds, and the deployment drives `page.e2e.mjs` against
+the public address once the site serves that commit (the step "the memory benchmark it
+publishes" in `.github/workflows/pages.yml`).
 `--only` writes a partial run; record it with `--out` outside the runs directory, because the
 report refuses a result whose runs read different scenarios.
+
+### What the heading may say
+
+The heading never states the headline adapter's score by itself. A high score reads as
+success whether or not retrieval did anything. The heading says where Majordomus stands
+against the full history and against the baseline at the same budget, each as the paired test
+measured it: within the noise, measurably below or measurably above, with the measured
+difference.
+
+The sentence under it states what works against Majordomus as plainly as what works for it:
+- the sample (scenarios, reads per run, runs of each side) and the paired interval;
+- the share of questions where the whole history fit the budget, so that nothing was selected;
+- the synthesis input saved against the full history, said to be no meaningful saving below
+  `SAVING_THRESHOLD`;
+- the retrieval time beside the full history's, which needs none.
+
+Adapters whose budget held every history whole (`fits_budget_share` = 1) selected nothing, and
+are named so in the finding and in the table. Their scores are the full history's, not
+selection's. `landing.mjs` (`headlineText`, `SAVING_THRESHOLD`) words it from `headline()`'s facts
+in both languages, and the unit tests refuse a heading that is the score alone.
+
+### How the page explains itself
+
+The page is written in English and Czech (`--out` gets English, `cs/<file>` beside it Czech;
+on the site `/benchmarks/memory/` and `/cs/benchmarks/memory/`, under each language's prefix as
+every page of the site is), each with its canonical address, `hreflang` alternates, a description,
+Open Graph tags with the site's social card at the size its PNG states and the locales of
+`site/i18n/languages.json`, and schema.org `Dataset` data.
+
+On majordomus.dev the pages are part of the site, not beside it. `scripts/site-build` writes them
+into the built site after Zola and the languages and before the documentation index, so each page
+carries the site's bar (its sections, in the page's language), the site's search as that language's
+built homepage renders it (trigger, dialog and `js/search.js`, once each), and joins the site's
+`sitemap.xml` with its alternates, once. `site-check` holds them to what it holds every page to:
+the share contract, the search, the sitemap, every `<pre>` scrolling, and every link decided. The
+dataset, its tree at the recorded commit and the arXiv paper are links `link-check` decides by
+provenance (class `cited`), because a tracked `report.json` pins them. Every control carries
+`data-bench="<kind>"`, and `scripts/lib/interaction-specs/memory-benchmark.mjs` drives every kind
+in a real browser (`scripts/interaction-probe`).
+Every word it shows comes from `scripts/lib/memory-bench/i18n.mjs`, which holds the same keys
+and placeholders in both languages and refuses a missing one.
+
+Every section and every chart opens an explainer with three parts: the question it answers, how
+to read its marks, and what lies under them, with links to the glossary entries of the terms it
+uses and to the part of this document that defines it (`explain.mjs`). Where an explanation
+names data, it is computed from the report: the halves' scenario ranges, for instance, come from
+the partitions the report records. Every heading has a permalink; a light, dark or system
+theme is remembered.
+
+An explanation has three depths a reader switches between, remembered and kept in the address
+(`?depth=`): plain (the question and how to read it), technical (what lies under it) and
+scientific (the formal definition, `formal.mjs`: estimators, the bootstrap, the classes as
+`classify()` assigns them). The method section draws the pipeline as a Mermaid flowchart whose
+labels are derived from the report (dataset commit, suites, result counts by kind, budgets,
+models, the bootstrap's resamples, seed and confidence) and whose every node leads to the
+section or source that shows it (`diagram.mjs`), and it renders this document's sections in
+place from its Markdown (`markdown.mjs`: headings, tables with their alignment, lists, links
+resolved against the document's address, fenced code highlighted for shell and JSON; raw HTML or
+an unclosed fence is refused). A matrix draws every Majordomus adapter against every baseline at
+the stated version, coloured by the sign and by whether the interval excludes zero, each cell
+leading to its row of the paired table.
+
+Every term has a page of its own, in both languages (`terms/<term>.html`, `cs/terms/…`, and an
+index, `terms.mjs`): its definition at the three depths, gathered from every explainer that uses
+it; its quantity across every result of the stated version as a chart and a table, per suite;
+an interactive model where the term is a formula (precision against recall with equal-F1 curves
+and a point the reader drags; a chosen paired comparison on a number line with zero); where it
+appears on the benchmark page, linked to the frame or section the rendered page holds; and the
+terms it is used with. The prose of every page links the first mention of each term to its page,
+from the surface forms `FORMS` lists per language. On the site the term pages load ECharts from
+`/js/bench/` like the benchmark page; `terms.e2e.mjs` drives every one of them, in a browser,
+before the merge and again at the public address after the deployment.
+
+The sections run from the answer to the evidence: summary, scores, which differences are
+measured, what the budget buys, breakdown, cost, failures, every number, method, glossary. A
+mark leads to its evidence: a bar or a point lists that adapter's failed reads, a pair in the
+forest plot highlights its row in the comparisons table, and a row of the table of every number
+(one row per result, every measure, raw values) lists its failures. That table and the
+comparisons table follow a version scope (the current methodology, or every version), so no
+count pools versions; the comparisons table shows fifteen rows until asked for all, with a
+search. Suite, metric, scope, breakdown and comparison filter are in the address's query, so a
+view is a link. The table downloads what it shows as CSV, through the viewer's `downloads`
+capability when the page is a Claude artifact. The rule
+`project.the-memory-benchmark-page-explains-itself` holds all of it, through the unit suite and
+`page.e2e.mjs`.
 
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.

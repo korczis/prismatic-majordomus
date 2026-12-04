@@ -34,4 +34,21 @@ depends_on:
 serves:
   - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-03T17:43:33Z
+started_at: 2026-12-03T17:39:12Z
+started_event: sha256:fccc0fa0003c0bce043ae7c445b51c73b719c14e350fbe355b522fc3638730e3
+completed_at: 2026-12-03T17:43:33Z
+completed_event: sha256:2ef8ff208d32d162c4b370a749edf3277c31929a2df2af1748e4a3de9c877822
+evidence:
+  - covers: "stranger_not_projected"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+    result: "ok in green master validate 46947448155 at 97d6d97a26c (2026-12-02): job rust (1), doctest mesh::cooperation::Cooperation::project_board ok; job rust (3), remote_callers a_strangers_client_info_keeps_only_what_a_row_can_show ok"
+    commit: 97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53
+    recorded_at: 2026-12-03T17:41:36Z
+  - covers: "remote_sessions_bounded"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped"
+    result: "ok in green master validate 46947448155 at 97d6d97a26c (2026-12-02): job rust (3), sessions_from_other_hosts_are_bounded_marked_and_clipped ok"
+    commit: 97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53
+    recorded_at: 2026-12-03T17:42:08Z

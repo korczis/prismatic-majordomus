@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6d5b7b685a304bcedda738deb4a8e3b0333ed68ab45ee146f4bb3caa71d5fc96",
+    "fingerprint": "79a31a21a933de7b04f5d80ad59e0d621f60703a2329eb49a29627cf6049bef2",
     "summary": {
-      "total": 4277,
+      "total": 4283,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4043,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4043
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4053
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4101,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1416,
         "capability_ids": []
       },
       {
@@ -102486,7 +102486,7 @@
         "title": "release-record",
         "description": "Declarative objects of kind 'release-record' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 194,
+        "capabilities": 195,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 729,
+        "capabilities": 730,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f3c451202c4f02665cf36098f6b4f74f1edd2c9362cd596b7605ba820e7c16f5",
+    "fingerprint": "1a0dd54aed78a9180f54e6bc75d22a32b83d9c41db9cf7eb7ec2689d5d5b957b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1416,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102817,13 +102817,13 @@
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 46,
-      "rule": 194,
+      "release-record": 47,
+      "rule": 195,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
@@ -110395,7 +110395,7 @@
         "title": "Installing Majordomus",
         "path": "docs/INSTALL.md",
         "source_class": "document",
-        "bytes": 17061
+        "bytes": 17163
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION.md",
@@ -110458,7 +110458,7 @@
         "title": "Memory benchmark",
         "path": "docs/MEMORY-BENCHMARK.md",
         "source_class": "document",
-        "bytes": 17199
+        "bytes": 26398
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110512,7 +110512,7 @@
         "title": "GitHub Pages performance status",
         "path": "docs/PAGES_STATUS.md",
         "source_class": "document",
-        "bytes": 3430
+        "bytes": 3459
       },
       {
         "uri": "majordomus://document/docs/PERFORMANCE.md",
@@ -110548,7 +110548,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 156628
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -125171,7 +125171,7 @@
         "path": ".ai/repo/project/issues/I3842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 3438
       },
       {
         "uri": "majordomus://issue/I3843",
@@ -130077,7 +130077,7 @@
         "path": ".ai/repo/project/issues/I4927.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3295
+        "bytes": 4527
       },
       {
         "uri": "majordomus://issue/I4929",
@@ -130144,6 +130144,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2172
+      },
+      {
+        "uri": "majordomus://issue/I4965",
+        "kind": "issue",
+        "identity": "I4965",
+        "title": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+        "path": ".ai/repo/project/issues/I4965.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2759
+      },
+      {
+        "uri": "majordomus://issue/I4966",
+        "kind": "issue",
+        "identity": "I4966",
+        "title": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+        "path": ".ai/repo/project/issues/I4966.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2296
+      },
+      {
+        "uri": "majordomus://issue/I4976",
+        "kind": "issue",
+        "identity": "I4976",
+        "title": "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+        "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+        "path": ".ai/repo/project/issues/I4976.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2618
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -136366,6 +136399,16 @@
         "bytes": 2421
       },
       {
+        "uri": "majordomus://release-record/v1.5.0",
+        "kind": "release-record",
+        "identity": "v1.5.0",
+        "title": "v1.5.0",
+        "path": ".ai/repo/releases/v1.5.0.yaml",
+        "section": "releases",
+        "source_class": "release",
+        "bytes": 2421
+      },
+      {
         "uri": "majordomus://rule/majordomus.adr-integrity@1",
         "kind": "rule",
         "identity": "majordomus.adr-integrity@1",
@@ -139128,6 +139171,24 @@
           "coordination",
           "derived",
           "gates"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "kind": "rule",
+        "identity": "project.the-memory-benchmark-page-explains-itself@1",
+        "title": "The memory benchmark page explains every section, in every language, from the report alone",
+        "description": "Every chart and section of the memory benchmark page carries its question, its reading and what is under it, every term it uses is defined on the page, both languages hold the same words, and every figure, table row and explanation that names data is derived from report.json.",
+        "path": ".ai/repo/rules/project/the-memory-benchmark-page-explains-itself.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6235,
+        "tags": [
+          "benchmark",
+          "site",
+          "language",
+          "testing",
+          "explanation"
         ]
       },
       {
@@ -143211,7 +143272,7 @@
         "identity": "test/cases/335_every_link_resolves.sh",
         "path": "test/cases/335_every_link_resolves.sh",
         "source_class": "case",
-        "bytes": 11687
+        "bytes": 13467
       },
       {
         "uri": "majordomus://test/test/cases/3362_every_snapshot_read_can_ask_the_forge.sh",
@@ -144947,7 +145008,7 @@
         "identity": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "source_class": "case",
-        "bytes": 6573
+        "bytes": 10624
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -144956,6 +145017,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "identity": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "path": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "source_class": "case",
+        "bytes": 5424
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -146507,7 +146576,7 @@
         "identity": "test/cases/97_site_probe_attribution.sh",
         "path": "test/cases/97_site_probe_attribution.sh",
         "source_class": "case",
-        "bytes": 3366
+        "bytes": 4888
       },
       {
         "uri": "majordomus://test/test/cases/97_vendor_evidence.sh",
@@ -147387,7 +147456,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1416
     },
     {
       "name": "knowledge",
@@ -147473,7 +147542,7 @@
       "identity": [
         "tag"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "rule",
@@ -147484,7 +147553,7 @@
         "id",
         "version"
       ],
-      "objects": 194
+      "objects": 195
     },
     {
       "name": "scope",
@@ -147549,7 +147618,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 729
+      "objects": 730
     },
     {
       "name": "use-case",

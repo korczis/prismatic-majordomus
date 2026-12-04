@@ -25,6 +25,10 @@
 #                it (project.the-published-ui-is-the-trunks), so the root is decided by that
 #                declaration. A link deeper into the mount is refused unless the snapshot is in
 #                the tree: which pages a snapshot holds is its producer's bound, not this site's
+#   cited        an address a tracked benchmark record pins as its source (.ai/repo/benchmarks/
+#                */report.json: the dataset, its tree at the recorded commit, the arXiv paper its
+#                published figures quote): the record was made by reading it, so it is decided by
+#                provenance, like the evidence's run; any other address on those hosts is not
 #   refused      javascript:, an empty href, and a host none of the above resolves. A link that
 #                cannot be decided without the network is not published: the finding says so,
 #                and the way to add one is to teach this check how to decide it
@@ -110,6 +114,28 @@ if os.path.isfile(tr):
                 if isinstance(r, dict) and str(r.get('run_id', '')).isdigit(): RUNS.add(str(r['run_id']))
     except ValueError:
         pass
+
+# The sources a recorded benchmark pins (I4975): every report.json under .ai/repo/benchmarks/
+# that git tracks names the dataset it ran on (dataset.url, and the tree at dataset.commit it
+# read) and the paper its published figures are quoted from ("arXiv <id>" in published[].source).
+# The record was made by reading them, so a page citing exactly those is decided by provenance,
+# the way the evidence's run is; any other address on those hosts stays undecidable offline.
+CITED = set()
+def cite_from(report):
+    d = report.get('dataset') or {}
+    url = str(d.get('url') or '').rstrip('/')
+    if url.startswith('https://'):
+        CITED.add(url)
+        if re.fullmatch(r'[0-9a-f]{40}', str(d.get('commit') or '')): CITED.add(f"{url}/tree/{d['commit']}")
+    for p in report.get('published') or []:
+        m_ = re.search(r'\barXiv (\d{4}\.\d{4,5})\b', str((p or {}).get('source') or ''))
+        if m_: CITED.add(f'https://arxiv.org/abs/{m_.group(1)}')
+_tracked_reports = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z', '--', '.ai/repo/benchmarks/*/report.json'],
+                                  capture_output=True, text=True).stdout.split('\0')
+for rel_ in filter(None, _tracked_reports):
+    import json
+    try: cite_from(json.load(open(os.path.join(ROOT, rel_), encoding='utf-8')) or {})
+    except (ValueError, OSError): pass
 
 def git(*args):
     return subprocess.run(['git', '-C', ROOT, *args], capture_output=True, text=True)
@@ -230,6 +256,7 @@ def decide(page, raw):
     if low.startswith(('javascript:', 'data:')): return ('refused', f'{raw[:40]} is not a link')
     if low.startswith(('mailto:', 'tel:')): return ('refused', f'{raw} cannot be decided offline')
     u = urllib.parse.urlsplit(raw)
+    if u.scheme == 'https' and raw.split('#')[0].rstrip('/') in CITED: return ('cited', None)
     if u.scheme in ('http', 'https') and u.netloc == REPO.netloc:
         if not (u.path + '/').startswith(REPO.path + '/'): return ('refused', f'{raw} is on the forge but not this repository')
         rest = u.path[len(REPO.path):].strip('/')
@@ -375,7 +402,7 @@ for (cls, problem), where in sorted(by_page.items()):
     fail(cls, f'{where[0]}: {problem}{extra}')
 
 total = sum(counts.values())
-summary = ', '.join(f'{counts[c]} {c}' for c in ('internal', 'fragment', 'repository', 'snapshot', 'refused') if counts[c])
+summary = ', '.join(f'{counts[c]} {c}' for c in ('internal', 'fragment', 'repository', 'snapshot', 'cited', 'refused') if counts[c])
 if undecided:
     missing = ' and '.join(x for x, ok in (('history', knows_history), ('tags', knows_tags)) if not ok) or 'refs'
     print(f'link-check: {len(undecided)} link(s) to a commit, compare, tag or ref cannot be decided '

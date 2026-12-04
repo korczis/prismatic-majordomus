@@ -18,12 +18,14 @@ import {
   aggregate, aggregateBy, byCodeUnit, f1, latencySummary, mean, normalise, readCounts, stddev, strictMatch,
 } from './metrics.mjs';
 import { EMPTY_ANSWER, judgeMessage, loadPrompts, synthesisMessage } from './prompts.mjs';
+import { factRecord, objectsOf, schemaGroups, structuredMajordomusSystem } from './structured.mjs';
 import { claudeArgs, fakeTransport, pool, usageOf, claudeTransport } from './llm.mjs';
 import { runSuite } from './run.mjs';
 import { adapterLabel, budgetSummary, buildReport, classify, renderMarkdown } from './report.mjs';
 import { executableIdentity, portablePath, portableText } from './identity.mjs';
 import {
-  bestMajordomus, designOf, headline, pageData, renderPage, reproduce, splitwiseHeadline, wholeHistory,
+  atVersion, bestMajordomus, sameSetup, versusCeiling, budgetCurves, designOf, GLOSSARY, headline, measuredWorse, pageData, pairedOf, renderPage, runsByVersion, structuredBudgets, unequalBudgets,
+  reproduce, splitwiseHeadline, story, wholeHistory,
 } from './page.mjs';
 
 const README = `# x
@@ -525,20 +527,17 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(Math.abs(h.xmemory.f1 - 0.971) < 1e-9);
   assert.ok(Math.abs(h.xmemory.accuracy - 0.952) < 1e-9);
-  // the Splitwise tile is the newest result of the headline adapter that is not whole history
-  const newest = (r) => [...r.runs].sort().at(-1);
-  const chosenSw = (rep) => rep.results.filter((r) => r.suite === 'splitwise'
-    && r.adapter.name === h.adapter && !wholeHistory(r))
-    .sort((a, b) => (newest(a) < newest(b) ? 1 : -1))[0];
-  const sw = chosenSw(report);
-  assert.deepEqual(h.splitwise, splitwiseHeadline(sw));
-  assert.equal(h.splitwise.held_out, Boolean(sw.partitions), 'a v3 result headlines its held-out half');
+  const sw = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
+  assert.equal(h.splitwise.all, sw.accuracy_all_reads.mean);
+  const heldOf = (r) => r.partitions?.find((x) => x.name === 'held_out') ?? r.pooled;
+  assert.equal(h.splitwise.errors, heldOf(sw).errors);
   const errored = structuredClone(report);
-  const ew = chosenSw(errored);
-  const errTarget = ew.partitions ? ew.partitions.find((p) => p.name === 'held_out') : ew.pooled;
-  errTarget.errors = 3;
+  const ew = errored.results.find((r) => r.suite === 'splitwise' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
+  heldOf(ew).errors = 3;
   assert.match(renderPage(errored), /3 of \d+ reads errored and count as wrong/);
-  errTarget.errors = 0;
+  heldOf(ew).errors = 0;
   assert.doesNotMatch(renderPage(errored), /reads errored/);
   // a result that handed over the whole history is never the headline, in either suite
   for (const suite of ['end_to_end', 'splitwise']) {
@@ -548,110 +547,59 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   assert.ok(report.results.some(wholeHistory), 'the recorded runs hold a whole-history result');
   assert.equal(wholeHistory(best), false);
-  // the finding names a loss only when the paired interval against the ceiling excludes zero
-  const pairOf = (rep, hh) => rep.paired.comparisons.find((c) => c.suite === 'end_to_end'
-    && [c.a, c.b].includes(bestMajordomus(rep, 'end_to_end').label)
-    && [c.a, c.b].some((l) => l.startsWith('full-history')));
-  const shown = pairOf(report, h);
-  assert.equal(shown.f1.excludes_zero, false, 'the recorded report covers zero');
-  assert.match(h.finding, /points higher, which is no measured difference \(the paired interval covers zero\)\. 64.% of its reads fit the budget whole\./);
-  const lossy = structuredClone(report);
-  pairOf(lossy, h).accuracy.excludes_zero = true;
-  assert.doesNotMatch(headline(lossy).finding, /a measured loss/, 'accuracy does not judge an F1 gap');
-  pairOf(lossy, h).f1.excludes_zero = true;
-  assert.match(headline(lossy).finding, /a measured loss \(paired interval excludes zero\), in what retrieval hands over\./);
-  // the direction comes from the paired difference, whichever side the pair names first
-  const lp = pairOf(lossy, h);
-  [lp.a, lp.b] = [lp.b, lp.a];
-  assert.match(headline(lossy).finding, /a measured gain over the ceiling/);
-  [lp.a, lp.b] = [lp.b, lp.a];
-  lp.f1.difference = -lp.f1.difference;
-  assert.match(headline(lossy).finding, /a measured gain over the ceiling/);
-  // an adapter above its ceiling is stated as lower, never as negative points higher
-  const above = structuredClone(report);
-  const ceil = above.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
-    && r.methodology_version === bestMajordomus(above, 'end_to_end').methodology_version);
-  ceil.f1.mean = bestMajordomus(above, 'end_to_end').f1.mean - 0.02;
-  assert.match(headline(above).finding, /reaches [\d.]+.%, 2\.00 points lower, which/);
-  const unpaired = structuredClone(report);
-  unpaired.paired.comparisons = unpaired.paired.comparisons.filter((c) => c !== pairOf(unpaired, h));
-  const bu = bestMajordomus(unpaired, 'end_to_end');
-  bu.budget = { ...bu.budget, fits_budget_share: 0 };
-  assert.doesNotMatch(headline(unpaired).finding, /of its reads fit the budget whole/, 'none fit: nothing to say');
-  bu.budget = null;
-  assert.match(headline(unpaired).finding, /no measured difference \(no paired comparison\)\.$/);
-  const noPaired = structuredClone(report);
-  delete noPaired.paired;
-  assert.match(headline(noPaired).finding, /no paired comparison/);
-  // no ceiling of the headline's own version: no ceiling sentence, never another version's
-  const noCeiling = structuredClone(report);
-  noCeiling.results = noCeiling.results.filter((r) => !(r.suite === 'end_to_end'
-    && r.adapter.name === 'full-history' && r.methodology_version === bestMajordomus(noCeiling, 'end_to_end').methodology_version));
-  assert.equal(headline(noCeiling).finding, 'Run the suite to measure it.');
-  // nor a ceiling of another synthesis model, judge or dataset under the same version
-  for (const change of [(r) => { r.llm = { ...r.llm, synthesis_model: 'other' }; },
-    (r) => { r.llm = { ...r.llm, judge_model: 'other' }; }, (r) => { r.dataset_commit = 'other'; }]) {
-    const other = structuredClone(report);
-    other.results.filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history').forEach(change);
-    assert.equal(headline(other).finding, 'Run the suite to measure it.');
+  // a loss to the ceiling is named only when the paired test of the same version measures one
+  const ceilPair = (r) => r.paired.comparisons.find((c) => c.suite === 'end_to_end'
+    && c.methodology_version === best.methodology_version && [c.a, c.b].includes(best.label) && [c.a, c.b].includes('full-history'));
+  const cpair = ceilPair(report);
+  const e2eText = (r) => story(r).find((x) => x.id === 'end-to-end').text;
+  if (!cpair.f1.excludes_zero) {
+    assert.match(h.title, /within the noise of the full history \(\u2212\d+\.\d\d pp\)/);
+    assert.match(h.finding, /Against the full history the paired 95.% interval is \[[^\]]+\], which covers zero: no measured difference\./);
+    assert.match(h.finding, /On \d+.% of the questions the whole history fits \d+ tokens, so nothing had to be selected there\./);
+    assert.match(e2eText(report), /points more: no measured difference, paired /);
   }
-  // the page's methodology version comes first; an older version stands only when it is alone
-  const older = structuredClone(report);
-  const v3 = bestMajordomus(older, 'end_to_end');
-  const v2best = older.results.filter((r) => r.suite === 'end_to_end' && r.adapter.kind === 'majordomus'
-    && r.methodology_version !== older.methodology_version && !wholeHistory(r));
-  assert.ok(v2best.length, 'the recorded runs hold an older version\'s result');
-  v2best[0].f1.mean = 0.999;
-  assert.equal(bestMajordomus(older, 'end_to_end'), v3, 'a higher older-version score is not the headline');
-  older.results = older.results.filter((r) => !(r.suite === 'end_to_end' && r.methodology_version === older.methodology_version));
-  assert.equal(bestMajordomus(older, 'end_to_end').methodology_version, v2best[0].methodology_version);
-  // the Splitwise tile is of the headline's version, never another version's newest run
-  const swOther = structuredClone(report);
-  swOther.results.filter((r) => r.suite === 'splitwise').forEach((r) => { r.methodology_version = 99; });
-  assert.equal(headline(swOther).splitwise, null);
-  // the headline result itself (the same adapter may also have an older version's row)
-  const eb = bestMajordomus(errored, 'end_to_end');
+  const lossy = structuredClone(report);
+  const lp = ceilPair(lossy);
+  const s1 = lp.a === best.label ? -1 : 1;
+  lp.f1 = { ...lp.f1, difference: 0.02 * s1, ci: s1 < 0 ? [-0.03, -0.01] : [0.01, 0.03], excludes_zero: true };
+  assert.match(headline(lossy).title, /measurably below the full history \(\u22122\.00 pp\)/);
+  assert.match(headline(lossy).finding, /\[\u22123\.00 pp, \u22121\.00 pp\], which excludes zero\./);
+  assert.match(e2eText(lossy), /points more: a measured loss, paired \u2212/);
+  const unpaired = { ...report, paired: { comparisons: report.paired.comparisons.filter((c) => c !== cpair) } };
+  assert.match(headline(unpaired).title, /pp from the full history, with no paired test/);
+  assert.doesNotMatch(headline(unpaired).finding, /paired 95.% interval/);
+  assert.match(e2eText(unpaired), /points more: no measured difference, no paired comparison\./);
+  // above its ceiling, with a measured gain: the direction is said, never a loss
+  const above = structuredClone(report);
+  const ab = bestMajordomus(above, 'end_to_end');
+  const abCeil = above.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history'
+    && r.methodology_version === ab.methodology_version);
+  abCeil.f1.mean = ab.f1.mean - 0.02;
+  const ap = ceilPair(above);
+  const s2 = ap.a === ab.label ? 1 : -1;
+  ap.f1 = { ...ap.f1, difference: 0.02 * s2, ci: s2 > 0 ? [0.01, 0.03] : [-0.03, -0.01], excludes_zero: true };
+  assert.match(headline(above).title, /measurably above the full history \(\+2\.00 pp\)/);
+  assert.match(e2eText(above), /2\.00 points less: a measured gain for the adapter, paired \+2\.00/);
+  assert.equal(versusCeiling(above, ab, abCeil).verdict, 'gain');
+  // a ceiling under another synthesis or judge is no ceiling of this result
+  const otherJudge = structuredClone(report);
+  otherJudge.results.filter((r) => r.adapter.name === 'full-history').forEach((r) => { r.llm = { ...r.llm, judge_model: 'another' }; });
+  assert.doesNotMatch(headline(otherJudge).finding, /ceiling/);
+  assert.doesNotMatch(e2eText(otherJudge), /Handing over the whole history/);
+  assert.ok(sameSetup(best, best) && !sameSetup(best, { ...best, dataset_commit: 'x' }));
+  const uncapped = { ...report, results: report.results.filter((r) => !(r.adapter.name === 'full-history'
+    && r.methodology_version === best.methodology_version)) };
+  assert.doesNotMatch(headline(uncapped).finding, /ceiling/);
+  const nofit = structuredClone(report);
+  bestMajordomus(nofit, 'end_to_end').budget = null;
+  assert.doesNotMatch(headline(nofit).finding, /fit the budget whole/);
+  const eb = errored.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === h.adapter
+    && r.methodology_version === best.methodology_version && r.build === best.build);
   eb.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} };
   assert.notEqual(headline(errored).adapter === h.adapter && headline(errored).e2e.f1 === h.e2e.f1, true);
   const swAll = errored.results.filter((r) => r.suite === 'splitwise');
   swAll.forEach((r) => { r.budget = { tokens: 1, mean_used: 1, fits_budget_share: 1, rungs: {} }; });
   assert.equal(headline(errored).splitwise, null);
-  // the paired table reads each suite by its primary metric and names it, and marks a
-  // comparison between budgets that differ
-  const pairedHtml = renderPage(report);
-  const row = (c) => {
-    const html = pairedHtml;
-    const cell = `>${esc(c.suite.replace(/_/g, '-'))}</td><td class="py-2 pr-3"><code>${esc(c.a)}</code> − <code>${esc(c.b)}</code>`;
-    const i = html.indexOf(cell);
-    assert.ok(i >= 0 && html.indexOf(cell, i + 1) < 0, `one row for ${c.suite} ${c.a} − ${c.b}`);
-    return html.slice(i, html.indexOf('</tr>', i));
-  };
-  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-  const swSplit = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.f1.excludes_zero && !c.accuracy.excludes_zero);
-  assert.ok(swSplit, 'the recorded report holds a Splitwise pair whose F1 and accuracy disagree');
-  assert.match(row(swSplit), /no measured difference in accuracy/);
-  const e2eSplit = report.paired.comparisons.find((c) => c.suite === 'end_to_end' && !c.f1.excludes_zero && c.accuracy.excludes_zero);
-  if (e2eSplit) assert.match(row(e2eSplit), /no measured difference in F1/);
-  const higher = report.paired.comparisons.find((c) => c.suite === 'splitwise' && c.accuracy.excludes_zero && c.accuracy.difference < 0);
-  assert.match(row(higher), new RegExp(`<code>${esc(higher.b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</code>`));
-  assert.match(row(higher), / higher in accuracy/);
-  const tokensOf = (suite, label) => report.results.find((r) => r.suite === suite && r.label === label)?.budget?.tokens ?? null;
-  const uneven = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.b) && tokensOf(c.suite, c.a) !== tokensOf(c.suite, c.b));
-  const even = report.paired.comparisons.find((c) => tokensOf(c.suite, c.a) && tokensOf(c.suite, c.a) === tokensOf(c.suite, c.b));
-  assert.match(row(uneven), new RegExp(`unequal budgets, ${tokensOf(uneven.suite, uneven.a)} and ${tokensOf(uneven.suite, uneven.b)} tokens`));
-  assert.doesNotMatch(row(even), /unequal budgets/);
-  // xmemory's figures are named as reported, not reproduced; runs are counted by version
-  const shownPage = renderPage(report);
-  assert.match(shownPage, /xmemory reported [\d.]+.%, not reproduced here/);
-  assert.doesNotMatch(shownPage, /xmemory published [\d]/);
-  const byVersion = (pick) => report.results.filter(pick).reduce((n, r) => n + r.run_count, 0);
-  const cur = byVersion((r) => r.methodology_version === report.methodology_version);
-  const old = byVersion((r) => r.methodology_version !== report.methodology_version);
-  assert.ok(old > 0, 'the recorded runs hold older versions');
-  assert.ok(shownPage.includes(`<code>${cur} under version ${report.methodology_version}, ${old} under other versions, reported apart</code>`));
-  const onlyCurrent = structuredClone(report);
-  onlyCurrent.results = onlyCurrent.results.filter((r) => r.methodology_version === report.methodology_version);
-  assert.ok(renderPage(onlyCurrent).includes(`<code>${cur} under version ${report.methodology_version}</code>`));
   const steps = reproduce(report).split('\n');
   assert.equal(steps[0], 'scripts/memory-bench.mjs fetch');
   for (const r of report.results) {
@@ -659,7 +607,7 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
-  assert.ok(html.includes('<td class="py-2 pr-3">end-to-end</td>'));
+  assert.match(html, /<td class="(whitespace-nowrap )?py-2 pr-3">End-to-end( <span[^>]*>v\d+<\/span>)?<\/td>/);
   assert.doesNotMatch(html, /end-to_end/);
   const design = designOf();
   assert.equal(design.themeClass, 'dark');
@@ -696,6 +644,381 @@ test('the page states only what the report derives, and escapes what it embeds',
   assert.match(page, /not measured/);
   assert.match(page, /the judge here is not recorded/);
 });
+
+test('the story states the report\'s figures, and names where Majordomus is measured worse', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const p100 = (x) => `${(x * 100).toFixed(2)} %`;
+  const s = story(report);
+  // the structured paragraph is written exactly when the report holds a structured-store run
+  const hasStructured = report.results.some((r) => /^majordomus-structured-\d+$/.test(r.adapter.name));
+  assert.ok(hasStructured, 'the recorded report holds structured-store runs');
+  assert.deepEqual(s.map((x) => x.id), ['method', 'end-to-end', 'splitwise', 'forms', 'structured', 'worse', 'failures', 'cost']);
+  const best = bestMajordomus(report, 'end_to_end');
+  const e2e = s.find((x) => x.id === 'end-to-end');
+  assert.ok(e2e.text.includes(`scores ${p100(best.f1.mean)} micro F1`));
+  assert.ok(e2e.text.includes(`at most ${best.budget.tokens} tokens`));
+  const bm = report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === `bm25@${best.budget.tokens}`
+    && r.methodology_version === best.methodology_version);
+  assert.ok(e2e.text.includes(`scores ${p100(bm.f1.mean)}.`));
+  assert.deepEqual(e2e.data[0], [best.label, `${p100(best.f1.mean)} ± ${(best.f1.stddev * 100).toFixed(2)} pt`]);
+  // the Splitwise paragraph states the same figure the tile does
+  assert.ok(s.find((x) => x.id === 'splitwise').text.includes(p100(headline(report).splitwise.accuracy)));
+
+  // a paired difference turns with its sides; a pair the report lacks is null
+  const c = report.paired.comparisons.find((x) => x.f1?.ci);
+  const ab = pairedOf(report, c.suite, c.a, c.b, 'f1');
+  const ba = pairedOf(report, c.suite, c.b, c.a, 'f1');
+  assert.equal(ab.difference, -ba.difference);
+  assert.deepEqual(ab.ci, [-ba.ci[1], -ba.ci[0]]);
+  assert.equal(pairedOf(report, c.suite, c.a, 'no-such-adapter', 'f1'), null);
+
+  // worse means below a retrieving baseline, with an interval wholly under zero
+  const kind = new Map(report.results.map((r) => [r.label || r.adapter.name, r.adapter.kind]));
+  const worse = measuredWorse(report);
+  assert.ok(worse.length > 0, 'the recorded runs hold a measured loss');
+  for (const w of worse) {
+    assert.equal(kind.get(w.mine), 'majordomus');
+    assert.equal(kind.get(w.other), 'baseline');
+    assert.ok(!/^full-history( \(v\d+\))?$/.test(w.other), `${w.other} is the ceiling, not a rival`);
+    assert.ok(w.ci[1] < 0, `${w.mine} - ${w.other}`);
+  }
+  assert.ok(worse.every((w, i) => i === 0 || worse[i - 1].difference <= w.difference));
+  // the story counts the losses of its own methodology version only
+  const own = measuredWorse(atVersion(report, best.methodology_version));
+  assert.ok(own.length <= worse.length);
+  if (!own.length) assert.match(s.find((x) => x.id === 'worse').text, /no paired comparison finds a Majordomus adapter below/);
+  // a loss at the lead's version is counted and named
+  const lost = structuredClone(report);
+  const lc = lost.paired.comparisons.find((c) => c.methodology_version === best.methodology_version && c.suite === 'end_to_end'
+    && [c.a, c.b].includes(best.label) && [c.a, c.b].some((x) => x.startsWith('bm25@')));
+  const sign = lc.a === best.label ? -1 : 1;
+  lc.f1 = { ...lc.f1, difference: 0.1 * sign, ci: sign < 0 ? [-0.15, -0.05] : [0.05, 0.15], excludes_zero: true };
+  const all = measuredWorse(atVersion(lost, best.methodology_version));
+  assert.ok(all.length > 0);
+  assert.match(story(lost).find((x) => x.id === 'worse').text, new RegExp(`^Under methodology version \\d+ and each suite.s primary metric \\(micro F1 end-to-end, accuracy on Splitwise\\), ${all.length} paired comparisons? finds?`));
+  const none = { ...report, paired: { comparisons: [] } };
+  assert.deepEqual(measuredWorse(none), []);
+  assert.match(story(none).find((x) => x.id === 'worse').text, /^Under methodology version \d+ and each suite.s primary metric, no paired comparison finds/);
+  const w1 = structuredClone(report);
+  const src = lc;
+  w1.paired.comparisons = [src];
+  w1.results = w1.results.map((r) => ({ ...r, methodology_version: best.methodology_version }));
+  assert.match(story(w1).find((x) => x.id === 'worse').text, /^Under methodology version \d+ and each suite.s primary metric \(micro F1 end-to-end, accuracy on Splitwise\), 1 paired comparison finds/);
+  // an interval the report could not draw is said so
+  const coarse = structuredClone(src);
+  coarse[PRIMARY_OF(coarse.suite)].ci = null;
+  coarse.interval = null;
+  const nb = { ...report, paired: { comparisons: [coarse] } };
+  assert.deepEqual(measuredWorse(nb), []);
+
+  // the losses card names its metric and the budgets, and does not hide a loss only F1 measures
+  const v = best.methodology_version;
+  const here = atVersion(report, v);
+  const f1Loss = here.paired.comparisons.find((c) => c.suite === 'splitwise' && c.f1.excludes_zero
+    && !c.accuracy.excludes_zero && [c.a, c.b].some((l) => l.startsWith('majordomus-recall-'))
+    && [c.a, c.b].some((l) => l.startsWith('bm25@')));
+  assert.ok(f1Loss, 'the recorded runs hold a Splitwise loss that only F1 measures');
+  const mine = [f1Loss.a, f1Loss.b].find((l) => l.startsWith('majordomus-'));
+  const rival = [f1Loss.a, f1Loss.b].find((l) => l !== mine);
+  assert.ok(measuredWorse(here, 'f1').some((w) => w.mine === mine && w.metric === 'f1'));
+  assert.ok(!measuredWorse(here).some((w) => w.mine === mine && w.other === rival && w.suite === 'splitwise'));
+  const card = s.find((x) => x.id === 'worse').text;
+  assert.match(card, /accuracy −\d+\.\d+.pp \[[^\]]+\] \(unequal budgets, 256 tokens and 1024 tokens\)/);
+  assert.ok(card.includes('Under micro F1 on every suite, '), card);
+  assert.ok(card.includes(` adding ${mine} against ${rival} on splitwise, F1 `), card);
+  // only F1 finds a loss: the card says none under the primary metric, then names it
+  const onlyF1 = { ...here, paired: { ...here.paired, comparisons: [f1Loss] } };
+  assert.match(story(onlyF1).find((x) => x.id === 'worse').text,
+    /^Under methodology version \d+ and each suite.s primary metric, no paired comparison finds .*\. Under micro F1 on every suite, 1 do: .*F1 −7\.04.pp/);
+  // equal budgets say nothing; a result without a budget is named so
+  assert.equal(unequalBudgets(report, mine, mine), '');
+  const fhRow = here.results.find((r) => r.adapter.name === 'full-history');
+  assert.match(unequalBudgets(here, mine, fhRow.label || fhRow.adapter.name), /^ \(unequal budgets, \d+ tokens and no budget\)$/);
+  // the paired table reads each suite's primary metric, by name
+  const table = renderPage(report);
+  assert.match(table, /higher in accuracy|no measured difference in accuracy/);
+  assert.match(table, /no measured difference in F1/);
+  assert.match(table, /\(unequal budgets, 256 tokens and 1024 tokens\)/);
+  // runs are counted for the stated version, the others apart
+  const total = report.results.reduce((n, r) => n + r.run_count, 0);
+  const curRuns = report.results.filter((r) => r.methodology_version === report.methodology_version)
+    .reduce((n, r) => n + r.run_count, 0);
+  assert.ok(total > curRuns, 'the recorded runs span versions');
+  assert.equal(runsByVersion(report), `${curRuns} under version ${report.methodology_version}, ${total - curRuns} under other versions, reported apart`);
+  assert.equal(runsByVersion({ ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) }),
+    `${curRuns} under version ${report.methodology_version}`);
+  assert.ok(table.includes(`<code>${curRuns} under version`));
+  // reads are counted per run, or said pooled when runs differ
+  assert.match(s.map((x) => x.text).join(' '), /over 3 runs of \d+ reads each\./);
+  const uneven = structuredClone(report);
+  bestMajordomus(uneven, 'end_to_end').pooled.reads += 1;
+  assert.match(story(uneven).map((x) => x.text).join(' '), /over 3 runs of \d+ reads pooled\./);
+  // the card counts its own version, and says how many losses the other versions hold
+  const elsewhere = measuredWorse(report).length - measuredWorse(here).length;
+  assert.ok(elsewhere > 0, 'the recorded runs hold losses under other versions');
+  assert.ok(card.startsWith(`Under methodology version ${v} and each suite's primary metric`), card);
+  assert.match(card, /Earlier or other methodology versions hold \d+ more such loss(es)?, reported apart in the table\./);
+  assert.doesNotMatch(story(here).find((x) => x.id === 'worse').text, /Earlier or other methodology versions/);
+  // the ceiling's gap is said to be between unequal budgets, in the header and the story
+  // and how many runs the ceiling rests on, which may be fewer than the adapter's
+  const hc = headline(report);
+  assert.ok(hc.finding.includes(`; the full history ${hc.facts.ceiling_runs} run(s).`), hc.finding);
+  assert.match(hc.title, /^Within \d+ tokens, Majordomus is /);
+  assert.match(s.map((x) => x.text).join(' '), /Handing over the whole history, no budget against its \d+ tokens, scores/);
+  assert.match(s.map((x) => x.text).join(' '), /Majordomus minus BM25 in micro F1 is /);
+  // accuracy is drawn over every read: an errored read counts wrong in the curves too
+  const swCurves = budgetCurves(report, 'splitwise');
+  for (const line of swCurves.series) {
+    for (const p of line.points) {
+      const r = report.results.find((x) => (x.label || x.adapter.name) === p.label && x.suite === 'splitwise');
+      assert.equal(p.value, r.accuracy_all_reads.mean, p.label);
+    }
+  }
+
+  // the budget curves: one line per Majordomus build and one for BM25, points in budget order
+  const cur = { ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) };
+  const cv = budgetCurves(cur, 'splitwise');
+  assert.equal(cv.ceiling_label, 'full history');
+  assert.match(budgetCurves(report, 'splitwise').ceiling_label, /^full history \(v\d+\)$/);
+  assert.deepEqual(cv.budgets, [256, 512, 1024]);
+  assert.ok(cv.series.some((x) => x.name === 'bm25' && x.kind === 'baseline'));
+  assert.ok(cv.series.every((x) => x.points.every((p, i) => i === 0 || x.points[i - 1].budget < p.budget)));
+  assert.ok(cv.series.filter((x) => x.kind === 'majordomus').every((x) => /^majordomus-recall@[0-9a-f]+$/.test(x.name)));
+  assert.equal(cv.metric, 'accuracy');
+  assert.ok(Math.abs(cv.published - 0.952) < 1e-9);
+  // the ceiling is the version's own full history, and none while that is not measured
+  const fh = cur.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  if (fh.length) assert.ok(fh.some((r) => r.accuracy.mean === cv.ceiling));
+  else assert.equal(cv.ceiling, null);
+  const swFull = report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  const withFull = { ...cur, results: [...cur.results.filter((r) => r.adapter.name !== 'full-history'),
+    { ...swFull, methodology_version: report.methodology_version }] };
+  assert.equal(budgetCurves(withFull, 'splitwise').ceiling, swFull.accuracy.mean);
+  // the Splitwise ceiling is stated for the same half as the figure beside it
+  const swText = (r) => story(r).find((x) => x.id === 'splitwise').text;
+  const v3fh = cur.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'full-history');
+  if (v3fh?.partitions?.length) {
+    const hh = v3fh.partitions.find((x) => x.name === 'held_out').accuracy_all_reads.mean;
+    assert.ok(swText(report).includes(`answers ${p100(hh)} of the same half (${p100(v3fh.accuracy_all_reads.mean)} of every read)`), swText(report));
+  }
+  const noHalves = structuredClone(report);
+  noHalves.results.filter((r) => r.adapter.name === 'full-history').forEach((r) => { delete r.partitions; });
+  assert.match(swText(noHalves), /of every read; its halves are not measured\./);
+  const noHeld = structuredClone(report);
+  noHeld.results.forEach((r) => { delete r.partitions; });
+  assert.doesNotMatch(swText(noHeld), /of the same half|halves are not measured/);
+  const bare = budgetCurves({ ...report, results: [], published: [] }, 'end_to_end');
+  assert.deepEqual([bare.budgets, bare.series, bare.ceiling, bare.published], [[], [], null, null]);
+  const unbuilt = structuredClone(cur);
+  unbuilt.results.filter((r) => r.adapter.kind === 'majordomus').forEach((r) => { r.build = null; });
+  assert.ok(budgetCurves(unbuilt, 'end_to_end').series.some((x) => x.name === 'majordomus-recall'));
+
+  // the page carries the story, the curves, the comparisons and the glossary
+  const html = renderPage(report);
+  for (const para of s) assert.ok(html.includes(`id="story-${para.id}"`), para.id);
+  for (const [term] of GLOSSARY) assert.ok(html.includes(`<span>${term}</span>`), term);
+  assert.match(html, /data-accordion="collapse"/);
+  assert.match(html, /alpinejs@3\.17\.1\/dist\/cdn\.min\.js/);
+  for (const id of ['budget', 'rungs', 'halves', 'tokens', 'forest']) assert.ok(html.includes(`id="chart-${id}"`), id);
+  const data = JSON.parse(pageData(report));
+  assert.equal(data.paired.length, report.paired.comparisons.length);
+  assert.deepEqual(data.curves.splitwise, budgetCurves(report, 'splitwise'));
+  assert.deepEqual(JSON.parse(pageData({ ...report, paired: undefined })).paired, []);
+
+  // a report without Majordomus runs says what is not measured, and states no cost
+  const bareStory = story({ ...report, results: report.results.filter((r) => r.adapter.kind !== 'majordomus') });
+  assert.match(bareStory.find((x) => x.id === 'end-to-end').text, /not measured/);
+  assert.match(bareStory.find((x) => x.id === 'splitwise').text, /not measured/);
+  assert.match(bareStory.find((x) => x.id === 'failures').text, /not measured/);
+  assert.equal(bareStory.find((x) => x.id === 'cost'), undefined);
+  const noLlm = story({ ...report, results: [] });
+  assert.match(noLlm[0].text, /synthesis model \(not recorded\)/);
+});
+
+test('the story never mixes two methodology versions', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const versions = new Set(report.results.map((r) => r.methodology_version));
+  assert.ok(versions.size > 1, 'the recorded runs span methodologies');
+  const lead = bestMajordomus(report, 'end_to_end');
+  const at = atVersion(report, lead.methodology_version);
+  assert.ok(at.results.length > 0 && at.results.every((r) => r.methodology_version === lead.methodology_version));
+  // the ceiling the end-to-end paragraph states is the full history of the lead's version
+  // (absent while the version has no full-history run: then no ceiling is stated at all)
+  const withCeiling = structuredClone(report);
+  const older = withCeiling.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history');
+  withCeiling.results.push({ ...structuredClone(older), methodology_version: lead.methodology_version,
+    label: 'full-history', f1: { ...older.f1, mean: 0.987654 } });
+  const fh = atVersion(withCeiling, lead.methodology_version).results
+    .filter((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')
+    .sort((a, b) => b.run_count - a.run_count)[0];
+  const e2e = story(withCeiling).find((x) => x.id === 'end-to-end');
+  assert.deepEqual(e2e.data.find(([k]) => k === 'full-history'), ['full-history', `${(fh.f1.mean * 100).toFixed(2)} %`]);
+  const bare = structuredClone(report);
+  bare.results = bare.results.filter((r) => !(r.adapter.name === 'full-history' && r.methodology_version === lead.methodology_version));
+  assert.equal(story(bare).find((x) => x.id === 'end-to-end').data.find(([k]) => k === 'full-history'), undefined);
+  // a comparison that names another version is left out; one that names none is kept
+  const tagged = structuredClone(report);
+  const own = (c) => c.methodology_version === lead.methodology_version;
+  const i = report.paired.comparisons.findIndex(own);
+  const j = report.paired.comparisons.findIndex((c) => !own(c));
+  tagged.paired.comparisons[i].methodology_version = lead.methodology_version + 1;
+  delete tagged.paired.comparisons[j].methodology_version;
+  const kept = atVersion(tagged, lead.methodology_version).paired.comparisons;
+  assert.equal(kept.length, report.paired.comparisons.filter(own).length);
+  assert.ok(kept.includes(tagged.paired.comparisons[j]) && !kept.includes(tagged.paired.comparisons[i]));
+  assert.equal(atVersion({ ...report, paired: undefined }, 2).paired, undefined);
+  // the methodology line says when the story's version is not the report's current one
+  const later = { ...report, methodology_version: lead.methodology_version + 1 };
+  const same = { ...report, methodology_version: lead.methodology_version };
+  assert.equal(story(later)[0].data[0][1], `measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no Majordomus result eligible for the headline yet`);
+  assert.match(headline(later).finding, new RegExp(`\\(measured under version ${lead.methodology_version}; version ${lead.methodology_version + 1} has no Majordomus result eligible for the headline yet\\)`));
+  assert.equal(headline(same).older, null);
+  assert.equal(story(same)[0].data[0][1], `version ${lead.methodology_version}`);
+  // budget curves split a family that spans versions
+  const mixed = structuredClone(report);
+  mixed.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'bm25@256').methodology_version = 9;
+  const names = budgetCurves(mixed, 'end_to_end').series.map((x) => x.name);
+  assert.ok(names.includes('bm25 (v9)') && names.some((n) => /^bm25 \(v\d\)$/.test(n) && n !== 'bm25 (v9)'), names.join(', '));
+  const single = { ...report, results: report.results.filter((r) => r.methodology_version === report.methodology_version) };
+  assert.ok(budgetCurves(single, 'end_to_end').series.every((x) => !/\(v\d+\)$/.test(x.name)));
+  assert.equal(JSON.parse(pageData(report)).version, report.methodology_version);
+});
+
+test('the headline is the current methodology\'s, even when an older one scored higher', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const old = bestMajordomus(report, 'end_to_end');
+  const v = old.methodology_version;
+  // a newer version's run of the same adapter that scores lower still takes the headline
+  const fixture = structuredClone(report);
+  fixture.methodology_version = v + 1;
+  const newer = { ...structuredClone(old), methodology_version: v + 1, label: `${old.adapter.name}@new`,
+    f1: { ...old.f1, mean: old.f1.mean - 0.2 } };
+  const newerSw = { ...structuredClone(report.results.find((r) => r.suite === 'splitwise' && r.adapter.name === old.adapter.name && !wholeHistory(r))),
+    methodology_version: v + 1, label: `${old.adapter.name}@new` };
+  newerSw.accuracy_all_reads = { ...newerSw.accuracy_all_reads, mean: 0.5 };
+  const ceiling = { ...structuredClone(report.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history')),
+    methodology_version: v + 1 };
+  ceiling.f1 = { ...ceiling.f1, mean: 0.99 };
+  fixture.results.push(newer, newerSw, ceiling);
+  const best = bestMajordomus(fixture, 'end_to_end');
+  assert.equal(best.methodology_version, v + 1);
+  assert.ok(best.f1.mean < old.f1.mean);
+  const h = headline(fixture);
+  assert.equal(h.e2e.f1, newer.f1.mean);
+  assert.equal(h.version, v + 1);
+  assert.equal(h.older, null);
+  assert.equal(h.splitwise.accuracy, 0.5);
+  assert.equal(h.facts.ceiling, 0.99);
+  assert.match(h.title, /the full history/);
+  assert.ok(renderPage(fixture).includes(`<h1>${h.title}</h1>`));
+  // the current version without a Majordomus run: the newest older version, and the page says so
+  const pending = { ...report, methodology_version: v + 1 };
+  assert.equal(bestMajordomus(pending, 'end_to_end').methodology_version, v);
+  assert.match(headline(pending).finding, new RegExp(`version ${v + 1} has no Majordomus result eligible for the headline yet`));
+  // a headline result with no full-history beside it states its runs and its version
+  const lone = { ...pending, results: [old] };
+  assert.match(headline(lone).finding, new RegExp(`^${old.adapter.name}, ${old.run_count} run\\(s\\) \\(measured under version ${v}`));
+});
+
+test('the story reads the Splitwise row by question form and names the structured store', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // without the breakdown or a structured run, neither paragraph is written
+  const bare = structuredClone(report);
+  bare.results = bare.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
+  bare.results.forEach((r) => { delete r.by_form; });
+  assert.ok(!story(bare).some((x) => x.id === 'forms' || x.id === 'structured'));
+  const fx = structuredClone(report);
+  fx.results = fx.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
+  const lead = bestMajordomus(fx, 'end_to_end');
+  const sw = fx.results.filter((r) => r.suite === 'splitwise' && r.adapter.name === lead.adapter.name
+    && r.methodology_version === lead.methodology_version && !wholeHistory(r))
+    .sort((a, b) => (a.runs.at(-1) < b.runs.at(-1) ? 1 : -1))[0];
+  sw.by_form = { count: { reads: 100, accuracy_all_reads: 0.42 }, lookup: { reads: 100, accuracy_all_reads: 0.95 },
+    aggregate: { reads: 50, accuracy_all_reads: 0.02 } };
+  const forms = story(fx).find((x) => x.id === 'forms');
+  assert.match(forms.text, /answers 95\.00.% of 100 lookups, 42\.00.% of 100 counts, 2\.00.% of 50 aggregates such as balances on Splitwise/);
+  assert.deepEqual(forms.data.map(([k]) => k), ['lookup (100 reads)', 'count (100 reads)', 'aggregate (50 reads)']);
+  // a structured run at a budget recall also ran, and one at a budget it did not
+  const mk = (b, acc, cost) => ({ ...structuredClone(sw), adapter: { name: `majordomus-structured-${b}`, kind: 'majordomus' },
+    label: `majordomus-structured-${b}`, budget: { ...sw.budget, tokens: b },
+    accuracy_all_reads: { ...sw.accuracy_all_reads, mean: acc }, cost: { ...sw.cost, per_correct_answer_usd: cost } });
+  fx.results.push(mk(512, 0.9, 0.01), mk(256, 0.8, null), mk(77, 0.5, null));
+  const st = story(fx).find((x) => x.id === 'structured');
+  const recall256 = fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === 'majordomus-recall-256'
+    && r.methodology_version === lead.methodology_version);
+  assert.match(st.text, new RegExp(`answers 50\\.00.% at 77 tokens; 80\\.00.% at 256 tokens \\(recall: ${(recall256.accuracy_all_reads.mean * 100).toFixed(2)}.%\\); 90\\.00.% at 512 tokens`));
+  assert.match(st.text, /charged to the writes\.$/);
+  assert.deepEqual(st.data.map(([k]) => k), ['majordomus-structured-77', 'majordomus-structured-256', 'majordomus-structured-512']);
+  fx.results.find((r) => r.adapter.name === 'majordomus-structured-77').cost.per_correct_answer_usd = 0.02;
+  assert.match(story(fx).find((x) => x.id === 'structured').text, /: \$0\.0200 per correct answer at 77 tokens\.$/);
+  // a structured run without a recorded budget says so
+  fx.results = fx.results.filter((r) => !/structured-(77|256|512)/.test(r.adapter.name));
+  fx.results.push({ ...mk(9, 0.4, null), budget: null, adapter: { name: 'majordomus-structured-9', kind: 'majordomus' } });
+  assert.match(story(fx).find((x) => x.id === 'structured').text, /40\.00.% at an unrecorded budget of/);
+  assert.ok(renderPage(fx).includes('id="chart-forms"'));
+});
+
+test('the page keeps versions, builds and kinds apart where the review found them mixed', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const lead = bestMajordomus(report, 'end_to_end');
+  const v = lead.methodology_version;
+  // the budget curves' ceiling is the full history of the curves' own version
+  const ceil = structuredClone(report);
+  const old = ceil.results.find((r) => r.suite === 'end_to_end' && r.adapter.name === 'full-history' && r.methodology_version !== v);
+  assert.equal(budgetCurves({ ...ceil, results: ceil.results.filter((r) => !(r.adapter.name === 'full-history' && r.methodology_version === v)) }, 'end_to_end').ceiling, null);
+  ceil.results.push({ ...structuredClone(old), methodology_version: v, f1: { ...old.f1, mean: 0.912345 } });
+  assert.equal(budgetCurves(ceil, 'end_to_end').ceiling, 0.912345);
+  assert.equal(budgetCurves({ ...report, results: [] }, 'end_to_end').ceiling, null);
+  // one run measures no spread, and the page says so instead of writing 0.00
+  const one = structuredClone(report);
+  const l1 = bestMajordomus(one, 'end_to_end');
+  l1.f1.stddev = null;
+  assert.match(story(one).find((x) => x.id === 'end-to-end').data[0][1], /, spread not measured$/);
+  assert.ok(renderPage(one).includes('spread not measured over'));
+  // the headline states how many of its questions fit the budget whole, when it has a budget
+  const lb = bestMajordomus(report, 'end_to_end');
+  assert.match(renderPage(report), new RegExp(`${(lb.budget.fits_budget_share * 100).toFixed(0)}.% of the questions fit ${lb.budget.tokens} tokens whole`));
+  const nob = structuredClone(report);
+  bestMajordomus(nob, 'end_to_end').budget = null;
+  assert.equal(headline(nob).e2e.budget, null);
+  assert.ok(!renderPage(nob).includes('tokens whole;'));
+  // model-assisted Majordomus is one family over the budgets, drawn as Majordomus is; the
+  // recorded structured runs are set aside so that the fixture alone decides the family
+  const fx = structuredClone(report);
+  fx.results = fx.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name));
+  const sw = (n) => fx.results.find((r) => r.suite === 'splitwise' && r.adapter.name === n && r.methodology_version === v
+    && r.build === lead.build);
+  for (const b of [256, 512, 1024]) {
+    fx.results.push({ ...structuredClone(sw(`majordomus-recall-${b}`)), adapter: { name: `majordomus-structured-${b}`, kind: 'majordomus-assisted' },
+      label: `majordomus-structured-${b}@${lead.build}`, accuracy_all_reads: { mean: 0.5 + b / 4096 } });
+  }
+  const fam = budgetCurves(fx, 'splitwise').series.find((x) => x.kind === 'majordomus-assisted');
+  assert.match(fam.name, new RegExp(`^majordomus-structured@${lead.build}( \\(v${v}\\))?$`));
+  assert.deepEqual(fam.points.map((p) => p.budget), [256, 512, 1024]);
+  // beside a structured row, the recall row of the same build
+  const st = story(fx).find((x) => x.id === 'structured');
+  assert.ok(st.text.includes(`(recall: ${(sw('majordomus-recall-1024').accuracy_all_reads.mean * 100).toFixed(2)} %)`), st.text);
+  assert.ok(renderPage(fx).includes('kind === \'majordomus-assisted\' ? t.pal[3]'));
+  // by question form, the largest structured budget beside recall at the same budget and build
+  const rc1024 = sw('majordomus-recall-1024');
+  const st1024 = fx.results.find((r) => r.adapter.name === 'majordomus-structured-1024');
+  st1024.by_form = { count: { reads: 100, accuracy_all_reads: 0.9 }, aggregate: { reads: 50, accuracy_all_reads: 0.8 } };
+  const stf = story(fx).find((x) => x.id === 'structured').text;
+  assert.ok(rc1024.by_form.count && rc1024.by_form.aggregate);
+  assert.match(stf, /By the form of the question at 1024 tokens: counts 90\.00.%/);
+  assert.ok(stf.includes(`aggregates such as balances 80.00`), stf);
+  assert.ok(stf.includes(`(recall: ${(rc1024.by_form.aggregate.accuracy_all_reads * 100).toFixed(2)}`), stf);
+  delete st1024.by_form;
+  fx.results.filter((r) => /^majordomus-structured/.test(r.adapter.name)).forEach((r) => { delete r.by_form; });
+  assert.doesNotMatch(story(fx).find((x) => x.id === 'structured').text, /By the form of the question/);
+});
+
+const PRIMARY_OF = (suite) => (suite === 'end_to_end' ? 'f1' : 'accuracy');
 
 // ---------------------------------------------------------------- paired differences
 
@@ -949,6 +1272,136 @@ if (a[0] === 'knowledge' && a[1] === 'recall') {
   assert.match(md, /`plain` \| 64 \| 10 \| n\/a \| n\/a/);
 });
 
+test('the structured store keeps one Majordomus record per object and recalls them', async () => {
+  // objects: a list by its identifying field or position, a map by its keys, a scalar alone;
+  // a plain list reads joined, a structure as JSON; an empty field is left out
+  assert.deepEqual(objectsOf({
+    outings: [{ date: '2026-01-20', type: 'Pizza', attendees: ['Ann', 'Bo'], note: null }, { total: 5 }],
+    balances: { Ann: { net: -5 }, Bo: 3 },
+    rule: 'split evenly',
+    meta: { by: { nested: { deep: 1 } }, name: 'x' },
+  }).map((o) => o.text), [
+    'outings 1: date 2026-01-20; type Pizza; attendees Ann, Bo',
+    'outings 2: total 5',
+    'balances Ann: net -5',
+    'balances Bo: 3',
+    'rule: split evenly',
+    'meta by: nested {"deep":1}',
+    'meta name: x',
+  ]);
+  const texts = (state) => objectsOf(state).map((o) => o.text);
+  assert.deepEqual(texts({ people: [{ name: 'Ann' }] }), ['people Ann']);
+  assert.deepEqual(objectsOf(null), []);
+  // a naming field must be unique: two outings on one date are two objects, by position
+  assert.deepEqual(texts({ outings: [{ date: 'd', type: 'Pizza' }, { date: 'd', type: 'Sushi' }] }),
+    ['outings 1: date d; type Pizza', 'outings 2: date d; type Sushi']);
+  // a field named like a name, when the usual ones repeat; a field pointing elsewhere never names
+  assert.deepEqual(texts({ Payment: [{ payer_id: 'Ann', amount: 5 }, { payer_id: 'Bo', amount: 7 }] }),
+    ['Payment 1: payer_id Ann; amount 5', 'Payment 2: payer_id Bo; amount 7']);
+  assert.deepEqual(texts({ Teacher: [{ full_name: 'Ann Lee', title: 'lecturer' }, { full_name: 'Bo Ng', title: 'lecturer' }] }),
+    ['Teacher Ann Lee: title lecturer', 'Teacher Bo Ng: title lecturer']);
+  // a value equal to the key is kept; a field not named like an identifier never names
+  assert.deepEqual(texts({ items: [{ id: 3, qty: 3 }], scores: [{ points: 1 }], people: [{ name: 'Ann', team: ['Ann'] }] }),
+    ['items 3: qty 3', 'scores 1: points 1', 'people Ann: team Ann']);
+  assert.deepEqual(texts({ items: [{ id: 2, qty: 1 }, { qty: 7 }], mixed: [1, { a: 1 }] }),
+    ['items 1: id 2; qty 1', 'items 2: qty 7', 'mixed 1: 1', 'mixed 2: a 1']);
+  // a state wrapped in a group the schema declares is read as the group's types, whatever
+  // their shape; a repeated id is numbered; nothing else is unwrapped
+  const groups = schemaGroups('xmd_version: 1\nobjects:  # the types\n  Employee:\n    key: full_name\nrelations:\n  works: {}\n');
+  assert.deepEqual(groups, ['objects', 'relations']);
+  assert.deepEqual(schemaGroups(null), []);
+  const wrapped = objectsOf({ objects: { Employee: [{ full_name: 'Ann' }, { full_name: 'Bo' }], Company: { Acme: { size: 3 } } },
+    relations: [{ from: 'Ann', to: 'Acme' }], Employee: { Ann: 1 } }, groups);
+  assert.deepEqual(wrapped.map((o) => o.text), ['Employee Ann', 'Employee Bo', 'Company Acme: size 3',
+    'relations 1: from Ann; to Acme', 'Employee Ann: 1']);
+  assert.equal(new Set(wrapped.map((o) => o.id)).size, 5);
+  assert.deepEqual(texts({ balances: { Ann: [1, 2], Bo: [] } }), ['balances Ann: 1, 2', 'balances Bo: []']);
+  assert.deepEqual(texts({ objects: { T: [{ name: 'x' }] } }), ['objects T: [{"name":"x"}]']);
+  // a plain list joins only when that is unambiguous
+  assert.deepEqual(texts({ l: { a: ['a, b'], b: [null, 'b'], c: ['', 'b'], d: [true, 2] } }),
+    ['l a: ["a, b"]', 'l b: [null,"b"]', 'l c: ["","b"]', 'l d: true, 2']);
+  // a title is cut at a character, never inside one
+  const long = `${'a'.repeat(159)}\u{1F600}tail`;
+  assert.match(factRecord(1, long, 'd').content, new RegExp(`title: "a{159}\u{1F600}"`, 'u'));
+  const rec = factRecord(7, 'balances Ann: net -5', '2026-12-03');
+  assert.equal(rec.name, 'o0007.md');
+  assert.match(rec.content, /^---\nschema: knowledge\/v1\nid: o0007\n[\s\S]*title: "balances Ann: net -5"[\s\S]*---\n\nbalances Ann: net -5\n$/);
+  assert.match(structuredMajordomusSystem(), /structured memory store[\s\S]*questions will be asked later/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-structured-'));
+  const bin = path.join(dir, 'majordomus');
+  // a stand-in for the executable: recall answers every record the store holds, and one foreign
+  fs.writeFileSync(bin, `#!/usr/bin/env node
+const fs = require('node:fs');
+const a = process.argv.slice(2);
+if (a[0] === 'knowledge' && a[1] === 'recall') {
+  if (a[a.indexOf('--budget') + 1] !== '256') process.exit(9);
+  const d = '.ai/repo/knowledge/curated';
+  const ids = fs.readdirSync(d).sort().map((f) => 'knowledge:' + f.replace(/\\.md$/, ''));
+  process.stdout.write(JSON.stringify({ terms: ['ann'], budget: { tokens: 256, used: 9, fits: true },
+    results: [...ids, 'knowledge:elsewhere'].map((id) => ({ id, rung: 'fits-budget' })) }));
+}
+`);
+  fs.chmodSync(bin, 0o755);
+  const states = [{ balances: { Ann: { net: 5 }, Bo: { net: -5 } } }, { balances: { Ann: { net: 0 } } }];
+  const seen = [];
+  let fail = false;
+  const transport = {
+    async call({ model, system, message }) {
+      seen.push({ model, system, message });
+      if (fail) return { text: 'not json', usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.5, models: ['m'] } };
+      return { text: JSON.stringify(states[seen.length - 1]), usage: { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] } };
+    },
+  };
+  const a = adapters({ transport, structuredModel: 'model-x', majordomus: bin, workRoot: dir })['majordomus-structured-256'];
+  assert.equal(adapters()['majordomus-structured-256'], undefined);
+  assert.equal(a.kind, 'majordomus-assisted');
+  assert.match(a.description, /model-x folds each write[\s\S]*knowledge recall --budget 256/);
+  const s = await a.open({ id: 'x', schema: null });
+  const curated = path.join(s.dir, '.ai', 'repo', 'knowledge', 'curated');
+  assert.deepEqual(await s.write(0, 'Split evenly.'), { latency_ms: 0 });
+  const w1 = await s.write(1, 'Ann paid 10 for Ann and Bo.');
+  assert.deepEqual(w1.usage, { input_tokens: 2, output_tokens: 3, cost_usd: 0.25, models: ['m'] });
+  assert.equal(seen[0].model, 'model-x');
+  assert.match(seen[0].message, /Instance setup:\nSplit evenly\.[\s\S]*Statement:\nAnn paid/);
+  assert.deepEqual(fs.readdirSync(curated).sort(), ['o0001.md', 'o0002.md']);
+  let r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 5' }, { seq: 2, text: 'balances Bo: net -5' }]);
+  assert.deepEqual(r.trace.rungs, { 'fits-budget': 3 });
+  assert.equal(r.trace.foreign_results, 1);
+  assert.equal(r.trace.objects, 2);
+  // a changed object rewrites its record, a gone one removes it
+  await s.write(2, 'Bo paid Ann back.');
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  r = await s.read('What is Ann owed?');
+  assert.deepEqual(r.memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  // a store that cannot be written loses the write: the retry folds from the old state, and
+  // the store and its records stay as they were
+  // (the fold rewrites Ann, which a read-only folder allows, and adds Cy, which it refuses:
+  // Ann's rewritten record is put back)
+  const blockedState = { balances: { Ann: { net: 7 }, Cy: { net: 1 } } };
+  states.push(blockedState, blockedState, { balances: { Ann: { net: 9 } } });
+  fs.chmodSync(curated, 0o555);
+  const blocked = await s.write(3, 'Ann was paid 7.');
+  fs.chmodSync(curated, 0o755);
+  assert.match(blocked.error, /^ingest: /);
+  assert.match(seen[3].message, /Current state:\n\{"balances":\{"Ann":\{"net":0\}\}\}/);
+  assert.equal(seen[3].message, seen[2].message);
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 0' }]);
+  await s.write(4, 'Ann was paid 9.');
+  assert.deepEqual((await s.read('Ann')).memories, [{ seq: 1, text: 'balances Ann: net 9' }]);
+  // a fold that fails twice loses the write, records it, and leaves the store as it was
+  fail = true;
+  const lost = await s.write(5, 'Cy joined.');
+  assert.match(lost.error, /^ingest: /);
+  assert.equal(lost.usage.cost_usd, 1);
+  assert.equal(seen.length, 7);
+  assert.deepEqual(fs.readdirSync(curated), ['o0001.md']);
+  await s.close();
+  assert.equal(fs.existsSync(s.dir), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('the methodology declares every adapter and the sweep before any run', () => {
   const m = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/methodology.json',
     import.meta.url), 'utf8'));
@@ -1098,7 +1551,10 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   const sh = renderPage({ ...report, results: [e2e, strong] });
   assert.match(sh, /Splitwise accuracy, held-out half/);
   assert.match(sh, /2 scenarios the design did not study; design half/);
-  assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
+  // the page's own words claim no half; the method document it quotes, with its source, is
+  // the method's text and describes the report that declares halves
+  const quoted = /<details class="doc-part[\s\S]*?<\/details>/g;
+  assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }).replace(quoted, ''),
     /held-out half/);
 });
 
@@ -1177,6 +1633,150 @@ test('runs of one result read the same scenarios, and every executable kind carr
   assert.equal(buildOf({ adapter: { name: 'b' }, source }), '');
 });
 
+test('the structured chart offers the budgets the structured store ran at, under the stated version', () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const v = report.methodology_version;
+  const recall = report.results.filter((r) => r.methodology_version === v && /^majordomus-recall-\d+$/.test(r.adapter.name));
+  const none = { ...report, results: report.results.filter((r) => !/^majordomus-structured-/.test(r.adapter.name)) };
+  assert.deepEqual(structuredBudgets(none), []);
+  assert.doesNotMatch(renderPage(none), /id="sbudget"/, 'no structured result: no select');
+  const add = (r, version, tokens) => ({ ...r, methodology_version: version,
+    adapter: { ...r.adapter, name: `majordomus-structured-${tokens}`, kind: 'majordomus-assisted' },
+    budget: tokens == null ? null : { ...r.budget, tokens } });
+  const some = { ...none, results: [...none.results, add(recall[0], v, 512), add(recall[0], v, 256),
+    add(recall[0], v, 256), add(recall[0], v - 1, 1024), add(recall[0], v, null)] };
+  assert.deepEqual(structuredBudgets(some), [256, 512], 'each budget once, in order, of the stated version only');
+  const html = renderPage(some);
+  assert.match(html, /<select id="sbudget"[^>]*><option value="256">256 tokens<\/option><option value="512">512 tokens<\/option><\/select>/);
+  assert.match(html, /id="chart-structured" role="img"/);
+});
+
+// The page in two languages, explained: every word the page or its script shows exists in both,
+// every chart and section has its explainer, the head is complete for search engines, and the
+// table of every number holds what the report holds and nothing else.
+test('every page word exists in English and Czech, and a missing one is refused', async () => {
+  const { DICT, CLIENT_WORDS, t, plural, locale, LANGS } = await import('./i18n.mjs');
+  assert.deepEqual(LANGS, ['en', 'cs']);
+  assert.deepEqual(Object.keys(DICT.cs).sort(), Object.keys(DICT.en).sort());
+  assert.deepEqual(Object.keys(CLIENT_WORDS.cs).sort(), Object.keys(CLIENT_WORDS.en).sort());
+  for (const [k, v] of Object.entries(DICT.en)) {
+    assert.equal(typeof DICT.cs[k], typeof v, `${k} has the same shape in both`);
+  }
+  for (const [k, v] of Object.entries(CLIENT_WORDS.en)) {
+    if (typeof v !== 'string') continue;
+    const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
+    assert.deepEqual(holes(CLIENT_WORDS.cs[k]), holes(v), `${k} fills the same placeholders`);
+  }
+  assert.throws(() => t('en', 'no.such.key'), /no\.such\.key/);
+  assert.equal(plural('cs', 1, ['běh', 'běhy', 'běhů']), 'běh');
+  assert.equal(plural('cs', 3, ['běh', 'běhy', 'běhů']), 'běhy');
+  assert.equal(plural('cs', 5, ['běh', 'běhy', 'běhů']), 'běhů');
+  assert.equal(plural('en', 2, ['run', 'runs', 'runs']), 'runs');
+  assert.equal((0.5).toLocaleString(locale('cs')), '0,5');
+});
+
+test('every chart and section is explained, and every explainer term is defined', async () => {
+  const { EXPLAIN, TERMS, termId, explainer, glossary, halvesUnder } = await import('./explain.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const lang of ['en', 'cs']) {
+    const html = renderPage(report, designOf(), lang);
+    const frames = [...html.matchAll(/id="frame-([\w-]+)"/g)].map((m) => m[1]);
+    assert.ok(frames.length >= 10, `${lang}: ${frames.length} chart frames`);
+    for (const id of frames) assert.ok(EXPLAIN[id], `${lang}: chart ${id} has an explainer`);
+    const shown = [...html.matchAll(/data-explain="([\w-]+)"/g)].map((m) => m[1]);
+    for (const id of frames) assert.ok(shown.includes(id), `${lang}: chart ${id} shows its explainer`);
+    // every term link lands on a glossary entry of the same page
+    const ids = new Set([...html.matchAll(/ id="(g-[\w-]+)"/g)].map((m) => m[1]).filter((x) => !/^g-b-\d+$/.test(x)));
+    for (const m of html.matchAll(/href="#(g-[\w-]+)"/g)) assert.ok(ids.has(m[1]), `${lang}: #${m[1]} resolves`);
+    assert.equal(ids.size, Object.keys(TERMS).length);
+    for (const s of ['summary', 'scores', 'differences', 'budget', 'breakdown', 'cost', 'failures', 'data', 'method', 'glossary']) {
+      assert.ok(html.includes(`id="sec-${s}"`), `${lang}: section ${s}`);
+      assert.ok(html.includes(`href="#sec-${s}"`), `${lang}: the nav links section ${s}`);
+    }
+  }
+  for (const e of Object.values(EXPLAIN)) for (const term of e.terms) assert.ok(TERMS[term], term);
+  assert.equal(termId('Latency p50 and p95'), 'g-latency-p50-and-p95');
+  assert.throws(() => explainer('no-such-chart'), /no explainer/);
+  assert.match(explainer('halves', 'en', 'derived text'), /derived text/);
+  assert.match(glossary('cs'), /aria-controls="g-b-0"/);
+  // the halves are stated from the report, in both languages, and not at all when none exist
+  assert.match(halvesUnder(report, 'en'), /design studied scenarios 001 to 025 \(25\); 026 to 050 \(25\) are held out, only weakly/);
+  assert.match(halvesUnder(report, 'cs'), /studoval scénáře 001 až 025 \(25\); 026 až 050 \(25\) jsou odložené, jen slabě/);
+  const strong = { results: [{ suite: 'end_to_end', methodology_version: 9, partitions: [
+    { name: 'design', first: 'a', last: 'b', scenarios: 2 }, { name: 'held_out', first: 'c', last: 'd', scenarios: 2 }] }] };
+  assert.doesNotMatch(halvesUnder(strong, 'en'), /weakly/);
+  assert.match(halvesUnder(strong, 'en'), /On end-to-end, the version 9 design studied scenarios a to b/);
+  assert.equal(halvesUnder({ results: [{ partitions: [{ name: 'design' }] }] }), null);
+  assert.equal(halvesUnder({ results: [] }), null);
+});
+
+test('each language has its own address, alternates, structured data and switch', async () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const en = renderPage(report, designOf(), 'en');
+  const cs = renderPage(report, designOf(), 'cs');
+  assert.match(en, /<html lang="en"/);
+  assert.match(cs, /<html lang="cs"/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/">/);
+  assert.match(cs, /<link rel="canonical" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/">/);
+  for (const html of [en, cs]) {
+    assert.match(html, /hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="cs" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="x-default"/);
+    assert.match(html, /<meta name="description" content="[^"]{40,200}">/);
+    assert.match(html, /<meta property="og:title"/);
+    assert.match(html, /<meta name="twitter:card"/);
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    assert.equal(ld['@type'], 'Dataset');
+    assert.match(html, /data-theme-set="dark"/);
+    assert.match(html, /id="versions"/);
+    assert.match(html, /id="paired-table"/);
+    assert.match(html, /id="data-table"/);
+  }
+  assert.match(en, /href="cs\/index\.html"[^>]*hreflang="cs"|hreflang="cs"[^>]*href="cs\/index\.html"/);
+  assert.match(cs, /href="\.\.\/index\.html"[^>]*hreflang="en"|hreflang="en"[^>]*href="\.\.\/index\.html"/);
+  assert.match(cs, /Jak to číst/);
+  assert.doesNotMatch(cs, />How to read this</);
+  // a Czech page shows its figures with a decimal comma
+  assert.match(cs, /\d,\d{1,2}\s?%/);
+  // the page carries its words for the script in its own language
+  const data = (lang) => JSON.parse(pageData(report, lang));
+  assert.equal(data('cs').lang, 'cs');
+  assert.equal(data('cs').locale, 'cs-CZ');
+  assert.notEqual(data('cs').words.show_fewer, data('en').words.show_fewer);
+});
+
+test('the table of every number holds one row per result, as the report holds it', async () => {
+  const { cells, shown, dataTable } = await import('./datatable.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const html = dataTable(report, 'en');
+  assert.equal((html.match(/<tr class="border-b/g) || []).length, report.results.length);
+  const r = report.results.find((x) => x.f1 && x.cost);
+  const c = cells(r);
+  assert.equal(c.f1, r.f1.mean);
+  assert.equal(c.accuracy, r.accuracy_all_reads.mean);
+  assert.ok(html.includes(`data-f1="${c.f1}"`), 'the raw value is in the row, for sort and CSV');
+  const bare = cells({ suite: 'splitwise', adapter: { name: 'x' }, run_count: 1 });
+  assert.equal(bare.adapter, 'x');
+  for (const k of ['version', 'reads', 'errors', 'f1', 'accuracy', 'strict', 'halluc', 'budget', 'fits', 'tokens', 'p50', 'p95', 'cost']) {
+    assert.equal(bare[k], null, `${k} is null where the report holds none`);
+  }
+  assert.equal(shown('f1', null), '—');
+  assert.equal(shown('f1', 0.9568), '95.7 %');
+  assert.equal(shown('f1', 0.9568, 'cs'), '95,7 %');
+  assert.equal(shown('cost', 0.0035), '$0.0035');
+  assert.equal(shown('p50', 23135.4), '23,135');
+  assert.equal(shown('version', 3), 'v3');
+  assert.equal(shown('suite', 'end_to_end'), 'end-to-end');
+  assert.equal(shown('runs', 3), '3');
+  assert.equal(shown('adapter', 'bm25'), 'bm25');
+  assert.match(dataTable(report, 'cs'), /Stáhnout CSV|CSV/);
+});
+
 test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
   const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
   const { renderPage } = await import('./page.mjs');
@@ -1230,10 +1830,368 @@ test('the compiled stylesheet styles every Tailwind class the page uses', {
   const css = compileCss(html, { modules: tailwindModules });
   assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
   // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
-  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize']);
+  // hooks the scripts select by, and classes the page's own stylesheet styles
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize', 'tall',
+    'theme-set', 'lang-switch', 'explain', 'term', 'term-page', 'sort', 'arrow', 'mermaid', 'doc-part']);
+  const pageCss = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  for (const m of pageCss.matchAll(/\.([a-zA-Z][\w-]*)/g)) own.add(m[1]);
   const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
   const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
   assert.ok(classes.size > 50);
   assert.deepEqual([...classes].filter((c) => !own.has(c) && !css.includes(`.${escaped(c)}`)), []);
   assert.match(inlineCss(html, css), /<style data-tailwind>\/\*! tailwindcss/);
+});
+
+test('the landing explains the benchmark in both languages from the report alone', async () => {
+  const { landing, landingFacts, headlineText, tiles, plural, WORDS, SAVING_THRESHOLD } = await import('./landing.mjs');
+  const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
+  const h = headline(report);
+  const sections = [['sec-summary', 'Summary'], ['sec-differences', 'Differences'], ['sec-unknown', 'Other']];
+  // English: the headline is headline()'s own, word for word
+  const en = headlineText(h, 'en');
+  assert.equal(en.title, h.title);
+  assert.equal(en.finding, h.finding);
+  // Czech: the same figures in Czech words and a decimal comma
+  const cs = headlineText(h, 'cs');
+  assert.match(cs.title, /^V rozpočtu 256 tokenů je Majordomus srovnatelný s celou historií \(\u2212\d+,\d\d p\. b\., v rámci šumu\) a o \d+,\d\d p\. b\. nad bm25@256 při stejném rozpočtu$/);
+  assert.match(cs.finding, /párový 95.% interval \[[^\]]+\], pokrývá nulu: žádný změřený rozdíl\./);
+  assert.match(cs.finding, /U 64.% otázek se celá historie vejde do 256 tokenů/);
+  assert.match(cs.finding, /žádná podstatná úspora/);
+  // the heading can say Majordomus is worse, and is never its score alone (the owner's rule):
+  // each verdict against the full history and against the baseline, every missing part, both languages
+  const variant = (patch) => ({ ...h, facts: { ...h.facts, ...patch } });
+  const d = h.facts.versus.difference;
+  for (const lang of ['en', 'cs']) {
+    const w = WORDS[lang];
+    const all = [h, variant({ verdict: 'loss' }), variant({ verdict: 'gain' }), variant({ versus: null }),
+      variant({ ceiling: null }), variant({ budget: null }), variant({ base: null })];
+    for (const x of all) {
+      const { title } = headlineText(x, lang);
+      assert.ok(!title.includes(w.pct(x.facts.f1)), `${lang}: the heading states the score alone: ${title}`);
+      assert.doesNotMatch(title, /scores|dosahuje/);
+    }
+    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).title.includes(w.ceilWords.loss(w.pp(d))));
+    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).title.includes(w.ceilWords.gain(w.pp(d))));
+    assert.ok(headlineText(variant({ versus: null }), lang).title.includes(w.ceilWords.unpaired(w.pp(-h.facts.gap / 100))));
+    assert.ok(headlineText(variant({ ceiling: null }), lang).title.includes(w.ceilWords.absent));
+    assert.ok(!headlineText(variant({ ceiling: null }), lang).finding.includes(w.runs(h.facts.ceiling_runs) + '.'));
+    assert.match(headlineText(variant({ budget: null }), lang).title, /^Majordomus (is|je) /);
+    assert.ok(headlineText(variant({ older_version: 2, current_version: 3 }), lang).finding.includes(w.older(2, 3)));
+    assert.deepEqual(headlineText({ ...h, facts: null }, lang), { title: w.noTitle, finding: w.noFinding });
+    // the baseline at the same budget: above, below, level, or absent
+    const b = h.facts.base;
+    assert.ok(headlineText(h, lang).title.endsWith(w.baseWords.gain(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'loss' } }), lang).title.endsWith(w.baseWords.loss(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'none' } }), lang).title.endsWith(w.baseWords.none(w.pp(b.difference), b.label)));
+    assert.ok(!headlineText(variant({ base: null }), lang).title.includes(b.label));
+    // the token saving: under the threshold it is said to be none; above it, quoted; a cost is "more"
+    const small = lang === 'en' ? 'no meaningful saving' : 'žádná podstatná úspora';
+    assert.ok(headlineText(variant({ saving: SAVING_THRESHOLD - 0.01 }), lang).finding.includes(small));
+    assert.ok(!headlineText(variant({ saving: SAVING_THRESHOLD + 0.2 }), lang).finding.includes(small));
+    assert.match(headlineText(variant({ saving: -0.05 }), lang).finding, lang === 'en' ? /5\.0.% more/ : /o 5,0.% víc/);
+    assert.ok(!headlineText(variant({ saving: null }), lang).finding.includes(small));
+    // what selected nothing is named, and nothing is said when every adapter selected
+    const bare0 = h.facts.unselected[0].replace(/@[0-9a-f]{12}$/, '');
+    assert.ok(headlineText(h, lang).finding.includes(bare0));
+    assert.doesNotMatch(headlineText(h, lang).finding, /@[0-9a-f]{12}/, 'the finding carries a build');
+    assert.ok(!headlineText(variant({ unselected: [] }), lang).finding.includes(bare0));
+    assert.ok(!headlineText(variant({ retrieval: null }), lang).finding.includes(w.ms(h.facts.retrieval)));
+    assert.ok(!headlineText(variant({ fits: 0 }), lang).finding.includes(w.fits(w.pct(0, 0), 256)));
+  }
+  assert.equal(h.facts.base.label, 'bm25@256');
+  assert.ok(h.facts.saving > 0 && h.facts.saving < SAVING_THRESHOLD, 'the recorded saving is under the threshold');
+  assert.ok(h.facts.unselected.every((l) => !l.startsWith('majordomus-recall-256')));
+  // the tiles state the same figures in each language, and "not measured" where nothing was
+  const tEn = tiles(h, 'en');
+  assert.ok(tEn.includes(`xmemory reported ${(h.xmemory.f1 * 100).toFixed(2)}\u00a0%, not reproduced here`));
+  assert.ok(tiles(h, 'cs').includes('zde nereprodukováno'));
+  const bare = { ...h, e2e: null, splitwise: null, cost: null, p95: null, p50: null };
+  assert.equal((tiles(bare, 'en').match(/not measured/g) || []).length, 5);
+  assert.equal((tiles(bare, 'cs').match(/neměřeno/g) || []).length, 5);
+  // with no facts at all, the gap, the tokens and the retrieval are not measured either
+  assert.equal((tiles({ ...bare, facts: null }, 'en').match(/not measured/g) || []).length, 8);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null } }, 'en'), /no paired test against the full history/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null, ceiling: null } }, 'cs'), /žádný běh celé historie ke srovnání/);
+  // the gap tile comes first and is the keyed one; the token tile says when there is no saving
+  assert.ok(tEn.indexOf('Against the full history (F1)') < tEn.indexOf('End-to-end F1'));
+  assert.match(tEn, /full history \d+, 2\.\d.% fewer: no meaningful saving at this history size/);
+  assert.doesNotMatch(tiles({ ...h, facts: { ...h.facts, saving: 0.4 } }, 'en'), /no meaningful saving/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, saving: -0.1 } }, 'cs'), /o 10,0.% víc/);
+  assert.match(tEn, /Retrieval p50[\s\S]*full history under 1 ms: nothing to search/);
+  const oneRun = { ...h, e2e: { ...h.e2e, sd: null, budget: null }, splitwise: { ...h.splitwise, errors: 2, reads: 9, held_out: true, strength: 'weak', scenarios: 4, design: 0.5, all: 0.6 } };
+  assert.match(tiles(oneRun, 'en'), /spread not measured over 3 run\(s\)/);
+  assert.match(tiles(oneRun, 'en'), /2 of 9 reads errored and count as wrong; 4 scenarios the design did not study \(their earlier failures/);
+  assert.match(tiles(oneRun, 'en'), /Splitwise accuracy, weakly held-out half/);
+  assert.match(tiles(oneRun, 'cs'), /rozptyl neměřen přes 3 běhy/);
+  assert.match(tiles({ ...oneRun, splitwise: { ...oneRun.splitwise, strength: 'strong' } }, 'cs'), /Přesnost na Splitwise, odložená polovina/);
+  // Czech counts
+  assert.deepEqual([1, 2, 4, 5, 0].map((n) => plural('cs', n, ['a', 'b', 'c'])), ['a', 'b', 'b', 'c', 'c']);
+  assert.deepEqual([1, 2].map((n) => plural('en', n, ['a', 'b', 'c'])), ['a', 'b']);
+  // the facts come from the headline's version: adapters by kind, runs, models, the paper
+  const f = landingFacts(report);
+  const lead = bestMajordomus(report, 'end_to_end');
+  assert.equal(f.version, lead.methodology_version);
+  assert.equal(f.synth, lead.llm.synthesis_model);
+  assert.equal(f.arxiv, '2604.27906');
+  assert.equal(f.reads, Math.round(lead.pooled.reads / lead.run_count));
+  assert.ok(f.kinds.some((k) => k.kind === 'majordomus-assisted' && k.adapters.includes('majordomus-structured-256')));
+  assert.equal(f.adapters, f.kinds.reduce((n, k) => n + k.adapters.length, 0));
+  assert.equal(f.worse, measuredWorse(atVersion(report, lead.methodology_version)).length);
+  const none = landingFacts({ ...report, results: [], published: [] });
+  assert.deepEqual([none.reads, none.synth, none.arxiv, none.adapters, none.lead], [null, null, null, 0, null]);
+  // the landing: crumbs, the hero with what it rests on, navigation over the given sections,
+  // the controls handed in, questions only for sections it knows, links out, and the tour
+  const html = landing(report, { lang: 'en', sections, h, controls: '<span id="ctl"></span>' });
+  assert.ok(html.includes(`<h1>${en.title}</h1>`.replace(/&/g, '&amp;')));
+  assert.match(html, /<li class="[^"]+">3 run\(s\) of the headline adapter<\/li><li class="[^"]+">full history: 1 run\(s\)<\/li><li class="[^"]+">64.% of questions fit 256 tokens whole<\/li>/);
+  assert.ok(html.includes('<span id="ctl"></span>'));
+  for (const [id] of sections) assert.ok(html.includes(`href="#${id}"`), id);
+  assert.ok(html.includes('Is a difference real, or noise?'));
+  assert.ok(!/<span class="block text-xs [^"]+">Other<\/span>/.test(html), 'no question for a section the landing does not know');
+  assert.ok(html.includes('https://arxiv.org/abs/2604.27906'));
+  assert.ok(html.includes(`${report.dataset.url}/tree/${report.dataset.commit}`));
+  assert.ok(html.includes('x-data="benchTour('));
+  assert.ok(html.includes('data-tour-start'));
+  const htmlCs = landing(report, { lang: 'cs', sections, h });
+  assert.match(htmlCs, /Za třicet vteřin/);
+  assert.ok(htmlCs.includes('https://majordomus.dev/cs/'));
+  assert.ok(htmlCs.includes("' z ' + steps.length"));
+  // no sections: no questions block, no differences link; no facts: no badges
+  const plain = landing({ ...report, published: [] }, { h: { ...h, facts: null } });
+  assert.ok(!plain.includes('Questions this page answers'));
+  assert.ok(!plain.includes('aria-label="What the headline figure rests on"'));
+  assert.ok(!plain.includes('arxiv.org'));
+  // an unknown language falls back to English
+  assert.equal(headlineText(h, 'de').title, h.title);
+  assert.ok(landing(report, { lang: 'de', sections, h }).includes('In thirty seconds'));
+});
+
+// The method document and its diagram: Markdown rendered with nothing raw left, code
+// highlighted, Mermaid's source derived from the report; and a page per term, linked.
+const recorded = () => JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+  '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+test('the method document renders Markdown whole and refuses what it cannot render', async () => {
+  const { markdown, sections, highlight, inline } = await import('./markdown.mjs');
+  const doc = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'docs', 'MEMORY-BENCHMARK.md'), 'utf8');
+  const parts = sections(doc, { base: 'https://example.org/docs/' });
+  assert.ok(parts.length >= 5);
+  for (const [anchor, title, html] of parts) {
+    assert.match(anchor, /^[\p{L}\p{N}-]+$/u);
+    assert.ok(title.length > 0);
+    const text = html.replace(/<[^>]+>/g, '');
+    assert.doesNotMatch(text, /(^|\s)(#{2,} |```|\*\*\w|\[[^\]]+\]\()/, `raw Markdown left in ${anchor}`);
+  }
+  assert.match(markdown('## A\n\n| x | y |\n|:--|--:|\n| 1 | 2 |\n'), /<table[\s\S]*text-right/);
+  assert.match(markdown('```mermaid\nflowchart LR\nA-->B\n```\n'), /<pre class="mermaid">/);
+  assert.throws(() => markdown('```sh\nopen'), /unclosed|fence/i);
+  assert.throws(() => markdown('<div>raw</div>'), /HTML/i);
+  assert.match(highlight('node x.mjs --out "a b" # c', 'sh'), /hl-cmd[\s\S]*hl-flag[\s\S]*hl-str[\s\S]*hl-com/);
+  assert.match(highlight('{"a": 1, "b": true}', 'json'), /hl-key[\s\S]*hl-num[\s\S]*hl-lit/);
+  assert.match(inline('[x](y.md) `c` **b**', { base: 'https://e.org/d/' }), /href="https:\/\/e\.org\/d\/y\.md"[\s\S]*<code>c<\/code>[\s\S]*<strong>b<\/strong>/);
+});
+
+test('the method diagram is derived from the report and every node leads somewhere', async () => {
+  const { methodDiagram } = await import('./diagram.mjs');
+  const report = recorded();
+  for (const lang of ['en', 'cs']) {
+    const { src, links } = methodDiagram(report, lang);
+    assert.match(src, /^flowchart LR/);
+    assert.ok(src.includes(report.dataset.commit.slice(0, 7)), 'the dataset commit');
+    assert.ok(src.includes(String(report.paired.iterations)) || src.includes(report.paired.iterations.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')), 'the bootstrap iterations');
+    const nodes = [...src.matchAll(/^\s+(\w+)[[({]/gm)].map((m) => m[1]);
+    assert.ok(nodes.length >= 6);
+    for (const n of nodes) assert.ok(links[n], `node ${n} leads nowhere`);
+    // a label is one quoted string whose only markup is Mermaid's line break
+    for (const [, label] of src.matchAll(/\["(.*)"\]$/gm)) assert.doesNotMatch(label.replace(/<br\/>/g, ''), /[<>"]/, 'labels are escaped for Mermaid');
+  }
+});
+
+test('every term has its own page in every language, derived and linked', async () => {
+  const report = recorded();
+  const { termPages, anchorsOf, usesOf, relatedOf, formsJson, FORMS, termSlug } = await import('./terms.mjs');
+  const { TERMS } = await import('./explain.mjs');
+  const { renderPage, designOf, VERSIONS } = await import('./page.mjs');
+  const page = renderPage(report);
+  const anchors = anchorsOf(page);
+  assert.throws(() => termPages(report, { design: designOf(), versions: VERSIONS }), /anchors/);
+  const pages = termPages(report, { design: designOf(), versions: VERSIONS, anchors });
+  const keys = Object.keys(TERMS);
+  assert.equal(pages.length, 2 * (keys.length + 1));
+  for (const k of keys) {
+    assert.ok(FORMS[k], `${k} has the words prose names it by`);
+    assert.ok(usesOf(k).length > 0, `${k} is used somewhere`);
+    assert.ok(!relatedOf(k).includes(k));
+  }
+  for (const [rel, html] of pages) {
+    const lang = rel.startsWith('cs/') ? 'cs' : 'en';
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+    assert.match(html, /<link rel="canonical" href="https:[^"]+\/terms\//);
+    assert.match(html, /hreflang="cs"[\s\S]*hreflang="en"|hreflang="en"[\s\S]*hreflang="cs"/);
+    for (const [, a] of html.matchAll(/href="\.\.\/index\.html#([\w-]+)"/g)) assert.ok(page.includes(`id="${a}"`), `${rel} links to #${a}`);
+    for (const [, f] of html.matchAll(/href="([\w-]+\.html)"/g)) assert.ok(pages.some(([r]) => r.endsWith(`terms/${f}`)), `${rel} links to ${f}`);
+  }
+  const f1 = pages.find(([r]) => r === 'terms/micro-f1-and-accuracy.html')[1];
+  assert.match(f1, /id="pr-p"[\s\S]*id="pr-r"/, 'the F1 page carries its model');
+  assert.match(f1, /id="term-table"/);
+  const paired = pages.find(([r]) => r === 'cs/terms/paired-difference.html')[1];
+  assert.match(paired, /id="pair-pick"/);
+  assert.match(paired, /"locale":"cs-CZ"/);
+  // the linker's words: longest first, each leading to a term page
+  const forms = formsJson('cs', 'terms/');
+  for (let i = 1; i < forms.length; i += 1) assert.ok(forms[i - 1][0].length >= forms[i][0].length);
+  for (const [, href] of forms) assert.ok(keys.some((k) => href === `terms/${termSlug(k)}.html`));
+  assert.match(page, /id="term-forms"/);
+  assert.match(page, /class="term-page[^"]*" href="terms\/[\w-]+\.html"/);
+});
+
+test('the site serves the page with every library from its own origin, at the pinned version', async () => {
+  const { LIBRARIES, cdnOf, copyLibraries, selfHosted } = await import('./site.mjs');
+  const { renderPage, VERSIONS } = await import('./page.mjs');
+  const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
+  const html = renderPage(report);
+  // the page as rendered loads each library from the CDN at its pinned version
+  for (const lib of LIBRARIES) assert.ok(html.includes(`"${cdnOf(lib)}"`), lib.name);
+  assert.equal(cdnOf(LIBRARIES[0]), `https://cdn.jsdelivr.net/npm/echarts@${VERSIONS.echarts}/dist/echarts.min.js`);
+  // served from the site: no other origin remains, each library at its own path
+  const served = selfHosted(html);
+  for (const lib of LIBRARIES) {
+    assert.ok(served.includes(`src="${lib.served}"`), lib.served);
+    assert.ok(!served.includes(cdnOf(lib)));
+  }
+  // nothing is loaded from another origin; the canonical and alternate addresses name the site
+  for (const [tag] of served.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="https?:\/\/[^"]*"[^>]*>/g)) {
+    assert.match(tag, /^<link rel="(canonical|alternate)"[^>]*href="https:\/\/majordomus\.dev\//, tag);
+  }
+  // and a page whose remote link loads something is refused
+  assert.throws(() => selfHosted(html.replace('</head>', '<link rel="preload" href="https://x.example/a.js">\n</head>')), /another origin/);
+  // the artifact's web font is left out; the stack falls back to the site's system fonts
+  assert.ok(html.includes('href="https://fonts.googleapis.com'));
+  assert.ok(!served.includes('fonts.googleapis.com'));
+  assert.ok(served.includes('ui-sans-serif,system-ui'));
+  // a description from its headline where the page states none, and never a second one
+  // one description: the page's own when its head writes one, else its headline's
+  assert.equal(served.match(/<meta name="description"/g).length, 1);
+  const bare = html.replace(/<meta name="description"[^>]*>\n?/, '');
+  assert.match(selfHosted(bare), /<meta name="description" content="Within \d+ tokens, Majordomus is [^"]+">/);
+  const described = bare.replace('</head>', '<meta name="description" content="x"></head>');
+  assert.equal(selfHosted(described).split('<meta name="description"').length, 2);
+  assert.ok(!selfHosted(bare.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')).includes('<meta name="description"'));
+  // and it carries the site's own icon, once
+  assert.equal(served.split('<link rel="icon" type="image/svg+xml" href="/favicon.svg">').length, 2);
+  assert.throws(() => selfHosted(html.replace('</head>', '')), /no <\/head> to carry the site icon/);
+  // the site's sections, from its own navbar declaration, in order
+  const { siteBar, siteGroups } = await import('./site.mjs');
+  const nav = fs.readFileSync(new URL('../../../site/data/nav.toml', import.meta.url), 'utf8');
+  const groups = siteGroups(nav);
+  assert.ok(groups.length >= 3);
+  assert.deepEqual(groups[0], { label: nav.match(/^\[\[groups\]\]\nlabel = "([^"]+)"/m)[1], href: nav.match(/^\[\[groups\]\]\nlabel = "[^"]+"\nhref = "([^"]+)"/m)[1] });
+  assert.ok(groups.some((g) => g.href === '/challenge/'));
+  assert.throws(() => siteGroups('# nothing'), /names no section/);
+  assert.deepEqual(siteGroups('[[groups]]\nlabel = "A & B"\nhref = "/a/"\n[[groups]]\nhref = "/b/"\n'), [{ label: 'A & B', href: '/a/' }]);
+  assert.ok(siteBar([{ label: 'A & B', href: '/a/' }]).includes('href="/a/">A &amp; B</a>'));
+  // the mark takes the text's colour, so it shows on a dark page as on a light one
+  const bar = siteBar(groups);
+  assert.match(bar, /<svg[^>]*class="h-6 w-6" aria-hidden="true">/);
+  assert.ok(bar.includes('currentColor') && !bar.includes('/favicon.svg') && !bar.includes('GENERATED FILE'));
+  // the sections in the page's language, in the words the site itself translates them with
+  const { localGroups } = await import('./site.mjs');
+  assert.equal(localGroups(groups, 'en'), groups);
+  assert.equal(localGroups(null, 'cs'), null);
+  const czech = localGroups(groups, 'cs');
+  assert.deepEqual(czech.map((g) => g.href), groups.map((g) => (g.href.startsWith('/') ? `/cs${g.href}` : g.href)));
+  assert.ok(czech.every((g, k) => g.label !== groups[k].label), 'a section keeps its English name on the Czech page');
+  assert.deepEqual(localGroups([{ label: 'No such section', href: 'https://x.example/' }], 'cs'), [{ label: 'No such section', href: 'https://x.example/' }]);
+  // with the bar: above the page, its menu toggled by the site's own navbar script, loaded once
+  const barred = selfHosted(html, groups);
+  assert.ok(barred.indexOf('aria-label="majordomus.dev"') < barred.indexOf('<main'));
+  assert.ok(barred.includes('data-collapse-toggle="navbar-main"') && barred.includes('id="navbar-main"'));
+  assert.equal(barred.split('src="/js/nav.js"').length, 2);
+  for (const g of groups) assert.ok(barred.includes(`href="${g.href}"`), g.href);
+  assert.throws(() => selfHosted(html.replace(/<body[^>]*>/, ''), groups), /no <body> to carry the site bar/);
+  // a page that does not load a library, or loads anything else from another origin, is refused
+  assert.throws(() => selfHosted(html.replace(`"${cdnOf(LIBRARIES[1])}"`, '"/x.js"')), /does not load flowbite from/);
+  assert.throws(() => selfHosted(html.replace('</head>', '<link rel="stylesheet" href="https://example.org/a.css"></head>')),
+    /still loads https:\/\/example\.org\/a\.css from another origin/);
+  // copied from node_modules at the pinned version; another version or none is refused
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-site-'));
+  const mods = path.join(tmp, 'node_modules');
+  const install = (name, version) => {
+    const lib = LIBRARIES.find((l) => l.name === name);
+    fs.mkdirSync(path.join(mods, path.dirname(lib.file)), { recursive: true });
+    fs.writeFileSync(path.join(mods, name, 'package.json'), JSON.stringify({ version }));
+    fs.writeFileSync(path.join(mods, lib.file), `/* ${name} */`);
+  };
+  assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /no echarts at .*; run: npm ci/);
+  for (const lib of LIBRARIES) install(lib.name, VERSIONS[lib.name]);
+  copyLibraries(mods, path.join(tmp, 'static'));
+  for (const lib of LIBRARIES) {
+    assert.equal(fs.readFileSync(path.join(tmp, 'static', lib.served), 'utf8'), `/* ${lib.name} */`);
+  }
+  install('alpinejs', '0.0.1');
+  assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /alpinejs 0\.0\.1 is installed and the page pins/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('on the site the pages carry its share card, its search, its sitemap and its language prefixes', async () => {
+  const { joinSitemap, selfHosted, siteChrome, siteGroups } = await import('./site.mjs');
+  const { CARD, LOCALES, headMeta, languageSwitch } = await import('./explain.mjs');
+  const { termPages, anchorsOf } = await import('./terms.mjs');
+  const { renderPage, designOf, VERSIONS } = await import('./page.mjs');
+  const report = recorded();
+  // the share contract: the site's card at the size its PNG header states, the language's locale
+  // and the other languages' as alternates, from site/i18n/languages.json
+  const png = fs.readFileSync(new URL('../../../site/static/images/social-card.png', import.meta.url));
+  assert.deepEqual([CARD.width, CARD.height], [png.readUInt32BE(16), png.readUInt32BE(20)]);
+  const head = headMeta(report, { title: 'T', description: 'D', lang: 'cs', path: 'terms/budget.html' });
+  assert.match(head, new RegExp(`property="og:locale" content="${LOCALES.cs}"`));
+  assert.match(head, new RegExp(`property="og:locale:alternate" content="${LOCALES.en}"`));
+  assert.match(head, /property="og:image" content="https:\/\/majordomus\.dev\/images\/social-card\.png"/);
+  assert.match(head, new RegExp(`property="og:image:width" content="${CARD.width}"`));
+  assert.match(head, /name="twitter:card" content="summary_large_image"/);
+  assert.match(head, /name="twitter:image:alt" content="T"/);
+  // a budget that held every history whole is marked as selecting nothing, in both languages
+  const { shown } = await import('./datatable.mjs');
+  assert.equal(shown('fits', 1, 'en'), '100.0\u00a0% (no selection)');
+  assert.equal(shown('fits', 1, 'cs'), '100,0\u00a0% (bez výběru)');
+  assert.equal(shown('fits', 0.642, 'en'), '64.2\u00a0%');
+  // every control a reader can use says which behaviour it has (interaction-specs/memory-benchmark)
+  const page = renderPage(report);
+  const pages = [['index.html', page], ...termPages(report, { design: designOf(), versions: VERSIONS, anchors: anchorsOf(page) })];
+  for (const [rel, html] of pages) {
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    for (const [tag] of markup.matchAll(/<(?:button|select|input)\b[^>]*>/g)) assert.match(tag, /data-bench="[a-z-]+"/, `${rel}: ${tag.slice(0, 90)}`);
+  }
+  // the search and the sections as the built homepage of each language renders them
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-chrome-'));
+  assert.equal(siteChrome(tmp, 'en'), null, 'no site built there');
+  const trigger = '<button type="button" data-site-search-open aria-controls="site-search">Hledat</button>';
+  const dialog = '<dialog id="site-search" data-index="/docs/index.json"><input type="search"></dialog>';
+  const script = '<script defer src="https://majordomus.dev/js/search.js"></script>';
+  fs.mkdirSync(path.join(tmp, 'cs'));
+  fs.writeFileSync(path.join(tmp, 'cs', 'index.html'), `<html><body><nav>${trigger}</nav>${dialog}${script}</body></html>`);
+  const chrome = siteChrome(tmp, 'cs');
+  assert.deepEqual(chrome, { trigger, dialog, script });
+  fs.writeFileSync(path.join(tmp, 'index.html'), `<html><body>${trigger}${trigger}${dialog}${script}</body></html>`);
+  assert.throws(() => siteChrome(tmp, 'en'), /carries 2 search trigger\(s\), not one/);
+  const groups = siteGroups(fs.readFileSync(new URL('../../../site/data/nav.toml', import.meta.url), 'utf8'));
+  const served = selfHosted(page, groups, { chrome });
+  assert.ok(served.indexOf(trigger) < served.indexOf('</nav>') && served.indexOf(trigger) > served.indexOf('aria-label="majordomus.dev"'));
+  assert.equal(served.split(dialog).length, 2);
+  assert.ok(served.indexOf(script) < served.indexOf('src="/js/nav.js"'), 'the site\'s own script is not another origin');
+  // the language switch takes the other language's address on the site
+  const sw = selfHosted(`${page.replace('</body>', `${languageSwitch('en')}</body>`)}`, groups);
+  assert.match(sw, /<a class="lang-switch[^"]*" href="\/cs\/benchmarks\/memory\/"/);
+  // the sitemap: each English page and its copies, with hreflang alternates, once
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n</urlset>');
+  const routes = ['/benchmarks/memory/index.html', '/benchmarks/memory/terms/budget.html'];
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 4);
+  const xml = fs.readFileSync(path.join(tmp, 'sitemap.xml'), 'utf8');
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/benchmarks\/memory\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/terms\/budget\.html<\/loc><xhtml:link rel="alternate" hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/terms\/budget\.html"\/>/);
+  assert.match(xml, /hreflang="x-default" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 0, 'twice adds nothing');
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<urlset>');
+  assert.throws(() => joinSitemap(tmp, ['/x.html'], { base: 'https://majordomus.dev', languages: ['en'] }), /no <\/urlset>/);
+  fs.rmSync(path.join(tmp, 'sitemap.xml'));
+  assert.throws(() => joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en'] }), /the site was not built there/);
 });
