@@ -7234,6 +7234,115 @@ fn an_applied_repair_whose_push_is_refused_records_the_class_and_reports_it() {
     );
 }
 
+/// I5028: `prs repair 3437 --apply` ran `scripts/derive` on mbp-2 with 16-27 GiB free, and
+/// the derive built rustc locally. The integrator's derive is placed by the build's own
+/// floor (`MAJORDOMUS_MIN_FREE_MB`, read where `mesh build-cache` reads it): above it, here;
+/// below it, through a declared offload host; below it with none, refused before anything
+/// compiles, with the remedy.
+#[test]
+fn the_build_floor_decides_where_an_integration_derive_runs() {
+    use crate::mesh::build_cache::ensure::floor_breach;
+    use drain::{derive_venue, DeriveVenue, BELOW_BUILD_FLOOR};
+    let target = std::path::Path::new("/work/apps/majordomus-cli/target");
+    let floor = 35 * 1024;
+    // above the floor: built here, whether or not a host is declared
+    for declared in [false, true] {
+        assert_eq!(
+            derive_venue(floor_breach(target, Some(40 * 1024), floor), declared),
+            DeriveVenue::Local
+        );
+    }
+    // a volume that cannot be measured is not refused, as the build's own floor does not
+    assert_eq!(
+        derive_venue(floor_breach(target, None, floor), false),
+        DeriveVenue::Local
+    );
+    // the floor's override lifts it
+    assert_eq!(
+        derive_venue(floor_breach(target, Some(1), 0), false),
+        DeriveVenue::Local
+    );
+    // below the floor with a host declared: offloaded
+    assert_eq!(
+        derive_venue(floor_breach(target, Some(16 * 1024), floor), true),
+        DeriveVenue::Offload
+    );
+    // below the floor with none: refused, never built here, and the remedy is named
+    let DeriveVenue::Refuse(why) =
+        derive_venue(floor_breach(target, Some(16 * 1024), floor), false)
+    else {
+        panic!("below the floor with no host must be refused");
+    };
+    assert!(why.starts_with(BELOW_BUILD_FLOOR), "{why}");
+    for said in [
+        "16384 MB free",
+        "35840 MB floor",
+        "no derive-offload host is declared",
+        "nothing was built here",
+        "scripts/reap-orphans --reclaim",
+        ".ai/repo/offload/",
+        "MAJORDOMUS_MIN_FREE_MB=0",
+    ] {
+        assert!(why.contains(said), "{said:?} not in {why}");
+    }
+}
+
+/// I5028: a refresh refused below the build floor is the repair's own refusal, by name, not
+/// an act that failed.
+#[test]
+fn a_repair_refused_below_the_build_floor_says_so() {
+    struct Floored(World);
+    impl Integrator for Floored {
+        fn observe(&mut self) -> Result<IntegrationQueue, String> {
+            self.0.observe()
+        }
+        fn merge(&mut self, pr: u64, head: &str, method: &str) -> Result<(), String> {
+            self.0.merge(pr, head, method)
+        }
+        fn verify(
+            &mut self,
+            pr: u64,
+            at: &crate::integration::EvaluatedAgainst,
+            method: &str,
+        ) -> Result<drain::Landed, drain::NotLanded> {
+            self.0.verify(pr, at, method)
+        }
+        fn refresh_branch(&mut self, _: &PullRequestAssessment, _: &str) -> Result<String, String> {
+            match drain::derive_venue(Some("16384 MB free".into()), false) {
+                drain::DeriveVenue::Refuse(why) => Err(why),
+                other => panic!("{other:?}"),
+            }
+        }
+        fn close(&mut self, pr: u64, head: &str, comment: &str) -> Result<(), String> {
+            self.0.close(pr, head, comment)
+        }
+        fn record_standing(&mut self, pr: u64, head: &str) -> drain::RecordStanding {
+            self.0.record_standing(pr, head)
+        }
+        fn reopen(&mut self, pr: u64, head: &str, comment: &str) -> Result<(), String> {
+            self.0.reopen(pr, head, comment)
+        }
+    }
+    let root = scratch();
+    let mut w = Floored(repair_world());
+    let r = repair::apply(&root, &mut w, &RepairTarget::Number(1)).unwrap();
+    let RepairOutcome::Refused {
+        refusal: RepairRefusal::BelowBuildFloor { reason },
+    } = &r.outcome
+    else {
+        panic!("{r:?}");
+    };
+    assert!(reason.starts_with(drain::BELOW_BUILD_FLOOR), "{reason}");
+    assert_eq!(
+        trail_actions(&root),
+        ["repair_selected", "repair_attempted", "repair_refused"]
+    );
+    assert_eq!(
+        drain::events(&root)[2].class,
+        Some(drain::FailureClass::PolicyViolation)
+    );
+}
+
 #[test]
 fn a_repair_dry_run_reads_the_recorded_observation_and_writes_nothing() {
     let dir = unique_temp("mj-integration-repair-plan");
@@ -7955,6 +8064,13 @@ fn every_repair_refusal_has_its_class_and_its_sentence() {
             },
             C::PolicyViolation,
             "nothing reached the branch: scripts/derive failed",
+        ),
+        (
+            RepairRefusal::BelowBuildFloor {
+                reason: "below the build floor: 16384 MB free".into(),
+            },
+            C::PolicyViolation,
+            "nothing reached the branch: below the build floor",
         ),
         (
             RepairRefusal::TrailUnwritable {

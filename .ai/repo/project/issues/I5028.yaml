@@ -1,0 +1,37 @@
+id: I5028
+milestone: ci-critical-path
+title: "prs repair --apply derives below the build floor only through an offload host, and otherwise refuses without building"
+slug: prs-repair-honours-the-build-floor
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Make every integration path that derives a merge (prs repair --apply, prs drain --refresh) hold its derive to the build floor the rest of the tooling uses: above it the derive runs here, below it the derive goes through majordomus offload when a host is declared and can take it, and otherwise the act is refused with a named exit code and the remedy, never building locally."
+why: "Observed 2026-12-04 14:43 on mbp-2 (macOS, 16-19 GiB free; the cooperation rule's build floor is 35 GiB free). `majordomus prs repair 3437 --apply`, run by an autonomous Codex worker, ran scripts/derive in .git/majordomus/integration/pr-3437, which ran cargo build locally: a rustc of 9.3 GB RSS for over 6 minutes, swap grew from 28 to 34 GB and free disk fell from 27 to 16 GiB. Nothing refused or offloaded it: the integrator's refresh_branch ran scripts/derive unconditionally, and only the derive's own mj_rust_space_check stood between it and a build."
+current_state: "apps/majordomus-cli/src/integration/drain.rs ForgeIntegrator::refresh_branch merges master in a scratch worktree and runs scripts/derive there with no check of its own. The floor every build is held to is MAJORDOMUS_MIN_FREE_MB (lib/rust_bin.sh mj_rust_space_check, mirrored in Rust by mesh/build_cache/ensure.rs below_floor for mesh build-cache); the integrator does not read it, never offloads, and a failed derive is reported as a generic act_failed with exit 10."
+desired_state: "Before the integrator derives, it measures the volume the build writes to against the same floor (ensure.rs build_floor_mb and below_floor, no second definition). Above the floor it derives here; below it with a derive-offload declaration it sends the scratch worktree's derive through offload::run::offload and commits the staged result; below it with no declaration, or when no declared host can take it, it aborts the merge, builds nothing, and prs repair --apply reports the refusal below_build_floor with the floor, the free space and the remedy and exits 15 (REFUSED)."
+scope:
+  - ".ai/repo/project/issues/I5028.yaml"
+  - "apps/majordomus-cli/src/mesh/build_cache/ensure.rs"
+  - "apps/majordomus-cli/src/integration/drain.rs"
+  - "apps/majordomus-cli/src/integration/repair.rs"
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/commands/prs.rs"
+  - "docs/INTEGRATION.md"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Raising the default of MAJORDOMUS_MIN_FREE_MB to the cooperation rule's 35 GiB: the rule records that this waits on the owner's answer (I3825)"
+  - "lib/rust_bin.sh and scripts/derive's own floor check"
+acceptance_criteria:
+  - "Above the build floor the integrator's derive runs locally, as before"
+  - "Below the floor with a derive-offload host declared, the derive is sent through majordomus offload and nothing is built locally"
+  - "Below the floor with no host, or none that can take it, the act is refused before anything compiles, prs repair --apply exits 15, and the refusal names the floor, the free space and the remedy"
+  - "The floor is read from the existing definition (MAJORDOMUS_MIN_FREE_MB in mesh/build_cache/ensure.rs), not defined a second time"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- build_floor repair_exits_by every_repair_refusal"
+  - "majordomus plan validate"
+evidence_required:
+  - "integration_derive_held_to_the_build_floor"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

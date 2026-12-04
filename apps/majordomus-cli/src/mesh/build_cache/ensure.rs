@@ -182,9 +182,7 @@ impl Machine {
             .clone()
             .unwrap_or_else(|| PathBuf::from("."))
             .join(".config");
-        let min_free_mb = var("MAJORDOMUS_MIN_FREE_MB")
-            .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(DEFAULT_MIN_FREE_MB);
+        let min_free_mb = floor_mb_of(var("MAJORDOMUS_MIN_FREE_MB"));
         Machine {
             cache_dir: cache_dir(home.as_deref(), var("XDG_CACHE_HOME").as_deref()),
             node_file: config.join("majordomus/build-cache.json"),
@@ -321,14 +319,35 @@ fn statvfs_free(p: &Path) -> Option<u64> {
     Some(u64::from(st.f_bavail).saturating_mul(u64::from(st.f_frsize)))
 }
 
+/// The build's free-space floor in MB from the value of `MAJORDOMUS_MIN_FREE_MB`, as
+/// lib/rust_bin.sh reads it: unset or unreadable is the default, 0 disables it.
+fn floor_mb_of(value: Option<String>) -> u64 {
+    value
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(DEFAULT_MIN_FREE_MB)
+}
+
+/// The build's free-space floor in MB on this machine now (`MAJORDOMUS_MIN_FREE_MB`, the
+/// floor lib/rust_bin.sh's `mj_rust_space_check` holds every build to). Any other path of the
+/// executable that builds reads it here, rather than a second definition (I5028).
+pub(crate) fn build_floor_mb() -> u64 {
+    floor_mb_of(std::env::var("MAJORDOMUS_MIN_FREE_MB").ok())
+}
+
 /// Why nothing may be written beside `path` now, or `None` when it may: the build's own
 /// free-space floor (lib/rust_bin.sh, `MAJORDOMUS_MIN_FREE_MB`, 0 disables it). A volume
 /// that cannot be measured is not refused, as the build's floor does not refuse it.
-fn below_floor(path: &Path, floor_mb: u64) -> Option<String> {
+pub(crate) fn below_floor(path: &Path, floor_mb: u64) -> Option<String> {
+    floor_breach(path, free_bytes(path).map(|b| b / (1024 * 1024)), floor_mb)
+}
+
+/// [`below_floor`] over a measurement already taken: `free_mb` is `None` when the volume
+/// could not be measured, which is never a refusal.
+pub(crate) fn floor_breach(path: &Path, free_mb: Option<u64>, floor_mb: u64) -> Option<String> {
     if floor_mb == 0 {
         return None;
     }
-    let free_mb = free_bytes(path)? / (1024 * 1024);
+    let free_mb = free_mb?;
     (free_mb < floor_mb).then(|| {
         format!(
             "{free_mb} MB free on the volume of {}, under the {floor_mb} MB floor (MAJORDOMUS_MIN_FREE_MB)",

@@ -76,6 +76,17 @@ Adding a machine is one entry under `hosts:`. The machine needs ssh access witho
 a checkout of this repository at `remote.checkout` whose `origin` it can fetch, and the
 toolchain `scripts/derive` builds with. `offload probe` is the check that it answers.
 
+## The integrator offloads below the build floor
+
+`prs repair --apply` and `prs drain --refresh` derive a merge of master in a scratch worktree.
+When the volume that derive would build on has less free space than the build floor
+(`MAJORDOMUS_MIN_FREE_MB`, the floor `scripts/derive` itself holds every build to), the
+integrator does not build there: it sends that worktree's derive through this offload, and
+the derived files come back staged into the merge it commits. With no declaration, or when
+no declared host can take it, the act is refused before anything compiles and
+`prs repair --apply` exits 15, naming the floor and the remedy (I5028,
+[INTEGRATION.md](INTEGRATION.md), "Repair").
+
 ## Choosing a host
 
 Every declared host is asked once, over ssh, for the free space under its home and for its
