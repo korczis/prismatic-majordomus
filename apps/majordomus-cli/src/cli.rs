@@ -706,7 +706,7 @@ pub enum WatchdogCommand {
         /// How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so
         #[arg(long)]
         deadline: Option<String>,
-        /// The mesh session it beats and claims under (default carrier-<name>)
+        /// The mesh session it beats and claims under (default `carrier-<name>`)
         #[arg(long)]
         session: Option<String>,
         /// Paths to claim exclusively on the mesh while it runs (the landing claim)

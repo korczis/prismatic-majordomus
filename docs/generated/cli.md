@@ -7376,7 +7376,7 @@ majordomus watchdog carry [OPTIONS] <COMMAND>
 | `--name` | `<NAME>` | required | The carrier's name: release-v1.5.0, landing-3430 |
 | `--state` | `<STATE>` | required | The state this command is: `waiting for master ci` |
 | `--deadline` | `<DEADLINE>` | — | How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so |
-| `--session` | `<SESSION>` | — | The mesh session it beats and claims under (default carrier-<name>) |
+| `--session` | `<SESSION>` | — | The mesh session it beats and claims under (default `carrier-<name>`) |
 | `--claim` | `<CLAIM>` | — | Paths to claim exclusively on the mesh while it runs (the landing claim) |
 | `--kill-after` | `<KILL_AFTER>` | — | End the command when it has run this long: 30, 90s, 45m, 12h |
 | `--last` | flag | — | The last state: record the carrier done when the command succeeds, and release the claim |

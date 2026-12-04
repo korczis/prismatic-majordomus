@@ -1536,21 +1536,21 @@ artifacts:
     format: json
     schema: majordomus/cli/v1
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 1476813
-    sha256: 7eb47ebe90894ae1aa0674de956afb7adba1e3eafd3a5f1841c71e3d3f077772
+    bytes: 1476815
+    sha256: 47ed624969aebeef77fe9357b8ef68957e4dcf88196167addf324ab1c379b057
   - path: docs/generated/cli.md
     document: cli
     format: markdown
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 647918
-    sha256: 00f1581a4407292210f5b799a1966a640b8ecfa332a858ef984f1062ca8fad32
+    bytes: 647920
+    sha256: b66992d4000447683b4a32d474c136e80dfe96cb10092c56f074228c000b82ce
   - path: docs/generated/cli.yaml
     document: cli
     format: yaml
     schema: majordomus/cli/v1
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 1158628
-    sha256: 4c4a8ce8b17c618c222b6ae0a47325e47236ec787938e4063cdb47577e8edbf0
+    bytes: 1158630
+    sha256: 7071813cb740fbb7afd5b9f8c6fbc606c98b3be46d1ec1ecf2a79eea1f015d8c
   - path: docs/generated/design.json
     document: design
     format: json
@@ -2422,8 +2422,8 @@ artifacts:
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9662237
-    sha256: 32c74e5b6ca02eeedfb14d9011558d550375219dcce8f5b4d1f905fd51546484
+    bytes: 9662239
+    sha256: 347cda226361ef3337ba46cffde1f7de120977eb4ec458b1de4b86ffece2818b
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
