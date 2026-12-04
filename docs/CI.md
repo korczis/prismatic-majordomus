@@ -206,6 +206,15 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+`scripts/ci/shell-lint` declares the shellcheck it is written against (`SHELLCHECK_VERSION`)
+and prints the installed version beside it before the first finding, because two versions
+judge one file differently. The structure jobs install exactly that version from shellcheck's
+own release, reading the number from shell-lint, never the runner image's package; in CI
+any other version is refused before linting (exit 13), and a local run with another version
+warns by both names. To match CI locally, install the declared release (`brew install
+shellcheck` while its formula is that version). Case 26 holds the pin and refuses an unpinned
+install (I2639).
+
 The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
 hand-written document names, and every relative link and fragment it carries, resolves
 (`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
@@ -357,7 +366,7 @@ filesystem.
 | npm (`actions/setup-node`) | the npm cache for `npm ci` | OS, `package-lock.json` hash | the lock file changes | restored from master when a branch has none |
 | Rust (`Swatinem/rust-cache`, `.github/actions/setup-rust`) | the cargo registry, the git checkouts of dependencies, `target/` | job, OS, toolchain, `Cargo.lock` | the lock file or the toolchain changes; a red job saves nothing | per job, restored from master when a branch has none |
 
-Nothing else is cached: Zola is one download, shellcheck one package, Chrome is on the
+Nothing else is cached: Zola is one download, shellcheck one download, Chrome is on the
 runner image. What a cache holds is never a source of truth: every gate reads the checkout.
 
 | artifact | from | for | retention |

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 9/10 | 1 | 0 | 0 | 0 | 3 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
+| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 9/10 | 0 | 0 | 0 | 1 | 3 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
 
 ## Issues
 
@@ -17,7 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I2161](https://majordomus.dev/plan/i2161/) | DONE | 0 | — | No answer, log line or mesh frame carries a credential the redactor knows |
 | [I2162](https://majordomus.dev/plan/i2162/) | DONE | 0 | — | A released archive, installed, serves a foreign repository over the shared server in CI |
-| [I2639](https://majordomus.dev/plan/i2639/) | READY | 0 | — | shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter |
+| [I2639](https://majordomus.dev/plan/i2639/) | VERIFY | 0 | — | shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter |
 | [I2640](https://majordomus.dev/plan/i2640/) | CANCELLED | 0 | — | The pages gate holds its verdict while a deploy of the judged commit is in flight |
 | [I2641](https://majordomus.dev/plan/i2641/) | CANCELLED | 0 | — | The UI audit retries one unreachable visit and names the cause in its log |
 | [I2642](https://majordomus.dev/plan/i2642/) | CANCELLED | 0 | — | The ui job's bound has room: the audit's budget is measured, its margin is reported, and a shrinking margin warns before it is a timeout |
@@ -35,51 +35,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3090` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3091` | requires no evidence; nothing gates its completion |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I2662; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2720; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2723; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2826; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I2867; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2918; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2919; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3005; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3120; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3241; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .ai/repo/project/issues/I2639.yaml with I3246; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .ai/repo/project/issues/I2639.yaml with I3373; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3799; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3930; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3931; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3934; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3936; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4357; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I4460; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares scripts/ci/shell-lint with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I4524; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4532; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares scripts/ci/shell-lint with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4866; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |

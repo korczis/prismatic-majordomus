@@ -42165,12 +42165,16 @@
             ".ai/repo/project/issues/I2639.yaml"
           ],
           "slug": "shell-lint-names-the-shellcheck-version-it-needs",
-          "updated_at": "2026-10-13",
+          "started_at": "2026-12-04T14:41:51Z",
+          "started_event": "sha256:46f1b2d46ca6afd73d391f68d253af30f2c15be005f586bf78d3480738d5a832",
+          "updated_at": "2026-12-04T14:42:38Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/ci/shell-lint",
             "MJ_TEST_JOBS=2 bash test/run.sh 26_ci_wiring"
-          ]
+          ],
+          "verified_at": "2026-12-04T14:42:38Z",
+          "verified_event": "sha256:253da45e58d017d128e4bd3a61b7179d6d9b540fdd7775ac84cfbbd547b2869e"
         }
       },
       {

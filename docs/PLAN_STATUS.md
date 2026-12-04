@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `145950616990`.
+Generated from canonical inputs `3f2e44f2a13d`.
 
 ## Milestones
 
@@ -54,7 +54,7 @@ Generated from canonical inputs `145950616990`.
 | [an-inference-names-its-source-and-budget](https://majordomus.dev/plan/an-inference-names-its-source-and-budget/) | BLOCKED | 0/9 | 0 | 9 | 0 | 0 | 0 | Each consultation is attributable, and independence is counted by a defined source. Peer critique reviews the evidence. A spent budget decides locally and says so, and consultation usage is economics data with its class. The pack's routing levels are documented as the existing plan outcomes. Hook closures are checked to reach no model. Reuse holds only while its evidence holds, and a poisoned answer stays data. | [`plan-status/an-inference-names-its-source-and-budget.md`](plan-status/an-inference-names-its-source-and-budget.md) |
 | [an-outcome-becomes-a-reviewed-plan](https://majordomus.dev/plan/an-outcome-becomes-a-reviewed-plan/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | A desired outcome enters as a typed draft: one document holding a draft intent, its gap, its milestones and the issues with what each serves and depends on. intent draft brief derives what the repository already holds about the outcome; intent draft check judges a draft with the same derivations that judge the tree, as if it were written, and writes nothing; intent draft apply writes a checked draft as records with identities allocated above the high-water mark, and refuses an unchecked one. An advisor may write the draft from the brief; without one a person or a worker writes it, and the check is the same. | [`plan-status/an-outcome-becomes-a-reviewed-plan.md`](plan-status/an-outcome-becomes-a-reviewed-plan.md) |
 | [an-unmet-criterion-is-drafted-into-work](https://majordomus.dev/plan/an-unmet-criterion-is-drafted-into-work/) | PLANNED | 0/5 | 1 | 4 | 0 | 0 | 0 | `majordomus-cli intent draft gap <intent>` prints a gap record whose conditions are derived from the evidence at the presented commit, with every observation citing the ledger execution or claim it read; `majordomus-cli intent draft plan <intent>` prints one issue draft per criterion no live issue serves, with an identity derived from the intent and the criterion, so a rerun on unchanged inputs prints the same bytes and a criterion already served prints nothing; `majordomus-cli intent next` names the next READY issue that serves an unmet criterion and whose binding would be accepted, with why each issue ranked above it was passed over; and an intent under which tasks keep finishing while no criterion changes state is named stalled. Every draft is a read: nothing is written, and a draft becomes a record only through the worker's own commit. | [`plan-status/an-unmet-criterion-is-drafted-into-work.md`](plan-status/an-unmet-criterion-is-drafted-into-work.md) |
-| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 9/10 | 1 | 0 | 0 | 0 | 3 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. | [`plan-status/architecture-is-enforced.md`](plan-status/architecture-is-enforced.md) |
+| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 9/10 | 0 | 0 | 0 | 1 | 3 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. | [`plan-status/architecture-is-enforced.md`](plan-status/architecture-is-enforced.md) |
 | [automation](https://majordomus.dev/plan/automation/) | ACTIVE | 3/9 | 4 | 2 | 0 | 0 | 0 | A capability may be scripted (ADR 0069): a Rhai script inside the Rust executable orchestrates typed capabilities through the one registry, reaches every surface by the projections that already exist, runs in a sandbox with a declared and enforced effect ceiling, and shell shrinks by migration under a gate that refuses new shell without a declared exemption. | [`plan-status/automation.md`](plan-status/automation.md) |
 | [browser-compute](https://majordomus.dev/plan/browser-compute/) | DONE | 1/1 | 0 | 0 | 0 | 0 | 0 | One portable core runs on the host and as wasm32 in a browser, held by one executed fixture; the server verifies a browser's result by recomputing it; recording browser results, enrollment and community compute follow only once the owner decides how a remote browser is authenticated and narrowly granted a task (ADR 0170). | [`plan-status/browser-compute.md`](plan-status/browser-compute.md) |
 | [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/9 | 0 | 9 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. | [`plan-status/builds-reuse-the-mesh-cache.md`](plan-status/builds-reuse-the-mesh-cache.md) |
@@ -197,7 +197,6 @@ Generated from canonical inputs `145950616990`.
 - `I2487` (development-runtime, wave 2) — A screen is streamed, and one stream tells an open page which readings changed
 - `I2488` (development-runtime, wave 2) — The HTTP stack is chosen by measurement: the same routes and several hundred open streams on tiny_http and on axum
 - `I2521` (a-derive-does-only-the-work-its-inputs-changed, wave 0) — What a derive costs is measured per stage and per kind of change, and every file a stage reads is listed
-- `I2639` (architecture-is-enforced, wave 0) — shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter
 - `I2654` (surfaces-never-disagree, wave 1) — A chart is held to its table by a gate, and the tables that are measured series are drawn
 - `I2655` (surfaces-never-disagree, wave 1) — The homepage decides whether it carries a derived figure, within its declared story and budget
 - `I2656` (surfaces-never-disagree, wave 1) — The diagram viewer serves the Cockpit and majordomus ui, and a node that is a repository file links to its source
@@ -590,7 +589,7 @@ Generated from canonical inputs `145950616990`.
 
 ## Findings
 
-13107 finding(s), each on the page of the milestone its subject is or belongs to:
+13050 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -617,19 +616,19 @@ Generated from canonical inputs `145950616990`.
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 62 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 32 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 4 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 835 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 832 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 19 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 191 |
-| [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 50 |
+| [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 113 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 33 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 517 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 515 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 42 |
-| [`development-runtime`](plan-status/development-runtime.md) | 1134 |
+| [`development-runtime`](plan-status/development-runtime.md) | 1131 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 48 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 64 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
@@ -644,7 +643,7 @@ Generated from canonical inputs `145950616990`.
 | [`intent-planning`](plan-status/intent-planning.md) | 13 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 134 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 264 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 263 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 20 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 76 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 243 |

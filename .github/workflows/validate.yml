@@ -405,7 +405,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      # The shellcheck scripts/ci/shell-lint declares, not the runner image's package (I2639):
+      # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
+      - name: pinned shellcheck
+        run: |
+          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
+          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
+            | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
+          shellcheck --version
       # `generation-converges` runs the generator, and the editor projection is one of its
       # targets: it reads the tracked justfile's recipes through `just --dump` (ADR 0140) and
       # refuses without it, so this job owes `just` exactly as the jobs that set Rust up do.
@@ -489,7 +497,15 @@ jobs:
         timeout-minutes: 10
         with:
           fetch-depth: 0
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      # The shellcheck scripts/ci/shell-lint declares, not the runner image's package (I2639):
+      # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
+      - name: pinned shellcheck
+        run: |
+          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
+          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
+            | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
+          shellcheck --version
       - uses: taiki-e/install-action@v2
         with:
           tool: just

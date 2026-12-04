@@ -2,11 +2,17 @@
 # shell-lint — the syntax and shellcheck gate, the same command here and in CI: bash -n over
 # the tool, the library, the harness and every case; shellcheck -x -s bash -S warning over
 # the tool, the scripts and every case. Exit 0 clean, non-zero on the first finding, 12
-# when shellcheck is not installed (the gate needs it; a missing linter is not a pass).
+# when shellcheck is not installed (the gate needs it; a missing linter is not a pass), 13 in
+# CI when the installed shellcheck is not the one declared below.
 #
 #   scripts/ci/shell-lint            lint everything
 #   scripts/ci/shell-lint --list     print what it would lint, one path per line
 set -eu
+# The shellcheck this gate is written against, and the one CI installs: the structure jobs of
+# .github/workflows/validate.yml read this line, so the number is written once (I2639). Two
+# versions judge the same file differently (0.10.0 reports an SC2015 shape 0.11.0 does not),
+# so a local run with another version warns by name of both, and a run in CI refuses to lint.
+SHELLCHECK_VERSION=0.11.0
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # What is linted is discovered, not listed: every tracked file under bin/, lib/, scripts/
@@ -36,8 +42,16 @@ scripts="$(shell_files | tr '\n' ' ')"
 echo "==> bash -n"
 # shellcheck disable=SC2086
 for f in $scripts test/cases/*.sh; do bash -n "$f" || { echo "shell-lint: syntax: $f"; exit 1; }; done
-command -v shellcheck >/dev/null || { echo "shell-lint: shellcheck is required (brew install shellcheck / apt-get install shellcheck)" >&2; exit 12; }
-echo "==> shellcheck"
+command -v shellcheck >/dev/null || { echo "shell-lint: shellcheck $SHELLCHECK_VERSION is required (brew install shellcheck, or its release from github.com/koalaman/shellcheck)" >&2; exit 12; }
+found_version="$(shellcheck --version | sed -n 's/^version: //p')"
+echo "==> shellcheck ${found_version:-unknown} (declared $SHELLCHECK_VERSION)"
+if [ "$found_version" != "$SHELLCHECK_VERSION" ]; then
+  if [ -n "${CI:-}" ]; then
+    echo "shell-lint: shellcheck ${found_version:-unknown} is installed and $SHELLCHECK_VERSION is declared: CI lints only with the declared version" >&2
+    exit 13
+  fi
+  echo "shell-lint: WARNING: shellcheck ${found_version:-unknown} is installed and $SHELLCHECK_VERSION is declared; CI judges with $SHELLCHECK_VERSION and may disagree with this run" >&2
+fi
 # Every file is linted on its own, so the files are dealt in batches over a bounded pool
 # rather than one process at a time: serially the cases alone took 403 s on a 4-vCPU runner.
 # A batch writes its findings and its exit status to files of its own, and they are read in
