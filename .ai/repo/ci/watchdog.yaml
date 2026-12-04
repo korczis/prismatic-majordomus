@@ -19,7 +19,9 @@ version: 1
 # off GitHub (apps/majordomus-cli/assets/watchdog/).
 trigger:
   branch: master
-  schedule: '7,22,37,52 * * * *'
+  schedule: '3,18,33,48 * * * *'
+  # four minutes before release-path's own schedule (7,22,37,52), never on the same minute:
+  # two scheduled workflows queued together add to the very queue the watchdog watches
 
 report:
   command: majordomus watchdog act --mention "$GITHUB_REPOSITORY_OWNER"

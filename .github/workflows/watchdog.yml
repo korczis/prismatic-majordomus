@@ -9,7 +9,7 @@
 name: watchdog
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
