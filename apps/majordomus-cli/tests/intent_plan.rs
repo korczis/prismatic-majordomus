@@ -13,6 +13,13 @@ use serde_json::{json, Value};
 
 /// One MCP tool call over stdio; the structured content of its answer.
 fn tool(f: &Fixture, name: &str, arguments: Value) -> Value {
+    let last = tool_result(f, name, arguments);
+    assert_eq!(last["result"]["isError"], false, "{name}: {last}");
+    last["result"]["structuredContent"].clone()
+}
+
+/// One MCP tool call over stdio; the whole JSON-RPC answer, an error included.
+fn tool_result(f: &Fixture, name: &str, arguments: Value) -> Value {
     let mut child = common::majordomus()
         .arg("mcp")
         .env("MAJORDOMUS_SHARE", common::dist_share())
@@ -28,14 +35,12 @@ fn tool(f: &Fixture, name: &str, arguments: Value) -> Value {
         writeln!(stdin, "{}", json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": name, "arguments": arguments } })).unwrap();
     }
     let out = child.wait_with_output().unwrap();
-    let last = String::from_utf8(out.stdout)
+    String::from_utf8(out.stdout)
         .unwrap()
         .lines()
         .last()
         .map(|l| serde_json::from_str::<Value>(l).unwrap())
-        .unwrap();
-    assert_eq!(last["result"]["isError"], false, "{name}: {last}");
-    last["result"]["structuredContent"].clone()
+        .unwrap()
 }
 
 fn cli_json(f: &Fixture, args: &[&str]) -> (i32, Value) {
@@ -312,4 +317,103 @@ findings:
     f.commit("resolve the blocker");
     let (code, out, _) = run_in(&f.root(), &["intent", "validate"], "");
     assert_eq!(code, 0, "a resolved critique lets the work run:\n{out}");
+}
+
+#[test]
+fn an_invalid_critique_or_gap_is_named_and_never_read_as_missing() {
+    let f = Fixture::new();
+    // planned work, no critique file at all: the warning, unchanged
+    assert!(
+        has(&f, "plan_not_critiqued", "fixture-intent"),
+        "{:?}",
+        findings(&f)
+    );
+
+    // a critique whose finding class is outside the critique/v1 enum, under another file name
+    f.write(
+        ".ai/repo/project/critiques/fixture-current.yaml",
+        "intent: fixture-intent
+reviewed_at: HEAD
+reviewed_by: the test
+findings:
+  - id: wide
+    class: scope_creep
+    subject: fixture-intent#the-case-passes
+    finding: The plan does too much
+    blocking: false
+    resolution:
+      state: open
+",
+    );
+    f.write(
+        ".ai/repo/project/gaps/fixture-intent.yaml",
+        "intent: fixture-intent
+observed_at: HEAD
+conditions:
+  - criterion: the-case-passes
+    state: done
+",
+    );
+    f.commit("an invalid critique and an invalid gap");
+    let got = findings(&f);
+    assert!(
+        !has(&f, "plan_not_critiqued", "fixture-intent"),
+        "an invalid critique is not a missing one: {got:?}"
+    );
+    assert!(has(&f, "critique_invalid", "fixture-intent"), "{got:?}");
+    assert!(has(&f, "gap_invalid", "fixture-intent"), "{got:?}");
+
+    let (code, out, _) = run_in(&f.root(), &["intent", "validate"], "");
+    assert_eq!(code, 10, "{out}");
+    let line = out
+        .lines()
+        .find(|l| l.starts_with("FAIL critique_invalid"))
+        .unwrap_or_else(|| panic!("no critique_invalid line:\n{out}"));
+    assert!(
+        line.contains("fixture-intent: .ai/repo/project/critiques/fixture-current.yaml: schema 'majordomus.critique/v1'")
+            && line.contains("findings.0.class"),
+        "{line}"
+    );
+    assert!(
+        out.lines().any(|l| l.starts_with("FAIL gap_invalid")
+            && l.contains(".ai/repo/project/gaps/fixture-intent.yaml")),
+        "{out}"
+    );
+
+    // the capability answers the same findings as the command line
+    let validated = tool(&f, "majordomus_intent_validate", json!({}));
+    let codes: Vec<&str> = validated["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|x| x["code"].as_str())
+        .collect();
+    assert!(codes.contains(&"critique_invalid"), "{validated}");
+    assert!(!codes.contains(&"plan_not_critiqued"), "{validated}");
+
+    // with binding required, the start of work serving the intent is refused, naming why
+    let mut policy = std::fs::read_to_string(f.path(".ai/repo/policy.yaml")).unwrap();
+    policy.push_str("\nintent:\n  binding: required\n");
+    f.write(".ai/repo/policy.yaml", &policy);
+    f.commit("binding is required");
+    // the start is the transition's, through the built executable's MCP projection
+    let answer = tool_result(
+        &f,
+        "majordomus_plan_transition",
+        json!({ "issue": "I0001", "transition": "start" }),
+    );
+    let said = answer.to_string();
+    assert!(
+        answer["error"].is_object() || answer["result"]["isError"] == true,
+        "the start was not refused: {said}"
+    );
+    assert!(
+        said.contains("may not start") && said.contains("critique_invalid"),
+        "the refusal does not name critique_invalid: {said}"
+    );
+    let issue = std::fs::read_to_string(f.path(".ai/repo/project/issues/I0001.yaml")).unwrap();
+    assert!(
+        !issue.contains("started_at"),
+        "the refused start stamped the issue"
+    );
 }

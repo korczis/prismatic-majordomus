@@ -185,6 +185,28 @@ grep -q '^started_event: sha256:' .ai/repo/project/issues/I0001.yaml \
 commit "start without a critique"
 refused "execution before critique" executing_without_critique
 
+# --- a critique that fails its schema is named, with its file and the failing path, and is
+#     never read as no critique at all (I4321)
+cat > .ai/repo/project/critiques/probe.yaml <<'YAML'
+intent: probe
+reviewed_at: HEAD
+reviewed_by: case 386
+findings:
+  - id: too-wide
+    class: scope_creep
+    subject: probe#works
+    finding: The plan does more than the intent asks
+    blocking: false
+    resolution:
+      state: open
+YAML
+commit "an invalid critique"
+refused "an invalid critique" critique_invalid
+expect_grep "FAIL critique_invalid  probe: .ai/repo/project/critiques/probe.yaml: schema 'majordomus.critique/v1': .*findings.0.class" \
+  || { echo "    critique_invalid does not name the file and the failing path"; exit 1; }
+expect_no_grep 'plan_not_critiqued|executing_without_critique' \
+  || { echo "    an invalid critique was read as no critique"; exit 1; }
+
 # --- a critique with an open blocking finding still refuses the started work
 cat > .ai/repo/project/critiques/probe.yaml <<'YAML'
 intent: probe

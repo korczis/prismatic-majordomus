@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `a6a0132e70f0`.
+Generated from canonical inputs `227bc4ae6a07`.
 
 ## Milestones
 
@@ -87,7 +87,7 @@ Generated from canonical inputs `a6a0132e70f0`.
 | [intent-bound-work](https://majordomus.dev/plan/intent-bound-work/) | ACTIVE | 5/6 | 1 | 0 | 0 | 0 | 0 | `start` names an issue, an intent or a declared exemption, asks the binding capability what the task serves, and refuses a refused binding where the policy requires binding. The task record carries what was named and the revision it resolved at. `context` briefs the worker from the binding, `handover` pins the revision, and `handover --resolve` reports drift. | [`plan-status/intent-bound-work.md`](plan-status/intent-bound-work.md) |
 | [intent-intake](https://majordomus.dev/plan/intent-intake/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | A campaign revision's requirements get content-derived identities, are classified against the existing intents and issues into a draft, a later revision reports only the criteria whose source changed, and every intent shows the segments it was derived from. | [`plan-status/intent-intake.md`](plan-status/intent-intake.md) |
 | [intent-lifecycle](https://majordomus.dev/plan/intent-lifecycle/) | ACTIVE | 2/6 | 4 | 0 | 0 | 0 | 0 | An intent is a typed record above the milestones that realise it: a statement, its invariants, and satisfaction criteria each naming the evidence that settles it. Its stage is derived from the plan's milestone status and its satisfaction from the evidence ledger, never stored. A gate refuses an intent that names no milestone or evidence that resolves to nothing, a session's preflight names the intent its work serves or refuses, the Cockpit shows intents with measured and enforced coverage of its scripts, and a milestone closes on GitHub only when the intents it serves are satisfied. | [`plan-status/intent-lifecycle.md`](plan-status/intent-lifecycle.md) |
-| [intent-planning](https://majordomus.dev/plan/intent-planning/) | ACTIVE | 2/3 | 1 | 0 | 0 | 0 | 0 | An issue names the intent criteria it serves; coverage of every criterion is derived from the plan and refused when a criterion has no work or work has no purpose. The gap a worker observed and the critique of the plan are typed records validated against the intent and the plan, and work does not start on an intent whose plan was never critiqued or has an open blocking finding. | [`plan-status/intent-planning.md`](plan-status/intent-planning.md) |
+| [intent-planning](https://majordomus.dev/plan/intent-planning/) | ACTIVE | 2/3 | 0 | 0 | 0 | 1 | 0 | An issue names the intent criteria it serves; coverage of every criterion is derived from the plan and refused when a criterion has no work or work has no purpose. The gap a worker observed and the critique of the plan are typed records validated against the intent and the plan, and work does not start on an intent whose plan was never critiqued or has an open blocking finding. | [`plan-status/intent-planning.md`](plan-status/intent-planning.md) |
 | [knowledge-acts-on-what-it-learns](https://majordomus.dev/plan/knowledge-acts-on-what-it-learns/) | PLANNED | 0/6 | 4 | 2 | 0 | 0 | 0 | Friction is measured and then derived; each boundary records an evolve readiness verdict the next session is told; evolve output does not feed itself; outcomes are measured; a curated note whose source moved is flagged. | [`plan-status/knowledge-acts-on-what-it-learns.md`](plan-status/knowledge-acts-on-what-it-learns.md) |
 | [knowledge-is-reconciled-before-it-is-reviewed](https://majordomus.dev/plan/knowledge-is-reconciled-before-it-is-reviewed/) | BLOCKED | 0/6 | 0 | 6 | 0 | 0 | 0 | A known fact gets one candidate. Each candidate group names what already speaks about its subject, read from the entity layer rather than from a second derivation. A promotion needs a resolvable reference and records it. An observation can cite the review that found it. | [`plan-status/knowledge-is-reconciled-before-it-is-reviewed.md`](plan-status/knowledge-is-reconciled-before-it-is-reviewed.md) |
 | [landing-survives-any-session](https://majordomus.dev/plan/landing-survives-any-session/) | ACTIVE | 1/8 | 3 | 4 | 0 | 0 | 0 | Landing green work on master never waits on a person or on one session staying alive. | [`plan-status/landing-survives-any-session.md`](plan-status/landing-survives-any-session.md) |
@@ -416,7 +416,6 @@ Generated from canonical inputs `a6a0132e70f0`.
 - `I4307` (a-finding-is-tracked-to-its-issue, wave 0) — A proposed ADR 0228 writes the highlighter's licence boundary down: syntect in the executable, giallo only inside Zola's build
 - `I4309` (a-review-is-published-at-its-commit, wave 0) — A finding carries severity, a verification state and its measured commit, and a critical or high finding without a plan issue is refused by a rule and its gate
 - `I4316` (a-review-is-published-at-its-commit, wave 0) — New review surfaces start from a Flowbite Pro block, adapted, with every colour and type value read from the --mj-* tokens and no Pro source in the tree
-- `I4321` (intent-planning, wave 0) — A critique or gap file that fails its schema is named by intent validate, and never reads as no critique
 - `I4322` (surfaces-never-disagree, wave 0) — plan validate and intent validate read the project through one discovery rule, and a record left untracked is named
 - `I4323` (failure-is-visible, wave 0) — A full disk is one finding in doctor and in the pre-commit hook, and no check it breaks prescribes majordomus update
 - `I4325` (test-evidence, wave 0) — node:test and Playwright are runners in code, so a claim proven by an adopter's JavaScript suite can be recorded, and an unproven intent names the runner set as its cause
@@ -590,13 +589,13 @@ Generated from canonical inputs `a6a0132e70f0`.
 
 ## Findings
 
-13068 finding(s), each on the page of the milestone its subject is or belongs to:
+13014 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 39 |
 | [`M003`](plan-status/M003.md) | 10 |
-| [`M004`](plan-status/M004.md) | 359 |
+| [`M004`](plan-status/M004.md) | 358 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 292 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 141 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 271 |
@@ -609,27 +608,27 @@ Generated from canonical inputs `a6a0132e70f0`.
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 88 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 182 |
-| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 74 |
+| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 72 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
-| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 477 |
+| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 475 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 89 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 186 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 62 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 32 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 4 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 832 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 829 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 19 |
-| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 192 |
+| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 191 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 113 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 33 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 515 |
-| [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 513 |
+| [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 7 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 42 |
-| [`development-runtime`](plan-status/development-runtime.md) | 1131 |
+| [`development-runtime`](plan-status/development-runtime.md) | 1127 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 48 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 64 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
@@ -638,13 +637,12 @@ Generated from canonical inputs `a6a0132e70f0`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 39 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 74 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4361 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4345 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 2 |
-| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 21 |
-| [`intent-planning`](plan-status/intent-planning.md) | 13 |
+| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 20 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 134 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 263 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 262 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 20 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 76 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 243 |
@@ -658,8 +656,8 @@ Generated from canonical inputs `a6a0132e70f0`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 53 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 60 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 664 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 486 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 661 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 484 |
 | [`test-evidence`](plan-status/test-evidence.md) | 23 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 1 |
@@ -670,6 +668,6 @@ Generated from canonical inputs `a6a0132e70f0`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 9 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 24 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 322 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 320 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 56 |

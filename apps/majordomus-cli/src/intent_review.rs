@@ -21,6 +21,11 @@
 //! issue must name an issue that exists and serves the intent. And no issue serving an intent
 //! may have started while the intent has no critique, or while a blocking finding is open.
 //!
+//! A gap or critique file that fails its schema never becomes a record: the index refuses it
+//! and keeps only a diagnostic. The review reads those diagnostics as [`InvalidRecord`]s and
+//! names each file as `gap_invalid` or `critique_invalid` against the intent it declares, so
+//! an invalid critique is never mistaken for a missing one (`plan_not_critiqued`).
+//!
 //! Every function here is pure over parsed records, the intent outlines and the plan.
 //!
 //! ```
@@ -45,7 +50,7 @@
 //!     "observations": [{"id": "o1", "statement": "nothing there", "source": "file:src"}],
 //!     "conditions": [{"criterion": "a", "state": "missing", "observations": ["o1"]}],
 //! }));
-//! let findings = review(&[intent], &plan, &[gap], &[]);
+//! let findings = review(&[intent], &plan, &[gap], &[], &[]);
 //! assert!(findings.iter().any(|f| f.code == "gap_criterion_unanswered" && f.subject == "x#b"));
 //! ```
 
@@ -64,6 +69,16 @@ use crate::plan::Plan;
 pub const GAP: &str = "gap";
 /// The kind of a critique record.
 pub const CRITIQUE: &str = "critique";
+
+/// The directory gap records live in, repository-relative.
+pub const GAPS_DIR: &str = ".ai/repo/project/gaps";
+/// The directory critique records live in, repository-relative.
+pub const CRITIQUES_DIR: &str = ".ai/repo/project/critiques";
+
+/// The finding of a critique file the index refused.
+pub const CRITIQUE_INVALID: &str = "critique_invalid";
+/// The finding of a gap file the index refused.
+pub const GAP_INVALID: &str = "gap_invalid";
 
 // ---------------------------------------------------------------- the records as authored
 
@@ -508,6 +523,101 @@ impl CritiqueRecord {
     }
 }
 
+/// A gap or critique file the index refused — it failed its schema, or could not be read as
+/// one — so no record of it reaches the review. It is kept beside the records so that the
+/// review names the file, rather than read its absence as no gap or no critique at all.
+///
+/// ```
+/// use majordomus_cli::intent_review::{InvalidRecord, CRITIQUE};
+/// let r = InvalidRecord::from_diagnostic(
+///     ".ai/repo/project/critiques/ui-current.yaml",
+///     Some("intent: ui\n"),
+///     "schema 'majordomus.critique/v1': findings.5.class: not in enum",
+/// )
+/// .unwrap();
+/// assert_eq!((r.kind, r.intent.as_str()), (CRITIQUE, "ui"));
+/// // a file that could not be read is attributed to its stem
+/// let r = InvalidRecord::from_diagnostic(
+///     ".ai/repo/project/critiques/ui-current.yaml", None, "malformed").unwrap();
+/// assert_eq!(r.intent, "ui-current");
+/// // a diagnostic of any other file is not one
+/// assert!(InvalidRecord::from_diagnostic("docs/x.md", None, "m").is_none());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InvalidRecord {
+    /// [`GAP`] or [`CRITIQUE`]: the directory the file lies under.
+    pub kind: &'static str,
+    /// The intent the file declares: its `intent:` when the YAML parses, else the file stem.
+    pub intent: String,
+    /// The file, repository-relative.
+    pub source: String,
+    /// What the index found wrong with it.
+    pub message: String,
+}
+
+impl InvalidRecord {
+    /// The invalid record a diagnostic on `path` names, given the file's text when it could
+    /// be read; `None` when the path lies under neither the gap nor the critique directory.
+    pub fn from_diagnostic(
+        path: &str,
+        content: Option<&str>,
+        message: &str,
+    ) -> Option<InvalidRecord> {
+        let under = |dir: &str| path.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+        let kind = if under(CRITIQUES_DIR) {
+            CRITIQUE
+        } else if under(GAPS_DIR) {
+            GAP
+        } else {
+            return None;
+        };
+        let declared = content
+            .and_then(|t| crate::metadata::yaml::parse_mapping(t).ok())
+            .and_then(|m| m.get("intent").and_then(Value::as_str).map(str::to_string))
+            .filter(|i| !i.trim().is_empty());
+        let intent = declared.unwrap_or_else(|| {
+            std::path::Path::new(path)
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        });
+        Some(InvalidRecord {
+            kind,
+            intent,
+            source: path.to_string(),
+            message: message.to_string(),
+        })
+    }
+
+    /// Every gap or critique file the index refused, from its error diagnostics, in path
+    /// order. The file is read again only to learn the intent it declares.
+    ///
+    /// ```
+    /// use majordomus_cli::index::Index;
+    /// use majordomus_cli::intent_review::InvalidRecord;
+    /// # fn demo(index: &Index) {
+    /// let invalid = InvalidRecord::all(index);
+    /// assert!(invalid.windows(2).all(|w| w[0].source <= w[1].source));
+    /// # }
+    /// ```
+    pub fn all(index: &Index) -> Vec<InvalidRecord> {
+        let root = std::path::Path::new(&index.repository.root);
+        let mut out: Vec<InvalidRecord> = index
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == crate::Severity::Error)
+            .filter_map(|d| {
+                let path = d.path.as_deref()?;
+                let content = std::fs::read_to_string(root.join(path)).ok();
+                InvalidRecord::from_diagnostic(path, content.as_deref(), &d.message)
+            })
+            .collect();
+        out.sort_by(|a, b| (&a.source, &a.message).cmp(&(&b.source, &b.message)));
+        out.dedup();
+        out
+    }
+}
+
 // ---------------------------------------------------------------- the judgement
 
 struct Findings(Vec<IntentFinding>);
@@ -579,7 +689,7 @@ pub fn observed_satisfied(gaps: &[GapRecord]) -> BTreeMap<String, Vec<String>> {
 ///     ..Default::default()
 /// };
 /// // I1 has started, and no critique of this intent's plan was ever recorded
-/// let findings = review(&[intent], &plan, &[], &[]);
+/// let findings = review(&[intent], &plan, &[], &[], &[]);
 /// assert!(findings.iter().any(|f| f.code == "executing_without_critique"));
 /// ```
 pub fn review(
@@ -587,8 +697,25 @@ pub fn review(
     plan: &Plan,
     gaps: &[GapRecord],
     critiques: &[CritiqueRecord],
+    invalid: &[InvalidRecord],
 ) -> Vec<IntentFinding> {
     let mut f = Findings(Vec::new());
+
+    // --- a file the index refused is named, against the intent it declares; its absence from
+    // the records is never read as no gap or no critique
+    for r in invalid {
+        let code = if r.kind == CRITIQUE {
+            CRITIQUE_INVALID
+        } else {
+            GAP_INVALID
+        };
+        f.push(
+            FAIL,
+            code,
+            &r.intent,
+            format!("{}: {}", r.source, r.message),
+        );
+    }
     let by_id: BTreeMap<&str, &IntentOutline> =
         intents.iter().map(|i| (i.id.as_str(), i)).collect();
 
@@ -741,6 +868,14 @@ pub fn review(
 
     // --- the critique holds together, and names issues that carry the intent
     let critiqued: BTreeSet<&str> = critiques.iter().map(|c| c.intent.as_str()).collect();
+    // an intent with a critique file, valid or not: the invalid one is already a failure, and
+    // calling it "no critique" sends its author looking in the wrong place
+    let critique_files: BTreeSet<&str> = invalid
+        .iter()
+        .filter(|r| r.kind == CRITIQUE)
+        .map(|r| r.intent.as_str())
+        .chain(critiqued.iter().copied())
+        .collect();
     let mut open_blocking: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for c in critiques {
         if !by_id.contains_key(c.intent.as_str()) {
@@ -836,7 +971,7 @@ pub fn review(
             .map(|i| i.id.as_str())
             .collect();
         if started.is_empty() {
-            if !critiqued.contains(intent.id.as_str())
+            if !critique_files.contains(intent.id.as_str())
                 && plan.issues.iter().any(|i| {
                     i.serves
                         .iter()
@@ -847,7 +982,7 @@ pub fn review(
             }
             continue;
         }
-        if !critiqued.contains(intent.id.as_str()) {
+        if !critique_files.contains(intent.id.as_str()) {
             f.push(
                 FAIL,
                 "executing_without_critique",
@@ -1016,7 +1151,7 @@ mod tests {
             {"id": "f2", "class": "unnecessary_work", "subject": "I1", "blocking": false,
              "resolution": {"state": "rejected", "because": "I1 is the only writer"}}]}),
         );
-        let f = review(&x(), &p, &[good_gap()], &[c]);
+        let f = review(&x(), &p, &[good_gap()], &[c], &[]);
         assert!(f.is_empty(), "{f:?}");
     }
 
@@ -1027,7 +1162,7 @@ mod tests {
             "conditions": [{"criterion": "a", "state": "satisfied"},
                            {"criterion": "zz", "state": "missing", "observations": ["o1"]},
                            {"criterion": "a", "state": "done", "observations": ["o9"]}]}));
-        let f = review(&x(), &plan(vec![]), &[g], &[]);
+        let f = review(&x(), &plan(vec![]), &[g], &[], &[]);
         let got = codes(&f);
         for want in [
             ("observation_without_source", "x:o1"),
@@ -1046,7 +1181,13 @@ mod tests {
     fn unknown_is_allowed_but_never_read_as_satisfied() {
         let g = good_gap();
         assert!(!observed_satisfied(std::slice::from_ref(&g)).contains_key("x"));
-        let f = review(&x(), &plan(vec![issue("I1", &["x#a"], "READY")]), &[g], &[]);
+        let f = review(
+            &x(),
+            &plan(vec![issue("I1", &["x#a"], "READY")]),
+            &[g],
+            &[],
+            &[],
+        );
         assert!(
             !codes(&f)
                 .iter()
@@ -1063,7 +1204,7 @@ mod tests {
                      {"id": "w2", "title": "t", "serves": ["q"], "issue": "I404"},
                      {"id": "w3", "title": "t", "serves": ["a"], "issue": "I2"}]}));
         let p = plan(vec![issue("I2", &["x#b"], "READY")]);
-        let findings_1 = review(&x(), &p, &[g], &[]);
+        let findings_1 = review(&x(), &p, &[g], &[], &[]);
 
         let got = codes(&findings_1);
         for want in [
@@ -1087,6 +1228,7 @@ mod tests {
             "conditions": [{"criterion": "a", "state": "unknown"}, {"criterion": "b", "state": "unknown"}]})),
             ],
             &[],
+            &[],
         );
         let got = codes(&got);
         assert!(
@@ -1098,11 +1240,23 @@ mod tests {
 
     #[test]
     fn started_work_without_a_critique_is_refused_and_planned_work_is_warned() {
-        let findings_2 = review(&x(), &plan(vec![issue("I1", &["x#a"], "ACTIVE")]), &[], &[]);
+        let findings_2 = review(
+            &x(),
+            &plan(vec![issue("I1", &["x#a"], "ACTIVE")]),
+            &[],
+            &[],
+            &[],
+        );
 
         let got = codes(&findings_2);
         assert_eq!(got, [("executing_without_critique", "x")]);
-        let findings_3 = review(&x(), &plan(vec![issue("I1", &["x#a"], "READY")]), &[], &[]);
+        let findings_3 = review(
+            &x(),
+            &plan(vec![issue("I1", &["x#a"], "READY")]),
+            &[],
+            &[],
+            &[],
+        );
 
         let got = codes(&findings_3);
         assert_eq!(got, [("plan_not_critiqued", "x")]);
@@ -1118,6 +1272,7 @@ mod tests {
             &plan(vec![issue("I1", &["x#a"], "READY")]),
             &[],
             std::slice::from_ref(&c),
+            &[],
         );
         assert!(ready.is_empty(), "{ready:?}");
         let findings_4 = review(
@@ -1125,6 +1280,7 @@ mod tests {
             &plan(vec![issue("I1", &["x#a"], "VERIFY")]),
             &[],
             &[c],
+            &[],
         );
 
         let active = codes(&findings_4);
@@ -1139,7 +1295,13 @@ mod tests {
             {"id": "f3", "class": "regression_risk", "subject": "x#a", "resolution": {"state": "planned", "issue": "I9"}},
             {"id": "f4", "class": "regression_risk", "subject": "x#a", "resolution": {"state": "maybe"}}]}));
         let p = plan(vec![issue("I9", &[], "READY")]);
-        let findings_5 = review(&x(), &p, &[], &[c, critique(json!({"intent": "ghost"}))]);
+        let findings_5 = review(
+            &x(),
+            &p,
+            &[],
+            &[c, critique(json!({"intent": "ghost"}))],
+            &[],
+        );
 
         let got = codes(&findings_5);
         for want in [
@@ -1165,5 +1327,55 @@ mod tests {
             "conditions": [{"criterion": "a", "state": "satisfied", "observations": ["o1"]},
                            {"criterion": "b", "state": "satisfied", "observations": ["o2"]}]}));
         assert_eq!(observed_satisfied(&[g])["x"], ["a"]);
+    }
+
+    fn invalid(path: &str, content: &str, message: &str) -> InvalidRecord {
+        InvalidRecord::from_diagnostic(path, Some(content), message).unwrap()
+    }
+
+    #[test]
+    fn an_invalid_critique_is_named_and_never_read_as_no_critique() {
+        let bad = invalid(
+            ".ai/repo/project/critiques/x.yaml",
+            "intent: x\nreviewed_at: abc\n",
+            "schema 'majordomus.critique/v1': findings.5.class: \"scope_creep\" is not one of ...",
+        );
+        let p = plan(vec![issue("I1", &["x#a"], "READY")]);
+        let f = review(&x(), &p, &[], &[], std::slice::from_ref(&bad));
+        let got = codes(&f);
+        assert!(
+            !got.iter().any(|(c, _)| *c == "plan_not_critiqued"),
+            "an invalid critique is not a missing one: {got:?}"
+        );
+        assert_eq!(got, [(CRITIQUE_INVALID, "x")]);
+        assert_eq!(
+            f[0].message,
+            ".ai/repo/project/critiques/x.yaml: schema 'majordomus.critique/v1': \
+             findings.5.class: \"scope_creep\" is not one of ..."
+        );
+        assert_eq!(f[0].level, FAIL);
+
+        // an intent with no critique file at all is still warned, unchanged
+        let f = review(&x(), &p, &[], &[], &[]);
+        assert_eq!(codes(&f), [("plan_not_critiqued", "x")]);
+    }
+
+    #[test]
+    fn an_invalid_gap_is_named_against_the_intent_it_declares_or_its_stem() {
+        let declared = invalid(
+            ".ai/repo/project/gaps/other-name.yaml",
+            "intent: x\n",
+            "schema 'majordomus.gap/v1': conditions.0.state: not in enum",
+        );
+        let unparsed =
+            InvalidRecord::from_diagnostic(".ai/repo/project/gaps/x.yaml", None, "malformed yaml")
+                .unwrap();
+        assert_eq!(declared.kind, GAP);
+        let f = review(&x(), &plan(vec![]), &[], &[], &[declared, unparsed]);
+        assert_eq!(codes(&f), [(GAP_INVALID, "x"), (GAP_INVALID, "x")]);
+        assert!(f[0]
+            .message
+            .starts_with(".ai/repo/project/gaps/other-name.yaml: schema 'majordomus.gap/v1'"));
+        assert_eq!(f[1].message, ".ai/repo/project/gaps/x.yaml: malformed yaml");
     }
 }
