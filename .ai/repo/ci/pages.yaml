@@ -68,6 +68,18 @@ deploy:
   # else: no request ever replaced it, because the old predicate refused while it was in
   # flight.
   build_hung_after: 1500
+  # How many bytes the tree a deploy pushes to the deploy branch may hold. GitHub Pages refuses
+  # to publish a site over 1 GB, and nothing measured the tree before 2026-12-01 (I4919), when
+  # three successive gh-pages trees held 891.8, 919.0 and 966.8 MB (`git ls-tree -r -l`, bytes
+  # / 10^6): 33 MB of headroom, with two redeploys of one commit adding 48 MB between them
+  # (I4920). `scripts/site-deploy` sums the blob sizes of the tree it is about to commit, as
+  # `git ls-tree -r -l` reads them, prints them per top-level directory, warns at or past
+  # `warn` and refuses, exit 10, at or past `refuse`, before anything is pushed. Bytes, decimal,
+  # as GitHub states its limit. `scripts/pages size-budget` is the one reading of these two;
+  # neither number is written anywhere else.
+  size:
+    warn: 900000000
+    refuse: 980000000
   publish: scripts/site-deploy --skip-build
   # What the publishing clone must be able to answer, and therefore what it must be given.
   #
@@ -125,17 +137,33 @@ deploy:
   # public site for it, and section 2c of scripts/ci/pages-check holds the live site to it
   # (project.the-published-ui-is-the-trunks). test/cases/2983_the_published_ui_is_the_trunks.sh
   # holds the workflow to this entry, so the two cannot drift.
+  #
+  # `limit` is how many pages the producer writes and `budget_seconds` how long it may read the
+  # pages the screens link to; `scripts/pages snapshot-bounds <surface>` is their one reading and
+  # the pages workflow passes them to the producer. The count is the bound that is meant to stop
+  # the reading, and the time a safety net that should never be reached (I4921): until
+  # 2026-12-01 the workflow ran the UI with --limit 4000 --budget-seconds 1200, so the clock
+  # ended every reading, and how many pages a deploy published was how fast its runner was. Two
+  # deploys of one commit, ce920ad21fc, held 729 and then 971 UI pages, 124.1 and 173.4 MB of a
+  # gh-pages tree that GitHub stops publishing at 1 GB (I4919, I4920). 600 pages is under the
+  # 729 the slower of those runners read in 1200 s, so 1800 s leaves the clock half again what
+  # the count needs there; a reading the clock still ends is named by the workflow. The
+  # Cockpit's 1500 pages were reached inside its 360 s on both runs.
   snapshots:
     - surface: ui
       artifact: target/web/ui-snapshot
       producer: majordomus web report ui-snapshot
       marker: data-snapshot-of
+      limit: 600
+      budget_seconds: 1800
     # the Cockpit, by the same exporter (ADR 0147). Written after the UI's, because it reads
     # first the pages the UI's snapshot links to, and then leads those links to its own pages.
     - surface: cockpit
       artifact: target/web/cockpit-snapshot
       producer: majordomus web report cockpit-snapshot
       marker: data-snapshot-of
+      limit: 1500
+      budget_seconds: 360
 
 # ---------------------------------------------------------------- what the fast path may spend
 # Seconds, wall clock, on a GitHub-hosted Linux runner with the caches warm. Derived from

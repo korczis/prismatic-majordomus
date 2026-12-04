@@ -1,0 +1,36 @@
+id: I4899
+title: "A background watcher is a bounded bash script: scripts/wait-until replaces zsh wait loops whose trap 'kill 0' re-signals its own group and grows without bound"
+milestone: automation
+slug: a-background-watcher-is-bounded
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Agents wait through scripts/wait-until --every <sec> --for <sec> [--max-rss-mb <n>] -- <command...>: a bash script that runs the command once per period, prints its stdout on success, exits 11 at the deadline (bounding a hung command too), 13 past its own RSS bound, and 129/130/143 at once on HUP/INT/TERM with every child it started stopped by its own process group; it never uses kill 0 and keeps no output in shell variables."
+why: "On 2026-10-26, 2026-11-03, 2026-11-11, 2026-11-28 and 2026-11-30 agents' background zsh watcher loops grew to 6-141 GB RSS, filled swap and took the Mac's disk under the push floor; on 2026-11-30 three loops reached 40 GB and 15 GB in 30-80 minutes, swap filled (16.5/17 GB), the disk fell from 41 to 18 GiB and the landing seat's release push was blocked. TERM did nothing; only SIGKILL by exact pid stopped them."
+current_state: "Root cause measured on 2026-11-30 in isolated process groups (zsh 5.9, bash 5.3.15, macOS 26): once zsh runs a trap 'kill 0' that catches TERM (on exit, on the loop's natural end through the EXIT trap, or on any TERM), kill 0 signals the trap's own process group, the TERM handler runs again, and the shell never exits while RSS grows about 9.5 MB/s (14 MB to 577 MB in 60 s), with or without the shell snapshot. bash with the same trap exits within 2 s; zsh with an EXIT-only trap exits; live loops in either shell stay at 5-6 MB at sleep 0.1 and 1 with a slow child. The repository had no bounded wait helper; majordomus monitor --until waits for mesh events, not for an arbitrary command."
+desired_state: "scripts/wait-until exists, is declared in .ai/repo/automation/inventory.jsonl (disposition F, with exemption) and majordomus shell check accepts it; test/cases/4869 proves success output, deadline, a hung command bounded, the RSS bound, TERM to the pid and to the process group ending it within 2 s with no child left, flat RSS over 280 rounds, usage errors, and that no tracked automation answers TERM/INT/HUP with kill 0; the curated note a-background-watcher-is-a-bounded-bash-script records the incident, what was ruled out, the diagnosis and the rule, and docs/WORKTREES.md links it."
+scope:
+  - "scripts/wait-until"
+  - "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh"
+  - ".ai/repo/automation/inventory.jsonl"
+  - ".ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md"
+  - "docs/WORKTREES.md"
+  - ".ai/repo/project/issues/I4899.yaml"
+non_scope:
+  - "The Monitor tool and the agent harness's own shell, which are not this repository's"
+  - "majordomus monitor --follow/--until busy polling (tracked separately)"
+  - "A typed capability replacing scripts/wait-until (the exemption's removal condition)"
+acceptance_criteria:
+  - "scripts/wait-until prints the successful round's stdout and exits 0; exits 11 at the deadline naming the last exit and stderr; bounds a hung command by the deadline; exits 13 past --max-rss-mb"
+  - "TERM to its pid and to its process group ends it within 2 s with exit 143 and leaves neither the command nor the command's child alive, nor its temporary directory"
+  - "280 rounds at 0.01 s keep its RSS within 1 MB"
+  - "No tracked file under bin, lib, scripts, share, .githooks, .claude/hooks, test, .github or the justfiles answers TERM, INT or HUP with kill 0 outside a comment"
+  - "majordomus shell check is clean with the new record"
+validation:
+  - "bash test/run.sh 4869_a_background_watcher_is_a_bounded_bash_script"
+  - "majordomus shell check"
+  - "scripts/ci/english-only-check"
+evidence_required:
+  - "a_background_watcher_is_a_bounded_bash_script"
+depends_on: []
+created_at: 2026-11-30

@@ -1,0 +1,32 @@
+id: I4974
+milestone: a-visitor-understands-and-checks-majordomus
+title: "A feature is publicly verified only when a real browser finds it on the live site"
+slug: publicly-verified-is-seen-in-a-real-browser
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The delivery dimension publicly_verified (docs/DELIVERY.md, ADR 0071) requires, besides `scripts/pages verify` and GitHub's own build, a real-browser probe of the feature's own page on the live site: Chromium through the probe scripts/release-probe already uses, with the cache bypassed, finding the page the feature's UI link names, its declared marker and no uncaught error, recorded with a screenshot. A feature with no such page states why and stays unknown, never pass."
+why: "The owner's order of 2026-12-03, verbatim: \"co neni integrated na main/master deployed na web, verified using playwright a testy, tak neexistuje\" (what is not integrated on main/master, deployed to the web and verified using Playwright and tests does not exist). ADR 0071 already computes a feature's existence as ON_MASTER, DEPLOYED, PUBLICLY_VERIFIED, REQUIRED_TESTS_CURRENT, TEST_EVIDENCE_PUBLISHED and UI_LINKED, and the done invariant (share/completion.yaml) asks integrated, deployed and deployment-verified. But publicly_verified is decided by curl-level reads (scripts/pages verify, scripts/pages built), and the only real-browser probe of the live site (scripts/release-probe, I4530, case 4563) reads the homepage's release, not any feature. So 'verified using Playwright' is not yet part of what makes a feature exist."
+current_state: "publicly_verified passes when the identity is clean, scripts/pages verify confirms the served commit and GitHub's build is built; no browser opens the feature's page."
+desired_state: "publicly_verified passes only with a recorded real-browser probe of the feature's page on the live site at the served commit; delivery report --check refuses otherwise."
+scope:
+  - "apps/majordomus-cli/src/delivery"
+  - "scripts/release-probe"
+  - "docs/DELIVERY.md"
+  - "test/cases/4974_publicly_verified_is_seen_in_a_real_browser.sh"
+  - ".ai/repo/project/issues/I4974.yaml"
+non_scope:
+  - "required_tests_current, test_evidence_published and ui_linked (I3119)"
+  - "The homepage release probe's own checks (I4530)"
+depends_on: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+acceptance_criteria:
+  - "A case over a fixture site served at its own origin: a feature whose page renders its marker passes publicly_verified; a page that 404s, lacks the marker or throws an uncaught error fails it, naming the page; no browser available is unknown, never pass"
+  - "docs/DELIVERY.md and ADR 0071's projection say that publicly_verified includes the browser probe"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib delivery"
+evidence_required:
+  - "publicly_verified_is_seen_in_a_real_browser"
+created_at: 2026-12-03
+updated_at: 2026-12-03

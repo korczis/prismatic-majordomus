@@ -5,12 +5,12 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "d2566c7b0f8c885cabb6e9e90372b7e95668d1e2215bb9d04c618dc6889dcc91",
+  "fingerprint": "91124898a56b82c882a2f7695e5c8247c82d70baec269662ac16e91e1aa54970",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
     "features": 28,
-    "features_all": 29,
+    "features_all": 31,
     "featured": 16,
     "providers": 6,
     "modules": 63,
@@ -1735,7 +1735,7 @@
           },
           "claims": 9,
           "tested": 6,
-          "use_cases": 2
+          "use_cases": 3
         },
         {
           "id": "use-cases",
@@ -2137,13 +2137,18 @@
           "id": "read-back-what-happened",
           "title": "Read back what happened, and keep the ledger within its cap",
           "category": "knowledge"
+        },
+        {
+          "id": "show-an-auditor-what-the-agents-did",
+          "title": "Show an auditor what the agents did, and under which rules",
+          "category": "policy"
         }
       ],
       "counts": {
         "features": 5,
         "claims": 34,
         "tested": 30,
-        "use_cases": 4,
+        "use_cases": 5,
         "rules": 13,
         "enforced_rules": 10,
         "capabilities": 11,
@@ -3502,7 +3507,7 @@
       "kind_refs": [
         {
           "name": "feature",
-          "objects": 29
+          "objects": 31
         },
         {
           "name": "domain",
@@ -3787,11 +3792,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 325,
+        "mcp_resources": 327,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 318,
+        "objects": 320,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -5222,6 +5227,7 @@
         "continuity",
         "finish-contract",
         "interfaces",
+        "landing",
         "mesh",
         "worktrees"
       ],
@@ -5248,6 +5254,245 @@
         "modules": {
           "behaviorally_verified": 3,
           "experimental": 3
+        }
+      },
+      "domain_ref": {
+        "id": "coordination",
+        "title": "Coordination",
+        "route": "/domains/coordination/"
+      }
+    },
+    {
+      "id": "landing",
+      "title": "A change lands on the master it was judged against, or it does not land",
+      "short_title": "Landing",
+      "headline": "Git decides how each pull request relates to the current master, the executor decides twice and lands by a compare-and-swap the forge enforces, a train of stacked heads pays one run of the checks, and a merge that would prove more than its head is refused before it lands.",
+      "summary": "The integration executor observes the forge, decides each pull request's relation to master with git rather than the forge's mergeable flag, and lands one ready head at a time by a non-forced fast-forward, verifying the landing afterwards; stacked pull requests are a typed train the command line, HTTP, MCP and the Cockpit show; the merge-delivery gate reads a pull request's merge before it exists and refuses one that would move the committed delivery; and the GitHub projection of the plan is applied by the landing itself.",
+      "status": "draft",
+      "weight": 35,
+      "featured": false,
+      "domain": "coordination",
+      "areas": [
+        "coordination"
+      ],
+      "audiences": [],
+      "modules": [
+        "integration"
+      ],
+      "commands": [],
+      "kinds": [],
+      "rules": [
+        "project.integration-follows-the-current-master",
+        "project.the-cooperation-model-is-the-owners-word",
+        "project.a-push-runs-what-ci-would-find-first",
+        "project.the-projection-is-applied-at-landing"
+      ],
+      "docs": [
+        "docs/INTEGRATION.md",
+        "docs/PLANNING.md"
+      ],
+      "adrs": [
+        "adr-0101",
+        "adr-0129",
+        "adr-0138",
+        "adr-0167"
+      ],
+      "claims": [],
+      "use_cases": [],
+      "cockpit": [],
+      "web": [],
+      "related": [
+        "coordination",
+        "planning",
+        "ci"
+      ],
+      "tags": [
+        "integration",
+        "landing",
+        "trains",
+        "pull-requests"
+      ],
+      "route": "/features/landing/",
+      "source": ".ai/repo/features/landing.md",
+      "surfaces": {
+        "cli": true,
+        "api": true,
+        "mcp": true,
+        "cockpit": true,
+        "docs": true
+      },
+      "module_refs": [
+        {
+          "id": "integration",
+          "title": "Pull-request integration",
+          "description": "Every open pull request classified against the current master — ready, needs refresh, waiting for checks, review or a dependency, draft, needs repair, conflicting, blocked, unsafe (auto-merge armed), redundant (its work is on master already), superseded (by a declared successor that landed, named in superseded_by), possibly redundant, other base or unknown — each with the master and head it was decided against, its reasons, its evidence, its risk and its overlaps, ranked deterministically; and the audit trail of the executor that merges the next provably safe one, one at a time. The relation to master is decided by git with this repository's own merge drivers, because the forge cannot run the derived-file driver. Read from the last recorded forge observation; the one exception is the dry-run proof, which observes the forge itself because the observation is part of what it proves moves nothing.",
+          "stability": "experimental",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
+          "capabilities": [
+            {
+              "id": "integration.cleanup",
+              "title": "What cleanup would do",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_pull_requests_cleanup",
+              "route": "GET /api/v1/pull-requests/cleanup"
+            },
+            {
+              "id": "integration.events",
+              "title": "The integration audit trail",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_integration_events",
+              "route": "GET /api/v1/pull-requests/events",
+              "cli": "majordomus prs events"
+            },
+            {
+              "id": "integration.explain",
+              "title": "Why one pull request is where it is",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_pull_request_explain",
+              "route": "GET /api/v1/pull-requests/explain",
+              "cli": "majordomus prs explain"
+            },
+            {
+              "id": "integration.prove_dry_run",
+              "title": "Proof that a dry run moves nothing",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_pull_requests_prove_dry_run",
+              "route": "GET /api/v1/pull-requests/prove-dry-run",
+              "cli": "majordomus prs prove-dry-run"
+            },
+            {
+              "id": "integration.queue",
+              "title": "The integration queue",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_pull_requests",
+              "route": "GET /api/v1/pull-requests",
+              "cli": "majordomus prs status"
+            },
+            {
+              "id": "integration.timings",
+              "title": "How long CI takes",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_ci_timings",
+              "route": "GET /api/v1/pull-requests/timings"
+            },
+            {
+              "id": "integration.trains",
+              "title": "The trains of stacked pull requests",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_pull_request_trains",
+              "route": "GET /api/v1/pull-requests/trains",
+              "cli": "majordomus prs trains"
+            }
+          ]
+        }
+      ],
+      "command_refs": [],
+      "kind_refs": [],
+      "rule_refs": [
+        {
+          "id": "project.integration-follows-the-current-master",
+          "identity": "project.integration-follows-the-current-master@3",
+          "title": "Pull requests are integrated one at a time, each decided against the current master, never around the branch protection",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/integration-follows-the-current-master.v3.md"
+        },
+        {
+          "id": "project.the-cooperation-model-is-the-owners-word",
+          "identity": "project.the-cooperation-model-is-the-owners-word@4",
+          "title": "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+        },
+        {
+          "id": "project.a-push-runs-what-ci-would-find-first",
+          "identity": "project.a-push-runs-what-ci-would-find-first@3",
+          "title": "A push runs what CI would find first, and CI decides",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/a-push-runs-what-ci-would-find-first.v3.md"
+        },
+        {
+          "id": "project.the-projection-is-applied-at-landing",
+          "identity": "project.the-projection-is-applied-at-landing@2",
+          "title": "A landing that changes what GitHub shows applies the change itself",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/the-projection-is-applied-at-landing.v2.md"
+        }
+      ],
+      "doc_refs": [
+        {
+          "path": "docs/INTEGRATION.md",
+          "title": "Pull-request integration"
+        },
+        {
+          "path": "docs/PLANNING.md",
+          "title": "Planning — milestones, issues, and the graph between them"
+        }
+      ],
+      "adr_refs": [
+        {
+          "id": "adr-0101",
+          "title": "Pull requests are integrated one at a time, each against a master observed a moment before",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0101-pull-requests-are-integrated-one-at-a-time-against-the-current-master.md"
+        },
+        {
+          "id": "adr-0129",
+          "title": "A train of stacked pull requests lands in one run of the required check, each link on the verdict its head already has",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0129-a-train-of-pull-requests-lands-in-one-run-of-the-required-check.md"
+        },
+        {
+          "id": "adr-0138",
+          "title": "A train of pull requests is a typed object that can be seen",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0138-a-train-of-pull-requests-is-a-typed-object-that-can-be-seen.md"
+        },
+        {
+          "id": "adr-0167",
+          "title": "Work moves through seats on the mesh, lands in combined tops, and every checkout is kept current",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md"
+        }
+      ],
+      "claim_refs": [],
+      "use_case_refs": [],
+      "cockpit_refs": [],
+      "web_refs": [],
+      "moments": [],
+      "backlinks": [
+        "releases"
+      ],
+      "counts": {
+        "capabilities": 7,
+        "mcp_tools": 7,
+        "mcp_resources": 0,
+        "http_routes": 7,
+        "cli_paths": 5,
+        "commands": 0,
+        "objects": 0,
+        "rules": 4,
+        "enforced_rules": 4,
+        "docs": 2,
+        "adrs": 4,
+        "claims": 0,
+        "use_cases": 0,
+        "moments": 0
+      },
+      "evidence": {
+        "claims": {},
+        "modules": {
+          "experimental": 1
         }
       },
       "domain_ref": {
@@ -7048,7 +7293,7 @@
       "kind_refs": [
         {
           "name": "session",
-          "objects": 95
+          "objects": 96
         },
         {
           "name": "prompt",
@@ -7402,11 +7647,11 @@
       "counts": {
         "capabilities": 20,
         "mcp_tools": 20,
-        "mcp_resources": 105,
+        "mcp_resources": 106,
         "http_routes": 20,
         "cli_paths": 8,
         "commands": 7,
-        "objects": 100,
+        "objects": 101,
         "rules": 8,
         "enforced_rules": 7,
         "docs": 2,
@@ -7628,7 +7873,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 242
+          "objects": 279
         },
         {
           "name": "document",
@@ -7905,11 +8150,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 780,
+        "mcp_resources": 817,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 777,
+        "objects": 814,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -12653,7 +12898,8 @@
       ],
       "use_cases": [
         "read-back-what-happened",
-        "open-and-close-a-session"
+        "open-and-close-a-session",
+        "show-an-auditor-what-the-agents-did"
       ],
       "cockpit": [
         "continuity"
@@ -12707,7 +12953,7 @@
       "kind_refs": [
         {
           "name": "session",
-          "objects": 95
+          "objects": 96
         }
       ],
       "rule_refs": [
@@ -12831,6 +13077,11 @@
           "id": "open-and-close-a-session",
           "title": "Record what one worker did in one sitting",
           "category": "continuity"
+        },
+        {
+          "id": "show-an-auditor-what-the-agents-did",
+          "title": "Show an auditor what the agents did, and under which rules",
+          "category": "policy"
         }
       ],
       "cockpit_refs": [
@@ -12940,17 +13191,17 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 95,
+        "mcp_resources": 96,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 4,
-        "objects": 95,
+        "objects": 96,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 2,
         "adrs": 2,
         "claims": 9,
-        "use_cases": 2,
+        "use_cases": 3,
         "moments": 15
       },
       "evidence": {
@@ -13350,7 +13601,9 @@
           "route": "/why/first-hour-in-an-unfamiliar-repository/"
         }
       ],
-      "backlinks": [],
+      "backlinks": [
+        "releases"
+      ],
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
@@ -13373,6 +13626,224 @@
         },
         "modules": {
           "behaviorally_verified": 1,
+          "implemented": 1
+        }
+      },
+      "domain_ref": {
+        "id": "surfaces",
+        "title": "Surfaces",
+        "route": "/domains/surfaces/"
+      }
+    },
+    {
+      "id": "releases",
+      "title": "Landed work becomes a release whose version the contract decides and every surface offers",
+      "short_title": "Releases",
+      "headline": "The version a release takes is measured from the public contract, how long landed work has waited past the last release is a measurement every surface reads, and the site offers exactly the release that was published.",
+      "summary": "The release module compares the capability registry of the last release with the tree, as contracts in both directions, and decides the minimum version; a workflow raises the declared version when the contract requires it and never tags; release.currency measures the landed work past the last release and how long it has waited; the changelog is one typed value nobody writes; and the site build derives the release it offers from the newest record and the published metadata, checked before the push and against the live site after it.",
+      "status": "draft",
+      "weight": 125,
+      "featured": false,
+      "domain": "surfaces",
+      "areas": [
+        "verification"
+      ],
+      "audiences": [],
+      "modules": [
+        "release"
+      ],
+      "commands": [],
+      "kinds": [
+        "release-record"
+      ],
+      "rules": [
+        "project.the-version-is-measured",
+        "project.release-is-a-projection",
+        "project.the-site-offers-the-release-it-published"
+      ],
+      "docs": [
+        "docs/RELEASE.md",
+        "docs/DISTRIBUTION.md"
+      ],
+      "adrs": [
+        "adr-0051",
+        "adr-0131"
+      ],
+      "claims": [
+        "release-is-complete-or-absent",
+        "release-prerelease-channel"
+      ],
+      "use_cases": [],
+      "cockpit": [],
+      "web": [],
+      "related": [
+        "install",
+        "landing"
+      ],
+      "tags": [
+        "release",
+        "version",
+        "changelog",
+        "publication"
+      ],
+      "route": "/features/releases/",
+      "source": ".ai/repo/features/releases.md",
+      "surfaces": {
+        "cli": false,
+        "api": true,
+        "mcp": true,
+        "cockpit": true,
+        "docs": true
+      },
+      "module_refs": [
+        {
+          "id": "release",
+          "title": "Release",
+          "description": "What this project has shipped and what it would ship next, derived rather than maintained: the changelog composes the layer's release records, the decisions dated inside each release's window and the conventional commits in its range; the version report reads the one place the version is authored and the projection the shell tool prints, and says what the public contract requires it to become — or that it cannot be measured, and so decides nothing — with what the commits since the last release imply beside it as evidence.",
+          "stability": "implemented",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/release.rs",
+          "capabilities": [
+            {
+              "id": "release.analysis",
+              "title": "What the public contract did, and the smallest version it allows",
+              "kind": "query",
+              "stability": "implemented",
+              "tool": "majordomus_release_analysis",
+              "route": "GET /api/v1/release/analysis"
+            },
+            {
+              "id": "release.changelog",
+              "title": "The changelog",
+              "kind": "query",
+              "stability": "implemented",
+              "tool": "majordomus_changelog",
+              "resource": "majordomus://changelog",
+              "route": "GET /api/v1/changelog"
+            },
+            {
+              "id": "release.currency",
+              "title": "Whether the trunk's landed work is released",
+              "kind": "query",
+              "stability": "implemented",
+              "tool": "majordomus_release_currency",
+              "route": "GET /api/v1/release/currency"
+            },
+            {
+              "id": "release.next",
+              "title": "The version a landing allocates, and why",
+              "kind": "query",
+              "stability": "implemented",
+              "tool": "majordomus_release_next",
+              "route": "GET /api/v1/release/next"
+            },
+            {
+              "id": "release.version",
+              "title": "The version, and the one the contract requires next",
+              "kind": "query",
+              "stability": "implemented",
+              "tool": "majordomus_release_version",
+              "route": "GET /api/v1/release/version"
+            }
+          ]
+        }
+      ],
+      "command_refs": [],
+      "kind_refs": [
+        {
+          "name": "release-record",
+          "objects": 47
+        }
+      ],
+      "rule_refs": [
+        {
+          "id": "project.the-version-is-measured",
+          "identity": "project.the-version-is-measured@2",
+          "title": "The version is measured against the public surface, not claimed",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/the-version-is-measured.v2.md"
+        },
+        {
+          "id": "project.release-is-a-projection",
+          "identity": "project.release-is-a-projection@2",
+          "title": "The changelog is composed, and the version is authored once",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/release-is-a-projection.v2.md"
+        },
+        {
+          "id": "project.the-site-offers-the-release-it-published",
+          "identity": "project.the-site-offers-the-release-it-published@1",
+          "title": "The site offers the release that was published, on every surface at once",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/the-site-offers-the-release-it-published.v1.md"
+        }
+      ],
+      "doc_refs": [
+        {
+          "path": "docs/RELEASE.md",
+          "title": "The release — a changelog nobody writes, and one writer for the version"
+        },
+        {
+          "path": "docs/DISTRIBUTION.md",
+          "title": "Distribution"
+        }
+      ],
+      "adr_refs": [
+        {
+          "id": "adr-0051",
+          "title": "The minimum release version is measured from the public contract, and conventional commits are demoted to evidence",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0051-the-minimum-release-version-is-measured-from-the-public-contract.md"
+        },
+        {
+          "id": "adr-0131",
+          "title": "A release publishes its metadata to the site before its record lands, and the site never goes back a release",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0131-a-release-publishes-its-metadata-before-its-record-lands.md"
+        }
+      ],
+      "claim_refs": [
+        {
+          "id": "release-is-complete-or-absent",
+          "claim": "A release publishes an artifact for every supported target or it is not published",
+          "status": "guaranteed",
+          "test": "test/cases/87_release_pipeline.sh"
+        },
+        {
+          "id": "release-prerelease-channel",
+          "claim": "A tag with a pre-release part is published as a prerelease, recorded on the prerelease channel, and never resolved as the stable release, so an unpinned installer and a node that follows stable keep the highest stable version",
+          "status": "guaranteed",
+          "test": "test/cases/3179_a_prerelease_is_never_published_as_stable.sh"
+        }
+      ],
+      "use_case_refs": [],
+      "cockpit_refs": [],
+      "web_refs": [],
+      "moments": [],
+      "backlinks": [],
+      "counts": {
+        "capabilities": 5,
+        "mcp_tools": 5,
+        "mcp_resources": 48,
+        "http_routes": 5,
+        "cli_paths": 0,
+        "commands": 0,
+        "objects": 47,
+        "rules": 3,
+        "enforced_rules": 3,
+        "docs": 2,
+        "adrs": 2,
+        "claims": 2,
+        "use_cases": 0,
+        "moments": 0
+      },
+      "evidence": {
+        "claims": {
+          "guaranteed": 2
+        },
+        "modules": {
           "implemented": 1
         }
       },
@@ -13794,7 +14265,7 @@
         },
         {
           "name": "issue",
-          "objects": 1413
+          "objects": 1450
         },
         {
           "name": "intent",
@@ -14000,15 +14471,17 @@
           "route": "/why/result-cannot-be-reproduced/"
         }
       ],
-      "backlinks": [],
+      "backlinks": [
+        "landing"
+      ],
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1636,
+        "mcp_resources": 1673,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1633,
+        "objects": 1670,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14642,7 +15115,7 @@
       "kind_refs": [
         {
           "name": "use-case",
-          "objects": 50
+          "objects": 51
         },
         {
           "name": "application",
@@ -14758,11 +15231,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 65,
+        "mcp_resources": 66,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 1,
-        "objects": 65,
+        "objects": 66,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -16038,7 +16511,8 @@
       "backlinks": [
         "benchmarks",
         "coverage",
-        "evidence"
+        "evidence",
+        "landing"
       ],
       "counts": {
         "capabilities": 0,
@@ -16597,6 +17071,28 @@
         "claims": 5
       },
       {
+        "id": "landing",
+        "label": "Landing",
+        "route": "/features/landing/",
+        "status": "draft",
+        "surfaces": {
+          "cli": true,
+          "api": true,
+          "mcp": true,
+          "cockpit": true,
+          "docs": true
+        },
+        "exposed": [
+          "cli",
+          "api",
+          "mcp",
+          "cockpit",
+          "docs"
+        ],
+        "proven": 0,
+        "claims": 0
+      },
+      {
         "id": "worktrees",
         "label": "Worktrees",
         "route": "/features/worktrees/",
@@ -16943,6 +17439,27 @@
         ],
         "proven": 9,
         "claims": 9
+      },
+      {
+        "id": "releases",
+        "label": "Releases",
+        "route": "/features/releases/",
+        "status": "draft",
+        "surfaces": {
+          "cli": false,
+          "api": true,
+          "mcp": true,
+          "cockpit": true,
+          "docs": true
+        },
+        "exposed": [
+          "api",
+          "mcp",
+          "cockpit",
+          "docs"
+        ],
+        "proven": 2,
+        "claims": 2
       },
       {
         "id": "planning",
@@ -17945,7 +18462,7 @@
       },
       {
         "id": "feature",
-        "title": "feature (29)",
+        "title": "feature (31)",
         "features": [
           "declare-once"
         ]
@@ -17966,14 +18483,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1413)",
+        "title": "issue (1450)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (242)",
+        "title": "knowledge (279)",
         "features": [
           "knowledge"
         ]
@@ -18043,7 +18560,7 @@
       },
       {
         "id": "session",
-        "title": "session (95)",
+        "title": "session (96)",
         "features": [
           "continuity",
           "provenance"
@@ -18065,7 +18582,7 @@
       },
       {
         "id": "use-case",
-        "title": "use-case (50)",
+        "title": "use-case (51)",
         "features": [
           "use-cases"
         ]
@@ -19026,17 +19543,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4273,
+    "capabilities": 4358,
     "builtin": 240,
-    "declarative": 4033,
+    "declarative": 4118,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4091,
+    "mcp_resources": 4176,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4033,
+    "objects": 4118,
     "by_kind": {
       "adr": 172,
       "application": 5,
@@ -19051,12 +19568,12 @@
       "distribution-model": 1,
       "document": 363,
       "domain": 6,
-      "feature": 29,
+      "feature": 31,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
-      "knowledge": 242,
+      "issue": 1450,
+      "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -19066,11 +19583,11 @@
       "release-record": 47,
       "rule": 194,
       "scope": 1,
-      "session": 95,
+      "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
-      "use-case": 50,
+      "test": 735,
+      "use-case": 51,
       "workspace": 1
     },
     "providers": 6,

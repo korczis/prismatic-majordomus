@@ -1,0 +1,40 @@
+id: I4902
+milestone: a-session-proceeds-through-the-mesh
+title: "The cooperation rule says a checkout another session works in, and the server its sessions attach to, move only after the board is told, so 'brought current without asking' is no licence to move the primary checkout under its workers"
+slug: a-checkout-others-work-in-is-moved-after-the-board-is-told
+priority: p2
+profile: docs
+parallel_safe: true
+objective: "Propose to the owner, for decision, one wording of clause 3 of rule project.the-cooperation-model-is-the-owners-word and of the bootstrap sentence generated from it, so that the rule and the landing seat's practice agree. The proposal keeps 'without asking' (nobody asks the owner for permission to bring a tree current) and adds that a checkout another session works in, and above all the primary checkout whose shared server other sessions attach to, is moved only after the move is announced on the board and its workers have released it; the bootstrap files then say the same through the provider templates and `majordomus update`."
+why: "On 2026-11-30 a session found the primary checkout 117 commits behind origin/master with its server running 1.2.0 two days after v1.4.0 was tagged (2026-11-28), and took clause 3 ('a stale checkout or branch is preserved in a refs/rescue/ ref and then brought current without asking', CLAUDE.md and AGENTS.md) as licence to fast-forward it and restart its server. Another worker was working from the primary checkout at the time, and the landing seat asked that such moves be coordinated on the board first. A restart of the primary's server drops every mesh session and claim it holds (curated s-20261110141959-348c-68d3c34e49d1, and the recurrence recorded in the curated note on the three server deaths of 2026-11-10 to 11-11), so the move costs other workers their claims even when no file of theirs is touched."
+current_state: "Measured at origin/master ce920ad21fc. Clause 3 of .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md: 'A checkout or branch found behind master is brought current by whoever finds it, without asking. ... A checkout, or a branch no other session or forge reads, may then be reset, rebased or fast-forwarded.' The qualifier 'no other session ... reads' attaches to the branch, and nothing qualifies the checkout. Rule project.a-checkout-serves-the-current-trunk already plans a typed `majordomus worktree update` that 'refuses while a process stands in the checkout' (its 'Bring it current' paragraph), and I4418 plans `serve ensure --fast-forward` for a clean trunk checkout; neither names another session attached to the checkout's server as a reason to wait. The bootstrap sentence lives in the provider templates (.ai/repo/providers/claude-code.tmpl, agents.tmpl, gemini.tmpl) and reaches CLAUDE.md, AGENTS.md and GEMINI.md through `majordomus update`."
+desired_state: "The owner has chosen a wording (this proposal, or another) and it is recorded with the decision's evidence. Clause 3 and the bootstrap sentence say who may move a checkout that other sessions work in or attach to and what is said on the board first; case 3150 and case 3824 hold the rule and the bootstrap to the same sentence; I4418's eligibility names an attached session or a process in the checkout as a reason not to fast-forward."
+scope:
+  - ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+  - ".ai/repo/providers/claude-code.tmpl"
+  - ".ai/repo/providers/agents.tmpl"
+  - ".ai/repo/providers/gemini.tmpl"
+  - "CLAUDE.md"
+  - "AGENTS.md"
+  - "GEMINI.md"
+  - "test/cases/3150_the_cooperation_model_is_one_record.sh"
+  - "test/cases/3824_the_bootstrap_says_what_the_cooperation_rule_says.sh"
+  - ".ai/repo/adrs/0167-work-moves-through-seats-on-the-mesh-and-lands-in-combined-tops.md"
+  - ".ai/repo/project/issues/I4902.yaml"
+non_scope:
+  - "The typed worktree update and the serve ensure fast-forward themselves (rule project.a-checkout-serves-the-current-trunk, I4418)"
+  - "The notice that a server runs an outdated release (I4892)"
+  - "Any change of the rule before the owner decides: the rule records the owner's word"
+depends_on: []
+acceptance_criteria:
+  - "The owner's decision on the wording is recorded with the question and the answer verbatim, its time and its session, before any rule text changes"
+  - "Clause 3 of the cooperation rule and the bootstrap sentence generated into CLAUDE.md, AGENTS.md and GEMINI.md state the same condition for moving a checkout another session works in or attaches to"
+  - "test/cases/3150_the_cooperation_model_is_one_record.sh and test/cases/3824_the_bootstrap_says_what_the_cooperation_rule_says.sh pass with the new wording and fail when the bootstrap keeps the old sentence"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 3150_the_cooperation_model_is_one_record 3824_the_bootstrap_says_what_the_cooperation_rule_says"
+evidence_required:
+  - "the_cooperation_rule_names_a_checkout_others_work_in"
+serves:
+  - "a-session-proceeds-through-the-mesh#two-sessions-never-share-an-item"
+created_at: 2026-11-30

@@ -1,0 +1,36 @@
+id: I4958
+milestone: ci-critical-path
+title: "The ci verdict runs hosted when the labelled pool it is pointed at has no online runner, and a verdict held by an offline pool is named on the pull request"
+slug: an-offline-aggregate-pool-does-not-hold-the-verdict
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "When vars.MJ_AGGREGATE_RUNNER names a self-hosted label and no runner with that label is online, the validate run's ci aggregate verdict runs on ubuntu-latest instead of waiting for the pool. A hosted step that runs before ci decides the label from the pool's online state, and it falls back to hosted when the state cannot be read. When a verdict job has still waited past a declared bound on a labelled pool, a check or comment on the pull request names the pool, the time it has waited and the remedy. No person has to unset a repository variable to release a train."
+why: "From 22:50Z on 2026-12-01 the self-hosted pool on lundra was offline. Two trains whose every gate had passed then waited more than six hours for their aggregate verdicts, and the /evolve run of session sonic-playground-12 reported the ci and evidence verdicts as the ones held. The only remedy the workflow offers is the owner's: validate.yml says 'The remedy for an offline pool is to unset the variable' (:2186-2188), so the landing seats could do nothing but wait for the owner. A verdict that builds nothing should never be held hostage by one machine's uptime. The variable was introduced on 2026-11-02 (af902493e7e) because the verdict once waited 27 minutes for a hosted slot. It now trades that wait for an unbounded one whenever the pool is down."
+current_state: "Measured at origin/master 2e99e676e5e. .github/workflows/validate.yml's ci job (:2179-2189) has runs-on `github.event_name == 'pull_request' && <fork> && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest'`. It is the only job whose runner comes from that variable. The evidence job (:1136-1140) runs on ubuntu-latest, so if the evidence verdict waited too, a hosted job is involved and the cause has to be re-measured. runs-on is resolved before the job is queued, and GitHub never re-routes a queued job to another label, so an offline pool keeps the job queued. GitHub fails a job queued for a self-hosted runner only after 24 hours, and the job's timeout-minutes (15) counts only once a runner has picked it up. The REST API that lists a repository's self-hosted runners and their status needs administration read, and the workflow's GITHUB_TOKEN cannot be granted that, so the pool's state has to be read with a declared secret or inferred some other way. I4532 (ci-critical-path) records that ci is the only job that can run self-hosted. I4359 plans a rule that no CI runs on a host whose runner layer is undeclared or unguarded, and I4360 plans monitor reporting a run queued past its bound. None of them routes the verdict away from an offline pool."
+desired_state: "With the labelled pool offline, the ci verdict of a green train arrives within the hosted queue's usual wait, and the run's log says it ran hosted because the pool had no online runner. With the pool online it runs there as today. A fork's pull request is always hosted, as today. A verdict still waiting on a labelled pool past the declared bound shows on the pull request with the pool's name. docs/CI.md and the comment above the job state the fallback instead of 'unset the variable'."
+scope:
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/ci/gates.yaml"
+  - "scripts/ci/aggregate-runner"
+  - "docs/CI.md"
+  - "test/cases/4958_an_offline_aggregate_pool_does_not_hold_the_verdict.sh"
+  - ".ai/repo/project/issues/I4958.yaml"
+non_scope:
+  - "Moving any other job to a self-hosted runner"
+  - "Provisioning or monitoring lundra's runners (I4343, I4345, I4359)"
+  - "Changing the account's hosted concurrency cap (I4532)"
+acceptance_criteria:
+  - "Over a fixture runners listing in which no runner with the label is online, the deciding step outputs ubuntu-latest and says why; with one online runner it outputs the label; with an unreadable listing it outputs ubuntu-latest and says it could not read the pool"
+  - "A case reads validate.yml and refuses a ci job whose runs-on reads vars.MJ_AGGREGATE_RUNNER directly instead of the deciding step's output, and one that sends a fork's pull request to the label"
+  - "The bound a verdict may wait on a labelled pool is declared once (.ai/repo/ci/gates.yaml), and the pull request check or comment that names the offline pool reads it"
+  - "The comment at validate.yml's ci job and docs/CI.md no longer name unsetting the variable as the remedy"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 26_ci_wiring 4958_an_offline_aggregate_pool_does_not_hold_the_verdict"
+evidence_required:
+  - "an_offline_aggregate_pool_does_not_hold_the_verdict"
+depends_on: []
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02

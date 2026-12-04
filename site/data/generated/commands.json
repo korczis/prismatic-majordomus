@@ -309,6 +309,7 @@
           "4400_a_profile_axis_names_the_limit_it_derives",
           "44_model_doctrine",
           "4595_doctor_names_an_install_behind_its_lockfile",
+          "4935_a_closed_episodes_record_reaches_master",
           "707_knowledge_check_refuses_malformed_records",
           "708_health_sees_a_stopped_knowledge_writer",
           "711_candidates_are_reviewed_not_accumulated",
@@ -2767,6 +2768,8 @@
           "3060_trunk_stays_clean",
           "3063_a_branch_episode_drains_the_outbox",
           "4652_start_refusal_names_the_active_task_owner",
+          "4933_the_shared_session_record_carries_the_audit_trail",
+          "4935_a_closed_episodes_record_reaches_master",
           "494_the_mesh_is_declared_and_held",
           "54_session_lifecycle_hooks",
           "55_session_context",
@@ -3306,6 +3309,7 @@
         "behaviour": [
           "359_live_scenarios",
           "3836_a_repeated_scenario_is_read_from_its_cache",
+          "4931_an_auditor_sees_what_the_agents_did",
           "632_a_scenario_shows_the_worker_it_judges",
           "777_a_recorded_scenario_does_not_depend_on_the_recorder",
           "94_use_cases"
@@ -3648,7 +3652,7 @@
       "requires_repository": true,
       "requires_installed": true,
       "json_output": false,
-      "syntax": "majordomus recover [status|episodes|records|orphans|all] [--check] [--older-than <duration>]",
+      "syntax": "majordomus recover [status|episodes|records|orphans|outbox|all] [--check] [--older-than <duration>]",
       "demo": "recovery-evidence",
       "note": "Recurring maintenance, unlike migrate, which is the one-time move off the pre-.ai layout. Every subject is idempotent and every one has a --check that writes nothing. Nothing is deleted for being unknown - a candidate whose evidence cannot be read is reported, counted and left alone.",
       "reads": [
@@ -3657,12 +3661,14 @@
         ".ai/local/state/ledger.jsonl",
         ".ai/repo/sessions/",
         ".ai/local/state/checkpoints/",
-        ".ai/local/state/handovers/"
+        ".ai/local/state/handovers/",
+        ".ai/local/state/outbox/sessions/"
       ],
       "writes": [
         ".ai/repo/sessions/",
         ".ai/local/state/sessions-open/",
-        ".ai/local/state/ledger.jsonl"
+        ".ai/local/state/ledger.jsonl",
+        ".ai/local/state/outbox/sessions/"
       ],
       "exit_codes": [
         0,
@@ -3673,6 +3679,7 @@
       "tests": {
         "behaviour": [
           "135_session_store_recovery",
+          "4935_a_closed_episodes_record_reaches_master",
           "608_deletion_is_accounted_for"
         ],
         "negative": [
@@ -3775,7 +3782,7 @@
           }
         ]
       },
-      "doc_md": "\nBring this checkout's record stores back to what the contract describes: close episodes\nnobody ended, fold duplicate records of one episode into one, and classify the stray files\nthe stores accumulate. Recurring, idempotent maintenance — unlike `migrate`, which is the\none-time move off the pre-`.ai` layout and refuses to run twice.\n\n**Subjects:** `status` (the default, read-only), `episodes`, `records`, `orphans`, `all`.\n\n**Reads:** `.ai/local/state/sessions-open/`, `.ai/local/state/ledger.jsonl`, the closed\nrecord store, and the checkpoint and handover stores.\n**Writes:** a closed record per recovered episode under `.ai/repo/sessions/`, the folded\nrecord where duplicates existed, a `session.recovered` ledger line per action, and the\nremoval of the open records and stray temps it acted on.\n\n**Behaviour:**\n- `--check` prints the plan and the evidence behind it and writes nothing. The same\n  measurement drives the real run, so the plan is the action.\n- A stray file is judged by its age before its content: a publish temp seconds old belongs\n  to a `session close` running now, and a `.mj-stage.XXXXXX` minutes old to a\n  `scripts/derive` running now. Both are reported as `live` and neither is touched; one\n  whose age cannot be read is skipped and counted.\n- A stale staging directory is reported and **never removed**. This command deletes no\n  directory tree — SECURITY.md states \"no recursive deletion\" — so a `.mj-stage.XXXXXX`\n  past the threshold is named, counted as skipped, and left for a person to remove.\n- An episode is *stranded* when its last sign of life — the later of its own `started_at`\n  and the newest ledger line it stamped — is older than `session.stranded_after`.\n  `--older-than <duration>` overrides the policy for one run.\n- Two guards stand between a live episode and the sweep, and neither is the other's\n  backstop. The episode this process resolves to is excluded before any predicate runs; and\n  a candidate whose evidence cannot be read as a timestamp is skipped and counted, never\n  treated as the oldest in the set (`project.destructive-sweeps-fail-closed`). An episode\n  belonging to another worktree is reported and never closed here.\n- A recovered record carries what the open record and the episode's own ledger lines prove.\n  `commits` and `changed_files` are the explicit empty list and `head` and `working_tree`\n  are absent: they describe a close that never happened, and the working tree at recovery\n  time belongs to whoever is working now. `outcome` is `interrupted`, which is what it was.\n- Duplicate records fold into the oldest by `created_at`, with the union of the lists the\n  others prove, and the superseded file names recorded in the survivor's body. Records that\n  disagree about the episode's identity or times are reported and nothing is folded.\n- Nothing is deleted for being unrecognised. A publish temp past the threshold holding the\n  only copy of a record is *published*; one whose episode is already published, or which is empty, is\n  removed; one holding content this version cannot classify is left exactly where it is and\n  counted. A directory somebody put in the checkpoint store is named, measured and left.\n- Idempotent. Running a subject twice takes its actions once, and running it after a crash\n  mid-run takes the ones that did not happen: the record is written before the open file is\n  removed, so an interruption between them costs nothing.\n\n```\n$ majordomus recover episodes --check\nepisodes — open episodes in .ai/local/state/sessions-open\n  s-20260910194205-72ea  key=187c9e1e-…  last seen 2026-09-10T19:42:05Z (ledger, 13h ago)\n    stranded: 13h ago, over the 12h threshold; close with outcome interrupted\n  s-20260911063532-b41b  key=c93d195f-…  last seen 2026-09-11T08:31:02Z (ledger, 0m ago)\n    live: this process is inside it; never a candidate\n\ncheck: 1 action(s) would be taken and nothing was written (run: majordomus recover all)\n```"
+      "doc_md": "\nBring this checkout's record stores back to what the contract describes: close episodes\nnobody ended, fold duplicate records of one episode into one, classify the stray files the\nstores accumulate, and carry the session records a trunk episode staged in the outbox to\nmaster. Recurring, idempotent maintenance — unlike `migrate`, which is the\none-time move off the pre-`.ai` layout and refuses to run twice.\n\n**Subjects:** `status` (the default, read-only), `episodes`, `records`, `orphans`, `outbox`,\n`all` (in the order orphans, episodes, records, outbox).\n\n**Reads:** `.ai/local/state/sessions-open/`, `.ai/local/state/ledger.jsonl`, the closed\nrecord store, and the checkpoint and handover stores.\n**Writes:** a closed record per recovered episode under `.ai/repo/sessions/`, the folded\nrecord where duplicates existed, a `session.recovered` ledger line per action, and the\nremoval of the open records and stray temps it acted on. On the trunk a recovered record goes\nto `.ai/local/state/outbox/sessions/`, and `outbox` pushes the records branch\n`chore/session-records-<worktree id>` and opens or refreshes its pull request. `outbox`, alone\nor last in `all`, is the only step that pushes them: no `session close`, no end hook and no\n`recover episodes` does, because a push runs the repository's pre-push, which can take\nminutes; on the trunk each of those says `the record waits in the outbox (run: majordomus\nrecover outbox)`.\n\n**Behaviour:**\n- `--check` prints the plan and the evidence behind it and writes nothing. The same\n  measurement drives the real run, so the plan is the action.\n- A stray file is judged by its age before its content: a publish temp seconds old belongs\n  to a `session close` running now, and a `.mj-stage.XXXXXX` minutes old to a\n  `scripts/derive` running now. Both are reported as `live` and neither is touched; one\n  whose age cannot be read is skipped and counted.\n- A stale staging directory is reported and **never removed**. This command deletes no\n  directory tree — SECURITY.md states \"no recursive deletion\" — so a `.mj-stage.XXXXXX`\n  past the threshold is named, counted as skipped, and left for a person to remove.\n- An episode is *stranded* when its last sign of life — the later of its own `started_at`\n  and the newest ledger line it stamped — is older than `session.stranded_after`.\n  `--older-than <duration>` overrides the policy for one run.\n- Two guards stand between a live episode and the sweep, and neither is the other's\n  backstop. The episode this process resolves to is excluded before any predicate runs; and\n  a candidate whose evidence cannot be read as a timestamp is skipped and counted, never\n  treated as the oldest in the set (`project.destructive-sweeps-fail-closed`). An episode\n  belonging to another worktree is reported and never closed here.\n- A recovered record carries what the open record and the episode's own ledger lines prove.\n  `commits` and `changed_files` are the explicit empty list and `head` and `working_tree`\n  are absent: they describe a close that never happened, and the working tree at recovery\n  time belongs to whoever is working now. `outcome` is `interrupted`, which is what it was.\n- Duplicate records fold into the oldest by `created_at`, with the union of the lists the\n  others prove, and the superseded file names recorded in the survivor's body. Records that\n  disagree about the episode's identity or times are reported and nothing is folded.\n- Nothing is deleted for being unrecognised. A publish temp past the threshold holding the\n  only copy of a record is *published*; one whose episode is already published, or which is empty, is\n  removed; one holding content this version cannot classify is left exactly where it is and\n  counted. A directory somebody put in the checkpoint store is named, measured and left.\n- `outbox` carries the session records waiting in `.ai/local/state/outbox/sessions/` without\n  touching `HEAD`, the index, the working tree or any local branch. The records branch is\n  built by plumbing on the remote records branch while it is unmerged, else on the remote\n  trunk's tip; each record the parent does not hold by `session_id` is added unchanged, as\n  0644, and the commit is pushed with a plain push, so only a fast-forward or a creation is\n  accepted, with `--no-follow-tags`. Every fetch, push and `gh` call runs with\n  `GIT_TERMINAL_PROMPT=0` and ssh in batch mode, so none stops to ask. One pull request\n  against the trunk is opened through `gh` (with `--repo <owner>/<name>` when the remote's\n  configured URL is GitHub's), or refreshed when it is open; without `gh` or a login the\n  branch is still pushed and the command that opens it is printed. An outbox copy is retired\n  only once `HEAD`'s `.ai/repo/sessions/` holds its `session_id`, that is after the pull\n  request landed and the trunk was pulled. The derived data is not regenerated: the landing\n  seat derives the pull request before it lands it. `--check` reads the remote-tracking refs,\n  asks no remote and no forge, and writes nothing. One carry runs at a time per checkout: its\n  lock holds the carrying process's id and is abandoned only once that process is gone, so a\n  push still running is never raced, and a second `recover outbox` refuses at once.\n- Idempotent. Running a subject twice takes its actions once, and running it after a crash\n  mid-run takes the ones that did not happen: the record is written before the open file is\n  removed, so an interruption between them costs nothing.\n\n```\n$ majordomus recover episodes --check\nepisodes — open episodes in .ai/local/state/sessions-open\n  s-20260910194205-72ea  key=187c9e1e-…  last seen 2026-09-10T19:42:05Z (ledger, 13h ago)\n    stranded: 13h ago, over the 12h threshold; close with outcome interrupted\n  s-20260911063532-b41b  key=c93d195f-…  last seen 2026-09-11T08:31:02Z (ledger, 0m ago)\n    live: this process is inside it; never a candidate\n\ncheck: 1 action(s) would be taken and nothing was written (run: majordomus recover all)\n```"
     },
     {
       "name": "bench",

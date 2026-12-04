@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "b9a11ef5d97a1e5a1e3ad3d78db4cf186d0592e790ac3229f7318250face3299",
+    "fingerprint": "adc01a82331868be94fd4407498062352764e829d9b125c4d06e94372f2bb730",
     "summary": {
-      "total": 4273,
+      "total": 4358,
       "builtin": 240,
-      "declarative": 4033,
+      "declarative": 4118,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4033
+        "resource": 4118
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4043
+        "implemented": 4128
       },
       "mcp_tools": 220,
-      "mcp_resources": 4091,
+      "mcp_resources": 4176,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101883,7 +101883,7 @@
         "title": "feature",
         "description": "Declarative objects of kind 'feature' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 29,
+        "capabilities": 31,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1450,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 279,
         "capability_ids": []
       },
       {
@@ -102602,7 +102602,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 95,
+        "capabilities": 96,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 728,
+        "capabilities": 735,
         "capability_ids": []
       },
       {
@@ -102702,7 +102702,7 @@
         "title": "use-case",
         "description": "Declarative objects of kind 'use-case' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4580620ac74a5ad2deab1c62c1be9ee3cf79c3efaddcbc725e729c918cb584db",
+    "fingerprint": "3a63d29616448f1deadc843050ffdf8e2cd8dd79076d7076817a06d53179d10e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102805,12 +102805,12 @@
       "distribution-model": 1,
       "document": 363,
       "domain": 6,
-      "feature": 29,
+      "feature": 31,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
-      "knowledge": 242,
+      "issue": 1450,
+      "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -102820,11 +102820,11 @@
       "release-record": 47,
       "rule": 194,
       "scope": 1,
-      "session": 95,
+      "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
-      "use-case": 50,
+      "test": 735,
+      "use-case": 51,
       "workspace": 1
     },
     "diagnostics": {},
@@ -105630,7 +105630,7 @@
         "path": ".ai/repo/applications/ci-gated-project.md",
         "section": "applications",
         "source_class": "application",
-        "bytes": 1419
+        "bytes": 1456
       },
       {
         "uri": "majordomus://application/long-running-work",
@@ -105663,7 +105663,7 @@
         "path": ".ai/repo/applications/repository-with-authored-governance.md",
         "section": "applications",
         "source_class": "application",
-        "bytes": 1692
+        "bytes": 1729
       },
       {
         "uri": "majordomus://application/several-agents-one-repository",
@@ -108447,7 +108447,7 @@
         "description": "The repository's architecture decisions as objects: list, show, ask for the next free identity, propose one with provenance, and validate the whole set against this tree and every other ref.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/archive",
@@ -108457,7 +108457,7 @@
         "description": "Take a snapshot of the tracked tree that can be read, or checked, somewhere else.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/bench",
@@ -108467,7 +108467,7 @@
         "description": "Time every public command of the registry, cold and warm, and compare with the baseline.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/capture",
@@ -108477,7 +108477,7 @@
         "description": "Record the person's raw prompts from a provider hook as a record with its renderings, draw the episode boundary from the provider's own lifecycle hooks, install those hooks, reconcile and prune the archive, and report what each provider actually does here.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/check",
@@ -108487,7 +108487,7 @@
         "description": "Is the current task still consistent with its policy, its scope and this checkout?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/checkpoint",
@@ -108497,7 +108497,7 @@
         "description": "Record compact progress inside the active task, so the next worker does not start over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/context",
@@ -108507,7 +108507,7 @@
         "description": "What the next worker needs to know now, in authority order and within a budget.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/decision",
@@ -108517,7 +108517,7 @@
         "description": "Record a decision that was made between real alternatives, with its reason, and read them back.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/doctor",
@@ -108527,7 +108527,7 @@
         "description": "It checks governance only: is Majordomus itself healthy, and is every enforcement it declares actually wired here?",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/doctrine",
@@ -108537,7 +108537,7 @@
         "description": "What rules are enforced, by what, and whether each one is actually wired.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/evidence",
@@ -108547,7 +108547,7 @@
         "description": "Record evidence against the active task: one obligation it declared, discharged, or one validation gate of the CI model that has reported — each as a ledger line carrying the hash of the files it was taken over.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/finish",
@@ -108557,7 +108557,7 @@
         "description": "Evaluate the finish contract and refuse the outcome if any line of it is unmet.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/handover",
@@ -108567,7 +108567,7 @@
         "description": "Write an append-only continuation record, and resolve the most relevant prior one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/help",
@@ -108577,7 +108577,7 @@
         "description": "Print the usage text, which is the list of every public command.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/history",
@@ -108587,7 +108587,7 @@
         "description": "Read the append-only ledger back, filtered by task, event or time.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/init",
@@ -108597,7 +108597,7 @@
         "description": "Create the .ai/ layer in this repository, and refuse to overwrite an existing one.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/knowledge",
@@ -108607,7 +108607,7 @@
         "description": "The compiled index over what this repository states, and the candidate records it derives from what an episode did.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/migrate",
@@ -108617,7 +108617,7 @@
         "description": "Move pre-.ai project data from .majordomus/ into .ai/, explicitly and backed up.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/plan",
@@ -108627,7 +108627,7 @@
         "description": "The milestone and issue model — validate it, read it, and move one issue through it.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/prompt",
@@ -108637,7 +108637,7 @@
         "description": "List, show and render the repository's own prompt assets, substituting known tokens only.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/question",
@@ -108647,7 +108647,7 @@
         "description": "Open a question that blocks acceptance, resolve it, and list what is still open.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/recover",
@@ -108657,7 +108657,7 @@
         "description": "Close episodes nobody ended, fold duplicate records, classify the stores' stray files.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/rules",
@@ -108667,7 +108667,7 @@
         "description": "The effective rule set, vendored baseline plus project rules.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/scope",
@@ -108677,7 +108677,7 @@
         "description": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/search",
@@ -108687,7 +108687,7 @@
         "description": "Find a durable record without reading all of them, in authority order.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/session",
@@ -108697,7 +108697,7 @@
         "description": "Open, inspect and close one execution episode.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/skills",
@@ -108707,7 +108707,7 @@
         "description": "The repository's skills — provider-neutral procedures under the skills section — listed, shown and checked from the one catalogue every surface reads.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/start",
@@ -108717,7 +108717,7 @@
         "description": "Begin one scoped task under a profile, and refuse while another is active.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/update",
@@ -108727,7 +108727,7 @@
         "description": "Regenerate every provider instruction file from the one policy, deterministically.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/usecase",
@@ -108737,7 +108737,7 @@
         "description": "The executable use cases: list, show, validate, run against the real tool, coverage, impact, scaffold.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/version",
@@ -108747,7 +108747,7 @@
         "description": "Print the version, without needing a repository or an installation.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://command/watch",
@@ -108757,7 +108757,7 @@
         "description": "What has drifted since the last update — policy, projections, state, retention.",
         "path": "share/commands.yaml",
         "source_class": "command",
-        "bytes": 37164
+        "bytes": 37239
       },
       {
         "uri": "majordomus://context/ai.layer",
@@ -109117,7 +109117,7 @@
         "path": ".ai/repo/sessions/README.md",
         "section": "sessions",
         "source_class": "context",
-        "bytes": 7993
+        "bytes": 9306
       },
       {
         "uri": "majordomus://context/ai.repo.skills",
@@ -110087,7 +110087,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 51391
+        "bytes": 51765
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110096,7 +110096,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 153935
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -110384,7 +110384,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88752
+        "bytes": 89353
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -110402,7 +110402,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 30840
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -110429,7 +110429,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 89095
+        "bytes": 90016
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110438,7 +110438,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 116687
+        "bytes": 117736
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110465,7 +110465,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21832
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 161229
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110618,7 +110618,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 91121
+        "bytes": 92358
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -110681,7 +110681,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 24304
+        "bytes": 24779
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -110717,7 +110717,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 62662
+        "bytes": 63114
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -113342,6 +113342,23 @@
         ]
       },
       {
+        "uri": "majordomus://feature/landing",
+        "kind": "feature",
+        "identity": "landing",
+        "title": "A change lands on the master it was judged against, or it does not land",
+        "description": "The integration executor observes the forge, decides each pull request's relation to master with git rather than the forge's mergeable flag, and lands one ready head at a time by a non-forced fast-forward, verifying the landing afterwards; stacked pull requests are a typed train the command line, HTTP, MCP and the Cockpit show; the merge-delivery gate reads a pull request's merge before it exists and refuses one that would move the committed delivery; and the GitHub projection of the plan is applied by the landing itself.",
+        "path": ".ai/repo/features/landing.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2748,
+        "tags": [
+          "integration",
+          "landing",
+          "trains",
+          "pull-requests"
+        ]
+      },
+      {
         "uri": "majordomus://feature/mesh",
         "kind": "feature",
         "identity": "mesh",
@@ -113433,7 +113450,7 @@
         "path": ".ai/repo/features/provenance.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 2552,
+        "bytes": 2589,
         "tags": [
           "audit",
           "ledger",
@@ -113454,6 +113471,23 @@
           "reasoning",
           "advisors",
           "review"
+        ]
+      },
+      {
+        "uri": "majordomus://feature/releases",
+        "kind": "feature",
+        "identity": "releases",
+        "title": "Landed work becomes a release whose version the contract decides and every surface offers",
+        "description": "The release module compares the capability registry of the last release with the tree, as contracts in both directions, and decides the minimum version; a workflow raises the declared version when the contract requires it and never tags; release.currency measures the landed work past the last release and how long it has waited; the changelog is one typed value nobody writes; and the site build derives the release it offers from the newest record and the published metadata, checked before the push and against the live site after it.",
+        "path": ".ai/repo/features/releases.md",
+        "section": "features",
+        "source_class": "feature",
+        "bytes": 2319,
+        "tags": [
+          "release",
+          "version",
+          "changelog",
+          "publication"
         ]
       },
       {
@@ -113658,7 +113692,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 165799
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -113746,7 +113780,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 128490
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -113930,7 +113964,7 @@
         "identity": "lib/recover.sh",
         "path": "lib/recover.sh",
         "source_class": "library",
-        "bytes": 48639
+        "bytes": 51064
       },
       {
         "uri": "majordomus://implementation/lib/rules.sh",
@@ -113978,7 +114012,7 @@
         "identity": "lib/session.sh",
         "path": "lib/session.sh",
         "source_class": "library",
-        "bytes": 78117
+        "bytes": 111158
       },
       {
         "uri": "majordomus://implementation/lib/session_context.sh",
@@ -114026,7 +114060,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75728
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -115387,7 +115421,7 @@
         "path": ".ai/repo/project/issues/I0828.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1452
+        "bytes": 1945
       },
       {
         "uri": "majordomus://issue/I0829",
@@ -117583,11 +117617,11 @@
         "kind": "issue",
         "identity": "I2059",
         "title": "A rebuild never replaces the executable a live lease names",
-        "description": "Stop an entry point from rebuilding the executable in place under a running shared server, and make the server that follows a superseded one bind the address the old one was serving, or say that it did not.",
+        "description": "Stop an entry point from rebuilding the executable in place under a running shared server. What a successor does after a supersession is I4952 (split 2026-12-01).",
         "path": ".ai/repo/project/issues/I2059.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3332
+        "bytes": 3841
       },
       {
         "uri": "majordomus://issue/I2068",
@@ -117642,7 +117676,7 @@
         "path": ".ai/repo/project/issues/I2106.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3431
+        "bytes": 4248
       },
       {
         "uri": "majordomus://issue/I2114",
@@ -121602,7 +121636,7 @@
         "path": ".ai/repo/project/issues/I3161.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2781
+        "bytes": 3262
       },
       {
         "uri": "majordomus://issue/I3162",
@@ -125188,7 +125222,7 @@
         "path": ".ai/repo/project/issues/I3902.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2916
+        "bytes": 3308
       },
       {
         "uri": "majordomus://issue/I3903",
@@ -125595,7 +125629,7 @@
         "path": ".ai/repo/project/issues/I3956.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3903
+        "bytes": 4810
       },
       {
         "uri": "majordomus://issue/I3957",
@@ -125991,7 +126025,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1784
+        "bytes": 2291
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -126332,7 +126366,7 @@
         "path": ".ai/repo/project/issues/I4260.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4353
+        "bytes": 5437
       },
       {
         "uri": "majordomus://issue/I4261",
@@ -127949,7 +127983,7 @@
         "path": ".ai/repo/project/issues/I4520.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3596
+        "bytes": 4431
       },
       {
         "uri": "majordomus://issue/I4521",
@@ -127993,7 +128027,7 @@
         "path": ".ai/repo/project/issues/I4524.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4525
+        "bytes": 5418
       },
       {
         "uri": "majordomus://issue/I4527",
@@ -128246,7 +128280,7 @@
         "path": ".ai/repo/project/issues/I4567.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3243
+        "bytes": 3833
       },
       {
         "uri": "majordomus://issue/I4568",
@@ -128609,7 +128643,7 @@
         "path": ".ai/repo/project/issues/I4610.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3973
+        "bytes": 4853
       },
       {
         "uri": "majordomus://issue/I4612",
@@ -128741,7 +128775,7 @@
         "path": ".ai/repo/project/issues/I4652.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3173
+        "bytes": 3999
       },
       {
         "uri": "majordomus://issue/I4665",
@@ -128829,7 +128863,7 @@
         "path": ".ai/repo/project/issues/I4675.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3614
+        "bytes": 3896
       },
       {
         "uri": "majordomus://issue/I4676",
@@ -128928,7 +128962,7 @@
         "path": ".ai/repo/project/issues/I4684.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4769
+        "bytes": 5019
       },
       {
         "uri": "majordomus://issue/I4685",
@@ -129522,7 +129556,7 @@
         "path": ".ai/repo/project/issues/I4841.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2352
+        "bytes": 3141
       },
       {
         "uri": "majordomus://issue/I4842",
@@ -129720,7 +129754,7 @@
         "path": ".ai/repo/project/issues/I4862.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4328
+        "bytes": 5162
       },
       {
         "uri": "majordomus://issue/I4863",
@@ -129820,6 +129854,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2205
+      },
+      {
+        "uri": "majordomus://issue/I4876",
+        "kind": "issue",
+        "identity": "I4876",
+        "title": "A capacity refusal names the node at its limit and the limit that refused, not only the relay",
+        "description": "When `Journal::ingest` refuses an event for capacity, record which node's quota refused it and which limit did (streams of the journal, streams of the node, events of the node, or pending), and carry that through the round's report into `mesh verify`'s `rejections` check. The check's detail then names the refusing node and limit beside the relay peer whose round was refused. Its remediation names the count that matches that limit and says that a runtime restarted less than its expiry plus PEER_RETENTION (15 min) ago has compacted nothing for expiry yet.",
+        "path": ".ai/repo/project/issues/I4876.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6675
       },
       {
         "uri": "majordomus://issue/I4878",
@@ -130020,6 +130065,72 @@
         "bytes": 2867
       },
       {
+        "uri": "majordomus://issue/I4899",
+        "kind": "issue",
+        "identity": "I4899",
+        "title": "A background watcher is a bounded bash script: scripts/wait-until replaces zsh wait loops whose trap 'kill 0' re-signals its own group and grows without bound",
+        "description": "Agents wait through scripts/wait-until --every <sec> --for <sec> [--max-rss-mb <n>] -- <command...>: a bash script that runs the command once per period, prints its stdout on success, exits 11 at the deadline (bounding a hung command too), 13 past its own RSS bound, and 129/130/143 at once on HUP/INT/TERM with every child it started stopped by its own process group; it never uses kill 0 and keeps no output in shell variables.",
+        "path": ".ai/repo/project/issues/I4899.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3960
+      },
+      {
+        "uri": "majordomus://issue/I4902",
+        "kind": "issue",
+        "identity": "I4902",
+        "title": "The cooperation rule says a checkout another session works in, and the server its sessions attach to, move only after the board is told, so 'brought current without asking' is no licence to move the primary checkout under its workers",
+        "description": "Propose to the owner, for decision, one wording of clause 3 of rule project.the-cooperation-model-is-the-owners-word and of the bootstrap sentence generated from it, so that the rule and the landing seat's practice agree. The proposal keeps 'without asking' (nobody asks the owner for permission to bring a tree current) and adds that a checkout another session works in, and above all the primary checkout whose shared server other sessions attach to, is moved only after the move is announced on the board and its workers have released it; the bootstrap files then say the same through the provider templates and `majordomus update`.",
+        "path": ".ai/repo/project/issues/I4902.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5096
+      },
+      {
+        "uri": "majordomus://issue/I4903",
+        "kind": "issue",
+        "identity": "I4903",
+        "title": "The pre-push's ui check is bounded by what the push changed: a local site build under site/public or target/web is not re-read page by page on every push, and the check says which trees it read and how many pages",
+        "description": "`scripts/ui check` as the pre-push runs it reads the tracked markup by default and reads rendered pages only when asked to (an explicit option naming the build tree), with a per-page cost that grows linearly, and prints the trees and the number of pages it read. In CI the gate ui-check runs in the structure job, where no site is built, so the rendered-page half runs only where a person or a job asks for it; whether the site job adopts it is decided here.",
+        "path": ".ai/repo/project/issues/I4903.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4346
+      },
+      {
+        "uri": "majordomus://issue/I4904",
+        "kind": "issue",
+        "identity": "I4904",
+        "title": "When the executable cannot answer intents.binding, start's refusal carries the executable's own reason and remedy, not only its exit status",
+        "description": "mj_binding_ask keeps what the executable wrote on stderr when `run intents.binding` fails, and MJ_BIND_WHY carries its last meaningful line (for exit 12, the launcher's refusal and the remedy it names), so `majordomus start`, `plan start` and every other caller of the binding print why the binding could not be asked and what to run, rather than 'exit 12' alone.",
+        "path": ".ai/repo/project/issues/I4904.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3026
+      },
+      {
+        "uri": "majordomus://issue/I4905",
+        "kind": "issue",
+        "identity": "I4905",
+        "title": "Which built page is indexable is decided once, and the sitemap writer, homepage-check and the share-contract check all read that one decision",
+        "description": "One predicate decides whether a built page is indexable (not noindex, not a redirect or error page, not a duplicate that names another page canonical), and the sitemap the build writes, homepage-check's indexing rule and the share-contract check of I4869 read it, so that a change to which pages are listed cannot pass one check and fail another.",
+        "path": ".ai/repo/project/issues/I4905.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3484
+      },
+      {
+        "uri": "majordomus://issue/I4911",
+        "kind": "issue",
+        "identity": "I4911",
+        "title": "A retitled pull request is judged again by merge-delivery without a person re-running the run",
+        "description": "When a pull request's title changes, the gate merge-delivery (scripts/ci/merge-delivery-check) is asked again against the new title without a person re-running validate. A run that a title edit starts runs that gate alone, on the pull request's test merge, reading the live title as the gate already does, and its verdict reaches the pull request where the refused one did. A body edit, a label or a milestone that pr-meta writes starts nothing new.",
+        "path": ".ai/repo/project/issues/I4911.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3953
+      },
+      {
         "uri": "majordomus://issue/I4914",
         "kind": "issue",
         "identity": "I4914",
@@ -130029,6 +130140,116 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4181
+      },
+      {
+        "uri": "majordomus://issue/I4915",
+        "kind": "issue",
+        "identity": "I4915",
+        "title": "update writes a provider region through a symlinked target, or refuses and names the link; it never changes the file's type",
+        "description": "When a projection target is a symbolic link, `majordomus update` (and init, where it writes a provider file) splices the generated region into the file the link resolves to, inside the repository, and leaves the link itself as it was; a link that resolves outside the repository, dangles or loops is refused with the link's path and its target, and nothing is written. No path changes from a link to a regular file, or the reverse.",
+        "path": ".ai/repo/project/issues/I4915.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3069
+      },
+      {
+        "uri": "majordomus://issue/I4916",
+        "kind": "issue",
+        "identity": "I4916",
+        "title": "When the shipped majordomus-cli cannot start, the wrapper says so with the loader's error, never `unknown command`",
+        "description": "In an installed tree, when bin/majordomus asks libexec/majordomus-cli whether it owns a command and the executable does not start (the dynamic loader refuses it, it is not executable, or it dies by a signal), the wrapper stops with `majordomus-cli could not start: <its stderr>` and a non-zero exit distinct from usage, instead of falling through to `unknown command: <cmd>`.",
+        "path": ".ai/repo/project/issues/I4916.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3346
+      },
+      {
+        "uri": "majordomus://issue/I4917",
+        "kind": "issue",
+        "identity": "I4917",
+        "title": "majordomus worktree answers in a repository whose trunk is main: the trunk is derived and verified to exist, never read as master",
+        "description": "`majordomus worktree` (and every worktree subcommand that compares a branch with the trunk) uses only a trunk branch that resolves in the repository. detect_trunk accepts a candidate only when its ref exists, so a remote HEAD that names a branch the remote no longer has falls through to the next source, and a trunk that cannot be told is refused by name with the remedy, never passed to git as `master`.",
+        "path": ".ai/repo/project/issues/I4917.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3427
+      },
+      {
+        "uri": "majordomus://issue/I4918",
+        "kind": "issue",
+        "identity": "I4918",
+        "title": "A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in",
+        "description": "The integration assessment tells apart a pull request that lands alone from a train member (a pull request labelled hold, landed by its train's combined top). When a train member's only conflicts with master are on paths master's .gitattributes marks merge=derived, the assessment calls it train-ready rather than needs_refresh, and it names those derived-only paths, so the landing seat and the rebaser skill can see why no master merge is owed. A pull request that lands alone, in the same state, still needs master merged in, because GitHub's own merge does not run the derived driver. A member with a conflict on an authored path is still conflicting.",
+        "path": ".ai/repo/project/issues/I4918.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6083
+      },
+      {
+        "uri": "majordomus://issue/I4919",
+        "kind": "issue",
+        "identity": "I4919",
+        "title": "A deploy refuses a published tree over the Pages byte budget",
+        "description": "scripts/site-deploy measures the tree it is about to commit to the deploy branch (the sum of the blob sizes git ls-tree -r -l reads, kept release documents included), prints it per top-level directory on every deploy, warns at or past deploy.size.warn and refuses, exit 10 and before any push, at or past deploy.size.refuse. The two bounds are declared once, under deploy.size of .ai/repo/ci/pages.yaml (900 MB and 980 MB, decimal bytes), and read through scripts/pages size-budget alone.",
+        "path": ".ai/repo/project/issues/I4919.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4540
+      },
+      {
+        "uri": "majordomus://issue/I4920",
+        "kind": "issue",
+        "identity": "I4920",
+        "title": "A redeploy of the same commit adds no bytes to the published tree",
+        "description": "Two deploys of one source commit publish the same UI and Cockpit snapshots, page for page and byte for byte, so the published tree's size is a function of the commit and not of the runner that read the snapshots or the minute it read them.",
+        "path": ".ai/repo/project/issues/I4920.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3324
+      },
+      {
+        "uri": "majordomus://issue/I4921",
+        "kind": "issue",
+        "identity": "I4921",
+        "title": "A snapshot is bounded by its declared page count, not by the clock",
+        "description": "The pages workflow runs the UI and Cockpit snapshot producers with a page count and a clock net declared once per snapshot in .ai/repo/ci/pages.yaml (deploy.snapshots: limit, budget_seconds), read through scripts/pages snapshot-bounds, so the count ends a reading and the clock only catches a runner too slow for it; a reading the clock still ends is warned about by scripts/pages snapshot-stopped. The UI is bounded at 600 pages, under the 729 the slower runner of ce920ad21fc read.",
+        "path": ".ai/repo/project/issues/I4921.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4452
+      },
+      {
+        "uri": "majordomus://issue/I4922",
+        "kind": "issue",
+        "identity": "I4922",
+        "title": "A records pull request is judged by every check that reads records",
+        "description": "A pull request that changes plan records (an issue, a milestone, an intent, anything under .ai/repo/project/) or the board's lanes (share/board.yaml) is planned with every cheap check that reads what it changed, so a defect in its records is refused on its own run and never first on a combined top: the board-lanes gate asks majordomus board snapshot, whose refusal is the one definition of an open milestone in no lane (src/board.rs unlaned), and commit-policy judges every branch's own commits on every plan, so a message naming an id a later commit renumbered is refused where it was written.",
+        "path": ".ai/repo/project/issues/I4922.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5160
+      },
+      {
+        "uri": "majordomus://issue/I4923",
+        "kind": "issue",
+        "identity": "I4923",
+        "title": "A member joins a combined top only with a green verdict at the exact head it joins with",
+        "description": "Composing a combined top admits a member only when the head that joins is the head a green verdict judged: the forge's ci check of that pull request concluded success on exactly that commit, or the member carries a recorded own-sha receipt of that commit (the structure gates, the library tests and the cases its change touches, as the landing seat's receipt states them). A member whose newest validate on that head was cancelled, is still queued or running, failed, or judged an older head is left out of the top and reported with the reason and the run that decided it, so the top never inherits a red its member could have shown alone.",
+        "path": ".ai/repo/project/issues/I4923.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3798
+      },
+      {
+        "uri": "majordomus://issue/I4926",
+        "kind": "issue",
+        "identity": "I4926",
+        "title": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "description": "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`.",
+        "path": ".ai/repo/project/issues/I4926.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
       },
       {
         "uri": "majordomus://issue/I4927",
@@ -130106,6 +130327,243 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2172
+      },
+      {
+        "uri": "majordomus://issue/I4949",
+        "kind": "issue",
+        "identity": "I4949",
+        "title": "An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do",
+        "description": "Add the use case show-an-auditor-what-the-agents-did, whose scenario runs the real tool in a disposable repository: a task starts with a declared scope, a change outside it is refused at check, finish is refused while its contract is unmet and accepted once it is met, a decision is recorded with its reason, and the ledger reads all of it back. Add the article /an-auditor-reads-what-the-agents-did/ (and its Czech counterpart /auditor-cte-co-agenti-udelali/) that says what this evidence is, maps it with care to the documentation and quality-management duties of the EU AI Act (Article 11 with Annex IV, Article 17) and to ISO/IEC 42001, links every guarantee it names to the test that proves it, and states what Majordomus is not: legal compliance, risk classification, oversight of a deployed AI system, or discovery of AI use outside the repository.",
+        "path": ".ai/repo/project/issues/I4949.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5449
+      },
+      {
+        "uri": "majordomus://issue/I4950",
+        "kind": "issue",
+        "identity": "I4950",
+        "title": "The shared session record carries the audit trail: decisions, refused and accepted finishes with their verification, and every closed episode reaches the tracked tree",
+        "description": "Make the tracked session record (.ai/repo/sessions/) carry what an auditor needs from a closed episode, read from the ledger window it already derives from: the decisions recorded in the episode, every refused finish with the outcome claimed and the doctrines that refused it, and every accepted finish with its verification command, exit code and tree. Find why the decisions list is empty in every tracked record and why records stopped reaching the tracked tree, and fix both, so that the evidence /an-auditor-reads-what-the-agents-did/ describes is shared with the repository rather than left in one checkout's .ai/local/.",
+        "path": ".ai/repo/project/issues/I4950.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5429
+      },
+      {
+        "uri": "majordomus://issue/I4951",
+        "kind": "issue",
+        "identity": "I4951",
+        "title": "A pull request landed in a combined top is judged planning by its own changes, not by the train's merge",
+        "description": "plan.delivery decides whether a pull request that names an issue only planned it from the paths that pull request changed, also when it landed through a combined top whose merge commit carries many members, so that plan.drift's merged_not_recorded stops naming issues whose only matching pull request was a planning one.",
+        "path": ".ai/repo/project/issues/I4951.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3381
+      },
+      {
+        "uri": "majordomus://issue/I4952",
+        "kind": "issue",
+        "identity": "I4952",
+        "title": "A server that follows a superseded one serves its address, or says why not",
+        "description": "Make the server that follows a superseded one bind the host and port the old lease published, or report both addresses on every surface that reports a server's standing, and never replace a server bound through MAJORDOMUS_HTTP_HOST or --host with a loopback one silently.",
+        "path": ".ai/repo/project/issues/I4952.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2324
+      },
+      {
+        "uri": "majordomus://issue/I4953",
+        "kind": "issue",
+        "identity": "I4953",
+        "title": "A closed episode's record reaches master: the trunk's outbox is carried by a pull request, a hand close off the trunk commits its record, and the stranded backlog is recovered",
+        "description": "Make every closed episode's tracked record reach master by the route the repository already allows, a pull request. On the trunk, where `session close` and `recover` write the record to `.ai/local/state/outbox/sessions/` and the drain returns at once, carry the outbox to a branch ref built from origin/master by plumbing (never HEAD, never master), push it and open or refresh one pull request, and retire the outbox copies only once they are tracked. Off the trunk, let a hand `session close` commit its record as the hook path already does. Then recover the stranded episodes of the primary checkout so their records travel in that pull request.",
+        "path": ".ai/repo/project/issues/I4953.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4203
+      },
+      {
+        "uri": "majordomus://issue/I4955",
+        "kind": "issue",
+        "identity": "I4955",
+        "title": "An offloaded derive that finished on its host returns what it derived, or says which step after the derive it lost, instead of an ssh reset after ten idle minutes",
+        "description": "`majordomus offload derive` brings back the derived commit of every derive that finished on its host. Each step after the derive (the run's cleanup, the bundle back, the stage) is bounded and named: a step that fails or exceeds its bound exits with that step's name, the host, the elapsed time and the `refs/offload/<tag>-derived` ref still on the host, so the caller can fetch it. A host whose free space is under what the round trip needs is refused before the upload, not after the derive.",
+        "path": ".ai/repo/project/issues/I4955.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4250
+      },
+      {
+        "uri": "majordomus://issue/I4958",
+        "kind": "issue",
+        "identity": "I4958",
+        "title": "The ci verdict runs hosted when the labelled pool it is pointed at has no online runner, and a verdict held by an offline pool is named on the pull request",
+        "description": "When vars.MJ_AGGREGATE_RUNNER names a self-hosted label and no runner with that label is online, the validate run's ci aggregate verdict runs on ubuntu-latest instead of waiting for the pool. A hosted step that runs before ci decides the label from the pool's online state, and it falls back to hosted when the state cannot be read. When a verdict job has still waited past a declared bound on a labelled pool, a check or comment on the pull request names the pool, the time it has waited and the remedy. No person has to unset a repository variable to release a train.",
+        "path": ".ai/repo/project/issues/I4958.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4953
+      },
+      {
+        "uri": "majordomus://issue/I4959",
+        "kind": "issue",
+        "identity": "I4959",
+        "title": "A cargo job on a declared build host is admitted above the host's disk floor, its private build directory counts against that floor, and the job is stopped before it fills the disk",
+        "description": "Every cargo job a majordomus command starts on a declared offload host (an offload derive, a remote test or coverage run, a remote build) is admitted only while the host's free space, less the job's declared estimate, stays above the host's min_free_gib. A debug test build and an llvm-cov build are estimated separately. While the job runs, the host's free space is read on an interval. When it falls below the floor, the job's own process group is stopped, and the stop is recorded with the host, the free space and the directory that grew. A CARGO_TARGET_DIR outside the host's declared target is named in the run record, and its size counts in `offload probe`. When the job exits, that directory is removed or bounded.",
+        "path": ".ai/repo/project/issues/I4959.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4642
+      },
+      {
+        "uri": "majordomus://issue/I4960",
+        "kind": "issue",
+        "identity": "I4960",
+        "title": "An untrusted coverage count names the binary whose copy saturated and the known cause that fits it, so one round finds the test to fix",
+        "description": "When scripts/rust-coverage refuses a measurement as untrusted (exit 12, passed through by scripts/ci/coverage-differential), each UNTRUSTED line names the object every saturated copy came from: the library's unit-test binary, an integration-test binary, or a majordomus executable that a test spawned. It also names which known cause fits the region's shape. A loop body that rustc counts as a counter expression, rounds minus entries, goes negative when a process exits while a thread is in its first wait. The commonest instance is a test server that exits while a follower is still in its first wait. A long-lived thread still in a loop when the profile is written is the cause the message names today. The line names the function and its test-side remedy.",
+        "path": ".ai/repo/project/issues/I4960.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4381
+      },
+      {
+        "uri": "majordomus://issue/I4961",
+        "kind": "issue",
+        "identity": "I4961",
+        "title": "The prose-figures check reads a day before a month name as a date, and a count does not reach across a sentence's end",
+        "description": "In scripts/site-check's prose_counts (the check that case 1070 and `site-check --prose-figures` run), a number from 1 to 31 that a month name follows or precedes is a day of a date and never a count, in English and in Czech (genitive month forms included). The window in which a counted noun is looked for after a number ends at the end of a sentence, a token that ended with '.', '!' or '?' before the punctuation was stripped. A real count such as '24 cases' or '3 rules' is still refused.",
+        "path": ".ai/repo/project/issues/I4961.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3340
+      },
+      {
+        "uri": "majordomus://issue/I4962",
+        "kind": "issue",
+        "identity": "I4962",
+        "title": "An article links a rule by its identity, and the link survives the rule's next version",
+        "description": "An article (site/content-src/*.md and its translations) can link a rule without its version, and the link reaches the rule's current page after every version bump without anyone editing the article. Two ways would do it, and the work chooses one and records why. In the first, every rule gets a stable unversioned route: the generated rule page carries an alias, or a section page for the identity resolves to the active version. In the second, the derive resolves a link form such as `@/rules/project-<id>.md` or a shortcode to the active version's page when it writes site/content. A versioned link stays possible where an article means one exact version.",
+        "path": ".ai/repo/project/issues/I4962.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3823
+      },
+      {
+        "uri": "majordomus://issue/I4963",
+        "kind": "issue",
+        "identity": "I4963",
+        "title": "worktree create leaves a new worktree with its dependencies installed from the lockfile, so its first push runs the hooks it carried",
+        "description": "When `majordomus worktree create` makes a worktree of a repository with a dependency lockfile (package-lock.json, yarn.lock, mix.lock and the other lockfiles the policy declares), it installs the dependencies in the new worktree with the lockfile's exact command (`npm ci`, `yarn install --frozen-lockfile`, `mix deps.get`), or restores them from the build cache where I3952 has one. It does so before it reports the worktree ready, and the report names each install with its command, duration and exit. An install that fails leaves the worktree created and says so, and nothing is retried in silence. A repository can declare `worktree.install: off`, and the policy names the commands.",
+        "path": ".ai/repo/project/issues/I4963.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3876
+      },
+      {
+        "uri": "majordomus://issue/I4967",
+        "kind": "issue",
+        "identity": "I4967",
+        "title": "The before-push plan runs intent-check and names every selected gate it leaves out, whatever its job, so a record CI refuses in seconds is never pushed as 'nothing CI would find here first'",
+        "description": "`scripts/ci/run-plan --before-push` runs intent-check whenever the plan selects it, as it already runs the rust job's formatter and version-surface (I4570), and prints one `left out` line for every selected gate it does not run, including the gates of the rust jobs, so its closing verdict never claims more than it judged.",
+        "path": ".ai/repo/project/issues/I4967.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3565
+      },
+      {
+        "uri": "majordomus://issue/I4968",
+        "kind": "issue",
+        "identity": "I4968",
+        "title": "The kit judge reads the pages a script writes: Tailwind compiled in the browser by a .mjs or .js page generator is a play_cdn finding",
+        "description": "`majordomus design kit` applies the play_cdn and cdn_flowbite signals to the profile's `scripts` files as well as its `markup` files. A page generator that writes `<script src=.../@tailwindcss/browser...>` into a template literal is then refused like the same line in an HTML file.",
+        "path": ".ai/repo/project/issues/I4968.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3177
+      },
+      {
+        "uri": "majordomus://issue/I4969",
+        "kind": "issue",
+        "identity": "I4969",
+        "title": "Case 4007 measures an idle server's life from before it starts, with a sub-second clock",
+        "description": "test/cases/4007_an_idle_server_leaves_by_itself.sh takes the moment its first section starts before it starts the server, reads it with a clock finer than a second (bash's EPOCHREALTIME, which every runner of the suite has), and judges 'the server left before its idle life' against the server's own logged idle line rather than the whole seconds the test counted after the address appeared.",
+        "path": ".ai/repo/project/issues/I4969.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2785
+      },
+      {
+        "uri": "majordomus://issue/I4970",
+        "kind": "issue",
+        "identity": "I4970",
+        "title": "mesh-lab's cli_verify waits for the mesh to converge within a bound and prints what mesh verify said when it fails",
+        "description": "Scenario 9 of test/mesh-lab/run asks `majordomus mesh verify --format json` on node a until it reports ok with two peers or a declared bound passes, and on failure writes the last answer (its failing checks and reasons) into the job log and the evidence file, so a red cli_verify says which check failed instead of only 'mesh verify on a did not pass'.",
+        "path": ".ai/repo/project/issues/I4970.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2486
+      },
+      {
+        "uri": "majordomus://issue/I4971",
+        "kind": "issue",
+        "identity": "I4971",
+        "title": "Case 3021 names the step that failed, and passes on a loaded machine",
+        "description": "test/cases/3021_a_tag_does_not_freeze_the_queue.sh reports the command and line of any setup step that exits non-zero (an ERR trap printing BASH_COMMAND and LINENO, as other cases do), and its fixture's git operations against the local origin are bounded and retried only where the case's own subject is not what is being judged, so the pre-push plan never refuses a head on case 3021 with no message.",
+        "path": ".ai/repo/project/issues/I4971.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2056
+      },
+      {
+        "uri": "majordomus://issue/I4972",
+        "kind": "issue",
+        "identity": "I4972",
+        "title": "The executor tells a red job that is the runner's or a known flake from one that is the head's, reruns only the first, and restarts a run the forge left stuck",
+        "description": "crate::integration classifies every failed job of a pull request's required run before it decides: lost runner (the job's failure annotations are only 'exit code 143', 'lost communication with the server', 'runner has received a shutdown signal' or 'The operation was canceled'), a declared flake (a case or scenario named in a tracked flake list, each entry naming its issue), passed elsewhere (the same job concluded success on another run of the same head sha), a fan-in (evidence, suite, ci) that failed only because a job of those classes did, or the head's own. `gh run rerun --failed` reruns every failed job, so a run is rerun only when every failed job is in one of the first four classes, a bounded number of times, and recorded in the audit trail with its class; anything else stays red. The executor also restarts what the forge left stuck: a rerun not queued after its bound, or a head with no validate run after its bound, is started again by removing and re-adding the label the workflow listens for (re-adding a label already present fires no event), only for a head with no completed verdict (carried-verdict carries one for any label but ci:full and hold, and ci:full is not a label on the forge) and never on a pull request labelled ci:yielded; and the executor's own run that a cancel did not end is force-cancelled, one run per call, never another session's run on a current head. The rerun's verdict is read per attempt (I4203).",
+        "path": ".ai/repo/project/issues/I4972.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4907
+      },
+      {
+        "uri": "majordomus://issue/I4973",
+        "kind": "issue",
+        "identity": "I4973",
+        "title": "A merge beside a combined top that is being judged is named with the round it costs the top, and the owner decides whether it waits",
+        "description": "While an integration/* top's validate is in flight, a read of the integration engine (prs status and the briefing) names every open non-member pull request whose merge would leave that top conflicting or behind master: the top, its run, the authored and derived paths that would conflict, and the round it costs (a master merge, a derive and a full validate, with the last measured duration); `majordomus prs drain` reads the same before it lands a non-member; and the monitor names a merge made on the forge that did put a top behind. Whether such a merge then waits for the top is the owner's decision under project.the-cooperation-model-is-the-owners-word, asked once and recorded; how it is held if he says it waits (the executor, the board, or branch protection) follows from his answer.",
+        "path": ".ai/repo/project/issues/I4973.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3718
+      },
+      {
+        "uri": "majordomus://issue/I4974",
+        "kind": "issue",
+        "identity": "I4974",
+        "title": "A feature is publicly verified only when a real browser finds it on the live site",
+        "description": "The delivery dimension publicly_verified (docs/DELIVERY.md, ADR 0071) requires, besides `scripts/pages verify` and GitHub's own build, a real-browser probe of the feature's own page on the live site: Chromium through the probe scripts/release-probe already uses, with the cache bypassed, finding the page the feature's UI link names, its declared marker and no uncaught error, recorded with a screenshot. A feature with no such page states why and stays unknown, never pass.",
+        "path": ".ai/repo/project/issues/I4974.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2998
+      },
+      {
+        "uri": "majordomus://knowledge/a-background-watcher-is-a-bounded-bash-script",
+        "kind": "knowledge",
+        "identity": "a-background-watcher-is-a-bounded-bash-script",
+        "title": "A background watcher is a bounded bash script",
+        "description": "When a session or a subagent waits for something in the background (a remote log, a pull request, a run): why a zsh loop with trap 'kill 0' grows without bound, and what to run instead",
+        "path": ".ai/repo/knowledge/curated/a-background-watcher-is-a-bounded-bash-script.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 4725,
+        "tags": [
+          "post-mortem",
+          "disk",
+          "memory",
+          "agents"
+        ]
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -130350,6 +130808,22 @@
         "tags": [
           "enforcement-evidence",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/a-thrashing-build-host-expires-its-hubs-links",
+        "kind": "knowledge",
+        "identity": "a-thrashing-build-host-expires-its-hubs-links",
+        "title": "A hub on a build host that thrashes misses its exchange window: links expire and are re-accepted, which reads as mesh flapping",
+        "description": "When a mesh link to a hub flaps while that host builds.",
+        "path": ".ai/repo/knowledge/curated/a-thrashing-build-host-expires-its-hubs-links.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2492,
+        "tags": [
+          "mesh",
+          "hub",
+          "build-host"
         ]
       },
       {
@@ -133570,6 +134044,531 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-3e93ba1871ad",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-3e93ba1871ad",
+        "title": "detecting an outdated runtime is pull-only: on 2026-11-30 the primary checkout stood 117 commits behind origin/master and declared 1.2.0, and its shared server had been running 1.2.0 for about 4 days while 1.4.0 had been tagged on 2026-11-28, and no surface told any worker attached to it; a notice is owed by I4892 (filed in pull request 3262)",
+        "description": "Observed as drift about capability:release.currency in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-3e93ba1871ad.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2080,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-4e4d495711b0",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-4e4d495711b0",
+        "title": "on 2026-11-30 workers announced ready heads to the landing seat over the mesh and by direct message rather than landing them themselves, and the seat's trains stayed intact; a review by a peer session of another checkout (of pull request 3246, then of I4879) found real defects the author's passing cases had not",
+        "description": "Observed as workaround about .ai/repo/skills/integrator/SKILL.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-4e4d495711b0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1835,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-6db7258004b4",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-6db7258004b4",
+        "title": "the share-contract validator of I4869 (pull request 3246) reported 3,530 findings on its first run over a real build; most were defects of the validator's own parser (tags read without regard to quotes, escapes decoded before matching), and the genuine ones were Markdown in descriptions and duplicate pages in the sitemap; a new validator of a built tree is run over a real build, and its findings sorted into its own defects and the tree's, before either side is trusted",
+        "description": "Observed as friction about scripts/site-check in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-6db7258004b4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2413,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-75b33f89e365",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-75b33f89e365",
+        "title": "on 2026-11-30 delegated agents hit the account's usage limit mid-task twice and stopped with uncommitted work, one of them a records branch with 84 staged files, which the parent session reviewed and committed; an agent commits each slice as soon as it validates and pushes it, because a stopped agent cannot commit and staged work is invisible to every other worker",
+        "description": "Observed as repetition about .ai/repo/workflows/task-lifecycle.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-75b33f89e365.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2024,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-79ac412c5e7f",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-79ac412c5e7f",
+        "title": "majordomus mesh allocate from the command line failed again on 2026-11-30 with 'Resource temporarily unavailable (os error 35)' while a POST to /api/v1/plan/allocate over curl on the same machine reserved ids; I4675 owns the defect and records the recurrence",
+        "description": "Observed as repetition about apps/majordomus-cli/src/commands/mesh.rs in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-79ac412c5e7f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1850,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-7e755d3b29bf",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-7e755d3b29bf",
+        "title": "clause 3 of the cooperation rule, and the bootstrap's 'a stale checkout or branch is preserved in a refs/rescue/ ref and then brought current without asking', read as licence to fast-forward the primary checkout and restart its server; on 2026-11-30 another worker was working from the primary checkout and the landing seat asked that such a move be coordinated on the board first; the rule exempts a branch other sessions read and says nothing of a checkout other sessions work in or a server they attach to, whose restart drops their mesh sessions and claims; 'without asking' means without the owner's permission, not without telling the workers in the checkout, and I4902 proposes that wording to the owner",
+        "description": "Observed as friction about rule:project.the-cooperation-model-is-the-owners-word in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-7e755d3b29bf.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3581,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-803bb62a9aac",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-803bb62a9aac",
+        "title": "majordomus start refused with 'the executable could not answer intents.binding (exit 12)' when MAJORDOMUS_BIN named the installed release and MAJORDOMUS_SHARE the worktree's share; mj_binding_ask discards the executable's stderr, so the launcher's own refusal and the remedy it names never reached the worker, a wrapper around start then exited with no message at all, and building the worktree's own executable was found by trial",
+        "description": "Observed as defect about lib/intent_binding.sh in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-803bb62a9aac.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2474,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-9e8f6868ecc9",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-9e8f6868ecc9",
+        "title": "on 2026-11-30 one session's parallel building agents took the Mac to 18 GiB free with swap full and more than five builders, past the rule's five builders and 35 GiB floor, until the landing seat throttled them; heavy steps sent to the Linux build host with majordomus offload were the escape, and parallel read-only diagnosis agents with narrow, evidence-tagged briefs did not press the machine (four reports in about 7 to 12 minutes)",
+        "description": "Observed as friction about rule:project.the-cooperation-model-is-the-owners-word in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-9e8f6868ecc9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2422,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-d385ab81e7fe",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-d385ab81e7fe",
+        "title": "scripts/ui check reads every .html under site/public and target/web whenever they exist; on 2026-11-30 a pre-push in a worktree holding a local full site build (about 6,400 pages) ran it for about 3.5 hours, and the next pre-push, with that ignored build output removed, took 268 s; docs/UI.md said the check costs milliseconds and needs no built site",
+        "description": "Observed as defect about scripts/ui in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-d385ab81e7fe.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2053,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e28e838e19ea",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e28e838e19ea",
+        "title": "every repository's primary checkout asks for port 8741, so a fixed default port is shared by every repository on a machine: on 2026-11-30 another repository's 1.2.0 server bound to 127.0.0.1:8741 answered every loopback client of this repository, whose own server had bound *:8741 on macOS without an error, so this repository's mesh view was invisible; docs/MCP.md says a taken port is replaced by a free one, and a wildcard bind beside a specific-address bind is not refused as taken on macOS; I4890 fixes the bind (its pull request is pending)",
+        "description": "Observed as defect about docs/MCP.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e28e838e19ea.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2542,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e5cc8e8ac194",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e5cc8e8ac194",
+        "title": "an AskUserQuestion written in Czech reached the owner on 2026-11-30 with its diacritics broken (mojibake), so the owner read a question nobody had written; a question to the owner is written in ASCII-safe English, as the repository's language rule asks, or its encoding is checked in what the owner sees",
+        "description": "Observed as friction about .ai/repo/providers/claude-code.tmpl in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e5cc8e8ac194.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1713,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-e7e30ffb11cb",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-e7e30ffb11cb",
+        "title": "dropping the duplicate /cs/ copies from the sitemap failed homepage-check's indexing rule, which required every page without noindex in the sitemap (validate run 46387667581, 30 copies); commit 51214e13cef (pull request 3246) made a page that names another page canonical a duplicate, exempt from and refused in the sitemap; two checks over one artefact held two definitions of indexable, and I4905 owes one predicate both read",
+        "description": "Observed as defect about scripts/ci/homepage-check in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-e7e30ffb11cb.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2255,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205301-433f-ef3c6eebe132",
+        "kind": "knowledge",
+        "identity": "s-20261130205301-433f-ef3c6eebe132",
+        "title": "the evolve run of 2026-11-30 could not announce its numbers as step 3 says: its MCP server did not connect, peers.announce is refused over plain HTTP, and majordomus mesh allocate failed with os error 35 (I4675); a session opened with majordomus mesh session open and a POST to the worktree server's /api/v1/plan/allocate naming it reserved I4902 to I4905 as exclusive mesh claims, a plain POST without a session being refused",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261130205301-433f.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205301-433f-ef3c6eebe132.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2304,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-03b6770bdc8d",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-03b6770bdc8d",
+        "title": "site-probe starts SITE_PROBE_JOBS headless Chrome processes at once for the first routes of its shard; on validate run 46420635398 (train top 3fe37fe1c61, 2026-11-30) exactly those four timed out at 90 s while the other 534 routes answered in about 4.6 s and no overflow was found, so the shard went red on a cold start, not on the site; I4900 files a warm-up before the pool",
+        "description": "Observed as friction about scripts/site-probe in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-03b6770bdc8d.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2064,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-381ad7925fc5",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-381ad7925fc5",
+        "title": "a POSIX sh function called as an if or && condition runs with set -e ignored, so every command inside it that is not followed by || fail is unchecked: the installer's 'if ! stage_artifact' (I2106, pull request 3242) let a failing tar -xzf pass, and a tree unpacked without its native executable was installed as success. The fix calls the function as a plain command and returns what the caller branches on in a variable (MJ_RUNS)",
+        "description": "Observed as defect about share/install/install.sh.in in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-381ad7925fc5.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2072,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-6548e96919c0",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-6548e96919c0",
+        "title": "an installer that runs the unpacked executable to probe it must run it where executables can run: probing from $TMPDIR fails every install on a host whose /tmp is mounted noexec (CIS-hardened Linux, containers with --tmpfs /tmp:noexec) and the failure reads as the release's fault. I2106 (pull request 3242) probes under $MJ_TMP only after a one-line exec check passes there, else beside the prefix",
+        "description": "Observed as defect about share/install/install.sh.in in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-6548e96919c0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2024,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-686a832491d3",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-686a832491d3",
+        "title": "mesh allocate prints several 'source ...' survey lines and only then 'reserved   issue I<n> (id:issue/<n>)' and a 'claim <stream>/<claim>' line; on 2026-11-30 a run piped through tail -2 showed only the survey lines, the run was repeated and a second id was taken. Read the reserved and claim lines; an unwanted reservation is released with mesh release <stream>/<claim>, the key from the claim line, not with id:issue/<n>",
+        "description": "Observed as friction about command:mesh.allocate in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-686a832491d3.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2018,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-824420700eb4",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-824420700eb4",
+        "title": "validating a page change locally in a browser needs a full site build: scripts/site-build refuses (exit 12) while a composed surface's artifact is absent (target/web/rustdoc, produced by scripts/rust-check --doc, a long cargo doc) and while node_modules is absent (npm ci). For a page that is not rustdoc, an empty target/web/rustdoc lets the build run; build into a scratch --output-dir with --base-url http://127.0.0.1:<port> so assets load locally, serve it, and drive Playwright (the repository's node_modules carries it) against Google Chrome with channel 'chrome'; site-check then fails only the rustdoc links, which is expected of the placeholder",
+        "description": "Observed as friction about scripts/site-build in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-824420700eb4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2665,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-957e8d34407f",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-957e8d34407f",
+        "title": "a revived branch collides with its own superseded original (same new path, different bytes): on 2026-11-30 I2106's fresh branch was refused by collision-gate against fix/the-installer-asks-what-the-libc-can-load, deleting that remote branch was refused by the session's permission classifier, and the collision:accepted label is a person's act; git merge -s ours <old head> (tree unchanged) made the old commits ancestors, so collision-check reported the path as related work and the old bytes stayed in history",
+        "description": "Observed as friction about scripts/ci/collision-gate in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-957e8d34407f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3141,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261130205553-9cc5-fdf5e7542626",
+        "kind": "knowledge",
+        "identity": "s-20261130205553-9cc5-fdf5e7542626",
+        "title": "the product sentence is bound word for word by homepage-check 'sentence' to marketing.toml's hero, README.md's bold line, project.json, site/config.toml, social-card.svg and docs/LAUNCH.md, and social-card.svg types it in two <text> elements nothing derives; any change of the sentence is one slice across all of them (I4897, the owner's choice of 2026-11-30), and the card renderer (I4870) should read the declaration instead of a typed copy",
+        "description": "Observed as drift about share/design/brand/social-card.svg in episode s-20261130205553-9cc5.",
+        "path": ".ai/repo/knowledge/curated/s-20261130205553-9cc5-fdf5e7542626.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2271,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-0977d7b929c6",
+        "title": "gh api repos/<repo>/actions/jobs/<id>/logs prints nothing on stdout when the log holds terminal escape codes ('the response contains terminal escape sequences; pass --allow-escape-sequences'), so a grep for FAILED over it finds nothing and reads as a job with no failing test; pass --allow-escape-sequences and strip the codes, and treat an empty read as unread",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-0977d7b929c6.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1971,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-20cbd5cb4c25",
+        "title": "an exclusion proved only by what it keeps out over-excludes unseen: the first cut of pull request 3288 made every view of /ui/prs volatile, its tests asserted only that no /ui/prs view was a page, and they passed while the drain's inspector of an issue (/ui/prs?issue=, read from plan.issues and linked from seven screens) left every snapshot and left_out hid it; an independent read-only review found it. A test of an exclusion asserts in the same run that a page of the commit's on the excluded route is still held",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2621,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-226f94796f60",
+        "title": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (fix in pull request 3288, I4925)",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2619,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-2e1c10cd12a2",
+        "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
+        "description": "Observed as friction about docs/OFFLOAD.md (and the workspace note on long-running shells on this machine) on 2026-12-01.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2498,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-5daef2c10775",
+        "title": "a train job that reads failure may be a stopped runner, not a test: on 2026-12-01 train 28f2 (pull request 3286, run 46603176635) showed rust (2) and coverage failed, and the rust job's log ended with 'The runner has received a shutdown signal' and exit code 143 two minutes in, before any test ran; read the job's last lines before calling a top red or blaming a member",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-5daef2c10775.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2075,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-1fb19248f4e1",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-1fb19248f4e1",
+        "title": "a landing seat that closed on 2026-12-02 at 12:20Z left its gated stages to a detached bash carrier (its own session, a STATE file naming its stage, an append-only log, STOPPED: <reason> on anything it did not recognise), and train 28c (#3225) landed through it as ee6581a1e02 at 13:14Z on 2026-12-03, about 25 h later, after an Actions outage and two repair rounds, each followed by a restart that resumed at its stage; a background task of an agent session dies with the session and its scratchpad can be cleared, so neither can hold such a carrier. The carrier held no landing claim and beat none, so it merged while no session held the seat, which the cooperation rule's clause 1 (a seat is only its exclusive mesh claim) does not allow; a carrier holds and beats the landing claim and stops when it loses it, until I3913 makes the executor itself the service that outlives sessions. macOS has no setsid: start it with Python's subprocess start_new_session=True",
+        "description": "Observed as workaround about .ai/repo/skills/integrator/SKILL.md in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-1fb19248f4e1.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3672,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-5fe8b7cb5f82",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-5fe8b7cb5f82",
+        "title": "while train 28c (#3225) was being judged, #3347 (18:49Z on 2026-12-02), #3343 (22:14Z) and #3344 (04:59Z on 12-03) were merged on the forge by merge commit, outside the train and outside the executor and the guarded lander; they left #3225 conflicting and cost it two repair rounds, each a master merge, a derive and a full validate: 2f536de4855 merged #3347 and #3343 (validate 47005253905, 00:40-05:54Z) and 97c79d869c9 merged #3344 (47054181360 attempt 1, 06:58-11:41Z), before the top landed as ee6581a1e02 at 13:14Z on 12-03. Nothing named what a forge merge cost a top in flight, and whether such a merge waits is the owner's word (I4973)",
+        "description": "Observed as friction about rule:project.the-cooperation-model-is-the-owners-word in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-5fe8b7cb5f82.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3057,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-75217dbdd565",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-75217dbdd565",
+        "title": "the owner's order of 2026-12-03, given to session 2e285d37 and recorded there with decision add, verbatim: \\\"co neni integrated na main/master deployed na web, verified using playwright a testy, tak neexistuje\\\" (what is not integrated on main/master, deployed to the web and verified using Playwright and tests does not exist). ADR 0071 and docs/DELIVERY.md already compute a feature's existence as on_master, deployed, publicly_verified, required_tests_current, test_evidence_published and ui_linked, and share/completion.yaml's done invariant asks integrated, deployed and deployment-verified; what they do not yet require is a real browser: publicly_verified is decided by scripts/pages verify and scripts/pages built, and the only real-browser probe of the live site (scripts/release-probe, case 4563) reads the homepage's release, not a feature. I4974 makes publicly_verified a real-browser probe of the feature's page",
+        "description": "Observed as drift about docs/DELIVERY.md in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-75217dbdd565.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3738,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-976d2dc55281",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-976d2dc55281",
+        "title": "train 28c met failures that were not its head's: case 4007 ('the server left before its idle life', run 46855454758; the case takes a whole-second began after the server has started, I4969); mesh-lab cli_verify ('mesh verify on a did not pass' on 46957480790 and on 47054181360 attempt 1, passing on 46855454758, 47005253905 and attempt 2, and both passing and failing at head 4ef636adcd6; I4970); rust (2) lost to its runner with exit 143 on 47054181360 attempt 1, after which evidence failed with exit 12 for want of the crate measurement and ci failed as the aggregate; and, locally, the pre-push hook refusing case 3021 in about 1 s with no message under load while it passed alone and on the third push (I4971). A run whose failed jobs are all a lost runner, a named flake, a job that passed on another run of the same head, or a fan-in that failed only because such a job did, is rerun with --failed (which reruns every failed job), and any other failure is the head's (I4972)",
+        "description": "Observed as repetition about test/cases/4007_an_idle_server_leaves_by_itself.sh in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-976d2dc55281.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3646,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-b6b6450aa769",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-b6b6450aa769",
+        "title": "an agent's inline shell command runs in zsh (Claude Code's Bash tool runs /bin/zsh -c), and zsh does not word-split an unquoted parameter: the landing seat's loop for r in $ids over a space-separated list ran once with the whole list as one argument on 2026-12-02, as a saved-patch command git diff -- $F had matched nothing and written an empty patch on 2026-10-20; and $M:l, :h, :t, :r, :e, :u, :a and :s after a variable are zsh modifiers, so git show $M:lib/x asked for another path. Write the list literally, use an array (ids=(a b); for r in \\\"${ids[@]}\\\") or ${=ids}, brace every ${M}: before a path, and put a loop that must run as bash in a bash script",
+        "description": "Observed as repetition about docs/SHELL.md in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-b6b6450aa769.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2424,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-e569e32393d2",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-e569e32393d2",
+        "title": "after GitHub's Actions outage of 2026-12-02 a gh run rerun --failed of #3225's run 46855454758 was accepted and never queued: cancel and force-cancel answered HTTP 409 'not yet queued', and the run stayed uncompleted until 08:23:39Z on 12-03, though it did not hold the validate-3225 group (46957480790 and 47054181360 started at once); the push of 1a8a5e16e10 at about 06:54Z on 12-03 started no validate run. A label started a full run both times: ci-rerun added at 19:55:16Z on 12-02 (run 46957480790) and removed and added again at 06:58:31-37Z on 12-03 (run 47054181360), since re-adding a label already present fires no event; validate.yml listens for pull_request labeled, and scripts/ci/carried-verdict (I4347) runs the whole plan only for a head with no completed verdict and carries that verdict for any other label, and the ci:full label it treats as widening the plan does not exist on the forge",
+        "description": "Observed as workaround about .github/workflows/validate.yml in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/curated/s-20261203153446-8fc7-e569e32393d2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3574,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153446-8fc7-fab58d53e10e",
+        "kind": "knowledge",
+        "identity": "s-20261203153446-8fc7-fab58d53e10e",
+        "title": "commit 3fd5a616192 (2026-12-02, the hosted-hub branch of #3344) wrote docs/generated/artifacts.md with 0 allow/ rows where its first parent and master hold 62, and the commit hook accepted it; a later merge restored them before #3344 landed. The session that made it reported a majordomus generate run with MAJORDOMUS_SHARE naming another checkout's share, the trap curated note s-20261105135037-9134-3338dd0df7e7 records; that cause was not reproduced here. A generated projection that loses every row of a kind is not refused by the hook",
+        "description": "Observed as defect about .githooks/pre-commit in episode s-20261203153446-8fc7.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153446-8fc7-fab58d53e10e.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1948,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-24030a765d1f",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-24030a765d1f",
+        "title": "a validate run that a branch's own red gate cancels (I2664) reads as cancelled on the PR; read the rust job's log for 'failed:' before calling a branch's CI a cancellation",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-24030a765d1f.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1043,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-5c8faa10fa6b",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-5c8faa10fa6b",
+        "title": "play_cdn is matched only against the markup extensions, so a .mjs page generator that writes a @tailwindcss/browser script tag is not a kit finding",
+        "description": "Observed as defect about share/design/kits/flowbite-pro.yaml in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-5c8faa10fa6b.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1004,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203153533-4938-bd582fc847ef",
+        "kind": "knowledge",
+        "identity": "s-20261203153533-4938-bd582fc847ef",
+        "title": "run-plan --before-push reads only structure and structure-b gates, so a selected intent-check (rust job) is neither run nor named as left out, and a record CI refuses in seconds is pushed as 'nothing CI would find here first' (PR 3395, I4955 without serves)",
+        "description": "Observed as defect about scripts/ci/run-plan in episode s-20261203153533-4938.",
+        "path": ".ai/repo/knowledge/candidates/s-20261203153533-4938-bd582fc847ef.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1175,
         "tags": [
           "derived",
           "observation"
@@ -140496,6 +141495,17 @@
         "bytes": 4959
       },
       {
+        "uri": "majordomus://session/s-20261203153533-4938",
+        "kind": "session",
+        "identity": "s-20261203153533-4938",
+        "title": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "description": "Session s-20261203153533-4938 on plan/the-push-and-the-kit-judge-see-what-ci-refuses",
+        "path": ".ai/repo/sessions/20261203T161411Z--s-20261203153533-4938--plan-the-push-and-the-kit-judge-see-what-ci-refuses--e182fab--15c35ac5f0e1e506.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 2182
+      },
+      {
         "uri": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "identity": "assess-before-deleting",
@@ -140521,7 +141531,7 @@
         "path": ".ai/repo/skills/deploy-site/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 8149,
+        "bytes": 8540,
         "tags": [
           "site",
           "deploy",
@@ -140537,7 +141547,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18207,
+        "bytes": 19706,
         "tags": [
           "knowledge",
           "review",
@@ -140554,7 +141564,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15420,
+        "bytes": 15965,
         "tags": [
           "implementation",
           "evidence",
@@ -140571,7 +141581,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16993,
+        "bytes": 25008,
         "tags": [
           "integration",
           "landing",
@@ -140641,7 +141651,7 @@
         "path": ".ai/repo/skills/rebaser/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7271,
+        "bytes": 8044,
         "tags": [
           "integration",
           "merge",
@@ -142215,7 +143225,7 @@
         "identity": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "path": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "source_class": "case",
-        "bytes": 21606
+        "bytes": 21689
       },
       {
         "uri": "majordomus://test/test/cases/2984_a_handbook_edition_is_built_from_the_tree.sh",
@@ -144850,6 +145860,14 @@
         "bytes": 4800
       },
       {
+        "uri": "majordomus://test/test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "kind": "test",
+        "identity": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "path": "test/cases/4869_a_background_watcher_is_a_bounded_bash_script.sh",
+        "source_class": "case",
+        "bytes": 6311
+      },
+      {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
         "kind": "test",
         "identity": "test/cases/486_rustdoc_composition.sh",
@@ -144898,6 +145916,22 @@
         "bytes": 6250
       },
       {
+        "uri": "majordomus://test/test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "kind": "test",
+        "identity": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "path": "test/cases/4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget.sh",
+        "source_class": "case",
+        "bytes": 9587
+      },
+      {
+        "uri": "majordomus://test/test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "kind": "test",
+        "identity": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "path": "test/cases/4917_a_snapshot_is_bounded_by_its_declared_page_count.sh",
+        "source_class": "case",
+        "bytes": 8957
+      },
+      {
         "uri": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
@@ -144906,12 +145940,44 @@
         "bytes": 18707
       },
       {
+        "uri": "majordomus://test/test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "kind": "test",
+        "identity": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "path": "test/cases/4922_a_records_pr_is_judged_by_every_check_that_reads_records.sh",
+        "source_class": "case",
+        "bytes": 7352
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
         "path": "test/cases/492_rustdoc_module_links.sh",
         "source_class": "case",
         "bytes": 9497
+      },
+      {
+        "uri": "majordomus://test/test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "kind": "test",
+        "identity": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "path": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
+        "source_class": "case",
+        "bytes": 12504
+      },
+      {
+        "uri": "majordomus://test/test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "kind": "test",
+        "identity": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "path": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+        "source_class": "case",
+        "bytes": 7701
+      },
+      {
+        "uri": "majordomus://test/test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "kind": "test",
+        "identity": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+        "source_class": "case",
+        "bytes": 15880
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -145207,7 +146273,7 @@
         "identity": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "path": "test/cases/566_the_collision_guard_has_a_caller.sh",
         "source_class": "case",
-        "bytes": 12902
+        "bytes": 13915
       },
       {
         "uri": "majordomus://test/test/cases/569_independent_of_prismatic.sh",
@@ -145391,7 +146457,7 @@
         "identity": "test/cases/62_session_divergence.sh",
         "path": "test/cases/62_session_divergence.sh",
         "source_class": "case",
-        "bytes": 7782
+        "bytes": 8369
       },
       {
         "uri": "majordomus://test/test/cases/632_a_scenario_shows_the_worker_it_judges.sh",
@@ -145423,7 +146489,7 @@
         "identity": "test/cases/63_session_records.sh",
         "path": "test/cases/63_session_records.sh",
         "source_class": "case",
-        "bytes": 12745
+        "bytes": 13614
       },
       {
         "uri": "majordomus://test/test/cases/64_knowledge_discovery.sh",
@@ -145703,7 +146769,7 @@
         "identity": "test/cases/777_a_recorded_scenario_does_not_depend_on_the_recorder.sh",
         "path": "test/cases/777_a_recorded_scenario_does_not_depend_on_the_recorder.sh",
         "source_class": "case",
-        "bytes": 8104
+        "bytes": 9172
       },
       {
         "uri": "majordomus://test/test/cases/77_rust_evidence.sh",
@@ -147113,6 +148179,17 @@
         "bytes": 2887
       },
       {
+        "uri": "majordomus://use-case/show-an-auditor-what-the-agents-did",
+        "kind": "use-case",
+        "identity": "show-an-auditor-what-the-agents-did",
+        "title": "Show an auditor what the agents did, and under which rules",
+        "description": "In the checkout the work was done in: the scope a task claimed, the rules it ran under, the stray change check refused, the claim of done refused for want of a verification and then accepted with one, and the decision with its reason; the task, the refusal, the acceptance and the decision read back from the ledger.",
+        "path": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+        "section": "use-cases",
+        "source_class": "use_case",
+        "bytes": 7008
+      },
+      {
         "uri": "majordomus://use-case/trace-a-change-to-the-context-it-affects",
         "kind": "use-case",
         "identity": "trace-a-change-to-the-context-it-affects",
@@ -147314,7 +148391,7 @@
       "identity": [
         "id"
       ],
-      "objects": 29
+      "objects": 31
     },
     {
       "name": "gap",
@@ -147351,7 +148428,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1450
     },
     {
       "name": "knowledge",
@@ -147361,7 +148438,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 279
     },
     {
       "name": "mesh-declaration",
@@ -147466,7 +148543,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 95
+      "objects": 96
     },
     {
       "name": "session-context",
@@ -147513,7 +148590,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 728
+      "objects": 735
     },
     {
       "name": "use-case",
@@ -147523,7 +148600,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "workspace",

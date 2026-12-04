@@ -1,0 +1,47 @@
+id: I4949
+milestone: a-visitor-understands-and-checks-majordomus
+title: "An auditor sees what the agents did: one executable use case and one page say what Majordomus proves about AI-assisted work, which EU AI Act and ISO/IEC 42001 duties it supplies evidence for, and what it does not do"
+slug: an-auditor-sees-what-the-agents-did
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add the use case show-an-auditor-what-the-agents-did, whose scenario runs the real tool in a disposable repository: a task starts with a declared scope, a change outside it is refused at check, finish is refused while its contract is unmet and accepted once it is met, a decision is recorded with its reason, and the ledger reads all of it back. Add the article /an-auditor-reads-what-the-agents-did/ (and its Czech counterpart /auditor-cte-co-agenti-udelali/) that says what this evidence is, maps it with care to the documentation and quality-management duties of the EU AI Act (Article 11 with Annex IV, Article 17) and to ISO/IEC 42001, links every guarantee it names to the test that proves it, and states what Majordomus is not: legal compliance, risk classification, oversight of a deployed AI system, or discovery of AI use outside the repository."
+why: "On 2026-12-01 the owner brought an analysis of how Majordomus relates to the EU AI Act and asked for it to become a use case on the site: \"Continuous AI governance for software engineering\". The site, README.md and docs/SITE_CLAIMS.md said nothing about regulation, audit or compliance, although the guarantees such a reader needs (scope refusal, the finish contract, the append-only ledger, decisions with reasons, prompt capture kept local) are each implemented and each proved by a case. A reader from compliance or audit had no page to land on, and an analysis written outside the repository mapped those guarantees to the wrong articles (human oversight under Article 14 and record-keeping under Article 12 concern a deployed AI system, not the development of software with AI agents)."
+current_state: "Measured on master on 2026-12-01. No page, use case, document or record mentions the AI Act, ISO/IEC 42001, an auditor or compliance. The guarantees exist with their cases: 04_start_check (scope), 06_finish (refused finish), 07_watch (drift), 18_doctrine_wiring (enforcement), 21_decision_question (decisions), 22_history (ledger integrity), 29_prompt_capture and 140_prompt_continuity (prompts, kept local), 367 and 388 (intents satisfied by evidence, across providers). /challenge/ already replays one recorded refusal."
+desired_state: "A person responsible for audit or compliance lands on /an-auditor-reads-what-the-agents-did/, reads in one screen what the repository can show them and what it cannot, follows each guarantee to its proving test and to the live /challenge/ run, and can run the use case themselves, and learns where the record is kept (checkout-local state, with only the session record, git history and CI runs shared); the use case is executed by the derivation like every other, so the page's central claim is a recorded run, not prose."
+scope:
+  - ".ai/repo/project/issues/I4949.yaml"
+  - ".ai/repo/project/issues/I4950.yaml"
+  - ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md"
+  - ".ai/repo/applications/ci-gated-project.md"
+  - ".ai/repo/applications/repository-with-authored-governance.md"
+  - ".ai/repo/features/provenance.md"
+  - "site/content-src/an-auditor-reads-what-the-agents-did.md"
+  - "site/content-src/auditor-cte-co-agenti-udelali.md"
+  - "site/content-src/proof-carrying-documentation.md"
+  - "site/content-src/silence-is-not-a-verdict.md"
+  - "site/content-src/dokumentace-kterou-lze-odmitnout.md"
+  - "site/content-src/mlceni-neni-verdikt.md"
+  - "site/data/nav.toml"
+  - "scripts/ci/english-only-allow.txt"
+  - "test/cases/4931_an_auditor_sees_what_the_agents_did.sh"
+non_scope:
+  - "A claim of legal conformity with the AI Act or any certification; the page says it is evidence for an auditor, not an audit"
+  - "Risk classification of AI systems, inventory or discovery of AI use outside the repository, oversight of AI systems in operation"
+  - "Dates of the AI Act's application schedule; they are under revision and the page cites articles, not deadlines"
+  - "A new command; every step uses commands that exist"
+depends_on: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+acceptance_criteria:
+  - "`majordomus usecase run show-an-auditor-what-the-agents-did` passes against the tree's own tool: check refuses the out-of-scope change, finish refuses before its contract is met and accepts after, the decision and the ledger read back"
+  - "The article and its Czech counterpart are built, listed where the site lists explainers, carry the share contract, and every guarantee on them links the case that proves it"
+  - "The page names Article 11 with Annex IV, Article 17 and ISO/IEC 42001 as what the evidence supports, and says that Article 12 and Article 14 concern a deployed AI system and are not what it covers"
+  - "Case 4931 refuses a page that drops the 'what it is not' section or names a guarantee without its proving case"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus usecase validate"
+  - "bash test/run.sh 4931_an_auditor_sees_what_the_agents_did"
+evidence_required:
+  - "an_auditor_sees_what_the_agents_did"
+created_at: 2026-12-01

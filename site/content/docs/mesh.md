@@ -1058,6 +1058,14 @@ online tailnet peer, and each link redials after a restart or an outage
 boot (install says so); on macOS a launch agent starts at the user's login, so the machine
 keeps automatic login on; and on both, `sudo majordomus mesh firewall apply`.
 
+Before the hubs ran the installer's launcher, lundra's hub ran a release executable built in
+its dedicated checkout (`just build-release`). That release build is a build started by hand
+on a declared offload host, which `project.a-derive-offload-waits-its-turn` otherwise forbids
+(`docs/OFFLOAD.md`). It is a service update, not a derive or a judgement, and stays named here
+as an exception pending the owner's decision; a hub that runs a published release, as the
+jetson hub does (its musl archive, checked against its digest) and as `mesh hub install`
+arranges, needs no build.
+
 **The hub follows the release by itself.** Every hour the update agent runs `majordomus mesh
 hub update --apply`. It asks `https://majordomus.dev/releases/latest.json`, the executable and
 the hub for their versions, and decides:
@@ -1481,6 +1489,12 @@ the same capabilities from their Capabilities pages.
    ([Compaction](#compaction)), not a divergence of anything live.
 5. Server logs carry `runtime_id`, `peer`, `link_id`, `session_id`, `repository_id` and the
    refusal `code` on every link event.
+6. **A link that expires and is re-accepted** ("mesh link expired: no exchange within the
+   expiry") on a host that builds is that host thrashing, not the mesh: read its memory and
+   I/O pressure (`/proc/pressure/memory`, `/proc/pressure/io`), its load and how many
+   compilers run before suspecting the link. A hub is an ordinary user process and misses its
+   exchange window when its host swaps (curated note
+   `a-thrashing-build-host-expires-its-hubs-links`).
 
 ## Testing and evidence
 

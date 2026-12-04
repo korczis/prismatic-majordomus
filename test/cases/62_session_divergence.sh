@@ -8,6 +8,14 @@
 . "$ROOT/test/lib.sh"
 
 "$MJ" init >/dev/null
+# A close commits its own record (session.commit_record_on_end, I4953), which moves HEAD one
+# commit past the head the record names. This case is about what a record says and how it
+# reads back, not about how it is published, so its fixture turns the commit off; case 4935
+# holds the commit.
+sed -i.bak -e 's/^  commit_record_on_end: true$/  commit_record_on_end: false/' .ai/repo/policy.yaml
+rm -f .ai/repo/policy.yaml.bak
+grep -q '^  commit_record_on_end: false$' .ai/repo/policy.yaml \
+  || { echo "    the fixture's policy declares no commit_record_on_end to turn off"; exit 1; }
 git add -A >/dev/null && git commit -q -m install
 
 close_one() {   # close_one <summary>  -> prints the record path

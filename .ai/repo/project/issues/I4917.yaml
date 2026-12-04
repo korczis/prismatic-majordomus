@@ -1,0 +1,32 @@
+id: I4917
+milestone: a-stranger-adopts-it-unaided
+title: "majordomus worktree answers in a repository whose trunk is main: the trunk is derived and verified to exist, never read as master"
+slug: worktree-derives-a-main-trunk
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "`majordomus worktree` (and every worktree subcommand that compares a branch with the trunk) uses only a trunk branch that resolves in the repository. detect_trunk accepts a candidate only when its ref exists, so a remote HEAD that names a branch the remote no longer has falls through to the next source, and a trunk that cannot be told is refused by name with the remedy, never passed to git as `master`."
+why: "Reported by adopter u-tygra-1b (a Zola site, majordomus 1.4.0), handed over by the landing seat on 2026-11-30. In a repository whose trunk is `main`, `majordomus worktree` failed with `fatal: malformed object name master`. That is the first command every generated bootstrap (CLAUDE.md, AGENTS.md) tells a worker to run, so an adopter on main stops at its first step. Related: I2849 (DONE) fixed the same assumption in `release next` only, and its non_scope names the other literals as I2843, which has no record on master ce920ad21fc. I2849 does not cover this command, so this is a new issue rather than evidence on I2849. I4684 is about which remote `worktree create` bases a branch on, not about the trunk's name."
+current_state: "Measured at master ce920ad21fc on 2026-11-30. worktree::identity::detect_trunk (apps/majordomus-cli/src/worktree/identity.rs:284) looks in order at `git symbolic-ref -q refs/remotes/<remote>/HEAD`, init.defaultBranch when that branch exists, exactly one of main and master, and the primary checkout's branch. The first step returns the branch the symbolic ref names without checking that the ref exists, so a stale origin/HEAD pointing at origin/master (for example after the remote's default was renamed to main) yields `master` in a repository that has none. That is a hypothesis to reproduce first; the case decides where the literal comes from."
+desired_state: "In any repository with a resolvable trunk, whatever it is called, `majordomus worktree` answers; where none resolves, it says which sources it asked and how to name the trunk."
+scope:
+  - "apps/majordomus-cli/src/worktree/identity.rs"
+  - "test/cases/4917_worktree_derives_a_main_trunk.sh"
+non_scope:
+  - "release next's base: I2849, DONE"
+  - "Which remote worktree create bases a branch on: I4684"
+  - "Every other literal trunk name in the tree"
+depends_on: []
+serves:
+  - "a-stranger-adopts-it-unaided#first-refusal-in-ten-minutes"
+acceptance_criteria:
+  - "Case 4917: in a fixture clone whose only branch is main, `majordomus worktree` exits 0 and its output names main as the trunk"
+  - "The same fixture with refs/remotes/origin/HEAD pointing at a missing origin/master still derives main, and the stale remote HEAD is reported as a finding"
+  - "A fixture with neither main nor master and a detached primary checkout is refused with the sources asked and the remedy, and no git error text reaches the output"
+  - "Negative control: with the existence check removed, the case finds `malformed object name master`"
+validation:
+  - "bin/majordomus plan validate"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4917_worktree_derives_a_main_trunk"
+evidence_required:
+  - "worktree_derives_a_main_trunk"
+created_at: 2026-11-30

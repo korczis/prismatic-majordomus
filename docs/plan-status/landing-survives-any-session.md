@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [landing-survives-any-session](https://majordomus.dev/plan/landing-survives-any-session/) | ACTIVE | 1/8 | 3 | 4 | 0 | 0 | 0 | Landing green work on master never waits on a person or on one session staying alive. |
+| [landing-survives-any-session](https://majordomus.dev/plan/landing-survives-any-session/) | ACTIVE | 1/11 | 6 | 4 | 0 | 0 | 0 | Landing green work on master never waits on a person or on one session staying alive. |
 
 ## Issues
 
@@ -23,6 +23,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3915](https://majordomus.dev/plan/i3915/) | BLOCKED | 1 | I3910 | A combined top is composed by a typed command from members declared in a tracked train manifest |
 | [I4231](https://majordomus.dev/plan/i4231/) | DONE | 0 | — | The containment test's unwalkable mirror names a parent that was never written, so a commit-graph cannot walk it |
 | [I4523](https://majordomus.dev/plan/i4523/) | READY | 1 | I4380 | The lander judges the candidate it would merge even when the forge cannot list every open pull request |
+| [I4918](https://majordomus.dev/plan/i4918/) | READY | 0 | — | A train member that GitHub reports DIRTY only on merge=derived paths is train-ready: the integration assessment says so and names the paths, instead of asking for master to be merged in |
+| [I4972](https://majordomus.dev/plan/i4972/) | READY | 0 | — | The executor tells a red job that is the runner's or a known flake from one that is the head's, reruns only the first, and restarts a run the forge left stuck |
+| [I4973](https://majordomus.dev/plan/i4973/) | READY | 0 | — | A merge beside a combined top that is being judged is named with the round it costs the top, and the owner decides whether it waits |
 
 ## Findings
 
@@ -37,9 +40,22 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3910` | shares docs/INTEGRATION.md with I4582; they may not run concurrently |
 | WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/drain.rs with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/drain.rs with I4754; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I4902; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/classify.rs with I4918; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/tests/integration_executor.rs with I4923; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/drain.rs with I4972; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I4973; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares docs/INTEGRATION.md with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/tests/integration_executor.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares docs/INTEGRATION.md with I4582; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4754; they may not run concurrently |
+| WARN | `scope_conflict` | `I3911` | shares docs/INTEGRATION.md with I4918; they may not run concurrently |
+| WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/tests/integration_executor.rs with I4923; they may not run concurrently |
+| WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4972; they may not run concurrently |
+| WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4973; they may not run concurrently |
 | WARN | `scope_conflict` | `I4523` | shares docs/INTEGRATION.md with I4790; they may not run concurrently |
+| WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/train.rs with I4923; they may not run concurrently |
+| WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/model.rs with I4972; they may not run concurrently |
+| WARN | `scope_conflict` | `I4918` | shares apps/majordomus-cli/src/integration/model.rs with I4973; they may not run concurrently |
+| WARN | `scope_conflict` | `I4972` | shares apps/majordomus-cli/src/integration/drain.rs with I4973; they may not run concurrently |

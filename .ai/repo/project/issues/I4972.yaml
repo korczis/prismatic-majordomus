@@ -1,0 +1,41 @@
+id: I4972
+milestone: landing-survives-any-session
+title: "The executor tells a red job that is the runner's or a known flake from one that is the head's, reruns only the first, and restarts a run the forge left stuck"
+slug: the-executor-reruns-what-is-not-the-heads
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "crate::integration classifies every failed job of a pull request's required run before it decides: lost runner (the job's failure annotations are only 'exit code 143', 'lost communication with the server', 'runner has received a shutdown signal' or 'The operation was canceled'), a declared flake (a case or scenario named in a tracked flake list, each entry naming its issue), passed elsewhere (the same job concluded success on another run of the same head sha), a fan-in (evidence, suite, ci) that failed only because a job of those classes did, or the head's own. `gh run rerun --failed` reruns every failed job, so a run is rerun only when every failed job is in one of the first four classes, a bounded number of times, and recorded in the audit trail with its class; anything else stays red. The executor also restarts what the forge left stuck: a rerun not queued after its bound, or a head with no validate run after its bound, is started again by removing and re-adding the label the workflow listens for (re-adding a label already present fires no event), only for a head with no completed verdict (carried-verdict carries one for any label but ci:full and hold, and ci:full is not a label on the forge) and never on a pull request labelled ci:yielded; and the executor's own run that a cancel did not end is force-cancelled, one run per call, never another session's run on a current head. The rerun's verdict is read per attempt (I4203)."
+why: "Landing train 28c (#3225, ee6581a1e02, 2026-12-03 13:14Z) needed a hand-written carrier script, because `majordomus prs drain` has none of these decisions. In two days its runs met: rust (2) lost to its runner (exit 143), after which evidence failed with exit 12 for want of the crate measurement and ci failed as the aggregate (47054181360 attempt 1); case 4007 (I4969) and mesh-lab cli_verify (I4970) flaking, cli_verify passing on 46855454758 and failing on 46957480790 at the same head 4ef636adcd6; after the Actions outage of 2026-12-02 a `gh run rerun --failed` of 46855454758 that stayed 'not yet queued' until 08:23Z the next day (cancel and force-cancel both answered HTTP 409), and a push of 1a8a5e16e10 that started no validate run. Each was resolved by the seat by hand or by its carrier (FLAKY_CASES, passed_elsewhere, meshlab_flaky, lost_job; removing and re-adding a ci-rerun label). I3903 cancels runs past their bound and does not rerun, classify or restart."
+current_state: "The executor reads the newest ci check run of a head and lands on success; a red run waits for a person. The classification lives only in a landing seat's private carrier script."
+desired_state: "A landing never waits on a person for a red that is not the head's: the executor classifies, reruns or restarts within declared bounds, records each act with its class and evidence, and leaves a real red red."
+scope:
+  - "apps/majordomus-cli/src/integration/classify.rs"
+  - "apps/majordomus-cli/src/integration/retry.rs"
+  - "apps/majordomus-cli/src/integration/drain.rs"
+  - "apps/majordomus-cli/src/integration/forge.rs"
+  - "apps/majordomus-cli/src/integration/model.rs"
+  - "apps/majordomus-cli/src/integration/mod.rs"
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/capability/builtin/integration.rs"
+  - ".ai/repo/ci/queue.yaml"
+  - "docs/INTEGRATION.md"
+  - ".ai/repo/project/issues/I4972.yaml"
+non_scope:
+  - "Fixing the flaky cases themselves (I4969, I4970, I4971)"
+  - "Cancelling runs past their bound (I3903)"
+  - "Rerunning a job whose failure is the head's"
+depends_on: []
+serves:
+  - "landing-survives-any-session#one-executor"
+acceptance_criteria:
+  - "Unit tests over recorded job documents classify lost runner, declared flake, passed elsewhere, dependent fan-in and the head's own; a run is rerun only when every failed job is in one of the first four, at most the declared number of times (47054181360 attempt 1 as a fixture: rerun)"
+  - "A flake list entry without an issue id is refused when the list is read"
+  - "A head with no validate run past its bound, and a rerun not queued past its bound, are restarted by removing and re-adding a label when the head carries no completed verdict, never under ci:yielded"
+  - "The executor's own run still uncompleted after a cancel is force-cancelled once, and the act is in the audit trail; another session's run is never"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration"
+evidence_required:
+  - "executor_reruns_what_is_not_the_heads"
+created_at: 2026-12-03
+updated_at: 2026-12-03

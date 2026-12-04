@@ -1,0 +1,35 @@
+id: I4903
+milestone: a-change-is-judged-in-minutes
+title: "The pre-push's ui check is bounded by what the push changed: a local site build under site/public or target/web is not re-read page by page on every push, and the check says which trees it read and how many pages"
+slug: the-pre-push-ui-check-is-bounded-by-the-push
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "`scripts/ui check` as the pre-push runs it reads the tracked markup by default and reads rendered pages only when asked to (an explicit option naming the build tree), with a per-page cost that grows linearly, and prints the trees and the number of pages it read. In CI the gate ui-check runs in the structure job, where no site is built, so the rendered-page half runs only where a person or a job asks for it; whether the site job adopts it is decided here."
+why: "On 2026-11-30 a pre-push on a worktree that held a local full site build (about 6,400 pages under site/public) ran `scripts/ui check` for about 3.5 hours at 97% CPU. After the ignored build output was removed, the next pre-push took 268 s. The check reads every *.html under site/public and target/web whenever those directories exist (scripts/ui, the find over 'site/public target/web' in the check subcommand), whatever their age and whatever the push changed, and docs/UI.md says it costs milliseconds and needs no built site, so nothing told the worker why the push did not end."
+current_state: "Measured at origin/master ce920ad21fc. scripts/ui check lists `git ls-files -- '*.html' '*.css'` and, for each of site/public and target/web that exists, every *.html file under it outside the composed trees, then scans them all in one node process. Both directories are ignored by .gitignore. docs/UI.md ('Remediation: at the source') says the check 'costs milliseconds, needs no browser and no built site'. Nothing in the pre-push plan bounds the check's time or says how many rendered pages it read. In CI, .ai/repo/ci/gates.yaml runs ui-check in the structure job (no built site) and the site job runs only rust-check --doc, site-build and site-check, so no CI job reads rendered pages through this check. Hypothesis, not yet measured: 3.5 h over about 6,400 pages is about 2 s per page against milliseconds for tracked files, which points at work in scripts/lib/ui-static.mjs that grows faster than the page size (scan re-reads tags(text) for every overflow-x class match, and splits the text for every offence)."
+desired_state: "A pre-push in a worktree holding a stale or unrelated local site build finishes the ui check in the time the tracked markup takes, and says which build trees it skipped and why; a push whose build is current reads it within a stated bound; docs/UI.md states the cost as measured. Case 4903 holds it with a fixture tree of several thousand rendered pages."
+scope:
+  - "scripts/ui"
+  - "scripts/lib/ui-static.mjs"
+  - "docs/UI.md"
+  - "test/cases/4903_the_pre_push_ui_check_is_bounded_by_the_push.sh"
+  - ".ai/repo/project/issues/I4903.yaml"
+non_scope:
+  - "The static invariants the check holds (the rule project.every-link-and-control-is-tested and the WCAG 2.1.1 scan itself)"
+  - "Which CI job, if any, reads the rendered pages of the site it builds: decided in this issue only as far as the option it adds"
+depends_on: []
+acceptance_criteria:
+  - "Case 4903: in a fixture checkout whose site/public holds 3,000 rendered pages older than its HEAD, the pre-push form of `scripts/ui check` reads none of them, names site/public as skipped with its reason, and passes in under 10 s"
+  - "Case 4903: a scrolling box no keyboard reaches in a tracked .html file is still refused in that fixture"
+  - "Case 4903: asked to read a build tree, the check reads every rendered page in it and refuses a defect planted in one of them"
+  - "Case 4903: the per-page cost is linear: a fixture page with many overflow-x classes and many offences is scanned within a stated bound"
+  - "Negative control: case 4903's first assertion fails against scripts/ui as it is at ce920ad21fc"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 4903_the_pre_push_ui_check_is_bounded_by_the_push"
+evidence_required:
+  - "the_pre_push_ui_check_is_bounded_by_the_push"
+serves:
+  - "a-change-is-judged-in-minutes#a-regression-fails-its-budget"
+created_at: 2026-11-30

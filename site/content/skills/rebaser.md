@@ -5,7 +5,7 @@ weight = 9
 [extra]
 id = "rebaser"
 status = "active"
-version = 1
+version = 2
 source = ".ai/repo/skills/rebaser/SKILL.md"
 +++
 {% raw %}
@@ -58,7 +58,8 @@ hand with `git rebase` dry runs.
 |---|---|---|
 | relation `up_to_date` or `carries_master`; `ready`; `waiting_for_checks` | **nothing** | none — a head that contains master keeps its verdict |
 | `redundant`, `superseded`, relation `contained`, `patch_ids_upstream` | **nothing here** | cleanup's lane: `majordomus prs cleanup` lists it, `--apply` closes it |
-| `needs_refresh`, relation `behind` (conflicts, if any, only on `merge=derived` paths) | **merge master in** | `majordomus prs repair <n>` reads; `majordomus prs repair <n> --apply` acts, or let `prs drain --refresh` take the queue's first |
+| a train member (labelled `hold`, landed by its train's combined top) with relation `behind`, which GitHub reports DIRTY only because of `merge=derived` paths | **nothing** | none: the member is train-ready as it is, because the top merges it pinned to its head and re-derives every derived path. Check with `git merge-tree --write-tree --name-only origin/master <head>`: every conflicting path it lists must be `merge=derived`. Merge master in only when an authored path conflicts (then it is `conflicting`) or when the member's own tests need code master has. I4918 makes the assessment say this and name the derived-only paths |
+| `needs_refresh`, relation `behind` (conflicts, if any, only on `merge=derived` paths), for a pull request that lands alone | **merge master in** | `majordomus prs repair <n>` reads; `majordomus prs repair <n> --apply` acts, or let `prs drain --refresh` take the queue's first. GitHub's own merge does not run the derived driver, so a pull request that lands alone owes the merge |
 | `conflicting` (an authored path conflicts) | **repair by the owner** | the owner merges master into its own branch in its canonical worktree, resolves each authored file with evidence (tests of both sides' intent), derives, commits with hooks, pushes a fast-forward |
 | `waiting_for_dependency`, `other_base`, link above an unlanded link | **wait** | land the lower link first; a stacked head is refreshed only after its base lands |
 | `blocked`, `draft`, `unsafe`, `waiting_for_review`, `unknown` | **wait** | the table's own next step in `docs/INTEGRATION.md` (a label, a review, `prs refresh`) |

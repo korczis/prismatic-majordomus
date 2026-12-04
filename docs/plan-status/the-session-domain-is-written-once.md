@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-session-domain-is-written-once](https://majordomus.dev/plan/the-session-domain-is-written-once/) | ACTIVE | 1/10 | 2 | 7 | 0 | 0 | 0 | Each lifecycle transition has one implementation in the typed domain; the shell commands keep their arguments, output and exit codes and delegate; a closed record states whether it is complete. |
+| [the-session-domain-is-written-once](https://majordomus.dev/plan/the-session-domain-is-written-once/) | ACTIVE | 1/12 | 3 | 8 | 0 | 0 | 0 | Each lifecycle transition has one implementation in the typed domain; the shell commands keep their arguments, output and exit codes and delegate; a closed record states whether it is complete. |
 
 ## Issues
 
@@ -25,6 +25,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3313](https://majordomus.dev/plan/i3313/) | BLOCKED | 4 | I3146 | A failing verification in a closed session record says whether the ledger already held it failing at the task's base |
 | [I3320](https://majordomus.dev/plan/i3320/) | DONE | 0 | — | A lifecycle command run against an absent or stale executable fails loudly and never falls back to a shell writer |
 | [I4865](https://majordomus.dev/plan/i4865/) | READY | 0 | — | A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it |
+| [I4950](https://majordomus.dev/plan/i4950/) | READY | 0 | — | The shared session record carries the audit trail: decisions, refused and accepted finishes with their verification, and every closed episode reaches the tracked tree |
+| [I4953](https://majordomus.dev/plan/i4953/) | BLOCKED | 1 | I4950 | A closed episode's record reaches master: the trunk's outbox is carried by a pull request, a hand close off the trunk commits its record, and the stranded backlog is recovered |
 
 ## Findings
 

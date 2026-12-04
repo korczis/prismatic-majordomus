@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why."
 why: "An adopter's field report (a private Python client repository adopted from the v1.0.0-alpha.8 release on 2026-10-27, with the plan model, project rules, knowledge, skills, Claude Code capture and a GitHub projection all in use) found: work that legitimately grew (a lock file, a new test directory) could only be accepted by `finish --outcome partial` and a second `start` with the wider scope."
-current_state: "start fixes the scope for the task's life. Data point 2026-11-25: a third adopter widened two scopes in one day by finish --outcome partial and a fresh start, the same remedy each time. The same day a start was refused twice for its form: the scope list is comma-separated (a space-separated list was read as more task words) and an undeclared exemption class is refused."
+current_state: "start fixes the scope for the task's life. Data point 2026-11-25: a third adopter widened two scopes in one day by finish --outcome partial and a fresh start, the same remedy each time. The same day a start was refused twice for its form: the scope list is comma-separated (a space-separated list was read as more task words) and an undeclared exemption class is refused. Data point 2026-12-02, reported by the adopter session sonic-playground-51: on 1.4.0, which predates `scope widen`, a partial-then-wider start was still needed four times in session cfef4139 and three times in the prismatic-majordomus-c1 session, so the remedy reaches adopters only with the release that carries it (v1.5.0). The same report names a second trap, which I4567 holds: after a rebase onto the trunk the task's recorded head is stale ('diverged from recorded head'), finish --outcome partial is refused as well, and only `handover --close` followed by a fresh start clears it."
 desired_state: "`majordomus scope widen <path>... --because <reason>` widens the active task's scope and appends a ledger line naming who widened it and why."
 scope:
   - ".ai/repo/project/issues/I4260.yaml"
@@ -24,7 +24,7 @@ validation:
 evidence_required:
   - "case_a_task_scope_grows_on_the_record"
 created_at: 2026-10-27
-updated_at: 2026-11-30T18:10:25Z
+updated_at: 2026-12-02
 started_at: 2026-11-29T11:30:42Z
 started_event: sha256:6631746ec178ba1f973a9958c2dced978d667c854324b441a1883c49ba20b41f
 completed_at: 2026-11-30T18:10:25Z
@@ -42,6 +42,11 @@ evidence:
     result: "From oscilla-ff (OSCILLA session cae276ab, 2026-11-15), a third adopter. finish --check refused the pre-push three times in one session where the work honestly reached past the task's scope: R050 (modulation.js), V503 (audio/clock.js and the synth sinks) and V508 (main.js). The only remedy each time was finish --outcome partial and a fresh start with the wider scope."
     url: "https://github.com/korczis/oscilla/pull/562"
     recorded_at: 2026-11-15T19:10:56Z
+  - covers: adopter-u-tygra-1b
+    type: manual
+    command: "majordomus start \"<task>\" --scope <paths>; majordomus check; majordomus handover --close"
+    result: "From adopter u-tygra-1b (a Zola site, majordomus 1.4.0), handed over by the landing seat on 2026-11-30. A task's scope was widened mid-task, and the only exit was handover --close followed by a fresh start, so one piece of work became two tasks. A recorded scope add would have kept it as one task."
+    recorded_at: 2026-11-30T22:38:30Z
   - covers: "case_a_task_scope_grows_on_the_record"
     type: test
     command: "MJ_TEST_JOBS=1 bash test/run.sh 2114_a_task_scope_is_widened_in_place"

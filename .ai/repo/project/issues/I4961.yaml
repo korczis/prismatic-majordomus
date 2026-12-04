@@ -1,0 +1,32 @@
+id: I4961
+milestone: public-proof
+title: "The prose-figures check reads a day before a month name as a date, and a count does not reach across a sentence's end"
+slug: a-date-is-not-a-count-typed-by-hand
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "In scripts/site-check's prose_counts (the check that case 1070 and `site-check --prose-figures` run), a number from 1 to 31 that a month name follows or precedes is a day of a date and never a count, in English and in Czech (genitive month forms included). The window in which a counted noun is looked for after a number ends at the end of a sentence, a token that ended with '.', '!' or '?' before the punctuation was stripped. A real count such as '24 cases' or '3 rules' is still refused."
+why: "On #3354 (feature/the-journal-adds-records-runtimes-and-builds), case 1070 read '24 November 2026. Case 4665 ...' in the every-runtime article and its Czech copy as a count typed by hand, '24 November 2026 Case'. The article was right. The author had to reorder the sentences to get past the check (bdf6a0e4f24, 2026-12-01). A check that a true sentence can only satisfy by being rewritten is a false positive, and the next article with a date before a case, ADR or issue number meets it again. Reported by the /evolve run of session sonic-playground-12."
+current_state: "Measured at origin/master 2e99e676e5e. scripts/site-check prose_counts (:69-99) strips leading and trailing punctuation from every token (:84) before it scans, so the sentence boundary after '2026.' is lost. It exempts a number that a named word precedes, adr, case, issue, pr, i, wp, version or port (:73, :89). It exempts a year (19xx or 20xx) beside an English month name (:74, :90). A day number is not exempted. Within the next three tokens (:92) it looks for a counted stem (:72), which includes 'case', so '24' followed by 'November', '2026' and 'Case' is a hit. The month list is English only."
+desired_state: "'24 November 2026. Case 4665 ...' and its Czech form ('24. listopadu 2026.', then the same case number) pass. '24 cases' and '24 pravidel' still fail. The rule's text and the check's comment say that a date is not a count and that a count does not span a sentence's end."
+scope:
+  - "scripts/site-check"
+  - "test/cases/1070_a_number_in_prose_is_a_number_the_repository_states.sh"
+  - "test/cases/4961_a_date_is_not_a_count_typed_by_hand.sh"
+  - ".ai/repo/project/issues/I4961.yaml"
+non_scope:
+  - "Which nouns count (the stem list) and the figures registry (site/data/figures.toml)"
+  - "Rewriting the articles of #3354 back to their first order"
+depends_on: []
+acceptance_criteria:
+  - "Over fixture articles, '24 November 2026. Case 4665 landed.', '1 December 2026 ADR 0230' and the Czech date '24. listopadu 2026.' before the same case number pass `site-check --prose-figures`"
+  - "'24 cases', '12 rules were added' and '3 pravidla' still fail with the existing message"
+  - "A number at the end of one sentence and a counted noun at the start of the next do not combine into a finding"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 1070_a_number_in_prose_is_a_number_the_repository_states 4961_a_date_is_not_a_count_typed_by_hand"
+evidence_required:
+  - "a_date_is_not_a_count_typed_by_hand"
+serves: []
+created_at: 2026-12-02
+updated_at: 2026-12-02

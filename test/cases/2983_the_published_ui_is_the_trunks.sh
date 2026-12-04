@@ -50,8 +50,9 @@ if awk '/^  snapshots:/{f=1; next} f && /^  [a-z_]+:/{f=0} f && !/^ *#/' "$ROOT/
 fi
 # and the workflow, the adapter, builds and uploads exactly what the entry says
 WF="$ROOT/.github/workflows/pages.yml"
-# (the producer may be given options — how many pages, how long — and nothing else follows it)
-grep -qE "^        run: .*majordomus ${producer#majordomus }( --[a-z-]+ [0-9]+)*\$" "$WF" \
+# (the producer may be given options — how many pages, how long, as numbers or as the bounds
+# the model declares (I4921, case 4917) — and nothing else follows it)
+grep -qE "^ +(run: )?.*majordomus ${producer#majordomus }( --[a-z-]+ ([0-9]+|\"\\\$[a-z]+\"))*\$" "$WF" \
   || { echo "    no step of the pages workflow runs the producer the model names ($producer)"; exit 1; }
 [ "$(grep -cE "^          path: $artifact\$" "$WF")" -ge 2 ] \
   || { echo "    the pages workflow does not upload and download the artifact the model names ($artifact)"; exit 1; }

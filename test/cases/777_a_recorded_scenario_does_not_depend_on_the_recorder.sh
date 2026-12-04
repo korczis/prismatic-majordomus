@@ -113,6 +113,15 @@ norm="$(MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" bash -c '. "$1/lib/usecase
 want="$(printf '%s\n' '- head: <head>' '- head: <head> (opened at <head>)')"
 [ "$norm" = "$want" ] || {
   echo "    the session context head is not masked:"; printf '%s\n' "$norm"; exit 1; }
+# and the commit a session close makes of its own record is masked for the same reason
+norm="$(MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" bash -c '. "$1/lib/usecase.sh" && printf "%s\n" "session close: record committed as 027c78f" | mj_uc_normalise "$2"' _ "$ROOT" "$T")"
+[ "$norm" = "session close: record committed as <head>" ] || {
+  echo "    the commit of a closed session's record is not masked:"; printf '%s\n' "$norm"; exit 1; }
+# and the content hash of that record, which carries the run's times; any other node's stays
+norm="$(MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" bash -c '. "$1/lib/usecase.sh" && printf "%s\n" "session     shared      63a08f661165  session:s-1796-ab12  Session" "rule        shared      a68d8583cb49  rule:x  Rule" | mj_uc_normalise "$2"' _ "$ROOT" "$T")"
+want="$(printf '%s\n' 'session     shared      <hash12>  session:s-<id>  Session' 'rule        shared      a68d8583cb49  rule:x  Rule')"
+[ "$norm" = "$want" ] || {
+  echo "    a session node's hash is not masked, or another node's is:"; printf '%s\n' "$norm"; exit 1; }
 
 # --- nor on the recorder's episode identity (I0703, ADR 0164): a writer names its caller's
 # episode or none, so a recorder running inside an agent session handed the scenario a

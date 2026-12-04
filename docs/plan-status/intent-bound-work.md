@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [intent-bound-work](https://majordomus.dev/plan/intent-bound-work/) | ACTIVE | 5/6 | 1 | 0 | 0 | 0 | 0 | `start` names an issue, an intent or a declared exemption, asks the binding capability what the task serves, and refuses a refused binding where the policy requires binding. The task record carries what was named and the revision it resolved at. `context` briefs the worker from the binding, `handover` pins the revision, and `handover --resolve` reports drift. |
+| [intent-bound-work](https://majordomus.dev/plan/intent-bound-work/) | ACTIVE | 5/7 | 2 | 0 | 0 | 0 | 0 | `start` names an issue, an intent or a declared exemption, asks the binding capability what the task serves, and refuses a refused binding where the policy requires binding. The task record carries what was named and the revision it resolved at. `context` briefs the worker from the binding, `handover` pins the revision, and `handover --resolve` reports drift. |
 
 ## Issues
 
@@ -21,6 +21,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2003](https://majordomus.dev/plan/i2003/) | DONE | 5 | I2001 | A handover pins the binding it was written under, and resolving it reports drift |
 | [I2004](https://majordomus.dev/plan/i2004/) | DONE | 4 | I2000 | plan start refuses an issue whose binding is refused, in both engines |
 | [I4848](https://majordomus.dev/plan/i4848/) | READY | 0 | — | The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept |
+| [I4904](https://majordomus.dev/plan/i4904/) | READY | 0 | — | When the executable cannot answer intents.binding, start's refusal carries the executable's own reason and remedy, not only its exit status |
 
 ## Findings
 

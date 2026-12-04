@@ -3909,6 +3909,11 @@
     },
     {
       "kind": "feature",
+      "subject": "feature:landing",
+      "path": "/evidence/features/landing/"
+    },
+    {
+      "kind": "feature",
       "subject": "feature:mesh",
       "path": "/evidence/features/mesh/"
     },
@@ -3941,6 +3946,11 @@
       "kind": "feature",
       "subject": "feature:reasoning",
       "path": "/evidence/features/reasoning/"
+    },
+    {
+      "kind": "feature",
+      "subject": "feature:releases",
+      "path": "/evidence/features/releases/"
     },
     {
       "kind": "feature",
@@ -4191,6 +4201,11 @@
       "kind": "use_case",
       "subject": "use_case:serve-the-layer-to-ai-clients",
       "path": "/evidence/use-cases/serve-the-layer-to-ai-clients/"
+    },
+    {
+      "kind": "use_case",
+      "subject": "use_case:show-an-auditor-what-the-agents-did",
+      "path": "/evidence/use-cases/show-an-auditor-what-the-agents-did/"
     },
     {
       "kind": "use_case",
@@ -14844,6 +14859,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -18561,6 +18582,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:608_deletion_is_accounted_for",
           "path": "test/cases/608_deletion_is_accounted_for.sh",
           "category": "e2e"
@@ -19258,6 +19285,18 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4933_the_shared_session_record_carries_the_audit_trail",
+          "path": "test/cases/4933_the_shared_session_record_carries_the_audit_trail.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4935_a_closed_episodes_record_reaches_master",
+          "path": "test/cases/4935_a_closed_episodes_record_reaches_master.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:494_the_mesh_is_declared_and_held",
           "path": "test/cases/494_the_mesh_is_declared_and_held.sh",
           "category": "e2e"
@@ -19797,6 +19836,12 @@
           "via": "behaviour",
           "test": "suite:3836_a_repeated_scenario_is_read_from_its_cache",
           "path": "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4931_an_auditor_sees_what_the_agents_did",
+          "path": "test/cases/4931_an_auditor_sees_what_the_agents_did.sh",
           "category": "e2e"
         },
         {
@@ -21161,6 +21206,22 @@
       "mechanisms": [],
       "findings": []
     },
+    "feature:landing": {
+      "kind": "feature",
+      "id": "landing",
+      "status": "draft",
+      "page": "/evidence/features/landing/",
+      "programs": [],
+      "members": [
+        "rule:project.a-push-runs-what-ci-would-find-first",
+        "rule:project.integration-follows-the-current-master",
+        "rule:project.the-cooperation-model-is-the-owners-word",
+        "rule:project.the-projection-is-applied-at-landing"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "feature:mesh": {
       "kind": "feature",
       "id": "mesh",
@@ -21312,7 +21373,8 @@
         "rule:majordomus.session-records",
         "rule:project.never-author-identity",
         "use_case:open-and-close-a-session",
-        "use_case:read-back-what-happened"
+        "use_case:read-back-what-happened",
+        "use_case:show-an-auditor-what-the-agents-did"
       ],
       "routes": [],
       "mechanisms": [],
@@ -21334,6 +21396,23 @@
         "claim:review-is-never-fabricated",
         "rule:project.advisors-are-optional",
         "rule:project.review-is-recorded-not-claimed"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "feature:releases": {
+      "kind": "feature",
+      "id": "releases",
+      "status": "draft",
+      "page": "/evidence/features/releases/",
+      "programs": [],
+      "members": [
+        "claim:release-is-complete-or-absent",
+        "claim:release-prerelease-channel",
+        "rule:project.release-is-a-projection",
+        "rule:project.the-site-offers-the-release-it-published",
+        "rule:project.the-version-is-measured"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30729,6 +30808,44 @@
       "mechanisms": [],
       "findings": []
     },
+    "use_case:show-an-auditor-what-the-agents-did": {
+      "kind": "use_case",
+      "id": "show-an-auditor-what-the-agents-did",
+      "status": "active",
+      "page": "/evidence/use-cases/show-an-auditor-what-the-agents-did/",
+      "programs": [],
+      "members": [
+        "claim:decision-record",
+        "claim:event-vocabulary",
+        "claim:finish-contract",
+        "claim:finish-refusal-is-recorded",
+        "claim:handover-record",
+        "claim:history-ledger-read",
+        "claim:ledger-integrity",
+        "claim:scope-enforcement",
+        "claim:scoped-task",
+        "claim:typed-outcome",
+        "command:check",
+        "command:decision",
+        "command:finish",
+        "command:handover",
+        "command:history",
+        "command:start",
+        "rule:majordomus.decision-records",
+        "rule:majordomus.ledger-integrity",
+        "rule:majordomus.scope-integrity",
+        "rule:majordomus.verification-integrity"
+      ],
+      "routes": [
+        {
+          "via": "scenario",
+          "path": ".ai/repo/use-cases/show-an-auditor-what-the-agents-did.md",
+          "category": "scenario"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "use_case:trace-a-change-to-the-context-it-affects": {
       "kind": "use_case",
       "id": "trace-a-change-to-the-context-it-affects",
@@ -31199,8 +31316,12 @@
     "suite:4783_the_hub_service_is_written_by_a_capability",
     "suite:4798_an_interrupted_update_recovers",
     "suite:47_mutation",
+    "suite:4869_a_background_watcher_is_a_bounded_bash_script",
     "suite:48_roadmap_graph",
+    "suite:4916_a_deploy_refuses_a_tree_over_the_pages_byte_budget",
+    "suite:4917_a_snapshot_is_bounded_by_its_declared_page_count",
     "suite:491_the_mesh_is_on_here",
+    "suite:4922_a_records_pr_is_judged_by_every_check_that_reads_records",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

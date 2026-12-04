@@ -64,3 +64,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4330` | shares docs/PLANNING.md with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4330` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4330` | shares apps/majordomus-cli/src/ui/milestone.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4330` | shares docs/PLANNING.md with I4911; they may not run concurrently |

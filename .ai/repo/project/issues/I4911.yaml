@@ -1,0 +1,35 @@
+id: I4911
+milestone: "truthful-plan-surfaces"
+title: "A retitled pull request is judged again by merge-delivery without a person re-running the run"
+slug: a-retitle-is-judged-again-by-merge-delivery
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When a pull request's title changes, the gate merge-delivery (scripts/ci/merge-delivery-check) is asked again against the new title without a person re-running validate. A run that a title edit starts runs that gate alone, on the pull request's test merge, reading the live title as the gate already does, and its verdict reaches the pull request where the refused one did. A body edit, a label or a milestone that pr-meta writes starts nothing new."
+why: "I4634 made merge-delivery refuse a pull request whose merge would prove a delivery the committed projection does not say, and when the cause is the title its remedy is a retitle. validate.yml's pull_request trigger is opened, synchronize, reopened and labeled, so a retitle starts no run, and the refusal (merge-delivery-check, the remedy line) tells the author to re-run the run by hand, which then reads the live title. I4634 kept starting validate on `edited` out of scope, because every body edit pr-meta.yml writes (its trigger includes `edited`) would then start the whole pipeline. A remedy that needs a person to remember a second step is the shape the repository refuses elsewhere (the GitHub projection was applied by a person until 2026-10-12; project.the-projection-is-applied-at-landing)."
+current_state: "Measured at origin/master ce920ad21fc: .github/workflows/validate.yml runs on pull_request types opened, synchronize, reopened and labeled; .github/workflows/pr-meta.yml runs on pull_request_target types opened, edited, synchronize and labeled and writes labels, milestone, assignee and the managed body region. scripts/ci/merge-delivery-check reads the title live from the forge (the event's title only when that read fails) and, for a title cause, prints 'retitle the pull request so it names no issue its head does not prove, then re-run this run (a retitle starts no validate run; the re-run reads the live title)'. No workflow runs merge-delivery on a title edit."
+desired_state: "A title edit (the `edited` event whose changes name the title) starts merge-delivery alone, on the test merge, with the permissions validate gives it and nothing broader; its verdict is visible on the pull request as the required check's merge-delivery verdict is; an edit that changes no title starts nothing; the refusal's remedy no longer asks for a manual re-run; docs/PLANNING.md and the gate's header say so; and a case holds the trigger, the title filter and the remedy text."
+scope:
+  - ".github/workflows/merge-delivery.yml"
+  - ".ai/repo/ci/merge-delivery.yaml"
+  - "scripts/ci/merge-delivery-check"
+  - "test/cases/4911_a_retitle_is_judged_again.sh"
+  - "docs/PLANNING.md"
+  - "docs/CI.md"
+  - ".ai/repo/project/issues/I4911.yaml"
+non_scope:
+  - "Starting the whole validate pipeline on `edited`: every body edit pr-meta writes would start it (I4634's non_scope)."
+  - "Changing what merge-delivery judges or how plan.delivery reads an anticipated merge (I4634)."
+acceptance_criteria:
+  - "A case reads the workflow that runs merge-delivery on a title edit and refuses a variant that runs on every `edited` event, one that runs any other gate, and one that holds a permission validate does not give the gate."
+  - "Over a fixture event, a title edit runs the gate against the new title and an edit of the body alone runs nothing."
+  - "The refusal's remedy for a title cause names the retitle and no manual re-run; docs/PLANNING.md says a retitle is judged again by itself."
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 26_ci_wiring 4911_a_retitle_is_judged_again"
+evidence_required:
+  - "a_retitle_is_judged_again"
+depends_on: []
+serves: []
+created_at: 2026-11-30
+updated_at: 2026-11-30

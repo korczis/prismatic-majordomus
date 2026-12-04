@@ -38,12 +38,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4534` | shares .githooks/pre-push with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .ai/repo/policy.yaml with I4605; they may not run concurrently |
-| WARN | `scope_conflict` | `I4534` | shares .githooks/pre-push with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .ai/repo/policy.yaml with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4866; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4922; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4958; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/policy.yaml with I4963; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I4967; they may not run concurrently |

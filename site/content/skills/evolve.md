@@ -5,7 +5,7 @@ weight = 3
 [extra]
 id = "evolve"
 status = "active"
-version = 6
+version = 7
 source = ".ai/repo/skills/evolve/SKILL.md"
 +++
 {% raw %}
@@ -173,6 +173,22 @@ announced with `majordomus_announce`, naming the number and the record, before t
 written; `majordomus adr next` and `scripts/case-numbers next` survey refs and one board's
 words, not every machine's claims, so their answer is a candidate to announce and never a
 number to take on its own.
+The number itself is reserved by `plan.allocate`: `majordomus mesh allocate issue --session
+<id>` on the command line (`case` and `adr` likewise), or `majordomus_plan_allocate` over MCP.
+Over the command line the session must be named and is at most 64 characters, which the
+runtime-qualified id `majordomus start` prints for its scope claim is not; open a short one
+with `majordomus mesh session open --session <id>` first (curated note
+s-20261110141959-348c-427bd2090965 met the same command after a server restart). There is no
+`majordomus plan allocate`; on 2026-12-03 an evolve run was told to use it.
+
+When the MCP server does not connect, the board is out of reach: `peers.announce` needs an
+MCP session and is refused over plain HTTP. Open a mesh session instead (`majordomus mesh
+session open --session <id> --intent <what this run does>`) and reserve each number with a
+POST to the worktree server's `/api/v1/plan/allocate` naming it
+(`{"kind":"issue","session":"<id>"}`); the reservation is an exclusive mesh claim on the
+number, and the same call without a session is refused. On 2026-11-30 the MCP server of an
+evolve run did not connect and `majordomus mesh allocate` failed with os error 35 (I4675);
+this route reserved I4902 to I4905.
 
 A lesson whose remedy is a step a person must remember on every machine — export a
 variable, start a server by hand, build before a read — is not delivered by writing the step
@@ -216,8 +232,11 @@ the tree's generation; a version string never shows that, because a version is n
 Run the worktree's own `bin/majordomus`: when its crate is the release's, it says it is
 answering through the installed release, and every step of this skill goes through it
 unchanged. Set `MAJORDOMUS_BIN` by hand only in a checkout whose own executable is stale,
-and only after `git diff --quiet <the release's commit> -- apps/majordomus-cli
-rust-toolchain.toml lib bin share` holds; name the release's executable
+and only after `git diff --quiet <the release's commit> -- $MJ_RUST_CRATE_INPUTS lib bin
+share` holds, with the crate's inputs read from `lib/rust_bin.sh`, which declares them (today
+`apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md site/data/kit/icons.toml`): a list
+typed here missed the last two, so a check could pass on an executable of another generation;
+name the release's executable
 (`libexec/majordomus-cli` under the installed version), never a launcher, which
 `MAJORDOMUS_BIN` refuses to name, and set `MAJORDOMUS_BIN_COMMIT` to that commit. The
 derive of record under the floor stays `majordomus offload derive .`. On 2026-11-10 an

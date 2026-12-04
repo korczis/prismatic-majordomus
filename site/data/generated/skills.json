@@ -47,7 +47,7 @@
       "title": "Deploy the site by hand",
       "description": "Publish the website to GitHub Pages from a terminal, through the one script the Pages workflow runs, when waiting for the Actions queue is not acceptable.",
       "status": "active",
-      "version": 2,
+      "version": 3,
       "tags": [
         "site",
         "deploy",
@@ -67,7 +67,7 @@
         "a checkpoint recording the deploy and the commit it published"
       ],
       "path": ".ai/repo/skills/deploy-site/SKILL.md",
-      "sha256": "b805ea184f54aa10f9181ac55336fe7aa7cc0e2d9af7b4b077aea61140126778",
+      "sha256": "a3136a88e3d445608a407e3d4509c334b5972401c03db6d54e64e99da8cab988",
       "examples": [],
       "valid": true,
       "route": "/skills/deploy-site/"
@@ -78,7 +78,7 @@
       "title": "Evolve the repository's know-how",
       "description": "Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.",
       "status": "active",
-      "version": 6,
+      "version": 7,
       "tags": [
         "knowledge",
         "review",
@@ -101,7 +101,7 @@
         "a delivered change, and an announcement and a handover that name what moved"
       ],
       "path": ".ai/repo/skills/evolve/SKILL.md",
-      "sha256": "c2802628d277bb6ea0b4d3c7a3c940a7794fa014243bc14890a5b8031a4f1ed0",
+      "sha256": "e82df1ae49caa3842d6c45c461cc7473ffcc14091a562026db89be7527047ce9",
       "examples": [
         {
           "path": ".ai/repo/skills/evolve/examples/after-an-incident.md",
@@ -118,7 +118,7 @@
       "title": "Implement a change",
       "description": "Carry a requested change through the repository evidence-first, from the invariant it must keep to a verified, reconciled, documented and committed tree, without widening its scope.",
       "status": "active",
-      "version": 2,
+      "version": 3,
       "tags": [
         "implementation",
         "evidence",
@@ -140,7 +140,7 @@
         "an implementation record naming the invariant, the evidence, what was reconciled and what remains unsupported"
       ],
       "path": ".ai/repo/skills/implement/SKILL.md",
-      "sha256": "b784bae9f56b38f01878ef2c5c0341a7093a080d607afda1559d4c7351effa63",
+      "sha256": "e1cc04e6c6d820d81b68c4f2ab5a176a4251fbc93515bd792a7ab05bba5a66eb",
       "examples": [
         {
           "path": ".ai/repo/skills/implement/examples/add-a-catalogue-item.md",
@@ -177,7 +177,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 8,
+      "version": 11,
       "tags": [
         "integration",
         "landing",
@@ -203,7 +203,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
+      "sha256": "34428cd0051551bddadcf61b3e7810c48cf162f7a3cfb9d5766067eb098cd4fd",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -354,7 +354,7 @@
       "title": "Bring a branch current by the cheapest safe strategy",
       "description": "Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "integration",
         "merge",
@@ -379,7 +379,7 @@
         "the head pushed, the run of the required check it started, and the queue read again afterwards"
       ],
       "path": ".ai/repo/skills/rebaser/SKILL.md",
-      "sha256": "f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9",
+      "sha256": "d41d0c981e063e21b162f0142d57023e9013582a154b13b6b8c5ab1d56f988de",
       "examples": [
         {
           "path": ".ai/repo/skills/rebaser/examples/a-link-behind-master.md",

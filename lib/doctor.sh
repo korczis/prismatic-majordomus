@@ -739,11 +739,70 @@ mj_report_clone() {
   fi
 
   # Records a trunk episode staged and no branch has carried yet (ADR 0091, amendment of
-  # 2026-10-15). Named, not judged: the outbox is the trunk's correct place for them, and a
-  # clone that never branches again must still say what it holds. Silent when empty.
+  # 2026-10-15). The outbox is the trunk's correct place for a record while it travels, so a
+  # fresh one is named, not judged, and a clone that never branches again must still say what
+  # it holds. Silent when empty.
+  #
+  # A session record that has waited past the stale threshold on no remote ref is judged:
+  # nothing carried it, and on 2026-12-02 that silence had lasted four weeks, with no tracked
+  # record newer than 2026-11-05 and every finding an INFO. A record the working tree's
+  # section or the remote trunk's tree already holds by session_id has arrived, whatever copy
+  # is left behind, so it is not counted. A record a remote records branch holds
+  # (refs/remotes/<remote>/chore/session-records-*, as the last fetch left it; doctor fetches
+  # nothing) has been carried and waits for its pull request to land, which is named, not
+  # judged: landing is the landing seat's step. Candidates are not judged here: their route is
+  # a review, not this carry.
   local ob os oc
   ob="$(mj_outbox_counts)"; os="${ob% *}"; oc="${ob#* }"
-  if [ "$os" != 0 ] || [ "$oc" != 0 ]; then
+  local ostale=0 oldest="" oldest_sid="" otrunk="" oaway=0 obranches=""
+  if [ "$os" != 0 ] && [ -n "${MJ_SESSIONS_DIR:-}" ]; then
+    local of osid oca ohave orel tref oref obr onbranch
+    orel="$(mj_rel "$(mj_session_store)")"
+    tref="$(mj_git_trunk_ref)"; otrunk="${tref#refs/remotes/}"
+    ohave="$(mktemp "${TMPDIR:-/tmp}/mj.dob.XXXXXX")"
+    {
+      grep -rh --exclude='.tmp.*' '^session_id: ' "$(mj_session_store)" 2>/dev/null || true
+      [ -z "$tref" ] || mj_git grep -h -e '^session_id: ' "$tref" -- "$orel" 2>/dev/null || true
+    } | sed 's/^session_id: //' > "$ohave"
+    # "<session id> <branch>" for every record a remote records branch carries.
+    onbranch="$(mktemp "${TMPDIR:-/tmp}/mj.dobr.XXXXXX")"
+    if [ -n "$tref" ]; then
+      while IFS= read -r oref; do
+        [ -n "$oref" ] || continue
+        obr="${oref#refs/remotes/}"
+        mj_git grep -h -e '^session_id: ' "$oref" -- "$orel" 2>/dev/null \
+          | sed "s|^session_id: \(.*\)\$|\1 $obr|" >> "$onbranch" || true
+      done <<EOF
+$(mj_git for-each-ref --format='%(refname)' "refs/remotes/${otrunk%%/*}/chore/session-records-*" 2>/dev/null || true)
+EOF
+    fi
+    for of in "$(mj_session_outbox_dir)"/*.md; do
+      [ -f "$of" ] || continue
+      osid="$(mj_session_outbox_record_sid "$of")"
+      [ -n "$osid" ] || continue
+      grep -qxF -- "$osid" "$ohave" && continue
+      obr="$(awk -v s="$osid" '$1 == s { print $2; exit }' "$onbranch")"
+      if [ -n "$obr" ]; then
+        oaway=$((oaway + 1))
+        case " $obranches " in *" $obr "*) ;; *) obranches="$obranches${obranches:+ }$obr" ;; esac
+        continue
+      fi
+      oca="$(sed -n 's/^closed_at: //p' "$of" | head -n 1)"
+      [ "$(mj_freshness "$oca")" = stale ] || continue
+      ostale=$((ostale + 1))
+      if [ -z "$oldest" ] || [[ "$oca" < "$oldest" ]]; then oldest="$oca"; oldest_sid="$osid"; fi
+    done
+    rm -f "$ohave" "$onbranch"
+  fi
+  if [ "$ostale" -gt 0 ]; then
+    mj_fail clone "outbox" \
+      "$ostale session record(s) have waited in $(mj_rel "$(mj_outbox_dir)")/ past the stale threshold (oldest: $oldest_sid, closed $oldest); nothing carried them to ${otrunk:-the trunk}" \
+      "majordomus recover outbox"
+  elif [ "$oaway" -gt 0 ]; then
+    mj_info clone "outbox" \
+      "$os session record(s) and $oc knowledge candidate(s) wait in $(mj_rel "$(mj_outbox_dir)")/; $oaway of the records are carried to $obranches and wait for its pull request to land on ${otrunk:-the trunk}" \
+      "majordomus recover outbox --check"
+  elif [ "$os" != 0 ] || [ "$oc" != 0 ]; then
     mj_info clone "outbox" \
       "$os session record(s) and $oc knowledge candidate(s) wait in $(mj_rel "$(mj_outbox_dir)")/ for a branch episode to carry them" \
       "ls $(mj_rel "$(mj_outbox_dir)")/*/"
@@ -1304,6 +1363,59 @@ mj_validate_lifecycle() {
   elif [ "$got" -gt 0 ]; then
     mj_doctrine_ok lifecycle "receipts" "$got lifecycle event(s) received, none failed"
   fi
+
+  # An end event that arrived and left nothing after it: no close, no recovery, no typed
+  # failure for its episode. Only one thing produces that shape — the provider stopped the
+  # hook between the receipt and the close — because every other way out of the end handler
+  # writes a failure. Counting failures alone read this as "none failed": measured on
+  # 2026-12-02 in this repository's primary checkout, 116 end events had arrived since the
+  # last close on 2026-09-11 and not one had closed its episode, because the checkout's own
+  # hook configuration carried no timeout and Claude Code gives a SessionEnd hook without one
+  # 1.5 seconds (I4950). The episodes stayed open, so no record reached the tracked tree.
+  local unfinished
+  # A recovery names the episode it closed in its payload's `session_id`; its envelope's
+  # `session` is the episode that ran the recovery, or nobody (lib/recover.sh).
+  unfinished="$(awk "$MJ_LEDGER_FIELD_AWK"'
+      { e = mjfield($0, "event"); s = mjfield($0, "session") }
+      e == "provider.event.received" && s != "" && mjfield($0, "provider_event") == "end" { ended[s] = 1 }
+      e == "session.closed" && s != "" { done[s] = 1 }
+      e == "session.recovered" { r = mjfield($0, "session_id"); if (r != "") done[r] = 1 }
+      e == "provider.event.failed" && s != "" && mjfield($0, "provider_event") == "end" { done[s] = 1 }
+      END { n = 0; for (s in ended) if (!(s in done)) n++; print n }' "$ledger" 2>/dev/null)"
+  : "${unfinished:=0}"
+  if [ "$unfinished" -gt 0 ]; then
+    mj_doctrine_fail lifecycle "end events" \
+      "$unfinished episode(s) received an end event and neither closed nor reported a failure: the provider stopped the end hook before it finished, so their records were never written; give the hook the timeout its event declares" \
+      "majordomus capture install"
+  elif [ "$got" -gt 0 ]; then
+    mj_doctrine_ok lifecycle "end events" "every episode that received an end event closed or said why not"
+  fi
+
+  # The cause of the shape above, read before it happens: a hook configuration whose handlers
+  # carry no timeout gets the provider's default, which for Claude Code's SessionEnd is 1.5
+  # seconds, and the end handler needs several. `capture install` writes the timeouts and
+  # names them in a configuration it did not write, but nobody runs install on a repository
+  # that already has hooks — this one's own file was hand-edited on 2026-10-10, nine days
+  # before the timeouts existed, and stayed without them (I4950).
+  local p cfg lacking first
+  for p in $(mj_lifecycle_providers 2>/dev/null); do
+    mj_lifecycle_adapter "$p" >/dev/null 2>&1 || continue
+    cfg="$(mj_lifecycle_field "$p" 2)"
+    [ -f "$MJ_ROOT/$cfg" ] || continue
+    if ! mj_has jq; then
+      mj_doctrine_skip lifecycle "hook timeouts" "$cfg not read: jq is not installed"
+      continue
+    fi
+    lacking="$(mj_capture_lacking_timeouts "$p" "$MJ_ROOT/$cfg" | wc -l | tr -d ' ')"
+    if [ "$lacking" -gt 0 ]; then
+      first="$(mj_capture_lacking_timeouts "$p" "$MJ_ROOT/$cfg" | head -n 1 | awk -F'\t' '{ print $1 " wants " $3 " s" }')"
+      mj_doctrine_fail lifecycle "hook timeouts" \
+        "$cfg: $lacking hook handler(s) carry no timeout ($first), so $p's default budget applies and an end event can be stopped before it closes its episode" \
+        "majordomus capture install --provider $p"
+    else
+      mj_doctrine_ok lifecycle "hook timeouts" "$cfg: every hook handler carries the timeout its event declares"
+    fi
+  done
 
   # Episodes that opened and were never closed. An episode is a conversation boundary; one
   # that outlives every threshold the policy has is a client that went away without saying

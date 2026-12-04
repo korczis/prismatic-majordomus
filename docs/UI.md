@@ -214,8 +214,13 @@ covers the same templates and the same data.
 
 **Markup this repository writes** is held at its source. `scripts/ui check` reads every
 tracked `.html` and every rendered page and refuses a scrolling box a keyboard cannot reach
-(WCAG 2.1.1). It costs milliseconds, needs no browser and no built site, and runs in every
-CI plan.
+(WCAG 2.1.1). It needs no browser and no built site, and runs in every CI plan. Over the
+tracked markup it costs milliseconds; a rendered page is any `.html` under `site/public` or
+`target/web`, and both are read whenever they exist, whatever their age. On 2026-11-30 a
+pre-push in a worktree holding a local full site build (about 6,400 pages) ran the check for
+about 3.5 hours at 97% CPU, and the next pre-push, with that ignored output removed, took
+268 s. Remove a local site build you no longer need before you push; I4903 owes a check
+bounded by what the push changed.
 
 **Markup this repository does not write** is normalised in the build, because there is no
 source to fix:

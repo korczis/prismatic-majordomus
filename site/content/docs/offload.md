@@ -231,8 +231,15 @@ The offload is a shared resource, and the peer board and the mesh are how sessio
   queue is the cross-machine coordination. No mesh claim is needed for an ordinary derive.
   When work on a host must not overlap across machines, such as maintenance that empties its
   shared build directory, claim it exclusively with `majordomus_mesh_claim` first.
-- Never run `scripts/derive` on a host by hand while offloads run there. It takes neither the
-  queue nor the offload lock.
+- Never run `scripts/derive`, `cargo` or a `scripts/rust-*` script on a declared host by
+  hand, whether offloads run there or not. Such a build takes neither the queue nor the
+  offload lock, carries no owner and is stopped as no group, and the rule's statement forbids
+  it in every form ([A build over ssh is refused before it runs](#a-build-over-ssh-is-refused-before-it-runs)).
+  Judging a train top is no exception: a top is judged on the composer's own machine or by
+  CI (`docs/INTEGRATION.md`, the composer's step 2). Moving commits to a host with `git
+  bundle` does not make it a judging host. The one build on a declared host this layer still
+  describes is the lundra hub's release build (`docs/MESH.md`), a service update that is
+  named as an exception pending the owner's decision.
 
 ## A build over ssh is refused before it runs
 
@@ -257,6 +264,14 @@ exits 2 when the command starts a build on a declared host, with the rule
 - **A build** is `cargo` (but not `cargo --version` or `--list`), `rustc`, `scripts/derive`
   or a `scripts/rust-*` script, wherever it is spelt from. A read (`ps`, `df`, `uptime`,
   `grep cargo`), `ssh <host> majordomus offload …` and an interactive login are let through.
+- **A script carried to the host is still a build by hand.** The hook reads the command it is
+  given; a build inside a file copied to the host and run there (`scp x.sh host:` then `ssh
+  host bash x.sh`), or inside a heredoc on ssh's standard input, is one it cannot read, and the
+  rule forbids it all the same. On 2026-12-01 a session's cargo test and build reached lundra
+  that way. For a command that is not a build, a file or standard input is the right carrier:
+  ssh joins its arguments into one line that the remote login shell parses again, so a
+  multi-line script passed as arguments ran on lundra in zsh, split at its newlines, and its
+  run still exited 0.
 - **The offload itself is never judged**: its ssh runs inside the executable, not through the
   provider's shell tool. What the hook cannot read, a payload that is not JSON or a checkout
   with no layer above its `cwd`, is let through.
