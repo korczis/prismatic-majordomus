@@ -242,21 +242,12 @@ fn holds_no_runner(run: &JanitorRun) -> bool {
 
 /// Decide, over one snapshot, which runs are cancelled, which yield, and which are kept.
 ///
-/// ```
-/// use majordomus_cli::integration::janitor::{decide, JanitorActKind, JanitorSnapshot};
-/// let s: JanitorSnapshot = serde_json::from_str(r#"{
-///   "observed_at": "2026-12-03T19:30:00Z",
-///   "policy": {"trunk": "master", "verdict": ".github/workflows/validate.yml",
-///              "release": ".github/workflows/release.yml", "record_branch_prefix": "release/record-",
-///              "exempt_label": "train", "workflows": [".github/workflows/validate.yml"],
-///              "master_wait_minutes": 30},
-///   "runs": [{"id": 1, "path": ".github/workflows/validate.yml", "event": "pull_request",
-///             "head_branch": "feature/a", "head_sha": "aaa", "status": "queued",
-///             "created_at": "2026-12-03T18:00:00Z", "pr": 7}],
-///   "pulls": [{"number": 7, "head_sha": "bbb", "head_ref": "feature/a", "labels": []}]
-/// }"#).unwrap();
-/// let d = decide(&s);
-/// assert_eq!(d.acts.len(), 1);
+/// The module is private to the crate, so the example is prose; the tests below run it.
+///
+/// ```text
+/// // a queued validate of a commit #7 no longer has is cancelled as superseded
+/// let d = decide(&snapshot(vec![run(1, V, "pull_request", "feature/a", "aaa", "queued", ..., Some(7))],
+///                          vec![pull(7, "bbb", "feature/a", &[])]));
 /// assert_eq!(d.acts[0].act, JanitorActKind::Cancel);
 /// ```
 pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
