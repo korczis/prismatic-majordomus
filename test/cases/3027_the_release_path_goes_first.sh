@@ -239,8 +239,9 @@ grep -qFx "    - cron: '$cron'" "$WF" || { echo "    release-path.yml does not r
 grep -B4 'run: scripts/ci/release-path preempt' "$WF" | grep -q "if: github.event_name == 'push'" \
   || { echo "    release-path.yml does not preempt on the tag push"; exit 1; }
 grep -q 'run: scripts/ci/release-path resume' "$WF" || { echo "    release-path.yml does not resume"; exit 1; }
-# the enforcer cancels by one call only, and the workflow names no run of its own to cancel
-[ "$(grep -c '/cancel"' "$RP")" = 2 ] || { echo "    release-path cancels from more places than yield and preempt"; exit 1; }
+# the enforcer cancels from three places only — yield, preempt, and the janitor's acts (I5010,
+# held by case 5010) — and the workflow names no run of its own to cancel
+[ "$(grep -c '/cancel"' "$RP")" = 3 ] || { echo "    release-path cancels from more places than yield, preempt and the janitor"; exit 1; }
 [ "$(grep -c '/force-cancel"' "$RP")" = 1 ] || { echo "    release-path force-cancels from more places than preempt"; exit 1; }
 
 # ---------------------------------------------------------------- 8. a train never yields

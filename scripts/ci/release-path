@@ -17,9 +17,20 @@
 #       the tag push's own run: busy, and every pull-request validate already queued or
 #       running, except a train's, is labelled, told, and cancelled, and one still not
 #       completed after the wait is force-cancelled; clear, and nothing is touched
-#   scripts/ci/release-path resume  [--self ID]
+#   scripts/ci/release-path resume  [--self ID] [--decision FILE]
 #       clear, and the newest validate run of each labelled pull request's head runs again
-#       when it is the cancelled one, and the label goes; busy, and nothing is touched
+#       when it is the cancelled one, and the label goes; busy, or the janitor's decision
+#       FILE says the trunk's verdict is starved, and nothing is touched
+#   scripts/ci/release-path janitor [--self ID] [--bin PATH] [--decision FILE]
+#       the queue janitor (I5010): the unfinished runs and the open pull requests, with the
+#       model's janitor policy, are written to one snapshot; `majordomus prs janitor` (the
+#       typed capability integration.ci_janitor) decides, and each act is carried out: a
+#       superseded or duplicate pull-request run of a governed workflow is cancelled, and,
+#       while the trunk's validate has waited past the model's minutes, a pull-request
+#       validate holding no runner yields as above. The decision goes to FILE for resume.
+#       The executable is --bin, else MAJORDOMUS_BIN, else master's newest built
+#       majordomus-exe artifact, else the latest release's; with none that decides, nothing
+#       is touched and the summary says why
 #
 # The release path is read from outside the release workflow, from the runs GitHub lists:
 # a run of the release workflow; a validate run on a record branch (the record's verdict);
@@ -50,14 +61,14 @@ set -o pipefail
 ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
 MODEL="$ROOT/.ai/repo/ci/release-path.yaml"
 
-usage() { sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR > 1 && /^set -eu$/ { exit } NR > 1' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -gt 0 ] || { usage >&2; exit 2; }
 CMD="$1"; shift
-case "$CMD" in status|yield|preempt|resume) ;; -h|--help) usage; exit 0 ;;
-  *) echo "release-path: unknown command '$CMD' (status, yield, preempt, resume)" >&2; exit 2 ;;
+case "$CMD" in status|yield|preempt|resume|janitor) ;; -h|--help) usage; exit 0 ;;
+  *) echo "release-path: unknown command '$CMD' (status, yield, preempt, resume, janitor)" >&2; exit 2 ;;
 esac
 
-SELF=""; EVENT=""; PR=""; BRANCH=""; SLUG="${GITHUB_REPOSITORY:-}"
+SELF=""; EVENT=""; PR=""; BRANCH=""; SLUG="${GITHUB_REPOSITORY:-}"; BIN="${MAJORDOMUS_BIN:-}"; DECISION=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --self) SELF="${2:?--self needs a run id}"; shift 2 ;;
@@ -65,6 +76,8 @@ while [ $# -gt 0 ]; do
     --pr) PR="${2?--pr needs a number}"; shift 2 ;;
     --branch) BRANCH="${2?--branch needs a value}"; shift 2 ;;
     --repo) SLUG="${2:?--repo needs owner/name}"; shift 2 ;;
+    --bin) BIN="${2:?--bin needs a path}"; shift 2 ;;
+    --decision) DECISION="${2:?--decision needs a file}"; shift 2 ;;
     *) echo "release-path: unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -88,7 +101,10 @@ TRUNK="$(model trunk)"
 LABEL="$(model label)"
 EXEMPT="$(model exempt_label)"
 CANCEL_WAIT="${MJ_RELEASE_PATH_CANCEL_WAIT:-$(model cancel_wait_seconds)}"
+J_WORKFLOWS="$(model workflows)"
+J_WAIT="$(model master_wait_minutes)"
 case "$CANCEL_WAIT" in *[!0-9]*) echo "release-path: cancel_wait_seconds is not a number: $CANCEL_WAIT" >&2; exit 2 ;; esac
+case "$J_WAIT" in ''|*[!0-9]*) echo "release-path: master_wait_minutes is not a number: $J_WAIT" >&2; exit 2 ;; esac
 
 say()  { printf '%s\n' "$*"; }
 # the field separator of every list below: not whitespace, so an empty field survives `read`
@@ -120,6 +136,7 @@ read_runs() {
       RUNS_ERR="the $s runs could not be read: $(printf '%s' "$out" | head -n 1)"; rm -f "$tmp"; return 1
     fi
     jq -c '(.workflow_runs // [])[] | {id, path, event, head_branch, status, html_url,
+             head_sha: (.head_sha // ""), created_at: (.created_at // ""),
              by: (.triggering_actor.login // .actor.login // ""),
              pr: (.pull_requests[0].number // null)}' <<<"$out" >> "$tmp" 2>/dev/null \
       || { RUNS_ERR="the $s runs were not JSON"; rm -f "$tmp"; return 1; }
@@ -174,15 +191,75 @@ is_exempt() { # <pr>
   return 1
 }
 
-mark_and_tell() { # <pr> <run id> <holder phrase>
-  local out
+mark_and_tell() { # <pr> <run id> <holder phrase> [the comment, when it is not the release path's]
+  local out body
+  body="${4:-Validate run $2 of this pull request yielded to the release path: $3. It runs again once the release path is clear (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml.}"
   out="$(api -X POST "repos/$SLUG/issues/$1/labels" -f "labels[]=$LABEL" 2>&1)" \
     || warn "pull request #$1 could not be labelled $LABEL, so nothing will re-request run $2: $(printf '%s' "$out" | head -n 1)"
-  out="$(api -X POST "repos/$SLUG/issues/$1/comments" \
-    -f "body=Validate run $2 of this pull request yielded to the release path: $3. It runs again once the release path is clear (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml." 2>&1)" \
+  out="$(api -X POST "repos/$SLUG/issues/$1/comments" -f "body=$body" 2>&1)" \
     || warn "pull request #$1 could not be told why run $2 yielded: $(printf '%s' "$out" | head -n 1)"
   return 0
 }
+
+# ------------------------------------------------------------------ the janitor's adapter
+# The decision is not made here: it is the typed capability integration.ci_janitor (ADR 0069),
+# a pure function of the snapshot this writes. What is here is reading the forge into that
+# snapshot, finding an executable that decides, and carrying each act out.
+
+# The open pull requests, as the snapshot holds them, into the named file; 1 when unreadable.
+read_pulls() { # <file>
+  local page=1 out
+  : > "$1"
+  while [ "$page" -le 5 ]; do
+    out="$(api "repos/$SLUG/pulls?state=open&per_page=100&page=$page" 2>&1)" || { PULLS_ERR="the open pull requests could not be read: $(printf '%s' "$out" | head -n 1)"; return 1; }
+    jq -c '.[] | {number, head_sha: .head.sha, head_ref: .head.ref, labels: [.labels[]?.name]}' <<<"$out" >> "$1" 2>/dev/null \
+      || { PULLS_ERR="the open pull requests were not JSON"; return 1; }
+    [ "$(jq 'length' <<<"$out")" = 100 ] || break
+    page=$((page + 1))
+  done
+}
+
+# The jobs of a run in progress, as a JSON array of {status, created_at}; [] when unreadable,
+# which reads as "not known to hold no runner" and so yields nothing.
+run_jobs() { # <run id>
+  api "repos/$SLUG/actions/runs/$1/jobs?filter=latest&per_page=100" 2>/dev/null \
+    | jq -c '[(.jobs // [])[] | {status, created_at: (.created_at // .started_at // "")}]' 2>/dev/null || echo '[]'
+}
+
+# An executable that answers `prs janitor`, into JANITOR_BIN; 1 with JANITOR_WHY when none.
+# --bin or MAJORDOMUS_BIN first; then master's newest built majordomus-exe artifact (validate's
+# build job, kept a day), then the latest release's linux archive. Each is asked before it is
+# used, so an older executable without the capability is said, never run on the forge.
+answers() { [ -n "$1" ] && [ -x "$1" ] && "$1" prs janitor --help >/dev/null 2>&1; }
+JANITOR_BIN=""; JANITOR_WHY=""
+find_janitor() {
+  local dir id out tag asset
+  if [ -n "$BIN" ]; then
+    answers "$BIN" && { JANITOR_BIN="$BIN"; return 0; }
+    JANITOR_WHY="$BIN does not answer \`prs janitor\`"; return 1
+  fi
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/mj-janitor-exe.XXXXXX")"
+  id="$(api "repos/$SLUG/actions/artifacts?name=majordomus-exe&per_page=50" 2>/dev/null \
+    | jq -r --arg t "$TRUNK" '[(.artifacts // [])[] | select((.expired | not) and .workflow_run.head_branch == $t)] | sort_by(.created_at) | last | .id // empty' 2>/dev/null || true)"
+  if [ -n "$id" ] && api "repos/$SLUG/actions/artifacts/$id/zip" > "$dir/exe.zip" 2>/dev/null \
+     && unzip -q -o "$dir/exe.zip" -d "$dir/exe" 2>/dev/null; then
+    chmod +x "$dir/exe/majordomus" 2>/dev/null || true
+    answers "$dir/exe/majordomus" && { JANITOR_BIN="$dir/exe/majordomus"; JANITOR_FROM="$TRUNK's built executable (artifact $id)"; return 0; }
+  fi
+  tag="$(api "repos/$SLUG/releases/latest" 2>/dev/null | jq -r '.tag_name // empty' 2>/dev/null || true)"
+  asset="majordomus-$tag-x86_64-unknown-linux-gnu.tar.gz"
+  if [ -n "$tag" ] && out="$(api "repos/$SLUG/releases/tags/$tag" 2>/dev/null)" \
+     && id="$(jq -r --arg a "$asset" '.assets[]? | select(.name == $a) | .id' <<<"$out" 2>/dev/null)" && [ -n "$id" ] \
+     && api -H 'Accept: application/octet-stream' "repos/$SLUG/releases/assets/$id" > "$dir/rel.tgz" 2>/dev/null \
+     && mkdir -p "$dir/rel" && tar -xzf "$dir/rel.tgz" -C "$dir/rel" 2>/dev/null; then
+    for out in $(find "$dir/rel" -type f -name 'majordomus*' -perm -u+x 2>/dev/null | LC_ALL=C sort); do
+      answers "$out" && { JANITOR_BIN="$out"; JANITOR_FROM="release $tag"; return 0; }
+    done
+  fi
+  JANITOR_WHY="neither $TRUNK's built executable${id:+ } nor the latest release${tag:+ ($tag)} answers \`prs janitor\`"
+  return 1
+}
+JANITOR_FROM="--bin"
 
 # ------------------------------------------------------------------ the commands
 case "$CMD" in
@@ -307,6 +384,12 @@ preempt)
   exit 0 ;;
 
 resume)
+  # the trunk's verdict starved: re-requesting the runs that yielded would hand them the
+  # runners back before it has them (the janitor's decision, written beside this step)
+  if [ -n "$DECISION" ] && [ -f "$DECISION" ] && [ "$(jq -r '.trunk_starved // false' "$DECISION" 2>/dev/null)" = true ]; then
+    say "release-path: $TRUNK's validate is starved ($(jq -r '"run \(.trunk.run), \(.trunk.waited_minutes) min"' "$DECISION" 2>/dev/null)); the runs that yielded wait"
+    exit 0
+  fi
   if ! read_runs; then
     warn "$RUNS_ERR; nothing was re-requested"
     exit 0
@@ -347,5 +430,71 @@ resume)
     api -X DELETE "repos/$SLUG/issues/$pr/labels/$(enc "$LABEL")" >/dev/null 2>&1 \
       || warn "#$pr: the label $LABEL could not be removed"
   done
+  exit 0 ;;
+janitor)
+  summary "## The CI queue janitor"
+  summary ""
+  if ! read_runs; then
+    warn "$RUNS_ERR; the janitor touched nothing"; summary "Nothing was touched: $RUNS_ERR."; exit 0
+  fi
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj-janitor.XXXXXX")"
+  PULLS_ERR=""
+  if ! read_pulls "$tmp/pulls.jsonl"; then
+    warn "$PULLS_ERR; the janitor touched nothing"; summary "Nothing was touched: $PULLS_ERR."; exit 0
+  fi
+  # the jobs of every validate run in progress: whether the trunk's waits, and whether a pull
+  # request's holds a runner, are read from them
+  : > "$tmp/jobs.jsonl"
+  for id in $(jq -r --arg v "$W_VERDICT" '.[] | select(.path == $v and .status == "in_progress") | .id' <<<"$RUNS"); do
+    printf '{"id":%s,"jobs":%s}\n' "$id" "$(run_jobs "$id")" >> "$tmp/jobs.jsonl"
+  done
+  jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg trunk "$TRUNK" --arg ver "$W_VERDICT" \
+        --arg rel "$W_RELEASE" --arg pfx "$RECORD_PREFIX" --arg ex "$EXEMPT" --arg wfs "$J_WORKFLOWS" \
+        --argjson wait "$J_WAIT" --arg self "$SELF" --argjson runs "$RUNS" \
+        --slurpfile pulls "$tmp/pulls.jsonl" --slurpfile jobs "$tmp/jobs.jsonl" '
+    ($jobs | map({key: (.id | tostring), value: .jobs}) | from_entries) as $j
+    | {observed_at: $at,
+       policy: {trunk: $trunk, verdict: $ver, release: $rel, record_branch_prefix: $pfx,
+                exempt_label: $ex, workflows: ($wfs | split(",")), master_wait_minutes: $wait},
+       self_run: (if $self == "" then null else ($self | tonumber) end),
+       runs: [$runs[] | {id, path: (.path // ""), event: (.event // ""), head_branch: (.head_branch // ""),
+                         head_sha, status, created_at, pr, jobs: ($j[.id | tostring] // [])}],
+       pulls: $pulls}' > "$tmp/snapshot.json"
+  if ! find_janitor; then
+    warn "no executable decides: $JANITOR_WHY; the janitor touched nothing"
+    summary "Nothing was touched: no executable decides ($JANITOR_WHY)."
+    exit 0
+  fi
+  if ! "$JANITOR_BIN" prs janitor --snapshot "$tmp/snapshot.json" --format json > "$tmp/decision.json" 2> "$tmp/decision.err"; then
+    warn "majordomus prs janitor failed: $(head -n 1 "$tmp/decision.err"); the janitor touched nothing"
+    summary "Nothing was touched: \`majordomus prs janitor\` failed."
+    exit 0
+  fi
+  [ -z "$DECISION" ] || cp "$tmp/decision.json" "$DECISION"
+  trunk_line="$(jq -r '.trunk | if . == null then "no validate run of the trunk waits for a runner" else "the trunk'"'"'s validate run \(.run) has waited \(.waited_minutes) min (since \(.waiting_since))\(if .starved then ", past the bound: queued pull-request validates yield to it" else "" end)" end' "$tmp/decision.json")"
+  say "janitor: decided by $JANITOR_FROM; $trunk_line"
+  summary "Decided by $JANITOR_FROM over $(jq '.runs | length' "$tmp/snapshot.json") unfinished run(s) and $(jq '.pulls | length' "$tmp/snapshot.json") open pull request(s); $trunk_line."
+  summary ""
+  n=0
+  acts="$(jq -r '.acts[] | "\(.run)\u001f\(.act)\u001f\(.pr // "")\u001f\(.workflow)\u001f\(.reason)"' "$tmp/decision.json")"
+  [ -z "$acts" ] || { summary "| run | pull request | act | why | done |"; summary "|---|---|---|---|---|"; }
+  while IFS="$US" read -r id act pr wf why; do
+    [ -n "$id" ] || continue
+    if [ "$act" = yield ]; then
+      mark_and_tell "$pr" "$id" "" "Validate run $id of this pull request yielded to the trunk's verdict: $why. It runs again once the trunk's validate has its runners (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml, janitor."
+    fi
+    if out="$(api -X POST "repos/$SLUG/actions/runs/$id/cancel" 2>&1)"; then
+      say "$act  run $id ($(basename "$wf")${pr:+, #$pr}): $why"; done_word=done; n=$((n + 1))
+    else
+      warn "run $id could not be cancelled: $(printf '%s' "$out" | head -n 1)"; done_word="refused: $(printf '%s' "$out" | head -n 1)"
+    fi
+    summary "| $id | ${pr:+#$pr} | $act | $why | $done_word |"
+  done <<<"$acts"
+  kept="$(jq '.kept | length' "$tmp/decision.json")"
+  notice "the janitor cancelled $n run(s) and kept $kept"
+  summary ""
+  summary "$n run(s) cancelled or yielded; $kept unfinished run(s) of the governed workflows kept, each with its reason in the job log."
+  jq -r '.kept[] | "kept   run \(.run): \(.reason)"' "$tmp/decision.json"
+  rm -rf "$tmp"
   exit 0 ;;
 esac

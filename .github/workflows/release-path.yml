@@ -7,6 +7,8 @@
 # (validate.yml, plan job); a tag push preempts the branch runs already going (here, on the same
 # push that starts the release); and the runs that yielded run again once the path is clear
 # (validate.yml's ci job on every run that is not a pull request's, and this schedule).
+# The schedule also runs the queue janitor (I5010): runs of a superseded or duplicated head
+# are cancelled, and pull-request validates yield while master's validate is starved.
 #
 # The release workflow is not touched and not asked: the release path is read from the runs
 # GitHub lists. Case 3027 holds this file and the enforcer to the model.
@@ -35,8 +37,9 @@ concurrency:
 jobs:
   release-path:
     runs-on: ubuntu-latest
-    # a handful of API calls; the bound turns a hung call into a failure
-    timeout-minutes: 5
+    # a handful of API calls and, for the janitor, one download of master's built executable;
+    # the bound turns a hung call into a failure
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: branch validates yield to the release this tag starts
@@ -44,8 +47,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/ci/release-path preempt --self "$GITHUB_RUN_ID"
+      # I5010: the queue janitor. Superseded and duplicate pull-request runs are cancelled, and
+      # while master's validate has waited past the model's minutes the pull-request validates
+      # holding no runner yield to it. The decision is the typed capability
+      # integration.ci_janitor, taken from master's built executable rather than built here, so
+      # a tick costs seconds of one runner; every act is written to this job's summary.
+      - name: the queue janitor cancels runs that decide nothing
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/release-path janitor --self "$GITHUB_RUN_ID" --decision "$RUNNER_TEMP/janitor.json"
       - name: the runs that yielded run again once the release path is clear
         if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"
+        run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID" --decision "$RUNNER_TEMP/janitor.json"

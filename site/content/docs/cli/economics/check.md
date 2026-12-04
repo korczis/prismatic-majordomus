@@ -1,7 +1,7 @@
 +++
 title = "majordomus economics check"
 description = "Refuse an unsupported savings claim: quantities next to the economics vocabulary in hand-written prose, and bound claims whose evidence does not stand"
-weight = 228
+weight = 229
 [extra]
 route = "/docs/cli/economics/check/"
 command = "majordomus economics check"

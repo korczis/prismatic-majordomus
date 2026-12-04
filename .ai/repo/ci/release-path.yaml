@@ -57,8 +57,41 @@ yield:
   # how long `yield` waits for its own cancellation to land before it lets the run proceed
   cancel_wait_seconds: 60
 
+# ---------------------------------------------------------------- the queue janitor
+# I5010. On 2026-12-03 the account ran about three hosted jobs at once while 15 to 17 runs
+# queued for hours and master's validate waited about 20 h. Six of the queued runs decided
+# nothing: two duplicates of one commit (47184701561, 47142201162) and four of a commit their
+# pull request no longer had (47165507085, 47129607449, 47100838105, and master c18a071's
+# 47039290398). validate.yml's superseded-head step runs inside its plan job, so a run still
+# waiting for a runner never reaches it, and its concurrency group never cancels a run in
+# progress. An agent's hand cancel was refused as an ad hoc destructive act; this is the
+# declared mechanism instead.
+#
+# Every tick of the schedule below, `scripts/ci/release-path janitor` writes the unfinished
+# runs and the open pull requests, with this policy, to one snapshot; the typed capability
+# integration.ci_janitor (`majordomus prs janitor`) decides; the adapter carries each act out
+# and writes it to the job summary:
+#
+#   6. A pull-request run of a workflow listed here whose commit is no longer its pull
+#      request's head is cancelled (superseded); of two runs of one workflow on one commit the
+#      one furthest along is kept — a run holding runners before one that waits, then the
+#      newer — and the other is cancelled (duplicate).
+#   7. While the trunk's validate has waited for a runner longer than master_wait_minutes (a
+#      queued run since its creation, a run in progress since its oldest queued job), every
+#      pull-request validate holding no runner yields as in 1 — cancelled, labelled `label`
+#      and told why — and `resume` re-requests nothing until the trunk is no longer starved.
+#   8. Never acted on: a run whose event is not a pull request's (the trunk, the schedule, a
+#      dispatch), the release workflow, a record branch, the caller, and every run of a train
+#      top's current head (rule 5).
+janitor:
+  # the workflows whose superseded and duplicate pull-request runs are cancelled, comma-separated
+  workflows: .github/workflows/validate.yml,.github/workflows/pr-meta.yml
+  # how long the trunk's validate may wait for a runner before pull-request validates yield
+  master_wait_minutes: 30
+
 trigger:
   # the tag push that starts a release starts the preemption beside it
   tags: 'v*'
-  # resume's safety net: a yielded run is re-requested within one tick of the path clearing
+  # resume's safety net: a yielded run is re-requested within one tick of the path clearing,
+  # and the janitor's tick (rules 6-8)
   schedule: '7,22,37,52 * * * *'

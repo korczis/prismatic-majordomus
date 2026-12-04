@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "03c7d2fbfeb90272916db7262a6adfd46df16feec5e61f829cedf5f79699f644",
+  "source_hash": "1572aabe4fe82d0fc6e9cd1e928f389331ec4a9469c78fe06f7ef2fddd422a03",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -979,6 +979,8 @@
     "test/cases/495_the_firewall_admits_the_mesh.sh",
     "test/cases/49_roadmap_doctrine.sh",
     "test/cases/500_docs_index.sh",
+    "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+    "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
     "test/cases/501_verdict_words_are_status_words.sh",
     "test/cases/502_evidence_is_judged_at_the_presented_revision.sh",
     "test/cases/503_every_use_case_has_a_feature.sh",
@@ -3045,6 +3047,8 @@
     ".ai/repo/project/issues/I4936.yaml",
     ".ai/repo/project/issues/I4965.yaml",
     ".ai/repo/project/issues/I4966.yaml",
-    ".ai/repo/project/issues/I4976.yaml"
+    ".ai/repo/project/issues/I4976.yaml",
+    ".ai/repo/project/issues/I5010.yaml",
+    ".ai/repo/project/issues/I5011.yaml"
   ]
 }

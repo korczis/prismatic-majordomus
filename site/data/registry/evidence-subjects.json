@@ -489,6 +489,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:integration.ci_janitor",
+      "path": "/evidence/capabilities/integration-ci-janitor/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:integration.cleanup",
       "path": "/evidence/capabilities/integration-cleanup/"
     },
@@ -3379,6 +3384,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:prs janitor",
+      "path": "/evidence/commands/prs-janitor/"
+    },
+    {
+      "kind": "command",
       "subject": "command:prs plan",
       "path": "/evidence/commands/prs-plan/"
     },
@@ -5278,6 +5288,18 @@
       "page": "/evidence/capabilities/health-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:integration.ci_janitor": {
+      "kind": "capability",
+      "id": "integration.ci_janitor",
+      "page": "/evidence/capabilities/integration-ci-janitor/",
+      "programs": [],
+      "members": [
+        "command:prs janitor"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -18190,6 +18212,25 @@
       "kind": "command",
       "id": "prs explain",
       "page": "/evidence/commands/prs-explain/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:prs janitor": {
+      "kind": "command",
+      "id": "prs janitor",
+      "page": "/evidence/commands/prs-janitor/",
       "programs": [
         "native"
       ],
@@ -31201,6 +31242,8 @@
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
+    "suite:5011_a_slow_runner_is_not_a_failing_case",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

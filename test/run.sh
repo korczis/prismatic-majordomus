@@ -44,6 +44,20 @@
 #                                       case that needs longer declares it itself with
 #                                       "# majordomus-timeout: <seconds>"; 0 disables the
 #                                       bound for a deliberate, supervised run
+#   MJ_TEST_CALIBRATE=1|0               measure the runner's speed before the first case and
+#                                       scale every bound by it (I5011; default 1 where CI is
+#                                       set, else 0): a fixed workload is timed against the
+#                                       reference .ai/repo/ci/suite.yaml records, and each
+#                                       declared bound is multiplied by measured/reference,
+#                                       never below 1 and never above the declared cap. A case
+#                                       that reaches its bound on a runner measured slow (at
+#                                       the start or again when the bound fires) is a
+#                                       slow-runner timeout: run once more under the bound the
+#                                       slower reading gives, reported `SLOW` if it times out
+#                                       again — never `FAIL`, and never a pass either
+#   MJ_TEST_CALIBRATION_MS=<ms>[,<ms>]  take this as the calibration's measurement instead of
+#                                       timing the workload: the first before the first case, the
+#                                       second (or the first again) when a bound fires (case 5011)
 #
 # Every case runs under a bound. A case that hangs is terminated, reported as `TIMEOUT` and
 # the run continues: before this, one wedged case held the whole suite until CI's job timeout
@@ -110,7 +124,7 @@ export MAJORDOMUS_INCREMENTAL_IDLE_MIN MAJORDOMUS_DEPS_IDLE_MIN MAJORDOMUS_PRIVA
 # (lib/rust_bin.sh mj_rust_builders_check, I3825): case 3825 proves the count against a stub
 # process table and unsets this itself.
 MAJORDOMUS_MAX_BUILDERS=0; export MAJORDOMUS_MAX_BUILDERS
-pass=0; fail=0; skipped=0; failed_names=""; skipped_names=""
+pass=0; fail=0; skipped=0; slow=0; failed_names=""; skipped_names=""; slow_names=""
 # The status a case exits with to say it declined to run; test/lib.sh's `skip` uses it.
 # Read here rather than sourced: run.sh is the runner, not a case, and the two agree on one
 # number whose only job is to be neither 0 nor a failure. The number is not the declaration
@@ -157,6 +171,94 @@ case_skip_runs_in() {
        { exit }' "$1" 2>/dev/null | head -n 1
 }
 
+# ---------------------------------------------------------------- the runner's speed
+# I5011. On 2026-12-03 master ee6581a1e02's validate run 47113579011 had shard 3 take two hours
+# for what usually takes far less, and 430_economics hit its 600 s bound at 604 s while the
+# other 188 cases passed: a fixed wall-clock bound turned a slow runner into a red test. So the
+# runner is measured before the first case, by a short fixed workload of the kind every case is
+# made of (git repositories, commits, processes, shell arithmetic), against the reference
+# .ai/repo/ci/suite.yaml records, and every bound is scaled by what it measured — at least 1,
+# at most the declared cap. A bound that fires is measured again, there and then, because a
+# runner that slows down during the run is the case the start's reading cannot see. A case
+# that times out on a runner measured slow is a slow-runner timeout, retried once; its verdict
+# is the retry's, and a retry that times out too is `SLOW`: not a failure of the case, not a
+# pass, and the run is still not green, because nothing proved the case.
+suite_model() { # <key>: the scalar of `  <key>:` in suite.yaml's runner_speed section
+  sed -n "/^runner_speed:/,/^[^ #]/s/^  $1: *//p" "$ROOT/.ai/repo/ci/suite.yaml" 2>/dev/null \
+    | head -n 1 | sed 's/[[:space:]]*#.*//'
+}
+SPEED_REF="$(suite_model calibration_reference_ms)"
+SPEED_CAP="$(suite_model max_factor_percent)"
+SPEED_SLOW="$(suite_model slow_percent)"
+# A tree with no runner_speed section (a fixture that copied this runner) measures nothing and
+# calls nothing slow; one that states it half or wrongly is refused rather than guessed.
+SPEED_DECLARED=1
+if [ -z "$SPEED_REF$SPEED_CAP$SPEED_SLOW" ]; then
+  SPEED_DECLARED=0; SPEED_REF=1; SPEED_CAP=100; SPEED_SLOW=999999
+fi
+for mj_v in "$SPEED_REF" "$SPEED_CAP" "$SPEED_SLOW"; do
+  case "$mj_v" in ''|*[!0-9]*|0) echo "run.sh: .ai/repo/ci/suite.yaml runner_speed must state calibration_reference_ms, max_factor_percent and slow_percent as positive whole numbers" >&2; exit 2 ;; esac
+done
+unset mj_v
+# Milliseconds since the epoch, or nothing when this shell and this date have no clock finer
+# than a second (bash 3.2 with BSD date): then the runner is not measured, and says so.
+now_ms() {
+  local t
+  if [ -n "${EPOCHREALTIME:-}" ]; then t="${EPOCHREALTIME//[.,]/}"; printf '%s\n' "$(( 10#$t / 1000 ))"; return 0; fi
+  t="$(date +%s%N 2>/dev/null)"
+  case "$t" in ''|*[!0-9]*) return 1 ;; esac
+  printf '%s\n' "$(( t / 1000000 ))"
+}
+# The calibration's milliseconds, or nothing when it could not be measured. `later` is the
+# measurement taken when a bound fires; MJ_TEST_CALIBRATION_MS=<start>,<later> states both.
+calibrate_ms() { # [start|later]
+  if [ -n "${MJ_TEST_CALIBRATION_MS:-}" ]; then
+    case "${1:-start}" in later) printf '%s\n' "${MJ_TEST_CALIBRATION_MS##*,}" ;; *) printf '%s\n' "${MJ_TEST_CALIBRATION_MS%%,*}" ;; esac
+    return 0
+  fi
+  local d t0 t1 rc=0
+  t0="$(now_ms)" || return 1
+  d="$(mktemp -d "${TMPDIR:-/tmp}/mj-calibrate.XXXXXX")" || return 1
+  ( cd "$d" && git init -q . && i=0 && x=0 &&
+    while [ "$i" -lt 20 ]; do
+      printf '%s\n' "$i" > "f$i" && git add "f$i" &&
+        git -c user.email=t@example.com -c user.name=t -c core.hooksPath=/dev/null commit -q -m "c$i" || exit 1
+      i=$((i + 1))
+    done
+    i=0; while [ "$i" -lt 60000 ]; do x=$(( (x * 31 + i) % 1000003 )); i=$((i + 1)); done ) >/dev/null 2>&1 || rc=1
+  rm -rf "$d"
+  [ "$rc" = 0 ] || return 1
+  t1="$(now_ms)" || return 1
+  printf '%s\n' "$(( t1 - t0 ))"
+}
+# measured milliseconds -> the factor, in percent: at least 100, at most the cap
+speed_percent() {
+  local p=$(( $1 * 100 / SPEED_REF ))
+  [ "$p" -ge 100 ] || p=100
+  [ "$p" -le "$SPEED_CAP" ] || p="$SPEED_CAP"
+  printf '%s\n' "$p"
+}
+# A declared bound, scaled: 0 stays 0 (no bound), anything else rounded up.
+scaled_bound() { # <seconds> <percent>
+  [ "$1" = 0 ] && { echo 0; return; }
+  echo $(( ($1 * $2 + 99) / 100 ))
+}
+# Whether calibration is on for this run.
+calibrating() {
+  [ "$SPEED_DECLARED" = 1 ] || return 1
+  case "${MJ_TEST_CALIBRATE:-}" in 1) return 0 ;; 0) return 1 ;; esac
+  [ -n "${CI:-}" ]
+}
+# The runner's factor now, for a bound that has just fired: the slower of the start's reading
+# and a fresh one; the start's alone when calibration is off or the fresh one cannot be made.
+speed_now() {
+  local ms p="${MJ_TEST_RUNNER_PERCENT:-100}"
+  if calibrating && ms="$(calibrate_ms later)" && [ -n "$ms" ]; then
+    ms="$(speed_percent "$ms")"; [ "$ms" -le "$p" ] || p="$ms"
+  fi
+  printf '%s\n' "$p"
+}
+
 # The case running now, so that a runner interrupted or killed between a case's start and its
 # end leaves no fixture behind (I3834). Orphaned $TMPDIR/mj-test.* were the machine's steady
 # disk drain: 13 GiB of them on 2026-10-21, from runs a pre-push hook or a session had stopped.
@@ -182,7 +284,7 @@ drop_case_dir() {
 
 # Runs one case in a fresh repository. The case's output streams through; the status is
 # 0 passed, 1 failed, 2 the fixture could not be set up, 3 the bound fired.
-run_case() {
+run_case() { # <case> [percent the bound is scaled by; default the run's]
   local case="$1" T rc=0 limit pid waited grace mark declined=0
   T="$(mktemp -d "${TMPDIR:-/tmp}/mj-test.XXXXXX")"
   MJ_CASE_DIR="$T"
@@ -191,7 +293,7 @@ run_case() {
   mark="$T.skip"
   ( cd "$T" && git init -q . && git config user.email t@example.com && git config user.name t \
     && git commit -q --allow-empty -m init ) || { case_cleanup; return 2; }
-  limit="$(case_timeout "$case")"
+  limit="$(scaled_bound "$(case_timeout "$case")" "${2:-${MJ_TEST_RUNNER_PERCENT:-100}}")"
   # a case that runs the runner itself (26 does, in a harness of its own) gets a fresh
   # serial runner, never this run's worker mode, log directory, pool or report
   #
@@ -208,9 +310,13 @@ run_case() {
   # is off, and it is on here, so every case inherited the runner's stdin. A case whose
   # command reads stdin (54's `session close` reads a summary) then waited for ever whenever
   # that was an open pipe: 39 minutes on 2026-10-09, with nothing printed.
+  #
+  # Nor its measurement of the runner: a nested runner measures nothing unless its case asks
+  # (MJ_TEST_CALIBRATE=1), and writes nothing into this job's summary.
   ( cd "$T" && unset MJ_TEST_WORKER MJ_TEST_LOGDIR MJ_TEST_JOBS MJ_TEST_REPORT \
       MJ_TEST_FAILURES MJ_TEST_SHARD MJ_TEST_DURATIONS MJ_TEST_LIST \
-    && T="$T" MJ_SKIP_MARK="$mark" bash -eu "$case" < /dev/null ) &
+      MJ_TEST_RUNNER_PERCENT MJ_TEST_CALIBRATION_MS GITHUB_STEP_SUMMARY \
+    && T="$T" MJ_SKIP_MARK="$mark" MJ_TEST_CALIBRATE=0 bash -eu "$case" < /dev/null ) &
   pid=$!
   MJ_CASE_PID="$pid"
   set +m
@@ -248,20 +354,41 @@ run_case() {
     *) return 1 ;;
   esac
 }
-verdict() {   # name status seconds phase -> counts it, prints its line, records it
-  local name="$1" rc="$2" sec="$3" phase="$4"
+# Runs one case as run_case does, and a bound that fires on a runner measured slow once more
+# (I5011): the status is run_case's, or 5 when the retry timed out too. JUDGED_NOTE says
+# `slow-runner` when there was a retry, whatever it gave.
+run_judged() {
+  local case="$1" rc=0 p
+  JUDGED_NOTE=""
+  run_case "$case" || rc=$?
+  [ "$rc" = 3 ] || return "$rc"
+  p="$(speed_now)"
+  [ "$p" -ge "$SPEED_SLOW" ] || return 3
+  JUDGED_NOTE=slow-runner
+  echo "    the runner is measured at ${p}% of the reference speed's time (slow from ${SPEED_SLOW}%): a slow-runner timeout, so the case runs once more under the bound that reading gives" >&2
+  rc=0; run_case "$case" "$p" || rc=$?
+  [ "$rc" = 3 ] && return 5
+  return "$rc"
+}
+verdict() {   # name status seconds phase [note] -> counts it, prints its line, records it
+  local name="$1" rc="$2" sec="$3" phase="$4" note="${5:-}"
   case "$rc" in
-    0) pass=$((pass+1)); echo "ok   $name" ;;
+    0) pass=$((pass+1)); if [ -n "$note" ]; then echo "ok   $name (passed on its retry after a slow-runner timeout)"; else echo "ok   $name"; fi ;;
     2) fail=$((fail+1)); failed_names="$failed_names $name"; echo "FAIL $name (setup)" ;;
     3) fail=$((fail+1)); failed_names="$failed_names $name"; echo "TIMEOUT $name" ;;
     4) skipped=$((skipped+1)); skipped_names="$skipped_names $name"; echo "skip $name" ;;
+    5) slow=$((slow+1)); slow_names="$slow_names $name"; echo "SLOW $name (slow-runner: timed out twice on a runner measured slow; not a failure of the case, and not proved)" ;;
     *) fail=$((fail+1)); failed_names="$failed_names $name"; echo "FAIL $name" ;;
   esac
   # The word the ledger reads back. A skip is written as a skip: `majordomus evidence
   # record` maps it to an outcome that does not prove, so a case that declined can never
-  # enter the ledger as the proof of the claim it names.
-  local word; case "$rc" in 0) word=ok ;; 3) word=TIMEOUT ;; 4) word=SKIP ;; *) word=FAIL ;; esac
-  [ -n "${report:-}" ] && printf '%s\t%s\t%s\t%s\n' "$name" "$word" "$sec" "$phase" >> "$report"
+  # enter the ledger as the proof of the claim it names. A slow-runner timeout is SLOW, which
+  # proves nothing either; a fifth column says `slow-runner` for every case that was retried.
+  local word; case "$rc" in 0) word=ok ;; 3) word=TIMEOUT ;; 4) word=SKIP ;; 5) word=SLOW ;; *) word=FAIL ;; esac
+  if [ -n "${report:-}" ]; then
+    if [ -n "$note" ]; then printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$word" "$sec" "$phase" "$note" >> "$report"
+    else printf '%s\t%s\t%s\t%s\n' "$name" "$word" "$sec" "$phase" >> "$report"; fi
+  fi
   return 0
 }
 
@@ -272,12 +399,14 @@ verdict() {   # name status seconds phase -> counts it, prints its line, records
 if [ "${MJ_TEST_WORKER:-}" = 1 ]; then
   name="$1"; L="$MJ_TEST_LOGDIR"
   t0="$(date +%s)"
-  run_case "$ROOT/test/cases/$name.sh" > "$L/$name.log" 2>&1; rc=$?
+  run_judged "$ROOT/test/cases/$name.sh" > "$L/$name.log" 2>&1; rc=$?
   sec=$(( $(date +%s) - t0 ))
   printf '%s\n' "$rc" > "$L/$name.rc"; printf '%s\n' "$sec" > "$L/$name.sec"
+  [ -z "$JUDGED_NOTE" ] || printf '%s\n' "$JUDGED_NOTE" > "$L/$name.note"
   case "$rc" in
-    0) printf 'ok      %s  %ss\n' "$name" "$sec" ;;
+    0) printf 'ok      %s  %ss%s\n' "$name" "$sec" "${JUDGED_NOTE:+ (after a slow-runner retry)}" ;;
     3) printf 'TIMEOUT %s  %ss\n' "$name" "$sec" ;;
+    5) printf 'SLOW    %s  %ss\n' "$name" "$sec" ;;
     4) printf 'skip    %s  %ss\n' "$name" "$sec" ;;
     *) printf 'FAIL    %s  %ss\n' "$name" "$sec" ;;
   esac
@@ -398,13 +527,27 @@ if [ -n "${MJ_TEST_LIST:-}" ]; then
   exit 0
 fi
 
+# The runner's speed, once, before the first case; every worker reads it from the environment.
+MJ_TEST_RUNNER_PERCENT=100
+if calibrating; then
+  if speed_ms="$(calibrate_ms)" && [ -n "$speed_ms" ]; then
+    MJ_TEST_RUNNER_PERCENT="$(speed_percent "$speed_ms")"
+    speed_line="runner speed: the calibration took ${speed_ms} ms against a reference of ${SPEED_REF} ms, so every case bound is scaled by ${MJ_TEST_RUNNER_PERCENT}% (at least 100, at most ${SPEED_CAP}; slow from ${SPEED_SLOW}%)"
+  else
+    speed_line="runner speed: not measured (no clock finer than a second, or the workload failed); case bounds are as declared"
+  fi
+  echo "run.sh: $speed_line"
+  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || printf '%s\n\n' "Suite ${MJ_TEST_SHARD:+shard $MJ_TEST_SHARD }$speed_line." >> "$GITHUB_STEP_SUMMARY"
+fi
+export MJ_TEST_RUNNER_PERCENT
+
 if [ "$jobs" = 1 ]; then
   # ---------------------------------------------------------------- serial
   # Name order, every case streaming its own output as it runs.
   for name in $(printf '%s\n' $parallel_names $exclusive_names | LC_ALL=C sort); do
     t0="$(date +%s)"
-    run_case "$ROOT/test/cases/$name.sh"; rc=$?
-    verdict "$name" "$rc" $(( $(date +%s) - t0 )) serial
+    run_judged "$ROOT/test/cases/$name.sh"; rc=$?
+    verdict "$name" "$rc" $(( $(date +%s) - t0 )) serial "$JUDGED_NOTE"
   done
 else
   # ---------------------------------------------------------------- parallel
@@ -435,7 +578,7 @@ else
     if [ -n "$failures" ] && [ "$rc" != 0 ] && [ "$rc" != 4 ]; then
       { printf '== %s\n' "$name"; cat "$L/$name.log" 2>/dev/null; } >> "$failures"
     fi
-    verdict "$name" "$rc" "$sec" "$phase"
+    verdict "$name" "$rc" "$sec" "$phase" "$(cat "$L/$name.note" 2>/dev/null)"
   done
   rm -rf "$L"
   if [ -n "$dirtied" ]; then
@@ -461,8 +604,13 @@ if [ "$no_skips" = 1 ]; then
     fi
   done
 fi
-echo "tests: $pass passed, $fail failed, $skipped skipped"
+if [ "$slow" = 0 ]; then
+  echo "tests: $pass passed, $fail failed, $skipped skipped"
+else
+  echo "tests: $pass passed, $fail failed, $skipped skipped, $slow slow-runner"
+fi
 [ -n "$failed_names" ] && echo "failed:$failed_names"
+[ -n "$slow_names" ] && echo "slow-runner:$slow_names (timed out twice on a runner measured slow: rerun the shard; nothing in the case is known to be wrong, and nothing proved it)"
 # A filter that matched nothing is not a pass. `run.sh 51_something` on a repository
 # without that case printed "0 passed, 0 failed" and exited 0, and that zero was read as
 # success — the same shape as a green CI that never ran the suite. Selecting a case that
@@ -470,9 +618,9 @@ echo "tests: $pass passed, $fail failed, $skipped skipped"
 # A case that declined counts as having run, here and below: `run.sh 09_site_mobile_first`
 # on a machine without zola selects a case that exists and declines, which is neither a
 # filter that matched nothing nor an empty suite.
-if [ -n "$only" ] && [ "$pass" = 0 ] && [ "$fail" = 0 ] && [ "$skipped" = 0 ]; then
+if [ -n "$only" ] && [ "$pass" = 0 ] && [ "$fail" = 0 ] && [ "$skipped" = 0 ] && [ "$slow" = 0 ]; then
   echo "run.sh: no case matches '$only' (test/cases/$only.sh does not exist)" >&2
   exit 2
 fi
-[ "$pass" = 0 ] && [ "$fail" = 0 ] && [ "$skipped" = 0 ] && { echo "run.sh: no cases found in $ROOT/test/cases" >&2; exit 2; }
-[ "$fail" = 0 ]
+[ "$pass" = 0 ] && [ "$fail" = 0 ] && [ "$skipped" = 0 ] && [ "$slow" = 0 ] && { echo "run.sh: no cases found in $ROOT/test/cases" >&2; exit 2; }
+[ "$fail" = 0 ] && [ "$slow" = 0 ]

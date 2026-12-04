@@ -871,6 +871,15 @@
         "status": "query"
       },
       {
+        "id": "capability:integration.ci_janitor",
+        "kind": "capability",
+        "label": "integration.ci_janitor",
+        "summary": "Which queued CI runs are dead weight",
+        "route": "/cockpit/capabilities/integration.ci_janitor",
+        "source": "apps/majordomus-cli/src/capability/builtin/integration.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:integration.cleanup",
         "kind": "capability",
         "label": "integration.cleanup",
@@ -89982,6 +89991,95 @@
         }
       },
       {
+        "id": "majordomus://issue/I5010",
+        "kind": "issue",
+        "label": "I5010",
+        "summary": "A queued CI run that decides nothing is cancelled, and master's starved validate gets the runners, by a declared janitor",
+        "route": "/cockpit/objects/issue/i5010",
+        "source": ".ai/repo/project/issues/I5010.yaml",
+        "facts": {
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "queue_janitor_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Changing validate.yml's concurrency group or cancelling a run in progress for a newer commit (the rule of 2026-09-15 stands)",
+            "Buying runners or changing the pool"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5010.yaml",
+            "apps/majordomus-cli/src/integration/janitor.rs",
+            "apps/majordomus-cli/src/capability/builtin/integration.rs",
+            "apps/majordomus-cli/src/commands/prs.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "scripts/ci/release-path",
+            ".github/workflows/release-path.yml",
+            ".ai/repo/ci/release-path.yaml",
+            "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "the-queue-janitor-cancels-what-decides-nothing",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5011",
+        "kind": "issue",
+        "label": "I5011",
+        "summary": "A case's bound scales with the runner's measured speed, and a timeout on a slow runner is reported as slow-runner, retried once, never as a failing test",
+        "route": "/cockpit/objects/issue/i5011",
+        "source": ".ai/repo/project/issues/I5011.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A runner measured at the reference keeps the declared bounds, and a runner measured k times slower scales them by k, capped",
+            "A case that times out on a runner measured slow, at the start or when the bound fires, runs once more and is SLOW when it times out again, never FAIL; a passing retry is ok, marked slow-runner",
+            "The run is not green while a case is SLOW",
+            "CI's suite summary counts slow-runner apart from failures and shows the measurement of every shard"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "test/run.sh bounds each case by its header or case_bound_seconds, unscaled; a case killed at its bound is TIMEOUT, a failure; scripts/ci/summary counts it as failed.",
+          "depends_on": [],
+          "evidence_required": [
+            "slow_runner_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Raising any declared bound or budget",
+            "Making a SLOW case count as a pass",
+            "430_economics's own cost (I4976)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5011.yaml",
+            "test/run.sh",
+            ".ai/repo/ci/suite.yaml",
+            "scripts/ci/summary",
+            "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "a-slow-runner-is-not-a-failing-case",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -118970,6 +119068,20 @@
         "source": "test/cases/500_docs_index.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "kind": "test",
+        "label": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "route": "/cockpit/objects/test/test-cases-5010-the-queue-janitor-cancels-what-decides-nothing-sh",
+        "source": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "kind": "test",
+        "label": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "route": "/cockpit/objects/test/test-cases-5011-a-slow-runner-is-not-a-failing-case-sh",
+        "source": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "label": "test/cases/501_verdict_words_are_status_words.sh",
@@ -124459,6 +124571,16 @@
       {
         "source": "capability:health.report",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:integration.ci_janitor",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:integration.ci_janitor",
+        "target": "projection:cockpit",
         "kind": "projects"
       },
       {
@@ -163372,6 +163494,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5010",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5010",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5011",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5011",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171517,6 +171659,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -175883,6 +176035,11 @@
       },
       {
         "source": "module:integration",
+        "target": "capability:integration.ci_janitor",
+        "kind": "composes"
+      },
+      {
+        "source": "module:integration",
         "target": "capability:integration.cleanup",
         "kind": "composes"
       },
@@ -176638,8 +176795,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4759,
-      "edges": 10739,
+      "nodes": 4764,
+      "edges": 10748,
       "acyclic": false,
       "truncated": false
     }

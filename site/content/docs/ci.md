@@ -234,6 +234,22 @@ it always has. The semantics are the serial runner's: a failing case turns the r
 filter that matches nothing is a usage error, an empty case directory is a usage error, and
 `MJ_TEST_REPORT` writes one row per case (name, result, seconds, phase) for the summary.
 
+A case's bound scales with the runner it runs on (I5011). On 2026-12-03 master ee6581a1e02's
+validate run 47113579011 had shard 3 take two hours on a runner far slower than usual, and
+430_economics hit its 600 s bound at 604 s while the other 188 cases passed. On CI (or with
+`MJ_TEST_CALIBRATE=1`) the runner first times a fixed workload — a repository, twenty commits,
+60 000 rounds of shell arithmetic — against `runner_speed.calibration_reference_ms` in
+`.ai/repo/ci/suite.yaml`, and multiplies every declared bound by measured/reference, never by
+less than 1 and never by more than `max_factor_percent`; each shard's summary says what it
+measured. A bound that fires is measured again then, beside the cases still running. When
+either reading is at least `slow_percent`, the timeout is a slow-runner one: the case runs once
+more under the bound the slower reading gives, its verdict is the retry's, and a retry that
+times out too is `SLOW` — in its line, in the report (with `slow-runner` in a fifth column for
+every retried case) and in the totals — never `FAIL`, because nothing in the case is known to be
+wrong, and never a pass, so the run stays red. `scripts/ci/summary` counts slow-runner apart from
+the failures and lists those cases; the remedy it names is a rerun of the shard. Case 5011
+holds it.
+
 ## The crate's tests in lanes
 
 The `rust` job is a matrix of three lanes. `scripts/rust-check` deals `cargo test` by whole
@@ -492,6 +508,37 @@ lets a run proceed and touches nothing; labels that cannot be read exempt nothin
 is not known to be a train and yields as before. The label is read when the run asks, so the
 composer opens a top's pull request with `gh pr create --label train`. The model is
 `.ai/repo/ci/release-path.yaml`; case 3027 holds the decisions and the wiring.
+
+The queue janitor (I5010) keeps the pool for runs that decide something. On 2026-12-03 the
+account ran about three hosted jobs at once while 15 to 17 runs queued for hours and master's
+validate waited about 20 h; six of the queued runs were dead weight — a second run of a commit
+that already had one, or a run of a commit its pull request no longer had. validate.yml's
+superseded-head step cannot help a run that never gets a runner to reach its plan job, and its
+concurrency group does not cancel a run in progress. An agent's hand cancel was refused as an
+ad hoc destructive act, so the cancel is this declared mechanism instead. Every tick of
+`release-path.yml`'s schedule, `scripts/ci/release-path janitor` writes the unfinished runs, the
+jobs of every validate run in progress and the open pull requests, with the model's `janitor`
+policy, into one snapshot; the typed capability `integration.ci_janitor` (`majordomus prs
+janitor --snapshot <file>`) decides, and the adapter carries out each act and writes it, with
+its reason, to the job summary:
+
+- a pull-request run of `validate.yml` or `pr-meta.yml` whose commit is no longer its pull
+  request's head is cancelled, queued or running (superseded);
+- of two runs of one workflow on one commit the one furthest along is kept — a run holding
+  runners before one that waits, then the newer — and the other is cancelled (duplicate);
+- while master's validate has waited for a runner more than `master_wait_minutes` (30; a
+  queued run since its creation, a run in progress since its oldest queued job), every
+  pull-request validate holding no runner yields as above — cancelled, labelled `ci:yielded`,
+  told why — and `resume`, handed the janitor's decision, re-requests nothing until master is
+  no longer starved.
+
+Never acted on: a run whose event is not a pull request's (master, the schedule, a dispatch),
+the release workflow, a record branch, the caller, and every run of a train top's current head.
+The scheduled job takes master's built `majordomus-exe` artifact (else the latest release's
+archive) rather than building, so a tick costs seconds of one runner; with no executable that
+answers `prs janitor`, a forge that cannot be read, or a decision that fails, nothing is
+touched and the summary says why. Case 5010 holds the adapter and the wiring; the decision's
+own tests are in `apps/majordomus-cli/src/integration/janitor.rs`.
 
 The `pages` job judges the site only after the deployment of its own commit (I2711). It starts
 minutes after the push that also starts that commit's deploy, and on 2026-10-14 run

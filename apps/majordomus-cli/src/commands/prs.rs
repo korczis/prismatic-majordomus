@@ -59,6 +59,34 @@ fn json(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
     writeln!(out, "{text}").map_err(|e| Error::io("stdout", e))
 }
 
+/// The janitor's decision for a person: the trunk's wait, every act, then every run kept.
+fn render_janitor(d: &integration::janitor::JanitorDecision, out: &mut impl Write) -> Result<()> {
+    match &d.trunk {
+        Some(t) => w(
+            out,
+            format!(
+                "trunk   validate run {} has waited {} min (since {}){}",
+                t.run,
+                t.waited_minutes,
+                t.waiting_since,
+                if t.starved { ": starved" } else { "" }
+            ),
+        )?,
+        None => w(out, "trunk   no validate run of the trunk waits for a runner")?,
+    }
+    for a in &d.acts {
+        let act = match a.act {
+            integration::janitor::JanitorActKind::Cancel => "cancel",
+            integration::janitor::JanitorActKind::Yield => "yield ",
+        };
+        w(out, format!("{act}  run {}: {}", a.run, a.reason))?;
+    }
+    for k in &d.kept {
+        w(out, format!("kept    run {}: {}", k.run, k.reason))?;
+    }
+    Ok(())
+}
+
 fn w(out: &mut impl Write, line: impl AsRef<str>) -> Result<()> {
     writeln!(out, "{}", line.as_ref()).map_err(|e| Error::io("stdout", e))
 }
@@ -636,6 +664,20 @@ pub fn run(args: PrsArgs) -> Result<u8> {
                 render_repair(&report, &mut out)
             };
             printed.map(|()| repair_exit(&report))
+        }
+        PrsCommand::Janitor { snapshot } => {
+            let text = std::fs::read_to_string(&snapshot).map_err(|e| {
+                unusable(format!("the snapshot {} cannot be read: {e}", snapshot.display()))
+            })?;
+            let snapshot: integration::janitor::JanitorSnapshot = serde_json::from_str(&text)
+                .map_err(|e| unusable(format!("the snapshot is not one: {e}")))?;
+            let decision = integration::janitor::decide(&snapshot);
+            if format == OutputFormat::Json {
+                json(&mut out, &decision)?;
+            } else {
+                render_janitor(&decision, &mut out)?;
+            }
+            Ok(0)
         }
         PrsCommand::ProveDryRun => {
             let proof = integration::proof::prove_dry_run(&root).map_err(unusable)?;

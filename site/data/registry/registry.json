@@ -6,28 +6,28 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5a8fcb7fd163a44b94f2b3d99c16f431b8a9845af7c2085e5da7d85c77d44822",
+    "fingerprint": "b26161411d5ca8dde1804b3bb0c910d7f2278f5b7e8c8012301e2cffe4576cd1",
     "summary": {
-      "total": 4276,
-      "builtin": 240,
-      "declarative": 4036,
+      "total": 4281,
+      "builtin": 241,
+      "declarative": 4040,
       "by_kind": {
         "command": 46,
-        "query": 194,
-        "resource": 4036
+        "query": 195,
+        "resource": 4040
       },
       "by_stability": {
         "behaviorally_verified": 156,
-        "experimental": 74,
-        "implemented": 4046
+        "experimental": 75,
+        "implemented": 4050
       },
       "mcp_tools": 220,
-      "mcp_resources": 4094,
+      "mcp_resources": 4098,
       "http_routes": 224,
-      "cli_commands": 135,
+      "cli_commands": 136,
       "modules": 97,
       "benchmark_required": 189,
-      "benchmark_waived": 51,
+      "benchmark_waived": 52,
       "cached": 55
     },
     "builtin": [
@@ -39062,6 +39062,227 @@
           "concurrency": "unrestricted"
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/health.rs"
+      },
+      {
+        "id": "integration.ci_janitor",
+        "module": "integration",
+        "kind": "query",
+        "title": "Which queued CI runs are dead weight",
+        "description": "Over one snapshot of the forge's unfinished workflow runs and open pull requests, written by `scripts/ci/release-path janitor` on the release path's schedule with the policy of .ai/repo/ci/release-path.yaml: every pull-request run of a governed workflow (validate, pr-meta) whose commit is no longer its pull request's head is cancelled as superseded; of two runs of one workflow on one commit the one furthest along is kept and the other cancelled as a duplicate; and when the trunk's validate has waited for a runner longer than the policy's minutes, every pull-request validate that holds no runner yields (cancelled, labelled ci:yielded, re-run by `release-path resume` once the trunk is no longer starved). Never acted on: a run whose event is not a pull request's (the trunk, the schedule, a dispatch), the release workflow, a record branch, the caller, and every run of a train top's current head. Each unfinished run of a governed workflow is answered as an act or as kept, with why. A pure decision: it reads the one file and reaches no network; the adapter carries the acts out.",
+        "input": {
+          "name": "CiJanitorInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "snapshot": {
+                "type": "string",
+                "description": "The snapshot file (a `crate::integration::janitor::JanitorSnapshot` as JSON), read\nagainst the working directory: what `scripts/ci/release-path janitor` observed."
+              }
+            },
+            "required": [
+              "snapshot"
+            ],
+            "description": "The input of `integration.ci_janitor`: the snapshot its adapter wrote.",
+            "title": "CiJanitorInput"
+          }
+        },
+        "output": {
+          "name": "JanitorDecision",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "observed_at": {
+                "type": "string",
+                "description": "When the forge was read."
+              },
+              "acts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/JanitorAct"
+                },
+                "description": "Every act, by run id."
+              },
+              "kept": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/JanitorKept"
+                },
+                "description": "Every unfinished run of a governed workflow left alone, by run id."
+              },
+              "trunk": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TrunkWait"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The trunk's validate that has waited longest for a runner, when one waits."
+              },
+              "trunk_starved": {
+                "type": "boolean",
+                "description": "Whether the trunk's verdict is starved: while it is, `release-path resume` re-requests\nnothing, or the runs that yielded would take the runners straight back."
+              }
+            },
+            "required": [
+              "observed_at",
+              "acts",
+              "kept",
+              "trunk_starved"
+            ],
+            "description": "The janitor's answer.",
+            "title": "JanitorDecision",
+            "$defs": {
+              "JanitorAct": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The run."
+                  },
+                  "act": {
+                    "$ref": "#/$defs/JanitorActKind",
+                    "description": "What is done to it."
+                  },
+                  "workflow": {
+                    "type": "string",
+                    "description": "Its workflow file."
+                  },
+                  "pr": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Its pull request."
+                  },
+                  "head_sha": {
+                    "type": "string",
+                    "description": "The commit it judges."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Why, in one sentence a person can follow."
+                  }
+                },
+                "required": [
+                  "run",
+                  "act",
+                  "workflow",
+                  "head_sha",
+                  "reason"
+                ],
+                "description": "One act, with why."
+              },
+              "JanitorActKind": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "cancel",
+                    "description": "Cancelled: it can decide nothing anybody waits for."
+                  },
+                  {
+                    "type": "string",
+                    "const": "yield",
+                    "description": "Cancelled, labelled `ci:yielded` and told why, so `release-path resume` runs it again\nonce the trunk's verdict has its runners."
+                  }
+                ],
+                "description": "What is done to a run."
+              },
+              "JanitorKept": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The run."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Why it is not touched."
+                  }
+                },
+                "required": [
+                  "run",
+                  "reason"
+                ],
+                "description": "One unfinished run of a governed workflow left alone, with why."
+              },
+              "TrunkWait": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The run that has waited longest."
+                  },
+                  "waiting_since": {
+                    "type": "string",
+                    "description": "Since when, RFC 3339 UTC: its creation while it is queued, its oldest queued job's\ncreation while it runs."
+                  },
+                  "waited_minutes": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How long, in minutes."
+                  },
+                  "starved": {
+                    "type": "boolean",
+                    "description": "Whether that is past the policy's `master_wait_minutes`."
+                  }
+                },
+                "required": [
+                  "run",
+                  "waiting_since",
+                  "waited_minutes",
+                  "starved"
+                ],
+                "description": "How long the trunk's validate has waited for a runner."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::integration"
+        },
+        "exposure": {
+          "cli": {
+            "path": [
+              "prs",
+              "janitor"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "developer",
+        "stability": "experimental",
+        "tags": [
+          "integration",
+          "ci",
+          "runners",
+          "queue"
+        ],
+        "benchmark": {
+          "policy": "waived",
+          "reason": "external_dependency"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs"
       },
       {
         "id": "integration.cleanup",
@@ -101972,8 +102193,9 @@
         "description": "Every open pull request classified against the current master — ready, needs refresh, waiting for checks, review or a dependency, draft, needs repair, conflicting, blocked, unsafe (auto-merge armed), redundant (its work is on master already), superseded (by a declared successor that landed, named in superseded_by), possibly redundant, other base or unknown — each with the master and head it was decided against, its reasons, its evidence, its risk and its overlaps, ranked deterministically; and the audit trail of the executor that merges the next provably safe one, one at a time. The relation to master is decided by git with this repository's own merge drivers, because the forge cannot run the derived-file driver. Read from the last recorded forge observation; the one exception is the dry-run proof, which observes the forge itself because the observation is part of what it proves moves nothing.",
         "stability": "experimental",
         "source": "builtin",
-        "capabilities": 7,
+        "capabilities": 8,
         "capability_ids": [
+          "integration.ci_janitor",
           "integration.cleanup",
           "integration.events",
           "integration.explain",
@@ -102038,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1418,
         "capability_ids": []
       },
       {
@@ -102675,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 728,
+        "capabilities": 730,
         "capability_ids": []
       },
       {
@@ -102769,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d696c0df5edd3903498fada2aa1fed29c426488d3811bed61c3b21ab775c27af",
+    "fingerprint": "7a670e0e367c4e78399050d80fac44ce7f809cd3854717a36313a6d9cfdc4a51",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1418,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +103045,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
@@ -110087,7 +110309,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 51391
+        "bytes": 55124
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110519,7 +110741,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156998
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130363,28 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5010",
+        "kind": "issue",
+        "identity": "I5010",
+        "title": "A queued CI run that decides nothing is cancelled, and master's starved validate gets the runners, by a declared janitor",
+        "description": "Every tick of the release path's schedule, cancel each queued or running validate and pr-meta pull-request run whose commit is no longer its pull request's head, and the older of two runs of one workflow on one commit; and while master's validate has waited for a runner more than 30 minutes, make the queued pull-request validates yield to it through the ci:yielded path, so they run again later and nothing is lost. Never a master run, a release run, or a train top's run for its current head; every act in the job summary.",
+        "path": ".ai/repo/project/issues/I5010.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4199
+      },
+      {
+        "uri": "majordomus://issue/I5011",
+        "kind": "issue",
+        "identity": "I5011",
+        "title": "A case's bound scales with the runner's measured speed, and a timeout on a slow runner is reported as slow-runner, retried once, never as a failing test",
+        "description": "Measure the runner's speed at the start of a suite run with a short fixed calibration against a recorded reference, multiply every declared case bound by that factor within a cap, and report a case that times out on a runner measured slow as slow-runner rather than as a test failure, retrying it once; CI's summary shows slow-runner apart.",
+        "path": ".ai/repo/project/issues/I5011.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3064
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142456,7 +142700,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 23493
+        "bytes": 23587
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -144987,6 +145231,22 @@
         "bytes": 9864
       },
       {
+        "uri": "majordomus://test/test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "kind": "test",
+        "identity": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "path": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+        "source_class": "case",
+        "bytes": 14998
+      },
+      {
+        "uri": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "kind": "test",
+        "identity": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "path": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
+        "source_class": "case",
+        "bytes": 11388
+      },
+      {
         "uri": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "identity": "test/cases/501_verdict_words_are_status_words.sh",
@@ -147384,7 +147644,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1418
     },
     {
       "name": "knowledge",
@@ -147546,7 +147806,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 728
+      "objects": 730
     },
     {
       "name": "use-case",
@@ -161678,6 +161938,132 @@
                 "command": "majordomus prs brief",
                 "setup": [],
                 "expectation": "exits 0"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "prs",
+              "janitor"
+            ],
+            "route": "/docs/cli/prs/janitor/",
+            "executable": true,
+            "usage": "majordomus prs janitor [OPTIONS]",
+            "about": "The CI queue janitor's decision over one snapshot of the forge's unfinished runs and open pull requests (`scripts/ci/release-path janitor` writes it): which superseded or duplicate pull-request runs are cancelled, which pull-request validates yield to a starved trunk, and which runs are kept, each with why. A pure read of the one file; nothing is cancelled here. Exit 12 when the snapshot cannot be read or is not one",
+            "args": [
+              {
+                "name": "snapshot",
+                "long": "snapshot",
+                "positional": false,
+                "help": "The snapshot file, read against the working directory",
+                "value_name": "SNAPSHOT",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "prs-janitor-no-snapshot",
+                "title": "The janitor decides over a snapshot, or not at all",
+                "description": "The decision is a pure function of the snapshot its adapter wrote from the forge. A snapshot that is not there cannot be decided over, so it exits 12 and nothing is cancelled: the adapter, which is the one that acts, then touches nothing and says why.",
+                "argv": [
+                  "prs",
+                  "janitor",
+                  "--snapshot",
+                  "no-such-snapshot.json"
+                ],
+                "command": "majordomus prs janitor --snapshot no-such-snapshot.json",
+                "setup": [],
+                "expectation": "exits 12"
               }
             ],
             "subcommands": []
@@ -200514,6 +200900,14 @@
           "cases": 1
         },
         {
+          "subject": "integration.ci_janitor",
+          "module": "integration",
+          "transport": "direct",
+          "state": "waived",
+          "cases": 0,
+          "reason": "external_dependency"
+        },
+        {
           "subject": "integration.cleanup",
           "module": "integration",
           "transport": "direct",
@@ -203729,10 +204123,10 @@
       ],
       "tallies": {
         "direct": {
-          "required": 240,
+          "required": 241,
           "covered": 189,
           "missing": 0,
-          "waived": 51,
+          "waived": 52,
           "inapplicable": 0
         },
         "http": {
@@ -203757,10 +204151,10 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 698,
+          "required": 699,
           "covered": 574,
           "missing": 0,
-          "waived": 124,
+          "waived": 125,
           "inapplicable": 0
         }
       }
