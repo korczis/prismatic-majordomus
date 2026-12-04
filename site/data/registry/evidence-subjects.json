@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -689,6 +689,26 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.hub.install",
+      "path": "/evidence/capabilities/mesh-hub-install/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub.uninstall",
+      "path": "/evidence/capabilities/mesh-hub-uninstall/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub.update",
+      "path": "/evidence/capabilities/mesh-hub-update/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub",
+      "path": "/evidence/capabilities/mesh-hub/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.identity",
       "path": "/evidence/capabilities/mesh-identity/"
     },
@@ -1071,6 +1091,11 @@
       "kind": "capability",
       "subject": "capability:rules.show",
       "path": "/evidence/capabilities/rules-show/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:self.update",
+      "path": "/evidence/capabilities/self-update/"
     },
     {
       "kind": "capability",
@@ -3119,6 +3144,26 @@
     },
     {
       "kind": "command",
+      "subject": "command:mesh hub install",
+      "path": "/evidence/commands/mesh-hub-install/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub uninstall",
+      "path": "/evidence/commands/mesh-hub-uninstall/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub update",
+      "path": "/evidence/commands/mesh-hub-update/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub",
+      "path": "/evidence/commands/mesh-hub/"
+    },
+    {
+      "kind": "command",
       "subject": "command:mesh identity",
       "path": "/evidence/commands/mesh-identity/"
     },
@@ -3486,6 +3531,11 @@
       "kind": "command",
       "subject": "command:search",
       "path": "/evidence/commands/search/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:self update",
+      "path": "/evidence/commands/self-update/"
     },
     {
       "kind": "command",
@@ -5738,6 +5788,54 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:mesh.hub": {
+      "kind": "capability",
+      "id": "mesh.hub",
+      "page": "/evidence/capabilities/mesh-hub/",
+      "programs": [],
+      "members": [
+        "command:mesh hub"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.install": {
+      "kind": "capability",
+      "id": "mesh.hub.install",
+      "page": "/evidence/capabilities/mesh-hub-install/",
+      "programs": [],
+      "members": [
+        "command:mesh hub install"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.uninstall": {
+      "kind": "capability",
+      "id": "mesh.hub.uninstall",
+      "page": "/evidence/capabilities/mesh-hub-uninstall/",
+      "programs": [],
+      "members": [
+        "command:mesh hub uninstall"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.update": {
+      "kind": "capability",
+      "id": "mesh.hub.update",
+      "page": "/evidence/capabilities/mesh-hub-update/",
+      "programs": [],
+      "members": [
+        "command:mesh hub update"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:mesh.identity": {
       "kind": "capability",
       "id": "mesh.identity",
@@ -6623,6 +6721,25 @@
         "command:rules show"
       ],
       "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:self.update": {
+      "kind": "capability",
+      "id": "self.update",
+      "page": "/evidence/capabilities/self-update/",
+      "programs": [],
+      "members": [
+        "command:self update"
+      ],
+      "routes": [
+        {
+          "via": "behaviour",
+          "test": "suite:2721_a_node_follows_the_stable_release",
+          "path": "test/cases/2721_a_node_follows_the_stable_release.sh",
+          "category": "e2e"
+        }
+      ],
       "mechanisms": [],
       "findings": []
     },
@@ -16972,6 +17089,82 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh hub": {
+      "kind": "command",
+      "id": "mesh hub",
+      "page": "/evidence/commands/mesh-hub/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub install": {
+      "kind": "command",
+      "id": "mesh hub install",
+      "page": "/evidence/commands/mesh-hub-install/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub uninstall": {
+      "kind": "command",
+      "id": "mesh hub uninstall",
+      "page": "/evidence/commands/mesh-hub-uninstall/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub update": {
+      "kind": "command",
+      "id": "mesh hub update",
+      "page": "/evidence/commands/mesh-hub-update/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh identity": {
       "kind": "command",
       "id": "mesh identity",
@@ -18789,6 +18982,25 @@
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
           "category": "e2e"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:self update": {
+      "kind": "command",
+      "id": "self update",
+      "page": "/evidence/commands/self-update/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
         }
       ],
       "mechanisms": [],
@@ -22581,6 +22793,18 @@
       "programs": [],
       "members": [
         "capability:mesh.handover.publish"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_hub": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_hub",
+      "alias_of": "capability:mesh.hub",
+      "programs": [],
+      "members": [
+        "capability:mesh.hub"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30653,6 +30877,7 @@
     "crate:cov_runtime_b_http_channel",
     "crate:cov_runtime_b_http_stop",
     "crate:cov_runtime_b_lease_handed_on",
+    "crate:cov_self_update_environment",
     "crate:cov_worktree_hooks_git_refuses",
     "crate:dashboard",
     "crate:directories",
@@ -30718,6 +30943,7 @@
     "crate:response_schema",
     "crate:rules",
     "crate:scope",
+    "crate:self_update_follower",
     "crate:serve_in_use",
     "crate:serve_lifecycle",
     "crate:server_status",
@@ -30789,6 +31015,7 @@
     "suite:240_the_session_domain_is_typed",
     "suite:241_merge_policy_claims_only_generator_output",
     "suite:2484_majordomus_ui_opens_the_dashboard",
+    "suite:2720_self_update_wraps_the_installer",
     "suite:278_the_gate_runner_clears_the_share",
     "suite:279_the_publication_age_is_the_oldest_debt",
     "suite:280_capture_status_states_its_denominator",
@@ -30964,9 +31191,13 @@
     "suite:4618_the_resolver_borrows_a_sibling_executable",
     "suite:4627_a_merge_does_not_borrow_a_foreign_executable",
     "suite:4653_telemetry_does_not_run_for_a_cancelled_validate_run",
+    "suite:4654_an_enrolled_machine_binds_the_mesh_facing_interface",
+    "suite:4655_a_mesh_read_does_not_wait_on_a_build",
     "suite:4665_a_host_lists_its_runtimes",
     "suite:46_cross_surface",
     "suite:4779_homepage_check_compares_the_delivery_the_page_renders",
+    "suite:4783_the_hub_service_is_written_by_a_capability",
+    "suite:4798_an_interrupted_update_recovers",
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",

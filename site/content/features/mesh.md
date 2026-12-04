@@ -39,8 +39,27 @@ It does not trust the network: discovery finds candidates and grants nothing, a 
 the same repository, a compatible protocol and a trusted key, and nothing a peer sends
 executes anything. It is not a strongly consistent lock service — during a partition both
 sides may claim the same scope, and the conflict is named with one winner after healing.
-It does not encrypt: links belong on a private network or an overlay such as a tailnet. It
-does not cross a WAN, traverse NAT or copy source files — git owns the code; the mesh
-carries what people and agents say about their work. And it sends nothing until a person
-commits `enabled: true` and lists the keys to trust.
+It encrypts only what goes to an `https://` endpoint: a hub or seed declared that way is
+reached over TLS with its certificate verified, and cleartext to a public address is
+refused, so every other link belongs on a private network or an overlay such as a tailnet.
+It does not traverse NAT by itself and does not copy source files — git owns the code; the
+mesh carries what people and agents say about their work. And it sends nothing until a
+person commits `enabled: true` and lists the keys to trust.
+
+## The hosted hub
+
+One hub is public: `https://prismatic-majordomus.gigalixirapp.com`, a server of this
+repository on one free Gigalixir instance (ADR 0220). Its node key comes from a platform
+secret, so it is the same key across restarts and deploys, and the mesh declaration lists
+that key and that URL. A node that can reach nothing else on another network registers
+with it and links to it over TLS. Linked runtimes relay the signed journal, so two machines
+with no path between them see each other's sessions and claims through the hub. The hub
+cannot forge or alter those events, because each one is signed by the machine that wrote it.
+
+It is optional and never a dependency. It is one instance on a free tier that can restart
+it, so a node that cannot reach it backs off as from any hub and keeps every other path. A
+caller the mesh does not trust reads the hub's liveness and its repository, never the mesh.
+An MCP session such a caller opens is never signed into the journal. Its remaining limits
+(connection caps, a hub-only role, no dials to private or metadata addresses, a journal
+byte budget) are tracked work, not guarantees.
 {% endraw %}
