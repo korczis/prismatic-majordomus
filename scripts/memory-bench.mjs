@@ -31,7 +31,7 @@ import { renderPage, designOf, VERSIONS } from './lib/memory-bench/page.mjs';
 import { LANGS } from './lib/memory-bench/i18n.mjs';
 import { CSS_SLOT, compileCss, inlineCss } from './lib/memory-bench/css.mjs';
 import { anchorsOf, termPages } from './lib/memory-bench/terms.mjs';
-import { copyLibraries, joinSitemap, selfHosted, siteChrome, siteGroups, LIBRARIES } from './lib/memory-bench/site.mjs';
+import { copyLibraries, joinSitemap, localGroups, selfHosted, siteChrome, siteGroups, LIBRARIES } from './lib/memory-bench/site.mjs';
 import { SITE } from './lib/memory-bench/explain.mjs';
 import { buildReport, renderMarkdown } from './lib/memory-bench/report.mjs';
 import { runSuite } from './lib/memory-bench/run.mjs';
@@ -240,10 +240,7 @@ function pageCommand(opts) {
         const libraries = own.some(([r]) => r === rel) ? LIBRARIES : LIBRARIES.filter((l) => l.name === 'echarts');
         // the site's sections in the page's language: the site keeps each language under its prefix
         const lang = langOf(rel);
-        const local = groups && lang !== 'en'
-          ? groups.map((g) => ({ ...g, href: g.href.startsWith('/') ? `/${lang}${g.href}` : g.href }))
-          : groups;
-        html = selfHosted(html, local, { libraries, chrome: chrome[lang] });
+        html = selfHosted(html, localGroups(groups, lang), { libraries, chrome: chrome[lang] });
       } catch (e) {
         process.stderr.write(`memory-bench: ${rel}: ${e.message}\n`);
         process.exit(5);

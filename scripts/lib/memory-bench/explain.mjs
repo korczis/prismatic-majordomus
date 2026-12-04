@@ -565,7 +565,9 @@ const strip = (n) => String(n || '').replace(/ \(v[\d?]+\)$/, '');
 function toFailures(names) {
   const sel = document.getElementById('f-adapter');
   if (!sel) return false;
-  const opt = [...sel.options].find((o) => names.some((n) => n && (n === o.value || strip(n) === strip(o.value))));
+  // the version named wins; only a name no option carries exactly falls back to another version's
+  const opts = [...sel.options];
+  const opt = opts.find((o) => names.includes(o.value)) || opts.find((o) => names.some((n) => n && strip(n) === strip(o.value)));
   if (!opt) return false;
   sel.value = opt.value;
   sel.dispatchEvent(new Event('change'));

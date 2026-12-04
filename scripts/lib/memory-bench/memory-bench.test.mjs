@@ -1853,7 +1853,7 @@ test('the landing explains the benchmark in both languages from the report alone
   assert.equal(en.finding, h.finding);
   // Czech: the same figures in Czech words and a decimal comma
   const cs = headlineText(h, 'cs');
-  assert.match(cs.title, /^V rozpočtu 256 tokenů je Majordomus v šumu celé historie \(\u2212\d+,\d\d p\. b\.\) a o \d+,\d\d p\. b\. nad bm25@256 při stejném rozpočtu$/);
+  assert.match(cs.title, /^V rozpočtu 256 tokenů je Majordomus srovnatelný s celou historií \(\u2212\d+,\d\d p\. b\., v rámci šumu\) a o \d+,\d\d p\. b\. nad bm25@256 při stejném rozpočtu$/);
   assert.match(cs.finding, /párový 95.% interval \[[^\]]+\], pokrývá nulu: žádný změřený rozdíl\./);
   assert.match(cs.finding, /U 64.% otázek se celá historie vejde do 256 tokenů/);
   assert.match(cs.finding, /žádná podstatná úspora/);
@@ -1891,8 +1891,10 @@ test('the landing explains the benchmark in both languages from the report alone
     assert.match(headlineText(variant({ saving: -0.05 }), lang).finding, lang === 'en' ? /5\.0.% more/ : /o 5,0.% víc/);
     assert.ok(!headlineText(variant({ saving: null }), lang).finding.includes(small));
     // what selected nothing is named, and nothing is said when every adapter selected
-    assert.ok(headlineText(h, lang).finding.includes(h.facts.unselected[0]));
-    assert.ok(!headlineText(variant({ unselected: [] }), lang).finding.includes(h.facts.unselected[0]));
+    const bare0 = h.facts.unselected[0].replace(/@[0-9a-f]{12}$/, '');
+    assert.ok(headlineText(h, lang).finding.includes(bare0));
+    assert.doesNotMatch(headlineText(h, lang).finding, /@[0-9a-f]{12}/, 'the finding carries a build');
+    assert.ok(!headlineText(variant({ unselected: [] }), lang).finding.includes(bare0));
     assert.ok(!headlineText(variant({ retrieval: null }), lang).finding.includes(w.ms(h.facts.retrieval)));
     assert.ok(!headlineText(variant({ fits: 0 }), lang).finding.includes(w.fits(w.pct(0, 0), 256)));
   }
@@ -2087,6 +2089,18 @@ test('the site serves the page with every library from its own origin, at the pi
   assert.throws(() => siteGroups('# nothing'), /names no section/);
   assert.deepEqual(siteGroups('[[groups]]\nlabel = "A & B"\nhref = "/a/"\n[[groups]]\nhref = "/b/"\n'), [{ label: 'A & B', href: '/a/' }]);
   assert.ok(siteBar([{ label: 'A & B', href: '/a/' }]).includes('href="/a/">A &amp; B</a>'));
+  // the mark takes the text's colour, so it shows on a dark page as on a light one
+  const bar = siteBar(groups);
+  assert.match(bar, /<svg[^>]*class="h-6 w-6" aria-hidden="true">/);
+  assert.ok(bar.includes('currentColor') && !bar.includes('/favicon.svg') && !bar.includes('GENERATED FILE'));
+  // the sections in the page's language, in the words the site itself translates them with
+  const { localGroups } = await import('./site.mjs');
+  assert.equal(localGroups(groups, 'en'), groups);
+  assert.equal(localGroups(null, 'cs'), null);
+  const czech = localGroups(groups, 'cs');
+  assert.deepEqual(czech.map((g) => g.href), groups.map((g) => (g.href.startsWith('/') ? `/cs${g.href}` : g.href)));
+  assert.ok(czech.every((g, k) => g.label !== groups[k].label), 'a section keeps its English name on the Czech page');
+  assert.deepEqual(localGroups([{ label: 'No such section', href: 'https://x.example/' }], 'cs'), [{ label: 'No such section', href: 'https://x.example/' }]);
   // with the bar: above the page, its menu toggled by the site's own navbar script, loaded once
   const barred = selfHosted(html, groups);
   assert.ok(barred.indexOf('aria-label="majordomus.dev"') < barred.indexOf('<main'));

@@ -159,7 +159,27 @@ try {
   const replay = await page.evaluate(() => [...document.querySelectorAll('#drawer-body div')]
     .find((d) => d.querySelector('dt').textContent === 'Replay')?.querySelector('dd').textContent ?? '');
   if (!/ --adapter [^\s@()]+ --only \S+ --runs 1 --out "\$TMPDIR\/memory-bench-replay"$/.test(replay)) fail(`the replay command is not runnable as is: ${replay}`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  const spill = await page.evaluate(() => { const b = document.getElementById('drawer-close'); return b.scrollWidth - b.clientWidth; });
+  if (spill > 0) fail(`on a phone the drawer's Close leaves its button by ${spill} px`);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.click('#drawer-close');
+  // the same from the keyboard alone: the row's button opens the drawer, Escape gives focus back to it
+  await page.waitForFunction(() => document.getElementById('drawer').classList.contains('translate-x-full'));
+  if (!await page.evaluate(() => document.activeElement === document.querySelector('#f-rows tr button[data-read]'))) fail('the closed drawer did not give focus back to its row');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.getElementById('drawer').classList.contains('translate-x-full'), null, { timeout: 5000 })
+    .catch(() => fail('Enter on a failure row does not open the drawer'));
+  await page.click('#drawer-close');
+  // what a reader sees: the heading stands off its sentence, and no control's words leave its box
+  const look = await page.evaluate(() => {
+    const h1 = document.querySelector('h1'), p = h1.nextElementSibling, v = document.getElementById('versions');
+    return { gap: p.getBoundingClientRect().top - h1.getBoundingClientRect().bottom, arrow: parseFloat(getComputedStyle(v).paddingInlineEnd) };
+  });
+  if (look.gap < 8) fail(`the heading stands ${look.gap} px above its sentence`);
+  if (look.arrow < 32) fail(`the version choice leaves ${look.arrow} px for its arrow`);
+  if (await page.locator('tr[tabindex]').count()) fail('a table row takes focus itself; its button should');
 
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await page.click('button[data-suite=end_to_end]');
@@ -218,6 +238,26 @@ try {
   await row.click();
   await page.waitForFunction((a) => document.getElementById('f-adapter').value === a, rowAdapter, { timeout: 5000 })
     .catch(() => fail('a data row does not list its failed reads'));
+  // and from the keyboard, through the button that names it
+  const other = page.locator('#data-table tbody tr[data-suite="end_to_end"]:not([hidden])').nth(1);
+  const otherAdapter = await other.getAttribute('data-adapter');
+  await other.locator('button').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((a) => document.getElementById('f-adapter').value === a, otherAdapter, { timeout: 5000 })
+    .catch(() => fail('Enter on a data row does not list its failed reads'));
+  // a row of an older version lists that version's failed reads, never another version's of the same name
+  await page.selectOption('#versions', 'all');
+  const twins = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#data-table tbody tr[data-suite="end_to_end"]')].map((r) => r.dataset.adapter);
+    return rows.filter((a) => / \(v\d+\)$/.test(a) && rows.some((b) => b !== a && b.replace(/ \(v\d+\)$/, '') === a.replace(/ \(v\d+\)$/, '')));
+  });
+  if (!twins.length) fail('no adapter has results under two versions, so the version a row opens is not tested');
+  for (const a of twins) {
+    await page.locator(`#data-table tbody tr[data-suite="end_to_end"][data-adapter="${a}"] button`).first().click();
+    await page.waitForFunction((x) => document.getElementById('f-adapter').value === x, a, { timeout: 5000 })
+      .catch(async () => fail(`the row of ${a} lists the failed reads of ${await page.inputValue('#f-adapter')}`));
+  }
+  await page.selectOption('#versions', 'current');
 
   // the paired comparisons: fifteen until asked, then all, and filtered by a search
   const pshown = () => page.locator('#paired-table tbody tr:not([hidden])').count();

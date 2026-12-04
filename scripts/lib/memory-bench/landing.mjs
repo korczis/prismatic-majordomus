@@ -122,7 +122,7 @@ export const WORDS = {
     ppAbs: (x) => `${num('cs', Math.abs(x * 100), 2)} p. b.`,
     ms: (x) => (x < 1 ? 'méně než 1 ms' : `${Math.round(x).toLocaleString('cs-CZ')} ms`),
     ceilWords: {
-      none: (d) => `v šumu celé historie (${d})`,
+      none: (d) => `srovnatelný s celou historií (${d}, v rámci šumu)`,
       loss: (d) => `změřeně pod celou historií (${d})`,
       gain: (d) => `změřeně nad celou historií (${d})`,
       unpaired: (d) => `${d} od celé historie, bez párového testu`,
@@ -233,7 +233,8 @@ export function headlineText(h, lang = 'en') {
   if (f.retrieval != null && f.ceiling_retrieval != null) {
     finding += w.retrieval(w.ms(f.retrieval), w.ms(f.retrieval_p95 ?? f.retrieval), w.ms(f.ceiling_retrieval));
   }
-  if (f.unselected?.length) finding += w.unselected(f.unselected.join(', '));
+  // an adapter's build is the same for every one of them and stands in the table: the name is enough here
+  if (f.unselected?.length) finding += w.unselected(f.unselected.map((l) => l.replace(/@[0-9a-f]{12}$/, '')).join(', '));
   return { title, finding };
 }
 

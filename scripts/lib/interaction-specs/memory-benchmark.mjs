@@ -20,6 +20,7 @@
 //   theme          the page's theme follows the button's data-theme-set
 //   sort           the column's aria-sort turns, and turns back on the second press
 //   csv            the download is a CSV with a header and at least one row
+//   result-row     the result's failed reads are listed: its adapter becomes the failures filter
 //   show-more      the table shows more rows, and fewer again on the second press
 //   term-suite     its section shows another set of rows, and the button reads as pressed
 //   term-slider    moving the range changes what its section reports
@@ -136,6 +137,24 @@ const drive = {
       return [...s.querySelectorAll('tbody tr')].filter((r) => r.offsetParent !== null && !r.hasAttribute('data-empty')).length === all;
     }, { n: c.n, all });
     if (!back) fail(`clearing the search did not restore the ${all} row(s)`);
+  },
+
+  // a row of an older version is hidden until the reader asks for every version, as the reader would
+  async 'result-row'({ page, c, fail }) {
+    const versions = page.locator('#versions');
+    const scope = await versions.inputValue();
+    if (!await c.locator.isVisible()) await versions.selectOption('all');
+    if (!await until(page, (n) => document.querySelector(`[data-mj-control="${n}"]`).offsetParent !== null, c.n)) {
+      return fail('a result row is hidden and choosing every version does not show it');
+    }
+    const want = await c.locator.evaluate((b) => b.closest('tr').dataset.adapter);
+    await reach(c.locator);
+    await c.locator.focus();
+    await page.keyboard.press('Enter');
+    if (!await until(page, (a) => document.getElementById('f-adapter').value === a, want, 5000)) {
+      fail(`the row of ${want} did not list its failed reads`);
+    }
+    await versions.selectOption(scope);
   },
 
   async copy({ page, c, fail }) {

@@ -6,6 +6,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadMemory } from '../site-i18n.mjs';
 import { VERSIONS } from './page.mjs';
 import { SITE } from './explain.mjs';
 
@@ -43,11 +45,28 @@ const escape = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<':
 
 // The site's bar above the page: home, every section, and the menu on a phone, opened by the
 // site's own navbar script (site/nav.js, data-collapse-toggle) as on every other page.
+// The mark is written into the page, not loaded as an image: its lines take the text's colour
+// (currentColor), which an image cannot, so a dark page showed a black mark on black.
+const mark = fs.readFileSync(new URL('../../../site/static/favicon.svg', import.meta.url), 'utf8')
+  .replace(/<!--[\s\S]*?-->/g, '').replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/<svg([^>]*?) width="\d+" height="\d+" role="img" aria-label="[^"]*">/, '<svg$1 class="h-6 w-6" aria-hidden="true">')
+  .replace(/\s*\n\s*/g, '').trim();
+if (!mark.includes('class="h-6 w-6" aria-hidden="true"')) throw new Error('site/static/favicon.svg is not the mark the site bar expects');
+
+// The sections' names in another language, as the site itself translates them (site/i18n/<lang>/memory):
+// a name the site has no words for stays as it is, as the rest of the site does.
+export function localGroups(groups, lang, dir = new URL('../../../site/i18n/', import.meta.url)) {
+  if (!groups || lang === 'en') return groups;
+  const words = new Map([...loadMemory(fileURLToPath(new URL(`${lang}/memory/`, dir))).values()]
+    .filter((e) => e[lang]).map((e) => [e.en, e[lang]]));
+  return groups.map((g) => ({ label: words.get(g.label) ?? g.label, href: g.href.startsWith('/') ? `/${lang}${g.href}` : g.href }));
+}
+
 export function siteBar(groups, trigger = '') {
   const links = groups.map((g) => `<li><a class="block rounded-lg px-3 py-2 hover:bg-[var(--mj-sunken)]" href="${escape(g.href)}">${escape(g.label)}</a></li>`).join('');
   return `<nav class="border-b border-[var(--mj-line)] bg-[var(--mj-raised)]" aria-label="majordomus.dev">
 <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-<a href="/" class="flex items-center gap-2 font-semibold"><img src="/favicon.svg" alt="" class="h-6 w-6">Majordomus</a>
+<a href="/" class="flex items-center gap-2 font-semibold">${mark}Majordomus</a>
 <button data-collapse-toggle="navbar-main" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[var(--mj-sunken)] md:hidden" aria-controls="navbar-main" aria-expanded="false"><span class="sr-only">Menu</span><span aria-hidden="true">☰</span></button>
 <ul id="navbar-main" class="hidden w-full flex-col text-sm md:flex md:w-auto md:flex-row md:gap-1">${links}</ul>
 ${trigger}</div></nav>`;

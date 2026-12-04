@@ -53,7 +53,7 @@ export function dataTable(report, lang = 'en') {
   const rows = report.results.map(cells)
     .sort((a, b) => (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (b.f1 ?? -1) - (a.f1 ?? -1));
   const head = COLUMNS.map((k) => `<th scope="col" class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right' : ''}" aria-sort="none"><button type="button" data-bench="sort" class="sort inline-flex items-center gap-1 font-semibold hover:text-[var(--mj-accent)]" data-key="${k}" aria-label="${esc(`${t(lang, 'data.sort')} ${cols[k]}`)}">${esc(cols[k])}<span aria-hidden="true" class="arrow text-[var(--mj-muted)]">\u2195</span></button></th>`).join('');
-  const body = rows.map((c) => `<tr class="border-b border-[var(--mj-line)] hover:bg-[var(--mj-sunken)] cursor-pointer" tabindex="0" data-suite="${esc(c.suite)}" data-adapter="${esc(c.adapter)}" ${COLUMNS.map((k) => `data-${k}="${esc(c[k] ?? '')}"`).join(' ')}>${COLUMNS.map((k) => `<td class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right num' : ''}">${k === 'adapter' ? `<code>${esc(c[k])}</code>` : esc(shown(k, c[k], lang))}</td>`).join('')}</tr>`).join('\n');
+  const body = rows.map((c) => `<tr class="border-b border-[var(--mj-line)] hover:bg-[var(--mj-sunken)] cursor-pointer" data-suite="${esc(c.suite)}" data-adapter="${esc(c.adapter)}" ${COLUMNS.map((k) => `data-${k}="${esc(c[k] ?? '')}"`).join(' ')}>${COLUMNS.map((k) => `<td class="whitespace-nowrap px-3 py-2${NUMERIC.has(k) ? ' text-right num' : ''}">${k === 'adapter' ? `<button type="button" data-bench="result-row" class="text-left underline decoration-dotted underline-offset-2 hover:text-[var(--mj-accent)]" aria-label="${esc(`${t(lang, 'data.row')} ${c[k]}`)}"><code>${esc(c[k])}</code></button>` : esc(shown(k, c[k], lang))}</td>`).join('')}</tr>`).join('\n');
   return `<div class="flex flex-wrap items-end gap-3 pb-3">
 <div><label for="d-suite" class="block text-sm text-[var(--mj-muted)]">${esc(t(lang, 'data.suite'))}</label>
 <select id="d-suite" data-bench="filter-select" class="rounded-lg border border-[var(--mj-line)] bg-[var(--mj-sunken)] p-2 text-base"><option value="">${esc(t(lang, 'data.both'))}</option><option value="end_to_end">${esc(t(lang, 'suite.end_to_end'))}</option><option value="splitwise">${esc(t(lang, 'suite.splitwise'))}</option></select></div>
@@ -123,15 +123,24 @@ if (table) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
-  // a row lists that result's failed reads, when the failures section can show its suite
+  // a row lists that result's failed reads, when the failures section can show its suite; a mouse may
+  // press anywhere in it, the keyboard reaches the button in its adapter cell, whose click arrives here
+  let turns = 0;             // only the row pressed last may still act
   const open = (tr) => {
     const suite = tr.dataset.suite;
     const go = () => window.benchToFailures && window.benchToFailures([tr.dataset.adapter]);
     const btn = document.querySelector('[data-suite="' + suite + '"].suite');
-    if (btn && btn.getAttribute('aria-pressed') !== 'true') { btn.click(); setTimeout(go, 120); } else go();
+    if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
+    // the section is ready when its suite is chosen and it offers this very result: a fixed delay
+    // ran before a busy page had redrawn it, and then listed nothing or another version
+    const ready = () => (!btn || btn.getAttribute('aria-pressed') === 'true')
+      && [...document.getElementById('f-adapter').options].some((o) => o.value === tr.dataset.adapter);
+    const until = Date.now() + 3000;
+    const turn = ++turns;
+    const tick = () => { if (turn !== turns) return; if (ready() || Date.now() > until) go(); else setTimeout(tick, 30); };
+    tick();
   };
   body.addEventListener('click', (e) => { const tr = e.target.closest('tr'); if (tr) open(tr); });
-  body.addEventListener('keydown', (e) => { const tr = e.target.closest('tr'); if (tr && e.key === 'Enter') open(tr); });
 }
 }
 `;

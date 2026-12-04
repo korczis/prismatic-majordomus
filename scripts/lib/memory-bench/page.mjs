@@ -793,7 +793,7 @@ ${CSS_SLOT}
    what price, the reads behind them, every number, the method and the words */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--mj-bg);color:var(--mj-fg);font:16px/1.55 Manrope,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 h2,h3{text-wrap:balance}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .key{background:var(--mj-accent-soft);border-color:var(--mj-accent-line);color:var(--mj-fg)}
@@ -835,7 +835,7 @@ a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
 <a href="#sec-summary" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-80 focus:rounded-lg focus:bg-[var(--mj-raised)] focus:p-2">${lang === 'cs' ? 'Přeskočit na obsah' : 'Skip to the content'}</a>
 <main class="mx-auto max-w-screen-xl px-4 sm:px-6 py-8 space-y-10">
 ${landing(report, { lang, sections: SECTIONS.map((k) => [`sec-${k}`, T(`nav.${k}`)]), h, controls: `<label class="sr-only" for="versions">${esc(T('versions.label'))}</label>
-<select id="versions" data-bench="versions" x-model="$store.bench.versions" class="${select} py-1.5 text-sm">
+<select id="versions" data-bench="versions" x-model="$store.bench.versions" class="${select} py-1.5 pe-10 text-sm">
 <option value="current">${esc(T('versions.current', report.methodology_version))}</option>
 <option value="all">${esc(T('versions.all'))}</option>
 </select>
@@ -972,7 +972,7 @@ ${pageFooter(report, lang, file)}
 
 <div id="drawer" class="fixed top-0 right-0 z-70 h-screen w-full max-w-xl overflow-y-auto bg-[var(--mj-raised)] p-5 shadow-lg transition-transform translate-x-full" tabindex="-1" aria-labelledby="drawer-title" role="dialog">
 <div class="flex items-start justify-between gap-3"><h2 id="drawer-title" class="text-lg font-semibold"></h2>
-<button type="button" id="drawer-close" data-bench="drawer-close" class="rounded-lg px-3 py-2 text-sm border border-[var(--mj-line)]" aria-label="${esc(T('drawer.close'))}">${esc(T('drawer.close'))}</button></div>
+<button type="button" id="drawer-close" data-bench="drawer-close" class="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm border border-[var(--mj-line)]" aria-label="${esc(T('drawer.close'))}">${esc(T('drawer.close'))}</button></div>
 <dl id="drawer-body" class="mt-4 space-y-3 text-sm"></dl>
 </div>
 
@@ -1389,9 +1389,10 @@ function renderFailures() {
   const q = st.q.toLowerCase();
   const list = (r ? r.failures : []).filter((f) => (!st.cls || f.class === st.cls) && (!q || [f.query, f.label, f.prediction].join(' ').toLowerCase().includes(q)));
   $('#f-count').textContent = say(W.failed_count, { n: list.length, all: r ? r.failures.length : 0, a: st.adapter });
-  $('#f-rows').innerHTML = list.slice(0, 300).map((f, i) => '<tr class="border-b border-[var(--mj-line)] cursor-pointer hover:bg-[var(--mj-sunken)]" data-i="' + i + '" tabindex="0"><td class="py-2 pr-3 num">' + esc(f.read) + '</td><td class="py-2 pr-3">' + esc(f.class.replace(/_/g, ' ')) + '</td><td class="py-2 pr-3">' + esc(f.query) + '</td><td class="py-2 pr-3">' + esc(f.label) + '</td><td class="py-2 pr-3">' + (f.prediction ? esc(f.prediction) : '<em>' + esc(W.empty) + '</em>') + '</td><td class="py-2 text-right num">' + Math.round(f.exact_rate * 100) + ' %</td></tr>').join('');
-  $('#f-rows').onclick = (e) => { const tr = e.target.closest('tr'); if (tr) openDrawer(list[+tr.dataset.i]); };
-  $('#f-rows').onkeydown = (e) => { const tr = e.target.closest('tr'); if (tr && e.key === 'Enter') openDrawer(list[+tr.dataset.i]); };
+  $('#f-rows').innerHTML = list.slice(0, 300).map((f, i) => '<tr class="border-b border-[var(--mj-line)] cursor-pointer hover:bg-[var(--mj-sunken)]" data-i="' + i + '"><td class="py-2 pr-3 num"><button type="button" data-read class="underline decoration-dotted underline-offset-2 hover:text-[var(--mj-accent)]" aria-haspopup="dialog" aria-controls="drawer">' + esc(f.read) + '</button></td><td class="py-2 pr-3">' + esc(f.class.replace(/_/g, ' ')) + '</td><td class="py-2 pr-3">' + esc(f.query) + '</td><td class="py-2 pr-3">' + esc(f.label) + '</td><td class="py-2 pr-3">' + (f.prediction ? esc(f.prediction) : '<em>' + esc(W.empty) + '</em>') + '</td><td class="py-2 text-right num">' + Math.round(f.exact_rate * 100) + ' %</td></tr>').join('');
+  // a mouse may press anywhere in the row; the keyboard reaches the button in its first cell. The
+  // drawer gives focus back to that button either way
+  $('#f-rows').onclick = (e) => { const tr = e.target.closest('tr'); if (tr) { tr.querySelector('button[data-read]').focus(); openDrawer(list[+tr.dataset.i]); } };
 }
 
 let drawer = null;
