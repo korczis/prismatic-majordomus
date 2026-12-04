@@ -11668,7 +11668,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "majordomus: session close: knowledge derived: knowledge derive: 0 written, 0 unchanged, 0 skipped for episode s-<id>\nmajordomus: session close: record committed as 027c78f\n.ai/repo/sessions/<time>--s-<id>--main--<head>--<hash>.md",
+            "output": "majordomus: session close: knowledge derived: knowledge derive: 0 written, 0 unchanged, 0 skipped for episode s-<id>\nmajordomus: session close: record committed as <head>\n.ai/repo/sessions/<time>--s-<id>--main--<head>--<hash>.md",
             "assertions": [
               {
                 "kind": "exit",
@@ -12106,7 +12106,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "majordomus: session close: knowledge derived: knowledge derive: 0 written, 0 unchanged, 0 skipped for episode s-<id>\nmajordomus: session close: record committed as a78a65e\n.ai/repo/sessions/<time>--s-<id>--main--<head>--<hash>.md",
+            "output": "majordomus: session close: knowledge derived: knowledge derive: 0 written, 0 unchanged, 0 skipped for episode s-<id>\nmajordomus: session close: record committed as <head>\n.ai/repo/sessions/<time>--s-<id>--main--<head>--<hash>.md",
             "assertions": [
               {
                 "kind": "exit",
@@ -12136,7 +12136,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "session     shared      1e4a56493174  session:s-<id>                        Session s-<id> on main\nknowledge nodes: 1 in scope all, kind session\nINFO knowledge   . — the schema check was not asked for (MAJORDOMUS_KNOWLEDGE_SCHEMA=unasked), so no file was checked against the schema of its kind",
+            "output": "session     shared      63a08f661165  session:s-<id>                        Session s-<id> on main\nknowledge nodes: 1 in scope all, kind session\nINFO knowledge   . — the schema check was not asked for (MAJORDOMUS_KNOWLEDGE_SCHEMA=unasked), so no file was checked against the schema of its kind",
             "assertions": [
               {
                 "kind": "exit",

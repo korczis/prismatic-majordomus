@@ -494,7 +494,8 @@ mj_uc_cmd_validate() {
 #
 # `session context` (#220) prints the fixture's commit as `- head: <7 hex>`, followed by
 # `(opened at <7 hex>)` when the head moved. A fixture commit's hash differs on every run, so
-# the catalogue that recorded it was never reproducible; both forms become `<head>`.
+# the catalogue that recorded it was never reproducible; both forms become `<head>`. So does
+# the commit a session close makes of its own record (`record committed as <7 hex>`).
 mj_uc_normalise() { # repo-path
   local real; real="$(cd "$1" 2>/dev/null && pwd -P)"
   sed -E \
@@ -516,7 +517,7 @@ mj_uc_normalise() { # repo-path
     -e 's/^- head: [0-9a-f]{7}( |$)/- head: <head>\1/' \
     -e 's/\(opened at [0-9a-f]{7}\)/(opened at <head>)/g' \
     -e 's/(  +)[0-9a-f]{7}(  |$)/\1<head>\2/g' \
-    -e 's/( at | moved to )[0-9a-f]{7}([,;. ]|$)/\1<head>\2/g' \
+    -e 's/( at | moved to | committed as )[0-9a-f]{7}([,;. ]|$)/\1<head>\2/g' \
     -e 's/^(> )?At [0-9a-f]{7}([,;. ]|$)/\1At <head>\2/g' \
     -e 's/^([a-z_-]+ +(cold|warm) +[a-z]+ +[0-9]+) +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+/\1  <ms>  <ms>  <ms>  <ms>/' \
     -e 's/^(INFO|WARN) +budget +([a-z]+) — .*$/·    budget      \2 — <timed against the policy budget>/' \

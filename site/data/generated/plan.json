@@ -92317,7 +92317,7 @@
       "current_state": "Measured at origin/master 2e99e676e5e. scripts/site-check prose_counts (:69-99) strips leading and trailing punctuation from every token (:84) before it scans, so the sentence boundary after '2026.' is lost. It exempts a number that a named word precedes, adr, case, issue, pr, i, wp, version or port (:73, :89). It exempts a year (19xx or 20xx) beside an English month name (:74, :90). A day number is not exempted. Within the next three tokens (:92) it looks for a counted stem (:72), which includes 'case', so '24' followed by 'November', '2026' and 'Case' is a hit. The month list is English only.",
       "desired_state": "'24 November 2026. Case 4665 ...' and its Czech form ('24. listopadu 2026.', then the same case number) pass. '24 cases' and '24 pravidel' still fail. The rule's text and the check's comment say that a date is not a count and that a count does not span a sentence's end.",
       "acceptance_criteria": [
-        "Over fixture articles, '24 November 2026. Case 4665 landed.', '1 December 2026 ADR 0230' and the Czech '24. listopadu 2026. Případ 4665' pass `site-check --prose-figures`",
+        "Over fixture articles, '24 November 2026. Case 4665 landed.', '1 December 2026 ADR 0230' and the Czech date '24. listopadu 2026.' before the same case number pass `site-check --prose-figures`",
         "'24 cases', '12 rules were added' and '3 pravidla' still fail with the existing message",
         "A number at the end of one sentence and a counted noun at the start of the next do not combine into a finding"
       ],
