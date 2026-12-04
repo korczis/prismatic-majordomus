@@ -1541,6 +1541,19 @@ pub fn sudoers_line(user: &str) -> String {
 /// [`sudoers_line`] — and when neither may, the report names the exact commands a person
 /// runs. Nothing is done when the previous executable was not admitted: the node did not
 /// rely on the admission, and an update owes it nothing.
+///
+/// ```
+/// use std::path::Path;
+/// use majordomus_cli::mesh::firewall::{readmit, ReadmissionState};
+///
+/// // an executable nobody admitted is owed nothing, and nothing is run for it on any host
+/// let r = readmit(Path::new("/opt/never-admitted/a"), Path::new("/opt/never-admitted/b"));
+/// assert_ne!(r.state, ReadmissionState::Readmitted);
+/// assert!(r.applied.is_empty());
+/// if !cfg!(target_os = "macos") {
+///     assert_eq!(r.state, ReadmissionState::NotNeeded, "a port firewall admits no executable");
+/// }
+/// ```
 pub fn readmit(previous: &Path, next: &Path) -> Readmission {
     readmit_with(
         detect_here(),
@@ -3196,9 +3209,8 @@ mod tests {
 
     // ------------------------------------------------------------ an update's re-admission
 
-    const PREVIOUS: &str =
-        "/Users/me/.local/share/majordomus/versions/1.4.0/libexec/majordomus-cli";
-    const NEXT: &str = "/Users/me/.local/share/majordomus/versions/1.5.0/libexec/majordomus-cli";
+    const PREVIOUS: &str = "/opt/majordomus/versions/1.4.0/libexec/majordomus-cli";
+    const NEXT: &str = "/opt/majordomus/versions/1.5.0/libexec/majordomus-cli";
 
     /// A Mac whose application firewall admits [`PREVIOUS`] and admits [`NEXT`] once the
     /// commands ran; `sudo -n` succeeds only when `sudoers` allows it. Every command is

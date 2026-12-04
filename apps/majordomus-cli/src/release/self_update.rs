@@ -286,13 +286,13 @@ impl Installation {
     /// use std::path::Path;
     /// use majordomus_cli::release::self_update::Installation;
     /// let at = Installation {
-    ///     prefix: "/Users/me/.local/share/majordomus".into(),
-    ///     install_dir: "/Users/me/.local/bin".into(),
-    ///     tree: "/Users/me/.local/share/majordomus/versions/1.4.0".into(),
+    ///     prefix: "/opt/majordomus".into(),
+    ///     install_dir: "/opt/majordomus/bin".into(),
+    ///     tree: "/opt/majordomus/versions/1.4.0".into(),
     ///     version: "1.4.0".into(),
     /// };
     /// assert_eq!(at.executable_of("1.5.0", "majordomus-cli"),
-    ///     Path::new("/Users/me/.local/share/majordomus/versions/1.5.0/libexec/majordomus-cli"));
+    ///     Path::new("/opt/majordomus/versions/1.5.0/libexec/majordomus-cli"));
     /// ```
     pub fn executable_of(&self, version: &str, name: &str) -> PathBuf {
         self.prefix
