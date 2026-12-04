@@ -1,0 +1,44 @@
+id: I5025
+milestone: ci-critical-path
+title: "A run cancelled after its plan is no verdict: a labeled run never carries the red its cancelled gates left"
+slug: a-cancelled-run-carries-no-verdict
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/carried-verdict carries a failure only from a run in which a gate job failed. A completed run whose plan succeeded and whose ci failed while no job other than plan and ci failed (its gates were cancelled from outside) is skipped, so a labeled run plans its gates, or carries an older real verdict, instead of pinning a red no gate decided."
+why: "Observed on 2026-12-04 on #3443 (head 971fad50943). Its validate run 47358591290 had eight jobs green when it was cancelled from outside at 16:04:42; its ci job then failed for want of the cancelled gates. The run the type:ci label had started (47358595368) reached its plan at 16:20, carried-verdict read run 47358591290 as a verdict (plan success, ci failure), carried the failure and cancelled itself, so the head showed a red ci that no gate had produced and no gate would run again until someone reran it by hand."
+current_state: "On master 1bec8ef9f83, decide() in scripts/ci/carried-verdict treats any completed run of the head with plan success and ci success or failure as a verdict. It does not look at the gate jobs, so an externally cancelled run (gates cancelled, ci failure) and a run that ended at its first red (a gate failed, ci failure) are the same to it."
+desired_state: "A ci failure is carried only when a job other than plan and ci concluded failure. A run cancelled after its plan is passed over like a run that yielded: an older verdict of the head is carried if there is one, else the labeled run plans. A run that ended at its first red is still carried as red."
+scope:
+  - ".ai/repo/project/issues/I5025.yaml"
+  - "scripts/ci/carried-verdict"
+  - "test/cases/26_ci_wiring.sh"
+non_scope:
+  - "Who or what cancels a pull request's run from outside: the hand of 2026-12-04 16:04 is not named by any record GitHub keeps"
+  - "The janitor of I5010, which decides which runs to cancel; this decides only what a cancelled run means afterwards"
+depends_on: []
+acceptance_criteria:
+  - "Case 26: a head whose only run has plan success, ci failure and its gate cancelled decides run, and the ci job writes carried=false"
+  - "Case 26: a head with an older green run and a newer run cancelled after its plan carries the older success"
+  - "Case 26: a run that ended at its first red (a gate failed, ci failed) is still carried as failure, unchanged"
+  - "Before the change, case 26 fails on the first of these with: carried-verdict decided 'carry 801 failure'"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 26_ci_wiring"
+  - "scripts/ci/shell-lint"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "test"
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04T16:28:49Z
+started_at: 2026-12-04T16:28:04Z
+started_event: sha256:32f7c0c0c0e2e472c2acb9a634a584e7a58c857f4583b59e08a8dc93dfa34dc3
+completed_at: 2026-12-04T16:28:49Z
+completed_event: sha256:ca8bd85eda0e742a5b64e333b0664341b1413858da45128765585851c3829400
+evidence:
+  - covers: "test"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 26_ci_wiring; scripts/ci/shell-lint"
+    result: "case 26 passes with the fix; without the change to scripts/ci/carried-verdict it fails with: carried-verdict decided 'carry 801 failure', not 'run head hhh carries no verdict yet' (a run cancelled after its plan). The older-verdict scenario carries 811 success, and the first-red head (d) still carries 201 failure. shell-lint ok."
+    commit: 1bec8ef9f8369f62c4da33b2735f087bd5d10ed6
+    recorded_at: 2026-12-04T16:28:34Z

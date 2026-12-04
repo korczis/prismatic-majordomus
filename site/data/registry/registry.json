@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "15c4ae72af841791bfce1126976fe0fdd584f665deee05efd446de1184d3c46b",
+    "fingerprint": "1f84bc9b0ae2f60adf751eb292bac01c43944ab76069d336b2eaeea3761dc923",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3492075c0c489307aa8d0f2c3003570a6252a58d6c363156f4803e376f0e5550",
+    "fingerprint": "b56a7ab35aeca9711e4bc2647f1ddb09bae31af37aa5de36bf45788da2bf8e67",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156635
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130141,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5025",
+        "kind": "issue",
+        "identity": "I5025",
+        "title": "A run cancelled after its plan is no verdict: a labeled run never carries the red its cancelled gates left",
+        "description": "scripts/ci/carried-verdict carries a failure only from a run in which a gate job failed. A completed run whose plan succeeded and whose ci failed while no job other than plan and ci failed (its gates were cancelled from outside) is skipped, so a labeled run plans its gates, or carries an older real verdict, instead of pinning a red no gate decided.",
+        "path": ".ai/repo/project/issues/I5025.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3730
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142056,7 +142067,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 40140
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -147392,7 +147403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",

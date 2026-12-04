@@ -89982,6 +89982,52 @@
         }
       },
       {
+        "id": "majordomus://issue/I5025",
+        "kind": "issue",
+        "label": "I5025",
+        "summary": "A run cancelled after its plan is no verdict: a labeled run never carries the red its cancelled gates left",
+        "route": "/cockpit/objects/issue/i5025",
+        "source": ".ai/repo/project/issues/I5025.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 26: a head whose only run has plan success, ci failure and its gate cancelled decides run, and the ci job writes carried=false",
+            "Case 26: a head with an older green run and a newer run cancelled after its plan carries the older success",
+            "Case 26: a run that ended at its first red (a gate failed, ci failed) is still carried as failure, unchanged",
+            "Before the change, case 26 fails on the first of these with: carried-verdict decided 'carry 801 failure'"
+          ],
+          "completed_at": "2026-12-04T16:28:49Z",
+          "completed_event": "sha256:ca8bd85eda0e742a5b64e333b0664341b1413858da45128765585851c3829400",
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Who or what cancels a pull request's run from outside: the hand of 2026-12-04 16:04 is not named by any record GitHub keeps",
+            "The janitor of I5010, which decides which runs to cancel; this decides only what a cancelled run means afterwards"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5025.yaml",
+            "scripts/ci/carried-verdict",
+            "test/cases/26_ci_wiring.sh"
+          ],
+          "serves": [],
+          "slug": "a-cancelled-run-carries-no-verdict",
+          "started_at": "2026-12-04T16:28:04Z",
+          "started_event": "sha256:32f7c0c0c0e2e472c2acb9a634a584e7a58c857f4583b59e08a8dc93dfa34dc3",
+          "updated_at": "2026-12-04T16:28:49Z",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 26_ci_wiring",
+            "scripts/ci/shell-lint",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163425,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5025",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5025",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176706,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

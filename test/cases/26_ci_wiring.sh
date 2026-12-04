@@ -381,11 +381,14 @@ cv() { # <command> <action> <label> <sha>
     "$CV" "$1" --action "$2" --label "$3" --sha "$4" --self 900 --repo o/r
 }
 # a completed run of a head, and its jobs' conclusions: <sha> <id> <created> <plan> <ci>
+# [<gate>]. The gate job's conclusion defaults to what the ci's says of it: failure under a
+# failed ci (the gate that turned it red), success otherwise.
 cv_run() {
-  local f="$CVX/fx/vruns-$1.json"
+  local f="$CVX/fx/vruns-$1.json" gate="${6:-}"
+  [ -n "$gate" ] || { [ "$5" = failure ] && gate=failure || gate=success; }
   [ -f "$f" ] || echo '{"workflow_runs":[]}' > "$f"
   jq --argjson id "$2" --arg at "$3" '.workflow_runs += [{id: $id, created_at: $at, status: "completed"}]' "$f" > "$f.n" && mv "$f.n" "$f"
-  printf '{"jobs":[{"name":"plan","conclusion":"%s"},{"name":"build","conclusion":"success"},{"name":"ci","conclusion":"%s"}]}' "$4" "$5" > "$CVX/fx/jobs-$2.json"
+  printf '{"jobs":[{"name":"plan","conclusion":"%s"},{"name":"build","conclusion":"%s"},{"name":"ci","conclusion":"%s"}]}' "$4" "$gate" "$5" > "$CVX/fx/jobs-$2.json"
 }
 cv_reset() { rm -f "$CVX/fx"/*; }
 cv_says() { [ "$LAST_OUT" = "$1" ] || { echo "    carried-verdict decided '$LAST_OUT', not '$1' ($2)"; exit 1; }; }
@@ -432,6 +435,17 @@ expect_exit 0 cv yield labeled train ddd || exit 1
 cv_posts 0 "yield with no verdict to carry"
 expect_exit 0 cv verdict labeled train ddd || exit 1
 grep -qx 'carried=false' "$CVX/out" || { echo "    a run with nothing to carry did not write carried=false"; exit 1; }
+# e2. a run cancelled from outside after its plan (gates cancelled, ci failure for want of
+#     them) is no verdict either (I5025): no gate judged the head red, so a labeled run plans
+#     rather than pinning that red, and an older real verdict is carried over it
+cv_reset; cv_run hhh 801 2026-10-28T10:00:00Z success failure cancelled
+expect_exit 0 cv decide labeled type:ci hhh || exit 1
+cv_says "run head hhh carries no verdict yet" "a run cancelled after its plan"
+expect_exit 0 cv verdict labeled type:ci hhh || { echo "    the ci of a cancelled run's head failed on a carried red"; exit 1; }
+grep -qx 'carried=false' "$CVX/out" || { echo "    a cancelled run's red was carried"; exit 1; }
+cv_reset; cv_run iii 811 2026-10-28T10:00:00Z success success; cv_run iii 812 2026-10-28T11:00:00Z success failure cancelled
+expect_exit 0 cv decide labeled type:ci iii || exit 1
+cv_says "carry 811 success" "a newer run cancelled after its plan over an older verdict"
 # f. the newest verdict wins, and the run itself is never its own source
 cv_reset; cv_run eee 501 2026-10-28T10:00:00Z success failure; cv_run eee 502 2026-10-28T12:00:00Z success success
 expect_exit 0 cv decide labeled train eee || exit 1
