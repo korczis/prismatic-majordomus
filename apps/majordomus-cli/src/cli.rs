@@ -1215,7 +1215,18 @@ pub struct MeshTopArgs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
-/// A panel of `mesh top`, named by the key in its title.
+/// A panel of `mesh top`, named on the command line by the key its title carries, which is
+/// also the key that zooms it on the watching page.
+///
+/// ```
+/// use clap::ValueEnum;
+/// use majordomus_cli::cli::MeshTopPanel;
+///
+/// let now = MeshTopPanel::from_str("n", false).unwrap();
+/// assert_eq!(now, MeshTopPanel::Now);
+/// assert_eq!(now.key(), 'n');
+/// assert!(MeshTopPanel::from_str("z", false).is_err(), "no panel has the key z");
+/// ```
 pub enum MeshTopPanel {
     /// Machines: runtimes, versions, round trip, sessions, claims, load, memory, disk, uptime
     #[value(name = "1")]
@@ -1262,7 +1273,14 @@ pub enum MeshTopPanel {
 }
 
 impl MeshTopPanel {
-    /// The key in the panel's title.
+    /// The key in the panel's title, which the page's layout and keyboard know it by.
+    ///
+    /// ```
+    /// use majordomus_cli::cli::MeshTopPanel;
+    ///
+    /// assert_eq!(MeshTopPanel::Machines.key(), '1');
+    /// assert_eq!(MeshTopPanel::Blackboard.key(), 'b');
+    /// ```
     pub fn key(self) -> char {
         match self {
             MeshTopPanel::Machines => '1',

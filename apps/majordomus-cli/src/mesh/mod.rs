@@ -68,7 +68,7 @@ pub mod repository;
 pub mod root;
 pub mod state;
 pub mod tailscale;
-pub mod top;
+pub(crate) mod top;
 pub mod trust;
 pub(crate) mod who;
 

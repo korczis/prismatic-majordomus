@@ -4,7 +4,7 @@ description: "Keep one page in front of a person that shows every machine, runti
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: .ai/repo/skills/mesh-monitor/SKILL.md; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 
 # Watch the whole mesh on one page
 

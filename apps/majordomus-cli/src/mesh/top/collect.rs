@@ -409,7 +409,7 @@ pub fn mesh_hosts(c: &Collection) -> Vec<String> {
             }
         }
     }
-    out.sort();
+    crate::order::canonical_strings(&mut out);
     out.dedup();
     out
 }

@@ -163,6 +163,24 @@ impl Bench {
     }
 }
 
+/// A line with its ANSI codes taken out.
+fn strip(line: &str) -> String {
+    let mut out = String::new();
+    let mut chars = line.chars();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            for c in chars.by_ref() {
+                if c.is_ascii_alphabetic() {
+                    break;
+                }
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Terminal cells, as the page counts them.
 fn cells(s: &str) -> usize {
     majordomus_cli::environment::text::width(s)
@@ -353,10 +371,7 @@ fn colour_moves_nothing_and_a_transcript_marks_only_one_box_lines() {
         env.push(("COLORTERM", colorterm));
         let (coloured, _, _) = b.page(&["--colour", "--width", "182", "--height", "43"], &env);
         assert!(coloured.contains("\x1b["), "--colour printed no ANSI code");
-        let stripped: Vec<String> = coloured
-            .lines()
-            .map(majordomus_cli::mesh::top::colour::strip)
-            .collect();
+        let stripped: Vec<String> = coloured.lines().map(strip).collect();
         assert_eq!(
             stripped,
             plain.lines().collect::<Vec<_>>(),
@@ -638,7 +653,7 @@ fn without_a_terminal_the_page_redraws_until_terminated_and_says_why_it_cannot_c
         std::thread::sleep(Duration::from_secs(6));
         unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
         assert!(exit_within(&mut child, 20).success());
-        let out = majordomus_cli::mesh::top::colour::strip(&reader.join().unwrap());
+        let out = strip(&reader.join().unwrap());
         assert!(out.contains(want), "{want} is missing:\n{out}");
     }
 }
@@ -739,6 +754,35 @@ fn the_capability_answers_the_model_the_page_draws() {
         stdout.contains("conflicted"),
         "the findings are the page's: {stdout}"
     );
+    // the same model over MCP, as a client calls the tool
+    let mut child = common::majordomus()
+        .arg("mcp")
+        .current_dir(f.root())
+        .env("MAJORDOMUS_SHARE", common::dist_share())
+        .env("MESHMON_REPLAY", &rec)
+        .env("MESHMON_STATE", b.path("state"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        let mut stdin = child.stdin.take().unwrap();
+        let init = serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "t", "version": "0" } } });
+        let call = serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "majordomus_mesh_overview", "arguments": { "record": false } } });
+        writeln!(stdin, "{init}").unwrap();
+        writeln!(stdin, "{call}").unwrap();
+    }
+    let out = child.wait_with_output().unwrap();
+    let frames: Vec<serde_json::Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let model = &frames[1]["result"]["structuredContent"];
+    assert_eq!(model["health"], "critical", "{:?}", frames[1]);
+    assert!(model["machines"].as_array().is_some_and(|m| !m.is_empty()));
     // a replay that cannot be read is the handler's error, named
     let out = common::majordomus()
         .args(["run", "mesh.overview", "--format", "json", "--input", input])

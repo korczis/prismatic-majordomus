@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 use super::draw::{ago, bar, cells, clip, columns, gauge, ljust, rjust, short, spark};
+use super::model::DISK_FLOOR_G;
 use super::model::{count, items, list, minute, most_common, obj, text, Overview, Severity};
-use super::model::{DISK_FLOOR_G, STALL_MS};
 
 /// The panels, by key, in the order the help names them.
 pub const KEYS: [(char, &str); 14] = [
@@ -198,17 +198,16 @@ fn machines(m: &Overview, iw: usize) -> (String, Vec<String>) {
             rjust(&up, 4)
         ));
     }
-    let mut off: Vec<&str> = m
+    let off: std::collections::BTreeSet<&str> = m
         .sources
         .tailnet
         .values()
         .filter(|t| !t.online)
         .map(|t| t.name.as_str())
         .collect();
-    off.sort();
-    off.dedup();
+    let named: Vec<&str> = off.iter().copied().collect();
     lines.push(clip(
-        &format!("tailnet offline {}: {}", off.len(), off.join(", ")),
+        &format!("tailnet offline {}: {}", off.len(), named.join(", ")),
         iw.max(cells(&head)),
     ));
     (
@@ -389,8 +388,18 @@ fn github(m: &Overview, iw: usize) -> (String, Vec<String>) {
     const ORDER: [&str; 6] = ["CLEAN", "UNSTABLE", "BLOCKED", "BEHIND", "DIRTY", "UNKNOWN"];
     let prs = list(&m.sources.prs);
     let runs = list(&m.sources.runs);
-    let mut ms = most_common(prs.iter().map(merge_state));
-    ms.sort_by_key(|(k, _)| ORDER.iter().position(|o| o == k).unwrap_or(99));
+    let counted = most_common(prs.iter().map(merge_state));
+    // the merge states in the order a pull request moves through them, any other after
+    let ms: Vec<(String, u64)> = ORDER
+        .iter()
+        .filter_map(|o| counted.iter().find(|(k, _)| k == o).cloned())
+        .chain(
+            counted
+                .iter()
+                .filter(|(k, _)| !ORDER.contains(&k.as_str()))
+                .cloned(),
+        )
+        .collect();
     let rs = most_common(runs.iter().map(|r| {
         if text(r, "status") == "completed" {
             let c = text(r, "conclusion");
@@ -436,21 +445,15 @@ fn github(m: &Overview, iw: usize) -> (String, Vec<String>) {
 
 fn work(m: &Overview, view: &View, iw: usize) -> (String, Vec<String>) {
     let idle = most_common(m.sessions.iter().filter(|s| s.idle).map(|s| s.host.clone()));
-    let mut rows: Vec<_> = m
+    let rows: Vec<_> = m
         .sessions
         .iter()
         .filter(|s| (!s.intent.is_empty() || !s.phase.is_empty()) && !s.idle)
         .filter(|s| view.host.as_ref().is_none_or(|h| *h == s.host))
         .collect();
-    let fresh = |s: &&super::model::Session| (s.age_ms.is_none(), s.age_ms.unwrap_or(0.0) as u64);
-    match view.sort {
-        Sort::Attention => {
-            rows.sort_by_key(|s| (s.blocked.is_none(), !s.stalled, fresh(s)));
-        }
-        Sort::Host => rows.sort_by_key(|s| (s.host.clone(), fresh(s))),
-        Sort::Client => rows.sort_by_key(|s| (s.client.clone(), fresh(s))),
-        Sort::Fresh => rows.sort_by_key(fresh),
-    }
+    let mut rows: Vec<Row<'_>> = rows.into_iter().map(|s| Row::new(s, view.sort)).collect();
+    crate::order::canonical(&mut rows);
+    let rows: Vec<&super::model::Session> = rows.into_iter().map(|r| r.session).collect();
     let mut lines = vec![format!(
         "  {:<11} {:<11} {:<15} {:>4} {:>3}  DOING",
         "HOST", "CLIENT", "SESSION", "AGE", "CLM"
@@ -506,6 +509,50 @@ fn work(m: &Overview, view: &View, iw: usize) -> (String, Vec<String>) {
         title.push_str(&format!(" · host {h}"));
     }
     (title, lines)
+}
+
+/// A row of WORK IN FLIGHT, ordered as the reader chose: by attention (who waits on a person,
+/// then who sits on claims), by freshness, or by machine or client and then freshness.
+struct Row<'a> {
+    session: &'a super::model::Session,
+    group: Option<&'a str>,
+    rank: i64,
+}
+
+impl<'a> Row<'a> {
+    fn new(s: &'a super::model::Session, sort: Sort) -> Row<'a> {
+        // milliseconds since the last progress, those that report none last
+        let fresh = s.age_ms.map_or(i64::MAX / 4, |a| a as i64);
+        let tier = if s.blocked.is_some() {
+            0
+        } else if s.stalled {
+            1
+        } else {
+            2
+        };
+        let (group, rank) = match sort {
+            Sort::Attention => (None, tier * (i64::MAX / 4) + fresh),
+            Sort::Fresh => (None, fresh),
+            Sort::Host => (Some(s.host.as_str()), fresh),
+            Sort::Client => (Some(s.client.as_str()), fresh),
+        };
+        Row {
+            session: s,
+            group,
+            rank,
+        }
+    }
+}
+
+impl crate::order::Ordered for Row<'_> {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        let key = crate::order::OrderKey::plain(&self.session.host, &self.session.id);
+        crate::order::OrderKey {
+            group: self.group,
+            ..key
+        }
+        .ranked(self.rank)
+    }
 }
 
 /// The first word of a summary.
@@ -605,9 +652,8 @@ fn sparklines(m: &Overview, iw: usize) -> (String, Vec<String>) {
     let per_host: [(Pick, &str, &str, usize); 2] =
         [(|x| &x.load, "", "load", 1), (|x| &x.rtt, "ms", "rtt ", 0)];
     for (pick, unit, label, digits) in per_host {
-        let mut hosts: Vec<&String> = m.history.iter().flat_map(|x| pick(x).keys()).collect();
-        hosts.sort();
-        hosts.dedup();
+        let hosts: std::collections::BTreeSet<&String> =
+            m.history.iter().flat_map(|x| pick(x).keys()).collect();
         for h in hosts {
             let sv: Vec<Option<f64>> = m
                 .history
@@ -1042,9 +1088,6 @@ pub const HELP: [&str; 21] = [
     "The page is `majordomus mesh top`; its model is the capability mesh.overview.",
 ];
 
-/// How long ago a session started, for tests and the stall rule.
-pub const STALL_MINUTES: u64 = (STALL_MS / 60_000.0) as u64;
-
 #[cfg(test)]
 mod tests {
     use super::super::model::tests::overview;
@@ -1070,7 +1113,6 @@ mod tests {
         assert_eq!(warning_name("x"), "x");
         assert_eq!(Sort::Client.next(), Sort::Attention);
         assert_eq!(Sort::Fresh.name(), "fresh");
-        assert_eq!(STALL_MINUTES, 30);
         assert_eq!(HELP.len(), 21);
     }
 

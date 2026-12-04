@@ -196,7 +196,7 @@ fn watch(cfg: Config, interval: u64, depth: Depth) -> u8 {
             let s = lock(&shared.0);
             let hosts: Vec<String> = s.model.as_ref().map_or_else(Vec::new, |m| {
                 let mut h: Vec<String> = m.sessions.iter().map(|x| x.host.clone()).collect();
-                h.sort();
+                crate::order::canonical_strings(&mut h);
                 h.dedup();
                 h
             });

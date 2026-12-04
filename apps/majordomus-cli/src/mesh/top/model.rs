@@ -207,6 +207,18 @@ pub struct Machine {
     pub claims: u64,
 }
 
+impl crate::order::Ordered for Machine {
+    /// This machine first, then the busiest, then by name.
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        let rank = if self.local {
+            i64::MIN
+        } else {
+            -i64::try_from(self.sessions).unwrap_or(i64::MAX)
+        };
+        crate::order::OrderKey::plain(&self.host, &self.node).ranked(rank)
+    }
+}
+
 /// One active session.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[schemars(rename = "MeshTopSession")]
@@ -365,8 +377,12 @@ pub fn most_common<I: IntoIterator<Item = String>>(it: I) -> Vec<(String, u64)> 
             None => out.push((k, 1)),
         }
     }
-    out.sort_by_key(|x| std::cmp::Reverse(x.1));
-    out
+    // the most common first, ties in the order first seen, without a comparator of its own
+    let top = out.iter().map(|(_, n)| *n).max().unwrap_or(0);
+    (1..=top)
+        .rev()
+        .flat_map(|c| out.iter().filter(move |(_, n)| *n == c).cloned())
+        .collect()
 }
 
 /// The numbers of a version, for comparing (`v1.4.0` → `[1, 4, 0]`).
@@ -589,13 +605,7 @@ impl Overview {
                 });
             }
         }
-        self.machines.sort_by(|a, b| {
-            (!a.local, std::cmp::Reverse(a.sessions), &a.host).cmp(&(
-                !b.local,
-                std::cmp::Reverse(b.sessions),
-                &b.host,
-            ))
-        });
+        crate::order::canonical(&mut self.machines);
     }
 
     fn host_stats(&mut self, c: &Collection, opts: &Options) {
@@ -755,7 +765,7 @@ impl Overview {
                     .filter(|m| m.rt_live > 0)
                     .map(|m| m.host.clone())
                     .collect();
-                h.sort();
+                crate::order::canonical_strings(&mut h);
                 h
             },
             master: (!g.sha.is_empty()).then(|| (g.sha.clone(), g.subject.clone())),
@@ -845,15 +855,15 @@ impl Overview {
                 }
             }
         }
-        let mut fails: Vec<&MasterRun> = master_runs
+        let fails: BTreeMap<&str, &MasterRun> = master_runs
             .iter()
             .filter(|r| r.conclusion == "failure")
+            .map(|r| (r.name.as_str(), r))
             .collect();
-        fails.sort_by(|a, b| a.name.cmp(&b.name));
         if !fails.is_empty() {
             let at = self.at;
             let named: Vec<String> = fails
-                .iter()
+                .values()
                 .map(|r| match r.at {
                     // how old the failure is, and the run to open
                     Some(t) => format!(
@@ -914,12 +924,11 @@ impl Overview {
                 ),
             );
         }
-        let mut probe_errors: Vec<(String, String)> = self
+        let probe_errors: BTreeMap<String, String> = self
             .probe_errors
             .iter()
             .map(|(k, v)| (self.hn(k), v.clone()))
             .collect();
-        probe_errors.sort();
         for (host, why) in probe_errors {
             add(
                 Severity::Warning,
@@ -1026,7 +1035,7 @@ impl Overview {
                 .map(|(v, _)| v)
                 .filter(|v| vtuple(v) < current)
                 .collect();
-            old.sort();
+            crate::order::canonical_strings(&mut old);
             old.dedup();
             if !old.is_empty() {
                 add(
@@ -1044,7 +1053,11 @@ impl Overview {
         if let Some(n) = count(&claims, "suspended").filter(|n| *n > 0) {
             add(Severity::Info, format!("claims {n} suspended"));
         }
-        al.sort_by_key(|a| std::cmp::Reverse(a.severity));
+        // the most serious first, each severity in the order its rules ran
+        let al: Vec<Alert> = [Severity::Critical, Severity::Warning, Severity::Info]
+            .iter()
+            .flat_map(|s| al.iter().filter(move |a| a.severity == *s).cloned())
+            .collect();
         self.health = al.first().map_or(Severity::Info, |a| a.severity);
         self.master_runs = master_runs;
         self.alerts = al;

@@ -287,11 +287,16 @@ pub fn colour_line(line: &str, head: bool, depth: Depth) -> String {
     apply(line, spans, depth)
 }
 
-fn apply(text: &str, mut spans: Vec<Span>, depth: Depth) -> String {
-    spans.sort_by_key(|s| (s.0, s.3));
+fn apply(text: &str, spans: Vec<Span>, depth: Depth) -> String {
+    // by start, then priority, then the order the rules were applied in
+    let spans: std::collections::BTreeMap<(usize, u8, usize), (usize, Paint)> = spans
+        .into_iter()
+        .enumerate()
+        .map(|(i, (s, e, p, prio))| ((s, prio, i), (e, p)))
+        .collect();
     let mut out = String::with_capacity(text.len() * 2);
     let mut pos = 0;
-    for (s, e, p, _) in spans {
+    for ((s, _, _), (e, p)) in spans {
         if s < pos || s >= e {
             continue;
         }

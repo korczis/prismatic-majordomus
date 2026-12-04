@@ -57,6 +57,7 @@ pub struct Facts {
 
 impl Store {
     /// A store in `dir`; `None` keeps nothing.
+    #[cfg(test)]
     pub fn at(dir: Option<PathBuf>) -> Store {
         Store { dir }
     }
@@ -207,13 +208,10 @@ pub fn diff(old: &Facts, now: &Facts, t: &str) -> Vec<String> {
         ev.push(format!("{t} - machine {h} left the mesh"));
     }
     let by_number = |m: &BTreeMap<String, String>, other: &BTreeMap<String, String>| {
-        let mut gone: Vec<(u64, String)> = m
-            .iter()
+        m.iter()
             .filter(|(k, _)| !other.contains_key(*k))
             .map(|(k, v)| (k.parse().unwrap_or(0), v.clone()))
-            .collect();
-        gone.sort();
-        gone
+            .collect::<BTreeMap<u64, String>>()
     };
     for (n, title) in by_number(&old.prs, &now.prs) {
         ev.push(format!("{t} + PR #{n} merged or closed: {title}"));
