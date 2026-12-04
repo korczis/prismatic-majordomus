@@ -89,7 +89,7 @@ fn strip_or(line: &str) -> String {
 
 /// The repository watched: the checkout the command runs in, or the directory itself.
 fn repository() -> PathBuf {
-    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let cwd = std::env::current_dir().unwrap_or_default();
     let mut cmd = std::process::Command::new("git");
     cmd.args(["rev-parse", "--show-toplevel"]).current_dir(&cwd);
     crate::process::run_bounded(&mut cmd, Duration::from_secs(10), Duration::from_millis(10))
@@ -102,7 +102,8 @@ fn repository() -> PathBuf {
 /// Write one collection to `file`.
 fn record(cfg: &Config, file: &Path) -> u8 {
     let written = collect::collect(cfg).and_then(|c| {
-        let text = serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?;
+        // a collection is plain data and always serialises
+        let text = serde_json::to_string_pretty(&c).unwrap_or_default();
         std::fs::write(file, text + "\n").map_err(|e| format!("{}: {e}", file.display()))
     });
     match written {
@@ -237,7 +238,7 @@ fn watch(cfg: Config, interval: u64, depth: Depth) -> u8 {
 }
 
 fn lock(m: &Mutex<Shared>) -> std::sync::MutexGuard<'_, Shared> {
-    m.lock().unwrap_or_else(|e| e.into_inner())
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Collect every `interval` seconds, at once when kicked, never while paused.
@@ -261,7 +262,8 @@ fn collector(cfg: &Config, shared: &(Mutex<Shared>, Condvar), interval: u64) {
             s = shared
                 .1
                 .wait_timeout(s, left)
-                .map_or_else(|e| e.into_inner().0, |r| r.0);
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .0;
         }
         if s.quit {
             return;

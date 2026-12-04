@@ -299,6 +299,20 @@ mod tests {
             diff(&old, &old, t).is_empty(),
             "nothing changed, nothing said"
         );
+        let mut same_head = facts();
+        same_head.prs.clear();
+        assert_eq!(
+            diff(&old, &same_head, t).len(),
+            2,
+            "only the pull requests moved"
+        );
+        let first = diff(&Facts::default(), &facts(), t);
+        assert!(
+            first
+                .iter()
+                .all(|l| !l.contains("master moved") && !l.contains("released")),
+            "{first:?}"
+        );
         assert!(dated("2026-12-04 12:00 + x"));
         assert!(!dated("2026-12-04 12:00"));
         assert!(!dated("2026-12-04T12:00 + x"));

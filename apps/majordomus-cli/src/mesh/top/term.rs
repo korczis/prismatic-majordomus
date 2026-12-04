@@ -92,23 +92,39 @@ pub fn size() -> Option<(usize, usize)> {
 
 /// The size of the nearest ancestor's terminal, read through `ps`.
 fn ancestor_size() -> Option<(usize, usize)> {
-    let mut pid = std::process::id();
+    ancestor_size_with(std::process::id(), &ps_line, &tty_size)
+}
+
+/// `ps -o ppid=,tty= -p PID`: the parent and the terminal of one process.
+fn ps_line(pid: u32) -> Option<String> {
+    let mut cmd = std::process::Command::new("ps");
+    cmd.args(["-o", "ppid=,tty=", "-p", &pid.to_string()]);
+    let out =
+        crate::process::run_bounded(&mut cmd, Duration::from_secs(5), Duration::from_millis(10));
+    out.ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+/// The size of the terminal `/dev/<tty>`.
+fn tty_size(tty: &str) -> Option<(usize, usize)> {
+    use std::os::fd::AsRawFd;
+    let dev = std::fs::File::open(format!("/dev/{tty}")).ok()?;
+    fd_size(dev.as_raw_fd())
+}
+
+/// Walk from `pid` up its ancestors to the first with a terminal (macOS says `??` and Linux
+/// `?` for none) and measure it.
+fn ancestor_size_with(
+    mut pid: u32,
+    ps: &dyn Fn(u32) -> Option<String>,
+    tty: &dyn Fn(&str) -> Option<(usize, usize)>,
+) -> Option<(usize, usize)> {
     while pid > 1 {
-        let mut cmd = std::process::Command::new("ps");
-        cmd.args(["-o", "ppid=,tty=", "-p", &pid.to_string()]);
-        let out = crate::process::run_bounded(
-            &mut cmd,
-            Duration::from_secs(5),
-            Duration::from_millis(10),
-        )
-        .ok()?;
-        let text = String::from_utf8_lossy(&out.stdout).into_owned();
-        let mut f = text.split_whitespace();
-        let (ppid, tty) = (f.next()?, f.next()?);
-        if !tty.trim_matches(['?', '-']).is_empty() {
-            let dev = std::fs::File::open(format!("/dev/{tty}")).ok()?;
-            use std::os::fd::AsRawFd;
-            return fd_size(dev.as_raw_fd());
+        let line = ps(pid)?;
+        let mut f = line.split_whitespace();
+        let (ppid, name) = (f.next()?, f.next()?);
+        if !name.trim_matches(['?', '-']).is_empty() {
+            return tty(name);
         }
         pid = ppid.parse().ok()?;
     }
@@ -257,5 +273,40 @@ mod tests {
         }
         assert!(!resized());
         assert!(!suspending());
+    }
+
+    #[test]
+    fn the_nearest_ancestor_with_a_terminal_is_measured() {
+        let ps = |pid: u32| -> Option<String> {
+            match pid {
+                10 => Some(" 9 ?\n".into()),
+                9 => Some(" 8 ??\n".into()),
+                8 => Some(" 1 pts/3\n".into()),
+                7 => Some("".into()),
+                6 => Some(" 5\n".into()),
+                5 => Some(" x ?\n".into()),
+                4 => Some(" 1 -\n".into()),
+                _ => None,
+            }
+        };
+        let tty = |name: &str| (name == "pts/3").then_some((120, 40));
+        assert_eq!(ancestor_size_with(10, &ps, &tty), Some((120, 40)));
+        assert_eq!(ancestor_size_with(7, &ps, &tty), None, "no answer from ps");
+        assert_eq!(ancestor_size_with(6, &ps, &tty), None, "no terminal column");
+        assert_eq!(
+            ancestor_size_with(5, &ps, &tty),
+            None,
+            "an unreadable parent"
+        );
+        assert_eq!(
+            ancestor_size_with(4, &ps, &tty),
+            None,
+            "init has no terminal"
+        );
+        assert_eq!(ancestor_size_with(3, &ps, &tty), None, "a process gone");
+        assert_eq!(ancestor_size_with(1, &ps, &tty), None);
+        assert!(ps_line(std::process::id()).is_some());
+        assert_eq!(tty_size("no-such-terminal"), None);
+        assert_eq!(tty_size("null"), None, "a device that is no terminal");
     }
 }

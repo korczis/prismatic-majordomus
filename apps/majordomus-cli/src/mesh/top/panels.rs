@@ -1244,4 +1244,61 @@ mod tests {
         let h = header(&m, 60, &["PAUSED".into()]);
         assert!(h.iter().all(|l| crate::environment::text::width(l) == 60));
     }
+
+    #[test]
+    fn every_panel_has_its_other_side() {
+        let v = View::default();
+        let empty = Overview::derive(
+            Collection::default(),
+            &Options::default(),
+            &Store::default(),
+        );
+        let net = all(&empty, &v, '3');
+        assert!(
+            net.contains("nodes ? · trusted ?") && !net.contains("refused"),
+            "{net}"
+        );
+        let mut m = overview();
+        m.machines[0].versions = vec![("1.4.0".into(), 2)];
+        m.machines[1].versions.clear();
+        m.node_versions.remove(&m.machines[1].node.clone());
+        m.sources.runs = Some(serde_json::json!([{"status": "completed", "name": "x"}]));
+        m.master_runs = vec![super::super::model::MasterRun {
+            name: "ci".into(),
+            conclusion: "failure".into(),
+            id: 7,
+            at: None,
+        }];
+        m.sources.monitor = Some(
+            serde_json::json!({"signals": [{"source": "mesh", "kind": "k"}, {"source": "mesh", "kind": "k"}]}),
+        );
+        m.sources.blackboard = Some(serde_json::json!({"complete": true}));
+        let host = m.history[0]
+            .load
+            .keys()
+            .next()
+            .cloned()
+            .unwrap_or_else(|| "alpha".into());
+        m.history = vec![
+            super::super::model::Sample {
+                load: [(host.clone(), Some(1.0))].into(),
+                ..Default::default()
+            },
+            super::super::model::Sample {
+                load: [(host, None)].into(),
+                ..Default::default()
+            },
+        ];
+        assert!(all(&m, &v, '1').contains("1.4.0×2"));
+        assert!(all(&m, &v, '1').contains(" —  "), "{}", all(&m, &v, '1'));
+        let gh = all(&m, &v, '7');
+        assert!(gh.contains("✗ci run 7 ? ago") && gh.contains("?  "), "{gh}");
+        assert!(
+            all(&m, &v, '9').contains("??:?? · mesh   k                ×2"),
+            "{}",
+            all(&m, &v, '9')
+        );
+        assert!(all(&m, &v, '0').contains("—"), "{}", all(&m, &v, '0'));
+        assert!(all(&m, &v, 'b').contains("✓ complete"));
+    }
 }

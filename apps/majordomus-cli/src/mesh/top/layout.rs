@@ -78,10 +78,9 @@ pub fn vstack(parts: &[(String, Vec<String>)], width: usize, h: usize) -> Vec<St
         *last += spare;
     }
     let mut out = Vec::new();
+    // every box is given at least its frame: a part has two lines of frame at the least
     for ((t, ls), a) in parts.iter().zip(alloc) {
-        if a >= 2 {
-            out.extend(boxh(t, ls, width, a));
-        }
+        out.extend(boxh(t, ls, width, a));
     }
     out.resize(out.len().max(h), " ".repeat(width));
     out.truncate(h);
@@ -262,6 +261,11 @@ mod tests {
             3,
             "too short for both: still exact"
         );
+        assert_eq!(
+            vstack(&[], 20, 2),
+            [" ".repeat(20), " ".repeat(20)],
+            "nothing to stack: blank rows"
+        );
     }
 
     use super::super::colour::{colourise, diff_mark, strip, Depth};
@@ -314,6 +318,11 @@ mod tests {
         assert!(
             small.contains("[n] NOW") && !small.contains("[0] SPARKLINES"),
             "{small}"
+        );
+        let short = super::grid(&m, &view, 160, 20);
+        assert!(
+            short.len() <= 20,
+            "a grid too short for its last row leaves it out"
         );
         let tall = page(&m, &view, 200, 70, None, &[], None).join("\n");
         assert!(

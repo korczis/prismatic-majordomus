@@ -2699,6 +2699,17 @@ pub fn module() -> ModuleDescriptor {
 
 #[cfg(test)]
 mod tests {
+    /// The overview's one benchmark case reads and records nothing: the page's own runs are
+    /// what record a minute.
+    #[test]
+    fn the_overview_names_one_read_only_case() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = crate::monitor::testing::context(&repo);
+        let cases = OverviewInput::benchmark_cases(&CaseContext::of(&ctx));
+        assert_eq!(cases.len(), 1);
+        assert_eq!(cases[0].input.record, Some(false));
+    }
+
     use super::*;
 
     /// The declaration is the only place these names exist; this is the assertion a

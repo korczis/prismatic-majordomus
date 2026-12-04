@@ -267,15 +267,17 @@ fn probe_all(cfg: &Config, hosts: &[String]) -> BTreeMap<String, Probe> {
 /// This machine's short host name, lower case.
 pub fn hostname() -> String {
     let mut buf = [0u8; 256];
-    // SAFETY: gethostname writes at most the given length into the buffer, which it owns.
-    let ok = unsafe { libc::gethostname(buf.as_mut_ptr().cast(), buf.len()) } == 0;
+    // SAFETY: gethostname writes at most the given length into the buffer, which it owns; on
+    // failure the buffer stays zero and the name is empty.
+    unsafe { libc::gethostname(buf.as_mut_ptr().cast(), buf.len()) };
+    short_name(&buf)
+}
+
+/// The first label of a NUL-terminated host name, lower case.
+fn short_name(buf: &[u8]) -> String {
     let end = buf.iter().position(|b| *b == 0).unwrap_or(buf.len());
-    let name = if ok {
-        String::from_utf8_lossy(&buf[..end]).into_owned()
-    } else {
-        String::new()
-    };
-    name.split('.').next().unwrap_or("").to_lowercase()
+    let name = String::from_utf8_lossy(&buf[..end]);
+    name.split('.').next().unwrap_or_default().to_lowercase()
 }
 
 /// A machine's counters over batch-mode ssh, or why there are none.
@@ -438,43 +440,7 @@ fn merges(cfg: &Config) -> Vec<u64> {
 /// master's head and the last release, from GitHub, else from the local `origin/master`.
 fn git_facts(cfg: &Config) -> Option<GitFacts> {
     let worktrees = cfg.out(&["git", "worktree", "list"], 40).lines().count() as u64;
-    if let Some(g) = github_facts(cfg) {
-        return Some(GitFacts { worktrees, ..g });
-    }
     let head = cfg.out(
-        &["git", "log", "-1", "--format=%h|%ct|%s", "origin/master"],
-        40,
-    );
-    let mut f = head.trim().splitn(3, '|');
-    let (sha, at, subject) = (f.next()?, f.next()?, f.next()?);
-    let tag = cfg.out(
-        &["git", "describe", "--tags", "--abbrev=0", "origin/master"],
-        40,
-    );
-    let tag = tag.trim().to_string();
-    let since = if tag.is_empty() {
-        None
-    } else {
-        let range = format!("{tag}..origin/master");
-        cfg.out(&["git", "rev-list", "--count", &range], 40)
-            .trim()
-            .parse()
-            .ok()
-    };
-    Some(GitFacts {
-        sha: sha.to_string(),
-        at: at.parse().ok()?,
-        subject: subject.to_string(),
-        tag,
-        since_tag: since,
-        worktrees,
-        via: "git".into(),
-    })
-}
-
-/// master's head and the last release from GitHub.
-fn github_facts(cfg: &Config) -> Option<GitFacts> {
-    let head = cfg.json(
         &[
             "gh",
             "api",
@@ -484,46 +450,76 @@ fn github_facts(cfg: &Config) -> Option<GitFacts> {
              subject: (.commit.message | split(\"\\n\")[0])}",
         ],
         20,
-    )?;
-    let sha = head
-        .get("sha")
-        .and_then(Value::as_str)
-        .filter(|s| !s.is_empty())?;
-    let at = crate::peers::parse_rfc3339(head.get("at").and_then(Value::as_str)?)?;
-    let tag = cfg
-        .run(
-            &[
-                "gh",
-                "api",
-                "repos/{owner}/{repo}/releases/latest",
-                "--jq",
-                ".tag_name",
-            ],
-            Duration::from_secs(20),
-        )
-        .map(|(o, _)| o.trim().to_string())
-        .unwrap_or_default();
-    let since = if tag.is_empty() {
-        None
-    } else {
-        let compare = format!("repos/{{owner}}/{{repo}}/compare/{tag}...master");
-        cfg.out(&["gh", "api", &compare, "--jq", ".ahead_by"], 20)
-            .trim()
-            .parse()
-            .ok()
-    };
+    );
+    let tag = cfg.out(
+        &[
+            "gh",
+            "api",
+            "repos/{owner}/{repo}/releases/latest",
+            "--jq",
+            ".tag_name",
+        ],
+        20,
+    );
+    // with no tag the comparison names no ref, fails, and says nothing
+    let compare = format!("repos/{{owner}}/{{repo}}/compare/{}...master", tag.trim());
+    let ahead = cfg.out(&["gh", "api", &compare, "--jq", ".ahead_by"], 20);
+    if let Some(g) = github_facts(&head, &tag, &ahead) {
+        return Some(GitFacts { worktrees, ..g });
+    }
+    let head = cfg.out(
+        &["git", "log", "-1", "--format=%h|%ct|%s", "origin/master"],
+        40,
+    );
+    let tag = cfg.out(
+        &["git", "describe", "--tags", "--abbrev=0", "origin/master"],
+        40,
+    );
+    let range = format!("{}..origin/master", tag.trim());
+    let since = cfg.out(&["git", "rev-list", "--count", &range], 40);
+    local_facts(&head, &tag, &since).map(|g| GitFacts { worktrees, ..g })
+}
+
+/// master's head and the last release as GitHub answered them: the head as the JSON its
+/// `--jq` made, the release's tag and how far master is ahead of it.
+pub fn github_facts(head: &str, tag: &str, ahead: &str) -> Option<GitFacts> {
+    let head: Value = serde_json::from_str(head).ok()?;
+    let sha = head.get("sha")?.as_str()?;
+    if sha.is_empty() {
+        return None;
+    }
+    let at = crate::peers::parse_rfc3339(head.get("at")?.as_str()?)?;
     Some(GitFacts {
         sha: sha.to_string(),
         at,
-        subject: head
-            .get("subject")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string(),
-        tag,
-        since_tag: since,
+        subject: text_of(&head, "subject"),
+        tag: tag.trim().to_string(),
+        since_tag: ahead.trim().parse().ok(),
         worktrees: 0,
         via: "github".into(),
+    })
+}
+
+fn text_of(v: &Value, key: &str) -> String {
+    v.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// master's head and the last release as the local `origin/master` knows them: `git log`'s
+/// `%h|%ct|%s`, `git describe`'s tag and `git rev-list --count`'s answer.
+pub fn local_facts(head: &str, tag: &str, since: &str) -> Option<GitFacts> {
+    let (sha, rest) = head.trim().split_once('|')?;
+    let (at, subject) = rest.split_once('|')?;
+    Some(GitFacts {
+        sha: sha.to_string(),
+        at: at.parse().ok()?,
+        subject: subject.to_string(),
+        tag: tag.trim().to_string(),
+        since_tag: since.trim().parse().ok(),
+        worktrees: 0,
+        via: "git".into(),
     })
 }
 
@@ -541,37 +537,58 @@ fn local_stats(cfg: &Config) -> HostStats {
         via: "local".into(),
         ..HostStats::default()
     };
-    if let Ok(meminfo) = std::fs::read_to_string(cfg.proc_dir.join("meminfo")) {
-        let kv = |k: &str| -> Option<f64> {
-            let line = meminfo.lines().find(|l| l.starts_with(&format!("{k}:")))?;
-            line.split_whitespace().nth(1)?.parse().ok()
-        };
-        if let (Some(avail), Some(total)) = (kv("MemAvailable"), kv("MemTotal")) {
-            st.mem_used_pct = Some((100.0 - 100.0 * avail / total.max(1.0)).round());
+    match std::fs::read_to_string(cfg.proc_dir.join("meminfo")) {
+        Ok(meminfo) => {
+            st.mem_used_pct = meminfo_used(&meminfo);
+            let uptime = std::fs::read_to_string(cfg.proc_dir.join("uptime")).unwrap_or_default();
+            st.up_s = first_number(&uptime);
         }
-        st.up_s = std::fs::read_to_string(cfg.proc_dir.join("uptime"))
-            .ok()
-            .and_then(|u| u.split_whitespace().next()?.parse().ok());
-    } else {
-        let pressure = cfg.out(&["memory_pressure"], 10);
-        st.mem_used_pct = pressure
-            .split("free percentage: ")
-            .nth(1)
-            .and_then(|r| r.split('%').next()?.trim().parse::<f64>().ok())
-            .map(|free| 100.0 - free);
-        let boot = cfg.out(&["sysctl", "-n", "kern.boottime"], 10);
-        st.up_s = boot
-            .split("sec = ")
-            .nth(1)
-            .and_then(|r| {
-                r.split(|c: char| !c.is_ascii_digit())
-                    .next()?
-                    .parse::<u64>()
-                    .ok()
-            })
-            .map(|b| now().saturating_sub(b) as f64);
+        Err(_) => {
+            st.mem_used_pct = pressure_used(&cfg.out(&["memory_pressure"], 10));
+            st.up_s = boot_age(&cfg.out(&["sysctl", "-n", "kern.boottime"], 10), now());
+        }
     }
     st
+}
+
+/// Memory used, in percent, from Linux's `/proc/meminfo`.
+pub fn meminfo_used(meminfo: &str) -> Option<f64> {
+    let kv = |k: &str| -> Option<f64> {
+        let line = meminfo.lines().find(|l| l.starts_with(&format!("{k}:")))?;
+        first_number(&line[k.len() + 1..])
+    };
+    let (avail, total) = (kv("MemAvailable")?, kv("MemTotal")?);
+    Some((100.0 - 100.0 * avail / total.max(1.0)).round())
+}
+
+/// The first number of a text (`/proc/uptime`'s seconds since boot).
+pub fn first_number(text: &str) -> Option<f64> {
+    text.split_whitespace().next()?.parse().ok()
+}
+
+/// Memory used, in percent, from macOS's `memory_pressure`.
+pub fn pressure_used(text: &str) -> Option<f64> {
+    let rest = text.split("free percentage: ").nth(1)?;
+    let free: f64 = rest
+        .split('%')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .parse()
+        .ok()?;
+    Some(100.0 - free)
+}
+
+/// Seconds since boot from macOS's `sysctl -n kern.boottime` (`{ sec = 1764000000, … }`).
+pub fn boot_age(text: &str, now: u64) -> Option<f64> {
+    let rest = text.split("sec = ").nth(1)?;
+    let boot: u64 = rest
+        .split(|c: char| !c.is_ascii_digit())
+        .next()
+        .unwrap_or_default()
+        .parse()
+        .ok()?;
+    Some(now.saturating_sub(boot) as f64)
 }
 
 /// Free space for an unprivileged user on the file system holding `path`, in GiB.
@@ -662,5 +679,147 @@ mod tests {
         assert!(disk_free_g(Path::new("/")).is_some());
         assert!(disk_free_g(Path::new("/no/such/dir")).is_none());
         assert!(disk_free_g(Path::new("a\0b")).is_none());
+    }
+
+    #[test]
+    fn every_malformed_probe_answer_is_unreadable() {
+        let good = [
+            "8",
+            "25.00 8.00",
+            "16000 15000",
+            "/dev/sda1 100 50 5242880 1% /",
+            "100.5 7",
+            "end",
+        ];
+        let bad: [(usize, &str); 10] = [
+            (2, "16000"),
+            (2, "x 15000"),
+            (2, "16000 y"),
+            (0, "eight"),
+            (1, "high"),
+            (3, "/dev/sda1 100"),
+            (3, "/dev/sda1 100 50 lots"),
+            (4, "long"),
+            (1, " "),
+            (4, " "),
+        ];
+        for (at, line) in bad {
+            let mut lines = good.map(String::from);
+            lines[at] = line.to_string();
+            let p = parse_probe(&lines.join("\n"), "");
+            assert_eq!(p.err.as_deref(), Some("unreadable answer"), "{at}: {line}");
+        }
+    }
+
+    #[test]
+    fn master_and_the_release_are_read_from_either_answer() {
+        let head = r#"{"sha": "abc1234def0", "at": "2026-12-03T12:00:00Z", "subject": "Merge #1"}"#;
+        let g = github_facts(head, "v1.4.0\n", "3\n").unwrap();
+        assert_eq!(
+            (g.sha.as_str(), g.tag.as_str(), g.since_tag, g.via.as_str()),
+            ("abc1234def0", "v1.4.0", Some(3), "github")
+        );
+        assert_eq!(github_facts(head, "", "").unwrap().since_tag, None);
+        for bad in [
+            "",
+            "[]",
+            r#"{"at": "x"}"#,
+            r#"{"sha": 1}"#,
+            r#"{"sha": ""}"#,
+            r#"{"sha": "a"}"#,
+            r#"{"sha": "a", "at": 5}"#,
+            r#"{"sha": "a", "at": "yesterday"}"#,
+        ] {
+            assert!(github_facts(bad, "", "").is_none(), "{bad}");
+        }
+        assert_eq!(
+            github_facts(r#"{"sha": "a", "at": "2026-12-03T12:00:00Z"}"#, "", "")
+                .unwrap()
+                .subject,
+            ""
+        );
+        let l = local_facts("abc1234|1764763200|two: the newest\n", "v1.4.0\n", "1\n").unwrap();
+        assert_eq!(
+            (l.at, l.since_tag, l.via.as_str()),
+            (1_764_763_200, Some(1), "git")
+        );
+        assert_eq!(local_facts("a|1|s", "", "").unwrap().since_tag, None);
+        for bad in ["", "abc", "abc|1", "abc|x|s"] {
+            assert!(local_facts(bad, "", "").is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn this_machines_counters_are_read_on_linux_and_on_macos() {
+        assert_eq!(
+            meminfo_used("MemTotal: 1000 kB\nMemAvailable: 250 kB\n"),
+            Some(75.0)
+        );
+        for bad in [
+            "",
+            "MemTotal: 1000 kB\n",
+            "MemAvailable: 250 kB\n",
+            "MemTotal 1000\nMemAvailable: 250 kB\n",
+            "MemTotal: x\nMemAvailable: 250\n",
+        ] {
+            assert_eq!(meminfo_used(bad), None, "{bad:?}");
+        }
+        assert_eq!(first_number("90000.00 100000.00\n"), Some(90_000.0));
+        assert_eq!(first_number(""), None);
+        assert_eq!(
+            pressure_used("System-wide memory free percentage: 25%"),
+            Some(75.0)
+        );
+        assert_eq!(pressure_used("nothing"), None);
+        assert_eq!(pressure_used("free percentage: many%"), None);
+        assert_eq!(boot_age("{ sec = 1000, usec = 0 }", 4600), Some(3600.0));
+        assert_eq!(boot_age("", 1), None);
+        assert_eq!(boot_age("{ sec = , usec }", 1), None);
+        assert_eq!(short_name(b"Alpha.local\0junk"), "alpha");
+        assert_eq!(short_name(b"no-terminator"), "no-terminator");
+        assert_eq!(short_name(&[0u8; 4]), "");
+    }
+
+    #[test]
+    fn the_hosts_probed_are_the_mesh_machines_online_but_this_one() {
+        let mut c = Collection {
+            hostname: "bravo".into(),
+            peers: Some(serde_json::json!({"machines": [{"node": "n0", "local": true}]})),
+            nodes: Some(serde_json::json!({"nodes": [
+                {"node_id": "n0", "endpoints": ["100.64.0.1:1"]},
+                {"node_id": "n1", "endpoints": ["100.64.0.2:1", "100.64.0.3:1", "127.0.0.1:1", "10.0.0.9:1", 5]},
+                {"node_id": "n2", "endpoints": ["100.64.0.4:1", "100.64.0.4:2"]}
+            ]})),
+            ..Collection::default()
+        };
+        c.tailnet = tailnet(
+            "100.64.0.1 alpha u@ macOS -\n100.64.0.2 bravo u@ linux -\n\
+             100.64.0.3 charlie u@ linux offline\n100.64.0.4 delta u@ linux -\n\
+             100.64.0.5 echo u@ linux active; direct notanip:41641\n\
+             100.64.0.6 golf u@ linux active; direct nocolon\n",
+        );
+        c.tailnet.insert(
+            "127.0.0.1".into(),
+            TailnetNode {
+                name: "lo".into(),
+                online: true,
+            },
+        );
+        assert_eq!(
+            mesh_hosts(&c),
+            ["delta"],
+            "this machine, itself by name, the offline and loopback are left out"
+        );
+        assert!(!c.tailnet.contains_key("notanip"));
+        c.peers = None;
+        assert_eq!(mesh_hosts(&c), ["alpha", "delta"]);
+        assert!(mesh_hosts(&Collection::default()).is_empty());
+        let env = |k: &str| (k == "PATH").then(|| "/bin".to_string());
+        let cfg = Config::from_env(&env, Path::new("/r"));
+        assert_eq!(cfg.majordomus, "majordomus", "no HOME: the one on PATH");
+        assert!(cfg
+            .path
+            .to_string_lossy()
+            .starts_with("/bin:/opt/homebrew/bin"));
     }
 }

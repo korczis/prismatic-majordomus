@@ -1486,4 +1486,81 @@ pub(crate) mod tests {
         );
         assert_eq!(m.node_versions["n2"], [("?".to_string(), 1)]);
     }
+
+    #[test]
+    fn every_rule_has_its_other_side() {
+        let mut c = collection();
+        c.hostname = String::new();
+        c.tailnet.insert(
+            "127.0.0.1".into(),
+            TailnetNode {
+                name: "lo".into(),
+                online: true,
+            },
+        );
+        c.local.as_mut().unwrap().load = Some(15.0);
+        c.probes.insert("bravo".into(), Probe::default());
+        c.runs = Some(serde_json::json!([
+            {"headBranch": "master", "status": "completed", "name": "ci", "conclusion": "success", "databaseId": 2},
+            {"headBranch": "master", "status": "completed", "name": "ci", "conclusion": "failure", "databaseId": 1}
+        ]));
+        c.blackboard = Some(serde_json::json!({"complete": true}));
+        c.git.as_mut().unwrap().tag = "v0.1.0".into();
+        c.peers.as_mut().unwrap()["machines"].as_array_mut().unwrap().push(serde_json::json!(
+            {"node": "n9", "runtimes": [{"liveness": "live", "sessions": [
+                {"state": "active", "info": {"session": "host-n9"}, "phase": "load 1 mem 1/2MiB free 3G"}]}]}
+        ));
+        let m = Overview::derive(c, &options(), &Store::default());
+        let all = texts(&m).join("\n");
+        assert!(
+            all.contains("▲ WARN load   alpha: 15.0 on 10 cores"),
+            "{all}"
+        );
+        assert!(
+            !all.contains("master failed"),
+            "the newest run of a workflow decides: {all}"
+        );
+        assert!(
+            !all.contains("board "),
+            "a complete blackboard is no finding"
+        );
+        assert!(
+            !all.contains("old    present"),
+            "nothing is older than the last tag"
+        );
+        assert!(
+            !m.names.values().any(|n| n == "lo"),
+            "a loopback address names nobody"
+        );
+        assert!(
+            !m.host_stats.contains_key("n9"),
+            "an unnamed machine's phase names no node"
+        );
+        let n9 = m.machines.iter().find(|x| x.node == "n9").unwrap();
+        assert!(n9.rtt.is_empty() && n9.versions.is_empty());
+        let local = m.local_node.clone().unwrap();
+        assert_eq!(
+            m.names[&local], "alpha",
+            "no host name: the mesh's own name"
+        );
+    }
+
+    #[test]
+    fn a_phase_that_is_not_counters_says_nothing() {
+        for bad in [
+            "load 1 mem",
+            "load 1 mem 3/4MiB",
+            "load 1 mem 3/4MiB free",
+            "load 1 mem x/4MiB free 5G",
+            "load 1 mem 3/yMiB free 5G",
+            "load 1 mem 34MiB free 5G",
+            "load 1 mem 3/4 free 5G",
+            "load 1 mem 3/4MiB free xG",
+            "load",
+            "load ",
+            "load 1",
+        ] {
+            assert_eq!(phase_stats(bad), None, "{bad}");
+        }
+    }
 }
