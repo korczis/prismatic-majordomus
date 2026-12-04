@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "8bbafae0a2e84c1522b69d4b0326ae80a81feb8c9d50ddb0443cd2f23910aeb9",
+    "fingerprint": "adc01a82331868be94fd4407498062352764e829d9b125c4d06e94372f2bb730",
     "summary": {
-      "total": 4357,
+      "total": 4358,
       "builtin": 240,
-      "declarative": 4117,
+      "declarative": 4118,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4117
+        "resource": 4118
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4127
+        "implemented": 4128
       },
       "mcp_tools": 220,
-      "mcp_resources": 4175,
+      "mcp_resources": 4176,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102486,7 +102486,7 @@
         "title": "release-record",
         "description": "Declarative objects of kind 'release-record' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "85c88f7e6419ee61fc9158a2905219852c65308419bf441e61d1a24e0c085c99",
+    "fingerprint": "3a63d29616448f1deadc843050ffdf8e2cd8dd79076d7076817a06d53179d10e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102817,7 +102817,7 @@
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 46,
+      "release-record": 47,
       "rule": 194,
       "scope": 1,
       "session": 96,
@@ -110375,7 +110375,7 @@
         "title": "Installing Majordomus",
         "path": "docs/INSTALL.md",
         "source_class": "document",
-        "bytes": 17061
+        "bytes": 17163
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION.md",
@@ -137327,6 +137327,16 @@
         "bytes": 2421
       },
       {
+        "uri": "majordomus://release-record/v1.5.0",
+        "kind": "release-record",
+        "identity": "v1.5.0",
+        "title": "v1.5.0",
+        "path": ".ai/repo/releases/v1.5.0.yaml",
+        "section": "releases",
+        "source_class": "release",
+        "bytes": 2421
+      },
+      {
         "uri": "majordomus://rule/majordomus.adr-integrity@1",
         "kind": "rule",
         "identity": "majordomus.adr-integrity@1",
@@ -148504,7 +148514,7 @@
       "identity": [
         "tag"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "rule",
