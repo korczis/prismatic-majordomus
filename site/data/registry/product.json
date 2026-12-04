@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "0bb400afddc0cc676124e8d051729a3b510decf4a960ed453108766a988aeb18",
+  "fingerprint": "c8aa5ecd8210779e90b6ba1f7823d4b2bf082b7f2030557af465dbf8cd902ab6",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 63,
+    "modules": 64,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -4953,7 +4953,7 @@
         {
           "id": "monitor",
           "title": "The monitor",
-          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
           "capabilities": [
@@ -7632,7 +7632,7 @@
         },
         {
           "name": "document",
-          "objects": 363
+          "objects": 364
         }
       ],
       "rule_refs": [
@@ -7905,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 780,
+        "mcp_resources": 781,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 777,
+        "objects": 778,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17600,6 +17600,11 @@
         ]
       },
       {
+        "id": "watchdog",
+        "title": "The watchdog",
+        "features": []
+      },
+      {
         "id": "web",
         "title": "Web surfaces",
         "features": [
@@ -19026,17 +19031,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4276,
-    "builtin": 240,
-    "declarative": 4036,
-    "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4094,
-    "http_routes": 224,
-    "cli_commands": 236,
+    "capabilities": 4281,
+    "builtin": 243,
+    "declarative": 4038,
+    "modules": 64,
+    "mcp_tools": 223,
+    "mcp_resources": 4096,
+    "http_routes": 227,
+    "cli_commands": 240,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4036,
+    "objects": 4038,
     "by_kind": {
       "adr": 172,
       "application": 5,
@@ -19049,7 +19054,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -19069,7 +19074,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
+      "test": 729,
       "use-case": 50,
       "workspace": 1
     },

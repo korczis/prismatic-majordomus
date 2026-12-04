@@ -203,7 +203,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
+      "sha256": "c2fe20f306d3412f4bfba4487857070e914e2ff101d2ee48ec8d4d1af577ff6e",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -1017,6 +1017,13 @@
       "description": "Majordomus trace: What contract this commit served; What realised this issue; The whole work graph above the branch."
     },
     {
+      "name": "mj-watchdog",
+      "path": ".claude/skills/mj-watchdog/SKILL.md",
+      "kind": "domain",
+      "source": "module:watchdog",
+      "description": "Majordomus watchdog: Recover what is safe to repeat, escalate the rest; Record the state a carrier is in; Which waiting work is stalled."
+    },
+    {
       "name": "mj-web",
       "path": ".claude/skills/mj-web/SKILL.md",
       "kind": "domain",
@@ -1110,7 +1117,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
+    "domain": 63,
     "skill": 10
   }
 }

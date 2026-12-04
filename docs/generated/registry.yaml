@@ -229,7 +229,7 @@ modules:
     capabilities: 2
   - id: monitor
     title: The monitor
-    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
+    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
     stability: experimental
     source: builtin
     capabilities: 1
@@ -363,6 +363,12 @@ modules:
     title: Traceability
     description: "Which branches and commits realised an issue, and which issue and milestone a commit served — derived from git and from the canonical project model on every call, stored nowhere. A branch names an issue when one of its path components is an issue id; a commit belongs to the issue whose branches hold it; a commit no such branch holds is reported as unattributed rather than left out, because work with no execution contract is what a traceability report exists to make visible. Pull requests are a GitHub fact and this executable makes no network call: `scripts/traceability` reads them and joins them to this answer over the branch name."
     stability: behaviorally_verified
+    source: builtin
+    capabilities: 3
+  - id: watchdog
+    title: The watchdog
+    description: "Which waiting work is stalled, on what evidence, and the bounded response to it: a deadline for each kind of wait (a queued or running run on master, a release or landing carrier in a named state, an exclusive mesh claim, landed work waiting for a release), progress rather than a heartbeat as the proof of life, one rerun of a failed trunk check that publishes nothing, and an escalation once per state on a GitHub issue and into the mesh, off the host the work runs on (I3182, I4009)."
+    stability: experimental
     source: builtin
     capabilities: 3
   - id: web
@@ -67451,6 +67457,703 @@ capabilities:
       cancellable: false
       concurrency: unrestricted
     source_path: apps/majordomus-cli/src/capability/builtin/trace.rs
+  - id: watchdog.act
+    module: watchdog
+    kind: command
+    title: "Recover what is safe to repeat, escalate the rest"
+    description: "Reads as watchdog.status does, then acts: reruns the failed jobs of a trunk check run whose first attempt failed, once (GitHub's attempt counter and this machine's ledger both bound it; a release or deploy run is never rerun), and escalates every overdue, orphaned or failed finding not escalated before in the same state — one comment on the open issue labelled `watchdog` (opened when there is none) with a marker per finding, the `stalled` label on that issue while anything is stalled and off it once nothing is, and a review request into the mesh when this process holds it. `dry_run` says what it would do and does nothing."
+    input:
+      name: ActInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          dry_run:
+            type: boolean
+            description: Say what would be done and do nothing.
+            default: false
+          mention:
+            type:
+              - string
+              - "null"
+            description: "The GitHub login an escalation names, so that its owner is notified (default: the\nrepository's owner)."
+          observed:
+            type:
+              - string
+              - "null"
+            description: "Act on this snapshot instead of the sources; only with `dry_run`."
+        description: "The input of `watchdog.act`."
+        title: ActInput
+    output:
+      name: WatchdogReport
+      schema:
+        type: object
+        properties:
+          at:
+            type: string
+            description: "When it was judged, RFC 3339."
+          summary:
+            type: string
+            description: "One sentence: how many pieces of work are stalled."
+          stalled:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many findings are not merely waiting.
+          findings:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogFinding"
+            description: "Every piece of waiting work, stalled first."
+          sources:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogSource"
+            description: "Each source, read or not and why."
+          deadlines:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogDeadline"
+            description: The deadlines the model declares.
+          acts:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogAct"
+            description: "What `watchdog act` did; empty for `watchdog status`."
+        required:
+          - at
+          - summary
+          - stalled
+          - findings
+          - sources
+          - deadlines
+        description: "The watchdog's answer: every finding, how each source was read, the deadlines it was\njudged by and, after `watchdog act`, what was done."
+        title: WatchdogReport
+        "$defs":
+          WatchdogFinding:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "A key that stays the same while the work stays in the same state: what an escalation\nis deduplicated by (`trunk_run:47113579011:queued`)."
+              kind:
+                "$ref": "#/$defs/WatchdogStallKind"
+                description: The kind of work.
+              subject:
+                type: string
+                description: "What it is, one line."
+              state:
+                type: string
+                description: The state it is in.
+              standing:
+                "$ref": "#/$defs/WatchdogStanding"
+                description: Where it stands.
+              age_seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long it has been in that state, in seconds."
+              deadline_seconds:
+                type:
+                  - integer
+                  - "null"
+                format: uint64
+                minimum: 0
+                description: "How long it may be, in seconds; absent where the source decides (a suspended claim)."
+              action:
+                "$ref": "#/$defs/WatchdogAction"
+                description: What the watchdog does about it.
+              evidence:
+                type: string
+                description: "What decided it, one line."
+              reproduce:
+                type: string
+                description: The command that shows it again.
+              link:
+                type:
+                  - string
+                  - "null"
+                description: Where to look.
+            required:
+              - key
+              - kind
+              - subject
+              - state
+              - standing
+              - age_seconds
+              - action
+              - evidence
+              - reproduce
+            description: "One piece of waiting work, judged."
+          WatchdogStallKind:
+            oneOf:
+              - type: string
+                const: trunk_run
+                description: "A workflow run on the trunk, queued or running; done when GitHub says `completed`."
+              - type: string
+                const: carrier
+                description: A release or landing carrier in a named state; done when it records its end.
+              - type: string
+                const: claim
+                description: "An exclusive mesh claim; done when it is released. Its holder's progress is the\nsession's beat, judged by the mesh itself (I3990)."
+              - type: string
+                const: release
+                description: Landed work past the last release; done when a release is tagged.
+            description: The kind of waiting work a finding is about.
+          WatchdogStanding:
+            oneOf:
+              - type: string
+                const: waiting
+                description: "Moving, or waiting within its deadline."
+              - type: string
+                const: failed
+                description: "Finished and failed: a retry or a person decides what comes next."
+              - type: string
+                const: orphaned
+                description: Its holder is gone and it never recorded its end.
+              - type: string
+                const: overdue
+                description: Past its deadline in the state it is in.
+            description: Where one piece of waiting work stands.
+          WatchdogAction:
+            oneOf:
+              - type: object
+                properties:
+                  do:
+                    type: string
+                    const: nothing
+                required:
+                  - do
+                description: "Nothing: the work is within its deadline."
+              - type: object
+                properties:
+                  run:
+                    type: integer
+                    format: uint64
+                    minimum: 0
+                    description: "The run's id."
+                  do:
+                    type: string
+                    const: rerun_failed
+                required:
+                  - do
+                  - run
+                description: "Rerun the failed jobs of this run, once."
+              - type: object
+                properties:
+                  do:
+                    type: string
+                    const: escalate
+                required:
+                  - do
+                description: "Tell the owner, off the host the work runs on."
+            description: "What the watchdog does about a finding. The only automatic recovery is a rerun of the\nfailed jobs of a trunk run that has never been retried and publishes nothing; everything\nelse is escalated to a person."
+          WatchdogSource:
+            type: object
+            properties:
+              source:
+                type: string
+                description: "`github`, `carriers`, `mesh` or `release`."
+              read:
+                type: boolean
+                description: Whether it was read.
+              detail:
+                type: string
+                description: "Why not, or what was read."
+            required:
+              - source
+              - read
+              - detail
+            description: Whether one source could be read.
+          WatchdogDeadline:
+            type: object
+            properties:
+              kind:
+                "$ref": "#/$defs/WatchdogStallKind"
+                description: The kind it applies to.
+              state:
+                type: string
+                description: "The state, as the source names it (`queued`, `in_progress`, a carrier's state, ...)."
+              seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long the work may stay in that state, in seconds."
+              done_when:
+                type: string
+                description: What says the work is done.
+              why:
+                type: string
+                description: Why the deadline is that long.
+            required:
+              - kind
+              - state
+              - seconds
+              - done_when
+              - why
+            description: "The deadline one state of one kind is held to, and why it is that long."
+          WatchdogAct:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "The finding's key."
+              did:
+                type: string
+                description: "`rerun`, `escalated`, `already` (escalated or rerun before), `planned` (a dry run) or\n`failed`."
+              detail:
+                type: string
+                description: "Where, or why not."
+            required:
+              - key
+              - did
+              - detail
+            description: What was done about one finding.
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::watchdog
+    exposure:
+      mcp:
+        tool: majordomus_watchdog_act
+      http:
+        method: POST
+        path: /api/v1/watchdog/act
+      cli:
+        path:
+          - watchdog
+          - act
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - watchdog
+      - liveness
+      - recovery
+    benchmark:
+      policy: waived
+      reason: destructive
+    cache:
+      policy: disabled
+    execution:
+      effect: process_state
+      cancellable: false
+      concurrency: serial
+    source_path: apps/majordomus-cli/src/capability/builtin/watchdog.rs
+  - id: watchdog.carrier
+    module: watchdog
+    kind: command
+    title: Record the state a carrier is in
+    description: "Records a release or landing carrier's state, the deadline it declares for that state, its process and its mesh session in this user's state directory, where watchdog.status reads it. Recording the state it is already in keeps the moment it entered it: a beat is not progress, so a carrier that repeats one state past its deadline reads overdue. `done` records its end."
+    input:
+      name: WatchdogCarrierInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          name:
+            type: string
+            description: "The carrier's name: `release-v1.5.0`, `landing-3430`. Letters, digits, `.`, `-`, `_`."
+          state:
+            type:
+              - string
+              - "null"
+            description: "The state it is entering or is in, one line. Absent with `done`."
+          deadline:
+            type:
+              - string
+              - "null"
+            description: "How long it may stay in that state: seconds, or `90m`, `4h`. Default 3h."
+          pid:
+            type:
+              - integer
+              - "null"
+            format: uint32
+            minimum: 0
+            description: "The process that carries it (default: none recorded)."
+          session:
+            type:
+              - string
+              - "null"
+            description: The mesh session it beats and claims under.
+          done:
+            type: boolean
+            description: "The carrier has finished; its record stays, read as done."
+            default: false
+        required:
+          - name
+        description: What a carrier asks to record.
+        title: WatchdogCarrierInput
+    output:
+      name: WatchdogCarrierRecorded
+      schema:
+        type: object
+        properties:
+          record:
+            "$ref": "#/$defs/WatchdogCarrier"
+            description: The record as it now stands.
+          path:
+            type: string
+            description: Where it is kept.
+          progressed:
+            type: boolean
+            description: "Whether the state changed: a repeated state is a beat, not progress."
+        required:
+          - record
+          - path
+          - progressed
+        description: "What was recorded, and whether it was progress."
+        title: WatchdogCarrierRecorded
+        "$defs":
+          WatchdogCarrier:
+            type: object
+            properties:
+              name:
+                type: string
+                description: "The carrier's name: `release-v1.5.0`, `landing-3430`."
+              state:
+                type: string
+                description: "The state it is in, one line: `waiting for master ci`."
+              entered:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "When it entered that state, Unix seconds: its last progress."
+              deadline:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long it may stay in it, in seconds."
+              pid:
+                type:
+                  - integer
+                  - "null"
+                format: uint32
+                minimum: 0
+                description: "The process that carries it, on the machine that wrote the record."
+              host:
+                type: string
+                description: The machine that wrote the record.
+                default: ""
+              done:
+                type: boolean
+                description: Whether it recorded its end; a finished carrier is no finding.
+                default: false
+              session:
+                type:
+                  - string
+                  - "null"
+                description: The mesh session it beats and claims under.
+            required:
+              - name
+              - state
+              - entered
+              - deadline
+            description: "A carrier's record: the state it is in, since when, how long it may stay, and the\nprocess that carries it."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::watchdog
+    exposure:
+      mcp:
+        tool: majordomus_watchdog_carrier
+      http:
+        method: POST
+        path: /api/v1/watchdog/carrier
+      cli:
+        path:
+          - watchdog
+          - carrier
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - watchdog
+      - liveness
+      - release
+    benchmark:
+      policy: waived
+      reason: destructive
+    cache:
+      policy: disabled
+    execution:
+      effect: process_state
+      cancellable: false
+      concurrency: serial
+    source_path: apps/majordomus-cli/src/capability/builtin/watchdog.rs
+  - id: watchdog.status
+    module: watchdog
+    kind: query
+    title: Which waiting work is stalled
+    description: "Every queued or running workflow run on master, every failed one whose workflow has not since passed, every carrier record of this machine, every exclusive mesh claim and the release currency, each judged against the deadline of its own kind and state: waiting, failed, orphaned (its process is gone and it never recorded its end) or overdue, with its age, deadline, evidence, the command that shows it again and what `watchdog.act` would do. A source that cannot be read is listed with its reason, never answered as quiet. Reads only; `observed` replays a snapshot."
+    input:
+      name: StatusInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          observed:
+            type:
+              - string
+              - "null"
+            description: "Judge this snapshot (a file inside the repository) instead of reading the sources:\nwhat a fixture replays."
+        description: "The input of `watchdog.status`."
+        title: StatusInput
+    output:
+      name: WatchdogReport
+      schema:
+        type: object
+        properties:
+          at:
+            type: string
+            description: "When it was judged, RFC 3339."
+          summary:
+            type: string
+            description: "One sentence: how many pieces of work are stalled."
+          stalled:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many findings are not merely waiting.
+          findings:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogFinding"
+            description: "Every piece of waiting work, stalled first."
+          sources:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogSource"
+            description: "Each source, read or not and why."
+          deadlines:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogDeadline"
+            description: The deadlines the model declares.
+          acts:
+            type: array
+            items:
+              "$ref": "#/$defs/WatchdogAct"
+            description: "What `watchdog act` did; empty for `watchdog status`."
+        required:
+          - at
+          - summary
+          - stalled
+          - findings
+          - sources
+          - deadlines
+        description: "The watchdog's answer: every finding, how each source was read, the deadlines it was\njudged by and, after `watchdog act`, what was done."
+        title: WatchdogReport
+        "$defs":
+          WatchdogFinding:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "A key that stays the same while the work stays in the same state: what an escalation\nis deduplicated by (`trunk_run:47113579011:queued`)."
+              kind:
+                "$ref": "#/$defs/WatchdogStallKind"
+                description: The kind of work.
+              subject:
+                type: string
+                description: "What it is, one line."
+              state:
+                type: string
+                description: The state it is in.
+              standing:
+                "$ref": "#/$defs/WatchdogStanding"
+                description: Where it stands.
+              age_seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long it has been in that state, in seconds."
+              deadline_seconds:
+                type:
+                  - integer
+                  - "null"
+                format: uint64
+                minimum: 0
+                description: "How long it may be, in seconds; absent where the source decides (a suspended claim)."
+              action:
+                "$ref": "#/$defs/WatchdogAction"
+                description: What the watchdog does about it.
+              evidence:
+                type: string
+                description: "What decided it, one line."
+              reproduce:
+                type: string
+                description: The command that shows it again.
+              link:
+                type:
+                  - string
+                  - "null"
+                description: Where to look.
+            required:
+              - key
+              - kind
+              - subject
+              - state
+              - standing
+              - age_seconds
+              - action
+              - evidence
+              - reproduce
+            description: "One piece of waiting work, judged."
+          WatchdogStallKind:
+            oneOf:
+              - type: string
+                const: trunk_run
+                description: "A workflow run on the trunk, queued or running; done when GitHub says `completed`."
+              - type: string
+                const: carrier
+                description: A release or landing carrier in a named state; done when it records its end.
+              - type: string
+                const: claim
+                description: "An exclusive mesh claim; done when it is released. Its holder's progress is the\nsession's beat, judged by the mesh itself (I3990)."
+              - type: string
+                const: release
+                description: Landed work past the last release; done when a release is tagged.
+            description: The kind of waiting work a finding is about.
+          WatchdogStanding:
+            oneOf:
+              - type: string
+                const: waiting
+                description: "Moving, or waiting within its deadline."
+              - type: string
+                const: failed
+                description: "Finished and failed: a retry or a person decides what comes next."
+              - type: string
+                const: orphaned
+                description: Its holder is gone and it never recorded its end.
+              - type: string
+                const: overdue
+                description: Past its deadline in the state it is in.
+            description: Where one piece of waiting work stands.
+          WatchdogAction:
+            oneOf:
+              - type: object
+                properties:
+                  do:
+                    type: string
+                    const: nothing
+                required:
+                  - do
+                description: "Nothing: the work is within its deadline."
+              - type: object
+                properties:
+                  run:
+                    type: integer
+                    format: uint64
+                    minimum: 0
+                    description: "The run's id."
+                  do:
+                    type: string
+                    const: rerun_failed
+                required:
+                  - do
+                  - run
+                description: "Rerun the failed jobs of this run, once."
+              - type: object
+                properties:
+                  do:
+                    type: string
+                    const: escalate
+                required:
+                  - do
+                description: "Tell the owner, off the host the work runs on."
+            description: "What the watchdog does about a finding. The only automatic recovery is a rerun of the\nfailed jobs of a trunk run that has never been retried and publishes nothing; everything\nelse is escalated to a person."
+          WatchdogSource:
+            type: object
+            properties:
+              source:
+                type: string
+                description: "`github`, `carriers`, `mesh` or `release`."
+              read:
+                type: boolean
+                description: Whether it was read.
+              detail:
+                type: string
+                description: "Why not, or what was read."
+            required:
+              - source
+              - read
+              - detail
+            description: Whether one source could be read.
+          WatchdogDeadline:
+            type: object
+            properties:
+              kind:
+                "$ref": "#/$defs/WatchdogStallKind"
+                description: The kind it applies to.
+              state:
+                type: string
+                description: "The state, as the source names it (`queued`, `in_progress`, a carrier's state, ...)."
+              seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long the work may stay in that state, in seconds."
+              done_when:
+                type: string
+                description: What says the work is done.
+              why:
+                type: string
+                description: Why the deadline is that long.
+            required:
+              - kind
+              - state
+              - seconds
+              - done_when
+              - why
+            description: "The deadline one state of one kind is held to, and why it is that long."
+          WatchdogAct:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "The finding's key."
+              did:
+                type: string
+                description: "`rerun`, `escalated`, `already` (escalated or rerun before), `planned` (a dry run) or\n`failed`."
+              detail:
+                type: string
+                description: "Where, or why not."
+            required:
+              - key
+              - did
+              - detail
+            description: What was done about one finding.
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::watchdog
+    exposure:
+      mcp:
+        tool: majordomus_watchdog_status
+      http:
+        method: GET
+        path: /api/v1/watchdog
+      cli:
+        path:
+          - watchdog
+          - status
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - watchdog
+      - monitor
+      - liveness
+      - observability
+    benchmark:
+      policy: waived
+      reason: external_dependency
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+      local_only: true
+    source_path: apps/majordomus-cli/src/capability/builtin/watchdog.rs
   - id: web.surfaces
     module: web
     kind: query

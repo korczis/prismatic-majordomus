@@ -96,7 +96,7 @@ tags:
   - name: models
     description: "The model catalogue the distribution declares — vendors, canonical model references, typed capabilities, context windows, lifecycle — and the explainable routing over it: what a stated need selects, what stands behind it, and why every excluded model fell out. Declared data; nothing here calls a model or reads a credential's value."
   - name: monitor
-    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
+    description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
   - name: objects
     description: "The declarative objects of the repository's AI layer: rules, prompts, profiles, policy, documents, milestones, issues, claims, and whatever kinds the repository adds; listed, read by URI, and searched."
   - name: obligations
@@ -139,6 +139,8 @@ tags:
     description: "Every skill the layer defines as a proven capability: whether a test names it and the evidence ledger holds a current passing run of that test, whether the site projects its page, whether a doctrine and a CI gate hold it, and whether a workflow, prompt, profile, provider template, recipe or CI workflow invokes it. All four are derived on every read and none is authored; an active skill no test names or nothing invokes is an orphan."
   - name: trace
     description: "Which branches and commits realised an issue, and which issue and milestone a commit served — derived from git and from the canonical project model on every call, stored nowhere. A branch names an issue when one of its path components is an issue id; a commit belongs to the issue whose branches hold it; a commit no such branch holds is reported as unattributed rather than left out, because work with no execution contract is what a traceability report exists to make visible. Pull requests are a GitHub fact and this executable makes no network call: `scripts/traceability` reads them and joins them to this answer over the branch name."
+  - name: watchdog
+    description: "Which waiting work is stalled, on what evidence, and the bounded response to it: a deadline for each kind of wait (a queued or running run on master, a release or landing carrier in a named state, an exclusive mesh claim, landed work waiting for a release), progress rather than a heartbeat as the proof of life, one rerun of a failed trunk check that publishes nothing, and an escalation once per state on a GitHub issue and into the mesh, off the host the work runs on (I3182, I4009)."
   - name: web
     description: "What this repository exposes over HTTP, resolved from the producers that make it rather than from a register anybody maintains: the routes the executable answers itself, the documentation build, and every generated report that declared its own mount. The same resolution serves the router, renders the home page and composes a publication."
   - name: why
@@ -14198,6 +14200,220 @@ paths:
       x-majordomus-effect: read
       x-majordomus-mcp:
         tool: majordomus_trace_issue
+  "/api/v1/watchdog":
+    get:
+      operationId: watchdog.status
+      summary: Which waiting work is stalled
+      description: "Every queued or running workflow run on master, every failed one whose workflow has not since passed, every carrier record of this machine, every exclusive mesh claim and the release currency, each judged against the deadline of its own kind and state: waiting, failed, orphaned (its process is gone and it never recorded its end) or overdue, with its age, deadline, evidence, the command that shows it again and what `watchdog.act` would do. A source that cannot be read is listed with its reason, never answered as quiet. Reads only; `observed` replays a snapshot."
+      tags:
+        - watchdog
+      parameters:
+        - name: observed
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "Judge this snapshot (a file inside the repository) instead of reading the sources:\nwhat a fixture replays."
+      responses:
+        "200":
+          description: "Which waiting work is stalled: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/WatchdogReport"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: watchdog.status
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::watchdog
+      x-majordomus-benchmark:
+        policy: waived
+        reason: external_dependency
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_watchdog_status
+      x-majordomus-cli: watchdog status
+  "/api/v1/watchdog/act":
+    post:
+      operationId: watchdog.act
+      summary: "Recover what is safe to repeat, escalate the rest"
+      description: "Reads as watchdog.status does, then acts: reruns the failed jobs of a trunk check run whose first attempt failed, once (GitHub's attempt counter and this machine's ledger both bound it; a release or deploy run is never rerun), and escalates every overdue, orphaned or failed finding not escalated before in the same state — one comment on the open issue labelled `watchdog` (opened when there is none) with a marker per finding, the `stalled` label on that issue while anything is stalled and off it once nothing is, and a review request into the mesh when this process holds it. `dry_run` says what it would do and does nothing."
+      tags:
+        - watchdog
+      requestBody:
+        required: true
+        description: "The input of `watchdog.act`."
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/ActInput"
+            examples:
+              dry-run:
+                value:
+                  dry_run: true
+      responses:
+        "200":
+          description: "Recover what is safe to repeat, escalate the rest: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/WatchdogReport"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "409":
+          description: "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "422":
+          description: "`refused`: The command was understood and turned down for the reason the message gives."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: watchdog.act
+      x-majordomus-kind: command
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::watchdog
+      x-majordomus-benchmark:
+        policy: waived
+        reason: destructive
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: process_state
+      x-majordomus-mcp:
+        tool: majordomus_watchdog_act
+      x-majordomus-cli: watchdog act
+  "/api/v1/watchdog/carrier":
+    post:
+      operationId: watchdog.carrier
+      summary: Record the state a carrier is in
+      description: "Records a release or landing carrier's state, the deadline it declares for that state, its process and its mesh session in this user's state directory, where watchdog.status reads it. Recording the state it is already in keeps the moment it entered it: a beat is not progress, so a carrier that repeats one state past its deadline reads overdue. `done` records its end."
+      tags:
+        - watchdog
+      requestBody:
+        required: true
+        description: "The input of `watchdog.carrier`."
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/WatchdogCarrierInput"
+            examples:
+              a-state:
+                value:
+                  name: bench
+                  state: waiting
+                  done: false
+      responses:
+        "200":
+          description: "Record the state a carrier is in: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/WatchdogCarrierRecorded"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "409":
+          description: "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "422":
+          description: "`refused`: The command was understood and turned down for the reason the message gives."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: watchdog.carrier
+      x-majordomus-kind: command
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::watchdog
+      x-majordomus-benchmark:
+        policy: waived
+        reason: destructive
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: process_state
+      x-majordomus-mcp:
+        tool: majordomus_watchdog_carrier
+      x-majordomus-cli: watchdog carrier
   "/api/v1/web/surfaces":
     get:
       operationId: web.surfaces
@@ -15177,6 +15393,25 @@ paths:
       x-majordomus-cli: worktree uncommitted
 components:
   schemas:
+    ActInput:
+      type: object
+      additionalProperties: false
+      properties:
+        dry_run:
+          type: boolean
+          description: Say what would be done and do nothing.
+          default: false
+        mention:
+          type:
+            - string
+            - "null"
+          description: "The GitHub login an escalation names, so that its owner is notified (default: the\nrepository's owner)."
+        observed:
+          type:
+            - string
+            - "null"
+          description: "Act on this snapshot instead of the sources; only with `dry_run`."
+      description: "The input of `watchdog.act`."
     ActiveTask:
       type: object
       properties:
@@ -50747,6 +50982,325 @@ components:
           const: repository_declaration
           description: "The capability answers from a declaration this repository keeps about its own records\n(the delivery board's lanes over this repository's milestones, share/board.yaml), and\nrefuses a record the declaration does not place. A benchmark fixture's records are in\nno such declaration, so its honest answer there is a refusal, and timing it would time\nan error path. The answer is proved over this repository by the capability's own tests."
       description: "Why an executable capability is not benchmarked. Typed, so that a waiver is a\nreviewable statement and never a convenience; `not_executable` is the registry's own\nreason for resources and is never written by hand."
+    WatchdogAct:
+      type: object
+      properties:
+        key:
+          type: string
+          description: "The finding's key."
+        did:
+          type: string
+          description: "`rerun`, `escalated`, `already` (escalated or rerun before), `planned` (a dry run) or\n`failed`."
+        detail:
+          type: string
+          description: "Where, or why not."
+      required:
+        - key
+        - did
+        - detail
+      description: What was done about one finding.
+    WatchdogAction:
+      oneOf:
+        - type: object
+          properties:
+            do:
+              type: string
+              const: nothing
+          required:
+            - do
+          description: "Nothing: the work is within its deadline."
+        - type: object
+          properties:
+            run:
+              type: integer
+              format: uint64
+              minimum: 0
+              description: "The run's id."
+            do:
+              type: string
+              const: rerun_failed
+          required:
+            - do
+            - run
+          description: "Rerun the failed jobs of this run, once."
+        - type: object
+          properties:
+            do:
+              type: string
+              const: escalate
+          required:
+            - do
+          description: "Tell the owner, off the host the work runs on."
+      description: "What the watchdog does about a finding. The only automatic recovery is a rerun of the\nfailed jobs of a trunk run that has never been retried and publishes nothing; everything\nelse is escalated to a person."
+    WatchdogCarrier:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "The carrier's name: `release-v1.5.0`, `landing-3430`."
+        state:
+          type: string
+          description: "The state it is in, one line: `waiting for master ci`."
+        entered:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "When it entered that state, Unix seconds: its last progress."
+        deadline:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "How long it may stay in it, in seconds."
+        pid:
+          type:
+            - integer
+            - "null"
+          format: uint32
+          minimum: 0
+          description: "The process that carries it, on the machine that wrote the record."
+        host:
+          type: string
+          description: The machine that wrote the record.
+          default: ""
+        done:
+          type: boolean
+          description: Whether it recorded its end; a finished carrier is no finding.
+          default: false
+        session:
+          type:
+            - string
+            - "null"
+          description: The mesh session it beats and claims under.
+      required:
+        - name
+        - state
+        - entered
+        - deadline
+      description: "A carrier's record: the state it is in, since when, how long it may stay, and the\nprocess that carries it."
+    WatchdogCarrierInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: "The carrier's name: `release-v1.5.0`, `landing-3430`. Letters, digits, `.`, `-`, `_`."
+        state:
+          type:
+            - string
+            - "null"
+          description: "The state it is entering or is in, one line. Absent with `done`."
+        deadline:
+          type:
+            - string
+            - "null"
+          description: "How long it may stay in that state: seconds, or `90m`, `4h`. Default 3h."
+        pid:
+          type:
+            - integer
+            - "null"
+          format: uint32
+          minimum: 0
+          description: "The process that carries it (default: none recorded)."
+        session:
+          type:
+            - string
+            - "null"
+          description: The mesh session it beats and claims under.
+        done:
+          type: boolean
+          description: "The carrier has finished; its record stays, read as done."
+          default: false
+      required:
+        - name
+      description: What a carrier asks to record.
+    WatchdogCarrierRecorded:
+      type: object
+      properties:
+        record:
+          "$ref": "#/components/schemas/WatchdogCarrier"
+          description: The record as it now stands.
+        path:
+          type: string
+          description: Where it is kept.
+        progressed:
+          type: boolean
+          description: "Whether the state changed: a repeated state is a beat, not progress."
+      required:
+        - record
+        - path
+        - progressed
+      description: "What was recorded, and whether it was progress."
+    WatchdogDeadline:
+      type: object
+      properties:
+        kind:
+          "$ref": "#/components/schemas/WatchdogStallKind"
+          description: The kind it applies to.
+        state:
+          type: string
+          description: "The state, as the source names it (`queued`, `in_progress`, a carrier's state, ...)."
+        seconds:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "How long the work may stay in that state, in seconds."
+        done_when:
+          type: string
+          description: What says the work is done.
+        why:
+          type: string
+          description: Why the deadline is that long.
+      required:
+        - kind
+        - state
+        - seconds
+        - done_when
+        - why
+      description: "The deadline one state of one kind is held to, and why it is that long."
+    WatchdogFinding:
+      type: object
+      properties:
+        key:
+          type: string
+          description: "A key that stays the same while the work stays in the same state: what an escalation\nis deduplicated by (`trunk_run:47113579011:queued`)."
+        kind:
+          "$ref": "#/components/schemas/WatchdogStallKind"
+          description: The kind of work.
+        subject:
+          type: string
+          description: "What it is, one line."
+        state:
+          type: string
+          description: The state it is in.
+        standing:
+          "$ref": "#/components/schemas/WatchdogStanding"
+          description: Where it stands.
+        age_seconds:
+          type: integer
+          format: uint64
+          minimum: 0
+          description: "How long it has been in that state, in seconds."
+        deadline_seconds:
+          type:
+            - integer
+            - "null"
+          format: uint64
+          minimum: 0
+          description: "How long it may be, in seconds; absent where the source decides (a suspended claim)."
+        action:
+          "$ref": "#/components/schemas/WatchdogAction"
+          description: What the watchdog does about it.
+        evidence:
+          type: string
+          description: "What decided it, one line."
+        reproduce:
+          type: string
+          description: The command that shows it again.
+        link:
+          type:
+            - string
+            - "null"
+          description: Where to look.
+      required:
+        - key
+        - kind
+        - subject
+        - state
+        - standing
+        - age_seconds
+        - action
+        - evidence
+        - reproduce
+      description: "One piece of waiting work, judged."
+    WatchdogReport:
+      type: object
+      properties:
+        at:
+          type: string
+          description: "When it was judged, RFC 3339."
+        summary:
+          type: string
+          description: "One sentence: how many pieces of work are stalled."
+        stalled:
+          type: integer
+          format: uint
+          minimum: 0
+          description: How many findings are not merely waiting.
+        findings:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WatchdogFinding"
+          description: "Every piece of waiting work, stalled first."
+        sources:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WatchdogSource"
+          description: "Each source, read or not and why."
+        deadlines:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WatchdogDeadline"
+          description: The deadlines the model declares.
+        acts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WatchdogAct"
+          description: "What `watchdog act` did; empty for `watchdog status`."
+      required:
+        - at
+        - summary
+        - stalled
+        - findings
+        - sources
+        - deadlines
+      description: "The watchdog's answer: every finding, how each source was read, the deadlines it was\njudged by and, after `watchdog act`, what was done."
+    WatchdogSource:
+      type: object
+      properties:
+        source:
+          type: string
+          description: "`github`, `carriers`, `mesh` or `release`."
+        read:
+          type: boolean
+          description: Whether it was read.
+        detail:
+          type: string
+          description: "Why not, or what was read."
+      required:
+        - source
+        - read
+        - detail
+      description: Whether one source could be read.
+    WatchdogStallKind:
+      oneOf:
+        - type: string
+          const: trunk_run
+          description: "A workflow run on the trunk, queued or running; done when GitHub says `completed`."
+        - type: string
+          const: carrier
+          description: A release or landing carrier in a named state; done when it records its end.
+        - type: string
+          const: claim
+          description: "An exclusive mesh claim; done when it is released. Its holder's progress is the\nsession's beat, judged by the mesh itself (I3990)."
+        - type: string
+          const: release
+          description: Landed work past the last release; done when a release is tagged.
+      description: The kind of waiting work a finding is about.
+    WatchdogStanding:
+      oneOf:
+        - type: string
+          const: waiting
+          description: "Moving, or waiting within its deadline."
+        - type: string
+          const: failed
+          description: "Finished and failed: a retry or a person decides what comes next."
+        - type: string
+          const: orphaned
+          description: Its holder is gone and it never recorded its end.
+        - type: string
+          const: overdue
+          description: Past its deadline in the state it is in.
+      description: Where one piece of waiting work stands.
     WhoEvidence:
       type: object
       properties:

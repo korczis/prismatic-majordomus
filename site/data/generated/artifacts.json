@@ -549,6 +549,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-watchdog/SKILL.md",
+      "schema": null,
+      "source": "module:watchdog"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-web/SKILL.md",
       "schema": null,
       "source": "module:web"
@@ -1294,6 +1301,13 @@
       "path": "docs/generated/modules/trace.md",
       "schema": null,
       "source": "the `trace` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/watchdog",
+      "format": "markdown",
+      "path": "docs/generated/modules/watchdog.md",
+      "schema": null,
+      "source": "the `watchdog` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/web",
@@ -3009,6 +3023,13 @@
       ],
       "id": "modules/trace",
       "source": "the `trace` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/watchdog",
+      "source": "the `watchdog` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

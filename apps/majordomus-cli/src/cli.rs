@@ -6942,6 +6942,50 @@ pub const EXAMPLES: &[CommandExamples] = &[
         }],
     },
     CommandExamples {
+        command: "watchdog status",
+        examples: &[ExampleDoc {
+            id: "watchdog-status-outside",
+            title: "A snapshot is replayed only from inside the repository",
+            description: "`--observed` replays a snapshot of what the watchdog judges — the trunk's runs, the carriers, the claims and the release currency — instead of reading them live, which is how case 4950 replays the stalls of 2026-12-03. A path that leaves the repository is refused as invalid input before anything is read. Without `--observed` the command reads GitHub, this machine's carrier records, the mesh and the release currency, and exits 10 when something is stalled and 12 when a source could not be read.",
+            argv: &["watchdog", "status", "--observed", "../snapshot.json"],
+            setup: &[],
+            expect: Expect::ExitCode(13),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog act",
+        examples: &[ExampleDoc {
+            id: "watchdog-act-dry-run",
+            title: "What the watchdog would do, and nothing done",
+            description: "Reads as `watchdog status` does and says, for each stalled finding, whether it would rerun the failed jobs of a trunk check once or escalate it on the `watchdog` issue and the mesh, as `/acts` beside `/findings` and `/sources`. A dry run asks GitHub nothing that writes, keeps no ledger and exits 0; a source it could not read is listed with its reason.",
+            argv: &["watchdog", "act", "--dry-run", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/summary", "/findings", "/sources", "/deadlines"]),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog carrier",
+        examples: &[ExampleDoc {
+            id: "watchdog-carrier-state",
+            title: "A carrier records the state it enters",
+            description: "Records the carrier `example-carrier` in the state `waiting for master ci` with a four-hour deadline in this user's state directory, where `watchdog status` reads it. Recording the same state again keeps the moment it was entered, so `/progressed` is true only when the state changes: a beat is not progress.",
+            argv: &["watchdog", "carrier", "--name", "example-carrier", "--state", "waiting for master ci", "--deadline", "4h", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/record/entered", "/record/deadline", "/progressed", "/path"]),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog carry",
+        examples: &[ExampleDoc {
+            id: "watchdog-carry-step",
+            title: "One state of a carrier run under the watchdog",
+            description: "Records the state, runs the command after `--`, beats on the mesh while it runs and exits with its code; a command that outlasts `--deadline` is escalated to the owner while it keeps running, and one that fails is escalated with its exit code. `--claim` would hold the landing claim; here the step succeeds at once and nothing is escalated.",
+            argv: &["watchdog", "carry", "--name", "example-carry", "--state", "a quick step", "--deadline", "1h", "--", "true"],
+            setup: &[],
+            expect: Expect::Success,
+        }],
+    },
+    CommandExamples {
         command: "layout check",
         examples: &[ExampleDoc {
             id: "layout-check-json",
