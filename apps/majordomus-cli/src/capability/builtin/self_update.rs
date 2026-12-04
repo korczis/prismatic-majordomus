@@ -119,6 +119,12 @@ pub struct UpdateReport {
     /// What running the installer came to, under `--apply`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub applied: Option<Applied>,
+    /// What became of the macOS application firewall's admission after `--apply` installed
+    /// a new release: it admits an executable by its path, and every release has its own,
+    /// so the new one is re-admitted when this process may, and the commands a person runs
+    /// are named when it may not (I5026).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub firewall: Option<crate::mesh::firewall::Readmission>,
     /// The follower of this repository's servers: the mode the declaration and this
     /// machine give it, and what it last did on this installation (ADR 0235).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -372,6 +378,13 @@ impl Round<'_> {
                         ran.and_then(|a| a.verified)
                             .unwrap_or_else(|| "verified provenance".into())
                     );
+                    // an admission the update could not carry over is said where the round
+                    // is read, with the commands that restore it (I5026)
+                    if let Some(f) = applied.as_ref().and_then(|r| r.firewall.as_ref()) {
+                        if f.state == crate::mesh::firewall::ReadmissionState::NeedsPerson {
+                            state.reason.push_str(&format!("; firewall: {}", f.detail));
+                        }
+                    }
                     state.installed = Some(v);
                     state.provenance_refused = None;
                     state.handover = Some(hand_over(&at, root, owned));
@@ -727,6 +740,7 @@ fn update_at(
         installation: located.clone().ok(),
         not_installed: located.clone().err(),
         applied: None,
+        firewall: None,
         follower: None,
         exit_code: 12,
     };
@@ -773,6 +787,7 @@ fn update_at(
         installation: located.clone().ok(),
         not_installed: located.clone().err(),
         applied: None,
+        firewall: None,
         follower: (!input.apply).then(|| follower_view(ctx, located.as_ref().ok())),
     };
     if !input.apply || !applies {
@@ -815,6 +830,16 @@ fn update_at(
         (Some(0), Some(v)) if v == wanted => 0,
         _ => 10,
     };
+    if report.exit_code == 0 {
+        if let Some(previous) = here.exe {
+            let name = previous.file_name().map_or_else(
+                || "majordomus-cli".into(),
+                |n| n.to_string_lossy().into_owned(),
+            );
+            let next = at.executable_of(wanted, &name);
+            report.firewall = Some(crate::mesh::firewall::readmit(previous, &next));
+        }
+    }
     report.applied = Some(applied);
     Ok(report)
 }
@@ -1198,6 +1223,7 @@ mod tests {
             }),
             not_installed: None,
             applied: None,
+            firewall: None,
             follower: None,
             exit_code: 0,
         }
@@ -1248,6 +1274,35 @@ mod tests {
         }
         .run(&answer);
         (state, asked.get())
+    }
+
+    #[test]
+    fn a_round_that_could_not_carry_the_firewall_admission_over_says_how_to_restore_it() {
+        use crate::mesh::firewall::{Readmission, ReadmissionState};
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path();
+        let mut done = report(Verdict::Upgrade, p);
+        done.applied = Some(applied(0, Some("1.3.0"), false));
+        done.firewall = Some(Readmission {
+            state: ReadmissionState::NeedsPerson,
+            detail: "the application firewall admitted the previous executable and not the new one; run `sudo majordomus mesh firewall apply`".into(),
+            commands: vec!["sudo socketfilterfw --add /p/versions/1.3.0/libexec/majordomus-cli".into()],
+            applied: Vec::new(),
+        });
+        let (s, _) = round(p, Some(false), 1, Verdict::Upgrade, Some(done.clone()));
+        let s = s.unwrap();
+        assert_eq!(s.installed.as_deref(), Some("1.3.0"));
+        assert!(
+            s.reason.contains("firewall: ")
+                && s.reason.contains("sudo majordomus mesh firewall apply"),
+            "{}",
+            s.reason
+        );
+        // a release the update re-admitted itself is not a thing to tell anybody
+        std::fs::remove_file(follow::state_path(p)).ok();
+        done.firewall.as_mut().unwrap().state = ReadmissionState::Readmitted;
+        let (s, _) = round(p, Some(false), 2, Verdict::Upgrade, Some(done));
+        assert!(!s.unwrap().reason.contains("firewall"));
     }
 
     #[test]

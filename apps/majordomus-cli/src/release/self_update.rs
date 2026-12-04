@@ -276,6 +276,33 @@ impl Installation {
     }
 }
 
+impl Installation {
+    /// The executable `version` runs as in this installation: the path the installer lays it
+    /// out at, `<prefix>/versions/<version>/libexec/<name>`, `name` being the running
+    /// executable's file name. An update re-admits this path in the macOS application
+    /// firewall, which admits an executable by its path (I5026).
+    ///
+    /// ```
+    /// use std::path::Path;
+    /// use majordomus_cli::release::self_update::Installation;
+    /// let at = Installation {
+    ///     prefix: "/opt/majordomus".into(),
+    ///     install_dir: "/opt/majordomus/bin".into(),
+    ///     tree: "/opt/majordomus/versions/1.4.0".into(),
+    ///     version: "1.4.0".into(),
+    /// };
+    /// assert_eq!(at.executable_of("1.5.0", "majordomus-cli"),
+    ///     Path::new("/opt/majordomus/versions/1.5.0/libexec/majordomus-cli"));
+    /// ```
+    pub fn executable_of(&self, version: &str, name: &str) -> PathBuf {
+        self.prefix
+            .join("versions")
+            .join(version)
+            .join("libexec")
+            .join(name)
+    }
+}
+
 /// The version a `share/version.txt` states, read as `bin/majordomus` reads it: the first
 /// `version=` line; comments and blank lines are not versions.
 ///

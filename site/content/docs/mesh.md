@@ -1359,6 +1359,26 @@ plan there is the server's executable allowed inbound, and a machine whose appli
 firewall is off needs nothing. Where no backend is found nothing is observed and the check
 holds as an absence, like `runtime` in a process no server runs in.
 
+**An update keeps the admission (I5026).** The application firewall admits an executable by its
+path and its code signature, and every release runs from its own
+`<prefix>/versions/<v>/libexec/majordomus-cli` with its own ad-hoc signature, so the admission of
+one release never carries over to the next. No stable path can carry it: a launcher or a symlink
+is resolved to the executable the kernel runs, and a copy kept at one path is a new signature the
+firewall's entry no longer matches. So `self update --apply`, a person's or the follower's,
+re-admits the release it installed when the previous one was admitted: as root directly,
+otherwise through `sudo -n`, which never prompts and succeeds only where sudoers allows the
+firewall's tool and nothing else without a password:
+
+```text
+<user> ALL=(root) NOPASSWD: /usr/libexec/ApplicationFirewall/socketfilterfw
+```
+
+With that line (`sudo visudo -f /etc/sudoers.d/majordomus-firewall`) an auto-updated node stays
+admitted with no person. Without it the update reports `firewall needs_person`, names the two
+`socketfilterfw` commands for the new executable, and the follower's round record carries the
+same; `mesh doctor`'s `firewall` check names the step and the sudoers line. The decision and its
+tests are `readmit` in `apps/majordomus-cli/src/mesh/firewall.rs`.
+
 **Recorded, 2026-10-08.** On lundra the report above was taken as the owner, then as root
 (`missing`, both rules, 77 and 28 drops in the window), then `sudo majordomus mesh firewall
 apply` added three rules (`Rule added`, `Rule added`, `Rule updated` — the LAN hub rule had
