@@ -263,7 +263,9 @@ ${unique.length ? part('scientific', w.scientific, `<ul class="divide-y divide-[
 
 export function renderTermIndex(report, { design, lang = 'en', versions, cssSlot = '' }) {
   const w = WORDS[lang] || WORDS.en;
-  const keys = Object.keys(TERMS).sort((a, b) => (nameOf(a, lang).localeCompare(nameOf(b, lang), lang)));
+  // letters without their marks, then code units: the same order on every machine, whatever its locale
+  const plain = new Map(Object.keys(TERMS).map((k) => [k, nameOf(k, lang).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()]));
+  const keys = [...plain.keys()].sort((a, b) => (plain.get(a) < plain.get(b) ? -1 : plain.get(a) > plain.get(b) ? 1 : 0));
   const main = `<header class="space-y-3"><h1>${esc(w.index)}</h1><p class="text-[var(--mj-muted)]">${esc(w.version(report.methodology_version))}</p></header>
 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${keys.map((k) => `<li class="${card}"><a class="text-lg font-semibold underline-offset-2 hover:underline" href="${termSlug(k)}.html">${esc(nameOf(k, lang))}</a><p class="mt-2 text-sm text-[var(--mj-body)]">${esc(defOf(k, lang))}</p><p class="mt-2 text-xs text-[var(--mj-muted)]">${usesOf(k).map((x) => esc(titleOf(x, lang))).join(' · ')}</p></li>`).join('')}</ul>`;
   const crumbs = `<a class="underline underline-offset-2" href="../index.html">${esc(w.back)}</a><span aria-hidden="true">/</span><span class="font-semibold">${esc(w.terms)}</span>`;

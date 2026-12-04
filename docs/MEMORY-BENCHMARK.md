@@ -234,16 +234,17 @@ report refuses a result whose runs read different scenarios.
 
 ### What the heading may say
 
-The heading never states the headline adapter's score by itself. A score of 95.68 % reads as
+The heading never states the headline adapter's score by itself. A high score reads as
 success whether or not retrieval did anything. The heading says where Majordomus stands
 against the full history and against the baseline at the same budget, each as the paired test
-measured it, for example "Within 256 tokens, Majordomus is within the noise of the full
-history (−1.06 pp) and 15.28 pp above bm25@256 at the same budget".
+measured it: within the noise, measurably below or measurably above, with the measured
+difference.
 
 The sentence under it states what works against Majordomus as plainly as what works for it:
 - the sample (scenarios, reads per run, runs of each side) and the paired interval;
 - the share of questions where the whole history fit the budget, so that nothing was selected;
-- the synthesis input saved against the full history, said to be no meaningful saving below 10 %;
+- the synthesis input saved against the full history, said to be no meaningful saving below
+  `SAVING_THRESHOLD`;
 - the retrieval time beside the full history's, which needs none.
 
 Adapters whose budget held every history whole (`fits_budget_share` = 1) selected nothing, and
