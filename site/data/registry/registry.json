@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "46705af2a205db2d2b5f2b128dc7fb4783b661c4c44ad9515ea6aec1e575efec",
+    "fingerprint": "2f21328cfebff340cf48da6ef6b030f57fab56ff1de4ca1885bf8506a29efebb",
     "summary": {
       "total": 4298,
       "builtin": 240,
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "06f4b0ee4effddd424009eaa1431215d25cf514419d6a31314b63c1b79dca49f",
+    "fingerprint": "f23d2b8fa1a87f4c07cfe34e49233bb63a4ee29a6686d3190b5b13e26d908794",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157663
+        "bytes": 157575
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130156,11 +130156,11 @@
         "kind": "issue",
         "identity": "I4998",
         "title": "The repair lane brings master into every pull request whose only quarrel with it is derived, in the order the queue ranks them, without being asked",
-        "description": "Make conflicts stop being the bottleneck of landing: a seat holding the repair lane runs `prs repair` over every open pull request whose relation is `behind` with no authored conflict, highest queue rank first, bounded by the CI slots the queue has free, and names to each owner the pull requests whose conflict is on an authored path.",
+        "description": "Make conflicts stop being the bottleneck of landing: `majordomus prs repair --lane` walks every open pull request in the queue's rank order, decides each with repair::decide, and brings master into at most `--max` per run whose relation is `behind` with no authored conflict — a rescue ref under refs/rescue/repair-lane/ pushed and proven first, a branch another session holds on the mesh left alone — and labels each pull request whose conflict is on an authored path `conflict:authored`, telling its owner the paths once per head; a scheduled workflow runs it, so nobody has to ask.",
         "path": ".ai/repo/project/issues/I4998.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3152
+        "bytes": 4965
       },
       {
         "uri": "majordomus://issue/I4999",
@@ -130171,7 +130171,7 @@
         "path": ".ai/repo/project/issues/I4999.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 2686
       },
       {
         "uri": "majordomus://issue/I5000",
@@ -130182,7 +130182,7 @@
         "path": ".ai/repo/project/issues/I5000.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2445
+        "bytes": 2466
       },
       {
         "uri": "majordomus://issue/I5001",
@@ -130193,7 +130193,7 @@
         "path": ".ai/repo/project/issues/I5001.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2588
+        "bytes": 2620
       },
       {
         "uri": "majordomus://issue/I5002",
@@ -130226,7 +130226,7 @@
         "path": ".ai/repo/project/issues/I5004.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2945
+        "bytes": 3001
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",

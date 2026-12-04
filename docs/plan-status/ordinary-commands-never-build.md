@@ -21,6 +21,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I4965` | shares apps/majordomus-cli/src/capability/builtin/lifecycle.rs with I4998; they may not run concurrently |
+None about this milestone or its issues.

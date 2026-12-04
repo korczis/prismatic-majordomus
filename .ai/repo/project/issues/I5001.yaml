@@ -12,10 +12,10 @@ why: "On 2026-12-04 the development Mac (18 cores) ran at load 15 to 76 with 22 
 current_state: "`offload derive` chooses among declared hosts that answer and have their free-space minimum, by the fewest derives queued; builds and pre-push runs stay local."
 desired_state: "One placement decision weighs load per core, free disk against the floor and builders running on every declared host, is used by builds, derives and pre-push judgements, and prints its reading of each host with its age; a local node over its bounds places the work and never waits silently."
 scope:
-  - "apps/majordomus-cli/src/offload"
   - "apps/majordomus-cli/src/mesh/build_cache.rs"
-  - ".ai/repo/offload"
   - "docs/OFFLOAD.md"
+  - "apps/majordomus-cli/src/offload/host.rs"
+  - "apps/majordomus-cli/src/offload/queue.rs"
 non_scope:
   - "Executing assigned work on a peer under a fenced lease (mesh-peers-execute-assigned-work)"
   - "Changing the builder cap or the disk floor"

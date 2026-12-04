@@ -12,11 +12,12 @@ why: "On 2026-12-03 a cloud worker briefed for pull request 3427 left no commit,
 current_state: "A handover is a `handover` signal when published and `handover_taken` when consumed; it carries no deadline, and the GitHub source reads pull requests and runs, not comments."
 desired_state: "A delegation handover carries `deadline` and `reports_on`; the monitor's GitHub source reads the comments and head of each pull request an open delegation reports on, within its existing budget; an overdue delegation is a signal for its delegator until a new sign of life or the delegation is closed."
 scope:
-  - "apps/majordomus-cli/src/monitor"
   - "apps/majordomus-cli/src/mesh/handover.rs"
   - "docs/MONITOR.md"
   - "docs/MESH.md"
   - ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md"
+  - "apps/majordomus-cli/src/monitor/mesh.rs"
+  - "apps/majordomus-cli/src/monitor/github.rs"
 non_scope:
   - "Dispatching the restart itself from the server: the watcher restarts it"
   - "The session-side /watchdog verb (I4009)"

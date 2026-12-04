@@ -90043,10 +90043,12 @@
         "source": ".ai/repo/project/issues/I4998.yaml",
         "facts": {
           "acceptance_criteria": [
-            "Given a queue of behind, conflicting and current heads, one round repairs only the behind heads, in rank order, and stops at the free CI slots it was given",
-            "A head with an authored conflict is never repaired and its owner is told once per head, naming the paths",
+            "Given a queue of behind, conflicting, draft and current heads, one run repairs only the behind heads, in rank order, and stops at the bound it was given, deferring the rest to the next run",
+            "Before any push to a branch, refs/rescue/repair-lane/pr-<n>/<head> is on origin and read back as that head; a rescue that cannot be proven pushes nothing",
+            "A branch another session holds on the mesh is never pushed to, and the holder is named",
+            "A head with an authored conflict is never repaired; it is labelled conflict:authored and its owner is told once per head, naming the paths",
             "Each repair is a fast-forward push recorded in the integration trail, and a refused one names why",
-            "`prs status` counts the heads repaired this round, those still waiting and those bound to their owner"
+            "A scheduled workflow runs the lane after a green master only, with the derived merge driver, and never merges, forces or tags"
           ],
           "created_at": "2026-12-04",
           "depends_on": [],
@@ -90056,20 +90058,30 @@
           "milestone": "landing-survives-any-session",
           "non_scope": [
             "Resolving a conflict on an authored path: that stays the owner's",
+            "Merging anything into master, tagging or releasing",
+            "queue.yml, which stays an observer (case 350)",
             "Naming the carrier of a red trunk (I2709)",
             "Gating open pull requests by a newly landed gate (I4582)",
-            "Proposing a landing order between overlapping sessions (I4754)"
+            "Proposing a landing order between overlapping sessions (I4754)",
+            "Counting repaired, waiting and owner-bound heads in `prs status`: the lane's own report counts them; the queue's status is a later step"
           ],
           "parallel_safe": false,
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/integration/repair.rs",
+            ".ai/repo/project/issues/I4998.yaml",
+            "apps/majordomus-cli/src/integration/lane.rs",
+            "apps/majordomus-cli/src/integration/mod.rs",
             "apps/majordomus-cli/src/integration/drain.rs",
+            "apps/majordomus-cli/src/integration/exclusive.rs",
             "apps/majordomus-cli/src/integration/tests.rs",
-            "apps/majordomus-cli/src/capability/builtin",
+            "apps/majordomus-cli/src/commands/prs.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            ".github/workflows/repair-lane.yml",
+            ".ai/repo/ci/repair-lane.yaml",
+            "test/cases/4998_the_repair_lane_walks_the_queue.sh",
             "docs/INTEGRATION.md",
-            ".ai/repo/skills/rebaser/SKILL.md"
+            "docs/CI.md"
           ],
           "serves": [
             "landing-survives-any-session#one-executor"
@@ -90077,6 +90089,7 @@
           "slug": "the-repair-lane-repairs-the-queue-in-rank-order",
           "updated_at": "2026-12-04",
           "validation": [
+            "bash test/run.sh 4998_the_repair_lane_walks_the_queue",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration",
             "majordomus plan validate"
           ]
@@ -90114,8 +90127,7 @@
             "apps/majordomus-cli/src/mesh/state.rs",
             "apps/majordomus-cli/src/peers.rs",
             "lib/doctor.sh",
-            "docs/MESH.md",
-            "test/cases"
+            "docs/MESH.md"
           ],
           "serves": [
             "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
@@ -90156,12 +90168,12 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/git",
-            "apps/majordomus-cli/src/monitor",
             "apps/majordomus-cli/src/integration/forge.rs",
             "lib/context.sh",
             "docs/MONITOR.md",
-            "docs/INTEGRATION.md"
+            "docs/INTEGRATION.md",
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/src/monitor/mod.rs"
           ],
           "serves": [
             "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
@@ -90202,10 +90214,10 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/offload",
             "apps/majordomus-cli/src/mesh/build_cache.rs",
-            ".ai/repo/offload",
-            "docs/OFFLOAD.md"
+            "docs/OFFLOAD.md",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/offload/queue.rs"
           ],
           "serves": [
             "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
@@ -90336,11 +90348,12 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/monitor",
             "apps/majordomus-cli/src/mesh/handover.rs",
             "docs/MONITOR.md",
             "docs/MESH.md",
-            ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md"
+            ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+            "apps/majordomus-cli/src/monitor/mesh.rs",
+            "apps/majordomus-cli/src/monitor/github.rs"
           ],
           "serves": [
             "a-session-proceeds-through-the-mesh#a-stall-is-signalled"

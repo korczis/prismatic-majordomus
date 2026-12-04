@@ -39,4 +39,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares .ai/repo/adrs/0209-prismatic-lumen-names-the-owner-s-mesh-wide-view-and-it-owns-no.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I5000` | shares apps/majordomus-cli/src/monitor with I5004; they may not run concurrently |
+| WARN | `scope_conflict` | `I5000` | shares docs/MONITOR.md with I5004; they may not run concurrently |

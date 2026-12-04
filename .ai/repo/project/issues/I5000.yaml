@@ -12,12 +12,12 @@ why: "On 2026-12-04 the minute mesh monitor read master from the local origin/ma
 current_state: "Several surfaces read refs/remotes/origin/master directly; none prints when that ref was last updated."
 desired_state: "One function answers master's head with its source (forge, fetch, tracking ref) and its observed time; every surface that reports master calls it and prints the age; a tracking ref older than its bound reads as stale."
 scope:
-  - "apps/majordomus-cli/src/git"
-  - "apps/majordomus-cli/src/monitor"
   - "apps/majordomus-cli/src/integration/forge.rs"
   - "lib/context.sh"
   - "docs/MONITOR.md"
   - "docs/INTEGRATION.md"
+  - "apps/majordomus-cli/src/monitor/github.rs"
+  - "apps/majordomus-cli/src/monitor/mod.rs"
 non_scope:
   - "The terminal page of pull request 3427 (scripts/mesh-monitor)"
   - "Fetching on every read: a read uses the newest reading and says its age"
