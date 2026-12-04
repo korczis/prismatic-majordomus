@@ -636,11 +636,24 @@ pub fn standing_named(
     version: &str,
 ) -> (ServerStanding, Option<String>) {
     let (standing, reason) = standing_of(file, age, answers, version);
+    let reason = name_who_answers(standing, reason, file, root);
+    (standing, reason)
+}
+
+/// A stale reason of [`standing_of`], with who answers at the lease's URL instead: one probe,
+/// asked only of a lease whose URL did not answer for `root`, so that a caller that judges
+/// the same lease on every round of a wait asks it once, when it settles (I5040).
+pub fn name_who_answers(
+    standing: ServerStanding,
+    reason: Option<String>,
+    file: &LeaseFile,
+    root: &Path,
+) -> Option<String> {
     match (standing, file.document().and_then(|d| d.url.as_deref())) {
         (ServerStanding::Stale, Some(url)) if reason.is_some() => {
-            (standing, Some(not_answering(url, lease::answering_instead(url, root))))
+            Some(not_answering(url, lease::answering_instead(url, root)))
         }
-        _ => (standing, reason),
+        _ => reason,
     }
 }
 
@@ -1296,7 +1309,8 @@ fn server_status(ctx: &Context, input: ServerStatusInput) -> Result<ServerStatus
     let foreign = foreign_port(
         &root,
         desired_port,
-        this.and_then(|s| s.lease.as_ref()).and_then(|l| l.url.as_deref()),
+        this.and_then(|s| s.lease.as_ref())
+            .and_then(|l| l.url.as_deref()),
         lease::held().is_some(),
     );
     Ok(ServerStatus {

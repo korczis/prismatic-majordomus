@@ -1522,9 +1522,7 @@ fn occupant_at(url: &str, root: Option<&Path>, timeout: Duration) -> Occupant {
             return Occupant::This;
         }
     }
-    let ours = root
-        .and_then(crate::repository::git_identity)
-        .map(|g| g.id);
+    let ours = root.and_then(crate::repository::git_identity).map(|g| g.id);
     let text = |key: &str| v[key].as_str().map(str::to_string);
     Occupant::Majordomus(ForeignServer {
         repository: text("repository"),
@@ -1612,8 +1610,7 @@ fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
             // machine only when loopback reaches it too: a more specific bind of another
             // checkout on the same port takes loopback from it on macOS (I5040).
             let shadowed = ours
-                && wildcard_port(url)
-                    .is_some_and(|port| occupant(port, root, timeout).foreign());
+                && wildcard_port(url).is_some_and(|port| occupant(port, root, timeout).foreign());
             if ours && !shadowed {
                 Answer::Ours(v)
             } else {

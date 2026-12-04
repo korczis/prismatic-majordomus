@@ -47,7 +47,9 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::app::App;
-use crate::capability::builtin::server::{standing_named, Checkouts, ServerStanding};
+use crate::capability::builtin::server::{
+    name_who_answers, standing_of, Checkouts, ServerStanding,
+};
 use crate::cli::{DiscoveryMode, OutputFormat, RepoArgs, ServeArgs, ServeCommand};
 use crate::deploy::{Deployment, Listen, KIND};
 use crate::error::{Error, Result};
@@ -694,10 +696,9 @@ pub fn converge_with(
                 .busy_grace
                 .min(deadline.saturating_duration_since(Instant::now()))
         };
-        let (standing, reason) = standing_named(
+        let (standing, reason) = standing_of(
             &file,
             lease::file_age(&path),
-            repo.root(),
             |url| lease::probe_patiently(url, repo.root(), owner, patience),
             crate::VERSION,
         );
@@ -706,10 +707,12 @@ pub fn converge_with(
         // A function of `started` rather than a closure over it: the loop assigns to
         // `started` in the arms below, and a closure that borrowed it would make that
         // assignment a borrow-check error.
+        // who answers at a stale lease's URL instead is asked once, when the call settles,
+        // and not on every round of the wait (I5040)
         let settle = |started: bool, timed_out: bool| Convergence {
             standing,
             document: doc.clone(),
-            reason: reason.clone(),
+            reason: name_who_answers(standing, reason.clone(), &file, repo.root()),
             started,
             timed_out,
             log: log.clone(),
