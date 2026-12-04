@@ -51,8 +51,8 @@ pub const AUTHORED_CONFLICT_LABEL: &str = "conflict:authored";
 
 /// The rescue ref of `pr` at `head`, written before its branch is pushed to.
 ///
-/// ```
-/// use majordomus_cli::integration::lane::rescue_ref;
+/// ```text
+/// use crate::integration::lane::rescue_ref;
 /// assert_eq!(rescue_ref(3360, "abc"), "refs/rescue/repair-lane/pr-3360/abc");
 /// ```
 pub fn rescue_ref(pr: u64, head: &str) -> String {
@@ -61,8 +61,8 @@ pub fn rescue_ref(pr: u64, head: &str) -> String {
 
 /// The line a comment to the owner carries, so a run finds whether this head was told.
 ///
-/// ```
-/// use majordomus_cli::integration::lane::told_marker;
+/// ```text
+/// use crate::integration::lane::told_marker;
 /// assert_eq!(told_marker("abc"), "<!-- majordomus-repair-lane head=abc -->");
 /// ```
 pub fn told_marker(head: &str) -> String {

@@ -9533,3 +9533,17 @@ fn the_owner_comment_names_every_path_and_what_to_do() {
     assert!(body.contains("scripts/derive"));
     assert!(body.contains(lane::AUTHORED_CONFLICT_LABEL));
 }
+
+#[test]
+fn the_rescue_ref_and_the_told_marker_are_spelled_once() {
+    // the module is the crate's own, so a doctest cannot reach it: the spellings the case
+    // and the forge read are held here
+    assert_eq!(
+        lane::rescue_ref(3360, "abc"),
+        "refs/rescue/repair-lane/pr-3360/abc"
+    );
+    assert_eq!(
+        lane::told_marker("abc"),
+        "<!-- majordomus-repair-lane head=abc -->"
+    );
+}
