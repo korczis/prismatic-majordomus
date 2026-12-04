@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "b26161411d5ca8dde1804b3bb0c910d7f2278f5b7e8c8012301e2cffe4576cd1",
+    "fingerprint": "e66ba4f5cac7dbbae99795becf2284cde37c7b91b556bf96fc9243251058036b",
     "summary": {
-      "total": 4281,
+      "total": 4282,
       "builtin": 241,
-      "declarative": 4040,
+      "declarative": 4041,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4040
+        "resource": 4041
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4050
+        "implemented": 4051
       },
       "mcp_tools": 220,
-      "mcp_resources": 4098,
+      "mcp_resources": 4099,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7a670e0e367c4e78399050d80fac44ce7f809cd3854717a36313a6d9cfdc4a51",
+    "fingerprint": "2e8314bc3f00dfd9eea9e446ba84cabb49e411c84a60b3fcda5e02034ba26746",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -145199,6 +145199,14 @@
         "bytes": 2679
       },
       {
+        "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "identity": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "path": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "source_class": "case",
+        "bytes": 5424
+      },
+      {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "kind": "test",
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -146764,7 +146772,7 @@
         "identity": "test/cases/97_site_probe_attribution.sh",
         "path": "test/cases/97_site_probe_attribution.sh",
         "source_class": "case",
-        "bytes": 3366
+        "bytes": 4888
       },
       {
         "uri": "majordomus://test/test/cases/97_vendor_evidence.sh",
@@ -147806,7 +147814,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
