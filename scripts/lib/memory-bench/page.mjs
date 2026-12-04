@@ -825,7 +825,7 @@ a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
 .hl-com{color:var(--mj-muted);font-style:italic}.hl-var,.hl-key{color:#7c3aed}.hl-num,.hl-lit{color:#be123c}
 .dark .hl-flag{color:#fbbf24}.dark .hl-str{color:#34d399}.dark .hl-var,.dark .hl-key{color:#c4b5fd}.dark .hl-num,.dark .hl-lit{color:#fb7185}
 #method-diagram svg{max-width:100%;height:auto;margin:0 auto}
-#method-diagram g.node:focus-visible{outline:2px solid var(--mj-accent);outline-offset:2px}
+#method-diagram a:focus-visible{outline:2px solid var(--mj-accent);outline-offset:2px}
 @media(max-width:600px){table{font-size:13px}.fig{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{nav,.maximize,.permalink,#drawer,.explain>summary{display:none}.explain{display:block}.explain>dl{display:grid}}

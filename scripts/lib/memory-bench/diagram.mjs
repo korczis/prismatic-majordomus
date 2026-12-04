@@ -71,12 +71,25 @@ if (box && window.mermaid) {
       const m = /flowchart-(\w+)-\d+$/.exec(g.id);
       const href = m && links[m[1]];
       if (!href) return;
-      g.style.cursor = 'pointer';
-      g.setAttribute('tabindex', '0');
-      g.setAttribute('role', 'link');
-      const go = () => { if (href.startsWith('#')) { const t = document.getElementById(href.slice(1)); if (t) { const d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth' }); } } else window.open(href, '_blank', 'noopener'); };
-      g.addEventListener('click', go);
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      // a real SVG link, as site/diagrams.js makes them: focusable and announced as a link by itself,
+      // and Enter on it fires the click
+      const a = document.createElementNS('http://www.w3.org/2000/svg', 'a');
+      a.setAttribute('href', href);
+      const label = g.textContent.trim();
+      if (label) a.setAttribute('aria-label', label);
+      if (href.startsWith('#')) {
+        // the target may sit in a closed <details>: open it, then scroll to the target
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const t = document.getElementById(href.slice(1));
+          if (t) { const d = t.closest('details'); if (d) d.open = true; t.scrollIntoView({ behavior: 'smooth' }); }
+        });
+      } else {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      }
+      g.parentNode.insertBefore(a, g);
+      a.appendChild(g);
     });
     box.dataset.drawn = 'true';
   };

@@ -325,9 +325,9 @@ try {
   await page.waitForSelector('#method-diagram[data-drawn]', { timeout: 30000 }).catch(() => fail('the method diagram is not drawn'));
   const diagram = await page.evaluate(() => ({ drawn: document.getElementById('method-diagram').dataset.drawn,
     nodes: document.querySelectorAll('#method-diagram g.node').length,
-    links: document.querySelectorAll('#method-diagram g.node[role=link]').length }));
+    links: document.querySelectorAll('#method-diagram a > g.node').length }));
   if (diagram.drawn !== 'true' || diagram.nodes < 6 || diagram.links !== diagram.nodes) fail(`the method diagram: ${JSON.stringify(diagram)}`);
-  await page.evaluate(() => [...document.querySelectorAll('#method-diagram g.node')].find((g) => /flowchart-P-/.test(g.id)).dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  await page.evaluate(() => [...document.querySelectorAll('#method-diagram a > g.node')].find((g) => /flowchart-P-/.test(g.id)).parentNode.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
   await page.waitForFunction(() => Math.abs(document.getElementById('sec-differences').getBoundingClientRect().top) < 200, null, { timeout: 8000 })
     .catch(() => fail('the bootstrap node does not lead to the differences'));
   // the method document is rendered Markdown: no raw syntax, highlighted code
