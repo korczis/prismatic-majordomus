@@ -6,23 +6,23 @@
     "version": "1.3.0"
   },
   "registry": {
-    "fingerprint": "3ad978663cdd8489a1c541f23958719ce4a3af2090508f3c16c5a33cdf377df6",
+    "fingerprint": "0fac48528d86d7e360ce041f91db5a34bb8147b315a12bd025df43ced5b0eafa",
     "summary": {
-      "total": 4106,
+      "total": 4107,
       "builtin": 233,
-      "declarative": 3873,
+      "declarative": 3874,
       "by_kind": {
         "command": 42,
         "query": 191,
-        "resource": 3873
+        "resource": 3874
       },
       "by_stability": {
         "behaviorally_verified": 153,
         "experimental": 70,
-        "implemented": 3883
+        "implemented": 3884
       },
       "mcp_tools": 217,
-      "mcp_resources": 3930,
+      "mcp_resources": 3931,
       "http_routes": 221,
       "cli_commands": 128,
       "modules": 96,
@@ -99264,7 +99264,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 221,
+        "capabilities": 222,
         "capability_ids": []
       },
       {
@@ -99964,7 +99964,7 @@
     ]
   },
   "index": {
-    "fingerprint": "eb9aaa5d8bf8275a6c4cb8c1ca9cdce040926a38d4766371681899bc00f6967f",
+    "fingerprint": "b1cfdd5356f9a0f1ec108f24dc1836c30d589a3b83150ea330a3265c1a214695",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -100005,7 +100005,7 @@
       "implementation": 54,
       "intent": 46,
       "issue": 1312,
-      "knowledge": 221,
+      "knowledge": 222,
       "mesh-declaration": 1,
       "milestone": 120,
       "moment": 38,
@@ -107547,7 +107547,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 99955
+        "bytes": 100514
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -111118,7 +111118,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75796
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -129263,6 +129263,21 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261127101733-ee6c-0e5ad8de56b2",
+        "kind": "knowledge",
+        "identity": "s-20261127101733-ee6c-0e5ad8de56b2",
+        "title": "The Typed records section says record_written is signed and replicated, while the Guarantees section says only session metadata, claims, handovers and reviews replicate; mesh verify is not documented as distinct from a peer's acknowledgement.",
+        "description": "Observed as defect about docs/MESH.md in episode s-20261127101733-ee6c.",
+        "path": ".ai/repo/knowledge/candidates/s-20261127101733-ee6c-0e5ad8de56b2.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1328,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "identity": "start-here",
@@ -139754,7 +139769,7 @@
         "identity": "test/cases/400_derivation_is_one_graph.sh",
         "path": "test/cases/400_derivation_is_one_graph.sh",
         "source_class": "case",
-        "bytes": 15321
+        "bytes": 17104
       },
       {
         "uri": "majordomus://test/test/cases/401_the_rust_artifact_carries_its_provenance.sh",
@@ -142745,7 +142760,7 @@
       "identity": [
         "id"
       ],
-      "objects": 221
+      "objects": 222
     },
     {
       "name": "mesh-declaration",

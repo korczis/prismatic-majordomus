@@ -164,6 +164,51 @@ STUB_REFUSE=1 expect_exit 15 derive_check
 expect_grep 'the tree is not stale'
 [ "$(cat "$LOG")" = "generate --check" ] || { echo "    scripts/derive-check judged the site after a refusal: $(tr '\n' ' ' < "$LOG")"; exit 1; }
 
+# --- both scripts build without a borrowed executable in either profile. In particular,
+#     the default debug profile must not expand an unset --release argument under nounset.
+BTOOL="$T/build-tool"; BUILD_LOG="$T/builds.log"
+mkdir -p "$BTOOL"
+cat > "$BTOOL/cargo" <<'SH'
+#!/usr/bin/env bash
+set -eu
+case "${1:-}" in
+  metadata) printf '{"target_directory":"%s"}\n' "$CARGO_TARGET_DIR" ;;
+  build)
+    printf '%s\n' "$*" >> "$BUILD_LOG"
+    profile=debug
+    for arg in "$@"; do [ "$arg" != --release ] || profile=release; done
+    mkdir -p "$CARGO_TARGET_DIR/$profile"
+    cp "$BUILT_TOOL" "$CARGO_TARGET_DIR/$profile/majordomus"
+    chmod +x "$CARGO_TARGET_DIR/$profile/majordomus"
+    ;;
+  *) echo "unexpected cargo invocation: $*" >&2; exit 97 ;;
+esac
+SH
+chmod +x "$BTOOL/cargo"
+export BUILD_LOG BUILT_TOOL="$TOOL/majordomus"
+for profile in debug release; do
+  : > "$BUILD_LOG"
+  (
+    cd "$G"
+    unset MAJORDOMUS_BIN MAJORDOMUS_BIN_COMMIT
+    PATH="$BTOOL:$PATH" CARGO_TARGET_DIR="$T/cargo-target" \
+      MAJORDOMUS_BUILD_PROFILE="$profile" MAJORDOMUS_MIN_FREE_MB=0 \
+      bash scripts/derive
+    PATH="$BTOOL:$PATH" CARGO_TARGET_DIR="$T/cargo-target" \
+      MAJORDOMUS_BUILD_PROFILE="$profile" MAJORDOMUS_MIN_FREE_MB=0 \
+      bash scripts/derive-check
+  )
+  [ "$(wc -l < "$BUILD_LOG" | tr -d ' ')" = 2 ] \
+    || { echo "    derive and derive-check did not each build in the $profile profile"; cat "$BUILD_LOG"; exit 1; }
+  if [ "$profile" = debug ]; then
+    ! grep -q -- '--release' "$BUILD_LOG" \
+      || { echo "    the debug build unexpectedly selected release"; cat "$BUILD_LOG"; exit 1; }
+  else
+    [ "$(grep -c -- '--release' "$BUILD_LOG")" = 2 ] \
+      || { echo "    both release-profile builds must pass --release"; cat "$BUILD_LOG"; exit 1; }
+  fi
+done
+
 # --- a person reaches the same two scripts
 JF="$(just_declaration)"
 expect_grep '^    scripts/derive$' "$JF"

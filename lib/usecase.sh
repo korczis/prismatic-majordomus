@@ -560,7 +560,7 @@ mj_uc_jesc() { printf '%s' "$1" | awk 'BEGIN{ORS=""} { gsub(/\\/, "\\\\"); gsub(
 # pass, 1 on a failed step, 2 when the use case has no scenario
 mj_uc_run_one() { # index, evidence-file, keep(0|1)
   local i="$1" out="$2" keep="${3:-0}" id setup tmp W k sid argv_n a rc want pat ok all_ok=1 t0 t1 dur stdin_f
-  local fix steps_json="" first=1 raw norm asserts fail_reason
+  local fix fixture_root steps_json="" first=1 raw norm asserts fail_reason
   id="$(mj_uc_v "$i" id)"; setup="$(mj_uc_v "$i" scenario.setup)"
   [ -n "$setup" ] || return 2
   # A scenario's output is published evidence, so it may not depend on what this machine
@@ -594,6 +594,12 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
     for pv in $(mj_lifecycle_session_vars); do unset "$pv"; done
   fi
   fix="$(mj_uc_fixture_dir)"
+  # Setup helpers belong to the fixture set (in this checkout or beside the installed
+  # tool), while MJ_ROOT is the disposable repository they operate on. Keep those roots
+  # distinct so a fixture can source the shared test helpers from either layout.
+  fixture_root="$(cd "$fix/../../.." 2>/dev/null && pwd -P)" || {
+    mj_err "usecase run: cannot resolve the root for the fixture helpers of $id"; return 1;
+  }
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/mj-uc.XXXXXX")"
   W="$tmp/repo"; mkdir -p "$W"
   # The scenario's repository is created on a fixed branch. `git init` alone takes the branch
@@ -622,7 +628,7 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
   # `wired`; and that difference reached the committed evidence, which is the one thing
   # derivation may not do. The tool being exercised is the one the hook should find.
   case ":$PATH:" in *":$MJ_BIN_DIR:"*) ;; *) PATH="$MJ_BIN_DIR:$PATH"; export PATH ;; esac
-  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$MJ_ROOT" T="$W" && export MJ FIXTURE_SETUP ROOT T \
+  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$fixture_root" T="$W" && export MJ FIXTURE_SETUP ROOT T \
       && if [ -f "$helpers" ]; then # shellcheck disable=SC1090
         . "$helpers"; fi \
       && { # shellcheck disable=SC1090

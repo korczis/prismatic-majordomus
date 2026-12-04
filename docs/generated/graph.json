@@ -88689,6 +88689,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261127101733-ee6c-0e5ad8de56b2",
+        "kind": "knowledge",
+        "label": "s-20261127101733-ee6c-0e5ad8de56b2",
+        "summary": "The Typed records section says record_written is signed and replicated, while the Guarantees section says only session metadata, claims, handovers and reviews replicate; mesh verify is not documented as distinct from a peer's acknowledgement.",
+        "route": "/cockpit/objects/knowledge/s-20261127101733-ee6c-0e5ad8de56b2",
+        "source": ".ai/repo/knowledge/candidates/s-20261127101733-ee6c-0e5ad8de56b2.md",
+        "status": "superseded",
+        "facts": {
+          "about": "docs/MESH.md",
+          "class": "lesson",
+          "date": "2026-11-27",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/start-here",
         "kind": "knowledge",
         "label": "start-here",
@@ -156449,6 +156469,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261127101733-ee6c-0e5ad8de56b2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/start-here",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168340,8 +168365,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4584,
-      "edges": 10327,
+      "nodes": 4585,
+      "edges": 10328,
       "acyclic": false,
       "truncated": false
     }

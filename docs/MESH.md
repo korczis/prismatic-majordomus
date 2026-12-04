@@ -483,6 +483,13 @@ the process runs no mesh it answers `active: false` with the reason, as `mesh.st
 state --full` and `blackboard.snapshot`, which lists the open records that are not superseded
 and the conflicts. What admission refuses, before anything is signed, and with what code:
 
+The session's intent is shared presence and declared work, not an addressed request. A record
+is shared state, not an addressed message with a per-reader receipt. In particular,
+`mesh verify` proves that connected runtimes completed a signed sync round and converged on
+journal state; it does not prove that a particular session read a record or replied. To
+establish a peer's answer, inspect a record authored by that peer (or a review answer for a
+review request). Do not infer a human response from a successful `mesh verify`.
+
 - `out_of_scope` — a path of the record outside every live claim of the writing session (a
   board session's announcement is an advisory claim, so a worker writes inside what it
   announced);
@@ -1273,7 +1280,8 @@ state across every surface.
 Not guaranteed: exactly-once delivery; strong consistency or linearisable claims; availability of
 a claim during a partition beyond each side's view; confidentiality on the wire; WAN operation,
 NAT traversal or routed multicast; compatibility with executables older than discovery protocol 2
-and link protocol 1; replication of anything but session metadata, claims, handovers and reviews.
+and link protocol 1; replication of anything but session metadata, claims, handovers, reviews and
+typed coordination records.
 
 ## Extending it
 
