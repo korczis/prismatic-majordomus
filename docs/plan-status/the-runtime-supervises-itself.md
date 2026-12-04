@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-runtime-supervises-itself](https://majordomus.dev/plan/the-runtime-supervises-itself/) | BLOCKED | 0/12 | 0 | 12 | 0 | 0 | 1 | One read capability classifies the runtime's work; a bounded repair loop acts only through ensure, recovery, leases and the reaper. |
+| [the-runtime-supervises-itself](https://majordomus.dev/plan/the-runtime-supervises-itself/) | BLOCKED | 0/14 | 0 | 14 | 0 | 0 | 1 | One read capability classifies the runtime's work; a bounded repair loop acts only through ensure, recovery, leases and the reaper. |
 
 ## Issues
 
@@ -28,6 +28,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4480](https://majordomus.dev/plan/i4480/) | BLOCKED | 2 | I4001 | An execution accepted before a restart is answered after it as an unknown outcome, never as absent |
 | [I4712](https://majordomus.dev/plan/i4712/) | BLOCKED | 0 | — | A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone |
 | [I4713](https://majordomus.dev/plan/i4713/) | BLOCKED | 1 | I4712 | A bounded subprocess's output is read while it runs, so a long answer is answered and not timed out |
+| [I4999](https://majordomus.dev/plan/i4999/) | BLOCKED | 0 | — | A task session older than a day that reports no progress is a doctor finding, and its claims stop counting on the board |
+| [I5002](https://majordomus.dev/plan/i5002/) | BLOCKED | 0 | — | A node that flaps or cannot be probed is a mesh doctor finding with its cause, never a silent gap |
 
 ## Findings
 

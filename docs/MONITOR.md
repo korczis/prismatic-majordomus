@@ -165,6 +165,17 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
 - Exit codes: 0 when answered, or when a follow ends by `--count` or `--until`; 10 when the
   input is refused (a bad cursor, an unknown source) or a follow reaches `--timeout`.
 
+### Colour, and text read in a chat
+
+The text page is painted only for a terminal with `NO_COLOR` unset, and each painted span is
+one field of one signal. A page is also read where nobody chose its colours: a chat
+transcript paints a whole line by its first character, red for `-` and green for `+`, as if
+it were a diff. On 2026-12-04 a `-` mark at the start of a row that held several panels side
+by side painted every panel's content on that row red, innocent signals included. So a line
+of the page says one thing and starts with its time; a mark is never the first character of
+a line, and a layout that puts several things on one line carries no colour at all
+(`a_line_says_one_thing_and_never_starts_with_a_diff_mark`).
+
 ## Other surfaces
 
 - MCP: `majordomus_monitor`, with the same input (`after`, `limit`, `sources`, `for`,

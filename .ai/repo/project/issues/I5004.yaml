@@ -1,0 +1,36 @@
+id: I5004
+milestone: a-session-proceeds-through-the-mesh
+title: "A delegation past its deadline is a monitor signal that names its last sign of life, and its watcher restarts it"
+slug: an-overdue-delegation-is-signalled
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "a-session-proceeds-through-the-mesh#a-stall-is-signalled"
+objective: "Make rule project.a-delegated-run-is-watched-and-restarted decidable by the tool: a mesh handover that records a delegation carries a deadline and the pull request it reports on; the monitor derives a `delegation_overdue` signal (severity action, for the delegator) when the deadline passes with no start comment, or 40 minutes pass with no comment and no push on that pull request, naming the last sign of life and its time; `monitor --until delegation_overdue --match '#<pr>'` lets the delegator wait on it bounded."
+why: "On 2026-12-03 a cloud worker briefed for pull request 3427 left no commit, no comment and no run for 13 hours and nobody noticed: nothing recorded that the run had been handed out and nothing would have said that it was silent. The rule and the `delegate` prompt (case 4944) bind the brief and the delegator; the delegator's watch is still a person's or a session's discipline until the monitor raises the deadline itself."
+current_state: "A handover is a `handover` signal when published and `handover_taken` when consumed; it carries no deadline, and the GitHub source reads pull requests and runs, not comments."
+desired_state: "A delegation handover carries `deadline` and `reports_on`; the monitor's GitHub source reads the comments and head of each pull request an open delegation reports on, within its existing budget; an overdue delegation is a signal for its delegator until a new sign of life or the delegation is closed."
+scope:
+  - "apps/majordomus-cli/src/monitor"
+  - "apps/majordomus-cli/src/mesh/handover.rs"
+  - "docs/MONITOR.md"
+  - "docs/MESH.md"
+  - ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md"
+non_scope:
+  - "Dispatching the restart itself from the server: the watcher restarts it"
+  - "The session-side /watchdog verb (I4009)"
+depends_on: []
+acceptance_criteria:
+  - "A fixture delegation with no start comment 10 minutes after its handover yields one delegation_overdue signal for the delegator, naming the pull request and that no sign of life was seen"
+  - "A comment or a push resets it; a closed delegation yields nothing"
+  - "`monitor --until delegation_overdue --match '#<pr>' --timeout 1h` ends at the signal"
+  - "The rule's Failure behaviour names the signal and the rule is decided by a test of it"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor"
+  - "bash test/run.sh 4944_a_delegated_run_is_briefed_to_report"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_an_overdue_delegation_is_signalled"
+created_at: 2026-12-04
+updated_at: 2026-12-04

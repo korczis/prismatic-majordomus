@@ -1506,7 +1506,13 @@ impl Cooperation {
             repo: setup.repository.id.clone(),
             name: setup.identity.public.display_name.clone(),
             version: setup.version.chars().take(32).collect(),
-            features: FEATURES.iter().map(|f| f.to_string()).collect(),
+            // the follow setting rides as one more feature string, which a runtime of an
+            // older release reads past (I2723)
+            features: FEATURES
+                .iter()
+                .map(|f| f.to_string())
+                .chain(crate::release::follow::follow_feature())
+                .collect(),
             endpoints: setup
                 .endpoints
                 .iter()

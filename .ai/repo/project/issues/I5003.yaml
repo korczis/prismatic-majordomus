@@ -1,0 +1,33 @@
+id: I5003
+milestone: the-host-knows-its-runtimes
+title: "An old MCP server held by a long-lived session is named with its session and retired in order, and does not fail the node's self-update"
+slug: an-old-session-server-does-not-hold-the-node-back
+priority: p2
+profile: implementation
+parallel_safe: false
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+objective: "When a session's own MCP server runs a release older than the node's, `mesh doctor` reports it as a stale session server — naming the session, its age, its version and the provider process — separately from the node's self-update verdict, and the follower hands that session on at its next idle point rather than leaving the node failing as behind."
+why: "On 2026-12-04 three Claude sessions seven days old still ran a 1.2.0 MCP server, and because of them `mesh doctor` failed self-update with 'this node is 3 releases behind', although the node's installed release was current. A verdict about the node that is decided by an idle session's process hides whether the node itself follows the release (ADR 0161, ADR 0235)."
+current_state: "The self-update check reads the oldest runtime of the node and fails the node; a session's server keeps the release it started with until the session ends."
+desired_state: "`mesh doctor` reports the node's self-update from the installed release and the lease holder, and lists stale session servers as their own finding with the session and how to retire it; the follower retires a stale session server whose session has been idle past its bound by the ordered handover ADR 0235 describes."
+scope:
+  - "apps/majordomus-cli/src/release/follow.rs"
+  - "apps/majordomus-cli/src/capability/builtin/self_update.rs"
+  - "apps/majordomus-cli/src/mesh/doctor.rs"
+  - "docs/DISTRIBUTION.md"
+non_scope:
+  - "Killing a session's process that is doing work"
+  - "Changing how often the follower checks the stable pointer"
+depends_on: []
+acceptance_criteria:
+  - "A node whose installed release is current and one session server runs 1.2.0 passes self-update and reports the stale session server with its session and age"
+  - "A stale session server idle past its bound is retired in order and its session keeps its claims and handovers"
+  - "A node whose installed release is behind still fails self-update as before"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib release"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_a_stale_session_server_is_named_not_failed"
+created_at: 2026-12-04
+updated_at: 2026-12-04

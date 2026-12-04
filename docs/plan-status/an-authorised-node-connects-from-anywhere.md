@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 2/6 | 4 | 0 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
+| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 4/11 | 6 | 1 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
 
 ## Issues
 
@@ -19,8 +19,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3823](https://majordomus.dev/plan/i3823/) | DONE | 0 | — | The mesh client reaches an https endpoint over TLS and refuses cleartext to a public address |
 | [I3826](https://majordomus.dev/plan/i3826/) | DONE | 1 | I3820 | A hosted hub keeps one key from a secret, advertises its URL, and shows the mesh only to those it trusts |
 | [I3827](https://majordomus.dev/plan/i3827/) | READY | 3 | I3823, I3826, I3822 | The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere |
-| [I3842](https://majordomus.dev/plan/i3842/) | READY | 2 | I3826 | A caller on another host never sees this process's executions, live or recorded |
-| [I4927](https://majordomus.dev/plan/i4927/) | READY | 2 | I3826 | A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions |
+| [I3842](https://majordomus.dev/plan/i3842/) | DONE | 2 | I3826 | A caller on another host never sees this process's executions, live or recorded |
+| [I4927](https://majordomus.dev/plan/i4927/) | DONE | 2 | I3826 | A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions |
+| [I4929](https://majordomus.dev/plan/i4929/) | BLOCKED | 3 | I3826, I2488 | A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own |
+| [I4931](https://majordomus.dev/plan/i4931/) | READY | 2 | I3826 | A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection |
+| [I4933](https://majordomus.dev/plan/i4933/) | READY | 2 | I3826 | A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises |
+| [I4934](https://majordomus.dev/plan/i4934/) | READY | 2 | I3826 | The journal a hub holds in memory has a byte budget below its instance's memory |
+| [I4935](https://majordomus.dev/plan/i4935/) | READY | 2 | I3826 | A hub's seed leaves its process environment once read, and no child process inherits it |
 
 ## Findings
 
@@ -34,4 +39,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares docs/MESH.md with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares share/schemas/majordomus/mesh-declaration with I4001; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
-| WARN | `scope_conflict` | `I3842` | shares test/cases/3861_a_remote_caller_never_sees_the_executions.sh with I4493; they may not run concurrently |
+| WARN | `scope_conflict` | `I4931` | shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently |

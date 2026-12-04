@@ -47,3 +47,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4998; they may not run concurrently |

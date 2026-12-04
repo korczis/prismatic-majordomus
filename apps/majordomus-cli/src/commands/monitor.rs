@@ -667,6 +667,26 @@ mod tests {
         assert!(render_line(&signals[0], true).contains("\x1b[1;31m!!"));
     }
 
+    /// A chat transcript paints a whole line red or green by a leading `-` or `+` (2026-12-04),
+    /// so every line of a text page starts with something that is not a diff mark, and one
+    /// signal is one line.
+    #[test]
+    fn a_line_says_one_thing_and_never_starts_with_a_diff_mark() {
+        let p = page();
+        let signals: Vec<Value> = p["signals"].as_array().unwrap().clone();
+        for s in &signals {
+            let line = render_line(s, false);
+            assert_eq!(line.lines().count(), 1, "one signal, one line: {line:?}");
+            assert!(line.starts_with(|c: char| c.is_ascii_digit()), "{line:?}");
+        }
+        for line in render_page(&p, &signals, false).lines() {
+            assert!(
+                !line.starts_with('-') && !line.starts_with('+'),
+                "a line starts with a diff mark: {line:?}"
+            );
+        }
+    }
+
     #[test]
     fn a_pattern_keeps_only_what_it_names() {
         let p = page();

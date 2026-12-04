@@ -1,0 +1,33 @@
+id: I5001
+milestone: a-session-proceeds-through-the-mesh
+title: "A build or derive goes to the node with the capacity for it, read from each node's load per core and free disk"
+slug: heavy-work-goes-where-the-capacity-is
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+objective: "When a node is under its disk floor or its load per core is above its bound, a build, a derive or a pre-push judgement asked for there is placed on the declared offload host with the most headroom (load per core, free disk, builders running), and says where it went and why; the offload host choice reads load and disk, not only the queue."
+why: "On 2026-12-04 the development Mac (18 cores) ran at load 15 to 76 with 22 to 35 GiB free, below the 35 GiB a builder needs, while lundra (8 cores, 150 GiB free) and jetson-tx2 sat at load 0.5 to 4. Doctrine caps builders at five per machine and none below 35 GiB, but nothing moves the work elsewhere: offload/host.rs chooses the derive host by derives running or waiting, and a local build under the floor is refused or waits instead of being placed."
+current_state: "`offload derive` chooses among declared hosts that answer and have their free-space minimum, by the fewest derives queued; builds and pre-push runs stay local."
+desired_state: "One placement decision weighs load per core, free disk against the floor and builders running on every declared host, is used by builds, derives and pre-push judgements, and prints its reading of each host with its age; a local node over its bounds places the work and never waits silently."
+scope:
+  - "apps/majordomus-cli/src/offload"
+  - "apps/majordomus-cli/src/mesh/build_cache.rs"
+  - ".ai/repo/offload"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Executing assigned work on a peer under a fenced lease (mesh-peers-execute-assigned-work)"
+  - "Changing the builder cap or the disk floor"
+depends_on: []
+acceptance_criteria:
+  - "With a local reading of load 4 per core and 22 GiB free and a host at 0.5 per core and 150 GiB, a derive and a build are placed on the host and the decision names both readings"
+  - "A host whose reading is older than its bound is not chosen on that reading"
+  - "With no host within bounds the command waits bounded, naming the holders, as the heavy-work slot does"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_placement_weighs_load_and_disk"
+created_at: 2026-12-04
+updated_at: 2026-12-04

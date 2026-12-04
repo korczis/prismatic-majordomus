@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 170,
+      "count": 172,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -24,7 +24,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 194,
+      "count": 195,
       "dir": "rules",
       "statuses": [
         "active"
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 170
+      "count": 172
     },
     {
       "kind": "application",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1406
+      "count": 1424
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 243
+      "count": 252
     },
     {
       "kind": "mesh-declaration",
@@ -230,7 +230,7 @@
       "route": null,
       "title": null,
       "reason": "A prompt is an input to a provider, rendered with the repository's own state. Published on its own it would read as documentation of something a visitor cannot run.",
-      "count": 5
+      "count": 6
     },
     {
       "kind": "release-record",
@@ -238,7 +238,7 @@
       "route": "/changelog/",
       "title": null,
       "reason": null,
-      "count": 46
+      "count": 47
     },
     {
       "kind": "rule",
@@ -246,7 +246,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 194
+      "count": 195
     },
     {
       "kind": "scope",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 722
+      "count": 729
     },
     {
       "kind": "use-case",
@@ -4274,6 +4274,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0221/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
         }
       ]
     },
@@ -7647,6 +7654,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0220/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
         }
       ]
     },
@@ -9596,6 +9610,13 @@
           "label": "adr-0209",
           "kind": "adr",
           "route": "/adrs/adr-0209/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0235",
+          "kind": "adr",
+          "route": "/adrs/adr-0235/",
           "external": false
         }
       ]
@@ -12506,7 +12527,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -14842,6 +14871,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0199/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
         }
       ]
     },
@@ -15106,6 +15142,183 @@
         {
           "edge": "put_in_force",
           "label": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0234",
+      "identity": "adr-0234",
+      "slug": "adr-0234",
+      "cockpit": "/cockpit/objects/adr/adr-0234",
+      "title": "An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "mesh-runtime",
+        "launcher"
+      ],
+      "source": ".ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/cli.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/tailscale.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0059",
+          "kind": "adr",
+          "route": "/adrs/adr-0059/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0199",
+          "kind": "adr",
+          "route": "/adrs/adr-0199/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0224",
+          "kind": "adr",
+          "route": "/adrs/adr-0224/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MCP.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "lib/rust_bin.sh",
+          "kind": "implementation",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "majordomus",
+          "kind": "mesh-declaration",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0235",
+      "identity": "adr-0235",
+      "slug": "adr-0235",
+      "cockpit": "/cockpit/objects/adr/adr-0235",
+      "title": "A node follows the release only by consent, and hands its server over in order",
+      "status": "proposed",
+      "tags": [
+        "distribution",
+        "release",
+        "mesh",
+        "runtime"
+      ],
+      "source": ".ai/repo/adrs/0235-a-node-follows-the-release-by-consent-and-hands-over-in-order.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/release/follow.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0161",
+          "kind": "adr",
+          "route": "/adrs/adr-0161/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/DISTRIBUTION.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "safe-self-update",
+          "kind": "milestone",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/2720_self_update_wraps_the_installer.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/2721_a_node_follows_the_stable_release.sh",
           "kind": "test",
           "route": null,
           "external": false
@@ -18100,6 +18313,40 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+      "identity": "project.a-delegated-run-is-watched-and-restarted@1",
+      "slug": "project-a-delegated-run-is-watched-and-restarted-1",
+      "cockpit": "/cockpit/objects/rule/project-a-delegated-run-is-watched-and-restarted-1",
+      "title": "A delegated run announces its start, reports its progress and is watched, and a silent one is restarted",
+      "status": "active",
+      "tags": [
+        "liveness",
+        "delegation",
+        "mesh",
+        "process",
+        "doctrine"
+      ],
+      "source": ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.a-worker-that-stops-leaves-its-work-behind@2",
+          "kind": "rule",
+          "route": "/rules/project-a-worker-that-stops-leaves-its-work-behind-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-wait-is-bounded@2",
+          "kind": "rule",
+          "route": "/rules/project-every-wait-is-bounded-2/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
       "identity": "project.a-derive-offload-waits-its-turn@1",
       "slug": "project-a-derive-offload-waits-its-turn-1",
@@ -18628,6 +18875,13 @@
           "label": "project.a-closing-question-is-answered-by-measurement@1",
           "kind": "rule",
           "route": "/rules/project-a-closing-question-is-answered-by-measurement-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-delegated-run-is-watched-and-restarted@1",
+          "kind": "rule",
+          "route": "/rules/project-a-delegated-run-is-watched-and-restarted-1/",
           "external": false
         },
         {
@@ -20673,6 +20927,13 @@
           "label": "project.a-build-never-waits-in-silence-on-anothers-lock@1",
           "kind": "rule",
           "route": "/rules/project-a-build-never-waits-in-silence-on-anothers-lock-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-delegated-run-is-watched-and-restarted@1",
+          "kind": "rule",
+          "route": "/rules/project-a-delegated-run-is-watched-and-restarted-1/",
           "external": false
         },
         {
