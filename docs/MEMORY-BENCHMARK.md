@@ -232,6 +232,90 @@ publishes" in `.github/workflows/pages.yml`).
 `--only` writes a partial run; record it with `--out` outside the runs directory, because the
 report refuses a result whose runs read different scenarios.
 
+### What the heading may say
+
+The heading never states the headline adapter's score by itself. A score of 95.68 % reads as
+success whether or not retrieval did anything. The heading says where Majordomus stands
+against the full history and against the baseline at the same budget, each as the paired test
+measured it, for example "Within 256 tokens, Majordomus is within the noise of the full
+history (−1.06 pp) and 15.28 pp above bm25@256 at the same budget".
+
+The sentence under it states what works against Majordomus as plainly as what works for it:
+- the sample (scenarios, reads per run, runs of each side) and the paired interval;
+- the share of questions where the whole history fit the budget, so that nothing was selected;
+- the synthesis input saved against the full history, said to be no meaningful saving below 10 %;
+- the retrieval time beside the full history's, which needs none.
+
+Adapters whose budget held every history whole (`fits_budget_share` = 1) selected nothing, and
+are named so in the finding and in the table. Their scores are the full history's, not
+selection's. `landing.mjs` (`headlineText`, `SAVING_THRESHOLD`) words it from `headline()`'s facts
+in both languages, and the unit tests refuse a heading that is the score alone.
+
+### How the page explains itself
+
+The page is written in English and Czech (`--out` gets English, `cs/<file>` beside it Czech;
+on the site `/benchmarks/memory/` and `/cs/benchmarks/memory/`, under each language's prefix as
+every page of the site is), each with its canonical address, `hreflang` alternates, a description,
+Open Graph tags with the site's social card at the size its PNG states and the locales of
+`site/i18n/languages.json`, and schema.org `Dataset` data.
+
+On majordomus.dev the pages are part of the site, not beside it. `scripts/site-build` writes them
+into the built site after Zola and the languages and before the documentation index, so each page
+carries the site's bar (its sections, in the page's language), the site's search as that language's
+built homepage renders it (trigger, dialog and `js/search.js`, once each), and joins the site's
+`sitemap.xml` with its alternates, once. `site-check` holds them to what it holds every page to:
+the share contract, the search, the sitemap, every `<pre>` scrolling, and every link decided. The
+dataset, its tree at the recorded commit and the arXiv paper are links `link-check` decides by
+provenance (class `cited`), because a tracked `report.json` pins them. Every control carries
+`data-bench="<kind>"`, and `scripts/lib/interaction-specs/memory-benchmark.mjs` drives every kind
+in a real browser (`scripts/interaction-probe`).
+Every word it shows comes from `scripts/lib/memory-bench/i18n.mjs`, which holds the same keys
+and placeholders in both languages and refuses a missing one.
+
+Every section and every chart opens an explainer with three parts: the question it answers, how
+to read its marks, and what lies under them, with links to the glossary entries of the terms it
+uses and to the part of this document that defines it (`explain.mjs`). Where an explanation
+names data, it is computed from the report: the halves' scenario ranges, for instance, come from
+the partitions the report records. Every heading has a permalink; a light, dark or system
+theme is remembered.
+
+An explanation has three depths a reader switches between, remembered and kept in the address
+(`?depth=`): plain (the question and how to read it), technical (what lies under it) and
+scientific (the formal definition, `formal.mjs`: estimators, the bootstrap, the classes as
+`classify()` assigns them). The method section draws the pipeline as a Mermaid flowchart whose
+labels are derived from the report (dataset commit, suites, result counts by kind, budgets,
+models, the bootstrap's resamples, seed and confidence) and whose every node leads to the
+section or source that shows it (`diagram.mjs`), and it renders this document's sections in
+place from its Markdown (`markdown.mjs`: headings, tables with their alignment, lists, links
+resolved against the document's address, fenced code highlighted for shell and JSON; raw HTML or
+an unclosed fence is refused). A matrix draws every Majordomus adapter against every baseline at
+the stated version, coloured by the sign and by whether the interval excludes zero, each cell
+leading to its row of the paired table.
+
+Every term has a page of its own, in both languages (`terms/<term>.html`, `cs/terms/…`, and an
+index, `terms.mjs`): its definition at the three depths, gathered from every explainer that uses
+it; its quantity across every result of the stated version as a chart and a table, per suite;
+an interactive model where the term is a formula (precision against recall with equal-F1 curves
+and a point the reader drags; a chosen paired comparison on a number line with zero); where it
+appears on the benchmark page, linked to the frame or section the rendered page holds; and the
+terms it is used with. The prose of every page links the first mention of each term to its page,
+from the surface forms `FORMS` lists per language. On the site the term pages load ECharts from
+`/js/bench/` like the benchmark page; `terms.e2e.mjs` drives every one of them, in a browser,
+before the merge and again at the public address after the deployment.
+
+The sections run from the answer to the evidence: summary, scores, which differences are
+measured, what the budget buys, breakdown, cost, failures, every number, method, glossary. A
+mark leads to its evidence: a bar or a point lists that adapter's failed reads, a pair in the
+forest plot highlights its row in the comparisons table, and a row of the table of every number
+(one row per result, every measure, raw values) lists its failures. That table and the
+comparisons table follow a version scope (the current methodology, or every version), so no
+count pools versions; the comparisons table shows fifteen rows until asked for all, with a
+search. Suite, metric, scope, breakdown and comparison filter are in the address's query, so a
+view is a link. The table downloads what it shows as CSV, through the viewer's `downloads`
+capability when the page is a Claude artifact. The rule
+`project.the-memory-benchmark-page-explains-itself` holds all of it, through the unit suite and
+`page.e2e.mjs`.
+
 `run` refuses a dataset that is not a clean checkout of the pinned commit. `--llm fake` runs
 the whole pipeline with no model, for testing; its records are marked and never reported.
 `--only corporate` restricts a run to named scenarios. Each `claude -p` call loads none of the

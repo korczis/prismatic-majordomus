@@ -553,17 +553,21 @@ test('the page states only what the report derives, and escapes what it embeds',
   const cpair = ceilPair(report);
   const e2eText = (r) => story(r).find((x) => x.id === 'end-to-end').text;
   if (!cpair.f1.excludes_zero) {
-    assert.match(h.finding, /points higher, which is no measured difference \(the paired interval covers zero\)\. \d+.% of its reads fit the budget whole\.$/);
+    assert.match(h.title, /within the noise of the full history \(\u2212\d+\.\d\d pp\)/);
+    assert.match(h.finding, /Against the full history the paired 95.% interval is \[[^\]]+\], which covers zero: no measured difference\./);
+    assert.match(h.finding, /On \d+.% of the questions the whole history fits \d+ tokens, so nothing had to be selected there\./);
     assert.match(e2eText(report), /points more: no measured difference, paired /);
   }
   const lossy = structuredClone(report);
   const lp = ceilPair(lossy);
   const s1 = lp.a === best.label ? -1 : 1;
   lp.f1 = { ...lp.f1, difference: 0.02 * s1, ci: s1 < 0 ? [-0.03, -0.01] : [0.01, 0.03], excludes_zero: true };
-  assert.match(headline(lossy).finding, /: a measured loss \(the paired interval excludes zero\), in what retrieval hands over\./);
+  assert.match(headline(lossy).title, /measurably below the full history \(\u22122\.00 pp\)/);
+  assert.match(headline(lossy).finding, /\[\u22123\.00 pp, \u22121\.00 pp\], which excludes zero\./);
   assert.match(e2eText(lossy), /points more: a measured loss, paired \u2212/);
   const unpaired = { ...report, paired: { comparisons: report.paired.comparisons.filter((c) => c !== cpair) } };
-  assert.match(headline(unpaired).finding, /, which is no measured difference \(no paired comparison\)\./);
+  assert.match(headline(unpaired).title, /pp from the full history, with no paired test/);
+  assert.doesNotMatch(headline(unpaired).finding, /paired 95.% interval/);
   assert.match(e2eText(unpaired), /points more: no measured difference, no paired comparison\./);
   // above its ceiling, with a measured gain: the direction is said, never a loss
   const above = structuredClone(report);
@@ -574,7 +578,7 @@ test('the page states only what the report derives, and escapes what it embeds',
   const ap = ceilPair(above);
   const s2 = ap.a === ab.label ? 1 : -1;
   ap.f1 = { ...ap.f1, difference: 0.02 * s2, ci: s2 > 0 ? [0.01, 0.03] : [-0.03, -0.01], excludes_zero: true };
-  assert.match(headline(above).finding, /2\.00 points lower: the adapter is measurably above it \(the paired interval excludes zero\)\./);
+  assert.match(headline(above).title, /measurably above the full history \(\+2\.00 pp\)/);
   assert.match(e2eText(above), /2\.00 points less: a measured gain for the adapter, paired \+2\.00/);
   assert.equal(versusCeiling(above, ab, abCeil).verdict, 'gain');
   // a ceiling under another synthesis or judge is no ceiling of this result
@@ -603,7 +607,7 @@ test('the page states only what the report derives, and escapes what it embeds',
   }
   const html = renderPage(report);
   assert.match(html, /^<!DOCTYPE html>/);
-  assert.ok(html.includes('<td class="py-2 pr-3">end-to-end</td>'));
+  assert.match(html, /<td class="(whitespace-nowrap )?py-2 pr-3">End-to-end( <span[^>]*>v\d+<\/span>)?<\/td>/);
   assert.doesNotMatch(html, /end-to_end/);
   const design = designOf();
   assert.equal(design.themeClass, 'dark');
@@ -759,7 +763,8 @@ test('the story states the report\'s figures, and names where Majordomus is meas
   // the ceiling's gap is said to be between unequal budgets, in the header and the story
   // and how many runs the ceiling rests on, which may be fewer than the adapter's
   const hc = headline(report);
-  assert.match(hc.finding, new RegExp(`The full-history ceiling \\(${hc.facts.ceiling_runs} run\\(s\\)\\), which hands over the whole history where the adapter hands at most \\d+ tokens, under the same`));
+  assert.ok(hc.finding.includes(`; the full history ${hc.facts.ceiling_runs} run(s).`), hc.finding);
+  assert.match(hc.title, /^Within \d+ tokens, Majordomus is /);
   assert.match(s.map((x) => x.text).join(' '), /Handing over the whole history, no budget against its \d+ tokens, scores/);
   assert.match(s.map((x) => x.text).join(' '), /Majordomus minus BM25 in micro F1 is /);
   // accuracy is drawn over every read: an errored read counts wrong in the curves too
@@ -906,7 +911,8 @@ test('the headline is the current methodology\'s, even when an older one scored 
   assert.equal(h.version, v + 1);
   assert.equal(h.older, null);
   assert.equal(h.splitwise.accuracy, 0.5);
-  assert.match(h.finding, /reaches 99\.00.%/);
+  assert.equal(h.facts.ceiling, 0.99);
+  assert.match(h.title, /the full history/);
   assert.ok(renderPage(fixture).includes(`<h1>${h.title}</h1>`));
   // the current version without a Majordomus run: the newest older version, and the page says so
   const pending = { ...report, methodology_version: v + 1 };
@@ -1545,7 +1551,10 @@ test('a declared held-out half is reported apart, and headlines Splitwise', asyn
   const sh = renderPage({ ...report, results: [e2e, strong] });
   assert.match(sh, /Splitwise accuracy, held-out half/);
   assert.match(sh, /2 scenarios the design did not study; design half/);
-  assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }),
+  // the page's own words claim no half; the method document it quotes, with its source, is
+  // the method's text and describes the report that declares halves
+  const quoted = /<details class="doc-part[\s\S]*?<\/details>/g;
+  assert.doesNotMatch(renderPage({ ...report, results: [e2e, { ...sw, partitions: undefined }] }).replace(quoted, ''),
     /held-out half/);
 });
 
@@ -1643,6 +1652,131 @@ test('the structured chart offers the budgets the structured store ran at, under
   assert.match(html, /id="chart-structured" role="img"/);
 });
 
+// The page in two languages, explained: every word the page or its script shows exists in both,
+// every chart and section has its explainer, the head is complete for search engines, and the
+// table of every number holds what the report holds and nothing else.
+test('every page word exists in English and Czech, and a missing one is refused', async () => {
+  const { DICT, CLIENT_WORDS, t, plural, locale, LANGS } = await import('./i18n.mjs');
+  assert.deepEqual(LANGS, ['en', 'cs']);
+  assert.deepEqual(Object.keys(DICT.cs).sort(), Object.keys(DICT.en).sort());
+  assert.deepEqual(Object.keys(CLIENT_WORDS.cs).sort(), Object.keys(CLIENT_WORDS.en).sort());
+  for (const [k, v] of Object.entries(DICT.en)) {
+    assert.equal(typeof DICT.cs[k], typeof v, `${k} has the same shape in both`);
+  }
+  for (const [k, v] of Object.entries(CLIENT_WORDS.en)) {
+    if (typeof v !== 'string') continue;
+    const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
+    assert.deepEqual(holes(CLIENT_WORDS.cs[k]), holes(v), `${k} fills the same placeholders`);
+  }
+  assert.throws(() => t('en', 'no.such.key'), /no\.such\.key/);
+  assert.equal(plural('cs', 1, ['běh', 'běhy', 'běhů']), 'běh');
+  assert.equal(plural('cs', 3, ['běh', 'běhy', 'běhů']), 'běhy');
+  assert.equal(plural('cs', 5, ['běh', 'běhy', 'běhů']), 'běhů');
+  assert.equal(plural('en', 2, ['run', 'runs', 'runs']), 'runs');
+  assert.equal((0.5).toLocaleString(locale('cs')), '0,5');
+});
+
+test('every chart and section is explained, and every explainer term is defined', async () => {
+  const { EXPLAIN, TERMS, termId, explainer, glossary, halvesUnder } = await import('./explain.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const lang of ['en', 'cs']) {
+    const html = renderPage(report, designOf(), lang);
+    const frames = [...html.matchAll(/id="frame-([\w-]+)"/g)].map((m) => m[1]);
+    assert.ok(frames.length >= 10, `${lang}: ${frames.length} chart frames`);
+    for (const id of frames) assert.ok(EXPLAIN[id], `${lang}: chart ${id} has an explainer`);
+    const shown = [...html.matchAll(/data-explain="([\w-]+)"/g)].map((m) => m[1]);
+    for (const id of frames) assert.ok(shown.includes(id), `${lang}: chart ${id} shows its explainer`);
+    // every term link lands on a glossary entry of the same page
+    const ids = new Set([...html.matchAll(/ id="(g-[\w-]+)"/g)].map((m) => m[1]).filter((x) => !/^g-b-\d+$/.test(x)));
+    for (const m of html.matchAll(/href="#(g-[\w-]+)"/g)) assert.ok(ids.has(m[1]), `${lang}: #${m[1]} resolves`);
+    assert.equal(ids.size, Object.keys(TERMS).length);
+    for (const s of ['summary', 'scores', 'differences', 'budget', 'breakdown', 'cost', 'failures', 'data', 'method', 'glossary']) {
+      assert.ok(html.includes(`id="sec-${s}"`), `${lang}: section ${s}`);
+      assert.ok(html.includes(`href="#sec-${s}"`), `${lang}: the nav links section ${s}`);
+    }
+  }
+  for (const e of Object.values(EXPLAIN)) for (const term of e.terms) assert.ok(TERMS[term], term);
+  assert.equal(termId('Latency p50 and p95'), 'g-latency-p50-and-p95');
+  assert.throws(() => explainer('no-such-chart'), /no explainer/);
+  assert.match(explainer('halves', 'en', 'derived text'), /derived text/);
+  assert.match(glossary('cs'), /aria-controls="g-b-0"/);
+  // the halves are stated from the report, in both languages, and not at all when none exist
+  assert.match(halvesUnder(report, 'en'), /design studied scenarios 001 to 025 \(25\); 026 to 050 \(25\) are held out, only weakly/);
+  assert.match(halvesUnder(report, 'cs'), /studoval scénáře 001 až 025 \(25\); 026 až 050 \(25\) jsou odložené, jen slabě/);
+  const strong = { results: [{ suite: 'end_to_end', methodology_version: 9, partitions: [
+    { name: 'design', first: 'a', last: 'b', scenarios: 2 }, { name: 'held_out', first: 'c', last: 'd', scenarios: 2 }] }] };
+  assert.doesNotMatch(halvesUnder(strong, 'en'), /weakly/);
+  assert.match(halvesUnder(strong, 'en'), /On end-to-end, the version 9 design studied scenarios a to b/);
+  assert.equal(halvesUnder({ results: [{ partitions: [{ name: 'design' }] }] }), null);
+  assert.equal(halvesUnder({ results: [] }), null);
+});
+
+test('each language has its own address, alternates, structured data and switch', async () => {
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const en = renderPage(report, designOf(), 'en');
+  const cs = renderPage(report, designOf(), 'cs');
+  assert.match(en, /<html lang="en"/);
+  assert.match(cs, /<html lang="cs"/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/">/);
+  assert.match(cs, /<link rel="canonical" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/">/);
+  for (const html of [en, cs]) {
+    assert.match(html, /hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="cs" href="https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/"/);
+    assert.match(html, /hreflang="x-default"/);
+    assert.match(html, /<meta name="description" content="[^"]{40,200}">/);
+    assert.match(html, /<meta property="og:title"/);
+    assert.match(html, /<meta name="twitter:card"/);
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    assert.equal(ld['@type'], 'Dataset');
+    assert.match(html, /data-theme-set="dark"/);
+    assert.match(html, /id="versions"/);
+    assert.match(html, /id="paired-table"/);
+    assert.match(html, /id="data-table"/);
+  }
+  assert.match(en, /href="cs\/index\.html"[^>]*hreflang="cs"|hreflang="cs"[^>]*href="cs\/index\.html"/);
+  assert.match(cs, /href="\.\.\/index\.html"[^>]*hreflang="en"|hreflang="en"[^>]*href="\.\.\/index\.html"/);
+  assert.match(cs, /Jak to číst/);
+  assert.doesNotMatch(cs, />How to read this</);
+  // a Czech page shows its figures with a decimal comma
+  assert.match(cs, /\d,\d{1,2}\s?%/);
+  // the page carries its words for the script in its own language
+  const data = (lang) => JSON.parse(pageData(report, lang));
+  assert.equal(data('cs').lang, 'cs');
+  assert.equal(data('cs').locale, 'cs-CZ');
+  assert.notEqual(data('cs').words.show_fewer, data('en').words.show_fewer);
+});
+
+test('the table of every number holds one row per result, as the report holds it', async () => {
+  const { cells, shown, dataTable } = await import('./datatable.mjs');
+  const file = new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url);
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const html = dataTable(report, 'en');
+  assert.equal((html.match(/<tr class="border-b/g) || []).length, report.results.length);
+  const r = report.results.find((x) => x.f1 && x.cost);
+  const c = cells(r);
+  assert.equal(c.f1, r.f1.mean);
+  assert.equal(c.accuracy, r.accuracy_all_reads.mean);
+  assert.ok(html.includes(`data-f1="${c.f1}"`), 'the raw value is in the row, for sort and CSV');
+  const bare = cells({ suite: 'splitwise', adapter: { name: 'x' }, run_count: 1 });
+  assert.equal(bare.adapter, 'x');
+  for (const k of ['version', 'reads', 'errors', 'f1', 'accuracy', 'strict', 'halluc', 'budget', 'fits', 'tokens', 'p50', 'p95', 'cost']) {
+    assert.equal(bare[k], null, `${k} is null where the report holds none`);
+  }
+  assert.equal(shown('f1', null), '—');
+  assert.equal(shown('f1', 0.9568), '95.7 %');
+  assert.equal(shown('f1', 0.9568, 'cs'), '95,7 %');
+  assert.equal(shown('cost', 0.0035), '$0.0035');
+  assert.equal(shown('p50', 23135.4), '23,135');
+  assert.equal(shown('version', 3), 'v3');
+  assert.equal(shown('suite', 'end_to_end'), 'end-to-end');
+  assert.equal(shown('runs', 3), '3');
+  assert.equal(shown('adapter', 'bm25'), 'bm25');
+  assert.match(dataTable(report, 'cs'), /Stáhnout CSV|CSV/);
+});
+
 test('the page carries compiled Tailwind, never a runtime, and refuses to go out without it', async () => {
   const { CSS_SLOT, compileCss, entryCss, inlineCss } = await import('./css.mjs');
   const { renderPage } = await import('./page.mjs');
@@ -1696,7 +1830,11 @@ test('the compiled stylesheet styles every Tailwind class the page uses', {
   const css = compileCss(html, { modules: tailwindModules });
   assert.match(css, /^\/\*! tailwindcss v4\.1\.14/);
   // every class in the markup, the page's own hooks aside, has a rule in the compiled sheet
-  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize', 'tall']);
+  // hooks the scripts select by, and classes the page's own stylesheet styles
+  const own = new Set(['num', 'key', 'scroll', 'fig', 'chart', 'frame', 'suite', 'maximize', 'tall',
+    'theme-set', 'lang-switch', 'explain', 'term', 'term-page', 'sort', 'arrow', 'mermaid', 'doc-part']);
+  const pageCss = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  for (const m of pageCss.matchAll(/\.([a-zA-Z][\w-]*)/g)) own.add(m[1]);
   const classes = new Set([...html.matchAll(/class="([^"$+]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
   const escaped = (c) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
   assert.ok(classes.size > 50);
@@ -1705,7 +1843,7 @@ test('the compiled stylesheet styles every Tailwind class the page uses', {
 });
 
 test('the landing explains the benchmark in both languages from the report alone', async () => {
-  const { landing, landingFacts, headlineText, tiles, plural, WORDS } = await import('./landing.mjs');
+  const { landing, landingFacts, headlineText, tiles, plural, WORDS, SAVING_THRESHOLD } = await import('./landing.mjs');
   const report = JSON.parse(fs.readFileSync(new URL('../../../.ai/repo/benchmarks/memory/report.json', import.meta.url), 'utf8'));
   const h = headline(report);
   const sections = [['sec-summary', 'Summary'], ['sec-differences', 'Differences'], ['sec-unknown', 'Other']];
@@ -1715,22 +1853,54 @@ test('the landing explains the benchmark in both languages from the report alone
   assert.equal(en.finding, h.finding);
   // Czech: the same figures in Czech words and a decimal comma
   const cs = headlineText(h, 'cs');
-  assert.match(cs.title, /^Majordomus dosahuje \d+,\d\d.% F1 v end-to-end benchmarku paměti xmemory$/);
-  assert.match(cs.finding, /Strop s celou historií \(1 běh\), který předá celou historii tam, kde adaptér předá nejvýše 256 tokenů,/);
-  assert.match(cs.finding, /což není změřený rozdíl \(párový interval pokrývá nulu\)\. Do rozpočtu se celých vešlo 64.% jeho čtení\.$/);
-  // every verdict and every missing part, in both languages
+  assert.match(cs.title, /^V rozpočtu 256 tokenů je Majordomus srovnatelný s celou historií \(\u2212\d+,\d\d p\. b\., v rámci šumu\) a o \d+,\d\d p\. b\. nad bm25@256 při stejném rozpočtu$/);
+  assert.match(cs.finding, /párový 95.% interval \[[^\]]+\], pokrývá nulu: žádný změřený rozdíl\./);
+  assert.match(cs.finding, /U 64.% otázek se celá historie vejde do 256 tokenů/);
+  assert.match(cs.finding, /žádná podstatná úspora/);
+  // the heading can say Majordomus is worse, and is never its score alone (the owner's rule):
+  // each verdict against the full history and against the baseline, every missing part, both languages
   const variant = (patch) => ({ ...h, facts: { ...h.facts, ...patch } });
+  const d = h.facts.versus.difference;
   for (const lang of ['en', 'cs']) {
     const w = WORDS[lang];
-    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).finding.includes(w.loss));
-    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).finding.includes(w.gain));
-    assert.ok(headlineText(variant({ verdict: null, paired: false }), lang).finding.includes(w.none(false)));
+    const all = [h, variant({ verdict: 'loss' }), variant({ verdict: 'gain' }), variant({ versus: null }),
+      variant({ ceiling: null }), variant({ budget: null }), variant({ base: null })];
+    for (const x of all) {
+      const { title } = headlineText(x, lang);
+      assert.ok(!title.includes(w.pct(x.facts.f1)), `${lang}: the heading states the score alone: ${title}`);
+      assert.doesNotMatch(title, /scores|dosahuje/);
+    }
+    assert.ok(headlineText(variant({ verdict: 'loss' }), lang).title.includes(w.ceilWords.loss(w.pp(d))));
+    assert.ok(headlineText(variant({ verdict: 'gain' }), lang).title.includes(w.ceilWords.gain(w.pp(d))));
+    assert.ok(headlineText(variant({ versus: null }), lang).title.includes(w.ceilWords.unpaired(w.pp(-h.facts.gap / 100))));
+    assert.ok(headlineText(variant({ ceiling: null }), lang).title.includes(w.ceilWords.absent));
+    assert.ok(!headlineText(variant({ ceiling: null }), lang).finding.includes(w.runs(h.facts.ceiling_runs) + '.'));
+    assert.match(headlineText(variant({ budget: null }), lang).title, /^Majordomus (is|je) /);
     assert.ok(headlineText(variant({ older_version: 2, current_version: 3 }), lang).finding.includes(w.older(2, 3)));
-    assert.ok(!headlineText(variant({ budget: null }), lang).finding.includes(w.budgetSaid(256)));
-    assert.equal(headlineText(variant({ ceiling: null }), lang).finding, `${h.adapter}, ${w.runs(h.facts.runs)}.`);
     assert.deepEqual(headlineText({ ...h, facts: null }, lang), { title: w.noTitle, finding: w.noFinding });
-    assert.match(headlineText(variant({ gap: -1.5 }), lang).finding, lang === 'en' ? /1\.50 points lower/ : /o 1,50 bodu méně/);
+    // the baseline at the same budget: above, below, level, or absent
+    const b = h.facts.base;
+    assert.ok(headlineText(h, lang).title.endsWith(w.baseWords.gain(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'loss' } }), lang).title.endsWith(w.baseWords.loss(w.ppAbs(b.difference), b.label)));
+    assert.ok(headlineText(variant({ base: { ...b, verdict: 'none' } }), lang).title.endsWith(w.baseWords.none(w.pp(b.difference), b.label)));
+    assert.ok(!headlineText(variant({ base: null }), lang).title.includes(b.label));
+    // the token saving: under the threshold it is said to be none; above it, quoted; a cost is "more"
+    const small = lang === 'en' ? 'no meaningful saving' : 'žádná podstatná úspora';
+    assert.ok(headlineText(variant({ saving: SAVING_THRESHOLD - 0.01 }), lang).finding.includes(small));
+    assert.ok(!headlineText(variant({ saving: SAVING_THRESHOLD + 0.2 }), lang).finding.includes(small));
+    assert.match(headlineText(variant({ saving: -0.05 }), lang).finding, lang === 'en' ? /5\.0.% more/ : /o 5,0.% víc/);
+    assert.ok(!headlineText(variant({ saving: null }), lang).finding.includes(small));
+    // what selected nothing is named, and nothing is said when every adapter selected
+    const bare0 = h.facts.unselected[0].replace(/@[0-9a-f]{12}$/, '');
+    assert.ok(headlineText(h, lang).finding.includes(bare0));
+    assert.doesNotMatch(headlineText(h, lang).finding, /@[0-9a-f]{12}/, 'the finding carries a build');
+    assert.ok(!headlineText(variant({ unselected: [] }), lang).finding.includes(bare0));
+    assert.ok(!headlineText(variant({ retrieval: null }), lang).finding.includes(w.ms(h.facts.retrieval)));
+    assert.ok(!headlineText(variant({ fits: 0 }), lang).finding.includes(w.fits(w.pct(0, 0), 256)));
   }
+  assert.equal(h.facts.base.label, 'bm25@256');
+  assert.ok(h.facts.saving > 0 && h.facts.saving < SAVING_THRESHOLD, 'the recorded saving is under the threshold');
+  assert.ok(h.facts.unselected.every((l) => !l.startsWith('majordomus-recall-256')));
   // the tiles state the same figures in each language, and "not measured" where nothing was
   const tEn = tiles(h, 'en');
   assert.ok(tEn.includes(`xmemory reported ${(h.xmemory.f1 * 100).toFixed(2)}\u00a0%, not reproduced here`));
@@ -1738,6 +1908,16 @@ test('the landing explains the benchmark in both languages from the report alone
   const bare = { ...h, e2e: null, splitwise: null, cost: null, p95: null, p50: null };
   assert.equal((tiles(bare, 'en').match(/not measured/g) || []).length, 5);
   assert.equal((tiles(bare, 'cs').match(/neměřeno/g) || []).length, 5);
+  // with no facts at all, the gap, the tokens and the retrieval are not measured either
+  assert.equal((tiles({ ...bare, facts: null }, 'en').match(/not measured/g) || []).length, 8);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null } }, 'en'), /no paired test against the full history/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, versus: null, ceiling: null } }, 'cs'), /žádný běh celé historie ke srovnání/);
+  // the gap tile comes first and is the keyed one; the token tile says when there is no saving
+  assert.ok(tEn.indexOf('Against the full history (F1)') < tEn.indexOf('End-to-end F1'));
+  assert.match(tEn, /full history \d+, 2\.\d.% fewer: no meaningful saving at this history size/);
+  assert.doesNotMatch(tiles({ ...h, facts: { ...h.facts, saving: 0.4 } }, 'en'), /no meaningful saving/);
+  assert.match(tiles({ ...h, facts: { ...h.facts, saving: -0.1 } }, 'cs'), /o 10,0.% víc/);
+  assert.match(tEn, /Retrieval p50[\s\S]*full history under 1 ms: nothing to search/);
   const oneRun = { ...h, e2e: { ...h.e2e, sd: null, budget: null }, splitwise: { ...h.splitwise, errors: 2, reads: 9, held_out: true, strength: 'weak', scenarios: 4, design: 0.5, all: 0.6 } };
   assert.match(tiles(oneRun, 'en'), /spread not measured over 3 run\(s\)/);
   assert.match(tiles(oneRun, 'en'), /2 of 9 reads errored and count as wrong; 4 scenarios the design did not study \(their earlier failures/);
@@ -1786,6 +1966,84 @@ test('the landing explains the benchmark in both languages from the report alone
   assert.ok(landing(report, { lang: 'de', sections, h }).includes('In thirty seconds'));
 });
 
+// The method document and its diagram: Markdown rendered with nothing raw left, code
+// highlighted, Mermaid's source derived from the report; and a page per term, linked.
+const recorded = () => JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname),
+  '..', '..', '..', '.ai', 'repo', 'benchmarks', 'memory', 'report.json'), 'utf8'));
+test('the method document renders Markdown whole and refuses what it cannot render', async () => {
+  const { markdown, sections, highlight, inline } = await import('./markdown.mjs');
+  const doc = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'docs', 'MEMORY-BENCHMARK.md'), 'utf8');
+  const parts = sections(doc, { base: 'https://example.org/docs/' });
+  assert.ok(parts.length >= 5);
+  for (const [anchor, title, html] of parts) {
+    assert.match(anchor, /^[\p{L}\p{N}-]+$/u);
+    assert.ok(title.length > 0);
+    const text = html.replace(/<[^>]+>/g, '');
+    assert.doesNotMatch(text, /(^|\s)(#{2,} |```|\*\*\w|\[[^\]]+\]\()/, `raw Markdown left in ${anchor}`);
+  }
+  assert.match(markdown('## A\n\n| x | y |\n|:--|--:|\n| 1 | 2 |\n'), /<table[\s\S]*text-right/);
+  assert.match(markdown('```mermaid\nflowchart LR\nA-->B\n```\n'), /<pre class="mermaid">/);
+  assert.throws(() => markdown('```sh\nopen'), /unclosed|fence/i);
+  assert.throws(() => markdown('<div>raw</div>'), /HTML/i);
+  assert.match(highlight('node x.mjs --out "a b" # c', 'sh'), /hl-cmd[\s\S]*hl-flag[\s\S]*hl-str[\s\S]*hl-com/);
+  assert.match(highlight('{"a": 1, "b": true}', 'json'), /hl-key[\s\S]*hl-num[\s\S]*hl-lit/);
+  assert.match(inline('[x](y.md) `c` **b**', { base: 'https://e.org/d/' }), /href="https:\/\/e\.org\/d\/y\.md"[\s\S]*<code>c<\/code>[\s\S]*<strong>b<\/strong>/);
+});
+
+test('the method diagram is derived from the report and every node leads somewhere', async () => {
+  const { methodDiagram } = await import('./diagram.mjs');
+  const report = recorded();
+  for (const lang of ['en', 'cs']) {
+    const { src, links } = methodDiagram(report, lang);
+    assert.match(src, /^flowchart LR/);
+    assert.ok(src.includes(report.dataset.commit.slice(0, 7)), 'the dataset commit');
+    assert.ok(src.includes(String(report.paired.iterations)) || src.includes(report.paired.iterations.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')), 'the bootstrap iterations');
+    const nodes = [...src.matchAll(/^\s+(\w+)[[({]/gm)].map((m) => m[1]);
+    assert.ok(nodes.length >= 6);
+    for (const n of nodes) assert.ok(links[n], `node ${n} leads nowhere`);
+    // a label is one quoted string whose only markup is Mermaid's line break
+    for (const [, label] of src.matchAll(/\["(.*)"\]$/gm)) assert.doesNotMatch(label.replace(/<br\/>/g, ''), /[<>"]/, 'labels are escaped for Mermaid');
+  }
+});
+
+test('every term has its own page in every language, derived and linked', async () => {
+  const report = recorded();
+  const { termPages, anchorsOf, usesOf, relatedOf, formsJson, FORMS, termSlug } = await import('./terms.mjs');
+  const { TERMS } = await import('./explain.mjs');
+  const { renderPage, designOf, VERSIONS } = await import('./page.mjs');
+  const page = renderPage(report);
+  const anchors = anchorsOf(page);
+  assert.throws(() => termPages(report, { design: designOf(), versions: VERSIONS }), /anchors/);
+  const pages = termPages(report, { design: designOf(), versions: VERSIONS, anchors });
+  const keys = Object.keys(TERMS);
+  assert.equal(pages.length, 2 * (keys.length + 1));
+  for (const k of keys) {
+    assert.ok(FORMS[k], `${k} has the words prose names it by`);
+    assert.ok(usesOf(k).length > 0, `${k} is used somewhere`);
+    assert.ok(!relatedOf(k).includes(k));
+  }
+  for (const [rel, html] of pages) {
+    const lang = rel.startsWith('cs/') ? 'cs' : 'en';
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+    assert.match(html, /<link rel="canonical" href="https:[^"]+\/terms\//);
+    assert.match(html, /hreflang="cs"[\s\S]*hreflang="en"|hreflang="en"[\s\S]*hreflang="cs"/);
+    for (const [, a] of html.matchAll(/href="\.\.\/index\.html#([\w-]+)"/g)) assert.ok(page.includes(`id="${a}"`), `${rel} links to #${a}`);
+    for (const [, f] of html.matchAll(/href="([\w-]+\.html)"/g)) assert.ok(pages.some(([r]) => r.endsWith(`terms/${f}`)), `${rel} links to ${f}`);
+  }
+  const f1 = pages.find(([r]) => r === 'terms/micro-f1-and-accuracy.html')[1];
+  assert.match(f1, /id="pr-p"[\s\S]*id="pr-r"/, 'the F1 page carries its model');
+  assert.match(f1, /id="term-table"/);
+  const paired = pages.find(([r]) => r === 'cs/terms/paired-difference.html')[1];
+  assert.match(paired, /id="pair-pick"/);
+  assert.match(paired, /"locale":"cs-CZ"/);
+  // the linker's words: longest first, each leading to a term page
+  const forms = formsJson('cs', 'terms/');
+  for (let i = 1; i < forms.length; i += 1) assert.ok(forms[i - 1][0].length >= forms[i][0].length);
+  for (const [, href] of forms) assert.ok(keys.some((k) => href === `terms/${termSlug(k)}.html`));
+  assert.match(page, /id="term-forms"/);
+  assert.match(page, /class="term-page[^"]*" href="terms\/[\w-]+\.html"/);
+});
+
 test('the site serves the page with every library from its own origin, at the pinned version', async () => {
   const { LIBRARIES, cdnOf, copyLibraries, selfHosted } = await import('./site.mjs');
   const { renderPage, VERSIONS } = await import('./page.mjs');
@@ -1800,16 +2058,24 @@ test('the site serves the page with every library from its own origin, at the pi
     assert.ok(served.includes(`src="${lib.served}"`), lib.served);
     assert.ok(!served.includes(cdnOf(lib)));
   }
-  assert.doesNotMatch(served, /<(script|link)\b[^>]*\b(src|href)="https?:\/\//);
+  // nothing is loaded from another origin; the canonical and alternate addresses name the site
+  for (const [tag] of served.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="https?:\/\/[^"]*"[^>]*>/g)) {
+    assert.match(tag, /^<link rel="(canonical|alternate)"[^>]*href="https:\/\/majordomus\.dev\//, tag);
+  }
+  // and a page whose remote link loads something is refused
+  assert.throws(() => selfHosted(html.replace('</head>', '<link rel="preload" href="https://x.example/a.js">\n</head>')), /another origin/);
   // the artifact's web font is left out; the stack falls back to the site's system fonts
   assert.ok(html.includes('href="https://fonts.googleapis.com'));
   assert.ok(!served.includes('fonts.googleapis.com'));
   assert.ok(served.includes('ui-sans-serif,system-ui'));
   // a description from its headline where the page states none, and never a second one
-  assert.match(served, /<meta name="description" content="Majordomus scores [^"]+ F1 on the xmemory end-to-end memory benchmark">/);
-  const described = html.replace('</head>', '<meta name="description" content="x"></head>');
+  // one description: the page's own when its head writes one, else its headline's
+  assert.equal(served.match(/<meta name="description"/g).length, 1);
+  const bare = html.replace(/<meta name="description"[^>]*>\n?/, '');
+  assert.match(selfHosted(bare), /<meta name="description" content="Within \d+ tokens, Majordomus is [^"]+">/);
+  const described = bare.replace('</head>', '<meta name="description" content="x"></head>');
   assert.equal(selfHosted(described).split('<meta name="description"').length, 2);
-  assert.ok(!selfHosted(html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')).includes('<meta name="description"'));
+  assert.ok(!selfHosted(bare.replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')).includes('<meta name="description"'));
   // and it carries the site's own icon, once
   assert.equal(served.split('<link rel="icon" type="image/svg+xml" href="/favicon.svg">').length, 2);
   assert.throws(() => selfHosted(html.replace('</head>', '')), /no <\/head> to carry the site icon/);
@@ -1823,6 +2089,18 @@ test('the site serves the page with every library from its own origin, at the pi
   assert.throws(() => siteGroups('# nothing'), /names no section/);
   assert.deepEqual(siteGroups('[[groups]]\nlabel = "A & B"\nhref = "/a/"\n[[groups]]\nhref = "/b/"\n'), [{ label: 'A & B', href: '/a/' }]);
   assert.ok(siteBar([{ label: 'A & B', href: '/a/' }]).includes('href="/a/">A &amp; B</a>'));
+  // the mark takes the text's colour, so it shows on a dark page as on a light one
+  const bar = siteBar(groups);
+  assert.match(bar, /<svg[^>]*class="h-6 w-6" aria-hidden="true">/);
+  assert.ok(bar.includes('currentColor') && !bar.includes('/favicon.svg') && !bar.includes('GENERATED FILE'));
+  // the sections in the page's language, in the words the site itself translates them with
+  const { localGroups } = await import('./site.mjs');
+  assert.equal(localGroups(groups, 'en'), groups);
+  assert.equal(localGroups(null, 'cs'), null);
+  const czech = localGroups(groups, 'cs');
+  assert.deepEqual(czech.map((g) => g.href), groups.map((g) => (g.href.startsWith('/') ? `/cs${g.href}` : g.href)));
+  assert.ok(czech.every((g, k) => g.label !== groups[k].label), 'a section keeps its English name on the Czech page');
+  assert.deepEqual(localGroups([{ label: 'No such section', href: 'https://x.example/' }], 'cs'), [{ label: 'No such section', href: 'https://x.example/' }]);
   // with the bar: above the page, its menu toggled by the site's own navbar script, loaded once
   const barred = selfHosted(html, groups);
   assert.ok(barred.indexOf('aria-label="majordomus.dev"') < barred.indexOf('<main'));
@@ -1852,4 +2130,68 @@ test('the site serves the page with every library from its own origin, at the pi
   install('alpinejs', '0.0.1');
   assert.throws(() => copyLibraries(mods, path.join(tmp, 'static')), /alpinejs 0\.0\.1 is installed and the page pins/);
   fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('on the site the pages carry its share card, its search, its sitemap and its language prefixes', async () => {
+  const { joinSitemap, selfHosted, siteChrome, siteGroups } = await import('./site.mjs');
+  const { CARD, LOCALES, headMeta, languageSwitch } = await import('./explain.mjs');
+  const { termPages, anchorsOf } = await import('./terms.mjs');
+  const { renderPage, designOf, VERSIONS } = await import('./page.mjs');
+  const report = recorded();
+  // the share contract: the site's card at the size its PNG header states, the language's locale
+  // and the other languages' as alternates, from site/i18n/languages.json
+  const png = fs.readFileSync(new URL('../../../site/static/images/social-card.png', import.meta.url));
+  assert.deepEqual([CARD.width, CARD.height], [png.readUInt32BE(16), png.readUInt32BE(20)]);
+  const head = headMeta(report, { title: 'T', description: 'D', lang: 'cs', path: 'terms/budget.html' });
+  assert.match(head, new RegExp(`property="og:locale" content="${LOCALES.cs}"`));
+  assert.match(head, new RegExp(`property="og:locale:alternate" content="${LOCALES.en}"`));
+  assert.match(head, /property="og:image" content="https:\/\/majordomus\.dev\/images\/social-card\.png"/);
+  assert.match(head, new RegExp(`property="og:image:width" content="${CARD.width}"`));
+  assert.match(head, /name="twitter:card" content="summary_large_image"/);
+  assert.match(head, /name="twitter:image:alt" content="T"/);
+  // a budget that held every history whole is marked as selecting nothing, in both languages
+  const { shown } = await import('./datatable.mjs');
+  assert.equal(shown('fits', 1, 'en'), '100.0\u00a0% (no selection)');
+  assert.equal(shown('fits', 1, 'cs'), '100,0\u00a0% (bez výběru)');
+  assert.equal(shown('fits', 0.642, 'en'), '64.2\u00a0%');
+  // every control a reader can use says which behaviour it has (interaction-specs/memory-benchmark)
+  const page = renderPage(report);
+  const pages = [['index.html', page], ...termPages(report, { design: designOf(), versions: VERSIONS, anchors: anchorsOf(page) })];
+  for (const [rel, html] of pages) {
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    for (const [tag] of markup.matchAll(/<(?:button|select|input)\b[^>]*>/g)) assert.match(tag, /data-bench="[a-z-]+"/, `${rel}: ${tag.slice(0, 90)}`);
+  }
+  // the search and the sections as the built homepage of each language renders them
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-chrome-'));
+  assert.equal(siteChrome(tmp, 'en'), null, 'no site built there');
+  const trigger = '<button type="button" data-site-search-open aria-controls="site-search">Hledat</button>';
+  const dialog = '<dialog id="site-search" data-index="/docs/index.json"><input type="search"></dialog>';
+  const script = '<script defer src="https://majordomus.dev/js/search.js"></script>';
+  fs.mkdirSync(path.join(tmp, 'cs'));
+  fs.writeFileSync(path.join(tmp, 'cs', 'index.html'), `<html><body><nav>${trigger}</nav>${dialog}${script}</body></html>`);
+  const chrome = siteChrome(tmp, 'cs');
+  assert.deepEqual(chrome, { trigger, dialog, script });
+  fs.writeFileSync(path.join(tmp, 'index.html'), `<html><body>${trigger}${trigger}${dialog}${script}</body></html>`);
+  assert.throws(() => siteChrome(tmp, 'en'), /carries 2 search trigger\(s\), not one/);
+  const groups = siteGroups(fs.readFileSync(new URL('../../../site/data/nav.toml', import.meta.url), 'utf8'));
+  const served = selfHosted(page, groups, { chrome });
+  assert.ok(served.indexOf(trigger) < served.indexOf('</nav>') && served.indexOf(trigger) > served.indexOf('aria-label="majordomus.dev"'));
+  assert.equal(served.split(dialog).length, 2);
+  assert.ok(served.indexOf(script) < served.indexOf('src="/js/nav.js"'), 'the site\'s own script is not another origin');
+  // the language switch takes the other language's address on the site
+  const sw = selfHosted(`${page.replace('</body>', `${languageSwitch('en')}</body>`)}`, groups);
+  assert.match(sw, /<a class="lang-switch[^"]*" href="\/cs\/benchmarks\/memory\/"/);
+  // the sitemap: each English page and its copies, with hreflang alternates, once
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n</urlset>');
+  const routes = ['/benchmarks/memory/index.html', '/benchmarks/memory/terms/budget.html'];
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 4);
+  const xml = fs.readFileSync(path.join(tmp, 'sitemap.xml'), 'utf8');
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/benchmarks\/memory\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/majordomus\.dev\/cs\/benchmarks\/memory\/terms\/budget\.html<\/loc><xhtml:link rel="alternate" hreflang="en" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/terms\/budget\.html"\/>/);
+  assert.match(xml, /hreflang="x-default" href="https:\/\/majordomus\.dev\/benchmarks\/memory\/"/);
+  assert.equal(joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en', 'cs'] }), 0, 'twice adds nothing');
+  fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<urlset>');
+  assert.throws(() => joinSitemap(tmp, ['/x.html'], { base: 'https://majordomus.dev', languages: ['en'] }), /no <\/urlset>/);
+  fs.rmSync(path.join(tmp, 'sitemap.xml'));
+  assert.throws(() => joinSitemap(tmp, routes, { base: 'https://majordomus.dev', languages: ['en'] }), /the site was not built there/);
 });

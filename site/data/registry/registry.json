@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "55e6295b9b4047715e0893271a041bfc0804685bebe5b4cc4cd8ba6e6f42db72",
+    "fingerprint": "09c60d89c9366debd946fa0ef465745ddf05b2eeb6e78f4897c9e5ed9765c0f3",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 194,
+        "capabilities": 195,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3119bbb9a4388b8030be9c0d296bd02d01daecdf53e3cc88677335fa93f98518",
+    "fingerprint": "86aab52835642fb4b1326e7261f46d2f3e96e7734fc1688afb342867ac31de44",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102818,7 +102818,7 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 46,
-      "rule": 194,
+      "rule": 195,
       "scope": 1,
       "session": 95,
       "skill": 11,
@@ -110458,7 +110458,7 @@
         "title": "Memory benchmark",
         "path": "docs/MEMORY-BENCHMARK.md",
         "source_class": "document",
-        "bytes": 20146
+        "bytes": 26447
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -139131,6 +139131,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+        "kind": "rule",
+        "identity": "project.the-memory-benchmark-page-explains-itself@1",
+        "title": "The memory benchmark page explains every section, in every language, from the report alone",
+        "description": "Every chart and section of the memory benchmark page carries its question, its reading and what is under it, every term it uses is defined on the page, both languages hold the same words, and every figure, table row and explanation that names data is derived from report.json.",
+        "path": ".ai/repo/rules/project/the-memory-benchmark-page-explains-itself.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6235,
+        "tags": [
+          "benchmark",
+          "site",
+          "language",
+          "testing",
+          "explanation"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "kind": "rule",
         "identity": "project.the-projection-is-applied-at-landing@2",
@@ -143211,7 +143229,7 @@
         "identity": "test/cases/335_every_link_resolves.sh",
         "path": "test/cases/335_every_link_resolves.sh",
         "source_class": "case",
-        "bytes": 11687
+        "bytes": 13467
       },
       {
         "uri": "majordomus://test/test/cases/3362_every_snapshot_read_can_ask_the_forge.sh",
@@ -144947,7 +144965,7 @@
         "identity": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "source_class": "case",
-        "bytes": 7242
+        "bytes": 10624
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -147484,7 +147502,7 @@
         "id",
         "version"
       ],
-      "objects": 194
+      "objects": 195
     },
     {
       "name": "scope",

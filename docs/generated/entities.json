@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 194,
+      "count": 195,
       "dir": "rules",
       "statuses": [
         "active"
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 194
+      "count": 195
     },
     {
       "kind": "scope",
@@ -19932,6 +19932,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.the-memory-benchmark-page-explains-itself@1",
+          "kind": "rule",
+          "route": "/rules/project-the-memory-benchmark-page-explains-itself-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.the-site-is-offered-in-every-language@1",
           "kind": "rule",
           "route": "/rules/project-the-site-is-offered-in-every-language-1/",
@@ -20779,6 +20786,13 @@
           "label": "project.the-crate-reference-is-published@1",
           "kind": "rule",
           "route": "/rules/project-the-crate-reference-is-published-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-memory-benchmark-page-explains-itself@1",
+          "kind": "rule",
+          "route": "/rules/project-the-memory-benchmark-page-explains-itself-1/",
           "external": false
         },
         {
@@ -24351,6 +24365,47 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.the-memory-benchmark-page-explains-itself@1",
+      "identity": "project.the-memory-benchmark-page-explains-itself@1",
+      "slug": "project-the-memory-benchmark-page-explains-itself-1",
+      "cockpit": "/cockpit/objects/rule/project-the-memory-benchmark-page-explains-itself-1",
+      "title": "The memory benchmark page explains every section, in every language, from the report alone",
+      "status": "active",
+      "tags": [
+        "benchmark",
+        "site",
+        "language",
+        "testing",
+        "explanation"
+      ],
+      "source": ".ai/repo/rules/project/the-memory-benchmark-page-explains-itself.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.derived-once@1",
+          "kind": "rule",
+          "route": "/rules/project-derived-once-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-link-and-control-is-tested@1",
+          "kind": "rule",
+          "route": "/rules/project-every-link-and-control-is-tested-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-site-is-offered-in-every-language@1",
+          "kind": "rule",
+          "route": "/rules/project-the-site-is-offered-in-every-language-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
       "identity": "project.the-projection-is-applied-at-landing@2",
       "slug": "project-the-projection-is-applied-at-landing-2",
@@ -24572,7 +24627,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "depends_on",
+          "label": "project.the-memory-benchmark-page-explains-itself@1",
+          "kind": "rule",
+          "route": "/rules/project-the-memory-benchmark-page-explains-itself-1/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
