@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "7ffedf0bd4f7600c5481a80e966ddb36c1ea6d2fcd7d0a7b2839e82c99ca9f2b",
+    "fingerprint": "6021537e43ff6b96e0df590712e6d2d13c93cf103a02b35dc91b3f1502797e63",
     "summary": {
-      "total": 4279,
+      "total": 4282,
       "builtin": 240,
-      "declarative": 4039,
+      "declarative": 4042,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4039
+        "resource": 4042
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4049
+        "implemented": 4052
       },
       "mcp_tools": 220,
-      "mcp_resources": 4097,
+      "mcp_resources": 4100,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1416,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "77abe5c832b16c22bd3acf398151b6d9c30edc71ee617e6d293ea90536547694",
+    "fingerprint": "c585d34c544f5f4d7be8ae9323bbf6430788dce6c126462288924aa5a3af7175",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1416,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110548,7 +110548,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 156628
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -125171,7 +125171,7 @@
         "path": ".ai/repo/project/issues/I3842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 3438
       },
       {
         "uri": "majordomus://issue/I3843",
@@ -130077,7 +130077,7 @@
         "path": ".ai/repo/project/issues/I4927.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3295
+        "bytes": 4527
       },
       {
         "uri": "majordomus://issue/I4929",
@@ -130144,6 +130144,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2172
+      },
+      {
+        "uri": "majordomus://issue/I4965",
+        "kind": "issue",
+        "identity": "I4965",
+        "title": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+        "path": ".ai/repo/project/issues/I4965.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2759
+      },
+      {
+        "uri": "majordomus://issue/I4966",
+        "kind": "issue",
+        "identity": "I4966",
+        "title": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+        "path": ".ai/repo/project/issues/I4966.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2296
+      },
+      {
+        "uri": "majordomus://issue/I4976",
+        "kind": "issue",
+        "identity": "I4976",
+        "title": "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+        "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+        "path": ".ai/repo/project/issues/I4976.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2618
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -147415,7 +147448,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1416
     },
     {
       "name": "knowledge",
