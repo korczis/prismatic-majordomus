@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "89594513788f3dd5f0660e0451adf67e5808f58f1486dc485fd9b86e01adbb2b",
+    "fingerprint": "46705af2a205db2d2b5f2b128dc7fb4783b661c4c44ad9515ea6aec1e575efec",
     "summary": {
-      "total": 4297,
+      "total": 4298,
       "builtin": 240,
-      "declarative": 4057,
+      "declarative": 4058,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4057
+        "resource": 4058
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4067
+        "implemented": 4068
       },
       "mcp_tools": 220,
-      "mcp_resources": 4115,
+      "mcp_resources": 4116,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 729,
+        "capabilities": 730,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "96fd24a136599abe2410974b3f1968ced7cb80c467dc7357895bb1f0f018fd83",
+    "fingerprint": "06f4b0ee4effddd424009eaa1431215d25cf514419d6a31314b63c1b79dca49f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
@@ -145222,6 +145222,14 @@
         "bytes": 2679
       },
       {
+        "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "identity": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "path": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "source_class": "case",
+        "bytes": 5424
+      },
+      {
         "uri": "majordomus://test/test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
         "kind": "test",
         "identity": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
@@ -146779,7 +146787,7 @@
         "identity": "test/cases/97_site_probe_attribution.sh",
         "path": "test/cases/97_site_probe_attribution.sh",
         "source_class": "case",
-        "bytes": 3366
+        "bytes": 4888
       },
       {
         "uri": "majordomus://test/test/cases/97_vendor_evidence.sh",
@@ -147821,7 +147829,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 729
+      "objects": 730
     },
     {
       "name": "use-case",
