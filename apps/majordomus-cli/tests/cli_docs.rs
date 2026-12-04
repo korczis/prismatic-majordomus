@@ -135,15 +135,16 @@ fn arguments_carry_flags_positionals_defaults_requiredness_and_value_sets() {
     assert_eq!(strict.defaults, vec!["false"]);
 
     // the port is derived from the checkout, so it has no fixed default; the help says what
-    // the primary checkout asks for
+    // the primary checkout asks for: the policy's `server.port`, else a derived one (I5040)
     let port = find("majordomus serve", "port");
     assert!(
         port.defaults.is_empty(),
         "a derived port documents no fixed default"
     );
     assert!(
-        port.help.contains("8741"),
-        "the help names the primary checkout's port"
+        port.help.contains("`server.port`") && port.help.contains("derived from the checkout"),
+        "the help names where the primary checkout's port comes from: {}",
+        port.help
     );
 
     let format = find("majordomus bench coverage", "format");

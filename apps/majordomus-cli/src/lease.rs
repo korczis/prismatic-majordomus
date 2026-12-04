@@ -1393,6 +1393,13 @@ pub fn probe_reply(url: &str, root: &Path, timeout: Duration) -> Option<Value> {
 /// a third repository's `serve ensure` reported a ready server while its clients reached
 /// another repository's. So a port is free only when nothing answers on it, and a server is
 /// a checkout's only when the server that answers names that checkout.
+///
+/// ```
+/// use majordomus_cli::lease::Occupant;
+/// // carried on the wire by its kind
+/// assert_eq!(serde_json::to_value(Occupant::Stranger).unwrap()["kind"], "stranger");
+/// assert_eq!(serde_json::to_value(Occupant::Nobody).unwrap()["kind"], "nobody");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Occupant {
@@ -1410,6 +1417,17 @@ pub enum Occupant {
 
 /// The Majordomus server of another checkout, as its index document describes it: by name and
 /// branch, never by path (`http::router`).
+///
+/// ```
+/// use majordomus_cli::lease::{ForeignServer, Occupant};
+/// let f: ForeignServer = serde_json::from_str(
+///     r#"{"repository":"x","same_repository":true,"linked_worktree":true}"#,
+/// )
+/// .unwrap();
+/// assert_eq!(f.branch, None, "what the server did not say is absent");
+/// let said = Occupant::Majordomus(f).describe().unwrap();
+/// assert_eq!(said, "the Majordomus server of another linked worktree of this repository");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ForeignServer {
     /// The repository's name, as the server gives it.

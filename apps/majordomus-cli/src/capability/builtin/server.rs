@@ -471,6 +471,15 @@ pub struct ForeignPort {
 impl ForeignPort {
     /// The finding for `port`, when `occupant` is somebody else; `leased` says whether this
     /// checkout's lease names a server on that port.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::builtin::server::ForeignPort;
+    /// use majordomus_cli::lease::Occupant;
+    /// assert!(ForeignPort::of(9800, false, Occupant::Nobody).is_none(), "nobody is no finding");
+    /// let f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();
+    /// assert_eq!((f.port, f.shadowed), (9800, false));
+    /// assert!(f.remedy.contains("server.port"));
+    /// ```
     pub fn of(port: u16, leased: bool, occupant: lease::Occupant) -> Option<ForeignPort> {
         let who = occupant.describe()?;
         let (finding, remedy) = if leased {
@@ -628,6 +637,24 @@ pub fn not_answering(url: &str, instead: Option<String>) -> String {
 /// [`standing_of`], with a stale reason that names who answers at the lease's URL instead:
 /// what every caller that really probes asks, so that a port another checkout's server holds
 /// is never reported as a silent stale lease (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::{standing_named, ServerStanding};
+/// use majordomus_cli::lease::{LeaseDocument, LeaseFile, SCHEMA};
+/// use std::path::Path;
+/// use std::time::Duration;
+/// // a lease naming a port nothing listens on: stale, and nobody answers there instead
+/// let doc = LeaseDocument { schema: SCHEMA.into(), pid: 0, token: "t".into(), root: "/r".into(),
+///     url: Some("http://127.0.0.1:1".into()), started_at: "2026-12-04T00:00:00Z".into(),
+///     executable: None, version: Some("1.0.0".into()) };
+/// let file = LeaseFile::Document(doc);
+/// let (standing, reason) = standing_named(&file, Duration::ZERO, Path::new("/r"), |_| false, "1.0.0");
+/// assert_eq!(standing, ServerStanding::Stale);
+/// assert!(reason.unwrap().ends_with("does not answer for this checkout"));
+/// // a lease that answers is not probed again
+/// let (standing, reason) = standing_named(&file, Duration::ZERO, Path::new("/r"), |_| true, "1.0.0");
+/// assert_eq!((standing, reason), (ServerStanding::Ready, None));
+/// ```
 pub fn standing_named(
     file: &LeaseFile,
     age: Duration,
@@ -643,6 +670,23 @@ pub fn standing_named(
 /// A stale reason of [`standing_of`], with who answers at the lease's URL instead: one probe,
 /// asked only of a lease whose URL did not answer for `root`, so that a caller that judges
 /// the same lease on every round of a wait asks it once, when it settles (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::{name_who_answers, ServerStanding};
+/// use majordomus_cli::lease::{LeaseDocument, LeaseFile, SCHEMA};
+/// use std::path::Path;
+/// use std::time::Duration;
+/// // a lease naming a port nothing listens on: stale, and nobody answers there instead
+/// let doc = LeaseDocument { schema: SCHEMA.into(), pid: 0, token: "t".into(), root: "/r".into(),
+///     url: Some("http://127.0.0.1:1".into()), started_at: "2026-12-04T00:00:00Z".into(),
+///     executable: None, version: Some("1.0.0".into()) };
+/// let file = LeaseFile::Document(doc);
+/// let plain = Some("stale".to_string());
+/// let named = name_who_answers(ServerStanding::Stale, plain.clone(), &file, Path::new("/r"));
+/// assert!(named.unwrap().contains("http://127.0.0.1:1 does not answer for this checkout"));
+/// // any other standing keeps its reason as it was
+/// assert_eq!(name_who_answers(ServerStanding::Starting, plain.clone(), &file, Path::new("/r")), plain);
+/// ```
 pub fn name_who_answers(
     standing: ServerStanding,
     reason: Option<String>,
