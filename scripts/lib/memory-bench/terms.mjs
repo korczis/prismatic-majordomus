@@ -169,7 +169,7 @@ a.term-auto{text-decoration:underline dotted;text-underline-offset:3px}
 </style>
 </head>
 <body id="top">
-<main class="mx-auto max-w-[1100px] space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+<main class="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
 <nav class="flex flex-wrap items-center gap-2 text-sm" aria-label="${esc(u.depth)}">
 ${body.crumbs}
 <span class="grow"></span>${depthSwitch(lang)}${themeToggle(lang)}${body.lang}
