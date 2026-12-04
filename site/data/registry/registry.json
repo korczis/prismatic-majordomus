@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "15c4ae72af841791bfce1126976fe0fdd584f665deee05efd446de1184d3c46b",
+    "fingerprint": "3ffdb224f522aa7f99578bee3d3fcd115dac6ac3bfad1a39ce84d06ebcf9d6c1",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -89799,6 +89799,17 @@
                 ],
                 "description": "What running the installer came to, under `--apply`."
               },
+              "firewall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Readmission"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What became of the macOS application firewall's admission after `--apply` installed\na new release: it admits an executable by its path, and every release has its own,\nso the new one is re-admitted when this process may, and the commands a person runs\nare named when it may not (I5026)."
+              },
               "follower": {
                 "anyOf": [
                   {
@@ -89978,6 +89989,86 @@
                   "output"
                 ],
                 "description": "What running the installer came to: the argument vector that ran, its exit status, the\ntail of what it printed, and the version the launcher reports afterwards. An installer\nthat failed reads back nothing, whatever it printed.\n\n```\nuse majordomus_cli::release::self_update::Applied;\nlet a: Applied = serde_json::from_str(\n    r#\"{\"argv\":[\"sh\",\"install.sh\",\"--version\",\"v1.0.0\"],\"status\":10,\"output\":[\"digest mismatch\"]}\"#,\n).unwrap();\nassert_eq!(a.status, Some(10));\nassert!(a.installed.is_none(), \"a failed run installs nothing it can read back\");\n```"
+              },
+              "Readmission": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "$ref": "#/$defs/ReadmissionState",
+                    "description": "What became of the admission."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "Why, in a sentence."
+                  },
+                  "commands": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The command lines that ran (`readmitted`) or that a person runs (`needs_person`)."
+                  },
+                  "applied": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Applied2"
+                    },
+                    "description": "Every command that ran, with its exit and output."
+                  }
+                },
+                "required": [
+                  "state",
+                  "detail"
+                ],
+                "description": "What `readmit` came to: the state, a sentence saying why, the command lines that ran\nor that a person runs, and what each one that ran printed.\n\n```\nuse majordomus_cli::mesh::firewall::{Readmission, ReadmissionState};\n\nlet r: Readmission = serde_json::from_value(serde_json::json!({\n    \"state\": \"needs_person\", \"detail\": \"not admitted\",\n    \"commands\": [\"sudo majordomus mesh firewall apply\"],\n})).unwrap();\nassert_eq!(r.state, ReadmissionState::NeedsPerson);\nassert!(r.applied.is_empty());\n```"
+              },
+              "ReadmissionState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "not_needed",
+                    "description": "Nothing is owed: the firewall here admits ports, not executables; it is off; the\nprevious executable was not admitted either; or the new one already is."
+                  },
+                  {
+                    "type": "string",
+                    "const": "readmitted",
+                    "description": "The new executable was admitted by the update itself: as root, or through `sudo -n`,\nwhich sudoers allowed without a password."
+                  },
+                  {
+                    "type": "string",
+                    "const": "needs_person",
+                    "description": "The new executable is not admitted and the update could not admit it; `commands`\nare what a person runs."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobservable",
+                    "description": "The application firewall could not be asked."
+                  }
+                ],
+                "description": "What an update did to the macOS application firewall's admission of the node, as one\nword. The application firewall admits an executable by its path and its code signature,\nand every release lives at its own `versions/<v>/libexec/` path with its own ad-hoc\nsignature, so the admission of one release never carries over to the next (I5026).\n\n```\nuse majordomus_cli::mesh::firewall::ReadmissionState;\n\nassert_eq!(serde_json::to_value(ReadmissionState::NeedsPerson).unwrap(), \"needs_person\");\n```"
+              },
+              "Applied2": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string",
+                    "description": "The line that ran."
+                  },
+                  "ok": {
+                    "type": "boolean",
+                    "description": "Whether it exited 0."
+                  },
+                  "output": {
+                    "type": "string",
+                    "description": "What it printed."
+                  }
+                },
+                "required": [
+                  "line",
+                  "ok",
+                  "output"
+                ],
+                "description": "One command `apply` ran: the line, whether it exited 0 without printing an error,\nand everything it printed, so a refusal by the tool is read in the report and not in\na log.\n\n```\nuse majordomus_cli::mesh::firewall::Applied;\n\nlet a: Applied = serde_json::from_value(serde_json::json!({\n    \"line\": \"ufw allow in proto udp to 239.255.77.77 port 7741\", \"ok\": true, \"output\": \"Rule added\",\n})).unwrap();\nassert!(a.ok && a.output == \"Rule added\");\n```"
               },
               "FollowerView": {
                 "type": "object",
@@ -102038,7 +102129,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102769,7 +102860,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3492075c0c489307aa8d0f2c3003570a6252a58d6c363156f4803e376f0e5550",
+    "fingerprint": "c8fc924bd17a9106768202021e86718260eaa5833b13eb7e23ec1e60c503ce76",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102900,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110222,7 +110313,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 50231
+        "bytes": 50863
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -110438,7 +110529,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 116687
+        "bytes": 118006
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110519,7 +110610,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156763
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130232,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5026",
+        "kind": "issue",
+        "identity": "I5026",
+        "title": "An auto-updated macOS node stays admitted by the application firewall without a person",
+        "description": "The macOS application firewall admits one executable path, and every release runs from its own versions/<v>/libexec/majordomus-cli, so each auto-update cuts the node off the mesh until a person runs sudo. `self update --apply` (a person's or the follower's) re-admits the release it installed when the previous one was admitted: as root, or through `sudo -n` where sudoers allows socketfilterfw without a password; where it may not, the report, the command's output, the follower's round record and the doctor name the exact commands.",
+        "path": ".ai/repo/project/issues/I5026.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4667
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147392,7 +147494,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",

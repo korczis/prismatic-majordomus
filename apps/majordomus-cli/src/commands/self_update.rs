@@ -178,6 +178,23 @@ fn text(v: &Value) -> String {
             }
         }
     }
+    if let Some(f) = v.get("firewall").filter(|x| !x.is_null()) {
+        lines.push(format!(
+            "firewall     {}: {}",
+            f["state"].as_str().unwrap_or("?"),
+            f["detail"].as_str().unwrap_or("")
+        ));
+        if f["state"] == json!("needs_person") {
+            for c in f["commands"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                lines.push(format!("  {c}"));
+            }
+        }
+    }
     if let Some(f) = v.get("follower").filter(|x| !x.is_null()) {
         if f["enabled"] == json!(true) {
             let m = &f["mode"];
@@ -216,6 +233,32 @@ fn text(v: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_upgrade_the_firewall_no_longer_admits_names_the_commands_that_admit_it() {
+        let v = json!({
+            "running": "1.4.0", "stable": "1.5.0", "metadata_url": "http://x/releases/latest.json",
+            "decision": {"verdict": "upgrade", "reason": "newer"}, "applies": true,
+            "applied": {"argv": ["sh", "install.sh"], "status": 0, "output": [], "installed": "1.5.0"},
+            "firewall": {"state": "needs_person", "detail": "not admitted",
+                "commands": ["sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /p/versions/1.5.0/libexec/majordomus-cli"]},
+            "exit_code": 0
+        });
+        let t = text(&v);
+        assert!(t.contains("firewall     needs_person: not admitted"), "{t}");
+        assert!(
+            t.contains("  sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /p/versions/1.5.0/libexec/majordomus-cli"),
+            "{t}"
+        );
+        let mut done = v.clone();
+        done["firewall"] =
+            json!({"state": "readmitted", "detail": "admitted", "commands": ["sudo -n x"]});
+        let t = text(&done);
+        assert!(
+            t.contains("firewall     readmitted: admitted") && !t.contains("sudo -n x"),
+            "{t}"
+        );
+    }
 
     #[test]
     fn an_applied_upgrade_names_what_ran_and_what_it_reads_back() {

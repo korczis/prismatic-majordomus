@@ -63983,6 +63983,11 @@ capabilities:
               - "$ref": "#/$defs/Applied"
               - type: "null"
             description: "What running the installer came to, under `--apply`."
+          firewall:
+            anyOf:
+              - "$ref": "#/$defs/Readmission"
+              - type: "null"
+            description: "What became of the macOS application firewall's admission after `--apply` installed\na new release: it admits an executable by its path, and every release has its own,\nso the new one is re-admitted when this process may, and the commands a person runs\nare named when it may not (I5026)."
           follower:
             anyOf:
               - "$ref": "#/$defs/FollowerView"
@@ -64104,6 +64109,61 @@ capabilities:
               - argv
               - output
             description: "What running the installer came to: the argument vector that ran, its exit status, the\ntail of what it printed, and the version the launcher reports afterwards. An installer\nthat failed reads back nothing, whatever it printed.\n\n```\nuse majordomus_cli::release::self_update::Applied;\nlet a: Applied = serde_json::from_str(\n    r#\"{\"argv\":[\"sh\",\"install.sh\",\"--version\",\"v1.0.0\"],\"status\":10,\"output\":[\"digest mismatch\"]}\"#,\n).unwrap();\nassert_eq!(a.status, Some(10));\nassert!(a.installed.is_none(), \"a failed run installs nothing it can read back\");\n```"
+          Readmission:
+            type: object
+            properties:
+              state:
+                "$ref": "#/$defs/ReadmissionState"
+                description: What became of the admission.
+              detail:
+                type: string
+                description: "Why, in a sentence."
+              commands:
+                type: array
+                items:
+                  type: string
+                description: "The command lines that ran (`readmitted`) or that a person runs (`needs_person`)."
+              applied:
+                type: array
+                items:
+                  "$ref": "#/$defs/Applied2"
+                description: "Every command that ran, with its exit and output."
+            required:
+              - state
+              - detail
+            description: "What `readmit` came to: the state, a sentence saying why, the command lines that ran\nor that a person runs, and what each one that ran printed.\n\n```\nuse majordomus_cli::mesh::firewall::{Readmission, ReadmissionState};\n\nlet r: Readmission = serde_json::from_value(serde_json::json!({\n    \"state\": \"needs_person\", \"detail\": \"not admitted\",\n    \"commands\": [\"sudo majordomus mesh firewall apply\"],\n})).unwrap();\nassert_eq!(r.state, ReadmissionState::NeedsPerson);\nassert!(r.applied.is_empty());\n```"
+          ReadmissionState:
+            oneOf:
+              - type: string
+                const: not_needed
+                description: "Nothing is owed: the firewall here admits ports, not executables; it is off; the\nprevious executable was not admitted either; or the new one already is."
+              - type: string
+                const: readmitted
+                description: "The new executable was admitted by the update itself: as root, or through `sudo -n`,\nwhich sudoers allowed without a password."
+              - type: string
+                const: needs_person
+                description: "The new executable is not admitted and the update could not admit it; `commands`\nare what a person runs."
+              - type: string
+                const: unobservable
+                description: The application firewall could not be asked.
+            description: "What an update did to the macOS application firewall's admission of the node, as one\nword. The application firewall admits an executable by its path and its code signature,\nand every release lives at its own `versions/<v>/libexec/` path with its own ad-hoc\nsignature, so the admission of one release never carries over to the next (I5026).\n\n```\nuse majordomus_cli::mesh::firewall::ReadmissionState;\n\nassert_eq!(serde_json::to_value(ReadmissionState::NeedsPerson).unwrap(), \"needs_person\");\n```"
+          Applied2:
+            type: object
+            properties:
+              line:
+                type: string
+                description: The line that ran.
+              ok:
+                type: boolean
+                description: Whether it exited 0.
+              output:
+                type: string
+                description: What it printed.
+            required:
+              - line
+              - ok
+              - output
+            description: "One command `apply` ran: the line, whether it exited 0 without printing an error,\nand everything it printed, so a refusal by the tool is read in the report and not in\na log.\n\n```\nuse majordomus_cli::mesh::firewall::Applied;\n\nlet a: Applied = serde_json::from_value(serde_json::json!({\n    \"line\": \"ufw allow in proto udp to 239.255.77.77 port 7741\", \"ok\": true, \"output\": \"Rule added\",\n})).unwrap();\nassert!(a.ok && a.output == \"Rule added\");\n```"
           FollowerView:
             type: object
             properties:

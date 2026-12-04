@@ -89982,6 +89982,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I5026",
+        "kind": "issue",
+        "label": "I5026",
+        "summary": "An auto-updated macOS node stays admitted by the application firewall without a person",
+        "route": "/cockpit/objects/issue/i5026",
+        "source": ".ai/repo/project/issues/I5026.yaml",
+        "facts": {
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "an_update_admits_the_new_release_through_sudo_n_where_sudoers_allows_it",
+            "an_update_that_may_not_admit_the_new_release_names_the_exact_commands_a_person_runs"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "Pruning the entries of earlier versions and temporary binaries from the firewall's list: I4683",
+            "Signing the release with a Developer ID so that the firewall admits signed software: a release-engineering decision",
+            "Firewalls other than the macOS application firewall, which admit ports and are unchanged by an update"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5026.yaml",
+            "apps/majordomus-cli/src/mesh/firewall.rs",
+            "apps/majordomus-cli/src/release/self_update.rs",
+            "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            "apps/majordomus-cli/src/commands/self_update.rs",
+            "docs/MESH.md",
+            "docs/DISTRIBUTION.md"
+          ],
+          "serves": [],
+          "slug": "the-firewall-admits-every-release-of-the-executable",
+          "validation": [
+            "cargo test -p majordomus-cli --lib -- mesh::firewall self_update"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163418,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5026",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5026",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176699,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

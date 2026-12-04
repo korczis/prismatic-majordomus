@@ -1,0 +1,37 @@
+id: I5026
+milestone: safe-self-update
+title: "An auto-updated macOS node stays admitted by the application firewall without a person"
+slug: the-firewall-admits-every-release-of-the-executable
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The macOS application firewall admits one executable path, and every release runs from its own versions/<v>/libexec/majordomus-cli, so each auto-update cuts the node off the mesh until a person runs sudo. `self update --apply` (a person's or the follower's) re-admits the release it installed when the previous one was admitted: as root, or through `sudo -n` where sudoers allows socketfilterfw without a password; where it may not, the report, the command's output, the follower's round record and the doctor name the exact commands."
+why: "Observed 2026-12-04 on macbook-pro (macOS, application firewall on): after the installer moved it from 1.4.0 to 1.5.0, `majordomus mesh doctor` said: \"FAIL firewall macOS application firewall (macos): ... the application firewall is on and does not allow incoming connections to /Users/<user>/.local/share/majordomus/versions/1.5.0/libexec/majordomus-cli; run `sudo majordomus mesh firewall apply`\". The firewall admits one executable path, and every release lives under a new versions/<v>/ path, so each auto-update silently cuts the node off the mesh until a person runs sudo. That defeats auto-update (ADR 0161, ADR 0235). I4683 recorded the same on 2026-11-22."
+current_state: "apps/majordomus-cli/src/mesh/firewall.rs admits the executable the report names only under `mesh firewall apply` as root; apps/majordomus-cli/src/capability/builtin/self_update.rs runs the installer and reads the version back and says nothing of the firewall; the follower's round record says the release was installed while the node is no longer dialable. A stable path does not hold: the kernel resolves a launcher or symlink to the real executable, and a copy kept at one path is a new ad-hoc signature the firewall's entry no longer matches."
+desired_state: "After an apply that installed a new release on a Mac whose application firewall admitted the previous one, the new executable is admitted with no person where this process is root or sudoers allows `sudo -n socketfilterfw`; otherwise the update report's `firewall` is `needs_person` with the exact `sudo socketfilterfw --add/--unblockapp <new executable>` lines, `self update` prints them, the follower's round reason carries them, and the doctor's firewall FAIL names the sudoers line that makes the next update admit itself. Nothing is run where the firewall is not the application firewall, is off, already admits the new executable, or did not admit the previous one."
+scope:
+  - ".ai/repo/project/issues/I5026.yaml"
+  - "apps/majordomus-cli/src/mesh/firewall.rs"
+  - "apps/majordomus-cli/src/release/self_update.rs"
+  - "apps/majordomus-cli/src/capability/builtin/self_update.rs"
+  - "apps/majordomus-cli/src/commands/self_update.rs"
+  - "docs/MESH.md"
+  - "docs/DISTRIBUTION.md"
+non_scope:
+  - "Pruning the entries of earlier versions and temporary binaries from the firewall's list: I4683"
+  - "Signing the release with a Developer ID so that the firewall admits signed software: a release-engineering decision"
+  - "Firewalls other than the macOS application firewall, which admit ports and are unchanged by an update"
+depends_on: []
+acceptance_criteria:
+  - "With the previous executable admitted and sudoers allowing socketfilterfw, the re-admission runs `sudo -n socketfilterfw --add` and `--unblockapp` for the new executable and reports `readmitted` once the firewall admits it"
+  - "As root it runs the same commands without sudo"
+  - "Where `sudo -n` is refused it stops after the first refusal and reports `needs_person` with the exact `sudo socketfilterfw` lines for the new executable, the refusal, `sudo majordomus mesh firewall apply` and the sudoers line"
+  - "Nothing runs on a port firewall, an application firewall that is off, one that already admits the new executable, or one that did not admit the previous executable; a firewall that cannot be asked is `unobservable`"
+  - "The new executable's path is <prefix>/versions/<new>/libexec/<name>; `self update` prints the commands, the follower's round reason carries them, and the doctor's firewall FAIL on a Mac names the sudoers line"
+validation:
+  - "cargo test -p majordomus-cli --lib -- mesh::firewall self_update"
+evidence_required:
+  - "an_update_admits_the_new_release_through_sudo_n_where_sudoers_allows_it"
+  - "an_update_that_may_not_admit_the_new_release_names_the_exact_commands_a_person_runs"
+serves: []
+created_at: 2026-12-04

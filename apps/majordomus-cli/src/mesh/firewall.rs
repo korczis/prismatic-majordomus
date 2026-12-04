@@ -667,20 +667,34 @@ pub fn render(
         }
         Backend::ApplicationFirewall => {
             if let (Some(exe), Some(rule)) = (executable, plan.rules.first()) {
-                let exe = exe.display().to_string();
-                out.push(command(
-                    rule,
-                    vec![SOCKETFILTERFW.into(), "--add".into(), exe.clone()],
-                ));
-                out.push(command(
-                    rule,
-                    vec![SOCKETFILTERFW.into(), "--unblockapp".into(), exe],
-                ));
+                for argv in admit_executable(exe) {
+                    out.push(command(rule, argv));
+                }
             }
         }
         Backend::None => {}
     }
     out
+}
+
+/// The two commands that make the macOS application firewall admit `executable`: add it to
+/// the list, then allow its incoming connections. [`render`] and [`readmit`] both take them
+/// from here, so what a report shows a person and what an update runs are one vector.
+///
+/// ```
+/// use std::path::Path;
+/// use majordomus_cli::mesh::firewall::admit_executable;
+///
+/// let argv = admit_executable(Path::new("/opt/majordomus"));
+/// assert_eq!(argv[0][1..], ["--add", "/opt/majordomus"]);
+/// assert_eq!(argv[1][1..], ["--unblockapp", "/opt/majordomus"]);
+/// ```
+pub fn admit_executable(executable: &Path) -> Vec<Vec<String>> {
+    let exe = executable.display().to_string();
+    vec![
+        vec![SOCKETFILTERFW.into(), "--add".into(), exe.clone()],
+        vec![SOCKETFILTERFW.into(), "--unblockapp".into(), exe],
+    ]
 }
 
 /// What the host's firewall says about the plan, as one word. Only `missing` is a failure
@@ -1244,6 +1258,11 @@ fn report_with(
     let minutes = BLOCK_WINDOW_SECONDS / 60;
     let ok = observation.state != FirewallObservationState::Missing && dropped == 0;
     let verdict = match (observation.state, dropped) {
+        (FirewallObservationState::Missing, _) if backend == Backend::ApplicationFirewall => format!(
+            "the host firewall does not admit the mesh: {}; run `sudo majordomus mesh firewall apply`. Every release runs from its own versions/<v>/ path, which the application firewall admits anew: with `{}` in sudoers, `self update` admits each new release itself",
+            observation.detail,
+            sudoers_line("<user>")
+        ),
         (FirewallObservationState::Missing, _) => format!(
             "the host firewall does not admit the mesh: {}; run `sudo majordomus mesh firewall apply`",
             observation.detail
@@ -1298,7 +1317,7 @@ fn report_with(
 /// })).unwrap();
 /// assert!(a.ok && a.output == "Rule added");
 /// ```
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Applied {
     /// The line that ran.
     pub line: String,
@@ -1432,6 +1451,222 @@ fn apply_with(
         applied,
         observation,
         before,
+    }
+}
+
+/// What an update did to the macOS application firewall's admission of the node, as one
+/// word. The application firewall admits an executable by its path and its code signature,
+/// and every release lives at its own `versions/<v>/libexec/` path with its own ad-hoc
+/// signature, so the admission of one release never carries over to the next (I5026).
+///
+/// ```
+/// use majordomus_cli::mesh::firewall::ReadmissionState;
+///
+/// assert_eq!(serde_json::to_value(ReadmissionState::NeedsPerson).unwrap(), "needs_person");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReadmissionState {
+    /// Nothing is owed: the firewall here admits ports, not executables; it is off; the
+    /// previous executable was not admitted either; or the new one already is.
+    NotNeeded,
+    /// The new executable was admitted by the update itself: as root, or through `sudo -n`,
+    /// which sudoers allowed without a password.
+    Readmitted,
+    /// The new executable is not admitted and the update could not admit it; `commands`
+    /// are what a person runs.
+    NeedsPerson,
+    /// The application firewall could not be asked.
+    Unobservable,
+}
+
+/// What [`readmit`] came to: the state, a sentence saying why, the command lines that ran
+/// or that a person runs, and what each one that ran printed.
+///
+/// ```
+/// use majordomus_cli::mesh::firewall::{Readmission, ReadmissionState};
+///
+/// let r: Readmission = serde_json::from_value(serde_json::json!({
+///     "state": "needs_person", "detail": "not admitted",
+///     "commands": ["sudo majordomus mesh firewall apply"],
+/// })).unwrap();
+/// assert_eq!(r.state, ReadmissionState::NeedsPerson);
+/// assert!(r.applied.is_empty());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Readmission {
+    /// What became of the admission.
+    pub state: ReadmissionState,
+    /// Why, in a sentence.
+    pub detail: String,
+    /// The command lines that ran (`readmitted`) or that a person runs (`needs_person`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub commands: Vec<String>,
+    /// Every command that ran, with its exit and output.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub applied: Vec<Applied>,
+}
+
+impl Readmission {
+    fn of(state: ReadmissionState, detail: impl Into<String>) -> Self {
+        Readmission {
+            state,
+            detail: detail.into(),
+            commands: Vec::new(),
+            applied: Vec::new(),
+        }
+    }
+}
+
+/// The sudoers line that lets an unprivileged update re-admit the new executable without a
+/// person: it allows the application firewall's own tool, and nothing else, without a
+/// password. `user` is the account the server runs as.
+///
+/// ```
+/// use majordomus_cli::mesh::firewall::sudoers_line;
+///
+/// assert_eq!(sudoers_line("me"),
+///     "me ALL=(root) NOPASSWD: /usr/libexec/ApplicationFirewall/socketfilterfw");
+/// ```
+pub fn sudoers_line(user: &str) -> String {
+    format!("{user} ALL=(root) NOPASSWD: {SOCKETFILTERFW}")
+}
+
+/// After an update installed `next` in place of `previous`, keep the node admitted by the
+/// macOS application firewall. A stable path cannot do it: a launcher or a symlink is
+/// resolved to the real executable the kernel runs, and a copy kept at one path is a new
+/// ad-hoc signature that the firewall's entry no longer matches. So the new executable is
+/// admitted the way `mesh firewall apply` admits it — as root when this process is root,
+/// otherwise through `sudo -n`, which never prompts and succeeds only where sudoers allows
+/// [`sudoers_line`] — and when neither may, the report names the exact commands a person
+/// runs. Nothing is done when the previous executable was not admitted: the node did not
+/// rely on the admission, and an update owes it nothing.
+pub fn readmit(previous: &Path, next: &Path) -> Readmission {
+    readmit_with(
+        detect_here(),
+        previous,
+        next,
+        is_root(),
+        &run,
+        &run_to_its_end,
+    )
+}
+
+/// [`readmit`] on the backend, privilege and host given.
+fn readmit_with(
+    backend: Backend,
+    previous: &Path,
+    next: &Path,
+    root: bool,
+    run: Runner<'_>,
+    exec: Exec<'_>,
+) -> Readmission {
+    if backend != Backend::ApplicationFirewall {
+        return Readmission::of(
+            ReadmissionState::NotNeeded,
+            "the firewall here admits ports, not executables: an update changes nothing it admits",
+        );
+    }
+    let ask = |exe: &Path| match (
+        run(SOCKETFILTERFW, &["--getglobalstate"]),
+        run(SOCKETFILTERFW, &["--listapps"]),
+    ) {
+        (Ok(state), Ok(apps)) => judge_application_firewall(&state, &apps, exe),
+        (Err(e), _) | (_, Err(e)) => {
+            FirewallObservation::of(FirewallObservationState::Unobservable, e)
+        }
+    };
+    let now = ask(next);
+    match now.state {
+        FirewallObservationState::Inactive | FirewallObservationState::Present => {
+            return Readmission::of(ReadmissionState::NotNeeded, now.detail);
+        }
+        FirewallObservationState::Unobservable | FirewallObservationState::NoBackend => {
+            return Readmission::of(ReadmissionState::Unobservable, now.detail);
+        }
+        FirewallObservationState::Missing => {}
+    }
+    if ask(previous).state != FirewallObservationState::Present {
+        return Readmission::of(
+            ReadmissionState::NotNeeded,
+            format!(
+                "the application firewall did not admit the previous executable {} either: this node did not rely on its admission",
+                previous.display()
+            ),
+        );
+    }
+    let commands: Vec<Vec<String>> = admit_executable(next)
+        .into_iter()
+        .map(|argv| {
+            if root {
+                argv
+            } else {
+                ["sudo".to_string(), "-n".to_string()]
+                    .into_iter()
+                    .chain(argv)
+                    .collect()
+            }
+        })
+        .collect();
+    let mut applied = Vec::new();
+    let mut all_ok = true;
+    for argv in &commands {
+        let args: Vec<&str> = argv.iter().skip(1).map(String::as_str).collect();
+        let (ok, output) = exec(&argv[0], &args).unwrap_or_else(|e| (false, e));
+        let line = argv
+            .iter()
+            .map(|w| shell_quote(w))
+            .collect::<Vec<_>>()
+            .join(" ");
+        applied.push(Applied {
+            line,
+            ok,
+            output: output.trim().to_string(),
+        });
+        all_ok &= ok;
+        if !ok {
+            break;
+        }
+    }
+    let after = ask(next);
+    if all_ok && after.state == FirewallObservationState::Present {
+        return Readmission {
+            state: ReadmissionState::Readmitted,
+            detail: format!(
+                "the update admitted {} in place of {}: {}",
+                next.display(),
+                previous.display(),
+                after.detail
+            ),
+            commands: applied.iter().map(|a| a.line.clone()).collect(),
+            applied,
+        };
+    }
+    let person: Vec<String> = admit_executable(next)
+        .into_iter()
+        .map(|argv| {
+            std::iter::once("sudo".to_string())
+                .chain(argv)
+                .map(|w| shell_quote(&w))
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect();
+    let why = applied
+        .iter()
+        .find(|a| !a.ok)
+        .map(|a| format!("`{}` answered: {}", a.line, a.output))
+        .unwrap_or_else(|| after.detail.clone());
+    Readmission {
+        state: ReadmissionState::NeedsPerson,
+        detail: format!(
+            "the application firewall admitted {} and not {}, the executable this update installed, and the update could not admit it ({why}); run the commands, or `sudo majordomus mesh firewall apply`, and allow `{}` in sudoers so that the next update admits itself",
+            previous.display(),
+            next.display(),
+            sudoers_line("<user>")
+        ),
+        commands: person,
+        applied,
     }
 }
 
@@ -2957,5 +3192,214 @@ mod tests {
         assert_eq!(a.observation, a.before.observation);
         assert_eq!(a.before.platform, std::env::consts::OS);
         assert_eq!(a.before.backend, detect_here());
+    }
+
+    // ------------------------------------------------------------ an update's re-admission
+
+    const PREVIOUS: &str =
+        "/Users/me/.local/share/majordomus/versions/1.4.0/libexec/majordomus-cli";
+    const NEXT: &str = "/Users/me/.local/share/majordomus/versions/1.5.0/libexec/majordomus-cli";
+
+    /// A Mac whose application firewall admits [`PREVIOUS`] and admits [`NEXT`] once the
+    /// commands ran; `sudo -n` succeeds only when `sudoers` allows it. Every command is
+    /// recorded.
+    struct Mac {
+        on: bool,
+        previous_admitted: bool,
+        sudoers: bool,
+        next_admitted: std::cell::Cell<bool>,
+        ran: std::cell::RefCell<Vec<String>>,
+    }
+
+    impl Mac {
+        fn new(previous_admitted: bool, sudoers: bool) -> Self {
+            Mac {
+                on: true,
+                previous_admitted,
+                sudoers,
+                next_admitted: std::cell::Cell::new(false),
+                ran: std::cell::RefCell::new(Vec::new()),
+            }
+        }
+
+        fn run(&self, _program: &str, args: &[&str]) -> std::result::Result<String, String> {
+            if args == ["--getglobalstate"] {
+                return Ok(if self.on {
+                    FIREWALL_ON
+                } else {
+                    "Firewall is disabled. (State = 0)"
+                }
+                .into());
+            }
+            let mut list = String::new();
+            for (exe, allowed) in [
+                (PREVIOUS, self.previous_admitted),
+                (NEXT, self.next_admitted.get()),
+            ] {
+                if allowed {
+                    list.push_str(&format!(
+                        "1 :  {exe} \n \t ( Allow incoming connections ) \n"
+                    ));
+                }
+            }
+            Ok(list)
+        }
+
+        fn exec(
+            &self,
+            program: &str,
+            args: &[&str],
+        ) -> std::result::Result<(bool, String), String> {
+            self.ran.borrow_mut().push(
+                std::iter::once(program)
+                    .chain(args.iter().copied())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
+            if program == "sudo" && !self.sudoers {
+                return Ok((false, "sudo: a password is required\n".into()));
+            }
+            if args.last() == Some(&NEXT) && args.contains(&"--unblockapp") {
+                self.next_admitted.set(true);
+            }
+            Ok((true, String::new()))
+        }
+
+        fn readmit(&self, backend: Backend, root: bool) -> Readmission {
+            readmit_with(
+                backend,
+                Path::new(PREVIOUS),
+                Path::new(NEXT),
+                root,
+                &|p, a| self.run(p, a),
+                &|p, a| self.exec(p, a),
+            )
+        }
+    }
+
+    #[test]
+    fn an_update_admits_the_new_release_through_sudo_n_where_sudoers_allows_it() {
+        let mac = Mac::new(true, true);
+        let r = mac.readmit(Backend::ApplicationFirewall, false);
+        assert_eq!(r.state, ReadmissionState::Readmitted, "{}", r.detail);
+        assert_eq!(
+            *mac.ran.borrow(),
+            [
+                format!("sudo -n {SOCKETFILTERFW} --add {NEXT}"),
+                format!("sudo -n {SOCKETFILTERFW} --unblockapp {NEXT}"),
+            ]
+        );
+        assert!(r.applied.iter().all(|a| a.ok));
+        assert!(
+            mac.next_admitted.get(),
+            "the new executable is admitted afterwards"
+        );
+    }
+
+    #[test]
+    fn as_root_an_update_admits_the_new_release_without_sudo() {
+        let mac = Mac::new(true, false);
+        let r = mac.readmit(Backend::ApplicationFirewall, true);
+        assert_eq!(r.state, ReadmissionState::Readmitted, "{}", r.detail);
+        assert!(
+            mac.ran
+                .borrow()
+                .iter()
+                .all(|l| l.starts_with(SOCKETFILTERFW)),
+            "{:?}",
+            mac.ran.borrow()
+        );
+    }
+
+    #[test]
+    fn an_update_that_may_not_admit_the_new_release_names_the_exact_commands_a_person_runs() {
+        let mac = Mac::new(true, false);
+        let r = mac.readmit(Backend::ApplicationFirewall, false);
+        assert_eq!(r.state, ReadmissionState::NeedsPerson);
+        assert_eq!(
+            r.commands,
+            [
+                format!("sudo {SOCKETFILTERFW} --add {NEXT}"),
+                format!("sudo {SOCKETFILTERFW} --unblockapp {NEXT}"),
+            ]
+        );
+        assert_eq!(
+            mac.ran.borrow().len(),
+            1,
+            "a refused sudo -n is not tried again"
+        );
+        assert!(r.detail.contains("a password is required"), "{}", r.detail);
+        assert!(r.detail.contains(&sudoers_line("<user>")), "{}", r.detail);
+        assert!(
+            r.detail.contains("sudo majordomus mesh firewall apply"),
+            "{}",
+            r.detail
+        );
+        assert!(!mac.next_admitted.get());
+    }
+
+    #[test]
+    fn an_update_owes_the_firewall_nothing_where_the_node_did_not_rely_on_its_admission() {
+        // ports, not executables: nothing is asked
+        let mac = Mac::new(true, true);
+        assert_eq!(
+            mac.readmit(Backend::Ufw, false).state,
+            ReadmissionState::NotNeeded
+        );
+        assert!(mac.ran.borrow().is_empty());
+        // the previous executable was not admitted either
+        let mac = Mac::new(false, true);
+        let r = mac.readmit(Backend::ApplicationFirewall, false);
+        assert_eq!(r.state, ReadmissionState::NotNeeded);
+        assert!(r.detail.contains("did not rely"), "{}", r.detail);
+        assert!(mac.ran.borrow().is_empty());
+        // the firewall is off
+        let mut mac = Mac::new(true, true);
+        mac.on = false;
+        assert_eq!(
+            mac.readmit(Backend::ApplicationFirewall, false).state,
+            ReadmissionState::NotNeeded
+        );
+        assert!(mac.ran.borrow().is_empty());
+        // the new executable is already admitted
+        let mac = Mac::new(true, true);
+        mac.next_admitted.set(true);
+        assert_eq!(
+            mac.readmit(Backend::ApplicationFirewall, false).state,
+            ReadmissionState::NotNeeded
+        );
+        assert!(mac.ran.borrow().is_empty());
+        // a firewall that cannot be asked is said to be so, and nothing runs
+        let r = readmit_with(
+            Backend::ApplicationFirewall,
+            Path::new(PREVIOUS),
+            Path::new(NEXT),
+            false,
+            &|p, _| Err(format!("{p} could not run")),
+            &|_, _| panic!("nothing runs"),
+        );
+        assert_eq!(r.state, ReadmissionState::Unobservable);
+    }
+
+    #[test]
+    fn a_mac_that_does_not_admit_this_release_is_told_how_the_next_one_admits_itself() {
+        let host = Script::new(&[
+            ("--getglobalstate", FIREWALL_ON),
+            ("--listapps", APPS_OTHER),
+        ]);
+        let r = hub_report(
+            "macos",
+            Backend::ApplicationFirewall,
+            Some(EXECUTABLE),
+            &host,
+        );
+        assert!(!r.ok);
+        assert!(
+            r.verdict.contains("sudo majordomus mesh firewall apply"),
+            "{}",
+            r.verdict
+        );
+        assert!(r.verdict.contains(&sudoers_line("<user>")), "{}", r.verdict);
+        assert!(r.verdict.contains("versions/<v>/"), "{}", r.verdict);
     }
 }

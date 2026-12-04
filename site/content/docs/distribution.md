@@ -736,6 +736,14 @@ sessions, claims and handovers survive the change of process. A server that runs
 stopped, a hub under its service manager, is restarted onto the new launcher by that manager
 or its operator; its health check and rollback are I2722.
 
+**The macOS application firewall.** It admits an executable by its path, and each release has
+its own, so an `--apply` that installed a new release on a Mac whose firewall admitted the old
+one re-admits the new one: as root, or through `sudo -n` where sudoers allows
+`/usr/libexec/ApplicationFirewall/socketfilterfw` without a password, which is what keeps an
+auto-updated node on the mesh with no person. Where it may not, the report's `firewall` says
+`needs_person` with the exact commands, `self update` prints them, and the follower's round
+record carries them (I5026; [MESH.md, The host firewall](@/docs/mesh.md#the-host-firewall)).
+
 **What it records.** Each round writes `<prefix>/self-update.json` — when, the running and the
 stable version, the step and its reason, what was installed and read back, how the server was
 handed over, and the versions that failed, which are not retried until a newer one is
