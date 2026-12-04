@@ -12136,7 +12136,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "session     shared      63a08f661165  session:s-<id>                        Session s-<id> on main\nknowledge nodes: 1 in scope all, kind session\nINFO knowledge   . — the schema check was not asked for (MAJORDOMUS_KNOWLEDGE_SCHEMA=unasked), so no file was checked against the schema of its kind",
+            "output": "session     shared      <hash12>  session:s-<id>                        Session s-<id> on main\nknowledge nodes: 1 in scope all, kind session\nINFO knowledge   . — the schema check was not asked for (MAJORDOMUS_KNOWLEDGE_SCHEMA=unasked), so no file was checked against the schema of its kind",
             "assertions": [
               {
                 "kind": "exit",
