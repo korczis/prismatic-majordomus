@@ -4766,6 +4766,13 @@ pub struct PrsArgs {
 /// let Command::Prs(args) = cli.command else { panic!() };
 /// assert!(matches!(args.command, Some(PrsCommand::Repair { apply: false, .. })));
 /// assert!(Cli::try_parse_from(["majordomus", "prs", "repair", "137", "--apply", "--dry-run"]).is_err());
+/// // the lane walks the queue instead of one named pull request, bounded by --max
+/// let cli = Cli::try_parse_from(["majordomus", "prs", "repair", "--lane", "--max", "2", "--apply"]).unwrap();
+/// let Command::Prs(args) = cli.command else { panic!() };
+/// assert!(matches!(args.command, Some(PrsCommand::Repair { lane: true, max: Some(2), apply: true, target: None, .. })));
+/// assert!(Cli::try_parse_from(["majordomus", "prs", "repair"]).is_err());
+/// assert!(Cli::try_parse_from(["majordomus", "prs", "repair", "137", "--lane"]).is_err());
+/// assert!(Cli::try_parse_from(["majordomus", "prs", "repair", "137", "--max", "2"]).is_err());
 /// // with no subcommand it is `status`
 /// let cli = Cli::try_parse_from(["majordomus", "prs"]).unwrap();
 /// let Command::Prs(args) = cli.command else { panic!() };
@@ -4815,8 +4822,17 @@ pub enum PrsCommand {
     },
     /// Bring master into one named pull request whose only conflict with it is over derived (`merge=derived`) files. Eligible only when the classification says it is behind master and its merge conflicts on no authored path; an authored conflict is refused, naming the files. A dry run by default, decided offline on the last recorded observation, like `status`. With `--apply` it takes the integration lease, observes the forge again, records the act on the trail first, and merges master in a scratch worktree, derives, commits and pushes a fast-forward leased on the observed head; it never merges into master. Exit 10 on a refusal or an absent observation, 12 when it could not act
     Repair {
-        /// The pull request: its number, or its head branch.
-        target: String,
+        /// The pull request: its number, or its head branch. Not with `--lane`.
+        #[arg(required_unless_present = "lane", conflicts_with = "lane")]
+        target: Option<String>,
+        /// The repair lane (I4998): walk every open pull request in the queue's rank order instead of one named; repair each eligible one, at most `--max`, writing and proving a rescue ref under refs/rescue/repair-lane/ before each push and skipping a branch another session holds on the mesh; label an authored conflict `conflict:authored` and tell its owner the paths, once per head; leave drafts alone
+        #[arg(long)]
+        lane: bool,
+        /// With `--lane`: at most this many repairs in one run (3 when not given). Never with a
+        /// named target; a bool flag is always present to `requires`, so the target is what
+        /// it conflicts with
+        #[arg(long, conflicts_with = "target")]
+        max: Option<usize>,
         /// Act: take the lease, observe the forge again, record the act, merge, derive, commit and push. Without it nothing is changed, fetched or recorded.
         #[arg(long)]
         apply: bool,

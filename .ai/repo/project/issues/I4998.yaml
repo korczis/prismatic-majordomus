@@ -1,0 +1,51 @@
+id: I4998
+milestone: landing-survives-any-session
+title: "The repair lane brings master into every pull request whose only quarrel with it is derived, in the order the queue ranks them, without being asked"
+slug: the-repair-lane-repairs-the-queue-in-rank-order
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "landing-survives-any-session#one-executor"
+objective: "Make conflicts stop being the bottleneck of landing: `majordomus prs repair --lane` walks every open pull request in the queue's rank order, decides each with repair::decide, and brings master into at most `--max` per run whose relation is `behind` with no authored conflict — a rescue ref under refs/rescue/repair-lane/ pushed and proven first, a branch another session holds on the mesh left alone — and labels each pull request whose conflict is on an authored path `conflict:authored`, telling its owner the paths once per head; a scheduled workflow runs it, so nobody has to ask."
+why: "On 2026-12-04 the minute mesh monitor read 153 open pull requests: 137 in conflict (DIRTY), 18 mergeable and 1 clean, while master did not move from 07:06Z to 12:21Z; 3 landed in 24 hours and 13 in 7 days. #3360, #3393 and #3396 conflict with master only in derived files (#3430). `prs repair` (integration/repair.rs) repairs one pull request a person names, and `prs drain --refresh` only the first refreshable one, so nearly every head waits for somebody to ask. The forge calls most of them conflicting over `merge=derived` files that the local driver settles, so the work is mechanical and nobody's. queue.yml measures this with the driver and acts on nothing; a repair by hand costs one derive and one pre-push, about 6-7 minutes, per branch."
+current_state: "`prs repair <n>` brings master into one named pull request; the drain refreshes the first refreshable head; nothing walks the queue's behind heads, nothing writes a rescue ref before such a push, and nothing tells an owner that an authored conflict waits on them."
+desired_state: "`prs repair --lane [--max N] [--apply]` (integration/lane.rs) repairs the behind heads in rank order, at most N per run and the rest deferred, each held by an exclusive mesh claim on refs/heads/<branch> and rescued to refs/rescue/repair-lane/pr-<n>/<head> on origin before the executor's own fast-forward act, recorded in the trail like any repair; labels and comments an authored conflict once per head; leaves drafts, forks, other bases and armed auto-merge alone. .github/workflows/repair-lane.yml (model .ai/repo/ci/repair-lane.yaml) runs it at :17 and :47 and after every green master validate, on the runner vars.MJ_REPAIR_RUNNER names, and dispatches validate on every head it pushed."
+scope:
+  - ".ai/repo/project/issues/I4998.yaml"
+  - "apps/majordomus-cli/src/integration/lane.rs"
+  - "apps/majordomus-cli/src/integration/mod.rs"
+  - "apps/majordomus-cli/src/integration/drain.rs"
+  - "apps/majordomus-cli/src/integration/exclusive.rs"
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/commands/prs.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - ".github/workflows/repair-lane.yml"
+  - ".ai/repo/ci/repair-lane.yaml"
+  - "test/cases/4998_the_repair_lane_walks_the_queue.sh"
+  - "docs/INTEGRATION.md"
+  - "docs/CI.md"
+non_scope:
+  - "Resolving a conflict on an authored path: that stays the owner's"
+  - "Merging anything into master, tagging or releasing"
+  - "queue.yml, which stays an observer (case 350)"
+  - "Naming the carrier of a red trunk (I2709)"
+  - "Gating open pull requests by a newly landed gate (I4582)"
+  - "Proposing a landing order between overlapping sessions (I4754)"
+  - "Counting repaired, waiting and owner-bound heads in `prs status`: the lane's own report counts them; the queue's status is a later step"
+depends_on: []
+acceptance_criteria:
+  - "Given a queue of behind, conflicting, draft and current heads, one run repairs only the behind heads, in rank order, and stops at the bound it was given, deferring the rest to the next run"
+  - "Before any push to a branch, refs/rescue/repair-lane/pr-<n>/<head> is on origin and read back as that head; a rescue that cannot be proven pushes nothing"
+  - "A branch another session holds on the mesh is never pushed to, and the holder is named"
+  - "A head with an authored conflict is never repaired; it is labelled conflict:authored and its owner is told once per head, naming the paths"
+  - "Each repair is a fast-forward push recorded in the integration trail, and a refused one names why"
+  - "A scheduled workflow runs the lane after a green master only, with the derived merge driver, and never merges, forces or tags"
+validation:
+  - "bash test/run.sh 4998_the_repair_lane_walks_the_queue"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_repair_lane_walks_the_queue_in_rank_order"
+created_at: 2026-12-04
+updated_at: 2026-12-04

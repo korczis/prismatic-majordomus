@@ -1302,6 +1302,33 @@ pub trait Integrator {
     fn holds(&mut self, _act: &str) -> Result<(), String> {
         Ok(())
     }
+    /// Hold `branch` for the repair lane's act: an exclusive mesh claim on
+    /// `refs/heads/<branch>`, released when the guard is dropped; `None` where no mesh runs.
+    /// `Err` names who holds it, and the lane then leaves the branch alone (I4998). Nobody
+    /// holds anything by default.
+    fn hold_branch(
+        &mut self,
+        _branch: &str,
+    ) -> Result<Option<super::exclusive::MeshClaim>, String> {
+        Ok(None)
+    }
+    /// Write the head the decision was taken on to origin as
+    /// [`super::lane::rescue_ref`] and read it back; the ref, once proven. The repair lane
+    /// pushes nothing to a branch whose rescue this did not prove. Refused by default.
+    fn rescue(&mut self, _a: &PullRequestAssessment) -> Result<String, String> {
+        Err("this integrator writes no rescue ref".into())
+    }
+    /// Label `a` with `label` and post `body` on it, unless its owner was told at this head
+    /// already ([`super::lane::told_marker`]): `true` when told now, `false` when told before.
+    /// Refused by default.
+    fn tell_owner(
+        &mut self,
+        _a: &PullRequestAssessment,
+        _label: &str,
+        _body: &str,
+    ) -> Result<bool, String> {
+        Err("this integrator cannot write to the forge".into())
+    }
 }
 
 /// [`record`], and the integrator told when the event advances the queue: every line an
@@ -2824,6 +2851,94 @@ impl Integrator for ForgeIntegrator<'_> {
             // a view that cannot be read is not a state to act on
             Err(why) => RecordStanding::NotYet(format!("#{pr} could not be read: {why}")),
         }
+    }
+
+    fn hold_branch(&mut self, branch: &str) -> Result<Option<super::exclusive::MeshClaim>, String> {
+        use super::exclusive::{hold_branch, server_of, Mesh};
+        let mesh = server_of(self.root).map(|m| Box::new(m) as Box<dyn Mesh>);
+        hold_branch(self.root, branch, mesh)
+    }
+
+    fn rescue(&mut self, a: &PullRequestAssessment) -> Result<String, String> {
+        let head = &a.evaluated_against.head_sha;
+        let name = super::lane::rescue_ref(a.number, head);
+        let git = |args: &[&str]| -> Result<String, String> {
+            let out = Command::new("git")
+                .arg("-C")
+                .arg(self.root)
+                .args(args)
+                .env_remove("MAJORDOMUS_SHARE")
+                .output()
+                .map_err(|e| e.to_string())?;
+            if out.status.success() {
+                Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+            } else {
+                Err(format!(
+                    "git {}: {}",
+                    args.first().copied().unwrap_or_default(),
+                    String::from_utf8_lossy(&out.stderr).trim()
+                ))
+            }
+        };
+        // a new ref, never a moved one: an existing rescue of the same head is that head
+        // already, and a push of the same commit to it changes nothing
+        git(&["push", "origin", &format!("{head}:{name}")])?;
+        let listed = git(&["ls-remote", "origin", &name])?;
+        match listed.split_whitespace().next() {
+            Some(sha) if sha == head => Ok(name),
+            other => Err(format!(
+                "origin serves {} at {name}, not {head}",
+                other.unwrap_or("nothing")
+            )),
+        }
+    }
+
+    fn tell_owner(
+        &mut self,
+        a: &PullRequestAssessment,
+        label: &str,
+        body: &str,
+    ) -> Result<bool, String> {
+        let n = a.number;
+        let marker = super::lane::told_marker(&a.evaluated_against.head_sha);
+        let comments = super::retry::forge(|| {
+            gh(
+                self.root,
+                &[
+                    "api",
+                    &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments?per_page=100"),
+                    "--paginate",
+                    "--jq",
+                    ".[].body",
+                ],
+            )
+        })?;
+        if comments.contains(&marker) {
+            return Ok(false);
+        }
+        gh(
+            self.root,
+            &[
+                "api",
+                "-X",
+                "POST",
+                &format!("repos/{{owner}}/{{repo}}/issues/{n}/labels"),
+                "-f",
+                &format!("labels[]={label}"),
+            ],
+        )?;
+        gh(
+            self.root,
+            &[
+                "api",
+                "-X",
+                "POST",
+                &format!("repos/{{owner}}/{{repo}}/issues/{n}/comments"),
+                "-f",
+                &format!("body={body}"),
+            ],
+        )
+        .map(|_| true)
     }
 
     fn reopen(&mut self, pr: u64, head_sha: &str, comment: &str) -> Result<(), String> {

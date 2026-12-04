@@ -858,7 +858,7 @@ corrected by the next merge. A tag publishes executables that people install.
 
 ## Repair
 
-The `repair` lane is a person's. Most pull requests here go `CONFLICTING` on the forge within
+The `repair` lane is a person's, and since I4998 also a workflow's (below). Most pull requests here go `CONFLICTING` on the forge within
 minutes of any merge to master, and nearly always over `merge=derived` files the forge cannot
 resolve, because the derived driver is per-clone configuration. `prs repair <n>` (or the head
 branch's name) brings master into one named pull request, whatever lane it waits in, by the
@@ -905,6 +905,44 @@ A merge, derive, commit or push that fails leaves nothing on the branch and is
 asks the forge to merge, and never touches a person's checkout. A refusal decided from the
 classification is recorded too when `--apply` was given, so the trail says why a requested
 repair did not happen.
+
+### The repair lane
+
+Every master move turns the pull requests behind it `CONFLICTING` on the forge again, several
+times an hour; on 2026-12-04, 137 of 153 open pull requests read so. Naming them one at a time
+does not keep up, so `prs repair --lane` names them itself (I4998). It walks every open pull
+request in the queue's rank order — the order they land in — and decides each with the same
+decision `prs repair <n>` takes; nothing in the lane classifies.
+
+<div class="overflow-x-auto" tabindex="0">
+
+| The decision | `prs repair --lane` |
+|---|---|
+| eligible (relation `behind`) | repaired, at most `--max` per run (3 when not given); the rest are `deferred` to the next run |
+| an authored conflict | labelled `conflict:authored`, and the owner told every conflicting path in one comment per head; a second run at the same head says nothing new |
+| a draft | left to its author, who is still pushing to it |
+| anything else | reported, and acted on not at all |
+
+</div>
+
+
+Without `--apply` it is the same read as `prs repair <n>`. With it, it takes the lease, observes
+the forge again and decides on that, and for each pull request it repairs:
+
+1. it holds the branch: an exclusive mesh claim on `refs/heads/<branch>`, the repair lane's
+   seat scope (rule `project.the-cooperation-model-is-the-owners-word`). A branch another
+   session holds is left alone and reported `held`, naming the holder; where no mesh runs
+   nothing is held, and the push stays leased on the observed head;
+2. it pushes `refs/rescue/repair-lane/pr-<n>/<head>` to origin and reads it back as the head it
+   decided on. A rescue it cannot prove is a refusal, and nothing is pushed;
+3. it records `repair_selected` and `repair_attempted`, the attempt naming the rescue, and
+   performs exactly the act of `prs repair <n> --apply`.
+
+A push refused because the branch moved is `repair_refused` and the lane goes on to the next
+one; it exits 10 when any act was refused, 12 when it could not act at all. It never merges
+into master, never pushes a tag, never forces, and never touches a fork, a pull request with
+auto-merge armed or another base. `.github/workflows/repair-lane.yml` runs it on a clock and
+after every green master (`docs/CI.md`).
 
 ## Cleanup
 
@@ -1132,6 +1170,8 @@ json` stays the list of pull requests to close.
 | `majordomus prs cleanup [--apply]` | yes | close what is provably on master, or superseded by an authorised successor that landed; list what is a person's (possibly redundant, obsolete) and the branches merged pull requests left on origin |
 | `majordomus prs repair <n\|branch>` | no | whether master may be brought into that pull request, from the last observation (a dry run) |
 | `majordomus prs repair <n\|branch> --apply` | yes | bring master into it, under the lease, as `drain --refresh` does |
+| `majordomus prs repair --lane [--max N]` | no | what the repair lane would do with every open pull request, in rank order (a dry run) |
+| `majordomus prs repair --lane [--max N] --apply` | yes | the repair lane: rescue and repair at most N, label and tell the owners of authored conflicts |
 
 </div>
 

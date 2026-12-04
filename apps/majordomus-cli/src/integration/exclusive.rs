@@ -363,6 +363,37 @@ fn holder(mesh: &dyn Mesh, scope: &str) -> String {
     }
 }
 
+/// Hold `branch` for the repair lane of the checkout at `root` (I4998): an exclusive claim on
+/// `refs/heads/<branch>`, the repair lane's seat scope (rule
+/// `project.the-cooperation-model-is-the-owners-word`), asked of `mesh` — this checkout's
+/// server, or none. `Ok(None)` where no mesh runs: the push stays leased on the observed
+/// head, so a branch its author moved is refused all the same. `Err` names who holds it, and
+/// the lane then leaves the branch alone.
+pub fn hold_branch(
+    root: &Path,
+    branch: &str,
+    mesh: Option<Box<dyn Mesh>>,
+) -> Result<Option<MeshClaim>, String> {
+    let Some(mesh) = mesh else {
+        return Ok(None);
+    };
+    let intent = format!(
+        "the repair lane of {} (pid {}) on {}: master into {branch}",
+        root.display(),
+        std::process::id(),
+        super::drain::host()
+    );
+    match claim(
+        mesh,
+        &session(root, "repair-lane"),
+        &format!("refs/heads/{branch}"),
+        &intent,
+    )? {
+        Reach::Repository(held) => Ok(Some(held)),
+        Reach::CloneOnly => Ok(None),
+    }
+}
+
 /// Take the lease of `base` for this checkout's executor, with the repository-wide claim
 /// when this checkout's server runs the mesh. The one way an executor (`prs drain`,
 /// `cleanup --apply`) takes its lease.
@@ -496,6 +527,42 @@ mod tests {
         // a path that does not exist (yet) is named as given rather than refused
         let nowhere = here.path().join("not-there");
         assert_ne!(session(&nowhere, "master"), s);
+    }
+
+    #[test]
+    fn the_repair_lane_holds_a_branch_on_the_mesh_or_leaves_it_to_its_holder() {
+        let here = tempfile::tempdir().unwrap();
+        // no mesh: nothing to hold, nothing refused
+        assert!(hold_branch(here.path(), "feature/x", None)
+            .unwrap()
+            .is_none());
+        // granted: the claim is the branch's ref, exclusive, as the lane's own session
+        let mesh = Scripted::new(vec![Ok((200, json!({ "key": "s1/c-9" })))]);
+        let held = hold_branch(here.path(), "feature/x", Some(Box::new(mesh.clone())))
+            .unwrap()
+            .expect("held");
+        assert_eq!(held.key(), "s1/c-9");
+        let body = mesh.asked()[0].2.clone().unwrap();
+        assert_eq!(body["scope"], json!(["refs/heads/feature/x"]));
+        assert_eq!(body["mode"], "exclusive");
+        assert_eq!(body["session"], json!(session(here.path(), "repair-lane")));
+        assert!(body["intent"]
+            .as_str()
+            .unwrap()
+            .contains("master into feature/x"));
+        drop(held);
+        // a mesh that is not active: the clone alone, nothing held
+        let mesh = Scripted::new(vec![refused("not_active: the mesh is off")]);
+        assert!(hold_branch(here.path(), "feature/x", Some(Box::new(mesh)))
+            .unwrap()
+            .is_none());
+        // another session holds it: refused, naming the claim
+        let mesh = Scripted::new(vec![refused("claim_conflict: s2/c-1 meets it")]);
+        let why = hold_branch(here.path(), "feature/x", Some(Box::new(mesh))).unwrap_err();
+        assert!(
+            why.contains("refs/heads/feature/x") && why.contains("claim_conflict"),
+            "{why}"
+        );
     }
 
     #[test]

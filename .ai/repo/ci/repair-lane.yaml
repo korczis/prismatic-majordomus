@@ -1,0 +1,40 @@
+version: 1
+
+# ---------------------------------------------------------------- what this workflow is for
+# The forge cannot run the derived merge driver (.gitattributes, merge=derived), so a pull
+# request whose only quarrel with master is over generated files reads CONFLICTING on GitHub
+# again after every master move — several an hour. On 2026-12-04, 137 of 153 open pull
+# requests read so (I4998). queue.yaml measures this and acts on nothing; this workflow is
+# the repair lane of rule project.the-cooperation-model-is-the-owners-word, run on a clock
+# instead of by whichever session remembers to.
+#
+# WHAT IT DOES. `majordomus prs repair --lane --apply` (docs/INTEGRATION.md, "The repair
+# lane"): every open pull request is decided by the integration engine's own repair decision,
+# in the queue's rank order; at most `max` that are behind master with no authored conflict
+# are brought current — a rescue ref under refs/rescue/repair-lane/ pushed and proven first,
+# then master merged with the driver in a scratch worktree, scripts/derive, one commit and a
+# fast-forward push leased on the observed head. One with an authored conflict is labelled
+# conflict:authored and its owner told the paths, once per head.
+#
+# WHAT IT NEVER DOES. It never merges into master, never pushes a tag or a release, never
+# forces a push, and never touches a fork, a draft, a pull request with auto-merge armed, or a
+# branch another session holds on the mesh (refs/heads/<branch>, the repair lane's seat
+# scope). A push of GITHUB_TOKEN starts no workflow, so each pushed head has validate
+# dispatched on it (plan=change), as release.yml does for its record; with the secret
+# MJ_REPAIR_TOKEN set, the push itself starts the pull request's own run.
+trigger:
+  branch: master
+  # offset from queue.yml (:00, :30) and release-path.yml (:07, :22, :37, :52)
+  schedule: '17,47 * * * *'
+  # and as soon as master's own validate succeeds: a red master is never merged into branches
+  after: validate
+
+lane:
+  command: majordomus prs repair --lane --max 3 --apply
+  max: 3
+  # where the derive's builder runs: the runner vars.MJ_REPAIR_RUNNER names (a self-hosted
+  # label, e.g. lundra, whose capacity lib/rust_bin.sh bounds), hosted when unset
+  runner: vars.MJ_REPAIR_RUNNER
+  # exit 10 is the lane working — a push refused because its author moved the branch; exit 12
+  # is the lane unable to act (no observation, no lease, an unwritable trail) and fails the job
+  fails_on: unusable
