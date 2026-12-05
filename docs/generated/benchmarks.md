@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Benchmark targets and coverage
 
 Every externally callable operation is a benchmark target, derived from the registry: each executable capability directly and on every transport its exposure declares, with the cases its input type provides, plus the transports' own operations. Nothing below is listed by hand; `majordomus bench coverage` computes the same table live, `majordomus bench` times it, and `capabilities validate` fails when a requirement is missing.
@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 243 | 189 | 0 | 54 |
+| http | 227 | 187 | 0 | 40 |
+| mcp | 223 | 184 | 0 | 39 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 707 | 574 | 0 | 133 |
 
 ## Capabilities
 
@@ -244,6 +244,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `trace.commit` | trace | query | — | covered | covered | covered | `head` |
 | `trace.issue` | trace | query | — | covered | covered | covered | `first-issue` |
 | `trace.report` | trace | query | — | covered | covered | covered | `default`, `ten` |
+| `watchdog.act` | watchdog | command | — | waived | waived | waived | — |
+| `watchdog.carrier` | watchdog | command | — | waived | waived | waived | — |
+| `watchdog.status` | watchdog | query | — | waived | waived | waived | — |
 | `web.surfaces` | web | query | process, 2 entries, 5s | covered | covered | covered | `default` |
 | `why.areas` | why | query | process, 4 entries | covered | covered | covered | `default` |
 | `why.audiences` | why | query | process, 4 entries | covered | covered | covered | `default` |

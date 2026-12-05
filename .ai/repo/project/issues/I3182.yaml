@@ -6,7 +6,7 @@ priority: p1
 profile: implementation
 objective: "Add a read-only capability that folds health, mesh presence, session episodes, executions, claims and integration waits into one classification per item (progressing, legitimately waiting, suspected stall, unbounded, confirmed failure, orphaned, unknown outcome, repeated recovery failure) and per resource (leaked, not draining), each with the evidence and the age that decided it; project it to CLI, MCP and /ui."
 why: "Owner 2026-10-17: a watchdog must make sure the mesh runs, tasks drain and nobody waits for a timeout. The 10-17 design's phase S0/S1 is exactly a view without action; idle waiting for CI must not read as stuck. The 09-15 design asked for a cooperation doctor listing stale peers, orphan leases and unverified completions. Critique 10-18: the execution store lives only in memory and ExecutionPolicy declares no bound, so the bound has to be declared and the classification narrowed to live servers. The owner's 'no leaks' and the 10-17 design's S1 (stalls, resource leaks, blocked queues) need resource classes, not only item classes. Proposed in ADR 0200 (Supervision repairs only what is idempotent, owned and verified, and never restarts blindly) (proposed; it carries no authority until the owner accepts it). Sources: chatgpt-majordomus:c288#16, chatgpt-majordomus:c145#5."
-current_state: "Verified: health.report, monitor.stream, mesh doctor, recover orphans and scripts/liveness-check each judge one source; none classifies across them. ExecutionPolicy declares no progress bound and the execution store lives only in its process's memory (execution/store.rs)."
+current_state: "Verified: health.report, monitor.stream, mesh doctor, recover orphans and scripts/liveness-check each judge one source; none classifies across them. ExecutionPolicy declares no progress bound and the execution store lives only in its process's memory (execution/store.rs). Since 2026-12-04 (feature/I4009-stall-watchdog, I4009's core) watchdog.status folds four sources into one classification with evidence, age, deadline and a reproduce command per finding: runs on master (queued, running, failed), carrier records, exclusive mesh claims (suspended reads overdue) and the release currency, as waiting, failed, orphaned or overdue; a source that cannot be read is named. Still missing for this issue: executions with a declared progress bound on ExecutionPolicy, servers by ServerStanding, leaked processes and not-draining queues, the categories unbounded and outcome unknown, and the /ui projection."
 desired_state: "supervision.status with stable categories and reproduce commands per finding."
 scope:
   - "apps/majordomus-cli/src/capability/builtin/health.rs"
@@ -45,4 +45,4 @@ validation:
 evidence_required:
   - "test_supervision_classifies"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-04

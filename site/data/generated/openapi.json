@@ -209,6 +209,9 @@
     "op-trace-commit": "docs/api/trace/",
     "op-trace-issue": "docs/api/trace/",
     "op-trace-report": "docs/api/trace/",
+    "op-watchdog-act": "docs/api/watchdog/",
+    "op-watchdog-carrier": "docs/api/watchdog/",
+    "op-watchdog-status": "docs/api/watchdog/",
     "op-web-surfaces": "docs/api/web/",
     "op-why-areas": "docs/api/why/",
     "op-why-audiences": "docs/api/why/",
@@ -224,6 +227,7 @@
     "op-worktree-topology": "docs/api/worktree/",
     "op-worktree-trunk": "docs/api/worktree/",
     "op-worktree-uncommitted": "docs/api/worktree/",
+    "schema-ActInput": "docs/api/watchdog/",
     "schema-ActiveTask": "docs/api/shared/",
     "schema-Actor": "docs/api/shared/",
     "schema-ActorKind": "docs/api/shared/",
@@ -1372,6 +1376,17 @@
     "schema-ViolationCode": "docs/api/quality/",
     "schema-Vocabulary": "docs/api/obligations/",
     "schema-WaiverReason": "docs/api/capabilities/",
+    "schema-WatchdogAct": "docs/api/watchdog/",
+    "schema-WatchdogAction": "docs/api/watchdog/",
+    "schema-WatchdogCarrier": "docs/api/watchdog/",
+    "schema-WatchdogCarrierInput": "docs/api/watchdog/",
+    "schema-WatchdogCarrierRecorded": "docs/api/watchdog/",
+    "schema-WatchdogDeadline": "docs/api/watchdog/",
+    "schema-WatchdogFinding": "docs/api/watchdog/",
+    "schema-WatchdogReport": "docs/api/watchdog/",
+    "schema-WatchdogSource": "docs/api/watchdog/",
+    "schema-WatchdogStallKind": "docs/api/watchdog/",
+    "schema-WatchdogStanding": "docs/api/watchdog/",
     "schema-WhoEvidence": "docs/api/mesh/",
     "schema-WhoOwner": "docs/api/mesh/",
     "schema-WhoReport": "docs/api/mesh/",
@@ -1447,15 +1462,16 @@
     "tag-shell": "docs/api/shell/",
     "tag-skills": "docs/api/skills/",
     "tag-trace": "docs/api/trace/",
+    "tag-watchdog": "docs/api/watchdog/",
     "tag-web": "docs/api/web/",
     "tag-why": "docs/api/why/",
     "tag-worktree": "docs/api/worktree/"
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
-    "tags": 62
+    "operations": 227,
+    "schemas": 1176,
+    "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1489,7 +1505,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.0",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1514,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -1760,6 +1776,9 @@
     "trace.commit": "trace",
     "trace.issue": "trace",
     "trace.report": "trace",
+    "watchdog.act": "watchdog",
+    "watchdog.carrier": "watchdog",
+    "watchdog.status": "watchdog",
     "web.surfaces": "web",
     "why.areas": "why",
     "why.audiences": "why",
@@ -1779,6 +1798,7 @@
   "openapi": "3.1.0",
   "schema": 1,
   "schema_homes": {
+    "ActInput": "watchdog",
     "ActiveTask": "shared",
     "Actor": "shared",
     "ActorKind": "shared",
@@ -2927,6 +2947,17 @@
     "ViolationCode": "quality",
     "Vocabulary": "obligations",
     "WaiverReason": "capabilities",
+    "WatchdogAct": "watchdog",
+    "WatchdogAction": "watchdog",
+    "WatchdogCarrier": "watchdog",
+    "WatchdogCarrierInput": "watchdog",
+    "WatchdogCarrierRecorded": "watchdog",
+    "WatchdogDeadline": "watchdog",
+    "WatchdogFinding": "watchdog",
+    "WatchdogReport": "watchdog",
+    "WatchdogSource": "watchdog",
+    "WatchdogStallKind": "watchdog",
+    "WatchdogStanding": "watchdog",
     "WhoEvidence": "mesh",
     "WhoOwner": "mesh",
     "WhoReport": "mesh",
@@ -2945,6 +2976,42 @@
     "Written": "mesh"
   },
   "schemas": [
+    {
+      "description": "The input of `watchdog.act`.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "ActInput",
+      "properties": [
+        {
+          "description": "Say what would be done and do nothing.",
+          "name": "dry_run",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "The GitHub login an escalation names, so that its owner is notified (default: the\nrepository's owner).",
+          "name": "mention",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Act on this snapshot instead of the sources; only with `dry_run`.",
+          "name": "observed",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.act"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
     {
       "description": "The active task of this checkout, when there is one.",
       "home": "shared",
@@ -22663,6 +22730,9 @@
         "trace.report",
         "trace.commit",
         "trace.issue",
+        "watchdog.status",
+        "watchdog.act",
+        "watchdog.carrier",
         "web.surfaces",
         "why.list",
         "why.areas",
@@ -67353,6 +67423,591 @@
       "variants": []
     },
     {
+      "description": "What was done about one finding.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogAct",
+      "properties": [
+        {
+          "description": "The finding's key.",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`rerun`, `escalated`, `already` (escalated or rerun before), `planned` (a dry run) or\n`failed`.",
+          "name": "did",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where, or why not.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the watchdog does about a finding. The only automatic recovery is a rerun of the\nfailed jobs of a trunk run that has never been retried and publishes nothing; everything\nelse is escalated to a person.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogAction",
+      "properties": [],
+      "type": "one of 3 variants",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogFinding"
+      ],
+      "values": [],
+      "variants": [
+        {
+          "description": "Nothing: the work is within its deadline.",
+          "properties": [
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"nothing\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Rerun the failed jobs of this run, once.",
+          "properties": [
+            {
+              "description": "The run's id.",
+              "name": "run",
+              "refs": [],
+              "required": true,
+              "type": "integer (uint64)"
+            },
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"rerun_failed\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Tell the owner, off the host the work runs on.",
+          "properties": [
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"escalate\""
+            }
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "description": "A carrier's record: the state it is in, since when, how long it may stay, and the\nprocess that carries it.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrier",
+      "properties": [
+        {
+          "description": "The carrier's name: `release-v1.5.0`, `landing-3430`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is in, one line: `waiting for master ci`.",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When it entered that state, Unix seconds: its last progress.",
+          "name": "entered",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How long it may stay in it, in seconds.",
+          "name": "deadline",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The process that carries it, on the machine that wrote the record.",
+          "name": "pid",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The machine that wrote the record.",
+          "name": "host",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Whether it recorded its end; a finished carrier is no finding.",
+          "name": "done",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "The mesh session it beats and claims under.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogCarrierRecorded"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a carrier asks to record.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrierInput",
+      "properties": [
+        {
+          "description": "The carrier's name: `release-v1.5.0`, `landing-3430`. Letters, digits, `.`, `-`, `_`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is entering or is in, one line. Absent with `done`.",
+          "name": "state",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How long it may stay in that state: seconds, or `90m`, `4h`. Default 3h.",
+          "name": "deadline",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The process that carries it (default: none recorded).",
+          "name": "pid",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The mesh session it beats and claims under.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The carrier has finished; its record stays, read as done.",
+          "name": "done",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.carrier"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What was recorded, and whether it was progress.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrierRecorded",
+      "properties": [
+        {
+          "description": "The record as it now stands.",
+          "name": "record",
+          "refs": [
+            "WatchdogCarrier"
+          ],
+          "required": true,
+          "type": "WatchdogCarrier"
+        },
+        {
+          "description": "Where it is kept.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the state changed: a repeated state is a beat, not progress.",
+          "name": "progressed",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.carrier"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The deadline one state of one kind is held to, and why it is that long.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogDeadline",
+      "properties": [
+        {
+          "description": "The kind it applies to.",
+          "name": "kind",
+          "refs": [
+            "WatchdogStallKind"
+          ],
+          "required": true,
+          "type": "WatchdogStallKind"
+        },
+        {
+          "description": "The state, as the source names it (`queued`, `in_progress`, a carrier's state, ...).",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How long the work may stay in that state, in seconds.",
+          "name": "seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "What says the work is done.",
+          "name": "done_when",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why the deadline is that long.",
+          "name": "why",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One piece of waiting work, judged.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogFinding",
+      "properties": [
+        {
+          "description": "A key that stays the same while the work stays in the same state: what an escalation\nis deduplicated by (`trunk_run:47113579011:queued`).",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The kind of work.",
+          "name": "kind",
+          "refs": [
+            "WatchdogStallKind"
+          ],
+          "required": true,
+          "type": "WatchdogStallKind"
+        },
+        {
+          "description": "What it is, one line.",
+          "name": "subject",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is in.",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it stands.",
+          "name": "standing",
+          "refs": [
+            "WatchdogStanding"
+          ],
+          "required": true,
+          "type": "WatchdogStanding"
+        },
+        {
+          "description": "How long it has been in that state, in seconds.",
+          "name": "age_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How long it may be, in seconds; absent where the source decides (a suspended claim).",
+          "name": "deadline_seconds",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "What the watchdog does about it.",
+          "name": "action",
+          "refs": [
+            "WatchdogAction"
+          ],
+          "required": true,
+          "type": "WatchdogAction"
+        },
+        {
+          "description": "What decided it, one line.",
+          "name": "evidence",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The command that shows it again.",
+          "name": "reproduce",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where to look.",
+          "name": "link",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The watchdog's answer: every finding, how each source was read, the deadlines it was\njudged by and, after `watchdog act`, what was done.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogReport",
+      "properties": [
+        {
+          "description": "When it was judged, RFC 3339.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "One sentence: how many pieces of work are stalled.",
+          "name": "summary",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many findings are not merely waiting.",
+          "name": "stalled",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Every piece of waiting work, stalled first.",
+          "name": "findings",
+          "refs": [
+            "WatchdogFinding"
+          ],
+          "required": true,
+          "type": "array of WatchdogFinding"
+        },
+        {
+          "description": "Each source, read or not and why.",
+          "name": "sources",
+          "refs": [
+            "WatchdogSource"
+          ],
+          "required": true,
+          "type": "array of WatchdogSource"
+        },
+        {
+          "description": "The deadlines the model declares.",
+          "name": "deadlines",
+          "refs": [
+            "WatchdogDeadline"
+          ],
+          "required": true,
+          "type": "array of WatchdogDeadline"
+        },
+        {
+          "description": "What `watchdog act` did; empty for `watchdog status`.",
+          "name": "acts",
+          "refs": [
+            "WatchdogAct"
+          ],
+          "required": false,
+          "type": "array of WatchdogAct"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.status",
+        "watchdog.act"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Whether one source could be read.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogSource",
+      "properties": [
+        {
+          "description": "`github`, `carriers`, `mesh` or `release`.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether it was read.",
+          "name": "read",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why not, or what was read.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The kind of waiting work a finding is about.",
+      "home": "watchdog",
+      "is_enum": true,
+      "name": "WatchdogStallKind",
+      "properties": [],
+      "type": "\"trunk_run\" | \"carrier\" | \"claim\" | \"release\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogDeadline",
+        "WatchdogFinding"
+      ],
+      "values": [
+        {
+          "description": "A workflow run on the trunk, queued or running; done when GitHub says `completed`.",
+          "value": "trunk_run"
+        },
+        {
+          "description": "A release or landing carrier in a named state; done when it records its end.",
+          "value": "carrier"
+        },
+        {
+          "description": "An exclusive mesh claim; done when it is released. Its holder's progress is the\nsession's beat, judged by the mesh itself (I3990).",
+          "value": "claim"
+        },
+        {
+          "description": "Landed work past the last release; done when a release is tagged.",
+          "value": "release"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "Where one piece of waiting work stands.",
+      "home": "watchdog",
+      "is_enum": true,
+      "name": "WatchdogStanding",
+      "properties": [],
+      "type": "\"waiting\" | \"failed\" | \"orphaned\" | \"overdue\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogFinding"
+      ],
+      "values": [
+        {
+          "description": "Moving, or waiting within its deadline.",
+          "value": "waiting"
+        },
+        {
+          "description": "Finished and failed: a retry or a person decides what comes next.",
+          "value": "failed"
+        },
+        {
+          "description": "Its holder is gone and it never recorded its end.",
+          "value": "orphaned"
+        },
+        {
+          "description": "Past its deadline in the state it is in.",
+          "value": "overdue"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One source of evidence, and what it gave.",
       "home": "mesh",
       "is_enum": false,
@@ -78384,7 +79039,7 @@
       "slug": "models"
     },
     {
-      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
       "name": "monitor",
       "operations": [
         {
@@ -83348,6 +84003,213 @@
         }
       ],
       "slug": "trace"
+    },
+    {
+      "description": "Which waiting work is stalled, on what evidence, and the bounded response to it: a deadline for each kind of wait (a queued or running run on master, a release or landing carrier in a named state, an exclusive mesh claim, landed work waiting for a release), progress rather than a heartbeat as the proof of life, one rerun of a failed trunk check that publishes nothing, and an escalation once per state on a GitHub issue and into the mesh, off the host the work runs on (I3182, I4009).",
+      "name": "watchdog",
+      "operations": [
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "external_dependency",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog status",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/watchdog\"",
+          "description": "Every queued or running workflow run on master, every failed one whose workflow has not since passed, every carrier record of this machine, every exclusive mesh claim and the release currency, each judged against the deadline of its own kind and state: waiting, failed, orphaned (its process is gone and it never recorded its end) or overdue, with its age, deadline, evidence, the command that shows it again and what `watchdog.act` would do. A source that cannot be read is listed with its reason, never answered as quiet. Reads only; `observed` replays a snapshot.",
+          "home": "watchdog",
+          "id": "watchdog.status",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_status",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Judge this snapshot (a file inside the repository) instead of reading the sources:\nwhat a fixture replays.",
+              "examples": [],
+              "name": "observed",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "path": "/api/v1/watchdog",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Which waiting work is stalled: the result.",
+              "schema": "WatchdogReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogReport",
+          "stability": "experimental",
+          "summary": "Which waiting work is stalled"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "destructive",
+          "body_examples": [
+            {
+              "case": "dry-run",
+              "json": "{\"dry_run\":true}"
+            }
+          ],
+          "body_schema": "ActInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog act",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/watchdog/act\" -H \"content-type: application/json\" -d '{\"dry_run\":true}'",
+          "description": "Reads as watchdog.status does, then acts: reruns the failed jobs of a trunk check run whose first attempt failed, once (GitHub's attempt counter and this machine's ledger both bound it; a release or deploy run is never rerun), and escalates every overdue, orphaned or failed finding not escalated before in the same state — one comment on the open issue labelled `watchdog` (opened when there is none) with a marker per finding, the `stalled` label on that issue while anything is stalled and off it once nothing is, and a review request into the mesh when this process holds it. `dry_run` says what it would do and does nothing.",
+          "home": "watchdog",
+          "id": "watchdog.act",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_act",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/watchdog/act",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Recover what is safe to repeat, escalate the rest: the result.",
+              "schema": "WatchdogReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogReport",
+          "stability": "experimental",
+          "summary": "Recover what is safe to repeat, escalate the rest"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "destructive",
+          "body_examples": [
+            {
+              "case": "a-state",
+              "json": "{\"name\":\"bench\",\"state\":\"waiting\",\"done\":false}"
+            }
+          ],
+          "body_schema": "WatchdogCarrierInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog carrier",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/watchdog/carrier\" -H \"content-type: application/json\" -d '{\"name\":\"bench\",\"state\":\"waiting\",\"done\":false}'",
+          "description": "Records a release or landing carrier's state, the deadline it declares for that state, its process and its mesh session in this user's state directory, where watchdog.status reads it. Recording the state it is already in keeps the moment it entered it: a beat is not progress, so a carrier that repeats one state past its deadline reads overdue. `done` records its end.",
+          "home": "watchdog",
+          "id": "watchdog.carrier",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_carrier",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/watchdog/carrier",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Record the state a carrier is in: the result.",
+              "schema": "WatchdogCarrierRecorded",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogCarrierRecorded",
+          "stability": "experimental",
+          "summary": "Record the state a carrier is in"
+        }
+      ],
+      "slug": "watchdog"
     },
     {
       "description": "What this repository exposes over HTTP, resolved from the producers that make it rather than from a register anybody maintains: the routes the executable answers itself, the documentation build, and every generated report that declared its own mount. The same resolution serves the router, renders the home page and composes a publication.",

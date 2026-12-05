@@ -79,7 +79,11 @@ Kinds, by source:
   `run_succeeded`, or `deploy_*` and `release_*` when the workflow's name says so. A cancelled
   run is shown, never folded: on the trunk it asks for attention, on a branch it is news. A
   failed deploy run whose `deploy` job succeeded is `deploy_needs_help`, naming the jobs that
-  failed: the site went out, and something around it asks for a person.
+  failed: the site went out, and something around it asks for a person. A run that has not
+  finished is `run_overdue` (`deploy_overdue`, `release_overdue`) once it outlasts the
+  watchdog's deadline for the state it is in — two hours queued, four running for a check —
+  dated at the moment the deadline passed, so a run queued for twenty hours is one signal at
+  its second hour and not silence until it finishes (`docs/WATCHDOG.md`).
 
 ## The fold: what is not shown
 
@@ -196,8 +200,9 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   exists.
 - It is observation, not authority. A merge, a claim or an answer stays with the capability
   that owns the act.
-- It is not a notifier. Slack, mail or push would later subscribe to this stream rather than
-  add a seventh loop.
+- It is not a notifier. An overdue signal says that something waits too long; acting on it —
+  one safe retry, then an escalation to the owner off the watched host — is
+  `majordomus watchdog act` (`docs/WATCHDOG.md`), which reads the same deadlines.
 
 ## Proof
 

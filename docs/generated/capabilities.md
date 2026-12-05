@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Capability reference
 
 Every capability this executable ships, as the registry holds it. MCP tools and resources, HTTP routes, the OpenAPI document (`openapi.json` beside this file, and `/openapi.json` when serving), Swagger UI, the command line's `capabilities` commands, the benchmark targets (`benchmarks.md`) and the registry manifest (`registry.json`) are projections of the same entries; nothing below is declared anywhere else.
@@ -69,6 +69,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `shell` | Shell automation | behaviorally_verified | 1 | [`modules/shell.md`](modules/shell.md) |
 | `skills` | Skills | behaviorally_verified | 3 | [`modules/skills.md`](modules/skills.md) |
 | `trace` | Traceability | behaviorally_verified | 3 | [`modules/trace.md`](modules/trace.md) |
+| `watchdog` | The watchdog | experimental | 3 | [`modules/watchdog.md`](modules/watchdog.md) |
 | `web` | Web surfaces | behaviorally_verified | 1 | [`modules/web.md`](modules/web.md) |
 | `why` | Why | behaviorally_verified | 6 | [`modules/why.md`](modules/why.md) |
 | `worktree` | Worktree topology | behaviorally_verified | 8 | [`modules/worktree.md`](modules/worktree.md) |
@@ -302,6 +303,9 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `trace.commit` | `trace` | query | behaviorally_verified | `majordomus_trace_commit` | — | `GET /api/v1/trace/commit` | — | — | required |
 | `trace.issue` | `trace` | query | behaviorally_verified | `majordomus_trace_issue` | — | `GET /api/v1/trace/issue` | — | — | required |
 | `trace.report` | `trace` | query | behaviorally_verified | `majordomus_traceability` | `majordomus://traceability` | `GET /api/v1/trace` | — | — | required |
+| `watchdog.act` | `watchdog` | command | experimental | `majordomus_watchdog_act` | — | `POST /api/v1/watchdog/act` | `majordomus watchdog act` | — | waived (destructive) |
+| `watchdog.carrier` | `watchdog` | command | experimental | `majordomus_watchdog_carrier` | — | `POST /api/v1/watchdog/carrier` | `majordomus watchdog carrier` | — | waived (destructive) |
+| `watchdog.status` | `watchdog` | query | experimental | `majordomus_watchdog_status` | — | `GET /api/v1/watchdog` | `majordomus watchdog status` | — | waived (external_dependency) |
 | `web.surfaces` | `web` | query | behaviorally_verified | `majordomus_web_surfaces` | `majordomus://web` | `GET /api/v1/web/surfaces` | — | process, 2 entries, 5s | required |
 | `why.areas` | `why` | query | behaviorally_verified | `majordomus_why_areas` | `majordomus://why/areas` | `GET /api/v1/why/areas` | `majordomus why areas` | process, 4 entries | required |
 | `why.audiences` | `why` | query | behaviorally_verified | `majordomus_why_audiences` | `majordomus://why/audiences` | `GET /api/v1/why/audiences` | `majordomus why audiences` | process, 4 entries | required |

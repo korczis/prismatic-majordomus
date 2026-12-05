@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -1166,6 +1166,21 @@
       "kind": "capability",
       "subject": "capability:trace.report",
       "path": "/evidence/capabilities/trace-report/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.act",
+      "path": "/evidence/capabilities/watchdog-act/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.carrier",
+      "path": "/evidence/capabilities/watchdog-carrier/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.status",
+      "path": "/evidence/capabilities/watchdog-status/"
     },
     {
       "kind": "capability",
@@ -3631,6 +3646,26 @@
       "kind": "command",
       "subject": "command:watch",
       "path": "/evidence/commands/watch/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog act",
+      "path": "/evidence/commands/watchdog-act/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog carrier",
+      "path": "/evidence/commands/watchdog-carrier/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog carry",
+      "path": "/evidence/commands/watchdog-carry/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog status",
+      "path": "/evidence/commands/watchdog-status/"
     },
     {
       "kind": "command",
@@ -6911,6 +6946,42 @@
       "page": "/evidence/capabilities/trace-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.act": {
+      "kind": "capability",
+      "id": "watchdog.act",
+      "page": "/evidence/capabilities/watchdog-act/",
+      "programs": [],
+      "members": [
+        "command:watchdog act"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.carrier": {
+      "kind": "capability",
+      "id": "watchdog.carrier",
+      "page": "/evidence/capabilities/watchdog-carrier/",
+      "programs": [],
+      "members": [
+        "command:watchdog carrier"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.status": {
+      "kind": "capability",
+      "id": "watchdog.status",
+      "page": "/evidence/capabilities/watchdog-status/",
+      "programs": [],
+      "members": [
+        "command:watchdog status"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -19973,6 +20044,82 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:watchdog act": {
+      "kind": "command",
+      "id": "watchdog act",
+      "page": "/evidence/commands/watchdog-act/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog carrier": {
+      "kind": "command",
+      "id": "watchdog carrier",
+      "page": "/evidence/commands/watchdog-carrier/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog carry": {
+      "kind": "command",
+      "id": "watchdog carry",
+      "page": "/evidence/commands/watchdog-carry/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog status": {
+      "kind": "command",
+      "id": "watchdog status",
+      "page": "/evidence/commands/watchdog-status/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:web": {
       "kind": "command",
       "id": "web",
@@ -23885,6 +24032,42 @@
       "programs": [],
       "members": [
         "capability:objects.verify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_act": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_act",
+      "alias_of": "capability:watchdog.act",
+      "programs": [],
+      "members": [
+        "capability:watchdog.act"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_carrier": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_carrier",
+      "alias_of": "capability:watchdog.carrier",
+      "programs": [],
+      "members": [
+        "capability:watchdog.carrier"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_status": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_status",
+      "alias_of": "capability:watchdog.status",
+      "programs": [],
+      "members": [
+        "capability:watchdog.status"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31223,6 +31406,7 @@
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:4950_the_watchdog_finds_the_stalls_of_december",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

@@ -48033,7 +48033,7 @@
       ],
       "objective": "Add a read-only capability that folds health, mesh presence, session episodes, executions, claims and integration waits into one classification per item (progressing, legitimately waiting, suspected stall, unbounded, confirmed failure, orphaned, unknown outcome, repeated recovery failure) and per resource (leaked, not draining), each with the evidence and the age that decided it; project it to CLI, MCP and /ui.",
       "why": "Owner 2026-10-17: a watchdog must make sure the mesh runs, tasks drain and nobody waits for a timeout. The 10-17 design's phase S0/S1 is exactly a view without action; idle waiting for CI must not read as stuck. The 09-15 design asked for a cooperation doctor listing stale peers, orphan leases and unverified completions. Critique 10-18: the execution store lives only in memory and ExecutionPolicy declares no bound, so the bound has to be declared and the classification narrowed to live servers. The owner's 'no leaks' and the 10-17 design's S1 (stalls, resource leaks, blocked queues) need resource classes, not only item classes. Proposed in ADR 0200 (Supervision repairs only what is idempotent, owned and verified, and never restarts blindly) (proposed; it carries no authority until the owner accepts it). Sources: chatgpt-majordomus:c288#16, chatgpt-majordomus:c145#5.",
-      "current_state": "Verified: health.report, monitor.stream, mesh doctor, recover orphans and scripts/liveness-check each judge one source; none classifies across them. ExecutionPolicy declares no progress bound and the execution store lives only in its process's memory (execution/store.rs).",
+      "current_state": "Verified: health.report, monitor.stream, mesh doctor, recover orphans and scripts/liveness-check each judge one source; none classifies across them. ExecutionPolicy declares no progress bound and the execution store lives only in its process's memory (execution/store.rs). Since 2026-12-04 (feature/I4009-stall-watchdog, I4009's core) watchdog.status folds four sources into one classification with evidence, age, deadline and a reproduce command per finding: runs on master (queued, running, failed), carrier records, exclusive mesh claims (suspended reads overdue) and the release currency, as waiting, failed, orphaned or overdue; a source that cannot be read is named. Still missing for this issue: executions with a declared progress bound on ExecutionPolicy, servers by ServerStanding, leaked processes and not-draining queues, the categories unbounded and outcome unknown, and the /ui projection.",
       "desired_state": "supervision.status with stable categories and reproduce commands per finding.",
       "acceptance_criteria": [
         "A session waiting on a running CI check is 'waiting', not 'stalled'",
@@ -69236,12 +69236,21 @@
         ".ai/repo/skills",
         "docs/PROCEED.md",
         "test/cases/4009_watchdog_wakes_hands_over_and_reaps.sh",
-        ".ai/repo/project/issues/I4009.yaml"
+        ".ai/repo/project/issues/I4009.yaml",
+        "apps/majordomus-cli/src/watchdog",
+        "apps/majordomus-cli/src/commands/watchdog.rs",
+        "apps/majordomus-cli/src/monitor/github.rs",
+        "apps/majordomus-cli/assets/watchdog",
+        ".github/workflows/watchdog.yml",
+        ".ai/repo/ci/watchdog.yaml",
+        "docs/WATCHDOG.md",
+        "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "test/fixtures/watchdog"
       ],
       "non_scope": [],
       "objective": "/watchdog: the session-side verb that reads the liveness signals of I3990-I3994 (suspended claims, phase beats, overdue) and runs wake, then handover, then reap; reap only by the owner or a seat and only after assess-before-deleting.",
       "why": "A stuck, silent or dead loop is found by a person; nothing wakes it, hands its work over or reaps what it left.",
-      "current_state": "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists.",
+      "current_state": "Core built on feature/I4009-stall-watchdog (owner's order of 2026-12-04, after the 20 h validate queue and the 18 h v1.5.0 carrier stall): the watchdog capability module (watchdog.status, watchdog.act, watchdog.carrier) and `majordomus watchdog carry`. A typed stall model judges a queued or running run on master, a carrier state, a suspended exclusive claim and the release currency, each against its own deadline (docs/WATCHDOG.md); progress, not a heartbeat, proves liveness. The only recovery is one rerun-failed-jobs of a trunk check that publishes nothing; every other stall is escalated once per state on the GitHub issue labelled watchdog (stalled label while anything is stalled) and into the mesh as a review request. It runs durably from .github/workflows/watchdog.yml and the hub's systemd or launchd unit (apps/majordomus-cli/assets/watchdog/). monitor emits run_overdue for unfinished runs. Case 4950 replays the stalls of 2026-12-03. Not built yet: wake as a recorded board or mesh message with a deadline, handover and reap, which still wait on ADR 0200 and I4005; the overdue signal is computed by whichever process runs the watchdog, not yet by the server that holds the claim.",
       "desired_state": "The acceptance criteria below hold and case 4009 proves them.",
       "acceptance_criteria": [
         "A suspended claim, a missed phase beat or an overdue deadline is signalled with its claim, holder and phase",
@@ -69252,7 +69261,9 @@
         "Wake is a board or mesh message to the holder with a recorded deadline; nothing is signalled to a process the watchdog does not own, and the overdue signal is emitted by the server that holds the claim, not by a client polling"
       ],
       "validation": [
-        "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps"
+        "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps",
+        "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4950_the_watchdog_finds_the_stalls_of_december",
+        "cargo test --lib watchdog"
       ],
       "evidence_required": [
         "case_4009_watchdog_wakes_hands_over_and_reaps"

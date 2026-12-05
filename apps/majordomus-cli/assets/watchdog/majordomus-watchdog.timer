@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Majordomus watchdog every fifteen minutes
+Documentation=https://github.com/korczis/prismatic-majordomus/blob/master/docs/WATCHDOG.md
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=15min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

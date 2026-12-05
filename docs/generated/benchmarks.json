@@ -1,30 +1,30 @@
 {
   "schema": "majordomus/benchmark-matrix/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "coverage": [
     {
       "scope": "direct",
-      "required": 240,
+      "required": 243,
       "covered": 189,
       "missing": 0,
-      "waived": 51,
+      "waived": 54,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 224,
+      "required": 227,
       "covered": 187,
       "missing": 0,
-      "waived": 37,
+      "waived": 40,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 220,
+      "required": 223,
       "covered": 184,
       "missing": 0,
-      "waived": 36,
+      "waived": 39,
       "inapplicable": 0
     },
     {
@@ -37,10 +37,10 @@
     },
     {
       "scope": "total",
-      "required": 698,
+      "required": 707,
       "covered": 574,
       "missing": 0,
-      "waived": 124,
+      "waived": 133,
       "inapplicable": 0
     }
   ],
@@ -2719,6 +2719,36 @@
         "default",
         "ten"
       ]
+    },
+    {
+      "id": "watchdog.act",
+      "module": "watchdog",
+      "kind": "command",
+      "cache": "—",
+      "direct": "waived",
+      "mcp": "waived",
+      "http": "waived",
+      "cases": []
+    },
+    {
+      "id": "watchdog.carrier",
+      "module": "watchdog",
+      "kind": "command",
+      "cache": "—",
+      "direct": "waived",
+      "mcp": "waived",
+      "http": "waived",
+      "cases": []
+    },
+    {
+      "id": "watchdog.status",
+      "module": "watchdog",
+      "kind": "query",
+      "cache": "—",
+      "direct": "waived",
+      "mcp": "waived",
+      "http": "waived",
+      "cases": []
     },
     {
       "id": "web.surfaces",

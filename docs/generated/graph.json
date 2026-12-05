@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -2092,6 +2092,33 @@
         "summary": "The whole work graph above the branch",
         "route": "/cockpit/capabilities/trace.report",
         "source": "apps/majordomus-cli/src/capability/builtin/trace.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:watchdog.act",
+        "kind": "capability",
+        "label": "watchdog.act",
+        "summary": "Recover what is safe to repeat, escalate the rest",
+        "route": "/cockpit/capabilities/watchdog.act",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:watchdog.carrier",
+        "kind": "capability",
+        "label": "watchdog.carrier",
+        "summary": "Record the state a carrier is in",
+        "route": "/cockpit/capabilities/watchdog.carrier",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:watchdog.status",
+        "kind": "capability",
+        "label": "watchdog.status",
+        "summary": "Which waiting work is stalled",
+        "route": "/cockpit/capabilities/watchdog.status",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
         "status": "query"
       },
       {
@@ -18188,6 +18215,14 @@
         "summary": "Executable use cases",
         "route": "/cockpit/objects/document/docs-use-cases-md",
         "source": "docs/USE_CASES.md"
+      },
+      {
+        "id": "majordomus://document/docs/WATCHDOG.md",
+        "kind": "document",
+        "label": "docs/WATCHDOG.md",
+        "summary": "The watchdog",
+        "route": "/cockpit/objects/document/docs-watchdog-md",
+        "source": "docs/WATCHDOG.md"
       },
       {
         "id": "majordomus://document/docs/WEB.md",
@@ -54961,7 +54996,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
           ],
           "slug": "supervision-is-one-read",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-04",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib capability::builtin::health",
@@ -72312,7 +72347,6 @@
         "source": ".ai/repo/project/issues/I4009.yaml",
         "facts": {
           "created_at": "2026-10-23",
-          "current_state": "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists.",
           "depends_on": [
             "I4005",
             "I3182"
@@ -72331,16 +72365,27 @@
             ".ai/repo/skills",
             "docs/PROCEED.md",
             "test/cases/4009_watchdog_wakes_hands_over_and_reaps.sh",
-            ".ai/repo/project/issues/I4009.yaml"
+            ".ai/repo/project/issues/I4009.yaml",
+            "apps/majordomus-cli/src/watchdog",
+            "apps/majordomus-cli/src/commands/watchdog.rs",
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/assets/watchdog",
+            ".github/workflows/watchdog.yml",
+            ".ai/repo/ci/watchdog.yaml",
+            "docs/WATCHDOG.md",
+            "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+            "test/fixtures/watchdog"
           ],
           "serves": [
             "a-session-proceeds-through-the-mesh#a-dead-loop-resumes",
             "a-session-proceeds-through-the-mesh#a-stall-is-signalled"
           ],
           "slug": "watchdog-wakes-hands-over-and-reaps",
-          "updated_at": "2026-10-23",
+          "updated_at": "2026-12-04",
           "validation": [
-            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps"
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4950_the_watchdog_finds_the_stalls_of_december",
+            "cargo test --lib watchdog"
           ],
           "why": "A stuck, silent or dead loop is found by a person; nothing wakes it, hands its work over or reaps what it left."
         }
@@ -119227,6 +119272,13 @@
         "source": "test/cases/494_the_mesh_is_declared_and_held.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "kind": "test",
+        "label": "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "route": "/cockpit/objects/test/test-cases-4950-the-watchdog-finds-the-stalls-of-december-sh",
+        "source": "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/495_the_firewall_admits_the_mesh.sh",
         "kind": "test",
         "label": "test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -123120,6 +123172,11 @@
         "id": "module:trace",
         "kind": "module",
         "label": "trace"
+      },
+      {
+        "id": "module:watchdog",
+        "kind": "module",
+        "label": "watchdog"
       },
       {
         "id": "module:web",
@@ -127023,6 +127080,66 @@
       },
       {
         "source": "capability:trace.report",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -141828,6 +141945,11 @@
       },
       {
         "source": "majordomus://document/docs/USE_CASES.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/WATCHDOG.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -171937,6 +172059,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/495_the_firewall_admits_the_mesh.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177002,6 +177129,21 @@
         "kind": "composes"
       },
       {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.act",
+        "kind": "composes"
+      },
+      {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.carrier",
+        "kind": "composes"
+      },
+      {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.status",
+        "kind": "composes"
+      },
+      {
         "source": "module:web",
         "target": "capability:web.surfaces",
         "kind": "composes"
@@ -177078,8 +177220,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4768,
-      "edges": 10770,
+      "nodes": 4774,
+      "edges": 10787,
       "acyclic": false,
       "truncated": false
     }

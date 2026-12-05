@@ -200,7 +200,15 @@ when its own pre-push judgement passed, not when it is committed:
   `gh run view <id> --json jobs`); a deep queue elsewhere means the top waits behind it, and
   pushing a second head only adds to it. Issue I4360 plans the monitor moment for a run
   queued past its bound; the cause it names is "no runner online", which a pool busy with
-  another repository is not.
+  another repository is not. `majordomus monitor` now says `run_overdue` once a run on any
+  branch is queued past two hours, and `majordomus watchdog status` lists it with the rest of
+  the stalled work (`docs/WATCHDOG.md`).
+- A seat's carrier — anything that waits detached from a session for master's CI, a tag or a
+  release run — runs each state under `majordomus watchdog carry --name <seat>-<what>
+  --state "<state>" --deadline <d> [--claim <paths>] [--last] -- <command>`, never as a bare
+  script under `~/.cache/`. It then holds the landing claim, beats per state, and escalates
+  to the owner when a state outlasts its deadline or fails. On 2026-12-03 the v1.5.0 carrier
+  sat 18 h in `waiting for master ci` with no claim, no beat and no escalation.
 
 ### 5. Verify the landing, then the release
 

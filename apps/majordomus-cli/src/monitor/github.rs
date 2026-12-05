@@ -1,5 +1,5 @@
-//! GitHub, folded into signals: pull requests opened, merged and closed, and finished
-//! workflow runs.
+//! GitHub, folded into signals: pull requests opened, merged and closed, finished workflow
+//! runs, and runs that have not finished past their deadline.
 //!
 //! GitHub keeps the history, so the read is stateless: each pull request and each run says
 //! when it was opened, merged, closed or finished, and a signal is one of those moments
@@ -13,6 +13,12 @@
 //! learns which by its silence. A failed deploy workflow is asked for its jobs, because a
 //! Pages run fails when its publisher asks for help even after the deploy job went out:
 //! that is `deploy_needs_help`, not `deploy_failed`.
+//!
+//! A run that has not finished is news once it outlasts the watchdog's deadline for the
+//! state it is in (`crate::watchdog::model::run_deadline`): `run_overdue`, `release_overdue`
+//! or `deploy_overdue`, dated at the moment the deadline passed, so that a run queued for
+//! twenty hours is one signal at its second hour rather than silence until it finishes. The
+//! signal says it; `majordomus watchdog act` does something about it.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -109,7 +115,7 @@ fn fetch_now(program: &str, root: &Path) -> Fetch {
             "--limit",
             &WINDOW.to_string(),
             "--json",
-            "databaseId,workflowName,displayTitle,status,conclusion,event,headBranch,updatedAt,url",
+            "databaseId,workflowName,displayTitle,status,conclusion,event,headBranch,createdAt,startedAt,updatedAt,url",
         ],
     )?;
     Ok(Fetched {
@@ -191,12 +197,28 @@ pub(crate) fn fold(
     since: u64,
     reader: &Reader,
 ) -> SourceRead<u64> {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    fold_at(fetched, after, since, reader, now)
+}
+
+/// [`fold`] as of `now` (Unix seconds): the clock an unfinished run's deadline is read on.
+pub(crate) fn fold_at(
+    fetched: &Fetched,
+    after: Option<u64>,
+    since: u64,
+    reader: &Reader,
+    now: u64,
+) -> SourceRead<u64> {
     let mut moments: Vec<(u64, Option<MonitorSignal>)> = Vec::new();
     for pr in fetched.prs.as_array().into_iter().flatten() {
         moments.extend(pull_request(pr, reader));
     }
     for run in fetched.runs.as_array().into_iter().flatten() {
         if let Some(moment) = workflow_run(run, reader) {
+            moments.push(moment);
+        } else if let Some(moment) = overdue_run(run, reader, now) {
             moments.push(moment);
         }
     }
@@ -332,6 +354,40 @@ fn workflow_run(run: &Value, reader: &Reader) -> Option<(u64, Option<MonitorSign
     Some((at, Some(s)))
 }
 
+/// The moment a run that has not finished outlasted its deadline, once it has: dated at the
+/// deadline, so it is one signal however often the source is read. A run without the time
+/// its state began is not judged.
+fn overdue_run(run: &Value, reader: &Reader, now: u64) -> Option<(u64, Option<MonitorSignal>)> {
+    let status = text(run, "status");
+    let workflow = text(run, "workflowName");
+    let deadline = crate::watchdog::model::run_deadline(&workflow, &status)?;
+    let began = if status == "in_progress" {
+        time(run, "startedAt").or_else(|| time(run, "createdAt"))?
+    } else {
+        time(run, "createdAt")?
+    };
+    let at = began + deadline;
+    if now < at {
+        return None;
+    }
+    let branch = text(run, "headBranch");
+    let mut s = MonitorSignal::new(
+        at,
+        MonitorSource::Github,
+        &format!("{}_overdue", family(&workflow)),
+        MonitorSeverity::Attention,
+        &format!(
+            "{workflow} {status} on {branch} past its {} deadline: {}",
+            crate::watchdog::model::human(deadline),
+            text(run, "displayTitle")
+        ),
+    );
+    s.branch = Some(branch.clone()).filter(|b| !b.is_empty());
+    s.link = Some(text(run, "url")).filter(|u| !u.is_empty());
+    s.for_you = branch == TRUNK || reader.named_in(&branch);
+    Some((at, Some(s)))
+}
+
 /// What a finished run's conclusion says about it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Verdict {
@@ -438,6 +494,50 @@ mod tests {
             Some("https://github.com/o/r/pull/868")
         );
         assert_eq!(read.high, parse_rfc3339("2026-10-10T20:45:00Z"));
+    }
+
+    /// Master's validate run queued for twenty hours on 2026-12-03: one `run_overdue` at its
+    /// second hour, never before, and a run still within its deadline is no signal at all.
+    #[test]
+    fn a_run_that_has_not_finished_is_news_once_it_outlasts_its_deadline() {
+        let fetched = Fetched {
+            prs: json!([]),
+            runs: json!([
+                {"status": "queued", "conclusion": "", "workflowName": "validate",
+                 "headBranch": "master", "createdAt": "2026-12-03T10:50:00Z",
+                 "updatedAt": "2026-12-03T10:50:00Z", "displayTitle": "Merge #3421"},
+                {"status": "in_progress", "conclusion": "", "workflowName": "validate",
+                 "headBranch": "fix/y", "createdAt": "2026-12-03T10:00:00Z",
+                 "startedAt": "2026-12-04T06:40:00Z", "displayTitle": "y"},
+                {"status": "queued", "conclusion": "", "workflowName": "validate",
+                 "headBranch": "fix/z", "displayTitle": "a run without its creation time"}
+            ]),
+        };
+        let now = parse_rfc3339("2026-12-04T07:06:00Z").unwrap();
+        let read = fold_at(&fetched, Some(0), 0, &Reader::named(None), now);
+        assert_eq!(read.signals.len(), 1, "{:?}", read.signals);
+        let (at, s) = &read.signals[0];
+        assert_eq!(s.kind, "run_overdue");
+        assert_eq!(
+            *at,
+            parse_rfc3339("2026-12-03T12:50:00Z").unwrap(),
+            "dated at the deadline"
+        );
+        assert_eq!(s.severity, MonitorSeverity::Attention);
+        assert!(s.for_you, "the trunk's stall is everybody's");
+        // a branch's overdue run is for whoever the branch names
+        let late = parse_rfc3339("2026-12-04T10:41:00Z").unwrap();
+        let read = fold_at(&fetched, Some(0), 0, &Reader::named(Some("y")), late);
+        let branch = read
+            .signals
+            .iter()
+            .find(|(_, s)| s.branch.as_deref() == Some("fix/y"))
+            .unwrap();
+        assert!(branch.1.for_you, "{:?}", read.signals);
+        let early = parse_rfc3339("2026-12-03T12:49:00Z").unwrap();
+        assert!(fold_at(&fetched, Some(0), 0, &Reader::named(None), early)
+            .signals
+            .is_empty());
     }
 
     #[test]
