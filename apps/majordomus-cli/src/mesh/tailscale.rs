@@ -183,8 +183,11 @@ impl MeshProvider for TailscaleProvider {
                                 }
                                 // a peer with no server on the port is the common case, and
                                 // the next reading asks it again
-                                let Ok(answer) = register(&endpoint, &beacon.next_envelope())
-                                else {
+                                let Ok(answer) = register(
+                                    &endpoint,
+                                    &beacon.next_envelope(),
+                                    beacon.identity().reach(),
+                                ) else {
                                     continue;
                                 };
                                 counters.sent.fetch_add(1, Ordering::Relaxed);

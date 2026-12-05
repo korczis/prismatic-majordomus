@@ -3017,7 +3017,12 @@ impl Cooperation {
         let mut last = "no endpoint".to_string();
         for endpoint in endpoints {
             let started = Instant::now();
-            let reply = match self.transport.post(endpoint, HELLO_PATH, &message) {
+            let reply = match self.transport.post_within(
+                endpoint,
+                HELLO_PATH,
+                &message,
+                self.identity.reach(),
+            ) {
                 Ok(reply) => reply,
                 Err(e) => {
                     last = e;
@@ -3262,7 +3267,12 @@ impl Cooperation {
             }
             why
         };
-        let reply = match self.transport.post(&out.endpoint, SYNC_PATH, &message) {
+        let reply = match self.transport.post_within(
+            &out.endpoint,
+            SYNC_PATH,
+            &message,
+            self.identity.reach(),
+        ) {
             Ok(reply) => reply,
             Err(e) => return Err(RoundError::Unreachable(failed(e))),
         };

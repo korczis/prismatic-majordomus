@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `943e1506f42c`.
+Generated from canonical inputs `370170d52c7b`.
 
 ## Milestones
 
@@ -590,7 +590,7 @@ Generated from canonical inputs `943e1506f42c`.
 
 ## Findings
 
-13068 finding(s), each on the page of the milestone its subject is or belongs to:
+13069 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -618,7 +618,7 @@ Generated from canonical inputs `943e1506f42c`.
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 32 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 4 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 832 |
-| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
+| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 19 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 192 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |

@@ -314,6 +314,20 @@ reports the same verdict for every declared hub and seed as its `transport` chec
 dialing. Authenticity is the protocol's; confidentiality is TLS's for an `https://` endpoint and
 the network's otherwise — run links on a private network or an overlay (a tailnet, WireGuard).
 
+A hosted hub — a node whose key is its deployment's secret, `--node-seed-env` (I3826) — dials
+public `https://` endpoints only, whatever a trusted advertisement, a seed or a declared
+rendezvous names: a signed advertisement is a claim, not an authorisation. Every outbound mesh
+dial it makes (link hello, sync, rendezvous registration) resolves the endpoint once and,
+before any socket opens, refuses an address that is loopback, in `0.0.0.0/8` or `::`, the cloud
+metadata address (`169.254.169.254`, `fd00:ec2::254`), link-local (`169.254.0.0/16`,
+`fe80::/10`), RFC 1918, `100.64.0.0/10`, `192.0.0.0/24`, `198.18.0.0/15`, multicast,
+`240.0.0.0/4` or broadcast, unique-local (`fc00::/7`), or IPv4 carried in IPv6
+(`::ffff:0:0/96`, `64:ff9b::/96`, `64:ff9b:1::/48`, 6to4 `2002::/16`, Teredo `2001::/32`); a
+public address in cleartext stays refused as above (ADR 0220). The refusal is a transport
+failure that names the endpoint, the address and the rule, so a compromised trusted key cannot
+make the hub post inside its provider; a transport that cannot judge the address it reaches
+carries no hosted dial at all. Every other node reaches any address as before (I4933).
+
 ## Presence, heartbeats and expiry
 
 Three layers, deliberately separate:

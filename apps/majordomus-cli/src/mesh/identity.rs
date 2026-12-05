@@ -109,6 +109,9 @@ pub struct NodeIdentity {
     /// The public half, as an advertisement carries it.
     pub public: PublicIdentity,
     signing: SigningKey,
+    /// Whether the key came from a deployment's secret: a hosted hub (I3826), whose
+    /// outbound dials reach public addresses only (I4933).
+    hosted: bool,
 }
 
 impl fmt::Debug for NodeIdentity {
@@ -254,7 +257,28 @@ impl NodeIdentity {
                 "{source}: the node seed is not 32 bytes (64 hex characters)"
             ))
         })?;
-        Self::assemble(SigningKey::from_bytes(&seed), None)
+        Self::assemble(SigningKey::from_bytes(&seed), None).map(|identity| NodeIdentity {
+            hosted: true,
+            ..identity
+        })
+    }
+
+    /// Which addresses this node's outbound mesh dials may reach: public ones only for a
+    /// hosted hub — a key read from a deployment's secret by [`NodeIdentity::from_seed_hex`]
+    /// — and any for every other node (I4933).
+    ///
+    /// ```
+    /// use majordomus_cli::mcp::bridge::Reach;
+    /// use majordomus_cli::mesh::NodeIdentity;
+    /// let hub = NodeIdentity::from_seed_hex(&"11".repeat(32), "SEED").unwrap();
+    /// assert_eq!(hub.reach(), Reach::PublicOnly);
+    /// assert_eq!(NodeIdentity::ephemeral().unwrap().reach(), Reach::Anywhere);
+    /// ```
+    pub fn reach(&self) -> crate::mcp::bridge::Reach {
+        match self.hosted {
+            true => crate::mcp::bridge::Reach::PublicOnly,
+            false => crate::mcp::bridge::Reach::Anywhere,
+        }
     }
 
     /// A throwaway identity that touches no disk: what the self-check and tests sign
@@ -284,6 +308,7 @@ impl NodeIdentity {
                 instance_id: InstanceId::fresh()?,
             },
             signing,
+            hosted: false,
         })
     }
 
@@ -630,6 +655,19 @@ fn write_private(path: &Path, text: &str) -> Result<(), MeshError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A key from a deployment's secret is a hosted hub's, and only it dials public
+    /// addresses only; a file's key and a throwaway one reach anywhere (I4933).
+    #[test]
+    fn only_a_key_from_a_deployment_secret_is_a_hosted_hubs() {
+        use crate::mcp::bridge::Reach;
+        let hub = NodeIdentity::from_seed_hex(&"0e".repeat(32), "TEST_SEED").unwrap();
+        assert_eq!(hub.reach(), Reach::PublicOnly);
+        let dir = tempfile::tempdir().unwrap();
+        let file = NodeIdentity::load_or_create(&dir.path().join("node.json")).unwrap();
+        assert_eq!(file.reach(), Reach::Anywhere);
+        assert_eq!(NodeIdentity::ephemeral().unwrap().reach(), Reach::Anywhere);
+    }
 
     /// A rotation whose new key cannot be made fails with that error, and the file still
     /// holds the old key.

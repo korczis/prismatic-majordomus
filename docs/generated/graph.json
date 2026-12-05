@@ -89731,13 +89731,19 @@
             "apps/majordomus-cli/src/mcp/bridge.rs",
             "apps/majordomus-cli/src/mesh/link.rs",
             "apps/majordomus-cli/tests/hub_outbound.rs",
+            "apps/majordomus-cli/src/mesh/identity.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/mesh/rendezvous.rs",
+            "apps/majordomus-cli/src/mesh/tailscale.rs",
+            "apps/majordomus-cli/tests/mesh.rs",
+            "docs/MESH.md",
             ".ai/repo/project/issues/I4933.yaml"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-hosted-hub-dials-no-private-address",
-          "updated_at": "2026-12-01",
+          "updated_at": "2026-12-03",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_outbound"
           ]

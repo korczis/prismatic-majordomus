@@ -28,6 +28,7 @@ use super::provider::{
 };
 use super::registry::MeshSource;
 use super::MeshError;
+use crate::mcp::bridge::Reach;
 
 /// The HTTP route `mesh.register` is served on. Named once, here: the capability
 /// declaration and this client read the same word.
@@ -142,7 +143,11 @@ impl MeshProvider for RendezvousProvider {
                 .spawn(move || {
                     let mut failures: u32 = 0;
                     while !stop.load(Ordering::SeqCst) {
-                        match register(&endpoint, &beacon.next_envelope()) {
+                        match register(
+                            &endpoint,
+                            &beacon.next_envelope(),
+                            beacon.identity().reach(),
+                        ) {
                             Ok(answer) => {
                                 failures = 0;
                                 counters.sent.fetch_add(1, Ordering::Relaxed);
@@ -261,17 +266,22 @@ pub enum RegisterError {
 /// ```
 /// use majordomus_cli::mesh::identity::NodeIdentity;
 /// use majordomus_cli::mesh::protocol::advertise;
+/// use majordomus_cli::mcp::bridge::Reach;
 /// use majordomus_cli::mesh::rendezvous::{register, RegisterError};
 ///
 /// let node = NodeIdentity::ephemeral().unwrap();
 /// let envelope = advertise(&node, 1, &[], &[], &[], "doc");
 /// // port 9 discards: nothing answers there
-/// let error = register("http://127.0.0.1:9", &envelope).unwrap_err();
+/// let error = register("http://127.0.0.1:9", &envelope, Reach::Anywhere).unwrap_err();
 /// assert!(matches!(error, RegisterError::Transport { .. }), "{error}");
 /// ```
-pub fn register(endpoint: &str, envelope: &Envelope) -> Result<RegisterAnswer, RegisterError> {
+pub fn register(
+    endpoint: &str,
+    envelope: &Envelope,
+    reach: Reach,
+) -> Result<RegisterAnswer, RegisterError> {
     let body = serde_json::json!({ "envelope": envelope }).to_string();
-    let reply = crate::mcp::bridge::request_json_within(
+    let reply = crate::mcp::bridge::request_json_reaching(
         endpoint,
         "POST",
         REGISTER_PATH,
@@ -282,6 +292,7 @@ pub fn register(endpoint: &str, envelope: &Envelope) -> Result<RegisterAnswer, R
             idle: REQUEST_TIMEOUT,
             within: ANSWER_WITHIN,
         },
+        reach,
     )
     .map_err(|e| match crate::mcp::bridge::ReplyRefused::of(&e) {
         Some(refused) => RegisterError::Refused {
@@ -398,10 +409,81 @@ mod tests {
         let identity = crate::mesh::identity::NodeIdentity::ephemeral().unwrap();
         let envelope = crate::mesh::protocol::advertise(&identity, 1, &[], &[], &[], "test");
         // A port nothing listens on: connection refused, reported as the endpoint's error.
-        let error = register("http://127.0.0.1:9", &envelope)
+        let error = register("http://127.0.0.1:9", &envelope, Reach::Anywhere)
             .unwrap_err()
             .to_string();
         assert!(error.contains("127.0.0.1:9"), "{error}");
+    }
+
+    /// A hosted hub registers at no private rendezvous a declaration lists: the register
+    /// is refused before a socket opens, naming the endpoint and the rule, and the provider
+    /// counts nothing sent (I4933).
+    #[test]
+    fn a_hosted_hub_registers_at_no_private_rendezvous() {
+        let hub =
+            crate::mesh::identity::NodeIdentity::from_seed_hex(&"0d".repeat(32), "TEST").unwrap();
+        let envelope = crate::mesh::protocol::advertise(&hub, 1, &[], &[], &[], "test");
+        for (endpoint, said) in [
+            (
+                "http://100.64.0.1:8741",
+                "100.64.0.1 is a shared address (100.64.0.0/10)",
+            ),
+            (
+                "http://[fd00::1]:8741",
+                "fd00::1 is a unique-local address (fc00::/7)",
+            ),
+        ] {
+            let error = register(endpoint, &envelope, hub.reach()).unwrap_err();
+            assert!(matches!(error, RegisterError::Transport { .. }), "{error}");
+            let error = error.to_string();
+            assert!(error.contains(endpoint) && error.contains(said), "{error}");
+        }
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        let mut provider = RendezvousProvider::new(vec![endpoint.clone()], 1);
+        let (tx, _rx) = crate::mesh::provider::ObservationSender::bounded(64);
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let ctx = crate::mesh::provider::ProviderContext {
+            tx,
+            stop: std::sync::Arc::clone(&stop),
+            beacon: std::sync::Arc::new(crate::mesh::provider::Beacon::new(
+                std::sync::Arc::new(hub),
+                vec![],
+                vec![],
+                vec![],
+                "test",
+            )),
+        };
+        provider.start(&ctx).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        assert!(listener.accept().is_err(), "nothing reached the rendezvous");
+
+        // control: the same provider over a node that is not a hosted hub does reach it
+        listener.set_nonblocking(false).unwrap();
+        let seen = std::thread::spawn(move || listener.accept().is_ok());
+        let mut provider = RendezvousProvider::new(vec![endpoint], 1);
+        let (tx, _rx) = crate::mesh::provider::ObservationSender::bounded(64);
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let ctx = crate::mesh::provider::ProviderContext {
+            tx,
+            stop: std::sync::Arc::clone(&stop),
+            beacon: std::sync::Arc::new(crate::mesh::provider::Beacon::new(
+                std::sync::Arc::new(crate::mesh::identity::NodeIdentity::ephemeral().unwrap()),
+                vec![],
+                vec![],
+                vec![],
+                "test",
+            )),
+        };
+        provider.start(&ctx).unwrap();
+        assert!(
+            seen.join().unwrap(),
+            "a node's provider reached the rendezvous"
+        );
+        stop.store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
     #[test]
@@ -477,7 +559,7 @@ mod tests {
     fn a_public_cleartext_hub_is_refused_before_the_envelope_is_sent() {
         let identity = crate::mesh::identity::NodeIdentity::ephemeral().unwrap();
         let envelope = crate::mesh::protocol::advertise(&identity, 1, &[], &[], &[], "test");
-        let error = register("http://203.0.113.5:8791", &envelope)
+        let error = register("http://203.0.113.5:8791", &envelope, Reach::Anywhere)
             .unwrap_err()
             .to_string();
         assert!(error.contains("203.0.113.5 is a public address"), "{error}");
@@ -536,7 +618,7 @@ mod tests {
     #[test]
     fn a_status_other_than_200_is_a_status_error_naming_it() {
         let endpoint = canned(503, String::new());
-        let error = register(&endpoint, &an_envelope()).unwrap_err();
+        let error = register(&endpoint, &an_envelope(), Reach::Anywhere).unwrap_err();
         match error {
             RegisterError::Status {
                 endpoint: e,
@@ -552,7 +634,7 @@ mod tests {
     #[test]
     fn an_answer_over_the_candidate_bound_is_refused_as_too_many() {
         let endpoint = canned(200, answer_of(MAX_ANSWER_CANDIDATES + 1));
-        let error = register(&endpoint, &an_envelope()).unwrap_err();
+        let error = register(&endpoint, &an_envelope(), Reach::Anywhere).unwrap_err();
         match error {
             RegisterError::TooManyCandidates { endpoint: e, bound } => {
                 assert_eq!(e, endpoint);
@@ -595,7 +677,8 @@ mod tests {
     #[test]
     fn an_answer_at_the_candidate_bound_is_read_whole() {
         let endpoint = canned(200, answer_of(MAX_ANSWER_CANDIDATES));
-        let answer = register(&endpoint, &an_envelope()).expect("at the bound is within it");
+        let answer = register(&endpoint, &an_envelope(), Reach::Anywhere)
+            .expect("at the bound is within it");
         assert!(answer.accepted);
         assert_eq!(answer.candidates.len(), MAX_ANSWER_CANDIDATES);
     }
@@ -603,7 +686,7 @@ mod tests {
     #[test]
     fn a_body_that_is_not_an_answer_is_malformed_not_too_many() {
         let endpoint = canned(200, "{\"accepted\": 3}".into());
-        let error = register(&endpoint, &an_envelope()).unwrap_err();
+        let error = register(&endpoint, &an_envelope(), Reach::Anywhere).unwrap_err();
         match error {
             RegisterError::Malformed {
                 endpoint: e,

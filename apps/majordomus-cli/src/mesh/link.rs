@@ -45,6 +45,7 @@ use serde_json::Value;
 
 use super::identity::{node_id_of_key, verify, NodeIdentity};
 use super::journal::{canonical_json, IngestReport, Marks, MeshEvent, StreamId};
+use crate::mcp::bridge::Reach;
 
 /// The oldest link protocol version this executable speaks.
 pub const LINK_PROTOCOL_MIN: u32 = 1;
@@ -889,6 +890,40 @@ pub trait LinkTransport: Send + Sync {
     /// assert!(error.contains("127.0.0.1:9"), "{error}");
     /// ```
     fn post(&self, endpoint: &str, path: &str, message: &Signed) -> Result<LinkReply, String>;
+
+    /// [`LinkTransport::post`] to an endpoint whose addresses must be within `reach`: a
+    /// hosted hub dials public addresses only (I4933). [`HttpTransport`] refuses an address
+    /// outside the reach before it connects, as a transport failure that names the rule. A
+    /// transport that does not judge addresses itself fails closed: within
+    /// [`Reach::Anywhere`] it posts as it always did, and a [`Reach::PublicOnly`] post is a
+    /// transport failure, so a relay or wrapper that implements only `post` can never carry
+    /// a hosted hub's dial past the rule.
+    ///
+    /// ```
+    /// use majordomus_cli::mcp::bridge::Reach;
+    /// use majordomus_cli::mesh::link::{HttpTransport, LinkTransport, Signed, HELLO_PATH};
+    ///
+    /// let signed = Signed { body: serde_json::json!({}), sig: String::new() };
+    /// // a hosted hub's post to a shared address is refused before any socket opens
+    /// let error = HttpTransport
+    ///     .post_within("100.64.0.1:8742", HELLO_PATH, &signed, Reach::PublicOnly)
+    ///     .unwrap_err();
+    /// assert!(error.contains("100.64.0.1 is a shared address (100.64.0.0/10)"), "{error}");
+    /// ```
+    fn post_within(
+        &self,
+        endpoint: &str,
+        path: &str,
+        message: &Signed,
+        reach: Reach,
+    ) -> Result<LinkReply, String> {
+        match reach {
+            Reach::Anywhere => self.post(endpoint, path, message),
+            Reach::PublicOnly => Err(format!(
+                "{endpoint} was not dialed: this transport does not judge the address it reaches, and a hosted hub dials public addresses only (I4933)"
+            )),
+        }
+    }
 }
 
 /// The transport the shared server answers: HTTP/1.1 through the crate's one minimal client
@@ -916,6 +951,16 @@ pub struct HttpTransport;
 
 impl LinkTransport for HttpTransport {
     fn post(&self, endpoint: &str, path: &str, message: &Signed) -> Result<LinkReply, String> {
+        self.post_within(endpoint, path, message, Reach::Anywhere)
+    }
+
+    fn post_within(
+        &self,
+        endpoint: &str,
+        path: &str,
+        message: &Signed,
+        reach: Reach,
+    ) -> Result<LinkReply, String> {
         let body = serde_json::to_string(message).map_err(|e| e.to_string())?;
         if body.len() > MAX_LINK_MESSAGE {
             return Err(format!(
@@ -928,7 +973,7 @@ impl LinkTransport for HttpTransport {
         } else {
             format!("http://{endpoint}")
         };
-        let reply = crate::mcp::bridge::request_json_within(
+        let reply = crate::mcp::bridge::request_json_reaching(
             &base,
             "POST",
             path,
@@ -939,6 +984,7 @@ impl LinkTransport for HttpTransport {
                 idle: REQUEST_TIMEOUT,
                 within: LINK_REPLY_WITHIN,
             },
+            reach,
         )
         .map_err(|e| format!("{base}{path}: {e}"))?;
         if reply.status != 200 {
@@ -1077,6 +1123,74 @@ mod tests {
             .post("127.0.0.1:9", HELLO_PATH, &signed)
             .unwrap_err();
         assert!(error.contains("127.0.0.1:9"), "{error}");
+    }
+
+    /// A hosted hub's post to a private, link-local or loopback endpoint fails before any
+    /// socket opens, as a transport failure naming the endpoint, the address and the rule;
+    /// the same post within every reach is made (I4933).
+    #[test]
+    fn a_hosted_hubs_post_to_a_private_endpoint_is_refused_unsent() {
+        let node = NodeIdentity::ephemeral().unwrap();
+        let signed = sign(&node, Domain::Hello, serde_json::json!({}));
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let local = listener.local_addr().unwrap().to_string();
+        for (endpoint, said) in [
+            (local.as_str(), "is a loopback address"),
+            (
+                "100.64.0.1:8742",
+                "100.64.0.1 is a shared address (100.64.0.0/10)",
+            ),
+            (
+                "https://[fd00::1]:8742",
+                "fd00::1 is a unique-local address (fc00::/7)",
+            ),
+        ] {
+            let error = HttpTransport
+                .post_within(endpoint, HELLO_PATH, &signed, Reach::PublicOnly)
+                .unwrap_err();
+            assert!(error.contains(endpoint), "{error}");
+            assert!(error.contains(said), "{error}");
+            assert!(
+                error.contains("a hosted hub dials public addresses only"),
+                "{error}"
+            );
+        }
+        assert!(listener.accept().is_err(), "nothing reached the listener");
+        listener.set_nonblocking(false).unwrap();
+        // the listener takes the connection and closes it: the post fails, having been made
+        let seen = std::thread::spawn(move || listener.accept().is_ok());
+        let _ = HttpTransport.post_within(&local, HELLO_PATH, &signed, Reach::Anywhere);
+        assert!(seen.join().unwrap(), "within every reach, the post is made");
+    }
+
+    /// A transport that implements only `post` fails closed for a hosted hub: it cannot
+    /// judge the address it reaches, so it does not carry the dial (I4933).
+    #[test]
+    fn a_transport_that_does_not_judge_addresses_carries_no_hosted_dial() {
+        struct Counting(std::sync::atomic::AtomicUsize);
+        impl LinkTransport for Counting {
+            fn post(&self, endpoint: &str, _: &str, _: &Signed) -> Result<LinkReply, String> {
+                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                Err(format!("{endpoint}: delivered"))
+            }
+        }
+        let relay = Counting(Default::default());
+        let signed = Signed {
+            body: serde_json::json!({}),
+            sig: String::new(),
+        };
+        let error = relay
+            .post_within("relay:1", HELLO_PATH, &signed, Reach::PublicOnly)
+            .unwrap_err();
+        assert!(error.starts_with("relay:1 was not dialed"), "{error}");
+        assert!(error.contains("does not judge the address"), "{error}");
+        assert_eq!(relay.0.load(std::sync::atomic::Ordering::SeqCst), 0);
+        let error = relay
+            .post_within("relay:1", HELLO_PATH, &signed, Reach::Anywhere)
+            .unwrap_err();
+        assert_eq!(error, "relay:1: delivered");
+        assert_eq!(relay.0.load(std::sync::atomic::Ordering::SeqCst), 1);
     }
 
     /// A seed written `https://` keeps its scheme (it is not read as a host named "https"),

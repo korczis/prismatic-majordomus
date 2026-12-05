@@ -905,7 +905,7 @@ fn peer_answering_json(body: &impl serde::Serialize) -> std::net::SocketAddr {
 /// nothing of the padding held.
 #[test]
 fn reply_bound_test() {
-    use majordomus_cli::mcp::bridge::{request_json_within, ReplyBound, ReplyRefused};
+    use majordomus_cli::mcp::bridge::{request_json_within, Reach, ReplyBound, ReplyRefused};
     use majordomus_cli::mesh::link::{
         HttpTransport, LinkReply, LinkTransport, Signed, MAX_LINK_MESSAGE, MAX_LINK_REPLY,
         SYNC_PATH,
@@ -964,12 +964,13 @@ fn reply_bound_test() {
         candidates: vec![envelope.clone(); n],
     };
     let peer = peer_answering_json(&answer(MAX_ANSWER_CANDIDATES));
-    let read = register(&format!("http://{peer}"), &envelope).expect("33 candidates are read");
+    let read = register(&format!("http://{peer}"), &envelope, Reach::Anywhere)
+        .expect("33 candidates are read");
     assert_eq!(read.candidates.len(), MAX_ANSWER_CANDIDATES);
 
     let peer = peer_answering_json(&answer(MAX_ANSWER_CANDIDATES + 1));
     assert_eq!(
-        register(&format!("http://{peer}"), &envelope).unwrap_err(),
+        register(&format!("http://{peer}"), &envelope, Reach::Anywhere).unwrap_err(),
         RegisterError::TooManyCandidates {
             endpoint: format!("http://{peer}"),
             bound: MAX_ANSWER_CANDIDATES,
@@ -978,7 +979,7 @@ fn reply_bound_test() {
 
     let peer = peer_answering_json(&answer(10_000));
     assert_eq!(
-        register(&format!("http://{peer}"), &envelope).unwrap_err(),
+        register(&format!("http://{peer}"), &envelope, Reach::Anywhere).unwrap_err(),
         RegisterError::Refused {
             endpoint: format!("http://{peer}"),
             refused: ReplyRefused::Oversized {
