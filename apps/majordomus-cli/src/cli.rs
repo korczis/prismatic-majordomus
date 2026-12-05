@@ -124,6 +124,8 @@ pub enum Command {
     Shell(ShellArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
     Layout(LayoutArgs),
+    /// The Claude Code agent roster this machine offers (built-ins, agent files with front matter, enabled plugins' agents) and every command, skill or agent that names an agent type outside it
+    Agents(AgentsArgs),
     /// The repository's user interface against its UI kit: `kit` judges it against a kit profile of the distribution signal by signal (dependency, Tailwind plugin and source, the kit's JavaScript, no other kit, the shell on every root layout) and `kit adopt` declares the profile; `licence` judges whether a public tree holds a licensed kit's files, from kit-evidence/v1 fingerprints
     Design(DesignArgs),
     /// The tracked tree as token-bounded text shards for a language model's file search: plan what a profile carries and leaves out, build it under tmp/packs/, and verify a written pack against its manifest; never a binary, a worktree, a link or build output
@@ -659,6 +661,56 @@ pub struct LayoutArgs {
 pub enum LayoutCommand {
     /// Refuse every path a declared layout excludes, naming the contract; exit 10 on a finding, 12 when the halves cannot be read
     Check,
+}
+
+#[derive(Debug, Args)]
+/// `majordomus agents`. The output shape is global, so it reads the way a person writes it.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{AgentsArgs, AgentsCommand, Cli, Command, OutputFormat};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "agents", "check", "--format", "json"]).unwrap();
+/// let Command::Agents(args) = cli.command else { panic!("not the agents command") };
+/// let args: AgentsArgs = args;
+/// assert!(matches!(args.format, OutputFormat::Json));
+/// assert!(matches!(args.command, AgentsCommand::Check { home: None }));
+/// ```
+pub struct AgentsArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `check`. Required: the group runs nothing of its own.
+    pub command: AgentsCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus agents`: `check` derives the roster and refuses every
+/// reference outside it (I5087).
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{AgentsCommand, Cli, Command};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "agents", "check", "--home", "/tmp/h"]).unwrap();
+/// let Command::Agents(args) = cli.command else { panic!("not the agents command") };
+/// let AgentsCommand::Check { home } = args.command;
+/// assert_eq!(home.as_deref(), Some(std::path::Path::new("/tmp/h")));
+/// assert!(Cli::try_parse_from(["majordomus", "agents"]).is_err());
+/// ```
+pub enum AgentsCommand {
+    /// Refuse every reference to an agent type the roster does not hold, every agent file the client never loads and every path an agent of this repository names that the checkout lacks; exit 10 on a finding
+    Check {
+        /// The home directory whose .claude/ is read (default: $HOME)
+        #[arg(long, value_name = "DIR")]
+        home: Option<PathBuf>,
+    },
 }
 
 #[derive(Debug, Args)]

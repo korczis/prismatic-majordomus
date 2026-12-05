@@ -77,6 +77,14 @@ the justfile, or a capability that declares a skill appears in the projection at
 | Antigravity workflows | deprecated | they stop working on 2026-10-19; skills replace them |
 | approval and execution modes | requires user action | never projected |
 
+## Which agents a session can delegate to
+
+The skills projected here name capabilities, never agent types. Which agent types a Claude
+Code session can delegate to is the client's roster — its built-ins, the agent files with
+front matter and the agents of enabled plugins — and `majordomus agents check` derives it and
+refuses every command, skill or agent that names an agent type outside it
+([AGENT_ROSTER.md](AGENT_ROSTER.md)).
+
 ## Ownership
 
 A projected file carries the generated-file banner. `majordomus generate editors` refuses to

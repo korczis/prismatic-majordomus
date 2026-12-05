@@ -406,6 +406,13 @@ table, rule bullets, a rules or lifecycle or finish-contract heading — and a
 `share/providers/`; a repository that needs a different adapter puts its own at
 `.ai/repo/providers/<provider>.tmpl`, and the rules stay where they are.
 
+Which agent types a Claude Code session can delegate to is derived the same way, never
+listed: `majordomus agents check` reads the client's built-ins, the agent files with front
+matter and the agents of enabled plugins, and refuses every command, skill or agent that
+names an agent type outside that roster, unless the line routes by role through a
+preference chain with a member the roster holds ([docs/AGENT_ROSTER.md](docs/AGENT_ROSTER.md),
+rule `project.agent-references-resolve`).
+
 ## Commands
 
 | command | answers | writes | exit |
