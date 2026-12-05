@@ -1,0 +1,33 @@
+id: I5053
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped"
+slug: the-homepage-tells-the-mesh
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add one declared homepage section, `mesh`, that says in the site's plain voice what the mesh gives a team: every machine one mesh out of the box, a hub to meet at, and a release followed only after its provenance checks out, and links the stable feature and the documentation pages."
+why: "majordomus.dev's homepage names nothing that v1.4.0 and v1.5.0 shipped. The evidence is in the history: an enrolled machine is a node out of the box (653b1b9c4a3, ADR 0234, docs/MESH.md 'Out of the box'), the hosted hub is the default rendezvous (4c5d8fb418f, I3827) and a hub runs as a service of its host (5d87fdbfd63, I4816), and the follower requires provenance while the mesh shows every runtime's version (30cd8576f9d, adef6b03210, docs/DISTRIBUTION.md 'Self-update')."
+current_state: "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update."
+desired_state: "The homepage declares and renders a `mesh` section after the blackboard, with copy in site/data/manifesto.toml and its Czech edition in the translation memory, a link to the stable `mesh` feature and to the documentation pages, within the homepage budgets."
+scope:
+  - ".ai/repo/project/issues/I5053.yaml"
+  - "site/templates/index.html"
+  - "site/data/homepage.toml"
+  - "site/data/manifesto.toml"
+  - "site/i18n/cs/memory"
+non_scope:
+  - "docs/MESH.md"
+  - "Raising any homepage or copy budget"
+acceptance_criteria:
+  - "scripts/ci/homepage-check passes with `mesh` in the declared order"
+  - "scripts/site-check passes within its budgets"
+  - "The Czech homepage renders the section translated"
+validation:
+  - "scripts/site-check"
+  - "scripts/ci/homepage-check"
+evidence_required:
+  - "homepage_mesh_section_rendered"
+depends_on: []
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05
