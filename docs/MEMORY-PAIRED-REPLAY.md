@@ -1,24 +1,22 @@
-# Compare a local external memory with Majordomus
+# Compare BioCortex NCM and Majordomus on the same questions
 
-This experimental workflow extends [the existing runner](MEMORY-BENCHMARK.md). It does not claim that a particular NCM release has been tested. BioCortex describes a local MCP product: [Coding & Agents](https://ncm.biocortexai.eu/coding-agents.html). The implementation here supports a configurable **stdio server with a fresh profile per process, one string input per tool, and text-block results**. A different transport, mandatory tool fields or structured output requires a reviewed binding. Do not guess names or silently substitute another product. A client handshake identifies the MCP server; it does not by itself prove the NCM engine generation.
+This experimental workflow extends [the memory benchmark](MEMORY-BENCHMARK.md). It does not claim that a particular NCM release has been tested. BioCortex advertises [Coding & Agents over local MCP](https://ncm.biocortexai.eu/coding-agents.html). The implemented binding supports **stdio, one disposable profile per process, one string input per tool, and text-block results**. A different interface needs a reviewed binding. Do not invent tool names or silently substitute another product. A server handshake alone does not establish NCM engine generation.
 
-## Replay first (free, offline)
-
-From the benchmark branch, select two existing `memory-bench-run/v1` JSON files from `.ai/repo/benchmarks/memory/runs/end_to_end/` with the same method, models, scenarios and reads. JSON filenames are recorded run IDs, not adapter aliases.
+## Offline: replay already recorded evidence
 
 ```sh
+node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs
 node scripts/memory-pair.mjs html "$RUN_A" "$RUN_B" > /tmp/paired.html
 node scripts/memory-pair.mjs json "$RUN_A" "$RUN_B" > /tmp/paired.json
-node --test scripts/lib/memory-bench/paired-replay.test.mjs
 ```
 
-Open the HTML locally. The two bars count reads marked exactly correct by the existing judge; expand a question to see the reference and both answers. Failures are part of the denominator. The JSON also includes raw file hashes. These are private replay files: never publish them without reviewing their contents and rights. A pair alone is not a publishable result or a multi-run estimate.
+Select two real recorded `memory-bench-run/v1` files with matching methodology, pinned dataset, prompts, models, scenarios and reads. For new coordinated runs the plan, repeat and cap must match too. Legacy files without a paired envelope are diagnostic only. Expand individual questions in the HTML for the two answers and reference. Bars count **judge-exact answers**, not micro-F1. Failures stay in the denominator. The CLI JSON includes source file hashes. Replaying a recording is deterministic; freshly invoking the model is not.
 
-## Probe an isolated installation, without model calls
+## Configure a disposable local NCM installation
 
-Use a licensed installation that supports automated evaluation and an explicit disposable profile. Verify that profile isolation works in a disposable OS account or container: changing HOME is not a sandbox. Do not install a trial, accept terms, share a personal memory or buy model credits in CI. Use an already installed, lockfile-pinned Node MCP SDK compatible with the 1.x client API (`@modelcontextprotocol/sdk`); `sdk_root` is the directory from which Node resolves it. The launcher must be a trusted executable; for an interpreter or wrapper additionally pin the vendor payloads, SDK and wrapper before attributing results. Only the executable hash is currently enforced by the launcher.
+Use an authorised installation permitting automated evaluation. Verify the vendor's disposable profile argument in a disposable OS account or container: changing HOME alone is not a sandbox. Never point at personal, production or shared memories. Do not activate a subscription or accept terms automatically. Use an installed, lockfile-pinned Node MCP SDK compatible with the 1.x client API (`@modelcontextprotocol/sdk`); `sdk_root` is its project directory. Verify the native release, edition and NCM core version independently of the MCP launcher. When the binary is an interpreter or wrapper, separately pin the wrapper and payload before attributing results. Only the launcher binary hash is currently enforced.
 
-Local config shape (placeholders, not vendor flags or MCP tool names):
+Local config shape (placeholders, not vendor flags or tool names; do not commit it):
 
 ```json
 {"command":"/absolute/trusted-vendor-launcher","command_sha256":"<64 hex>","args":["<documented-profile-option>","{dir}"],"isolated_profile_verified":true,"sdk_root":"/absolute/locked-sdk-project","expected":{"name":"<from probe>","version":"<from probe>"},"mapping":{"writeTool":"<observed>","writeField":"<observed>","readTool":"<observed>","readField":"<observed>"}}
@@ -28,18 +26,20 @@ Local config shape (placeholders, not vendor flags or MCP tool names):
 node scripts/memory-external-run.mjs probe "$NCM_CFG"
 ```
 
-Inspect identities and schemas and verify the semantics against vendor documentation. A tool emitting final answers, echoing the query instead of returning memory, or returning a JSON envelope in a text block is not automatically equivalent to a raw-memory retriever. The single isolation canary is a smoke test, not a proof of lifetime isolation. Stop at `UNSUPPORTED` if the installation does not meet these prerequisites.
+Probe starts the pinned process, discovers actual advertised schemas and makes no model calls. Verify semantic mapping: raw memory/context is not a final model answer, an echo, or a status line. Check whether text blocks wrap a structured envelope. Reject a mapping that does not return the actual memory text. Unsupported transport/schema is a blocker, not zero recall.
 
-## Run the same task on both sides
+## Live: one pilot, both products, one plan
 
-Use the pinned dataset and a private output directory **outside** the checkout. The default CLI transport uses the repo's configured synthesiser and judge; verify credentials, model version, allowed spend and licensing first. Probe and replay do not require model calls. This experimental launcher does not enforce a monetary ceiling; use a capped external account or supervised one-scenario run. No automated full paid run.
+Prerequisites: native Majordomus binary supporting `knowledge recall`; clean pinned xmemory dataset; validated NCM config; working, authorised synthesis and judge transport; external/private result directory. Use an externally capped model account: application limits count transport calls, not internal retries or the provider's final bill. Model calls can transmit synthetic questions and recalled content to the configured model provider. Do not use private user data.
 
 ```sh
+export MAJORDOMUS_BIN="$(command -v majordomus)"
 node scripts/memory-bench.mjs fetch --dir "$DATASET"
-node scripts/memory-bench.mjs run --suite end_to_end --adapter majordomus-recall-512 --only corporate --runs 1 --concurrency 1 --dataset "$DATASET" --out "$PRIVATE_DIR/native"
-MEMORY_BENCH_ALLOW_MODEL_CALLS=1 node scripts/memory-external-run.mjs run "$NCM_CFG" "$DATASET" end_to_end "$PRIVATE_DIR/ncm" corporate
-# RUN_A = native/end_to_end/<actual generated file>; RUN_B = ncm/<actual generated file>.
-node scripts/memory-pair.mjs html "$RUN_A" "$RUN_B" > "$PRIVATE_DIR/pair.html"
+MEMORY_BENCH_ALLOW_MODEL_CALLS=1 MEMORY_BENCH_LIMIT_BYTES=2048 \
+  MEMORY_BENCH_REPEATS=1 MEMORY_BENCH_MAX_CALLS=128 \
+  node scripts/memory-external-run.mjs pair "$NCM_CFG" "$DATASET" end_to_end "$PRIVATE_DIR" corporate
 ```
 
-The native adapter has an explicit retrieval budget. The external adapter passes opaque text blocks in vendor order, so this is a **native-context diagnostic**, not an equal-budget contest. No NCM tool receives the grader's labels, scenario object, future writes or the user's real sessions. The executable runs locally; model calls may send the synthetic dataset and returned context to the configured model provider. Use only material permitted for that processing. Public scores require a predeclared common context budget, known builds, repeat runs, per-read evidence and release review. Unknown, unsupported, vendor-reported and measured are distinct states; none of the first three is a numeric zero.
+Before the first model call the launcher checks the plan size and dataset, writes `plan.json`, and performs a write/read visibility and cross-profile isolation canary. One run replays the same chronological writes and questions for both sides. The common UTF-8 byte limit charges the **actual rendered memory bullets** before synthesis and preserves returned order; the query and identical fixed prompt are not charged. Native retrieval uses `majordomus-recall-512` to select candidates; the outer cap is **bytes, not tokens**. This compares effective supplied context, not equal internal compute or equal memory size. More repetitions alternate adapter order. `run` instead of `pair` records only the external side and is not an equal-budget comparison.
+
+Open the printed private `pair-*/pair-1.html`. `pair-1.json` is the per-read projection; the raw files contain the grader and retrieval trace. `receipt.json` lists input file hashes, calls and errors. Keep the plan and all repeats. A partially completed job has no successful receipt; errors produce a nonzero exit even when a diagnostic report exists. Model-provider failures can still limit repeatability. Do not present one pair as a product ranking. No public NCM comparison has been established by adding this code. Before public results: independent held-out scenarios, verified build identity, measured coverage, predeclared multi-run analysis with uncertainty, and privacy/licensing review.
