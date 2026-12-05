@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `3b5755bc00a0`.
+Generated from canonical inputs `05ba7a04a9cc`.
 
 ## Milestones
 
@@ -592,7 +592,7 @@ Generated from canonical inputs `3b5755bc00a0`.
 
 ## Findings
 
-13142 finding(s), each on the page of the milestone its subject is or belongs to:
+13141 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -659,7 +659,7 @@ Generated from canonical inputs `3b5755bc00a0`.
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 36 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 53 |
-| [`runtime-trust`](plan-status/runtime-trust.md) | 61 |
+| [`runtime-trust`](plan-status/runtime-trust.md) | 60 |
 | [`safe-self-update`](plan-status/safe-self-update.md) | 667 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 488 |
 | [`test-evidence`](plan-status/test-evidence.md) | 23 |

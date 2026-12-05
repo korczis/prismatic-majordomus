@@ -109,7 +109,7 @@ MAJORDOMUS_SHARE="$ROOT/share"; export MAJORDOMUS_SHARE
 prs() { "$RB" prs --repo "$W" "$@"; }
 remote() { git -C "$ORIGIN" rev-parse "refs/heads/$1"; }
 heads() { for b in 1 2 3 4 5; do remote "feature/$b"; done | tr '\n' ' '; }
-H1="$(remote feature/1)"; H2="$(remote feature/2)"; H3="$(remote feature/3)"
+H2="$(remote feature/2)"; H3="$(remote feature/3)"
 prs refresh >/dev/null 2>"$STATE/refresh.err" || { echo "    the refresh failed:"; cat "$STATE/refresh.err"; exit 1; }
 
 # ---------------------------------------------------------------- 0. one target, or the lane

@@ -90022,8 +90022,6 @@
             "apps/majordomus-cli/src/integration/drain.rs",
             "apps/majordomus-cli/src/integration/exclusive.rs",
             "apps/majordomus-cli/src/integration/tests.rs",
-            "apps/majordomus-cli/src/integration/proof.rs",
-            "apps/majordomus-cli/tests/integration_repair_lane.rs",
             "apps/majordomus-cli/src/commands/prs.rs",
             "apps/majordomus-cli/src/cli.rs",
             ".github/workflows/repair-lane.yml",
@@ -90040,7 +90038,6 @@
           "validation": [
             "bash test/run.sh 4998_the_repair_lane_walks_the_queue",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration",
-            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test integration_repair_lane",
             "majordomus plan validate"
           ]
         }
