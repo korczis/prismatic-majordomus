@@ -90267,6 +90267,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5077",
+        "kind": "issue",
+        "label": "I5077",
+        "summary": "The reconciliation dates an absence by the record's own projection, not by the newest creation of any record",
+        "route": "/cockpit/objects/issue/i5077",
+        "source": ".ai/repo/project/issues/I5077.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case reproduces 2026-12-05: a record lands, its create fails, another record is created after it, and --check reports the first as never-created and --apply creates it",
+            "A case keeps I4290's distinction: a record GitHub carried and a person deleted still reads deleted-remotely and --apply refuses it without MJ_GH_RECREATE",
+            "--check names, for each deleted-remotely record, the evidence that GitHub carried it"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "absence_dated_per_record_case"
+          ],
+          "milestone": "work-graph-github",
+          "non_scope": [
+            "Recreating a record a person really deleted: MJ_GH_RECREATE keeps that decision a person's.",
+            "The projection of pull requests (--prs)."
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/github-sync",
+            "test/cases",
+            "docs/claims/github-projection.md",
+            ".ai/repo/project/issues/I5077.yaml"
+          ],
+          "serves": [],
+          "slug": "an-absence-is-dated-per-record",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bash test/run.sh <n>_an_absence_is_dated_per_record (n from scripts/case-numbers next)",
+            "scripts/github-sync --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5078",
         "kind": "issue",
         "label": "I5078",
@@ -163929,6 +163970,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5077",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5077",
+        "target": "majordomus://milestone/work-graph-github",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5078",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177290,8 +177341,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4774,
-      "edges": 10784,
+      "nodes": 4775,
+      "edges": 10786,
       "acyclic": false,
       "truncated": false
     }

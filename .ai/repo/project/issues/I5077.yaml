@@ -1,0 +1,32 @@
+id: I5077
+milestone: work-graph-github
+title: "The reconciliation dates an absence by the record's own projection, not by the newest creation of any record"
+slug: an-absence-is-dated-per-record
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/github-sync tells never-created from deleted-remotely (I4290) by evidence about the record itself. A canonical record whose create never succeeded reads never-created however many other records GitHub created after it reached the trunk, so a failed or skipped create is retried by the next apply instead of being refused as if a person had deleted it."
+why: "On 2026-12-05 I5058 reached the trunk at 05:54:31Z (02544fd79de). The apply of that landing (run 47486190912) failed before creating it, and another projected issue was created at 05:54:37Z. absence_of() compares a record's arrival on the trunk with PROJECTED_AT, the newest creation of any projected issue, so from then on I5058 read deleted-remotely. Every later apply refused it (runs 47495547626, 47501530238 and 47513365901: \"REFUSED created issue I5058\"), validate's github-projection gate failed on master and on every pull request (structure-b of run 47517154018), and the mesh could land nothing normally. GitHub never carried I5058: no issue titled I5058 exists in any state and the issue events show no deletion. scripts/github-sync:59-61 names this case as a known limit. It took the owner's word (MJ_GH_RECREATE=I5058, decision of 2026-12-05) to clear a red that no person's act had caused."
+current_state: "absence_of() in scripts/github-sync reads deleted-remotely when the record's first arrival on the trunk is not later than PROJECTED_AT, the newest createdAt of any projected issue or milestone. The record's own history on GitHub is never consulted, so one successful create of any record turns every earlier failed create into a refusal."
+desired_state: "deleted-remotely is reported only on evidence that GitHub carried that record: an issue or milestone that once carried its identity marker (the repository's issue events or the timeline of a transferred or deleted issue, or a projection receipt the apply writes for each record it creates). A record with no such evidence reads never-created and --apply creates it. The --check line names the evidence it used. The limit text at scripts/github-sync:59-61 is removed with the case it described."
+scope:
+  - "scripts/github-sync"
+  - "test/cases"
+  - "docs/claims/github-projection.md"
+  - ".ai/repo/project/issues/I5077.yaml"
+non_scope:
+  - "Recreating a record a person really deleted: MJ_GH_RECREATE keeps that decision a person's."
+  - "The projection of pull requests (--prs)."
+depends_on: []
+acceptance_criteria:
+  - "A case reproduces 2026-12-05: a record lands, its create fails, another record is created after it, and --check reports the first as never-created and --apply creates it"
+  - "A case keeps I4290's distinction: a record GitHub carried and a person deleted still reads deleted-remotely and --apply refuses it without MJ_GH_RECREATE"
+  - "--check names, for each deleted-remotely record, the evidence that GitHub carried it"
+validation:
+  - "bash test/run.sh <n>_an_absence_is_dated_per_record (n from scripts/case-numbers next)"
+  - "scripts/github-sync --check"
+evidence_required:
+  - "absence_dated_per_record_case"
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05

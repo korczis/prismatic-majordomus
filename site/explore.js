@@ -189,7 +189,10 @@
         if (x === y) { return 0; }
         if (x === null) { return 1; }
         if (y === null) { return -1; }
-        return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dirn;
+        // numbers by value, text by code unit: the same order in every reader's locale
+        if (typeof x === 'number' && typeof y === 'number') { return (x - y) * dirn; }
+        x = String(x); y = String(y);
+        return (x < y ? -1 : x > y ? 1 : 0) * dirn;
       });
     }
     state.page = Math.min(state.page, Math.max(0, Math.ceil(state.shown.length / PAGE) - 1));

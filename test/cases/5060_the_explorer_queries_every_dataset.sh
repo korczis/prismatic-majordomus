@@ -13,7 +13,7 @@
 # The behaviour in a browser is the `explore` interaction spec's (scripts/interaction-probe --spec
 # explore).
 . "$ROOT/test/lib.sh"
-command -v node >/dev/null || skip "node absent"
+mj_runs node || skip "$(mj_runs_why node)"
 command -v jq >/dev/null || skip "jq absent"
 
 SITECHECK="$ROOT/scripts/site-check"
