@@ -1,0 +1,41 @@
+id: I5084
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The changelog lists what master holds beyond the newest release, even when no executable measured the delta"
+slug: the-changelog-shows-what-master-holds
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every since-deploy record scripts/site-build composes carries `unreleased`: the commits on the built commit's history after the newest release the committed changelog projection names, read from git alone. /changelog/ renders them under \"On master, not released\", apart from the released versions, each linked to its commit at its SHA and to every recorded issue its subject names. The Pages since step measures the delta with the executable the run built at this commit, and an unknown delta says why in a visitor's words, never a build instruction."
+why: "Owner order 2026-12-05 (the FABLE master prompt): a visitor of majordomus.dev sees what the product holds. Live defect on https://majordomus.dev/changelog/ at fb8b2d5c6b6: \"Since the last deploy\" read \"Unknown: the executable could not measure the public contract: majordomus-cli: run: just build (cargo build --locked ...), or set MAJORDOMUS_BIN\", and the 30 commits (58 with merges) on master after v1.5.0 (ee6581a1e02) were on no page. The Pages step looked for validate.yml's majordomus-cli-x86_64-unknown-linux-gnu artifact of master, of which the forge kept none (total_count 0); run 47513366022 warned \"no executable of this commit or an ancestor\"."
+current_state: "pages.yml's since step lists kept majordomus-cli-<triple> artifacts of master and finds none; site-build's record lists nothing when the executable cannot run and hands the page the executable's stderr as its reason; the committed changelog projection has no unreleased section."
+desired_state: "The since step downloads pages-executable (the ui-snapshot job's build of this commit) before it runs; the record carries `unreleased` in every state; the partial renders it as its own section with commit and issue links; case 5061 holds it, negative-proven."
+scope:
+  - ".ai/repo/project/issues/I5084.yaml"
+  - "scripts/site-build"
+  - "site/templates/partials/since-deploy.html"
+  - ".github/workflows/pages.yml"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh"
+  - "site/data/generated"
+  - "docs/generated"
+non_scope:
+  - "scripts/ci/pages-check, scripts/ci/existence-check and .ai/repo/ci/gates.yaml (another delivery owns them)"
+  - "An unreleased section in the committed changelog projection (stale at the next commit by construction)"
+  - "The Czech translation of the new sentences"
+acceptance_criteria:
+  - "With no working executable, scripts/site-build --since-deploy records the commits after the newest release and the page lists them under \"On master, not released\", each linked to its commit and its recorded issues"
+  - "No released commit and no merge commit is listed as unreleased"
+  - "An unknown delta's reason carries no build instruction"
+  - "After deploy, https://majordomus.dev/changelog/ lists the commits on master after v1.5.0"
+validation:
+  - "bash test/run.sh 5061_the_changelog_lists_what_master_holds_beyond_the_release"
+  - "bash test/run.sh 3045_the_site_shows_what_changed_since_it_was_deployed"
+  - "bash test/run.sh 26_ci_wiring"
+  - "scripts/ci/step-bound-check"
+evidence_required:
+  - "changelog_lists_unreleased_commits"
+depends_on: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-12-05
+updated_at: 2026-12-05

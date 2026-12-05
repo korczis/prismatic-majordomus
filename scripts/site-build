@@ -278,13 +278,68 @@ pin_source_refs() {
 # The previous commit must be an ancestor of the built one, and the executable must describe the
 # built commit (its own analysis against it finds nothing); otherwise the delta is unknown, says
 # why, and lists nothing. The executable is bin/majordomus-cli, which honours MAJORDOMUS_BIN.
-since_unknown() {   # <out> <built> <previous> <reason>
+#
+# Whatever the delta, the record also carries `unreleased` (I5084): the commits on the built
+# commit's history that no release carries yet, counted from the newest release the committed
+# changelog projection names (site/data/generated/changelog.json at the built commit) whose
+# commit is an ancestor of the built one. Read from git alone, never from the executable, so a
+# build with no executable still shows what master holds beyond the release; each commit keeps
+# its full SHA and the issues its subject names that the built commit records, which the page
+# links. When it cannot be stated, `reason` says why in words a visitor reads.
+since_unknown() {   # <out> <built> <previous> <reason> [<repository>]
   jq -n --arg built "$2" --arg previous "$3" --arg reason "$4" \
     '{schema: 1, state: "unknown", reason: $reason,
       previous: (if $previous == "" then null else $previous end),
       built: (if $built == "" then null else $built end), releases: [], groups: [], other_changes: 0}' \
     > "$1" || { echo "site-build: could not write $1" >&2; exit 12; }
   echo "  since the last deploy: unknown: $4"
+  with_unreleased "${5:-$ROOT}" "$1"
+}
+# unreleased_of <repository> <built commit or ""> -> stdout: the record's `unreleased` object
+unreleased_of() {
+  local repo="$1" built="$2" log v t c version="" tag="" rel="" ids
+  unreleased_none() { jq -n --arg r "$1" '{since: null, commits: [], merges: 0, reason: $r}'; }
+  [ -n "$built" ] || { unreleased_none "the commit this page was built from cannot be read"; return 0; }
+  log="$(git -C "$repo" show "$built:site/data/generated/changelog.json" 2>/dev/null)" \
+    || { unreleased_none "the commit this page was built from carries no changelog of its releases"; return 0; }
+  # the sections are newest first: the first release in the built commit's history is the last one
+  while IFS="$MJ_TAB" read -r v t c; do
+    [ -n "$c" ] || continue
+    git -C "$repo" merge-base --is-ancestor "$c" "$built" 2>/dev/null || continue
+    version="$v"; tag="$t"; rel="$(git -C "$repo" rev-parse --verify --quiet "$c^{commit}")"; break
+  done <<EOF
+$(printf '%s' "$log" | jq -r '.sections[]? | select(.unreleased | not) | select(.commit != null)
+  | [.version, (.tag // .version), .commit] | @tsv' 2>/dev/null)
+EOF
+  [ -n "$rel" ] || { unreleased_none "no release this site describes is in the history of the commit it was built from"; return 0; }
+  # the issues the built commit records, so that only an issue with a page is linked
+  ids="$(git -C "$repo" ls-tree --name-only "$built" -- .ai/repo/project/issues/ 2>/dev/null \
+    | sed -n 's|^\.ai/repo/project/issues/\(I[0-9]*\)\.yaml$|\1|p' \
+    | jq -R -s 'split("\n") | map(select(length > 0))')"
+  git -C "$repo" log --no-merges --format="%H$MJ_TAB%s" "$rel..$built" \
+    | jq -R -s --argjson ids "$ids" --arg version "$version" --arg tag "$tag" --arg rel "$rel" \
+        --argjson merges "$(git -C "$repo" rev-list --count --merges "$rel..$built")" '
+      {since: {version: $version, tag: $tag, commit: $rel},
+       commits: [split("\n")[] | select(length > 0) | split("\t")
+         | {commit: .[0], subject: (.[1:] | join("\t"))}
+         | . + {issues: ([.subject | scan("\\bI[0-9]+\\b")] | unique
+                         | map(select(. as $i | $ids | index($i))))}],
+       merges: $merges, reason: null}'
+}
+# with_unreleased <repository> <record>: adds `unreleased` for the commit the record was built from
+with_unreleased() {
+  local built
+  built="$(jq -r '.built // ""' "$2")"
+  if unreleased_of "$1" "$built" > "$2.unreleased" \
+     && jq --slurpfile u "$2.unreleased" '. + {unreleased: $u[0]}' "$2" > "$2.next"; then
+    mv "$2.next" "$2"; rm -f "$2.unreleased"
+  else
+    rm -f "$2.unreleased" "$2.next"
+    echo "site-build: could not add the unreleased commits to $2" >&2; exit 12
+  fi
+  echo "  on master, not released: $(jq -r 'if .unreleased.since
+    then "\(.unreleased.commits | length) commit(s) since \(.unreleased.since.tag)"
+    else "unknown: \(.unreleased.reason)" end' "$2")"
 }
 since_deploy() {
   local tmp rc=0
@@ -298,7 +353,7 @@ since_deploy_in() {
   local cli="$ROOT/bin/majordomus-cli" built prev n i tag commit
   built="$(git -C "$repo" rev-parse --verify --quiet HEAD)" || built=""
   # unknown <reason>: the delta cannot be stated; the page says so and lists nothing
-  unknown() { since_unknown "$out" "$built" "$previous" "$1"; }
+  unknown() { since_unknown "$out" "$built" "$previous" "$1" "$repo"; }
   [ -n "$built" ] || { unknown "the built commit cannot be read"; return 0; }
   [ -n "$previous" ] || { unknown "$none"; return 0; }
   prev="$(git -C "$repo" rev-parse --verify --quiet "$previous^{commit}")" \
@@ -313,8 +368,10 @@ since_deploy_in() {
     if [ "$a" != 0 ] && [ "$a" != 10 ]; then return 1; fi
     jq -e '.changes | arrays' "$tmp/plan.json" > "$2" 2>/dev/null
   }
+  # the executable's own words go to the build log; the page says what a visitor can understand
   if ! analysis "$built" "$tmp/at-built.json"; then
-    unknown "the executable could not measure the public contract: $(tail -1 "$tmp/err" 2>/dev/null)"; return 0
+    echo "  since the last deploy: the executable said: $(tail -1 "$tmp/err" 2>/dev/null)"
+    unknown "this build had no working copy of the majordomus executable to measure the public contract with"; return 0
   fi
   n="$(jq length "$tmp/at-built.json")"
   [ "$n" = 0 ] || { unknown "the executable is not the built commit's: it differs from the registry committed at ${built:0:12} by $n movement(s)"; return 0; }
@@ -397,6 +454,7 @@ since_deploy_in() {
     "${prev:0:12}" "${built:0:12}" \
     "$(jq '.groups[0].items | length' "$out")" "$(jq '.groups[1].items | length' "$out")" \
     "$(jq '.groups[2].items | length' "$out")" "$(jq '.releases | length' "$out")"
+  with_unreleased "$repo" "$out"
 }
 # previous_deploy <repository> <deploy ref> <built commit>: the newest source commit a deploy of
 # <ref> names (scripts/site-deploy writes `source: <sha>` into every one) that is not the commit

@@ -5,7 +5,11 @@
     commit. Each movement says whether a release already carries it (the tag) or not yet. A
     claim that is planned is never a movement here: it stays in the homepage's planned block.
     No file (a plain `zola serve`), or a delta the build could not state, says so and lists
-    nothing. -#}
+    nothing.
+    Beside it, and whatever the delta, the record's `unreleased` (I5084): the commits on master
+    after the newest release, read from git alone, so they are listed even when no executable
+    measured the delta. Kept in a section of their own, apart from the released versions below,
+    each linked to its commit at its SHA and to every issue page its subject names. -#}
 {%- set delta = load_data(path="data/since-deploy.json", required=false) -%}
 <section id="since-deploy" class="mt-10 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs"
          data-since-deploy="{% if delta %}{{ delta.state }}{% else %}absent{% endif %}">
@@ -60,3 +64,31 @@
   {%- endif %}
   {%- endif %}
 </section>
+{%- if delta and delta.unreleased is defined and delta.unreleased %}
+{%- set u = delta.unreleased -%}
+{%- set repo_url = config.extra.repository_url | default(value="") -%}
+<section id="unreleased-on-master" class="mt-6 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs"
+         data-unreleased="{% if u.since %}known{% else %}unknown{% endif %}">
+  <h2 class="text-xl font-semibold tracking-tight text-heading">On master, not released</h2>
+  {%- if not u.since %}
+  <p class="mt-2 max-w-3xl text-sm text-body" data-unreleased-reason>Not listed: {{ u.reason }}.</p>
+  {%- elif u.commits | length == 0 %}
+  <p class="mt-2 max-w-3xl text-sm text-body">Nothing: master holds no commit after <a href="#{{ u.since.version | slugify }}" class="font-mono text-fg-brand hover:underline" data-unreleased-since="{{ u.since.tag }}">{{ u.since.tag }}</a>, the newest release.</p>
+  {%- else %}
+  <p class="mt-2 max-w-3xl text-sm text-body"><span class="font-mono text-heading" data-unreleased-count="{{ u.commits | length }}">{{ u.commits | length }}</span> commit(s) are on master after <a href="#{{ u.since.version | slugify }}" class="font-mono text-fg-brand hover:underline" data-unreleased-since="{{ u.since.tag }}">{{ u.since.tag }}</a> (<code class="font-mono">{{ u.since.commit | truncate(length=9, end="") }}</code>), the newest release, and no release carries them yet. They reach a version section below only when a release is cut from them.</p>
+  <ul class="mt-4 space-y-2 text-sm" role="list">
+    {%- for c in u.commits %}
+    <li class="min-w-0 break-words" data-unreleased-commit="{{ c.commit }}">
+      <span class="text-body" translate="no">{{ c.subject }}</span>
+      {%- for i in c.issues %} <a href="{{ get_url(path="/plan/" ~ (i | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand hover:underline" data-unreleased-issue="{{ i }}">{{ i }}</a>{% endfor %}
+      {%- if repo_url %} <a href="{{ repo_url }}/commit/{{ c.commit }}" class="break-all font-mono text-xs text-fg-brand hover:underline">{{ c.commit | truncate(length=9, end="") }}</a>{% else %} <code class="font-mono text-xs text-body-subtle">{{ c.commit | truncate(length=9, end="") }}</code>{% endif %}
+      <span class="text-xs text-body-subtle" data-unreleased-label>not released</span>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- if u.merges > 0 %}
+  <p class="mt-4 text-sm text-body-subtle">{{ u.merges }} merge commit(s) in the same range join these into master and are not listed.</p>
+  {%- endif %}
+  {%- endif %}
+</section>
+{%- endif %}

@@ -574,61 +574,53 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/pages evidence --commit "$GITHUB_SHA"
 
+      # The executable the ui-snapshot job built at this commit (above). This job needs that one,
+      # which uploads it or fails (if-no-files-found: error), so the download is a gating step:
+      # the publication measurement stays the one step that may fail softly (case 97). Taken
+      # before the since step, which measures with it, and the build, which renders with it. The
+      # build falls back to the committed delivery projection, and says so, only where no
+      # executable is handed to it at all (a hand deploy, scripts/site-build run alone).
+      - name: the executable the run built
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          name: pages-executable
+          path: ${{ runner.temp }}/pages-executable
+
       # What moved since the deployment this run replaces is a fact of this build (scripts/site-build
       # `since_deploy`, the "Since the last deploy" section of /changelog/), measured by the
-      # executable, which this job does not build: validate.yml's rust job keeps it as the artifact
-      # majordomus-cli-<triple> of the commit it built. The one of this commit or its nearest
-      # ancestor is fetched; site-build refuses one that does not describe this commit (its analysis
-      # against the registry committed here finds a movement), and without one the page says the
-      # delta is unknown. The previous deployment is read from gh-pages, whose every commit names
-      # its source. Composed here, before the build, so the build row keeps measuring rendering;
-      # the build adopts the record only when it names this commit. Never a gate.
-      # Each read and the composition are bounded inside the step (10 + 10 + 15 + 35 s, each with
-      # 10 s of grace: 110 s < 2 m), because a step killed by its own timeout-minutes is a failed
-      # step that `||` never sees, and build and publish are skipped behind it: the trends step's
-      # failure of 2026-10-29 (I4380, scripts/ci/step-bound-check). The fetch, the artifact reads
-      # and site-build's analyses over a blob:none clone all go to the network. Whatever does not
-      # finish in time is a warning, and the changelog says what moved is unknown.
+      # executable of this very commit, the one the step above downloaded. Until I5084 this step
+      # looked for validate.yml's majordomus-cli-<triple> artifact of master, which no master run
+      # keeps any more: every deploy found none and /changelog/ said the delta was unknown. The
+      # previous deployment is read from gh-pages, whose every commit names its source. Composed
+      # here, before the build, so the build row keeps measuring rendering; the build adopts the
+      # record only when it names this commit. The commits on master after the newest release are
+      # in the record whatever the delta (read from git, I5084). Never a gate.
+      # The fetch and the composition are bounded inside the step (10 + 35 s, each with 10 s of
+      # grace: 65 s < 2 m), because a step killed by its own timeout-minutes is a failed step that
+      # `||` never sees, and build and publish are skipped behind it: the trends step's failure of
+      # 2026-10-29 (I4380, scripts/ci/step-bound-check). The fetch and site-build's analyses over a
+      # blob:none clone go to the network. Whatever does not finish in time is a warning, and the
+      # changelog says what moved is unknown.
       - name: since the last deploy
         id: since
         timeout-minutes: 2
         env:
-          GH_TOKEN: ${{ github.token }}
+          MJ_PAGES_EXECUTABLE: ${{ runner.temp }}/pages-executable/majordomus
         run: |
           u="the changelog will say what moved since the last deploy is unknown"
           timeout --kill-after=10 10 git fetch -q origin gh-pages \
             || echo "::warning title=Delta unknown::gh-pages not fetched in time (exit $?); $u"
           dir="$RUNNER_TEMP/since-deploy"; mkdir -p "$dir"
-          art=majordomus-cli-x86_64-unknown-linux-gnu
-          timeout --kill-after=10 10 \
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$art&per_page=100" \
-            --jq '.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "master") | "\(.id)\t\(.workflow_run.head_sha)"' \
-            > "$dir/list" 2>/dev/null || {
-            echo "::warning title=Delta unknown::kept executables not listed in time (exit $?); $u"
-            : > "$dir/list"
-          }
-          # the nearest ancestor, not the newest upload, as the evidence step chooses
-          while IFS="$(printf '\t')" read -r aid sha; do
-            [ -n "$sha" ] || continue
-            git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null || continue
-            printf '%s\t%s\n' "$(git rev-list --count "$sha")" "$aid"
-          done < "$dir/list" | LC_ALL=C sort -t "$(printf '\t')" -k1,1nr > "$dir/candidates"
-          best="$(head -1 "$dir/candidates" | cut -f2)"
           bin=""
-          if [ -z "$best" ]; then
-            echo "::warning title=Delta unknown::no executable of this commit or an ancestor; $u"
-          elif timeout --kill-after=10 15 \
-                 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$best/zip" \
-                 > "$dir/cli.zip" 2>/dev/null \
-               && unzip -qo "$dir/cli.zip" -d "$dir/cli" && chmod +x "$dir/cli/majordomus"; then
-            bin="$dir/cli/majordomus"
-            echo "the executable of $(jq -r '.commit // "an unrecorded commit"' "$dir/cli/majordomus-cli.json" 2>/dev/null) measures what moved since the last deploy"
+          if [ -f "$MJ_PAGES_EXECUTABLE" ]; then
+            chmod +x "$MJ_PAGES_EXECUTABLE"; bin="$MJ_PAGES_EXECUTABLE"
           else
-            echo "::warning title=Delta unknown::artifact $best not fetched in time (exit $?); $u"
+            echo "::warning title=Delta unknown::the run handed this job no executable; $u"
           fi
-          # never a build here: without a kept executable the record says the delta is unknown
-          if MJ_SITE_PREVIOUS_DEPLOY=origin/gh-pages MAJORDOMUS_BIN="$bin" MAJORDOMUS_NO_BUILD=1 \
-               timeout --kill-after=10 35 \
+          # never a build here: without the run's executable the record says the delta is unknown
+          if MJ_SITE_PREVIOUS_DEPLOY=origin/gh-pages MAJORDOMUS_BIN="$bin" MAJORDOMUS_BIN_COMMIT="$GITHUB_SHA" \
+               MAJORDOMUS_NO_BUILD=1 timeout --kill-after=10 35 \
                scripts/site-build --since-deploy "$PWD" "$dir/since-deploy.json"; then
             echo "record=$dir/since-deploy.json" >> "$GITHUB_OUTPUT"
           else
@@ -660,17 +652,7 @@ jobs:
       # since the last deploy is the record the step above composed, adopted when it names this commit.
       # The bound follows the `build` row of .ai/repo/ci/pages.yaml (budget.bound.percent of it):
       # 15 s on 39228746039 over the English site, 200-314 s with the Czech copy (ADR 0218).
-      # The executable the ui-snapshot job built at this commit (above). This job needs that one,
-      # which uploads it or fails (if-no-files-found: error), so the download is a gating step:
-      # the publication measurement stays the one step that may fail softly (case 97). The build
-      # falls back to the committed delivery projection, and says so, only where no executable is
-      # handed to it at all (a hand deploy, scripts/site-build run alone).
-      - name: the executable the run built
-        timeout-minutes: 1
-        uses: actions/download-artifact@v4
-        with:
-          name: pages-executable
-          path: ${{ runner.temp }}/pages-executable
+      # It renders with the run's executable, downloaded before the since step.
       - name: build
         timeout-minutes: 11
         env:

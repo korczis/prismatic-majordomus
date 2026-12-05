@@ -90395,6 +90395,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I5084",
+        "kind": "issue",
+        "label": "I5084",
+        "summary": "The changelog lists what master holds beyond the newest release, even when no executable measured the delta",
+        "route": "/cockpit/objects/issue/i5084",
+        "source": ".ai/repo/project/issues/I5084.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "changelog_lists_unreleased_commits"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "scripts/ci/pages-check, scripts/ci/existence-check and .ai/repo/ci/gates.yaml (another delivery owns them)",
+            "An unreleased section in the committed changelog projection (stale at the next commit by construction)",
+            "The Czech translation of the new sentences"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5084.yaml",
+            "scripts/site-build",
+            "site/templates/partials/since-deploy.html",
+            ".github/workflows/pages.yml",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+            "site/data/generated",
+            "docs/generated"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-changelog-shows-what-master-holds",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bash test/run.sh 5061_the_changelog_lists_what_master_holds_beyond_the_release",
+            "bash test/run.sh 3045_the_site_shows_what_changed_since_it_was_deployed",
+            "bash test/run.sh 26_ci_wiring",
+            "scripts/ci/step-bound-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -119460,6 +119505,13 @@
         "label": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "route": "/cockpit/objects/test/test-cases-505-a-recording-carries-what-its-run-measured-sh",
         "source": "test/cases/505_a_recording_carries_what_its_run_measured.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "kind": "test",
+        "label": "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "route": "/cockpit/objects/test/test-cases-5061-the-changelog-lists-what-master-holds-beyond-the-release-sh",
+        "source": "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -163959,6 +164011,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5084",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5084",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -172194,6 +172256,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177290,8 +177357,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4772,
-      "edges": 10778,
+      "nodes": 4774,
+      "edges": 10781,
       "acyclic": false,
       "truncated": false
     }
