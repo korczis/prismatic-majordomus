@@ -28,3 +28,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3350` | shares site/data/homepage.toml with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I3350` | shares site/data/homepage.toml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3350` | shares site/data/homepage.toml with I5053; they may not run concurrently |

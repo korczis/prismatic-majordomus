@@ -89982,6 +89982,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5053",
+        "kind": "issue",
+        "label": "I5053",
+        "summary": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "route": "/cockpit/objects/issue/i5053",
+        "source": ".ai/repo/project/issues/I5053.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/ci/homepage-check passes with `mesh` in the declared order",
+            "scripts/site-check passes within its budgets",
+            "The Czech homepage renders the section translated"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
+          "depends_on": [],
+          "evidence_required": [
+            "homepage_mesh_section_rendered"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "docs/MESH.md",
+            "Raising any homepage or copy budget"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5053.yaml",
+            "site/templates/index.html",
+            "site/data/homepage.toml",
+            "site/data/manifesto.toml",
+            "site/i18n/cs/memory"
+          ],
+          "serves": [],
+          "slug": "the-homepage-tells-the-mesh",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "scripts/site-check",
+            "scripts/ci/homepage-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163422,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5053",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5053",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176703,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }
