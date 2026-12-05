@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [mesh-peers-execute-assigned-work](https://majordomus.dev/plan/mesh-peers-execute-assigned-work/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | An assignment is offered, accepted or refused by a peer whose declared capabilities and execution profile satisfy it, and an accepted one runs through the execution plane under the same authorisation as a local call. |
+| [mesh-peers-execute-assigned-work](https://majordomus.dev/plan/mesh-peers-execute-assigned-work/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | An assignment is offered, accepted or refused by a peer whose declared capabilities and execution profile satisfy it, and an accepted one runs through the execution plane under the same authorisation as a local call. |
 
 ## Issues
 
@@ -17,6 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3198](https://majordomus.dev/plan/i3198/) | BLOCKED | 1 | I3174 | A peer is offered an assignment by capability under a fenced lease, and accepts or refuses it with a reason |
 | [I3199](https://majordomus.dev/plan/i3199/) | BLOCKED | 2 | I3198, I0202 | An assignment names the execution profile it needs, and a peer whose envelope does not satisfy it is refused |
+| [I5082](https://majordomus.dev/plan/i5082/) | BLOCKED | 0 | — | An offloaded derive is sent only to a host at or above the builder floor, the one number the cooperation rule names |
 
 ## Findings
 

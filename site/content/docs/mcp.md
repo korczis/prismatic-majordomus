@@ -686,6 +686,16 @@ and it is announced to MCP clients as not read-only. Over plain HTTP there is no
 so `POST /api/v1/peers/announce` is refused (422) and `GET /api/v1/peers` answers without
 a `caller`.
 
+**A session that fans work out names a claim per worker.** One MCP session is not always
+one worker: the subagents a Claude Code session starts share its session, so each unnamed
+announcement replaces the last, and the board then describes whichever worker spoke most
+recently while the rest of the scope is silently unclaimed. On 2026-12-05 a coordinating
+session's claim was replaced this way by its own subagents until each brief named a claim of
+its own (`claim: I4976`, `claim: pr-shepherd`, ...), after which they stood side by side. A
+brief that fans work out therefore gives every subagent its own `claim` name for
+`majordomus_announce`, and the parent keeps its own name too. The check that holds this
+sentence is owed by I5083.
+
 ### The board is the repository's (ADR 0044)
 
 A server serves a checkout, so a repository worked on through linked worktrees has one

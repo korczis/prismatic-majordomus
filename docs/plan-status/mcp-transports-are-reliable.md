@@ -248,6 +248,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5080; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5081; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5083; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2903; they may not run concurrently |
@@ -278,6 +281,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/commands/mcp.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/mcp with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/http/mcp.rs with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I5083; they may not run concurrently |
 | WARN | `scope_conflict` | `I3960` | shares apps/majordomus-cli/src/mcp/protocol.rs with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3960` | shares apps/majordomus-cli/src/mcp/protocol.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3960` | shares apps/majordomus-cli/src/mcp/protocol.rs with I4849; they may not run concurrently |
@@ -292,6 +296,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3961` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I3961` | shares test/cases/250_the_board_is_repository_wide.sh with I5080; they may not run concurrently |
+| WARN | `scope_conflict` | `I3961` | shares test/cases/250_the_board_is_repository_wide.sh with I5081; they may not run concurrently |
+| WARN | `scope_conflict` | `I3961` | shares test/cases/250_the_board_is_repository_wide.sh with I5083; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/journal.rs with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4004; they may not run concurrently |

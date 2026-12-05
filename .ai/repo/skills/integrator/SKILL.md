@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: integrator
-version: 8
+version: 9
 title: Take finished work to a verified master
 description: Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.
 status: active
@@ -152,6 +152,19 @@ when its own pre-push judgement passed, not when it is committed:
   `integration/*` branch cancels itself at its first red ("a failed branch run ends here"),
   so every other shard then reads `cancelled`. The job to read is the one with a failed step:
   `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length > 0) | .name'`.
+  When that query answers nothing and the pull request carries no `ci:yielded` label, no
+  gate refused the head: the run was cancelled from outside, typically while its shards sat
+  queued on the account's pool. #3481's run 47520628627 on 2026-12-05 read 22 failed checks;
+  every job was `cancelled` at 14:35Z with no failed step, the shards having waited 1 h 08 for
+  a runner, and only the `ci` fan-in read `failure`. The remedy is a new run on the head (the
+  next push, or one rerun of the failed jobs once it has ended), never a fix for a red that
+  does not exist.
+- **A master run is rerun by the landing seat.** A worker whose session is refused
+  `gh run rerun` of a master run by the provider's permission classifier (master validate
+  47464118662 on 2026-12-05, whose `rust (2)` job lost its runner) does not retry it, route it
+  through a peer or work around it: it names the run and the job on the board for the landing
+  seat, whose act the rerun is, as a cancel already is (curated note
+  `s-20261205052710-3b8e-1955c5a085e2`, I5083).
 - **Run what the budget leaves out when a record is renamed.** `run-plan --before-push`
   runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
   120 s (`.ai/repo/ci/structure-durations.tsv`), so core-check and knowledge-nodes are

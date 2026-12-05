@@ -90225,6 +90225,178 @@
         }
       },
       {
+        "id": "majordomus://issue/I5080",
+        "kind": "issue",
+        "label": "I5080",
+        "summary": "mesh verify's capacity remediation names the runtime that refused and the version it runs, before it asks anyone to count the journal",
+        "route": "/cockpit/objects/issue/i5080",
+        "source": ".ai/repo/project/issues/I5080.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A capacity rejection's remediation names the refusing runtime, its version and its served checkout",
+            "When the refusing runtime is an older runtime of the answering node, the remediation says so first",
+            "A case fails on the current fixed sentence and passes on the derived remediation",
+            "docs/MESH.md's mesh verify section says what the remediation names"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "capacity_remediation_names_the_refusing_runtime_case"
+          ],
+          "milestone": "the-host-knows-its-runtimes",
+          "non_scope": [
+            "Changing the event quota or the compaction threshold",
+            "Stopping another runtime automatically"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5080.yaml",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md",
+            "test/cases"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+          ],
+          "slug": "a-capacity-refusal-names-the-runtime-that-refused",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE cargo test -p majordomus-cli mesh::cooperation (on a build host or CI, never below the disk floor)"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5081",
+        "kind": "issue",
+        "label": "I5081",
+        "summary": "A Pages dispatch for a commit production already serves, or for one behind the trunk's head, exits at once instead of holding the deploy group",
+        "route": "/cockpit/objects/issue/i5081",
+        "source": ".ai/repo/project/issues/I5081.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A dispatched Pages run for a commit production already serves ends before its build step and says so",
+            "A dispatched Pages run for a commit behind origin/master ends before its build step and names the newer head",
+            "A case fails on a pages.yml without the guard"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "pages.yml deploys whatever commit its dispatch names; nothing compares it with the served commit (site revision) or with origin/master before the build starts.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_stale_dispatch_exits_case"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The resume of runs that yielded to the deploy (I5052)",
+            "Changing the concurrency group itself"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5081.yaml",
+            ".github/workflows/pages.yml",
+            "scripts/pages",
+            "docs/DISTRIBUTION.md",
+            "test/cases"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-stale-pages-dispatch-exits-at-once",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE bash test/run.sh 26_ci_wiring"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5082",
+        "kind": "issue",
+        "label": "I5082",
+        "summary": "An offloaded derive is sent only to a host at or above the builder floor, the one number the cooperation rule names",
+        "route": "/cockpit/objects/issue/i5082",
+        "source": ".ai/repo/project/issues/I5082.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No offloaded derive starts on a host below the builder floor",
+            "With no host at or above the floor, offload refuses and lists every host's free space",
+            "One number is the floor: the offload declaration cannot name a lower one unseen"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "apps/majordomus-cli/src/offload/declaration.rs defaults min_free_gib to 10 and .ai/repo/offload/derive.yaml sets 10; the cooperation rule says no build starts below 35 GiB free.",
+          "depends_on": [],
+          "evidence_required": [
+            "offload_refuses_a_host_below_the_floor_case"
+          ],
+          "milestone": "mesh-peers-execute-assigned-work",
+          "non_scope": [
+            "Changing the floor's value; that is the owner's word in the cooperation rule"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5082.yaml",
+            ".ai/repo/offload/derive.yaml",
+            "apps/majordomus-cli/src/offload",
+            "docs",
+            "test/cases"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#assigned-work-returns"
+          ],
+          "slug": "an-offload-host-holds-the-builder-floor",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test -p majordomus-cli offload (on a build host or CI, never below the disk floor)"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5083",
+        "kind": "issue",
+        "label": "I5083",
+        "summary": "A worker's conduct lessons of 2026-12-05 are held, not only written: a fan-out names a board claim per subagent, and a master rerun is named for the landing seat",
+        "route": "/cockpit/objects/issue/i5083",
+        "source": ".ai/repo/project/issues/I5083.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case fails when docs/MCP.md stops telling a fan-out to name each subagent's claim",
+            "A case fails when the integrator skill stops handing a master rerun to the landing seat",
+            "The home page's blackboard section says a worker may hold several named claims"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "conduct_sentences_are_held_case"
+          ],
+          "milestone": "peer-blackboard",
+          "non_scope": [
+            "Changing the provider's permission classifier",
+            "Making the board key a claim by subagent automatically"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5083.yaml",
+            "docs/MCP.md",
+            ".ai/repo/skills/integrator/SKILL.md",
+            "test/cases"
+          ],
+          "serves": [
+            "the-peer-blackboard-is-one-reality#explained"
+          ],
+          "slug": "fan-out-and-rerun-conduct-is-held",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE bash test/run.sh <the new case>"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -94646,12 +94818,12 @@
         "label": "s-20261129095652-996e-63532f2292a4",
         "summary": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "route": "/cockpit/objects/knowledge/s-20261129095652-996e-63532f2292a4",
-        "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
+        "status": "verified",
         "facts": {
           "about": "command:mesh.verify",
           "class": "lesson",
-          "date": "2026-11-29",
+          "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
           "tags": [
@@ -94727,7 +94899,7 @@
         "summary": "majordomus finish refused a task because another open episode owned it: a task started under one episode cannot be finished from a second episode of the same checkout until the first is closed or the task is handed over; read majordomus lifecycle episodes before a finish and close the stale episode first",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-0a39ce7da141",
         "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-0a39ce7da141.md",
-        "status": "candidate",
+        "status": "superseded",
         "facts": {
           "about": "command:finish",
           "class": "lesson",
@@ -94747,7 +94919,7 @@
         "summary": "on 2026-12-05 a stale 1.4.0 runtime still held port 8741 on two cluster nodes after their hubs moved to 1.5.0, so the node's own session server could not take the port and mesh reads met the older runtime; mesh peers prints each runtime's version and is the check before assuming a node runs the current release",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-1816ea3b0bc4",
         "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-1816ea3b0bc4.md",
-        "status": "candidate",
+        "status": "superseded",
         "facts": {
           "about": "docs/MESH.md",
           "class": "lesson",
@@ -94766,8 +94938,8 @@
         "label": "s-20261205052710-3b8e-1955c5a085e2",
         "summary": "the auto-mode permission classifier refuses gh run rerun of a master CI run to a worker session (validate 47464118662 rust job lost its runner on 2026-12-05); the rerun is the landing seat's act, so a worker names the run on the board for the seat rather than retrying or working around the refusal",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-1955c5a085e2",
-        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-1955c5a085e2.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-1955c5a085e2.md",
+        "status": "verified",
         "facts": {
           "about": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
           "class": "lesson",
@@ -94786,8 +94958,8 @@
         "label": "s-20261205052710-3b8e-29f36dfdcf97",
         "summary": "on 2026-12-05 offloaded derives ran on two build hosts while they stood below the disk floor; the offload must refuse (or pick another host) when the chosen host's free space is under the floor, as a local build is refused, instead of running and starving every other worker there",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-29f36dfdcf97",
-        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-29f36dfdcf97.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-29f36dfdcf97.md",
+        "status": "verified",
         "facts": {
           "about": "command:offload",
           "class": "lesson",
@@ -94806,8 +94978,8 @@
         "label": "s-20261205052710-3b8e-6cb836feb208",
         "summary": "the cost of case 430_economics was rebuilding the work graph once per issue, not the economics arithmetic: the case's seconds grow with the plan's issue count; building the graph once per run and reading every issue from it is the fix (I4976, PR 3459)",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-6cb836feb208",
-        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-6cb836feb208.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-6cb836feb208.md",
+        "status": "verified",
         "facts": {
           "about": "test/cases/430_economics.sh",
           "class": "lesson",
@@ -94826,8 +94998,8 @@
         "label": "s-20261205052710-3b8e-da1152bdabb9",
         "summary": "on 2026-12-05 a Pages workflow_dispatch for an old commit (run 47463727581, head 1bec8ef9f83, already published) held the pages concurrency group from 01:48 to 03:22Z, 94 minutes, while the push run for the newer master 195a894901a (47464118715) was cancelled behind it; a dispatch must be for the trunk's head, and a dispatch whose head production already serves should exit at once instead of holding the group",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-da1152bdabb9",
-        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-da1152bdabb9.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-da1152bdabb9.md",
+        "status": "verified",
         "facts": {
           "about": ".github/workflows/pages.yml",
           "class": "lesson",
@@ -94846,8 +95018,8 @@
         "label": "s-20261205052710-3b8e-f35cfce61afa",
         "summary": "subagents of one Claude Code session share their parent's MCP session and so its one unnamed board claim: each unnamed announce from a subagent replaced the parent's claim and the last speaker's scope stood alone; a brief that fans work out must give every subagent its own named claim (announce with claim:<name>)",
         "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-f35cfce61afa",
-        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-f35cfce61afa.md",
-        "status": "candidate",
+        "source": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-f35cfce61afa.md",
+        "status": "verified",
         "facts": {
           "about": "capability:peers.announce",
           "class": "lesson",
@@ -163923,6 +164095,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5080",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5080",
+        "target": "majordomus://milestone/the-host-knows-its-runtimes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5081",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5081",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5082",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5082",
+        "target": "majordomus://milestone/mesh-peers-execute-assigned-work",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5083",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5083",
+        "target": "majordomus://milestone/peer-blackboard",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177324,8 +177536,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4777,
-      "edges": 10784,
+      "nodes": 4781,
+      "edges": 10792,
       "acyclic": false,
       "truncated": false
     }

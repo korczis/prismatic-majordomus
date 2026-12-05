@@ -68,7 +68,10 @@ pin 2 'Before deciding, look for the lesson already in flight' '`gh pr list`' \
   '`majordomus plan show <id>`' 'scripts/collision-check' \
   'it is never fixed a second time on this branch'
 pin 3 'A number is taken on the board first' 'before the file is written' \
-  'a candidate to announce and never a number to take on its own'
+  'a candidate to announce and never a number to take on its own' \
+  'is reserved through `plan.allocate`' 'it has no command-line form' \
+  '`project.a-capability-exists-only-when-all-four-legs-hold`' \
+  'A leg this run cannot give is an issue record that names the missing leg, never silence.'
 pin 7 '`.ai/repo/skills/evolve/SKILL.md`, and decided in the same run' 'with its version raised'
 grep -qF '## 7. Evolve this procedure' "$SKILL" || { echo "    the skill has no step 7 heading"; exit 1; }
 
