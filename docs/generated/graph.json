@@ -89864,6 +89864,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I4964",
+        "kind": "issue",
+        "label": "I4964",
+        "summary": "pr-meta runs again: no pull_request_target run ends in startup_failure, and the daily sweep's checkout finishes inside its bound",
+        "route": "/cockpit/objects/issue/i4964",
+        "source": ".ai/repo/project/issues/I4964.yaml",
+        "facts": {
+          "created_at": "2026-12-03",
+          "depends_on": [],
+          "evidence_required": [
+            "pr_meta_runs_again"
+          ],
+          "milestone": "merging-and-referencing-are-enforced",
+          "non_scope": [
+            "Projecting the metadata of the pull requests missed meanwhile by hand: the next good sweep, or the fallback, does that",
+            "The checkout of validate and the other workflows: PR #3390",
+            "Running any of the pull request's own code under pull_request_target"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4964.yaml",
+            ".github/workflows/pr-meta.yml",
+            ".ai/repo/ci/pr-meta.yaml",
+            "scripts/github-sync",
+            "test/cases/3970_a_pull_request_carries_its_metadata.sh"
+          ],
+          "serves": [
+            "merging-and-referencing-are-enforced#pr-metadata-projected"
+          ],
+          "slug": "pr-meta-runs-again",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4965",
         "kind": "issue",
         "label": "I4965",
@@ -163349,6 +163388,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4964",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4964",
+        "target": "majordomus://milestone/merging-and-referencing-are-enforced",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4965",
         "target": "kind:issue",
         "kind": "is_a"
@@ -176650,8 +176699,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

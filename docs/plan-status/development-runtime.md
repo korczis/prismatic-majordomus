@@ -384,6 +384,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I4964; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4976; they may not run concurrently |
@@ -593,6 +594,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I4964; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4976; they may not run concurrently |
@@ -806,6 +808,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I2114` | shares test/cases with I4964; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I2114` | shares test/cases with I4976; they may not run concurrently |
@@ -1180,6 +1183,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I4964; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4976; they may not run concurrently |
