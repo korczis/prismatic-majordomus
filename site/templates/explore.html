@@ -1,0 +1,86 @@
+{% extends "page.html" %}
+{#- The Explorer (I5078, ADR 0248): DuckDB-WASM over the tables scripts/site-build derives from the data
+    this build rendered (scripts/lib/explore-tables.mjs), queried in the reader's browser. The page carries
+    no data and no DuckDB: site/explore.js fetches the manifest when the page opens and DuckDB, from this
+    origin, on the first query. The presets are the page's front matter, carried in data attributes the
+    template escapes. Every control here is claimed by the `explore` behaviour spec
+    (scripts/lib/interaction-specs/explore.mjs); the table's sort headers and links are drawn by the script
+    from a result. Rule: project.the-explorer-is-same-origin. -#}
+{% block body %}
+<article class="format break-words max-w-3xl dark:format-invert lg:format-lg">{{ page.content | safe }}</article>
+
+<section id="explorer" class="mt-10 scroll-mt-24" aria-labelledby="explorer-h"
+  data-explore
+  data-explore-tables="{{ get_url(path='explore/tables/') }}"
+  data-explore-base="{{ get_url(path='/') }}"
+  data-explore-duckdb="{{ get_url(path='js/duckdb/') }}"
+  data-explore-echarts="{{ get_url(path='js/echarts.min.js') }}">
+  <div class="relative flex min-w-0 flex-col overflow-hidden rounded-base border border-default bg-neutral-primary shadow-xs" data-explore-panel>
+    <div class="flex flex-col gap-3 border-b border-default p-4 md:flex-row md:items-center md:justify-between">
+      <div class="min-w-0">
+        <h2 id="explorer-h" class="text-xl font-bold leading-none text-heading">Ask the data</h2>
+        <p class="mt-2 text-sm text-body" data-explore-status role="status" aria-live="polite">DuckDB loads from this site on your first query.</p>
+      </div>
+      <button type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-base border border-default bg-neutral-primary-soft px-3 py-2 text-sm font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary" data-explore-action="maximise" aria-expanded="false" aria-controls="explorer" title="Open the panel to the full window; Escape closes it">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span data-explore-maximise-label>Full window</span>
+      </button>
+    </div>
+
+    <div class="border-b border-default p-4">
+      <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-body-subtle" id="explorer-presets">Presets</p>
+      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="explorer-presets">
+        {%- for p in page.extra.presets %}
+        <button type="button" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 text-sm font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary aria-pressed:border-brand-subtle aria-pressed:bg-brand-softer aria-pressed:text-fg-brand-strong" data-explore-preset="{{ p.id }}" data-sql="{{ p.sql }}" data-view="{{ p.view }}" aria-pressed="false">{{ p.label }}</button>
+        {%- endfor %}
+      </div>
+    </div>
+
+    <form class="border-b border-default p-4" data-explore-form>
+      <label for="explorer-sql" class="mb-2 block text-sm font-medium text-heading">SQL</label>
+      <textarea id="explorer-sql" rows="4" spellcheck="false" class="block w-full rounded-base border border-default bg-neutral-primary-soft p-3 font-mono text-sm text-heading placeholder:text-body-subtle focus:outline-none focus:ring-2 focus:ring-brand-medium" placeholder="SELECT milestone, count(*) AS issues FROM issues GROUP BY milestone ORDER BY issues DESC" data-explore-sql></textarea>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="submit" class="inline-flex items-center justify-center rounded-base bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium" data-explore-action="run">Run</button>
+        <span class="text-xs text-body-subtle">Ctrl or Cmd + Enter runs it. Name any table below; only those are read.</span>
+      </div>
+    </form>
+
+    <div class="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
+      <div class="w-full md:w-1/2">
+        <label for="explorer-filter" class="sr-only">Filter the result</label>
+        <div class="relative">
+          <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
+            <svg aria-hidden="true" class="h-4 w-4 text-body-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>
+          </div>
+          <input id="explorer-filter" type="search" class="block w-full rounded-base border border-default bg-neutral-primary-soft py-2 ps-9 pe-3 text-sm text-heading placeholder:text-body-subtle focus:outline-none focus:ring-2 focus:ring-neutral-tertiary" placeholder="Filter the rows shown" data-explore-filter>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-sm text-body" data-explore-count data-rows="">No query yet</span>
+        <div class="inline-flex rounded-base shadow-xs" role="group" aria-label="View">
+          <button type="button" class="rounded-s-base border border-default bg-neutral-primary-soft px-3 py-1.5 text-sm font-medium text-body hover:bg-neutral-secondary-medium focus:outline-none focus:ring-2 focus:ring-neutral-tertiary aria-pressed:bg-brand-softer aria-pressed:text-fg-brand-strong" data-explore-view="table" aria-pressed="true">Table</button>
+          <button type="button" class="rounded-e-base border border-s-0 border-default bg-neutral-primary-soft px-3 py-1.5 text-sm font-medium text-body hover:bg-neutral-secondary-medium focus:outline-none focus:ring-2 focus:ring-neutral-tertiary aria-pressed:bg-brand-softer aria-pressed:text-fg-brand-strong" data-explore-view="chart" aria-pressed="false">Chart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-4 mb-4 hidden rounded-base border border-danger-subtle bg-danger-soft p-4 text-sm text-fg-danger-strong" role="alert" data-explore-error></div>
+    <div class="min-h-0 flex-1 border-t border-default" data-explore-table></div>
+    <div class="hidden h-[28rem] border-t border-default p-2" data-explore-chart aria-label="The result as a chart; a bar of an id opens its page"></div>
+
+    <nav class="flex flex-col items-start justify-between gap-3 border-t border-default p-4 md:flex-row md:items-center" aria-label="Result pages">
+      <span class="text-sm text-body" data-explore-range></span>
+      <div class="inline-flex gap-2">
+        <button type="button" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 text-sm font-medium text-body hover:bg-neutral-secondary-medium disabled:opacity-50" data-explore-page="prev" disabled>Previous</button>
+        <button type="button" class="rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 text-sm font-medium text-body hover:bg-neutral-secondary-medium disabled:opacity-50" data-explore-page="next" disabled>Next</button>
+      </div>
+    </nav>
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-heading" id="explorer-datasets">The tables</h2>
+  <p class="mt-2 max-w-3xl text-sm text-body">Each is one file of this build, read on demand, with the dataset it was derived from.</p>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-explore-datasets aria-labelledby="explorer-datasets"></div>
+</section>
+<noscript><p class="mt-6 text-sm text-body">The Explorer runs DuckDB in your browser and needs JavaScript; the tables themselves are at <a class="text-fg-brand underline" href="{{ get_url(path='explore/tables/manifest.json') }}">explore/tables/manifest.json</a>.</p></noscript>
+{% endblock body %}
+{% block scripts %}<script defer src="{{ get_url(path='js/explore.js') }}"></script>{% endblock scripts %}

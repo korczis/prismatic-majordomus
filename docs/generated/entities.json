@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 173,
+      "count": 174,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 173
+      "count": 174
     },
     {
       "kind": "application",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1421
+      "count": 1422
     },
     {
       "kind": "knowledge",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 730
+      "count": 731
     },
     {
       "kind": "use-case",
@@ -2133,6 +2133,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0212/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0248",
+          "kind": "adr",
+          "route": "/adrs/adr-0248/",
+          "external": false
         }
       ]
     },
@@ -3321,6 +3328,13 @@
           "label": "adr-0184",
           "kind": "adr",
           "route": "/adrs/adr-0184/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0248",
+          "kind": "adr",
+          "route": "/adrs/adr-0248/",
           "external": false
         }
       ]
@@ -15396,6 +15410,74 @@
       "referenced_by": []
     },
     {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0248",
+      "identity": "adr-0248",
+      "slug": "adr-0248",
+      "cockpit": "/cockpit/objects/adr/adr-0248",
+      "title": "Analytics run in the reader's browser over the site's derived data, and DuckDB is a projection, never a store",
+      "status": "accepted",
+      "tags": [
+        "site",
+        "analytics",
+        "projections",
+        "dependencies"
+      ],
+      "source": ".ai/repo/adrs/0248-analytics-run-in-the-browser-over-derived-data.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "scripts/lib/explore-tables.mjs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "site/explore.js",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0032",
+          "kind": "adr",
+          "route": "/adrs/adr-0032/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0047",
+          "kind": "adr",
+          "route": "/adrs/adr-0047/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5078",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.the-explorer-is-same-origin@1",
+          "kind": "rule",
+          "route": "/rules/project-the-explorer-is-same-origin-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/5060_the_explorer_queries_every_dataset.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
       "kind": "rule",
       "id": "majordomus://rule/majordomus.adr-integrity@1",
       "identity": "majordomus.adr-integrity@1",
@@ -20034,6 +20116,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.the-explorer-is-same-origin@1",
+          "kind": "rule",
+          "route": "/rules/project-the-explorer-is-same-origin-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.the-lease-is-read-once@1",
           "kind": "rule",
           "route": "/rules/project-the-lease-is-read-once-1/",
@@ -20888,6 +20977,13 @@
           "label": "project.the-crate-reference-is-published@1",
           "kind": "rule",
           "route": "/rules/project-the-crate-reference-is-published-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-explorer-is-same-origin@1",
+          "kind": "rule",
+          "route": "/rules/project-the-explorer-is-same-origin-1/",
           "external": false
         },
         {
@@ -24416,6 +24512,48 @@
           "label": "project.the-published-ui-is-the-trunks@1",
           "kind": "rule",
           "route": "/rules/project-the-published-ui-is-the-trunks-1/",
+          "external": false
+        }
+      ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.the-explorer-is-same-origin@1",
+      "identity": "project.the-explorer-is-same-origin@1",
+      "slug": "project-the-explorer-is-same-origin-1",
+      "cockpit": "/cockpit/objects/rule/project-the-explorer-is-same-origin-1",
+      "title": "The Explorer queries the build's own data from the build's own origin, and its tables are the data its pages were built from",
+      "status": "active",
+      "tags": [
+        "site",
+        "analytics",
+        "projections",
+        "security",
+        "testing"
+      ],
+      "source": ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.derived-once@1",
+          "kind": "rule",
+          "route": "/rules/project-derived-once-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-link-and-control-is-tested@1",
+          "kind": "rule",
+          "route": "/rules/project-every-link-and-control-is-tested-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0248",
+          "kind": "adr",
+          "route": "/adrs/adr-0248/",
           "external": false
         }
       ]

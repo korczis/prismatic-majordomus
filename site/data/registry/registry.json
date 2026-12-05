@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d2dc4883a4b0f71d1c0d48767b54d1573b55d16afb7b72975b34ad934f15b5ad",
+    "fingerprint": "9e0ae3cc4aea22e2f0d34eea49f9bada84a89e65ab41280028d4a16e2ef94a61",
     "summary": {
-      "total": 4285,
+      "total": 4289,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4049,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4049
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4059
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4107,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 173,
+        "capabilities": 174,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1421,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "71a60acf88a992a9b0e8707251268487518b79bd7ba23310efc1ef17aeabacf5",
+    "fingerprint": "b85b3710775839310e93970ce5e1f4de7eaeb8ca066ab8d812d0030b0b3a2855",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1421,
+      "issue": 1422,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102818,12 +102818,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -105635,6 +105635,23 @@
           "mesh",
           "governance",
           "coordination"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0248",
+        "kind": "adr",
+        "identity": "adr-0248",
+        "title": "Analytics run in the reader's browser over the site's derived data, and DuckDB is a projection, never a store",
+        "description": "Analytics run in the reader's browser over the site's derived data, and DuckDB is a projection, never a store",
+        "path": ".ai/repo/adrs/0248-analytics-run-in-the-browser-over-derived-data.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 3759,
+        "tags": [
+          "site",
+          "analytics",
+          "projections",
+          "dependencies"
         ]
       },
       {
@@ -110004,7 +110021,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 51433
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110346,7 +110363,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 70175
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110535,7 +110552,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157187
+        "bytes": 157567
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130212,6 +130229,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5078",
+        "kind": "issue",
+        "identity": "I5078",
+        "title": "The site's Explorer queries every derived dataset with DuckDB in the browser, joins them, and keeps the query in the URL",
+        "description": "A visitor of majordomus.dev opens /explore/ and asks any question of the data the site is built from: the plan (issues, milestones, edges, waves, findings), delivery stages, the object graph, entities, capabilities, the changelog and sessions. They ask it as SQL or by a preset, and joins across datasets work. DuckDB-WASM runs it in the browser, same-origin, loaded on demand. Every result is a Flowbite Pro advanced table plus an ECharts view whose marks lead to their pages. The query and the view are kept in the URL, the panel opens to the full viewport and closes with Escape, and the tables come from the same build as the pages, so their counts agree.",
+        "path": ".ai/repo/project/issues/I5078.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5362
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -139174,6 +139202,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.the-explorer-is-same-origin@1",
+        "kind": "rule",
+        "identity": "project.the-explorer-is-same-origin@1",
+        "title": "The Explorer queries the build's own data from the build's own origin, and its tables are the data its pages were built from",
+        "description": "The site's Explorer (/explore/) runs DuckDB-WASM in the reader's browser over tables scripts/site-build derives from the same files the pages were rendered from. Its engine and its tables are served by the site itself, DuckDB installs and loads no extension by itself, and site-check refuses a build whose tables differ from the data, whose vendored engine is missing or reaches elsewhere, or whose page loads anything from another origin.",
+        "path": ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4901,
+        "tags": [
+          "site",
+          "analytics",
+          "projections",
+          "security",
+          "testing"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.the-handbook-is-built-from-the-tree@1",
         "kind": "rule",
         "identity": "project.the-handbook-is-built-from-the-tree@1",
@@ -145131,6 +145177,14 @@
         "bytes": 18773
       },
       {
+        "uri": "majordomus://test/test/cases/5060_the_explorer_queries_every_dataset.sh",
+        "kind": "test",
+        "identity": "test/cases/5060_the_explorer_queries_every_dataset.sh",
+        "path": "test/cases/5060_the_explorer_queries_every_dataset.sh",
+        "source_class": "case",
+        "bytes": 5782
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -147325,7 +147379,7 @@
       "identity": [
         "id"
       ],
-      "objects": 173
+      "objects": 174
     },
     {
       "name": "application",
@@ -147488,7 +147542,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1421
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147585,7 +147639,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -147650,7 +147704,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
