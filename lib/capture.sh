@@ -1703,7 +1703,8 @@ mj_capture_ensure_server() {
   . "$MJ_LIB_DIR/rust_bin.sh"
   if ! bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)"; then
     # majordomus-rust-bin-direct: names the state of the tree's own executable, never runs it
-    if [ -x "$(mj_rust_bin "$MJ_HOME")" ]; then
+    line="$(mj_rust_bin "$MJ_HOME")"
+    if [ -x "$line" ] && mj_rust_stale "$MJ_HOME" "$line"; then
       mj_session_context_log "$provider start event: the executable is older than its sources; no server ensured"
       printf 'not ensured: the executable is older than its sources (run `just build`)\n'; return 0
     fi
