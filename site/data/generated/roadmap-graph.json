@@ -870,6 +870,24 @@
       "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
     },
     {
+      "id": "memory-and-context-intelligence",
+      "kind": "milestone",
+      "label": "memory-and-context-intelligence",
+      "status": "PLANNED",
+      "route": "/plan/memory-and-context-intelligence/",
+      "external": false,
+      "summary": "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published"
+    },
+    {
+      "id": "the-server-runs-on-an-async-stack",
+      "kind": "milestone",
+      "label": "the-server-runs-on-an-async-stack",
+      "status": "PLANNED",
+      "route": "/plan/the-server-runs-on-an-async-stack/",
+      "external": false,
+      "summary": "The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices"
+    },
+    {
       "id": "runtime-adapters",
       "kind": "milestone",
       "label": "runtime-adapters",

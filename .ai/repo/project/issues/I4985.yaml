@@ -1,0 +1,32 @@
+id: I4985
+milestone: memory-and-context-intelligence
+title: "Every committed memory run is published automatically on majordomus.dev, raw, with configuration, intervals and losses, explorable by dataset, budget, model and judge"
+slug: the-memory-evidence-is-public-and-raw
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Extend the memory benchmark page of #3413 and #3422 so that every committed run is downloadable raw with its configuration, the frontier, held-out results, competitors and losses are explorable by dataset, budget, model and judge, all derived from the records, and a committed run reaches the site through the pages build without a hand step."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The public site is derived from real results, never from hand-updated marketing; raw data and exact configurations are published automatically."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "site"
+  - "scripts/site-build"
+  - ".github/workflows/pages.yml"
+  - ".ai/repo/project/issues/I4985.yaml"
+acceptance_criteria:
+  - "Every committed run is reachable raw from the page"
+  - "Every figure on the page is derived from the records"
+  - "A newly committed run appears after the next pages build with no hand edit"
+  - "Losses are shown in the same markup as wins"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "memory_evidence_published"
+depends_on:
+  - "I4977"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#the-evidence-is-public-and-raw"
+created_at: 2026-12-03
+updated_at: 2026-12-03
