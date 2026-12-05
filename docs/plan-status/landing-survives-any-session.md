@@ -50,3 +50,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/src/integration/drain.rs with I4973; they may not run concurrently |
 | WARN | `scope_conflict` | `I4523` | shares docs/INTEGRATION.md with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I4972` | shares apps/majordomus-cli/src/integration with I4973; they may not run concurrently |
+| WARN | `scope_conflict` | `I4972` | shares .ai/repo/ci with I4976; they may not run concurrently |

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "eb2b27aa1d67ce587cae4e2d4cdd176cd599f94968eb9c2d73aca766aa675ce0",
+    "fingerprint": "3269443a94ee91f887e4cf73c276f0e8f61376180c7d42f1c1322e0b1bf67cee",
     "summary": {
-      "total": 4285,
+      "total": 4290,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4060
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4108,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1419,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102486,7 +102486,7 @@
         "title": "release-record",
         "description": "Declarative objects of kind 'release-record' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 728,
+        "capabilities": 729,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8ce4a2fc93a9f208f59d453d7b5de701908e3d914e1d608fef25a8aa20b8aed2",
+    "fingerprint": "d71bfc5bc3a38a832c839dab41a7f5d7a3c62d454f86c4fbb113a20cbf851f62",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1419,
+      "issue": 1422,
       "knowledge": 249,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102817,13 +102817,13 @@
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 46,
+      "release-record": 47,
       "rule": 194,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 728,
+      "test": 729,
       "use-case": 50,
       "workspace": 1
     },
@@ -110087,7 +110087,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 51391
+        "bytes": 53256
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110375,7 +110375,7 @@
         "title": "Installing Majordomus",
         "path": "docs/INSTALL.md",
         "source_class": "document",
-        "bytes": 17061
+        "bytes": 17163
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION.md",
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157617
+        "bytes": 157800
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -122405,7 +122405,7 @@
         "path": ".ai/repo/project/issues/I3241.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4012
+        "bytes": 5097
       },
       {
         "uri": "majordomus://issue/I3242",
@@ -125133,7 +125133,7 @@
         "path": ".ai/repo/project/issues/I3842.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2703
+        "bytes": 3438
       },
       {
         "uri": "majordomus://issue/I3843",
@@ -130039,7 +130039,7 @@
         "path": ".ai/repo/project/issues/I4927.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3295
+        "bytes": 4527
       },
       {
         "uri": "majordomus://issue/I4929",
@@ -130108,6 +130108,28 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I4965",
+        "kind": "issue",
+        "identity": "I4965",
+        "title": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "description": "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share.",
+        "path": ".ai/repo/project/issues/I4965.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2759
+      },
+      {
+        "uri": "majordomus://issue/I4966",
+        "kind": "issue",
+        "identity": "I4966",
+        "title": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "description": "Every heading Zola renders on majordomus.dev is announced by assistive technology with its visible text: the anchor that insert_anchor_links adds no longer replaces the heading's accessible name, and a probe of the published copy decides it.",
+        "path": ".ai/repo/project/issues/I4966.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2296
+      },
+      {
         "uri": "majordomus://issue/I4969",
         "kind": "issue",
         "identity": "I4969",
@@ -130172,6 +130194,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2946
+      },
+      {
+        "uri": "majordomus://issue/I4976",
+        "kind": "issue",
+        "identity": "I4976",
+        "title": "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+        "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+        "path": ".ai/repo/project/issues/I4976.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2618
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -136494,6 +136527,16 @@
         "identity": "v1.4.0",
         "title": "v1.4.0",
         "path": ".ai/repo/releases/v1.4.0.yaml",
+        "section": "releases",
+        "source_class": "release",
+        "bytes": 2421
+      },
+      {
+        "uri": "majordomus://release-record/v1.5.0",
+        "kind": "release-record",
+        "identity": "v1.5.0",
+        "title": "v1.5.0",
+        "path": ".ai/repo/releases/v1.5.0.yaml",
         "section": "releases",
         "source_class": "release",
         "bytes": 2421
@@ -143920,7 +143963,7 @@
         "identity": "test/cases/3749_a_full_history_checkout_is_bounded.sh",
         "path": "test/cases/3749_a_full_history_checkout_is_bounded.sh",
         "source_class": "case",
-        "bytes": 3766
+        "bytes": 10365
       },
       {
         "uri": "majordomus://test/test/cases/374_delivery_unknown_is_not_delivered.sh",
@@ -145081,6 +145124,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "identity": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "path": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "source_class": "case",
+        "bytes": 5424
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -146576,7 +146627,7 @@
         "identity": "test/cases/96_site_deploy.sh",
         "path": "test/cases/96_site_deploy.sh",
         "source_class": "case",
-        "bytes": 6092
+        "bytes": 6792
       },
       {
         "uri": "majordomus://test/test/cases/96_worktree_topology.sh",
@@ -146632,7 +146683,7 @@
         "identity": "test/cases/97_site_probe_attribution.sh",
         "path": "test/cases/97_site_probe_attribution.sh",
         "source_class": "case",
-        "bytes": 3366
+        "bytes": 4888
       },
       {
         "uri": "majordomus://test/test/cases/97_vendor_evidence.sh",
@@ -147512,7 +147563,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1419
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147598,7 +147649,7 @@
       "identity": [
         "tag"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "rule",
@@ -147674,7 +147725,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 728
+      "objects": 729
     },
     {
       "name": "use-case",
