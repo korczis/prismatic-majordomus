@@ -28902,6 +28902,27 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.the-mesh-decides-by-consensus": {
+      "kind": "rule",
+      "id": "project.the-mesh-decides-by-consensus",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5055_the_mesh_decides_by_consensus",
+          "path": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5055_the_mesh_decides_by_consensus.sh",
+            ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.the-projection-is-applied-at-landing": {
       "kind": "rule",
       "id": "project.the-projection-is-applied-at-landing",
