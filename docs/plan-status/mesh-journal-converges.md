@@ -102,6 +102,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3175; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3322; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3444; they may not run concurrently |
@@ -133,6 +134,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3606; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3608; they may not run concurrently |
@@ -166,6 +168,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3444` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3608` | shares docs/MESH.md with I3770; they may not run concurrently |
 | WARN | `scope_conflict` | `I3608` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3771; they may not run concurrently |
 | WARN | `scope_conflict` | `I3608` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3772; they may not run concurrently |
@@ -191,6 +194,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3608` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3608` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3608` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3608` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3771` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3772; they may not run concurrently |
 | WARN | `scope_conflict` | `I3771` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3774; they may not run concurrently |
 | WARN | `scope_conflict` | `I3771` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3810; they may not run concurrently |
@@ -220,6 +224,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3771` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3771` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3771` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3771` | shares test/cases/3744_a_claim_scope_that_is_not_a_path_is_refused.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I3771` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3772` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3774; they may not run concurrently |
 | WARN | `scope_conflict` | `I3772` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3772` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3835; they may not run concurrently |
@@ -245,6 +251,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3772` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3772` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3772` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3772` | shares test/cases/3745_mesh_link_sync_failures_are_counted.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I3772` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/mesh/journal.rs with I3835; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4002; they may not run concurrently |
@@ -285,3 +293,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I5078; they may not run concurrently |

@@ -1,0 +1,53 @@
+id: I5078
+milestone: one-frame-one-kit-one-library-per-job
+serves:
+  - "one-kit-on-every-surface#every-visual-is-a-simulator"
+  - "one-kit-on-every-surface#every-entity-linked"
+title: "The site's Explorer queries every derived dataset with DuckDB in the browser, joins them, and keeps the query in the URL"
+slug: the-explorer-queries-every-dataset
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A visitor of majordomus.dev opens /explore/ and asks any question of the data the site is built from: the plan (issues, milestones, edges, waves, findings), delivery stages, the object graph, entities, capabilities, the changelog and sessions. They ask it as SQL or by a preset, and joins across datasets work. DuckDB-WASM runs it in the browser, same-origin, loaded on demand. Every result is a Flowbite Pro advanced table plus an ECharts view whose marks lead to their pages. The query and the view are kept in the URL, the panel opens to the full viewport and closes with Escape, and the tables come from the same build as the pages, so their counts agree."
+why: "Owner, 2026-12-05 (verbatim): \"zlepsi ui/ux, udelej si vyzkum / Pridej duckdb / udelej superinteraktivni / analyzuj vse / propoj vse\". The research of 2026-12-05 against master fb8b2d5c6b6 found 48 derived JSON files (40.3 MB; plan.json 9.2 MB with 1421 issues and 13222 findings, docs/generated/graph.json 7.2 MB with 4768 nodes and 10770 edges). None of them can be queried on any surface, and no table on the site or /ui sorts or filters. Only /openapi.json and /build.json are served raw. A DuckDB crate in the Rust executable is refused by the crate boundary (ADR 0032, scripts/ci/crate-boundary, case 360): it adds a C++ build, 30-40 MB and a musl C++ toolchain, and ADR 0047 refuses a database as a second account of the records. So DuckDB is a read-only projection in the browser, never a store, and it needs no Rust build."
+current_state: "site/data/generated and docs/generated hold the derived datasets as Zola build inputs. scripts/site-build copies vendored npm assets (alpine, mermaid, cytoscape, echarts) to static and site-check refuses any remote script. No DuckDB, Parquet or query layer exists anywhere in the repository. charts.js and graph.js keep no state in the URL and cannot be maximised."
+desired_state: "package.json pins @duckdb/duckdb-wasm at an exact non-dev version. scripts/site-build vendors its eh build, worker and ESM (with apache-arrow) under static, and serves a manifest plus one flattened table file per dataset, derived from the same build's data. /explore/ (content, template, site/explore.js) loads DuckDB on the first query and runs with autoinstall_known_extensions off and no request leaving the origin. It offers presets: issues by milestone and stage, findings by code, graph neighbourhood of an id, release cadence. It renders results through the site's table and ECharts layer and links every id through the site's link resolver. The page is named in README.md, docs, the site docs and AGENTS, and is reachable from the homepage (its feature declared stable in the product model, as project.homepage-tells-a-declared-story requires). A project rule enforced by site-check keeps the Explorer same-origin and its tables in step with the build. An ADR records that analytics run in the browser over derived data and that DuckDB is a projection, never a store (citing ADR 0032 and ADR 0047)."
+scope:
+  - "package.json"
+  - "package-lock.json"
+  - "scripts/site-build"
+  - "scripts/site-check"
+  - "site/content/explore.md"
+  - "site/templates/explore.html"
+  - "site/explore.js"
+  - "site/data/homepage.toml"
+  - "scripts/lib/interaction-specs"
+  - "test/cases"
+  - ".ai/repo/rules/project"
+  - ".ai/repo/adrs"
+  - "docs"
+  - "README.md"
+  - ".ai/repo/project/issues/I5078.yaml"
+non_scope:
+  - "DuckDB, Arrow or Parquet in the Rust executable (refused by ADR 0032 as written; a separate decision)"
+  - "A database as a store of records (ADR 0047)"
+  - "The /ui surface; it follows once the site's explorer proves the layer (I4542)"
+  - "The README figures (I5075)"
+depends_on: []
+acceptance_criteria:
+  - "An interaction-probe spec runs a preset on /explore/ in a real browser, and the row count it shows equals the count in the build's plan.json"
+  - "The same spec reloads the page from its URL and gets the same query and view back"
+  - "The spec aborts every request that leaves the origin and asserts that none was attempted, extensions.duckdb.org included"
+  - "A join across two datasets (issues to graph nodes) returns rows, and every id in the result is a link that answers 200"
+  - "The panel opens to the full viewport, closes with Escape and returns focus"
+  - "site-check refuses a build whose Explorer tables differ from the data the pages were built from"
+  - "The homepage links /explore/, and README.md and docs name it"
+validation:
+  - "scripts/site-build"
+  - "scripts/site-check"
+  - "node scripts/interaction-probe --spec explore"
+  - "bash test/run.sh <n>_the_explorer_queries_every_dataset (n from scripts/case-numbers next)"
+evidence_required:
+  - "explorer_interaction_spec"
+created_at: 2026-12-05
+updated_at: 2026-12-05
