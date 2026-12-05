@@ -90063,7 +90063,7 @@
           "evidence_required": [
             "evidence_is_written_as_the_reader_reads_it"
           ],
-          "milestone": "a-claim-stands-only-on-its-evidence",
+          "milestone": "test-evidence",
           "non_scope": [
             "Teaching either reader double-quote escapes: the subset is shared by an awk script and the executable, and changing what `\"...\"` means would change how every existing record is read",
             "Repairing records written earlier with `\\\"` inside double quotes: they parse, and read back what the old writer wrote",
@@ -163766,7 +163766,7 @@
       },
       {
         "source": "majordomus://issue/I5047",
-        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "target": "majordomus://milestone/test-evidence",
         "kind": "belongs_to"
       },
       {
