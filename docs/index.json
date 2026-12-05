@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "9fca0a6074ff52dbd21287c13c8202d855fea5cb",
+  "commit": "df6f231211d578fe929a4890ace5975ba02f520f",
   "source_version": "1.5.0",
-  "registry_fingerprint": "5a56dd5d6bbba2396b26107038f03b3f0af3ca65430463f087f7884bb25d3b1c"
+  "registry_fingerprint": "c3b99d84f5b1b2835e2fc6bddb35f10022e3968299a3ad44c87eaf3ff303d52a"
  },
  "counts": {
-  "pages": 6922,
-  "capabilities": 4278,
+  "pages": 6932,
+  "capabilities": 4284,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4096,
+  "mcp_resources": 4102,
   "modules": 97
  },
  "kinds": [
@@ -22,7 +22,7 @@
    "route": "/adrs/",
    "title": "Decisions",
    "reason": null,
-   "count": 172
+   "count": 173
   },
   {
    "kind": "application",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1417
+   "count": 1420
   },
   {
    "kind": "knowledge",
@@ -230,7 +230,7 @@
    "route": "/rules/",
    "title": "Rules",
    "reason": null,
-   "count": 194
+   "count": 195
   },
   {
    "kind": "scope",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 729
+   "count": 730
   },
   {
    "kind": "use-case",
@@ -1887,6 +1887,15 @@
    "section": "Decisions"
   },
   {
+   "route": "/adrs/adr-0246/",
+   "title": "The mesh decides by consensus; the owner is asked only what no record allows",
+   "description": "The mesh decides by consensus; the owner is asked only what no record allows",
+   "kind": "adr",
+   "id": "majordomus://adr/adr-0246",
+   "source": ".ai/repo/adrs/0246-the-mesh-decides-by-consensus.md",
+   "section": "Decisions"
+  },
+  {
    "route": "/applications/",
    "title": "Applications",
    "description": "Where it fits, and where it does not. Every entry declares both, because a catalogue that only lists fits is not a description.",
@@ -3240,6 +3249,12 @@
    "route": "/cs/adrs/adr-0235/",
    "title": "A node follows the release only by consent, and hands its server over in order",
    "description": "A node follows the release only by consent, and hands its server over in order",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/adrs/adr-0246/",
+   "title": "The mesh decides by consensus; the owner is asked only what no record allows",
+   "description": "The mesh decides by consensus; the owner is asked only what no record allows",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17139,6 +17154,24 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5052/",
+   "title": "I5052 — The Pages deploy asks for the runs that yielded to it when its own run ends",
+   "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5057/",
+   "title": "I5057 — Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
+   "description": "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5058/",
+   "title": "I5058 — The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+   "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — Pracovní prostor záměrů se čte na první pohled a vede všude, kam odkazuje",
    "description": "Pracoviště se čte v pořadí, v jakém se člověk ptá (co je záměr, co chybí, co dělat dál, práce, důkazy), každé id na něm je odkaz, jeho čísla jsou čísla záměru, jeho texty se vykreslují jediným rendererem prózy UI, nabízí jednu primární akci a pravidla auditu od nynějška drží holá id a surový markdown mimo každou stránku /ui.",
@@ -20478,6 +20511,12 @@
    "route": "/cs/rules/project-the-lease-is-read-once-1/",
    "title": "Lease sdíleného serveru má jednoho čtenáře",
    "description": "Lease sdíleného serveru má jednoho čtenáře",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/rules/project-the-mesh-decides-by-consensus-1/",
+   "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+   "description": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35733,6 +35772,24 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5052/",
+   "title": "I5052 — The Pages deploy asks for the runs that yielded to it when its own run ends",
+   "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5057/",
+   "title": "I5057 — Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
+   "description": "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5058/",
+   "title": "I5058 — The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+   "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39597,6 +39654,15 @@
    "section": "Rules"
   },
   {
+   "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+   "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+   "description": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+   "kind": "rule",
+   "id": "majordomus://rule/project.the-mesh-decides-by-consensus@1",
+   "source": ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md",
+   "section": "Rules"
+  },
+  {
    "route": "/rules/project-the-projection-is-applied-at-landing-2/",
    "title": "A landing that changes what GitHub shows applies the change itself",
    "description": "A landing that changes what GitHub shows applies the change itself",
@@ -39779,7 +39845,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 9fca0a6074ff52dbd21287c13c8202d855fea5cb: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit df6f231211d578fe929a4890ace5975ba02f520f: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
