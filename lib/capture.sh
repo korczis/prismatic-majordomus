@@ -1671,13 +1671,15 @@ Mesh session: $joined — this session is on the mesh under that id; claim the p
 
 # What the session is told about keeping itself awake, and the brief as it stands: the
 # executable's own `brief --keep-awake`, asked of the server just ensured. Best-effort, like
-# the server and mesh lines: an executable that is missing or stale says nothing here.
+# the server and mesh lines: when no executable of this tree's generation answers
+# (mj_rust_resolve: the tree's own when current, else the installed release of its generation
+# or a sibling worktree's build), nothing is said here.
 mj_capture_keep_awake() {
   local psession="${1:-}" bin
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  { [ -x "$bin" ] && ! mj_rust_stale "$MJ_HOME" "$bin"; } || return 0
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
+  [ -x "$bin" ] || return 0
   set -- brief --repo "$MJ_ROOT" --keep-awake --this-checkout
   [ -n "$psession" ] && set -- "$@" --session "$psession"
   printf '\n## Keeping awake\n\n'
@@ -1690,20 +1692,23 @@ mj_capture_keep_awake() {
 # is older than its sources, is named, not compiled, because a hook is not the place to
 # start a compiler and a server from stale code would answer with yesterday's tree. The
 # executable's own `serve ensure` does the rest: it starts a server as a process of its own
-# when none answers, waits until it is ready, and starts nothing when one already is.
+# when none answers, waits until it is ready, and starts nothing when one already is. The
+# executable is mj_rust_resolve's (ADR 0224, I5050): the installed release of the tree's
+# generation, or a sibling worktree's build, stands in for a missing or stale one, as it does
+# for bin/majordomus-mcp; only when none answers is the tree's own named.
 mj_capture_ensure_server() {
   local provider="$1" bin share line
   [ "$(mj_pol session.ensure_server_on_start)" = false ] && { printf 'not ensured: session.ensure_server_on_start is false\n'; return 0; }
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  if [ ! -x "$bin" ]; then
+  if ! bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)"; then
+    # majordomus-rust-bin-direct: names the state of the tree's own executable, never runs it
+    if [ -x "$(mj_rust_bin "$MJ_HOME")" ]; then
+      mj_session_context_log "$provider start event: the executable is older than its sources; no server ensured"
+      printf 'not ensured: the executable is older than its sources (run `just build`)\n'; return 0
+    fi
     mj_session_context_log "$provider start event: the executable is not built; no server ensured"
     printf 'not ensured: the executable is not built (run `just build`)\n'; return 0
-  fi
-  if mj_rust_stale "$MJ_HOME" "$bin"; then
-    mj_session_context_log "$provider start event: the executable is older than its sources; no server ensured"
-    printf 'not ensured: the executable is older than its sources (run `just build`)\n'; return 0
   fi
   share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
@@ -1729,7 +1734,7 @@ mj_capture_mesh_join() {
   case "$server" in ready\ http://*) ;; *) return 0 ;; esac
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""; [ -x "$bin" ] || return 0
   share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
   id="$(mj_capture_mesh_session "$provider" "$psession")"
@@ -1756,7 +1761,7 @@ mj_capture_mesh_leave() {
   [ -n "$psession" ] || return 0
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""; [ -x "$bin" ] || return 0
   share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
   "$bin" mesh session close --repo "$MJ_ROOT" --format json \
@@ -1784,7 +1789,7 @@ mj_capture_mesh_line() {
   mj_has jq || return 0
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"; [ -x "$bin" ] || return 0
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""; [ -x "$bin" ] || return 0
   share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
   # exit 10 is a failed check, and the report is printed either way

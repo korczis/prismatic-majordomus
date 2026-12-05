@@ -2019,6 +2019,8 @@ mj_build_cache_start() {
   [ "${MAJORDOMUS_BUILD_CACHE:-}" = off ] && return 0
   command -v sccache >/dev/null 2>&1 || return 0
   [ -z "${RUSTC_WRAPPER+x}" ] && [ -z "${RUSTC_WORKSPACE_WRAPPER+x}" ] || return 0
+  # majordomus-rust-bin-direct: inside a build, which exists to replace the tree's executable;
+  # the previous build only names the cache store, so its staleness is expected here
   mj_bc_bin="$(mj_rust_bin "$1" 2>/dev/null || true)"
   if [ ! -x "$mj_bc_bin" ]; then
     printf 'majordomus: build cache: local-only: no majordomus executable yet (a cold node builds as before)\n' >&2
@@ -2182,7 +2184,7 @@ mj_cargo_bounded() {
 # where they coincide; the shell tool passes "$MJ_ROOT" "$MJ_HOME".
 mj_rust_reasoning_report() {
   mj_rr_root="$1"
-  mj_rr_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_rr_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_rr_bin=""
   [ -x "$mj_rr_bin" ] || return 0
   [ -d "$mj_rr_root/.ai/local/state/reasoning" ] || return 0
   mj_rr_share="$(mj_rust_share "$mj_rr_root")"
@@ -2208,7 +2210,7 @@ mj_rust_reasoning_report() {
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
-  mj_mb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
   mj_mb_out="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
@@ -2224,7 +2226,7 @@ mj_rust_monitor_brief() {
 
 mj_rust_prs_brief() {
   mj_pb_root="$1"
-  mj_pb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_pb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_pb_bin=""
   [ -x "$mj_pb_bin" ] || return 0
   mj_pb_share="$(mj_rust_share "${2:-$1}")"
   ( [ -z "$mj_pb_share" ] || export MAJORDOMUS_SHARE="$mj_pb_share"

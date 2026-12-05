@@ -89982,6 +89982,64 @@
         }
       },
       {
+        "id": "majordomus://issue/I5050",
+        "kind": "issue",
+        "label": "I5050",
+        "summary": "plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build",
+        "route": "/cockpit/objects/issue/i5050",
+        "source": ".ai/repo/project/issues/I5050.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a tree with no build and an installed release of its generation, `majordomus plan done` on an issue with its evidence moves it to DONE and says it answered through the installed release",
+            "With no executable answering, plan done exits 12 with the resolver's reason and writes nothing",
+            "No lib/, bin/ or scripts/ function outside mj_rust_resolve takes mj_rust_bin's answer without a declared reason; case 3958 fails when one does, proven by reverting the fix"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "plan_done_answers_through_the_installed_release",
+            "no_direct_executable_caller"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "apps/majordomus-cli: the resolver and the capability are unchanged",
+            "mj_plan_evidence in lib/plan.sh (another worker's newline fix)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5050.yaml",
+            "lib/plan.sh",
+            "lib/recover.sh",
+            "lib/intent_binding.sh",
+            "lib/gates.sh",
+            "lib/doctor.sh",
+            "lib/skills.sh",
+            "lib/knowledge.sh",
+            "lib/fleet.sh",
+            "lib/context.sh",
+            "lib/common.sh",
+            "lib/capture.sh",
+            "lib/rust_bin.sh",
+            "bin/majordomus-env",
+            "scripts/reap-orphans",
+            "test/cases/3958_no_entry_path_or_gate_builds.sh",
+            "test/cases/582_the_done_guard_holds_in_both_engines.sh"
+          ],
+          "serves": [],
+          "slug": "plan-done-answers-through-the-installed-release",
+          "started_at": "2026-12-05T03:29:59Z",
+          "started_event": "sha256:09539bdc8e679d102f43b47d304f0ec9da96bb979a9becb383ccc126045a9c4e",
+          "updated_at": "2026-12-05T03:30:51Z",
+          "validation": [
+            "env -u MAJORDOMUS_BIN -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 582_the_done_guard_holds_in_both_engines",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 3958_no_entry_path_or_gate_builds",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163437,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5050",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5050",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176718,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

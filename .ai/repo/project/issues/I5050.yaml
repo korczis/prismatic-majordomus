@@ -1,0 +1,62 @@
+id: I5050
+milestone: adopter-upgrades
+title: "plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build"
+slug: plan-done-answers-through-the-installed-release
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every lib/ and scripts/ function that runs the Rust executable for a capability takes it from mj_rust_resolve (ADR 0224, I4618), so a checkout with no build of its own is answered by the installed release of its generation or by a sibling worktree's build exactly as bin/majordomus-cli is, and a case refuses any new direct use of mj_rust_bin's answer."
+why: "Observed on 2026-12-05 in a fresh worktree with no build: every majordomus command answered through the installed release built from ee6581a1e02, whose crate the tree carried unchanged, but `majordomus plan done <id>` refused with 'the runtime that moves an issue is not built at .../target/debug/majordomus, and nothing here moves it a second time'. lib/plan.sh mj_plan_done took mj_rust_bin and tested -x, never mj_rust_resolve, so plan start, verify and evidence worked and done did not; the session had to set MAJORDOMUS_BIN by hand. A grep found twenty more lib/ and scripts/ callers doing the same (recover, the intent binding, the gate plan and judgement, doctor, the skills doctrine, the knowledge schema, the mesh task claim, the start-event hooks, the briefing renderers), each of which ran a stale executable or reported 'not built' where the launcher answered."
+current_state: "lib/rust_bin.sh mj_rust_resolve is the one resolver: MAJORDOMUS_BIN, the tree's current executable, the installed release of the tree's generation, a sibling worktree's build, else exit 12. Only bin/majordomus-cli, scripts/ci/run-plan, scripts/ci/entity-check and scripts/reap-orphans liveness use it; lib/plan.sh, lib/recover.sh, lib/intent_binding.sh, lib/gates.sh, lib/doctor.sh, lib/skills.sh, lib/knowledge.sh, lib/fleet.sh, lib/context.sh, lib/common.sh, lib/capture.sh, three briefing renderers in lib/rust_bin.sh and scripts/reap-orphans record_runtime call mj_rust_bin and test -x. Nothing refuses a new such caller."
+desired_state: "Each of those functions resolves through mj_rust_resolve; plan done and recover say the resolver's notice and, when nothing answers, refuse after the resolver's reason (plan done exit 12, recover its documented 10); best-effort readers stay silent. The callers that legitimately take mj_rust_bin's path (bin/majordomus-env on every cd, the build cache inside a build) carry a declared reason, and test/cases/3958 refuses any other direct use. Case 582 proves plan done moves an issue through a same-generation installed release with no build in the tree."
+scope:
+  - ".ai/repo/project/issues/I5050.yaml"
+  - "lib/plan.sh"
+  - "lib/recover.sh"
+  - "lib/intent_binding.sh"
+  - "lib/gates.sh"
+  - "lib/doctor.sh"
+  - "lib/skills.sh"
+  - "lib/knowledge.sh"
+  - "lib/fleet.sh"
+  - "lib/context.sh"
+  - "lib/common.sh"
+  - "lib/capture.sh"
+  - "lib/rust_bin.sh"
+  - "bin/majordomus-env"
+  - "scripts/reap-orphans"
+  - "test/cases/3958_no_entry_path_or_gate_builds.sh"
+  - "test/cases/582_the_done_guard_holds_in_both_engines.sh"
+non_scope:
+  - "apps/majordomus-cli: the resolver and the capability are unchanged"
+  - "mj_plan_evidence in lib/plan.sh (another worker's newline fix)"
+acceptance_criteria:
+  - "In a tree with no build and an installed release of its generation, `majordomus plan done` on an issue with its evidence moves it to DONE and says it answered through the installed release"
+  - "With no executable answering, plan done exits 12 with the resolver's reason and writes nothing"
+  - "No lib/, bin/ or scripts/ function outside mj_rust_resolve takes mj_rust_bin's answer without a declared reason; case 3958 fails when one does, proven by reverting the fix"
+validation:
+  - "env -u MAJORDOMUS_BIN -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 582_the_done_guard_holds_in_both_engines"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 3958_no_entry_path_or_gate_builds"
+  - "majordomus plan validate"
+evidence_required:
+  - "plan_done_answers_through_the_installed_release"
+  - "no_direct_executable_caller"
+depends_on: []
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05T03:30:51Z
+started_at: 2026-12-05T03:29:59Z
+started_event: sha256:09539bdc8e679d102f43b47d304f0ec9da96bb979a9becb383ccc126045a9c4e
+evidence:
+  - covers: "plan_done_answers_through_the_installed_release"
+    type: test
+    command: "env -u MAJORDOMUS_BIN bash test/run.sh 582_the_done_guard_holds_in_both_engines"
+    result: "ok: done through a same-generation release stand-in with the notice; another generation exits 12 and writes nothing; mutation (lib/plan.sh reverted) fails"
+    commit: 195a894901a141bee418c989c4a2cb49a0cab5db
+    recorded_at: 2026-12-05T03:30:33Z
+  - covers: "no_direct_executable_caller"
+    type: test
+    command: "bash test/run.sh 3958_no_entry_path_or_gate_builds"
+    result: "ok: 3 declared path-only callers, 0 direct; mutation (lib/plan.sh reverted) fails naming lib/plan.sh:550"
+    commit: 195a894901a141bee418c989c4a2cb49a0cab5db
+    recorded_at: 2026-12-05T03:30:51Z

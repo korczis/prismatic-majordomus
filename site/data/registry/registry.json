@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96",
+    "fingerprint": "7158c29c323687c57da423cb52ab8043aa8f520c1b66f2dbdb9ef25dfe366181",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc20713659d0f430d6101a7c96b0506890780c778761317b27e18ad54b715341",
+    "fingerprint": "c472d9f1992e35c13b89b0a41602a54f03fa166af8c17f17a37107ebefb430d3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156724
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113618,7 +113618,7 @@
         "identity": "bin/majordomus-env",
         "path": "bin/majordomus-env",
         "source_class": "entrypoint",
-        "bytes": 4193
+        "bytes": 4445
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-mcp",
@@ -113658,7 +113658,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 170507
+        "bytes": 171095
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -113698,7 +113698,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124325
+        "bytes": 124362
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -113706,7 +113706,7 @@
         "identity": "lib/context.sh",
         "path": "lib/context.sh",
         "source_class": "library",
-        "bytes": 58437
+        "bytes": 58466
       },
       {
         "uri": "majordomus://implementation/lib/context_docs.sh",
@@ -113746,7 +113746,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 121811
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -113778,7 +113778,7 @@
         "identity": "lib/fleet.sh",
         "path": "lib/fleet.sh",
         "source_class": "library",
-        "bytes": 32700
+        "bytes": 32729
       },
       {
         "uri": "majordomus://implementation/lib/gates.sh",
@@ -113786,7 +113786,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 23967
+        "bytes": 24077
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -113818,7 +113818,7 @@
         "identity": "lib/intent_binding.sh",
         "path": "lib/intent_binding.sh",
         "source_class": "library",
-        "bytes": 7001
+        "bytes": 7170
       },
       {
         "uri": "majordomus://implementation/lib/json_scan.awk",
@@ -113850,7 +113850,7 @@
         "identity": "lib/knowledge.sh",
         "path": "lib/knowledge.sh",
         "source_class": "library",
-        "bytes": 121649
+        "bytes": 121678
       },
       {
         "uri": "majordomus://implementation/lib/machine_lock.sh",
@@ -113882,7 +113882,7 @@
         "identity": "lib/plan.sh",
         "path": "lib/plan.sh",
         "source_class": "library",
-        "bytes": 36166
+        "bytes": 36464
       },
       {
         "uri": "majordomus://implementation/lib/plan_json.awk",
@@ -113930,7 +113930,7 @@
         "identity": "lib/recover.sh",
         "path": "lib/recover.sh",
         "source_class": "library",
-        "bytes": 48639
+        "bytes": 48870
       },
       {
         "uri": "majordomus://implementation/lib/rules.sh",
@@ -113954,7 +113954,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 122746
+        "bytes": 123031
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -114002,7 +114002,7 @@
         "identity": "lib/skills.sh",
         "path": "lib/skills.sh",
         "source_class": "library",
-        "bytes": 28124
+        "bytes": 28182
       },
       {
         "uri": "majordomus://implementation/lib/start.sh",
@@ -130141,6 +130141,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5050",
+        "kind": "issue",
+        "identity": "I5050",
+        "title": "plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build",
+        "description": "Every lib/ and scripts/ function that runs the Rust executable for a capability takes it from mj_rust_resolve (ADR 0224, I4618), so a checkout with no build of its own is answered by the installed release of its generation or by a sibling worktree's build exactly as bin/majordomus-cli is, and a case refuses any new direct use of mj_rust_bin's answer.",
+        "path": ".ai/repo/project/issues/I5050.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5247
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144144,7 +144155,7 @@
         "identity": "test/cases/3958_no_entry_path_or_gate_builds.sh",
         "path": "test/cases/3958_no_entry_path_or_gate_builds.sh",
         "source_class": "case",
-        "bytes": 12862
+        "bytes": 14981
       },
       {
         "uri": "majordomus://test/test/cases/3959_the_shared_build_dir_stays_under_its_bound.sh",
@@ -145312,7 +145323,7 @@
         "identity": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "path": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "source_class": "case",
-        "bytes": 9482
+        "bytes": 12747
       },
       {
         "uri": "majordomus://test/test/cases/58_home_path_gate.sh",
@@ -147392,7 +147403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",
