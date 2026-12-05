@@ -265,11 +265,19 @@ pub fn parse_at(bytes: &[u8], clock: u64) -> Result<Envelope, Refusal> {
     Ok(envelope)
 }
 
-/// `host:port` with a numeric port and a non-empty host, nothing more clever. The
-/// endpoint is advisory; this bound only keeps garbage out of listings.
+/// An endpoint a node may advertise: a bare `host:port` with a numeric port, dialed over
+/// plain HTTP, or a URL the mesh declaration accepts ([`super::config::endpoint_shape`]):
+/// `https://host` with an optional port, or `http://host:port`, dialed as written. A
+/// hosted hub behind a TLS front advertises `https://host` (ADR 0220); when this accepted
+/// only `host:port`, every receiver refused the hub's whole advertisement as out of
+/// bounds and no node could link to it (I5017). The endpoint is advisory; this bound only
+/// keeps garbage out of listings.
 fn plausible_authority(text: &str) -> bool {
     if text.len() > 64 {
         return false;
+    }
+    if text.contains("://") {
+        return super::config::endpoint_shape(text, false);
     }
     let Some((host, port)) = text.rsplit_once(':') else {
         return false;
@@ -379,6 +387,58 @@ mod tests {
         envelope.sig = sig;
         let bytes = serde_json::to_vec(&envelope).unwrap();
         assert_eq!(parse(&bytes), Err(Refusal::Bounds));
+    }
+
+    #[test]
+    fn a_url_endpoint_is_accepted_and_a_malformed_one_refused() {
+        let id = identity();
+        let accepted = [
+            "https://hub.example",
+            "https://hub.example:8443",
+            "http://10.0.0.2:8742",
+            "[fd7a:115c::1]:8741",
+        ];
+        for endpoint in accepted {
+            let envelope = advertise(&id, 1, &[endpoint.into()], &[], &[], "1.5.0");
+            let bytes = encode(&envelope).unwrap();
+            assert!(parse(&bytes).is_ok(), "{endpoint} is accepted");
+        }
+        let refused = [
+            "ws://hub.example:80",
+            "https://hub.example/mesh",
+            "http://10.0.0.2",
+            "https://",
+            "hub.example",
+        ];
+        for endpoint in refused {
+            let envelope = advertise(&id, 1, &[endpoint.into()], &[], &[], "1.5.0");
+            let bytes = encode(&envelope).unwrap();
+            assert_eq!(parse(&bytes), Err(Refusal::Bounds), "{endpoint} is refused");
+        }
+    }
+
+    /// The hosted hub's own advertisement, read from the Procfile it is started with, is
+    /// one every receiver accepts: the defect I5017 records was a hub whose `--advertise`
+    /// value made every receiver refuse it.
+    #[test]
+    fn the_hosted_hubs_own_advertisement_is_accepted() {
+        let procfile = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../deploy/gigalixir/Procfile");
+        let text = std::fs::read_to_string(procfile).unwrap();
+        let advertised: Vec<String> = text
+            .split_whitespace()
+            .skip_while(|word| *word != "--advertise")
+            .nth(1)
+            .map(|value| value.split(',').map(String::from).collect())
+            .expect("the Procfile starts the hub with --advertise");
+        assert!(
+            advertised.iter().any(|e| e.starts_with("https://")),
+            "{advertised:?}"
+        );
+        let id = identity();
+        let envelope = advertise(&id, 1, &advertised, &["http".into()], &[], "1.5.0");
+        let bytes = encode(&envelope).unwrap();
+        assert!(parse(&bytes).is_ok(), "{advertised:?} is accepted");
     }
 
     #[test]
