@@ -641,27 +641,13 @@ since a retitle starts no validate run) or a trunk or head that moved since the 
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
 into the trunk, or a tree with no projection, has nothing to judge.
 
-A pull request whose title names the issue it delivers is refused for that title alone
-("I5076: none -> merged, because the pull request's title or branch names it") until its
-committed projection observes its own merge. Retitling it would hide what it delivers, and a
-plain `scripts/derive` at the head cannot help, since the head does not know the merge will
-name the issue. Observe the anticipated merge instead and commit only that file, with a
-subject that names no issue (`chore(site): derive #<n> at its merge commit`):
-
-<!-- majordomus:unrun it judges one open pull request, by its live title, branch and number -->
-```sh
-majordomus plan delivery --at HEAD --merge-title "<live title>" \
-  --merge-branch <head branch> --merge-number <n> --format json > site/data/generated/delivery.json
-MJ_MERGE_TITLE="<live title>" MJ_MERGE_BRANCH=<head branch> MJ_MERGE_NUMBER=<n> \
-  scripts/ci/merge-delivery-check
-```
-
-When the crate of the branch equals a build that already exists, this needs no build:
-`MAJORDOMUS_BIN` names that executable (I5076 infers its commit). On 2026-12-05 #3482 and
-#3478 passed `merge-delivery-check` this way with no build. The projection goes stale again
-at the next trunk move, which
-is why records-only pull requests are better landed together in one top (`docs/INTEGRATION.md`,
-"A records top built by hand").
+Do not satisfy this gate by committing an anticipated projection. A `delivery.json` written
+with `plan delivery --merge-title/--merge-branch/--merge-number` records the source
+`anticipated_merge`. `scripts/generate-site-data --check` regenerates the file with plain
+`plan delivery --at <observed.commit>` and compares it byte for byte, so the site job then
+fails with `STALE site/data/generated/delivery.json` on the diff of that one source. This
+happened on 2026-12-05 to #3482, #3478, #3465 and the records top #3496. The flags are for
+the gate's own reading of a merge, not for the committed file.
 
 ### Where the work is now
 
