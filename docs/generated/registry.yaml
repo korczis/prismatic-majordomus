@@ -65637,7 +65637,7 @@ capabilities:
                 required:
                   - kind
                 description: "Something accepted the connection that does not answer as a Majordomus server, or did\nnot answer within the timeout."
-            description: "Who answers a connection to one port of this machine's loopback address: what a client\non this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is\nbound there (I5040).\n\nmacOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to\nthe more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and\na third repository's `serve ensure` reported a ready server while its clients reached\nanother repository's. So a port is free only when nothing answers on it, and a server is\na checkout's only when the server that answers names that checkout."
+            description: "Who answers a connection to one port of this machine's loopback address: what a client\non this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is\nbound there (I5040).\n\nmacOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to\nthe more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and\na third repository's `serve ensure` reported a ready server while its clients reached\nanother repository's. So a port is free only when nothing answers on it, and a server is\na checkout's only when the server that answers names that checkout.\n\n```\nuse majordomus_cli::lease::Occupant;\n// carried on the wire by its kind\nassert_eq!(serde_json::to_value(Occupant::Stranger).unwrap()[\"kind\"], \"stranger\");\nassert_eq!(serde_json::to_value(Occupant::Nobody).unwrap()[\"kind\"], \"nobody\");\n```"
           ForeignServer:
             type: object
             properties:
@@ -65664,7 +65664,7 @@ capabilities:
                   - string
                   - "null"
                 description: The version it serves.
-            description: "The Majordomus server of another checkout, as its index document describes it: by name and\nbranch, never by path (`http::router`)."
+            description: "The Majordomus server of another checkout, as its index document describes it: by name and\nbranch, never by path (`http::router`).\n\n```\nuse majordomus_cli::lease::{ForeignServer, Occupant};\nlet f: ForeignServer = serde_json::from_str(\n    r#\"{\"repository\":\"x\",\"same_repository\":true,\"linked_worktree\":true}\"#,\n)\n.unwrap();\nassert_eq!(f.branch, None, \"what the server did not say is absent\");\nlet said = Occupant::Majordomus(f).describe().unwrap();\nassert_eq!(said, \"the Majordomus server of another linked worktree of this repository\");\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::server
