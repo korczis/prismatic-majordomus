@@ -2924,23 +2924,72 @@ impl Integrator for ForgeIntegrator<'_> {
                 })?;
             // the derived artifacts of the merge result, regenerated rather than resolved
             let target = root.join("apps/majordomus-cli/target");
-            let derive = Command::new(dir.join("scripts/derive"))
-                .current_dir(&dir)
-                .env_remove("MAJORDOMUS_SHARE")
-                .env("CARGO_TARGET_DIR", &target)
-                .output()
-                .map_err(|e| format!("scripts/derive could not run: {e}"))?;
-            if !derive.status.success() {
-                let _ = git_in(&["merge", "--abort"]);
-                return Err(format!(
-                    "scripts/derive failed: {}",
-                    String::from_utf8_lossy(&derive.stderr)
-                        .lines()
-                        .rev()
-                        .take(3)
-                        .collect::<Vec<_>>()
-                        .join(" | ")
-                ));
+            // under the build floor the derive is not built here: it goes to a declared
+            // offload host, or the act is refused before anything compiles (I5028)
+            let floor = crate::mesh::build_cache::ensure::build_floor_mb();
+            let breach = crate::mesh::build_cache::ensure::below_floor(&target, floor);
+            let declared = match &breach {
+                None => None,
+                Some(_) => crate::app::App::load(&crate::cli::RepoArgs {
+                    repo: Some(root.to_path_buf()),
+                    ..Default::default()
+                })
+                .ok()
+                .and_then(|app| crate::offload::from_objects(&app.index().objects).ok())
+                .flatten(),
+            };
+            match derive_venue(breach.clone(), declared.is_some()) {
+                DeriveVenue::Local => {
+                    let derive = Command::new(dir.join("scripts/derive"))
+                        .current_dir(&dir)
+                        .env_remove("MAJORDOMUS_SHARE")
+                        .env("CARGO_TARGET_DIR", &target)
+                        .output()
+                        .map_err(|e| format!("scripts/derive could not run: {e}"))?;
+                    if !derive.status.success() {
+                        let _ = git_in(&["merge", "--abort"]);
+                        return Err(format!(
+                            "scripts/derive failed: {}",
+                            String::from_utf8_lossy(&derive.stderr)
+                                .lines()
+                                .rev()
+                                .take(3)
+                                .collect::<Vec<_>>()
+                                .join(" | ")
+                        ));
+                    }
+                }
+                DeriveVenue::Refuse(why) => {
+                    let _ = git_in(&["merge", "--abort"]);
+                    return Err(why);
+                }
+                DeriveVenue::Offload => {
+                    let d = declared.expect("an offload venue has a declaration");
+                    // the staged tree is what travels; the derived files come back staged
+                    git_in(&["add", "-A"])?;
+                    let request = crate::offload::run::OffloadRequest {
+                        worktree: dir.clone(),
+                        host: None,
+                        keep: false,
+                    };
+                    if let Err(r) =
+                        crate::offload::run::offload(&d, &request, &mut std::io::stderr())
+                    {
+                        let _ = git_in(&["merge", "--abort"]);
+                        let why = breach.unwrap_or_default();
+                        return Err(match r.code {
+                            crate::offload::run::EXIT_UNAVAILABLE
+                            | crate::offload::run::EXIT_TIMED_OUT => below_floor_refusal(
+                                &why,
+                                &format!("no declared host could take the derive: {}", r.reason),
+                            ),
+                            code => format!(
+                                "the offloaded derive failed (offload exit {code}): {}",
+                                r.reason
+                            ),
+                        });
+                    }
+                }
             }
             git_in(&["add", "-A"])?;
             let mut message = format!("Merge {base} into {} with its derived artifacts regenerated\n\nBrought in by the integrator (majordomus prs) so that the required checks run against master {master}.", a.head_ref);
@@ -3019,6 +3068,45 @@ impl Integrator for ForgeIntegrator<'_> {
             .output();
         result
     }
+}
+
+/// How every refusal of an integration derive below the build floor begins, so that the
+/// act that asked for it can name it (I5028).
+pub const BELOW_BUILD_FLOOR: &str = "below the build floor";
+
+/// Where the integrator's derive of a merge runs (I5028).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DeriveVenue {
+    /// Here: the volume the build writes to has the floor's room, or cannot be measured
+    /// (which the build's own floor does not refuse either).
+    Local,
+    /// Under the floor with a derive-offload host declared: through `majordomus offload`.
+    Offload,
+    /// Under the floor and nowhere to send it: nothing is built here; the refusal, in full.
+    Refuse(String),
+}
+
+/// What the build's floor says of a derive about to run here: `breach` is the floor's own
+/// answer for the volume the build writes to (`build_cache::ensure::below_floor`, the floor
+/// `mj_rust_space_check` holds every build to), and `offload_declared` whether the repository
+/// declares a derive-offload host. Above the floor it runs here; below it, it goes to a
+/// declared host, and with none it is refused and never built here.
+pub fn derive_venue(breach: Option<String>, offload_declared: bool) -> DeriveVenue {
+    match breach {
+        None => DeriveVenue::Local,
+        Some(_) if offload_declared => DeriveVenue::Offload,
+        Some(why) => DeriveVenue::Refuse(below_floor_refusal(
+            &why,
+            "no derive-offload host is declared",
+        )),
+    }
+}
+
+/// The refusal of a derive under the floor that could not be sent elsewhere, with the remedy.
+fn below_floor_refusal(why: &str, offload: &str) -> String {
+    format!(
+        "{BELOW_BUILD_FLOOR}: {why}, and {offload}; nothing was built here. Free space (scripts/reap-orphans --reclaim), declare a reachable host in .ai/repo/offload/ (docs/OFFLOAD.md), or run it where the floor is free; MAJORDOMUS_MIN_FREE_MB=0 lifts the floor"
+    )
 }
 
 /// The trail's word for closing a pull request of this disposition.

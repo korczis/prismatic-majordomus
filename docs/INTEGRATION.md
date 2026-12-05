@@ -824,6 +824,7 @@ reports is then on a `merge=derived` path, which the regeneration settles.
 | relation `carries_master` | nothing to repair: merging it writes its own tree, and its checks judged that tree |
 | `redundant`, `superseded`, relation `contained`, `superseded`, `patch_ids_upstream` or `derived_only` | nothing to repair: cleanup's lane, or a person's |
 | relation `unknown`, a fork's head, armed auto-merge, another base, not open | refused with exit 10 |
+| eligible, but its derive would build below the build floor and no offload host can take it | refused with exit 15 (`--apply` only): nothing is built here |
 
 Without `--apply`, which is the default and is also spelled `--dry-run`, it is a read. It
 decides on the queue of the last recorded observation, as `prs status` and `prs explain` do.
@@ -836,7 +837,15 @@ was ever observed. `prs refresh` observes again. With `--apply` it follows the d
 3. it records `repair_selected` and then `repair_attempted` before anything reaches the
    remote, and does nothing when either line cannot be written;
 4. in a scratch worktree under the common git directory, never the branch's own, it merges
-   the master it decided on, runs `scripts/derive`, and commits with the hooks running;
+   the master it decided on, derives it, and commits with the hooks running. Where the
+   derive runs is the build floor's to say (I5028): the floor every build is held to
+   (`MAJORDOMUS_MIN_FREE_MB`, read by `mj_rust_space_check` in `lib/rust_bin.sh` and by
+   `mesh build-cache`), measured on the volume the build writes to. With that room free it
+   runs `scripts/derive` here; below it, it sends the derive through `majordomus offload`
+   when the repository declares a derive-offload host ([OFFLOAD.md](OFFLOAD.md)), and when
+   none is declared or none can take it, nothing is built here and the act is refused as
+   `below_build_floor`, naming the floor, the free space and the remedy, and `--apply` exits
+   15 (`REFUSED`). `prs drain --refresh` derives by the same act and is held the same way;
 5. it pushes a fast-forward of the head it observed, with a plain push and only while origin
    still serves that head, then records `repaired` with the
    head it pushed, or `repair_refused` with the failure's class.
