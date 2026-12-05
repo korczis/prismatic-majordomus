@@ -3311,6 +3311,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/http/server.rs",
+        "kind": "file",
+        "label": "server.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/http/server.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/http/swagger.rs",
         "kind": "file",
         "label": "swagger.rs",
@@ -4260,6 +4268,14 @@
         "label": "commit-policy",
         "summary": "named by the layer; not an object of this index",
         "source": "scripts/ci/commit-policy",
+        "external": true
+      },
+      {
+        "id": "file:scripts/ci/crate-boundary",
+        "kind": "file",
+        "label": "crate-boundary",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/ci/crate-boundary",
         "external": true
       },
       {
@@ -10098,6 +10114,41 @@
             "mesh",
             "governance",
             "coordination"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0247",
+        "kind": "adr",
+        "label": "adr-0247",
+        "summary": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+        "route": "/cockpit/objects/adr/adr-0247",
+        "source": ".ai/repo/adrs/0247-the-server-runs-on-tokio-and-axum.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-05",
+          "related": [
+            "file:.ai/repo/project/intents/the-server-is-an-async-web-server-with-websockets-and-routes.yaml",
+            "file:.ai/repo/project/milestones/the-server-runs-on-an-async-stack.yaml",
+            "file:.ai/repo/adrs/0002-canonical-capability-registry.md",
+            "file:.ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md",
+            "file:.ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md",
+            "file:.ai/repo/adrs/0142-no-screen-waits-for-a-source.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/project/issues/I2488.yaml",
+            "file:.ai/repo/project/issues/I5059.yaml",
+            "file:apps/majordomus-cli/src/http/server.rs",
+            "file:apps/majordomus-cli/src/http/router.rs",
+            "file:apps/majordomus-cli/src/http/ws.rs",
+            "file:apps/majordomus-cli/src/http/events.rs",
+            "file:scripts/ci/crate-boundary"
+          ],
+          "tags": [
+            "http",
+            "server",
+            "websocket",
+            "runtime",
+            "performance"
           ]
         }
       },
@@ -17260,6 +17311,18 @@
         }
       },
       {
+        "id": "majordomus://critique/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "kind": "critique",
+        "label": "the-server-is-an-async-web-server-with-websockets-and-routes",
+        "summary": "the-server-is-an-async-web-server-with-websockets-and-routes",
+        "route": "/cockpit/objects/critique/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "source": ".ai/repo/project/critiques/the-server-is-an-async-web-server-with-websockets-and-routes.yaml",
+        "facts": {
+          "intent": "the-server-is-an-async-web-server-with-websockets-and-routes",
+          "reviewed_at": "d4aeafdd2ec"
+        }
+      },
+      {
         "id": "majordomus://critique/the-ui-runs-and-explains-the-work",
         "kind": "critique",
         "label": "the-ui-runs-and-explains-the-work",
@@ -23882,6 +23945,30 @@
             "Recording a finish --check forecast event"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "kind": "intent",
+        "label": "the-server-is-an-async-web-server-with-websockets-and-routes",
+        "summary": "The Majordomus server is a best-in-class async web server with WebSockets and declared routes, rewritten progressively in small delivered slices",
+        "route": "/cockpit/objects/intent/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "source": ".ai/repo/project/intents/the-server-is-an-async-web-server-with-websockets-and-routes.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "invariants": [
+            "Every route, OpenAPI operation and WebSocket topic is derived from the capability registry or the native-surface table; none is written by hand (ADR 0004)",
+            "Each slice keeps every existing route, test and client working, and is landed, released, deployed and debriefed before the next one starts",
+            "The default build carries one HTTP stack at every release (ADR 0142)"
+          ],
+          "milestones": [
+            "the-server-runs-on-an-async-stack"
+          ],
+          "non_goals": [
+            "Making capability handlers or the execution store async in this milestone",
+            "An HTTP client library or an async TLS stack in the crate"
+          ],
+          "updated_at": "2026-12-05"
         }
       },
       {
@@ -90224,6 +90311,803 @@
         }
       },
       {
+        "id": "majordomus://issue/I5059",
+        "kind": "issue",
+        "label": "I5059",
+        "summary": "Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract",
+        "route": "/cockpit/objects/issue/i5059",
+        "source": ".ai/repo/project/issues/I5059.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "evidence_required": [
+            "routes_identical_on_both_stacks"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "/events on axum: I5073",
+            "Native axum routes for capabilities: I5060",
+            "Admission past the bound and read deadlines as tower layers: I5061"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/http/mod.rs",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/capability/builtin/server.rs",
+            "apps/majordomus-cli/Cargo.toml",
+            "apps/majordomus-cli/Cargo.lock",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "scripts/ci/crate-boundary",
+            "test/cases/360_the_crate_boundary_is_measured.sh",
+            ".github/workflows/release.yml",
+            ".github/workflows/validate.yml",
+            ".ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md",
+            "docs/generated/cli.md",
+            "docs/generated/cli.json",
+            "docs/generated/cli.yaml",
+            "docs/SURFACES.md",
+            ".ai/repo/project/issues/I5059.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+          ],
+          "slug": "axum-behind-a-feature",
+          "traces": [
+            "https://github.com/korczis/prismatic-majordomus/pull/3427"
+          ],
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks --test http_serve",
+            "scripts/ci/crate-boundary",
+            "bash test/run.sh 360_the_crate_boundary_is_measured",
+            "bin/majordomus-cli generate --check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5060",
+        "kind": "issue",
+        "label": "I5060",
+        "summary": "On axum, every capability route is an axum route generated from the registry's HTTP exposures, rebuilt per repository generation, with today's 404 and 405 answers",
+        "route": "/cockpit/objects/issue/i5060",
+        "source": ".ai/repo/project/issues/I5060.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No /api/v1 path or method literal exists in the axum module; a test refuses one",
+            "Every HTTP-exposed capability answers on axum with the same status, normalised headers and masked body as on tiny_http for its declared example input",
+            "A capability added to a test registry is served on axum without any edit under apps/majordomus-cli/src/http",
+            "A directory generated after the server started is served without a restart on both stacks",
+            "An unclaimed path, a path below a single-path surface and a path routed only for another method answer the same status and body on both stacks (404, 404, 405)"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [
+            "I5059"
+          ],
+          "evidence_required": [
+            "routes_identical_on_both_stacks"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Changing any capability's path, method, input or output",
+            "The OpenAPI document's derivation: I5062"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http/surfaces.rs",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "docs/SURFACES.md",
+            ".ai/repo/project/issues/I5060.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+          ],
+          "slug": "capability-routes-are-generated-axum-routes",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks",
+            "bin/majordomus-cli generate --check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5061",
+        "kind": "issue",
+        "label": "I5061",
+        "summary": "On axum, admission past the bound, read deadlines, origin and remote-caller rules are tower layers, and shutdown and signals keep the lease's semantics",
+        "route": "/cockpit/objects/issue/i5061",
+        "source": ".ai/repo/project/issues/I5061.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "http_busy_probe, http_slow_client, http_host, serve_in_use, serve_lifecycle and mesh_lease_retirement pass on both stacks",
+            "Past 64 concurrent handlers the axum stack answers 503 with Retry-After and still answers the probe",
+            "A request from a foreign origin, a rebinding Host or a remote caller to a local-only page is refused on axum with the same status and body as on tiny_http",
+            "On axum, SIGTERM removes the lease file and the process exits with the signal's status within the stop bound, and stop returns only after the listener refuses connections",
+            "A clippy disallowed-methods list refuses std::thread::sleep and blocking std::sync::mpsc::Receiver::recv inside the axum module"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [
+            "I5059"
+          ],
+          "evidence_required": [
+            "guards_identical_on_both_stacks"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Changing any limit's value: the bound, deadlines and idle window keep their policy keys"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http/deadline.rs",
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/idle.rs",
+            "apps/majordomus-cli/src/lease.rs",
+            "apps/majordomus-cli/src/process.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/tests/http_busy_probe.rs",
+            "apps/majordomus-cli/tests/http_slow_client.rs",
+            "apps/majordomus-cli/tests/http_host.rs",
+            "apps/majordomus-cli/tests/serve_in_use.rs",
+            "apps/majordomus-cli/tests/serve_lifecycle.rs",
+            "apps/majordomus-cli/tests/mesh_lease_retirement.rs",
+            ".ai/repo/project/issues/I5061.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+          ],
+          "slug": "server-guards-are-tower-layers",
+          "updated_at": "2026-12-05"
+        }
+      },
+      {
+        "id": "majordomus://issue/I5062",
+        "kind": "issue",
+        "label": "I5062",
+        "summary": "REST: OpenAPI and Swagger are derived from the one route table the axum router is built from, and responses are compressed and conditional",
+        "route": "/cockpit/objects/issue/i5062",
+        "source": ".ai/repo/project/issues/I5062.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The axum router's path and method set equals the OpenAPI document's, by test",
+            "bin/majordomus-cli generate --check passes, and the published openapi.json on majordomus.dev is unchanged in its paths",
+            "A GET with Accept-Encoding: br answers a br body that decodes to the uncompressed body",
+            "A GET with the ETag of an unchanged read answers 304 with no body"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "OpenAPI is derived from the registry by http/openapi.rs independently of how routes are matched; no compression; no conditional responses.",
+          "depends_on": [
+            "I5060"
+          ],
+          "evidence_required": [
+            "openapi_equals_router"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Changing the OpenAPI document's content for the tiny_http stack"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/openapi.rs",
+            "apps/majordomus-cli/src/http/swagger.rs",
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "docs/SURFACES.md",
+            ".ai/repo/project/issues/I5062.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+          ],
+          "slug": "openapi-from-the-route-table",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks",
+            "bin/majordomus-cli generate --check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5063",
+        "kind": "issue",
+        "label": "I5063",
+        "summary": "One WebSocket hub: on the protocol follow.rs already speaks, a client also subscribes, unsubscribes and resumes topics on one /events socket, and the channel cap is a measured policy key",
+        "route": "/cockpit/objects/issue/i5063",
+        "source": ".ai/repo/project/issues/I5063.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every existing /events URL form answers the same frames on axum as on tiny_http, and the existing socket.js tests and cases 3382, 3383 and 3409 pass against an axum server unchanged",
+            "On one socket a client subscribes to two topics, unsubscribes from one and resumes the other from its cursor after a reconnect, without a gap or a duplicate",
+            "stream.lagged keeps its meaning (skip to the newest snapshot, keep the connection), proven by a client that stops reading while another on the same topic receives every frame on time",
+            "http.live.max_connections is a policy key; 1024 idle subscribers on one axum process hold no more than the runtime's worker threads plus one forwarder per topic",
+            "docs/EXECUTIONS.md documents the client frames, the baseline protocol and the cap"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "After I5073 /events answers on axum through a byte bridge, one blocking task per stream; client frames are drained and ignored; the cap is the constant 64.",
+          "depends_on": [
+            "I5061",
+            "I5073"
+          ],
+          "desired_state": "apps/majordomus-cli/src/http/hub.rs owns topics, connections and bounded queues; existing clients see no difference; new clients use the client frames; the cap is a policy key.",
+          "evidence_required": [
+            "hub_subscribe_resume_lag"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Topics derived from capability declarations: I5065",
+            "Browser and terminal clients: I5066, I5067"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/http/hub.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/http/follow.rs",
+            "apps/majordomus-cli/src/http/ws.rs",
+            "apps/majordomus-cli/src/http/axum.rs",
+            ".ai/repo/policy.yaml",
+            "apps/majordomus-cli/tests/cov_runtime_b_http_channel.rs",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "docs/EXECUTIONS.md",
+            ".ai/repo/project/issues/I5063.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "one-websocket-hub",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test cov_runtime_b_http_channel --test http_stacks",
+            "bash test/run.sh 3382_the_monitor_is_pushed"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5064",
+        "kind": "issue",
+        "label": "I5064",
+        "summary": "MCP over HTTP runs as a native axum route and gains the Streamable HTTP GET stream, so an HTTP client is told when the registry or the board changes",
+        "route": "/cockpit/objects/issue/i5064",
+        "source": ".ai/repo/project/issues/I5064.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "mcp_conformance_http, mcp_transport_bounds and mcp_shared pass on both stacks",
+            "A GET /mcp with a session id receives notifications/tools/list_changed after the registry reloads and a peers notification after another client announces",
+            "A stdio client through the bridge still sees listChanged: false and works against an axum server",
+            "docs/MCP.md documents the GET stream, which notifications it carries and that stdio sessions do not receive them yet"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "/mcp: POST and DELETE only, GET is 405; initialize advertises listChanged: false (mcp/protocol.rs:356-357).",
+          "depends_on": [
+            "I5060",
+            "I5063"
+          ],
+          "desired_state": "/mcp on axum answers POST and DELETE identically and GET with an SSE stream of notifications for the session; the stdio bridge works unchanged against both stacks.",
+          "evidence_required": [
+            "mcp_get_stream_notifies"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Relaying notifications through the stdio bridge (mcp/bridge.rs): a follow-up issue once this lands"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/mcp.rs",
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/tests/mcp_conformance_http.rs",
+            "apps/majordomus-cli/tests/mcp_transport_bounds.rs",
+            "apps/majordomus-cli/tests/mcp_shared.rs",
+            "docs/MCP.md",
+            ".ai/repo/project/issues/I5064.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "mcp-streamable-http-on-axum",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test mcp_conformance_http --test mcp_transport_bounds --test mcp_shared"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5065",
+        "kind": "issue",
+        "label": "I5065",
+        "summary": "A capability declares a stream, and the hub's topics are derived from those declarations: dashboard.overview and mesh.overview are pushed when the journaled telemetry changes",
+        "route": "/cockpit/objects/issue/i5065",
+        "source": ".ai/repo/project/issues/I5065.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Gate: I5057 is on master and mesh.overview (PR #3427) is on master before this slice's PR is opened; until then the slice may land dashboard.overview alone",
+            "A capability's stream declaration is canonical in capability! and appears in the registry, OpenAPI (x-stream) and the MCP descriptor through majordomus generate, with generate --check refusing drift",
+            "The hub serves a topic for every declared stream and none that is not declared, by test",
+            "dashboard.overview and mesh.overview are pushed to a subscriber within one telemetry tick after the journaled telemetry changes, and not otherwise",
+            "docs/CAPABILITIES.md documents the declaration"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [
+            "I5063"
+          ],
+          "evidence_required": [
+            "topics_derived_from_declarations"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Building the telemetry journal itself: that is I5057 (peer p3)",
+            "Clients: I5066 and I5067"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/handler.rs",
+            "apps/majordomus-cli/src/capability/model.rs",
+            "apps/majordomus-cli/src/capability/registry.rs",
+            "apps/majordomus-cli/src/capability/builtin/dashboard.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/mcp/surface.rs",
+            "apps/majordomus-cli/src/http/hub.rs",
+            "apps/majordomus-cli/src/http/openapi.rs",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "docs/generated/registry.json",
+            "docs/generated/openapi.json",
+            "docs/CAPABILITIES.md",
+            ".ai/repo/project/issues/I5065.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "topics-are-declared-by-capabilities",
+          "traces": [
+            "https://github.com/korczis/prismatic-majordomus/pull/3427"
+          ],
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bin/majordomus-cli generate --check",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5066",
+        "kind": "issue",
+        "label": "I5066",
+        "summary": "/ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, stop polling, and say reconnecting in the liveness words they already use",
+        "route": "/cockpit/objects/issue/i5066",
+        "source": ".ai/repo/project/issues/I5066.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "current_state": "socket.js in /ui and the Cockpit open one one-way /events URL per concern; monitor.js and observatory.js poll.",
+          "depends_on": [
+            "I5065"
+          ],
+          "evidence_required": [
+            "ui_follows_one_socket"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Redesigning any page: markup stays on Flowbite Pro as it is"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "share/ui/socket.js",
+            "share/cockpit/socket.js",
+            "share/ui/live.js",
+            "share/ui/observatory.js",
+            "share/cockpit/monitor.js",
+            "share/cockpit/peers.js",
+            "share/cockpit/executions.js",
+            "scripts/cockpit-assets",
+            "scripts/lib/cockpit-socket.test.mjs",
+            "test/cases/3382_the_monitor_is_pushed.sh",
+            "test/cases/3383_the_peers_screen_follows_the_blackboard.sh",
+            "test/cases/3409_the_cockpit_reconnects_within_a_bound.sh",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/COCKPIT.md",
+            ".ai/repo/project/issues/I5066.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "ui-and-cockpit-follow-one-socket",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "node --test scripts/lib/cockpit-socket.test.mjs",
+            "bash test/run.sh 3409_the_cockpit_reconnects_within_a_bound"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5067",
+        "kind": "issue",
+        "label": "I5067",
+        "summary": "The terminal and the CLI followers read the hub: monitor --follow, mesh top and majordomus tui subscribe over a sync WebSocket client instead of re-reading on an interval",
+        "route": "/cockpit/objects/issue/i5067",
+        "source": ".ai/repo/project/issues/I5067.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "monitor --follow against an axum server prints a signal within 1 s of its publication with --interval 30, and does no capability read while nothing is published",
+            "monitor --follow --until merged --match '#<pr>' exits on the event",
+            "With no reachable server, monitor --follow says it is reading on an interval and still works",
+            "Gate: once PR #3427 is on master, a pseudo-terminal test of mesh top redraws on a published frame"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "monitor --follow sleeps --interval between reads; mesh top reads mesh.overview on a timer (PR #3427); majordomus tui is planned (I5043, I5044) with a live feed of its own.",
+          "depends_on": [
+            "I5063"
+          ],
+          "desired_state": "monitor --follow, mesh top and majordomus tui subscribe and redraw on frames; the fallback is visible.",
+          "evidence_required": [
+            "cli_follows_the_hub"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "The TUI's screens and renderer (I5042-I5046): this slice gives them the feed, and wires mesh top and majordomus tui only once PR #3427 and I5044 are on master"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/src/monitor/mod.rs",
+            "apps/majordomus-cli/src/http/client_ws.rs",
+            "apps/majordomus-cli/tests/monitor_follow_ws.rs",
+            "docs/MONITOR.md",
+            ".ai/repo/project/issues/I5067.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "terminal-and-cli-follow-the-hub",
+          "traces": [
+            "https://github.com/korczis/prismatic-majordomus/pull/3427"
+          ],
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test monitor_follow_ws"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5068",
+        "kind": "issue",
+        "label": "I5068",
+        "summary": "Mesh hub endpoints on axum: the slots I4929 gives the signed routes are tower layers declared on the capabilities, a relay holds no thread per pair, and two hubs are run on it",
+        "route": "/cockpit/objects/issue/i5068",
+        "source": ".ai/repo/project/issues/I5068.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "mesh, mesh_sync_bound, mesh_trust_root and mesh_cooperation pass on both stacks",
+            "Under 500 concurrent unsigned reads, a signed sync round still completes within its deadline on axum (a test)",
+            "A node whose hub runs axum links with a node whose hub runs tiny_http in both directions",
+            "majordomus mesh peers, read on two enrolled machines after their hubs are restarted on a featured build with --http-stack axum, lists every online node linked"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "Mesh routes are /api/v1 capabilities answered through Router::handle, sharing the handler bound with every other request except where I4929 gives them slots.",
+          "depends_on": [
+            "I4929",
+            "I5061"
+          ],
+          "desired_state": "On axum, mesh routes run under their own declared limits; the mesh link, sync, relay, cooperation and trust tests pass on both stacks; a hub on axum links with hubs still on tiny_http.",
+          "evidence_required": [
+            "mesh_routes_have_slots"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "The signed protocol, the journal and trust: unchanged",
+            "TLS: a hosted hub's TLS stays the platform's (ADR 0220)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/tests/mesh.rs",
+            "apps/majordomus-cli/tests/mesh_sync_bound.rs",
+            "apps/majordomus-cli/tests/mesh_trust_root.rs",
+            "apps/majordomus-cli/tests/mesh_cooperation.rs",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I5068.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+          ],
+          "slug": "mesh-hub-endpoints-on-axum",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test mesh --test mesh_sync_bound --test mesh_trust_root --test mesh_cooperation",
+            "majordomus mesh doctor"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5069",
+        "kind": "issue",
+        "label": "I5069",
+        "summary": "The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile (I2488's measurement)",
+        "route": "/cockpit/objects/issue/i5069",
+        "source": ".ai/repo/project/issues/I5069.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "One bench target times the same four routes on both stacks, with 0, 64, 256 and 1024 idle subscribers, and its result is committed with the commit, the host and the build profile",
+            "The result states binary size and release build time for both",
+            "docs/PERFORMANCE.md carries the comparison as a figure regenerated from the committed data, and just derive-check refuses a stale one",
+            "The axum budgets are system.http.* keys and majordomus bench --check refuses a run over them"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "benches/routes.rs and bench/runner.rs time routes on tiny_http only; no stream load; I2488 open since 2026-10-12.",
+          "depends_on": [
+            "I5060",
+            "I5063"
+          ],
+          "desired_state": "majordomus bench system.http runs both stacks; the committed result and docs/PERFORMANCE.md's figure (derived from it) show the comparison; bench --check holds the budgets.",
+          "evidence_required": [
+            "http_stack_benchmark_results"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Tuning: a regression found here is a new issue against the slice that caused it"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "deep-work",
+          "scope": [
+            "apps/majordomus-cli/src/bench/system.rs",
+            "apps/majordomus-cli/src/bench/runner.rs",
+            "apps/majordomus-cli/benches/routes.rs",
+            ".ai/repo/benchmarks/rust/policy.yaml",
+            ".ai/repo/benchmarks/rust/system-http.json",
+            "docs/PERFORMANCE.md",
+            ".ai/repo/project/issues/I5069.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-move-is-measured"
+          ],
+          "slug": "the-two-stacks-are-measured",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "majordomus bench system.http --profile quick --no-write",
+            "majordomus bench --check",
+            "just derive-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5070",
+        "kind": "issue",
+        "label": "I5070",
+        "summary": "axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket",
+        "route": "/cockpit/objects/issue/i5070",
+        "source": ".ai/repo/project/issues/I5070.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Without a feature flag, majordomus serve runs axum and the whole suite passes; with --features tiny-http the HTTP tests pass on tiny_http",
+            "The image smoke completes an MCP initialize on /mcp and a WebSocket subscribe on /events against the image built from the PR",
+            "served.observe reports, for the hosted deployment and for each online node's hub, the released commit and http_stack axum",
+            "majordomus mesh peers lists every online node on the released version",
+            "I2488 carries its completion with evidence pointing at I5069's committed result"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "tiny_http is the default; axum is compiled with --features axum-server (I5059-I5073).",
+          "depends_on": [
+            "I5061",
+            "I5062",
+            "I5064",
+            "I5066",
+            "I5068",
+            "I5069"
+          ],
+          "evidence_required": [
+            "axum_served_in_production"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Removing tiny_http: I5072"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/Cargo.toml",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/capability/builtin/served.rs",
+            ".github/actions/image-smoke/action.yml",
+            ".github/workflows/docker-image.yml",
+            ".github/workflows/validate.yml",
+            ".ai/repo/project/issues/I2488.yaml",
+            "docs/SURFACES.md",
+            "docs/DISTRIBUTION.md",
+            ".ai/repo/project/issues/I5070.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone",
+            "the-server-is-an-async-web-server-with-websockets-and-routes#the-move-is-measured"
+          ],
+          "slug": "axum-is-the-default",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bash test/run.sh",
+            "majordomus served",
+            "majordomus mesh peers"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5071",
+        "kind": "issue",
+        "label": "I5071",
+        "summary": "Docs, the README landing and the site's main page tell the async server, with its route table and its measurement as figures derived from the repository",
+        "route": "/cockpit/objects/issue/i5071",
+        "source": ".ai/repo/project/issues/I5071.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A search of docs, README and site sources finds tiny_http only in history and ADRs",
+            "The homepage and README section's figures are regenerated from repository data and a stale figure fails the check in CI",
+            "A Playwright probe of the published homepage finds the section by its heading and its figures by their accessible names"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "docs describe tiny_http and the one-way /events channel (docs/EXECUTIONS.md); the homepage and README do not mention the server's stack or its live streams.",
+          "depends_on": [
+            "I5070"
+          ],
+          "evidence_required": [
+            "async_server_documented"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Rewriting an ADR's decision: an older ADR gains a pointer, its text stays as recorded"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "docs/SURFACES.md",
+            "docs/EXECUTIONS.md",
+            "docs/MCP.md",
+            "docs/PERFORMANCE.md",
+            "README.md",
+            "site/data/homepage.toml",
+            "site/templates/index.html",
+            ".ai/repo/adrs/0002-canonical-capability-registry.md",
+            ".ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md",
+            ".ai/repo/adrs/0142-no-screen-waits-for-a-source.md",
+            ".ai/repo/project/issues/I5071.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+          ],
+          "slug": "the-async-server-is-told",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "just derive-check",
+            "scripts/pages verify --url https://majordomus.dev --commit <the release commit>"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5072",
+        "kind": "issue",
+        "label": "I5072",
+        "summary": "tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary refuses tiny_http again",
+        "route": "/cockpit/objects/issue/i5072",
+        "source": ".ai/repo/project/issues/I5072.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Cargo.lock carries no tiny_http, and crate-boundary and case 360 refuse it",
+            "http/ws.rs and http/deadline.rs's sweeper do not exist, and no test or document names --http-stack",
+            "The whole suite passes, and the production checks of I5070 pass on the release that carries the removal"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "axum is the default; tiny_http is behind the non-default tiny-http feature (I5070) and used by three test fixtures.",
+          "depends_on": [
+            "I5070"
+          ],
+          "desired_state": "One stack; the URL protocol of /events still answers (it is part of the hub's contract); the binary carries one HTTP server.",
+          "evidence_required": [
+            "one_http_stack"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Changing the /events URL protocol or any frame shape"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/http/ws.rs",
+            "apps/majordomus-cli/src/http/deadline.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/http/follow.rs",
+            "apps/majordomus-cli/src/http/mod.rs",
+            "apps/majordomus-cli/src/commands/serve.rs",
+            "apps/majordomus-cli/src/commands/monitor.rs",
+            "apps/majordomus-cli/src/worktree/liveness.rs",
+            "apps/majordomus-cli/src/bench/runner.rs",
+            "apps/majordomus-cli/Cargo.toml",
+            "apps/majordomus-cli/Cargo.lock",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "scripts/ci/crate-boundary",
+            "test/cases/360_the_crate_boundary_is_measured.sh",
+            "docs/SURFACES.md",
+            "docs/generated/cli.md",
+            ".ai/repo/project/issues/I5072.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+          ],
+          "slug": "tiny-http-is-removed",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "scripts/ci/crate-boundary",
+            "bash test/run.sh 360_the_crate_boundary_is_measured",
+            "bash test/run.sh"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5073",
+        "kind": "issue",
+        "label": "I5073",
+        "summary": "On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks",
+        "route": "/cockpit/objects/issue/i5073",
+        "source": ".ai/repo/project/issues/I5073.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "current_state": "After I5059 the axum stack answers every HTTP route; /events is refused on it.",
+          "depends_on": [
+            "I5059"
+          ],
+          "evidence_required": [
+            "events_identical_on_both_stacks"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Reading client frames, new topics, the lag rule: I5063"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/axum.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/http/follow.rs",
+            "apps/majordomus-cli/src/http/ws.rs",
+            "apps/majordomus-cli/tests/http_stacks.rs",
+            "apps/majordomus-cli/tests/cov_runtime_b_http_channel.rs",
+            ".ai/repo/project/issues/I5073.yaml"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "events-on-axum-through-a-bridge",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks --test cov_runtime_b_http_channel"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -100436,6 +101320,59 @@
           "updated_at": "2026-10-18",
           "validation": [
             "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "milestone",
+        "label": "the-server-runs-on-an-async-stack",
+        "summary": "The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices",
+        "route": "/cockpit/objects/milestone/the-server-runs-on-an-async-stack",
+        "source": ".ai/repo/project/milestones/the-server-runs-on-an-async-stack.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "routes_identical_on_both_stacks",
+            "http_stack_benchmark_results",
+            "axum_served_in_production"
+          ],
+          "non_scope": [
+            "Making capability handlers, Context, the execution store or git reads async: they stay blocking behind spawn_blocking (ADR 0247, decision 4).",
+            "An HTTP client library, an async TLS stack or OpenSSL: TLS of a hosted hub stays the platform's (ADR 0220).",
+            "The terminal's own loop: it stays std threads per ADR 0245 and reads the hub through the sync tungstenite client.",
+            "The mesh's signed protocol, its journal and its trust: only the transport under them moves."
+          ],
+          "order": 580,
+          "priority": "p1",
+          "risks": [
+            "PR #3427 (ADR 0245) amends scripts/ci/crate-boundary at the same time; the slice that lands second merges the allow-lists.",
+            "tokio and axum add build time and binary size on a machine often under the 45 GiB build floor; slices build through majordomus offload or CI.",
+            "A blocking call on a runtime thread would stall every stream; tokio owns sockets and fan-out only, and handlers run on spawn_blocking behind the existing bound of 64."
+          ],
+          "scope": [
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/Cargo.toml",
+            "apps/majordomus-cli/Cargo.lock",
+            "scripts/ci/crate-boundary",
+            "share/ui",
+            "share/cockpit",
+            "docs/SURFACES.md",
+            "docs/MCP.md",
+            "docs/EXECUTIONS.md",
+            "docs/PERFORMANCE.md",
+            "README.md",
+            "site/templates/index.html"
+          ],
+          "slug": "the-server-runs-on-an-async-stack",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bin/majordomus plan validate",
+            "scripts/ci/crate-boundary",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
           ]
         }
       },
@@ -135328,6 +136265,81 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0247",
+        "target": "file:apps/majordomus-cli/src/http/events.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "file:apps/majordomus-cli/src/http/router.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "file:apps/majordomus-cli/src/http/server.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "file:apps/majordomus-cli/src/http/ws.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "file:scripts/ci/crate-boundary",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://adr/adr-0002",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://adr/adr-0032",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://adr/adr-0033",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://adr/adr-0142",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://intent/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://issue/I2488",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://issue/I5059",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0247",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -141263,6 +142275,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/the-ui-runs-and-explains-the-work",
         "target": "kind:critique",
         "kind": "is_a"
@@ -143804,6 +144821,11 @@
       },
       {
         "source": "majordomus://intent/the-product-shows-what-it-caught",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/the-server-is-an-async-web-server-with-websockets-and-routes",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -163748,6 +164770,271 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5059",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5059",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5060",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5060",
+        "target": "majordomus://issue/I5059",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5060",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5061",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5061",
+        "target": "majordomus://issue/I5059",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5061",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5062",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5062",
+        "target": "majordomus://issue/I5060",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5062",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5063",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5063",
+        "target": "majordomus://issue/I5061",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5063",
+        "target": "majordomus://issue/I5073",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5063",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5064",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5064",
+        "target": "majordomus://issue/I5060",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5064",
+        "target": "majordomus://issue/I5063",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5064",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5065",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5065",
+        "target": "majordomus://issue/I5063",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5065",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5066",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5066",
+        "target": "majordomus://issue/I5065",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5066",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5067",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5067",
+        "target": "majordomus://issue/I5063",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5067",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5068",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5068",
+        "target": "majordomus://issue/I4929",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5068",
+        "target": "majordomus://issue/I5061",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5068",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5069",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5069",
+        "target": "majordomus://issue/I5060",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5069",
+        "target": "majordomus://issue/I5063",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5069",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5061",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5062",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5064",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5066",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5068",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://issue/I5069",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5070",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5071",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5071",
+        "target": "majordomus://issue/I5070",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5071",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5072",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5072",
+        "target": "majordomus://issue/I5070",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5072",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5073",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5073",
+        "target": "majordomus://issue/I5059",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5073",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165726,6 +167013,11 @@
         "source": "majordomus://milestone/the-runtime-supervises-itself",
         "target": "majordomus://milestone/runtime-lifecycle",
         "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "target": "kind:milestone",
+        "kind": "is_a"
       },
       {
         "source": "majordomus://milestone/the-session-domain-is-written-once",
@@ -177079,8 +178371,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4768,
-      "edges": 10770,
+      "nodes": 4789,
+      "edges": 10841,
       "acyclic": false,
       "truncated": false
     }
