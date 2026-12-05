@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "0592afcfae3eb62876d4f54aad84a73f3133c3c587299514eb53209714d3696d",
+  "fingerprint": "ddd4f76713cff14f4807a2dd1ef533f16c56f4a2b8422671240071826bc177fa",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13794,7 +13794,7 @@
         },
         {
           "name": "issue",
-          "objects": 1430
+          "objects": 1431
         },
         {
           "name": "intent",
@@ -13806,7 +13806,7 @@
         },
         {
           "name": "critique",
-          "objects": 44
+          "objects": 45
         }
       ],
       "rule_refs": [
@@ -14004,11 +14004,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1655,
+        "mcp_resources": 1657,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1652,
+        "objects": 1654,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17910,7 +17910,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (44)",
+        "title": "critique (45)",
         "features": [
           "planning"
         ]
@@ -17966,7 +17966,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1430)",
+        "title": "issue (1431)",
         "features": [
           "planning"
         ]
@@ -19026,17 +19026,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4294,
+    "capabilities": 4296,
     "builtin": 240,
-    "declarative": 4054,
+    "declarative": 4056,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4112,
+    "mcp_resources": 4114,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4054,
+    "objects": 4056,
     "by_kind": {
       "adr": 173,
       "application": 5,
@@ -19045,7 +19045,7 @@
       "claim": 251,
       "command": 32,
       "context": 39,
-      "critique": 44,
+      "critique": 45,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -19055,7 +19055,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 49,
-      "issue": 1430,
+      "issue": 1431,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 123,

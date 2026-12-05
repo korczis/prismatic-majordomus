@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "e0b936b98d76f458c48db1be7c1085d12a0d8b78a070f2e45c9914a1598f0a83",
+    "fingerprint": "1deeb45d3e0d96e8e41bfb021fbeece2787d012ceeee5e55986cd761f94e014a",
     "summary": {
-      "total": 4294,
+      "total": 4296,
       "builtin": 240,
-      "declarative": 4054,
+      "declarative": 4056,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4054
+        "resource": 4056
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4064
+        "implemented": 4066
       },
       "mcp_tools": 220,
-      "mcp_resources": 4112,
+      "mcp_resources": 4114,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101579,7 +101579,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 44,
+        "capabilities": 45,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1430,
+        "capabilities": 1431,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d60f45e52c80705e62ad0f8a88f70031d2712caa355a3bec411a350ee91898fb",
+    "fingerprint": "06940014487e4ce9ef989db1cc9ecaf86986e307102128edc9a3e559ef710978",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102799,7 +102799,7 @@
       "claim": 251,
       "command": 32,
       "context": 39,
-      "critique": 44,
+      "critique": 45,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 49,
-      "issue": 1430,
+      "issue": 1431,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 123,
@@ -105630,7 +105630,7 @@
         "path": ".ai/repo/adrs/0247-the-server-runs-on-tokio-and-axum.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 12269,
+        "bytes": 15476,
         "tags": [
           "http",
           "server",
@@ -109654,6 +109654,17 @@
         "bytes": 17524
       },
       {
+        "uri": "majordomus://critique/the-server-is-an-async-web-server-with-websockets-and-routes",
+        "kind": "critique",
+        "identity": "the-server-is-an-async-web-server-with-websockets-and-routes",
+        "title": "the-server-is-an-async-web-server-with-websockets-and-routes",
+        "description": "d4aeafdd2ec",
+        "path": ".ai/repo/project/critiques/the-server-is-an-async-web-server-with-websockets-and-routes.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 10416
+      },
+      {
         "uri": "majordomus://critique/the-ui-runs-and-explains-the-work",
         "kind": "critique",
         "identity": "the-ui-runs-and-explains-the-work",
@@ -110537,7 +110548,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157699
+        "bytes": 157840
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114558,7 +114569,7 @@
         "path": ".ai/repo/project/intents/the-server-is-an-async-web-server-with-websockets-and-routes.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4838
+        "bytes": 4892
       },
       {
         "uri": "majordomus://intent/the-site-is-always-fully-multilingual",
@@ -130173,34 +130184,34 @@
         "uri": "majordomus://issue/I5059",
         "kind": "issue",
         "identity": "I5059",
-        "title": "majordomus serve --http-stack axum answers every route through the existing router on tokio, and /events over axum's WebSocket",
-        "description": "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, selectable with serve --http-stack axum (and MAJORDOMUS_HTTP_STACK=axum), that answers every route by handing the request to the existing transport-neutral http::Router::handle on spawn_blocking, and serves the /events live channel over axum's WebSocket from the same execution store subscription. tiny_http stays the default.",
+        "title": "Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract",
+        "description": "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, compiled only with the non-default cargo feature axum-server and selected with serve --http-stack axum (or MAJORDOMUS_HTTP_STACK=axum). Every HTTP request goes through one fallback handler that converts to http::Request, runs Router::handle on spawn_blocking behind a semaphore of MAX_HANDLERS, and converts back, keeping the wire contract http/server.rs gives today: HEAD as GET without a body, 413 past MAX_BODY_BYTES, Cache-Control: no-store by default, Content-Length on every response, and the idle accounting (note_request, OPEN_CHANNELS, the probe header) the idle timer reads. /events is not served on axum yet (I5073); the default build is unchanged.",
         "path": ".ai/repo/project/issues/I5059.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4321
+        "bytes": 5460
       },
       {
         "uri": "majordomus://issue/I5060",
         "kind": "issue",
         "identity": "I5060",
-        "title": "On axum, every capability route is an axum route generated in one loop over the registry's HTTP exposures",
-        "description": "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. Nothing is written per route.",
+        "title": "On axum, every capability route is an axum route generated from the registry's HTTP exposures, rebuilt per repository generation, with today's 404 and 405 answers",
+        "description": "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. The router is rebuilt (or swapped behind an ArcSwap) whenever the repository generation changes, as Router's served Memo is today, and the 404/405 rules are kept: the root surface owns every unclaimed path, a single-path surface answers 404 below its mount, and a path another method routes answers 405 with today's body.",
         "path": ".ai/repo/project/issues/I5060.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2794
+        "bytes": 3498
       },
       {
         "uri": "majordomus://issue/I5061",
         "kind": "issue",
         "identity": "I5061",
-        "title": "On axum, admission, read deadlines, origin and remote-caller rules, idle accounting and the lease probe are tower layers with the meaning they have today",
-        "description": "Carry every guard of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), the foreign-origin, DNS-rebinding and local-only-page refusals (I2151, ADR 0126, ADR 0220 decision 4), idle accounting of requests and open channels (I2131), the cheap liveness probe the lease asks (I2700) and graceful shutdown that unlinks the lease.",
+        "title": "On axum, admission past the bound, read deadlines, origin and remote-caller rules are tower layers, and shutdown and signals keep the lease's semantics",
+        "description": "Carry the remaining guards of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 with Retry-After past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), and the foreign-origin, DNS-rebinding, local-only-page and remote-caller refusals (I2151, ADR 0126, ADR 0220 decision 4) as layers per route group. Shutdown follows ADR 0247 decision 7: no tokio signal feature, the lease's libc handlers stay the only ones, shutdown is driven by lease::stop_requested, Runtime::shutdown_timeout bounds in-flight work at Running::stop's 30 s, hub connections get a close frame, and the listener refuses connections before stop returns. When this lands, majordomus mcp may elect an axum shared server.",
         "path": ".ai/repo/project/issues/I5061.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3092
+        "bytes": 4120
       },
       {
         "uri": "majordomus://issue/I5062",
@@ -130211,117 +130222,128 @@
         "path": ".ai/repo/project/issues/I5062.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2530
+        "bytes": 2553
       },
       {
         "uri": "majordomus://issue/I5063",
         "kind": "issue",
         "identity": "I5063",
-        "title": "One WebSocket hub: a client subscribes to, unsubscribes from and resumes topics on one /events socket, and a lagging client never slows another",
-        "description": "On axum, /events becomes a bidirectional hub: the server reads client frames (subscribe, unsubscribe, resume with a cursor per topic) as well as the URL protocol of ADR 0033 and follow.rs, which stays valid; each topic (executions, blackboard, monitor signals) is a tokio broadcast channel fed by one blocking forwarder from its existing std::sync::mpsc producer; each connection has a bounded queue, and a client that lags is sent stream.lagged with the cursor to resume from.",
+        "title": "One WebSocket hub: on the protocol follow.rs already speaks, a client also subscribes, unsubscribes and resumes topics on one /events socket, and the channel cap is a measured policy key",
+        "description": "On axum, /events becomes a bidirectional hub. The baseline is the protocol follow.rs and events.rs speak today, kept byte for byte: the URL forms, epoch and cursor resume, stream.resync, reads shared per generation, slow-client isolation and stream.lagged with its present meaning (skip to the newest snapshot, keep the connection). Added: client frames subscribe, unsubscribe and resume (a cursor per topic) on one socket. Each topic (executions, blackboard, monitor signals) is a tokio broadcast channel fed by one blocking forwarder from its std::sync::mpsc producer, the producers write messages to a sink instead of RFC 6455 bytes, and MAX_CONNECTIONS (64, events.rs:74) becomes the policy key http.live.max_connections, 64 on tiny_http and on axum the value I5069 measures (1024 until then in the featured build only).",
         "path": ".ai/repo/project/issues/I5063.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3109
+        "bytes": 4013
       },
       {
         "uri": "majordomus://issue/I5064",
         "kind": "issue",
         "identity": "I5064",
-        "title": "MCP over HTTP runs natively on axum and gains the Streamable HTTP GET stream, so a client is told when the registry or the board changes",
-        "description": "Serve /mcp natively on axum (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063).",
+        "title": "MCP over HTTP runs as a native axum route and gains the Streamable HTTP GET stream, so an HTTP client is told when the registry or the board changes",
+        "description": "Serve /mcp as a native axum route (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, as SSE carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063); initialize advertises listChanged: true to an HTTP client that may open the stream. Stdio clients reached through mcp/bridge.rs keep listChanged: false in this slice, and the record says so.",
         "path": ".ai/repo/project/issues/I5064.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2555
+        "bytes": 3143
       },
       {
         "uri": "majordomus://issue/I5065",
         "kind": "issue",
         "identity": "I5065",
         "title": "A capability declares a stream, and the hub's topics are derived from those declarations: dashboard.overview and mesh.overview are pushed when the journaled telemetry changes",
-        "description": "Add a stream declaration to capability! (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read (I5057, announced by peer p3: \\\"telemetry is journaled once\\\") changes, instead of being re-read on each page load.",
+        "description": "Add a stream declaration to the capability! macro (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read of I5057 (peer p3, \\\"telemetry is journaled once\\\") changes, instead of being re-read on each page load.",
         "path": ".ai/repo/project/issues/I5065.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3419
+        "bytes": 3996
       },
       {
         "uri": "majordomus://issue/I5066",
         "kind": "issue",
         "identity": "I5066",
-        "title": "/ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, and say reconnecting and resume after a dropped connection",
-        "description": "Move share/ui/socket.js and share/cockpit/socket.js to the hub's subscribe protocol: one socket per page, a subscription per live panel derived from the panel's declared capability and its stream topic, per-topic cursors kept across reconnects, an exponential backoff with a visible reconnecting state, and a fallback to the URL protocol against a server still on tiny_http.",
+        "title": "/ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, stop polling, and say reconnecting in the liveness words they already use",
+        "description": "Move share/ui/socket.js and share/cockpit/socket.js (kept identical by scripts/cockpit-assets) to the hub's client frames: one socket per page, a subscription per live panel derived from the panel's declared capability and its stream topic, per-topic cursors kept across reconnects, backoff with the RECONNECTING state socket.js already exports and live.js uses (I3221, ADR 0158), and a fallback to the URL protocol against a tiny_http server. The pages that still poll move onto it: share/cockpit/monitor.js (setInterval), share/ui/observatory.js (fetch), share/cockpit/peers.js and share/cockpit/executions.js.",
         "path": ".ai/repo/project/issues/I5066.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2808
+        "bytes": 3453
       },
       {
         "uri": "majordomus://issue/I5067",
         "kind": "issue",
         "identity": "I5067",
-        "title": "The terminal and the CLI followers read the hub: mesh top, majordomus tui and monitor --follow subscribe over a sync WebSocket client instead of polling",
-        "description": "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics of the checkout's server and hands frames to the TUI's bounded sync_channel (I5042, I5044) and to majordomus monitor --follow and --until; with no server reachable they fall back to today's in-process read and say so.",
+        "title": "The terminal and the CLI followers read the hub: monitor --follow, mesh top and majordomus tui subscribe over a sync WebSocket client instead of re-reading on an interval",
+        "description": "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics on the checkout's server and hands frames to majordomus monitor --follow and --until, and to the TUI's bounded sync_channel (I5042, I5044) for mesh top and majordomus tui. With no server reachable they fall back to today's interval read and say so.",
         "path": ".ai/repo/project/issues/I5067.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2610
+        "bytes": 2883
       },
       {
         "uri": "majordomus://issue/I5068",
         "kind": "issue",
         "identity": "I5068",
-        "title": "Mesh hub endpoints on axum: the signed mesh routes have slots of their own, a link's sync and the relay hold no thread each, and the hubs are redeployed on it",
-        "description": "Serve the mesh's HTTP surface on axum with per-route-group concurrency limits declared on the capabilities (mesh.register, the link hello and sync routes, the relay of I3189): signed routes get slots of their own so a flood of unsigned reads cannot starve a link (I4929), the relay forwards frames between two links without a thread per pair, and ADR 0220 decision 4 (mesh reads only for trusted signers beyond loopback) is enforced as a layer.",
+        "title": "Mesh hub endpoints on axum: the slots I4929 gives the signed routes are tower layers declared on the capabilities, a relay holds no thread per pair, and two hubs are run on it",
+        "description": "Serve the mesh's HTTP surface on axum with per-route-group concurrency limits declared on the capabilities (mesh.register, the link hello and sync routes, the relay of I3189): the slots of their own that I4929 gives the signed routes on tiny_http become tower layers selected by the declaration, the relay forwards frames between two links without a thread per pair, and ADR 0220 decision 4 (mesh reads only for trusted signers beyond loopback) is a layer.",
         "path": ".ai/repo/project/issues/I5068.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2695
+        "bytes": 2935
       },
       {
         "uri": "majordomus://issue/I5069",
         "kind": "issue",
         "identity": "I5069",
-        "title": "The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile",
-        "description": "Carry out I2488's measurement now that both stacks exist: one bench target (system.http) times a cached JSON route, a server-rendered /ui screen, a streamed response and an MCP initialize on tiny_http and on axum, alone and with N idle WebSocket subscribers (N in 64, 256, 1024), and records p50, p95, p99, RSS, threads, binary size and release build time on a release build on an idle host; the result is committed under .ai/repo/benchmarks and budgets become benchmark policy.",
+        "title": "The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile (I2488's measurement)",
+        "description": "Carry out I2488's measurement now that both stacks exist: one bench target (system.http) times a cached JSON route, a server-rendered /ui screen, a streamed response and an MCP initialize on tiny_http and on axum, alone and with N idle WebSocket subscribers (N in 64, 256, 1024; the axum value of http.live.max_connections is set from this run), and records p50, p95, p99, RSS, threads, binary size and release build time on a release build on an idle host or an offload host. The result is committed under .ai/repo/benchmarks/rust and the axum budgets become system.http.* keys of .ai/repo/benchmarks/rust/policy.yaml.",
         "path": ".ai/repo/project/issues/I5069.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2629
+        "bytes": 2926
       },
       {
         "uri": "majordomus://issue/I5070",
         "kind": "issue",
         "identity": "I5070",
-        "title": "axum is the default stack, released, running on every hub and the hosted server, and verified in production in a real browser",
-        "description": "Flip the default of --http-stack to axum once I5069's committed result regresses no route's p95, release it, let every enrolled node's hub take it through consented self-update (ADR 0235), redeploy the hosted server, and verify production: the served commit and http_stack are read from the server's status, and the image smoke (I3315) completes an MCP initialize on /mcp and a WebSocket subscribe on /events against the deployed server; the /ui and /cockpit snapshots on majordomus.dev are captured through axum.",
+        "title": "axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket",
+        "description": "Once I5069's committed result regresses no route's p95, make axum-server a default feature and move tiny_http behind the non-default feature tiny-http for one release as the way back (the default build still carries one stack). Release it; let every enrolled node's hub take it through consented self-update (ADR 0235); redeploy the hosted server. Prove production by observation, not by the Pages snapshot (which renders in process through no HTTP stack): served.observe reads the commit and http_stack from each deployment and hub, and the image smoke is extended from /api/v1/ready and /api/v1/live to an MCP initialize on /mcp and a WebSocket subscribe on /events against the built image. I2488 is closed with a pointer to I5069 and this issue.",
         "path": ".ai/repo/project/issues/I5070.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2597
+        "bytes": 3340
       },
       {
         "uri": "majordomus://issue/I5071",
         "kind": "issue",
         "identity": "I5071",
         "title": "Docs, the README landing and the site's main page tell the async server, with its route table and its measurement as figures derived from the repository",
-        "description": "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime.",
+        "description": "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale by just derive-check; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime.",
         "path": ".ai/repo/project/issues/I5071.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2964
+        "bytes": 3213
       },
       {
         "uri": "majordomus://issue/I5072",
         "kind": "issue",
         "identity": "I5072",
-        "title": "tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary forbids them again",
-        "description": "One release after I5070, delete the tiny_http stack: http/server.rs's tiny_http workers, http/ws.rs, http/deadline.rs's sweeper, the URL-only path of http/events.rs and http/follow.rs that only the old stack used, the --http-stack switch and MAJORDOMUS_HTTP_STACK; drop tiny_http from Cargo.toml and from scripts/ci/crate-boundary's allow-list (so it cannot come back unnoticed); every test runs on the one stack.",
+        "title": "tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary refuses tiny_http again",
+        "description": "One release after I5070, delete the tiny_http stack: http/server.rs's tiny_http workers, the RFC 6455 writer of http/ws.rs that only the old stack and the byte bridge used, http/deadline.rs's sweeper, the tiny-http feature, the --http-stack switch and MAJORDOMUS_HTTP_STACK. Replace the tests that use tiny_http as a fixture server (commands/monitor.rs:458-472, worktree/liveness.rs:1922-1933, bench/runner.rs) by a std::net::TcpListener fixture, drop tiny_http from Cargo.toml and from scripts/ci/crate-boundary's allow-list, and update case 360.",
         "path": ".ai/repo/project/issues/I5072.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2282
+        "bytes": 2947
+      },
+      {
+        "uri": "majordomus://issue/I5073",
+        "kind": "issue",
+        "identity": "I5073",
+        "title": "On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks",
+        "description": "Serve the live channel on the axum stack without rewriting its producers: Router::websocket's origin and connection checks decide the upgrade as today, hyper::upgrade::on takes the connection, and events::Accepted::serve (executions) and the follow.rs follower (blackboard, monitor signals) run unchanged on spawn_blocking over a bridge that implements Write for the upgraded stream, with a hang-up signal that replaces the tiny_http-only deadline::Watch.",
+        "path": ".ai/repo/project/issues/I5073.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2962
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -135240,7 +135262,7 @@
         "path": ".ai/repo/project/milestones/the-server-runs-on-an-async-stack.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 4610
+        "bytes": 4850
       },
       {
         "uri": "majordomus://milestone/the-session-domain-is-written-once",
@@ -147493,7 +147515,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 44
+      "objects": 45
     },
     {
       "name": "deployment",
@@ -147586,7 +147608,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1430
+      "objects": 1431
     },
     {
       "name": "knowledge",

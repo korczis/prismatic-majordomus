@@ -1,14 +1,14 @@
 id: I5060
 milestone: the-server-runs-on-an-async-stack
-title: "On axum, every capability route is an axum route generated in one loop over the registry's HTTP exposures"
+title: "On axum, every capability route is an axum route generated from the registry's HTTP exposures, rebuilt per repository generation, with today's 404 and 405 answers"
 slug: capability-routes-are-generated-axum-routes
 priority: p1
 profile: implementation
 parallel_safe: false
-objective: "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. Nothing is written per route."
-why: "ADR 0004 and ADR 0247 decision 2 (and I0916, the smoke suite derived from the route registry): routes are projections of the canonical capability! declarations. Native routing is what lets later slices put per-route layers (admission slots, compression, mesh slots) on a route by its declaration instead of by string matching inside Router::handle."
-current_state: "After I5059 every request on axum passes through one fallback to Router::handle, which matches /api/v1 paths at run time (http/router.rs fn capability)."
-desired_state: "The axum router is generated from the registry and the native-surface table at construction; the fallback answers only what the table does not route (static directories). A differential test enumerates every HTTP-exposed capability and every native surface and asserts equal status, content type and body on both stacks for a declared example input."
+objective: "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. The router is rebuilt (or swapped behind an ArcSwap) whenever the repository generation changes, as Router's served Memo is today, and the 404/405 rules are kept: the root surface owns every unclaimed path, a single-path surface answers 404 below its mount, and a path another method routes answers 405 with today's body."
+why: "ADR 0004 and ADR 0247 decision 2 (and I0916, the smoke suite derived from the route registry): routes are projections of the canonical capability! declarations. Native routing is what lets later slices put per-route layers (admission slots, compression, mesh slots) on a route by its declaration. Critique finding route-table-frozen-at-construction: the live router re-resolves the topology per generation (router.rs:364, 522-537; web/discover.rs:139-145), so a table built once would lose a generated directory until restart."
+current_state: "After I5059 every request on axum passes through one fallback to Router::handle, which matches /api/v1 paths at run time (http/router.rs fn capability) and answers 404/405 by its own rules (router.rs:673, 1075)."
+desired_state: "The axum router is generated from the registry and the native-surface table per generation; the fallback answers only static directories; the differential test of I5059 covers every exposed capability and the 404/405 cases."
 scope:
   - "apps/majordomus-cli/src/http/axum.rs"
   - "apps/majordomus-cli/src/http/router.rs"
@@ -21,10 +21,12 @@ non_scope:
   - "The OpenAPI document's derivation: I5062"
 acceptance_criteria:
   - "No /api/v1 path or method literal exists in the axum module; a test refuses one"
-  - "Every HTTP-exposed capability in the registry answers on axum with the same status and body as on tiny_http for its declared example input"
-  - "A capability added to the registry is served on axum without any edit under apps/majordomus-cli/src/http (proven by a test registry with one extra capability)"
+  - "Every HTTP-exposed capability answers on axum with the same status, normalised headers and masked body as on tiny_http for its declared example input"
+  - "A capability added to a test registry is served on axum without any edit under apps/majordomus-cli/src/http"
+  - "A directory generated after the server started is served without a restart on both stacks"
+  - "An unclaimed path, a path below a single-path surface and a path routed only for another method answer the same status and body on both stacks (404, 404, 405)"
 validation:
-  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_stacks"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
   - "bin/majordomus-cli generate --check"
 evidence_required:
   - "routes_identical_on_both_stacks"

@@ -1,14 +1,14 @@
 id: I5064
 milestone: the-server-runs-on-an-async-stack
-title: "MCP over HTTP runs natively on axum and gains the Streamable HTTP GET stream, so a client is told when the registry or the board changes"
+title: "MCP over HTTP runs as a native axum route and gains the Streamable HTTP GET stream, so an HTTP client is told when the registry or the board changes"
 slug: mcp-streamable-http-on-axum
 priority: p2
 profile: implementation
 parallel_safe: false
-objective: "Serve /mcp natively on axum (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063)."
-why: "The owner's \"MCP\" and \"rest\" in intent the-server-is-an-async-web-server-with-websockets-and-routes, and I2147's promise that the MCP transports follow the Streamable HTTP rules they claim. The GET stream was absent only because the server could not hold it (http/mcp.rs: \"this server sends no notifications, so a stream would carry nothing\"); with the hub it can carry the board, which is what lets a client stop polling majordomus_peers."
-current_state: "/mcp on tiny_http: POST and DELETE only, GET is 405; no notifications."
-desired_state: "/mcp on axum answers POST and DELETE identically and GET with an SSE stream of notifications for the session; the stdio bridge (mcp/bridge.rs) is unchanged and still works against both stacks."
+objective: "Serve /mcp as a native axum route (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, as SSE carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063); initialize advertises listChanged: true to an HTTP client that may open the stream. Stdio clients reached through mcp/bridge.rs keep listChanged: false in this slice, and the record says so."
+why: "The owner's \"MCP\" and \"rest\" in intent the-server-is-an-async-web-server-with-websockets-and-routes, and I2147's promise that the MCP transports follow the Streamable HTTP rules they claim. The GET stream was absent only because the server could not hold it (http/mcp.rs: \"this server sends no notifications, so a stream would carry nothing\"). Critique finding dependency-graph-errors: Router::handle returns a complete Response (router.rs:291-320), so a stream needs the native route of I5060, and stdio sessions get no notification until the bridge relays them (a follow-up)."
+current_state: "/mcp: POST and DELETE only, GET is 405; initialize advertises listChanged: false (mcp/protocol.rs:356-357)."
+desired_state: "/mcp on axum answers POST and DELETE identically and GET with an SSE stream of notifications for the session; the stdio bridge works unchanged against both stacks."
 scope:
   - "apps/majordomus-cli/src/http/mcp.rs"
   - "apps/majordomus-cli/src/http/axum.rs"
@@ -19,16 +19,18 @@ scope:
   - "docs/MCP.md"
   - ".ai/repo/project/issues/I5064.yaml"
 non_scope:
-  - "The stdio transport and the bridge's own HTTP framing"
+  - "Relaying notifications through the stdio bridge (mcp/bridge.rs): a follow-up issue once this lands"
 acceptance_criteria:
   - "mcp_conformance_http, mcp_transport_bounds and mcp_shared pass on both stacks"
   - "A GET /mcp with a session id receives notifications/tools/list_changed after the registry reloads and a peers notification after another client announces"
-  - "docs/MCP.md documents the GET stream and which notifications it carries"
+  - "A stdio client through the bridge still sees listChanged: false and works against an axum server"
+  - "docs/MCP.md documents the GET stream, which notifications it carries and that stdio sessions do not receive them yet"
 validation:
-  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mcp_conformance_http --test mcp_transport_bounds --test mcp_shared"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test mcp_conformance_http --test mcp_transport_bounds --test mcp_shared"
 evidence_required:
   - "mcp_get_stream_notifies"
 depends_on:
+  - I5060
   - I5063
 serves:
   - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"

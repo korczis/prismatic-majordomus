@@ -56,8 +56,12 @@ integrated, deployed and debriefed.
 Two facts of the current code make a progressive move cheap, and decide its shape:
 
 - **The router is already transport-neutral.** `http::Router::handle(&Request) -> Response`
-  names no socket library; `tiny_http` is reached only in `http/server.rs`. A second stack is
-  an adapter in front of the same router, not a second router.
+  names no socket library; `tiny_http` is reached only in `http/server.rs`. For HTTP a second
+  stack is an adapter in front of the same router, not a second router. The live channel is
+  the exception: `events::Accepted` and `follow.rs` write ready-made RFC 6455 frames into a
+  `Write` and learn of a hang-up from the tiny_http-only deadline sweeper, so `/events` on
+  axum is its own slice (I5073): the upgraded connection is handed, through a blocking
+  bridge, to the unchanged producers.
 - **Every route is already derived.** `/api/v1/*` is the capability registry's
   `HttpExposure` (`capability/model.rs`), and the native routes (`/`, `/openapi.json`,
   `/swagger`, `/mcp`, `/events`, `/cockpit`, `/ui`) are declared once in
@@ -105,10 +109,17 @@ Two facts of the current code make a progressive move cheap, and decide its shap
    that declares a stream is a topic, the same declaration the CLI's `--follow` and the TUI
    read), and the first topics are the existing ones (executions, blackboard, monitor
    signals) plus `dashboard.overview` and `mesh.overview` fed by the one journaled telemetry
-   read of I5057. Fan-out is a `tokio::sync::broadcast` per topic; each connection has a
-   bounded queue, and a lagging client is sent `stream.lagged` with the cursor to resume from
-   rather than slowing anybody else. The UI, the Cockpit, the TUI (`mesh top`, `majordomus
-   tui`) and `monitor --follow` are clients of this one hub.
+   read of I5057. The protocol `follow.rs` already speaks is the baseline and is kept
+   byte-for-byte: epoch and cursor resume, `stream.resync`, reads shared per generation,
+   slow-client isolation, and `stream.lagged` with its present meaning (skip to the newest
+   snapshot, keep the connection). The new client frames are additive; a change to an
+   existing frame's meaning bumps `PROTOCOL_VERSION`. Fan-out is a `tokio::sync::broadcast`
+   per topic with a bounded queue per connection; the live-channel cap (`MAX_CONNECTIONS`,
+   64 today, `http/events.rs`) becomes a policy key whose axum value is decided by I5069's
+   measurement. This is the one channel the intent `every-surface-follows-what-changed`
+   requires ("no second socket server, event store or bus"), and its clients use that
+   intent's liveness words (I3221, ADR 0158). The UI, the Cockpit, the TUI (`mesh top`,
+   `majordomus tui`) and `monitor --follow` are clients of this one hub.
 
 4. **The synchronous code stays synchronous while it migrates.** Capability handlers,
    `Context`, the execution store, git reads and Rhai stay blocking. Every handler runs on
@@ -118,26 +129,44 @@ Two facts of the current code make a progressive move cheap, and decide its shap
    Producers that already publish on `std::sync::mpsc` (`ExecutionStore::subscribe`, the
    monitor) are bridged into the broadcast channels by one blocking forwarder each. Nothing
    below the HTTP layer gains an `async fn` in this milestone; a module that would gain from
-   becoming async is its own later decision.
+   becoming async is its own later decision. The wire contract `http/server.rs` gives every
+   client is part of the stack, not of the router, and is carried over in the first slice:
+   HEAD answered as GET without a body, 413 past `MAX_BODY_BYTES`, `Cache-Control: no-store`
+   by default, `Content-Length` on every non-streamed response (the stdio bridge,
+   `mcp/bridge.rs`, treats a reply without one as truncated), and idle accounting
+   (`note_request`, `OPEN_CHANNELS`, the probe header) that the idle timer reads.
 
-5. **Both stacks run behind one switch until the old one is removed.** `majordomus serve
-   --http-stack axum|tiny` (and `MAJORDOMUS_HTTP_STACK`) selects the stack; `tiny` is the
-   default until I5070 flips it on measured evidence, and I5072 removes `tiny_http`,
-   `http/ws.rs`, the deadline sweeper and the switch one release after that. Every HTTP
-   test of the crate runs against both stacks while both exist. The repository keeps one
-   stack in its default build at every release (ADR 0142).
+5. **One stack in the default build at every release; the second behind a cargo feature.**
+   Until I5070, axum is compiled only with the non-default cargo feature `axum-server`, and
+   `majordomus serve --http-stack axum` (and `MAJORDOMUS_HTTP_STACK`) is refused by a build
+   without it. CI builds and tests both feature sets, and every HTTP test runs on both
+   stacks in the featured build. I5070 makes axum the default and moves tiny_http behind a
+   non-default `tiny-http` feature for one release as the way back; I5072 removes it. So the
+   default build carries one HTTP stack at every release (ADR 0142, I2488), and the switch
+   is never offered to the shared server `majordomus mcp` elects before I5061 has carried
+   every guard over.
 
-6. **The crate boundary moves by exactly these crates.** `scripts/ci/crate-boundary` and
-   ADR 0032 allow, as an HTTP **server** only: `tokio` (rt-multi-thread, net, sync, time,
-   macros, signal), `mio` (through tokio), `hyper`, `hyper-util`, `http`, `http-body`,
-   `tower`, `tower-http` (compression, trace, timeout, limit), `axum` (with `ws`, `json`,
-   `query`, `tokio`, `http1`, `http2`; no `macros` unless needed), `tokio-tungstenite`
-   and `tungstenite` (the sync `tungstenite` client is what the TUI and the CLI followers
-   use, so the terminal loop keeps ADR 0245's single std-thread concurrency model). Still
-   forbidden: an HTTP **client** library (`reqwest`, `ureq`, `isahc`), `openssl`,
-   `native-tls`, `aws-lc`, `tokio-rustls` (TLS of a hosted server stays the platform's, ADR
-   0220), and a CDP client. PR #3427 (ADR 0245) amends the same gate for the terminal; the
-   slice that lands second merges the two allow-lists rather than reverting either.
+6. **The crate boundary moves by an exact, measured set of names.** `scripts/ci/crate-boundary`
+   refuses by glob today (`tokio|tokio-*|mio`, `hyper|hyper-*`, `tungstenite`). I5059
+   replaces the globs for this category with an allow-list by exact name of the server set
+   that `cargo tree -e normal --features axum-server` resolves (run on an offload host and
+   committed with the change): tokio and its own crates (tokio-macros, tokio-util), mio,
+   hyper, hyper-util, http, http-body, http-body-util, tower, tower-layer, tower-service,
+   tower-http and what its compression pulls (async-compression), axum and axum-core,
+   tokio-tungstenite and tungstenite. The terminal and CLI followers use the sync
+   `tungstenite` client, so the terminal loop keeps ADR 0245's single std-thread model.
+   Still refused by name: an HTTP **client** library (`reqwest`, `ureq`, `isahc`,
+   `hyper-tls`, `hyper-rustls`), `tokio-rustls`, `native-tls`, `openssl`, `aws-lc` (TLS of
+   a hosted server stays the platform's, ADR 0220), and a CDP client. Case 360 is updated
+   with the gate. PR #3427 (ADR 0245) amends the same gate for the terminal; the slice that
+   lands second merges the two allow-lists rather than reverting either.
+
+7. **Shutdown and signals stay the lease's.** tokio's `signal` feature is not enabled: the
+   lease's `libc` handlers for SIGTERM, SIGINT and SIGHUP (`process.rs`, `lease.rs`
+   `end_by_signal`) stay the only ones. Shutdown is driven by `lease::stop_requested`, the
+   runtime is stopped with `Runtime::shutdown_timeout` at the 30 s bound `Running::stop` has
+   today, open hub connections are sent a close frame, and the listener refuses new
+   connections before `stop` returns, which `shared.rs` relies on.
 
 ## Alternatives rejected
 
@@ -158,7 +187,7 @@ Two facts of the current code make a progressive move cheap, and decide its shap
 
 ## Consequences
 
-- The milestone `the-server-runs-on-an-async-stack` carries the slices I5059–I5072; each is
+- The milestone `the-server-runs-on-an-async-stack` carries the slices I5059–I5073; each is
   one PR that keeps every route, test and client working, is landed by the landing seat,
   released, deployed (hubs and majordomus.dev) and debriefed before the next one starts.
 - ADR 0002's and ADR 0033's rejection of an async runtime is superseded for the HTTP layer
@@ -179,8 +208,17 @@ Two facts of the current code make a progressive move cheap, and decide its shap
   fan-out only. A blocking call on a runtime thread is refused by review and by a clippy
   `disallowed-methods` list on the axum module.
 - **Lease, idle and shutdown semantics.** The lease probe (I2700), idle stop (I2131) and the
-  signal handler that unlinks the lease must hold on axum's graceful shutdown; I5061 runs
-  `serve_lifecycle`, `serve_in_use` and `mesh_lease_retirement` on both stacks.
+  signal handler that unlinks the lease must hold on axum (decision 7); the container runs the
+  executable as PID 1 with no init. I5061 runs `serve_lifecycle`, `serve_in_use` and
+  `mesh_lease_retirement` on both stacks and proves that SIGTERM removes the lease file and
+  ends the process with the signal's status within the stop bound.
+- **A route table frozen at construction.** The router re-resolves the surface topology per
+  repository generation (a generated directory appears without a restart); the axum router is
+  rebuilt or swapped per generation (I5060), and its 404 and 405 answers keep today's bodies.
+- **Proof that does not prove.** The Pages snapshots of /ui and /cockpit render in process
+  through no HTTP stack, and the image smoke reads only `/api/v1/ready` and `/api/v1/live`;
+  production is proven by observing the served deployments and an extended image smoke
+  (I5070), never by the snapshot.
 - **Build cost below the disk floor.** tokio and axum add compile time on a machine that is
   often under 45 GiB; slices build through `majordomus offload` or CI, never by hand.
 - **The crate boundary is touched by two branches at once** (#3427 and I5059): resolved by

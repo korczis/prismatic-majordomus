@@ -291,6 +291,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares apps/majordomus-cli/src/ui/milestone.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares site/templates/roadmap.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I3757` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/plan.rs with I3763; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3841; they may not run concurrently |
@@ -324,6 +325,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3762` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4254; they may not run concurrently |
@@ -357,6 +359,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/PLANNING.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3763` | shares docs/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3763` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/plan-section.html with I3841; they may not run concurrently |
@@ -398,3 +401,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4894` | shares docs/generated with I5059; they may not run concurrently |

@@ -24,7 +24,7 @@ acceptance_criteria:
   - "A GET with Accept-Encoding: br answers a br body that decodes to the uncompressed body"
   - "A GET with the ETag of an unchanged read answers 304 with no body"
 validation:
-  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_stacks"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
   - "bin/majordomus-cli generate --check"
 evidence_required:
   - "openapi_equals_router"

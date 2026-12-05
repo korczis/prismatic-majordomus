@@ -1,0 +1,36 @@
+id: I5073
+milestone: the-server-runs-on-an-async-stack
+title: "On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks"
+slug: events-on-axum-through-a-bridge
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Serve the live channel on the axum stack without rewriting its producers: Router::websocket's origin and connection checks decide the upgrade as today, hyper::upgrade::on takes the connection, and events::Accepted::serve (executions) and the follow.rs follower (blackboard, monitor signals) run unchanged on spawn_blocking over a bridge that implements Write for the upgraded stream, with a hang-up signal that replaces the tiny_http-only deadline::Watch."
+why: "Critique finding events-producers-write-raw-frames: events.rs and follow.rs write ready-made RFC 6455 frames (ws::write_text, write_ping, write_close) into a Box<dyn Write> and learn of a hang-up from deadline::Watch (server.rs:376), which exists only on tiny_http; axum's WebSocket takes Message values. A byte bridge keeps every frame identical and is the smallest step; the hub of I5063 then replaces the producers' writer by a message sink."
+current_state: "After I5059 the axum stack answers every HTTP route; /events is refused on it."
+desired_state: "Every /events URL form (execution, after, follow=blackboard, frames, for, sources, checkouts) answers the same frames in the same order on both stacks; a client that goes away is noticed within LOOK on both; the 64-channel cap holds on both."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/http/follow.rs"
+  - "apps/majordomus-cli/src/http/ws.rs"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "apps/majordomus-cli/tests/cov_runtime_b_http_channel.rs"
+  - ".ai/repo/project/issues/I5073.yaml"
+non_scope:
+  - "Reading client frames, new topics, the lag rule: I5063"
+acceptance_criteria:
+  - "For each /events URL form, a client on axum receives the same stream.ready, snapshot, signal and execution frames, byte for byte after masking the epoch, as on tiny_http, and a reconnect with after=<sequence> (and epoch) replays the gap"
+  - "Closing the client socket ends the producer within LOOK on axum, and OPEN_CHANNELS returns to zero"
+  - "The 65th concurrent channel is refused on axum with the same body as on tiny_http"
+  - "Cockpit /cockpit/monitor and /ui peers follow live against an axum server in the existing browser cases"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks --test cov_runtime_b_http_channel"
+evidence_required:
+  - "events_identical_on_both_stacks"
+depends_on:
+  - I5059
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+created_at: 2026-12-05
+updated_at: 2026-12-05

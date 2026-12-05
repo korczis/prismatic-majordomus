@@ -5,10 +5,10 @@ slug: the-async-server-is-told
 priority: p2
 profile: implementation
 parallel_safe: true
-objective: "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime."
+objective: "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale by just derive-check; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime."
 why: "The owner's \"update all docs, all tooling, landing page, main page, app, rest, cli\" (intent the-server-is-an-async-web-server-with-websockets-and-routes) and the owner's decision of 2026-12-04 that public Markdown is derived and carries build-time figures. Each earlier slice updates the documents it changes; this slice is the narrative and the figures, written once the default has flipped so that nothing published describes a server that is not running."
 current_state: "docs describe tiny_http and the one-way /events channel (docs/EXECUTIONS.md); the homepage and README do not mention the server's stack or its live streams."
-desired_state: "No document names tiny_http as the running stack; the homepage and README carry a section with two derived figures (routes by surface from the registry; tiny_http against axum from the committed bench) and a just readme --check gate refuses a stale one; the site's Czech copy follows."
+desired_state: "No document names tiny_http as the running stack; the homepage and README carry a section with two derived figures (routes by surface from the registry; tiny_http against axum from the committed bench) and just derive-check refuses a stale one; the site's Czech copy follows."
 scope:
   - "docs/SURFACES.md"
   - "docs/EXECUTIONS.md"
@@ -17,6 +17,9 @@ scope:
   - "README.md"
   - "site/data/homepage.toml"
   - "site/templates/index.html"
+  - ".ai/repo/adrs/0002-canonical-capability-registry.md"
+  - ".ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md"
+  - ".ai/repo/adrs/0142-no-screen-waits-for-a-source.md"
   - ".ai/repo/project/issues/I5071.yaml"
 non_scope:
   - "Rewriting an ADR's decision: an older ADR gains a pointer, its text stays as recorded"
@@ -25,8 +28,8 @@ acceptance_criteria:
   - "The homepage and README section's figures are regenerated from repository data and a stale figure fails the check in CI"
   - "A Playwright probe of the published homepage finds the section by its heading and its figures by their accessible names"
 validation:
-  - "just readme --check"
-  - "scripts/pages verify against the published copy"
+  - "just derive-check"
+  - "scripts/pages verify --url https://majordomus.dev --commit <the release commit>"
 evidence_required:
   - "async_server_documented"
 depends_on:

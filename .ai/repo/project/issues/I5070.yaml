@@ -1,29 +1,34 @@
 id: I5070
 milestone: the-server-runs-on-an-async-stack
-title: "axum is the default stack, released, running on every hub and the hosted server, and verified in production in a real browser"
+title: "axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket"
 slug: axum-is-the-default
 priority: p1
 profile: implementation
 parallel_safe: false
-objective: "Flip the default of --http-stack to axum once I5069's committed result regresses no route's p95, release it, let every enrolled node's hub take it through consented self-update (ADR 0235), redeploy the hosted server, and verify production: the served commit and http_stack are read from the server's status, and the image smoke (I3315) completes an MCP initialize on /mcp and a WebSocket subscribe on /events against the deployed server; the /ui and /cockpit snapshots on majordomus.dev are captured through axum."
-why: "The owner's order of 2026-12-03: work is done only when it is on master, deployed and verified in a real browser. ADR 0247 decision 5: tiny_http stays one release behind the switch as the way back."
-current_state: "tiny_http is the default; axum is selectable (I5059-I5068)."
-desired_state: "The default build serves axum; --http-stack tiny still works for one release; every online node's hub and the hosted server report http_stack axum at the released commit; the production checks pass."
+objective: "Once I5069's committed result regresses no route's p95, make axum-server a default feature and move tiny_http behind the non-default feature tiny-http for one release as the way back (the default build still carries one stack). Release it; let every enrolled node's hub take it through consented self-update (ADR 0235); redeploy the hosted server. Prove production by observation, not by the Pages snapshot (which renders in process through no HTTP stack): served.observe reads the commit and http_stack from each deployment and hub, and the image smoke is extended from /api/v1/ready and /api/v1/live to an MCP initialize on /mcp and a WebSocket subscribe on /events against the built image. I2488 is closed with a pointer to I5069 and this issue."
+why: "The owner's order of 2026-12-03: work is done only when it is on master, deployed and verified. ADR 0247 decision 5. Critique finding production-proofs-do-not-prove: the snapshot is rendered by ui.handle in process (commands/web.rs:96-122) and the image smoke fetches only two probes (.github/actions/image-smoke/action.yml:44-49)."
+current_state: "tiny_http is the default; axum is compiled with --features axum-server (I5059-I5073)."
+desired_state: "The default build serves axum; a build with --features tiny-http still serves tiny_http for one release; every online node's hub and the hosted server report http_stack axum at the released commit; the extended image smoke and the production checks pass."
 scope:
+  - "apps/majordomus-cli/Cargo.toml"
   - "apps/majordomus-cli/src/commands/serve.rs"
   - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/src/capability/builtin/served.rs"
+  - ".github/actions/image-smoke/action.yml"
   - ".github/workflows/docker-image.yml"
-  - ".github/workflows/pages.yml"
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/project/issues/I2488.yaml"
   - "docs/SURFACES.md"
   - "docs/DISTRIBUTION.md"
   - ".ai/repo/project/issues/I5070.yaml"
 non_scope:
   - "Removing tiny_http: I5072"
 acceptance_criteria:
-  - "Without a switch, majordomus serve runs axum and the whole suite passes"
-  - "majordomus mesh peers lists every online node on the released version, and each node's server status reports http_stack axum"
-  - "The deployed server's status reports the released commit and http_stack axum, and the image smoke completes an MCP initialize and a WebSocket subscribe against it"
-  - "The Pages deploy that publishes the release captures /ui and /cockpit through axum and its production Playwright checks pass"
+  - "Without a feature flag, majordomus serve runs axum and the whole suite passes; with --features tiny-http the HTTP tests pass on tiny_http"
+  - "The image smoke completes an MCP initialize on /mcp and a WebSocket subscribe on /events against the image built from the PR"
+  - "served.observe reports, for the hosted deployment and for each online node's hub, the released commit and http_stack axum"
+  - "majordomus mesh peers lists every online node on the released version"
+  - "I2488 carries its completion with evidence pointing at I5069's committed result"
 validation:
   - "bash test/run.sh"
   - "majordomus served"

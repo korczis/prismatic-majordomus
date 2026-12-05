@@ -16,7 +16,7 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
   - id: one-websocket-carries-every-live-stream
-    criterion: "One WebSocket connection subscribes to, unsubscribes from and resumes any derived topic (executions, blackboard, monitor, dashboard.overview, mesh.overview), and /ui, the Cockpit, the TUI and monitor --follow use it, proven in a real browser and a pseudo-terminal (I5063-I5067; planned proof: the hub tests in apps/majordomus-cli/tests/http_stacks.rs, the Playwright case I5066 allocates, and apps/majordomus-cli/tests/monitor_follow_ws.rs)"
+    criterion: "One WebSocket connection subscribes to, unsubscribes from and resumes any derived topic (executions, blackboard, monitor, dashboard.overview, mesh.overview), and /ui, the Cockpit, the TUI and monitor --follow use it, proven in a real browser and a pseudo-terminal (I5063-I5067, I5073; planned proof: the hub tests in apps/majordomus-cli/tests/http_stacks.rs, the Playwright case I5066 allocates, and apps/majordomus-cli/tests/monitor_follow_ws.rs)"
     evidence: command
     ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
   - id: the-move-is-measured
@@ -24,7 +24,7 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
   - id: production-serves-axum-and-tiny-http-is-gone
-    criterion: "The hosted hub and every enrolled node's hub serve a release built on axum, verified in a real browser, and the default build carries no tiny_http and no hand-written WebSocket (I5070, I5072; planned proof: majordomus served reading http_stack and the commit from each deployment, the production Playwright checks of the release, and scripts/ci/crate-boundary refusing tiny_http)"
+    criterion: "The hosted hub and every enrolled node's hub serve a release built on axum, verified in a real browser, and the default build carries no tiny_http and no hand-written WebSocket (I5070, I5072; planned proof: served.observe reading the commit and http_stack from the hosted deployment and each hub, the image smoke speaking MCP and WebSocket to the released image, and scripts/ci/crate-boundary with case 360 refusing tiny_http)"
     evidence: command
     ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
 created_at: 2026-12-05

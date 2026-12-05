@@ -5,30 +5,36 @@ slug: topics-are-declared-by-capabilities
 priority: p1
 profile: implementation
 parallel_safe: false
-objective: "Add a stream declaration to capability! (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read (I5057, announced by peer p3: \"telemetry is journaled once\") changes, instead of being re-read on each page load."
-why: "The owner's \"derive / infere / dynamic / generic surfaces\" (intent the-server-is-an-async-web-server-with-websockets-and-routes) and the owner's order of 2026-12-05 that dashboard telemetry is one constant-time derived mesh read behind every projection. A topic list written in the hub would be a second registry (ADR 0004); a declaration on the capability makes the CLI --follow, the TUI, /ui and the Cockpit able to follow any capability that declares one, generically."
-current_state: "The hub's topics (after I5063) are the three existing streams, named in code; dashboard.overview (capability/builtin/dashboard.rs) is read per request; mesh.overview lands with PR #3427 (I5042); the telemetry journal is I5057's, not yet on master."
+objective: "Add a stream declaration to the capability! macro (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read of I5057 (peer p3, \"telemetry is journaled once\") changes, instead of being re-read on each page load."
+why: "The owner's \"derive / infere / dynamic / generic surfaces\" (intent the-server-is-an-async-web-server-with-websockets-and-routes) and the owner's order of 2026-12-05 that dashboard telemetry is one constant-time derived mesh read behind every projection. A topic list written in the hub would be a second registry (ADR 0004); a declaration on the capability lets the CLI, the TUI, /ui and the Cockpit follow any capability that declares one, generically. I5057 and mesh.overview (PR #3427, I5042) are not on master when this is written, so they are gates in the acceptance criteria rather than depends_on ids, which plan validate refuses for records on no ref of the trunk."
+current_state: "The hub's topics (after I5063) are the three existing streams, named in code; dashboard.overview (capability/builtin/dashboard.rs) is read per request; mesh.overview lands with PR #3427; the telemetry journal is I5057's."
 desired_state: "Topics are the set of capabilities with a stream declaration plus the three built-in streams; a test adds a capability with a stream declaration to a test registry and subscribes to it with no edit to the hub; dashboard.overview is pushed within one telemetry tick of a change."
 scope:
+  - "apps/majordomus-cli/src/capability/handler.rs"
   - "apps/majordomus-cli/src/capability/model.rs"
+  - "apps/majordomus-cli/src/capability/registry.rs"
   - "apps/majordomus-cli/src/capability/builtin/dashboard.rs"
   - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/mcp/surface.rs"
   - "apps/majordomus-cli/src/http/hub.rs"
   - "apps/majordomus-cli/src/http/openapi.rs"
   - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "docs/generated/registry.json"
+  - "docs/generated/openapi.json"
   - "docs/CAPABILITIES.md"
   - ".ai/repo/project/issues/I5065.yaml"
 non_scope:
   - "Building the telemetry journal itself: that is I5057 (peer p3)"
   - "Clients: I5066 and I5067"
 acceptance_criteria:
+  - "Gate: I5057 is on master and mesh.overview (PR #3427) is on master before this slice's PR is opened; until then the slice may land dashboard.overview alone"
   - "A capability's stream declaration is canonical in capability! and appears in the registry, OpenAPI (x-stream) and the MCP descriptor through majordomus generate, with generate --check refusing drift"
   - "The hub serves a topic for every declared stream and none that is not declared, by test"
   - "dashboard.overview and mesh.overview are pushed to a subscriber within one telemetry tick after the journaled telemetry changes, and not otherwise"
   - "docs/CAPABILITIES.md documents the declaration"
 validation:
   - "bin/majordomus-cli generate --check"
-  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_stacks"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
 evidence_required:
   - "topics_derived_from_declarations"
 depends_on:

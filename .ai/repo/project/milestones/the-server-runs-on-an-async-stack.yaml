@@ -28,14 +28,14 @@ non_scope:
   - "The terminal's own loop: it stays std threads per ADR 0245 and reads the hub through the sync tungstenite client."
   - "The mesh's signed protocol, its journal and its trust: only the transport under them moves."
 acceptance_criteria:
-  - "Every HTTP route the default build answered before I5059 answers on axum with the same status and body (a differential test over the registry and the native-surface table)"
+  - "Every HTTP route and live channel the default build answered before I5059 answers on axum with the same status and body (a differential test over the registry and the native-surface table)"
   - "One WebSocket connection can subscribe to, unsubscribe from and resume any derived topic, and 1024 idle subscribers do not move the p95 of a cached JSON route beyond the recorded budget"
-  - "The default build carries no tiny_http and no http/ws.rs, and scripts/ci/crate-boundary allows exactly the crates ADR 0247 names"
-  - "The hosted hub and every enrolled node's hub serve a release built on axum, verified by the production checks in a real browser"
+  - "The default build carries one HTTP stack at every release (axum behind the axum-server feature until I5070), and after I5072 no tiny_http and no http/ws.rs; scripts/ci/crate-boundary allows by exact name the server set ADR 0247 decision 6 measures"
+  - "The hosted server and every enrolled node's hub serve a release built on axum, observed by served.observe, and the image smoke completes an MCP initialize and a WebSocket subscribe against the released image"
 validation:
   - "bin/majordomus plan validate"
   - "scripts/ci/crate-boundary"
-  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_serve"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
 evidence_required:
   - "routes_identical_on_both_stacks"
   - "http_stack_benchmark_results"
