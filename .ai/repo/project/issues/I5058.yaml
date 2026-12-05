@@ -1,0 +1,40 @@
+id: I5058
+milestone: landing-survives-any-session
+title: "The mesh carries out the owner's order and decides by consensus, never by asking the owner again"
+slug: the-mesh-decides-by-consensus
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows."
+why: "The owner, 2026-12-05, after the landing seat answered none of four mesh reviews for an hour and the order \"pokracuj, landuj #3441 a #3448 asap\" had to be repeated three times: \"s mou autorizaci to udelej za me\"; \"udelej oboji za me, mas me svoleni, pokracujte autonomne v mesh, minimalizujte need for human in loop, radeji dojdete jako ai/llm/nodes/mesh ke consensus\"; then \"udelej z toho .ai rule policy doctrine enforce it always propae through mesh market in docs landing page app derived infered dynamic generic tested verifified valiated\". The coordinator p5 nominated p3 as the single lander through mesh review r-22bf976c142c, and #3441 landed at 04:09Z as merge d4aeafdd2ec."
+current_state: "ADR 0167 lets only the landing seat merge. The standing rule of 2026-11-28 (curated note six-open-design-questions-reasoned-2026-11-28.md) sends open questions to the records before the owner. Nothing says what peers do when a seat is silent, so every such question went back to the owner. Pull request 3438 (I4009 stall watchdog) escalates to the owner through a forge issue. Related: I3912 (a vacant seat is offered), I4327, I4587, I4669 (an order is quoted where the work lives), I3174, I4009."
+desired_state: "The rule, ADR 0246, a section 'Consensus, not the owner' in docs/MESH.md and one paragraph in every provider bootstrap say the same thing. Case 5055 fails when any of them is reverted. The site renders the rule from the derive. Escalations go to the mesh or the board before any forge issue for the owner."
+scope:
+  - ".ai/repo/project/issues/I5058.yaml"
+  - ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md"
+  - ".ai/repo/adrs/0246-the-mesh-decides-by-consensus.md"
+  - ".ai/repo/providers/claude-code.tmpl"
+  - ".ai/repo/providers/agents.tmpl"
+  - ".ai/repo/providers/gemini.tmpl"
+  - "docs/MESH.md"
+  - "test/cases/5055_the_mesh_decides_by_consensus.sh"
+non_scope:
+  - "A reader that enforces the two windows in code (the vacant seat offered, I3912); until it exists they are not policy keys"
+  - "Changing pull request 3438; its escalation is noted here and in the rule"
+  - "Any change to which seats exist (project.the-cooperation-model-is-the-owners-word)"
+depends_on: []
+acceptance_criteria:
+  - "The rule is active and blocking, and states the 10-minute consent window, the 15-minute seat silence, and that consent is never the owner's approval or a permission"
+  - "The three provider templates and every bootstrap generated from them carry one identical paragraph naming the rule and both windows"
+  - "docs/MESH.md has the section 'Consensus, not the owner' naming the rule and both windows"
+  - "Case 5055 fails when the rule or the manual section is reverted"
+validation:
+  - "bash test/run.sh 5055_the_mesh_decides_by_consensus 3824_the_bootstrap_says_what_the_cooperation_rule_says 3150_the_cooperation_model_is_one_record"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "5055_the_mesh_decides_by_consensus"
+serves:
+  - "landing-survives-any-session#vacant-seat-is-taken"
+created_at: 2026-12-05
+updated_at: 2026-12-05
