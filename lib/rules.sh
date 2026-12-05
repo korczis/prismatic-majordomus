@@ -334,9 +334,13 @@ mj_rules_render() {
       else if (f == "enforced") enf[i] = v
       else if (f == "validator") val[i] = v
       else if (f == "reviewed_because") rev[i] = v
-      else if (f ~ /^tests\.[0-9]+$/) ts[i] = (i in ts ? ts[i] "," v : v)
-      else if (f ~ /^enforced_by\.[0-9]+$/) eb[i] = (i in eb ? eb[i] "," v : v)
-      else if (f ~ /^depends_on\.[0-9]+$/) dep[i] = (i in dep ? dep[i] ",\"" v "\"" : "\"" v "\"")
+      # The joined value is computed before it is stored: mawk 1.3.4 20240123 creates the
+      # element an assignment names before it evaluates the right side, so `x[i] = (i in x
+      # ? ...)` found its own empty element and every list began with a comma there, while
+      # older mawk and gawk did not. The derived catalogue then differed by the awk of the host.
+      else if (f ~ /^tests\.[0-9]+$/) { j = (i in ts) ? ts[i] "," v : v; ts[i] = j }
+      else if (f ~ /^enforced_by\.[0-9]+$/) { j = (i in eb) ? eb[i] "," v : v; eb[i] = j }
+      else if (f ~ /^depends_on\.[0-9]+$/) { j = (i in dep) ? dep[i] ",\"" v "\"" : "\"" v "\""; dep[i] = j }
     }
     END {
       if (json) {
