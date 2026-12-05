@@ -6,7 +6,7 @@ priority: p2
 profile: implementation
 objective: "Make /ui/mesh the owner's one mesh page by adding to 5a's blackboard rendering only the delta: the source capability and age of every figure, the runtime's liveness words (expired, and the link state mesh.peers reports) and blockers with their source, read through the blackboard's shared read and followed over its live channel, so that after a gap the page says reconnecting and then shows the current state."
 why: "The owner's 2026-10-18 request was to control the whole mesh from one page on PC and phone; the critique set v0.1 as real peers, sessions, tasks and blockers with reconnect recovery and nothing invented. Critique of 2026-10-18: 5a's I2983 already renders and follows the blackboard on /ui/peers. This issue is the delta on the one page ADR 0209 names, written in the runtime's own words (expired, reconnecting) with a named blocker source. Proposed in ADR 0201 (The persistent runtime is the authority; every operator surface, Lumen included, is a client of it); ADR 0209 (Prismatic Lumen names the owner's mesh-wide view, and it owns no scheduler, event bus, store or API) (proposed; it carries no authority until the owner accepts it). Sources: chatgpt-majordomus:c296#0, chatgpt-majordomus:c296#12, chatgpt-majordomus:c296#18, chatgpt-majordomus:c082#10."
-current_state: "apps/majordomus-cli/src/ui/mesh.rs renders mesh state; 5a's live push, socket.js and /ui/peers (I2981-I2983) are on 5a's unlanded branch, not on master, and no record of them is in this tree; this issue starts after they land."
+current_state: "Measured at origin/master d4aeafdd2ec on 2026-12-05: apps/majordomus-cli/src/ui/mesh.rs renders mesh.peers and mesh state and reads nothing of the blackboard. 5a's live push, the one socket client and /ui/peers (I2981-I2983) landed with train 4 (35f852d9ed7, 2026-10-22): blackboard.snapshot, http::follow (/events?follow=blackboard), share/ui/live.js, share/ui/socket.js and apps/majordomus-cli/src/ui/peers.rs are on master, and their records are stamped done, so depends_on names I2983 as the criterion below asks."
 desired_state: "One page answers who is working on what and what is blocked across the mesh, live, with source and age; an expired peer reads expired and a link reads the state mesh.peers reports."
 scope:
   - "apps/majordomus-cli/src/ui/mesh.rs"
@@ -29,6 +29,7 @@ non_scope:
 depends_on:
   - "I3137"
   - "I3182"
+  - "I2983"
 serves:
   - "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
 acceptance_criteria:
@@ -51,4 +52,4 @@ validation:
 evidence_required:
   - "case_mesh_page_recovers"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-05

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "21cfeace2a4f759fb637669dbf9d389ca8124bb462d695dc3b2591618b64b143",
+    "fingerprint": "0ac9578b4cd500daeaed0f2bba1452c1586c66367506d53a87e22eec7b398cb4",
     "summary": {
-      "total": 4277,
+      "total": 4278,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4038,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4038
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4048
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4096,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "90dbfd48318bc6f2757e2b5e1173456eb46c6f16914f40af0d56b7b23358b932",
+    "fingerprint": "edd66505ad9406ab89cdf8634ae05c610f4f593e0c04dadbde39325ba29d0b82",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -104831,7 +104831,7 @@
         "path": ".ai/repo/adrs/0176-the-blackboard-is-one-projection-pushed-over-one-socket.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 6420,
+        "bytes": 8444,
         "tags": [
           "peers",
           "mesh",
@@ -109611,7 +109611,7 @@
         "path": ".ai/repo/project/critiques/the-peer-blackboard-is-one-reality.yaml",
         "section": "project",
         "source_class": "critique",
-        "bytes": 8882
+        "bytes": 11904
       },
       {
         "uri": "majordomus://critique/the-product-proves-it-pays",
@@ -110042,7 +110042,7 @@
         "title": "The peer blackboard",
         "path": "docs/BLACKBOARD.md",
         "source_class": "document",
-        "bytes": 14637
+        "bytes": 15106
       },
       {
         "uri": "majordomus://document/docs/BRIEF.md",
@@ -110429,7 +110429,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 89095
+        "bytes": 90740
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156670
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -120348,7 +120348,7 @@
         "path": ".ai/repo/project/issues/I2981.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2442
+        "bytes": 3495
       },
       {
         "uri": "majordomus://issue/I2982",
@@ -120359,7 +120359,7 @@
         "path": ".ai/repo/project/issues/I2982.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2322
+        "bytes": 3244
       },
       {
         "uri": "majordomus://issue/I2983",
@@ -120370,7 +120370,7 @@
         "path": ".ai/repo/project/issues/I2983.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2943
+        "bytes": 4016
       },
       {
         "uri": "majordomus://issue/I2984",
@@ -120436,7 +120436,7 @@
         "path": ".ai/repo/project/issues/I2998.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2093
+        "bytes": 3120
       },
       {
         "uri": "majordomus://issue/I2999",
@@ -120766,7 +120766,7 @@
         "path": ".ai/repo/project/issues/I3073.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3333
+        "bytes": 4270
       },
       {
         "uri": "majordomus://issue/I3074",
@@ -121360,7 +121360,7 @@
         "path": ".ai/repo/project/issues/I3138.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4950
+        "bytes": 5253
       },
       {
         "uri": "majordomus://issue/I3139",
@@ -125628,7 +125628,7 @@
         "path": ".ai/repo/project/issues/I3960.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2234
+        "bytes": 3723
       },
       {
         "uri": "majordomus://issue/I3961",
@@ -125639,7 +125639,7 @@
         "path": ".ai/repo/project/issues/I3961.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2736
+        "bytes": 4265
       },
       {
         "uri": "majordomus://issue/I3962",
@@ -126036,6 +126036,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5289
+      },
+      {
+        "uri": "majordomus://issue/I4201",
+        "kind": "issue",
+        "identity": "I4201",
+        "title": "A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
+        "description": "Add one test to apps/majordomus-cli/src/http/follow.rs, a_follower_whose_heartbeat_cannot_be_written_ends. A Follower on its own repository with no writer, refresh an hour away and heartbeat 5 ms writes to a Sink that refuses only the stream.heartbeat frame, so the heartbeat is the write that fails and the follower returns through the break after `if !alive`.",
+        "path": ".ai/repo/project/issues/I4201.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2724
       },
       {
         "uri": "majordomus://issue/I4203",
@@ -129665,7 +129676,7 @@
         "path": ".ai/repo/project/issues/I4856.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2765
+        "bytes": 3397
       },
       {
         "uri": "majordomus://issue/I4857",
@@ -130094,7 +130105,7 @@
         "path": ".ai/repo/project/issues/I4935.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1786
+        "bytes": 2752
       },
       {
         "uri": "majordomus://issue/I4936",
@@ -143352,7 +143363,7 @@
         "identity": "test/cases/3387_the_home_page_explains_the_blackboard.sh",
         "path": "test/cases/3387_the_home_page_explains_the_blackboard.sh",
         "source_class": "case",
-        "bytes": 16337
+        "bytes": 16372
       },
       {
         "uri": "majordomus://test/test/cases/3388_the_peers_screen_is_live_in_a_browser.sh",
@@ -147392,7 +147403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",

@@ -48852,6 +48852,8 @@
             "A reconnect with the last cursor repeats nothing; a refused cursor resynchronises",
             "A slow client is told it lagged and never holds an unbounded queue"
           ],
+          "completed_at": "2026-12-05T05:08:19Z",
+          "completed_event": "sha256:a632b09f9943efa76b0595d3eda7101b1668277be15be31b448ed9d9534380bd",
           "created_at": "2026-10-18",
           "current_state": "No change notification exists in the board, the journal or the monitor; /events is wired to the execution store.",
           "depends_on": [
@@ -48884,7 +48886,9 @@
             "the-peer-blackboard-is-one-reality#pushed-live"
           ],
           "slug": "the-blackboard-is-pushed",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-12-05T05:06:52Z",
+          "started_event": "sha256:3ffe49481ef73e13601123bcd9c488c10a63f6da952369c1808ce91c03ca31c3",
+          "updated_at": "2026-12-05T05:08:19Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3381_the_blackboard_is_pushed"
@@ -48905,6 +48909,8 @@
             "socket.js resumes a blackboard channel with the last cursor and epoch, and reports stream.resync to the page",
             "The monitor page adds a pushed signal without polling, and polls with a label only when the channel is refused"
           ],
+          "completed_at": "2026-12-05T05:10:49Z",
+          "completed_event": "sha256:84478fcde7fe098c8d2a7bdfa5d6f046294bbfea8e27a50ecc1c2b1a06929049",
           "created_at": "2026-10-18",
           "current_state": "socket.js follows executions only, with a numeric sequence cursor; monitor.js polls /api/v1/monitor every five seconds while visible.",
           "depends_on": [
@@ -48932,7 +48938,9 @@
             "the-peer-blackboard-is-one-reality#the-client-follows"
           ],
           "slug": "the-monitor-is-pushed",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-12-05T05:09:43Z",
+          "started_event": "sha256:38f3fc11634fd4332ff3483c65cefef9c776b8d6223a7d26a5af05379e2bfce1",
+          "updated_at": "2026-12-05T05:10:49Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3382_the_monitor_is_pushed"
@@ -48953,6 +48961,8 @@
             "live.js reads the screen again on every snapshot frame, a connection's first one included, one reading at a time, and says live, reconnecting or offline",
             "The UI snapshot holds no /ui/peers page and a link to it leads to the live page"
           ],
+          "completed_at": "2026-12-05T05:25:21Z",
+          "completed_event": "sha256:9ac001b5876f2abe88291d9ced1b368e2e107bdc82ec67543da52c275cc4c61b",
           "created_at": "2026-10-18",
           "current_state": "No /ui screen renders blackboard.snapshot; /ui screens are refreshed every minute and never pushed.",
           "depends_on": [
@@ -48987,7 +48997,9 @@
             "the-peer-blackboard-is-one-reality#the-screen-follows"
           ],
           "slug": "the-peers-screen-follows-the-blackboard",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-12-05T05:23:07Z",
+          "started_event": "sha256:e161bc853232b2f02dfd4c76d1f396cb40c7e3008cefb7d69b241de5b9fd8132",
+          "updated_at": "2026-12-05T05:25:21Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3383_the_peers_screen_follows_the_blackboard"
@@ -49212,6 +49224,8 @@
             "A second announcement reaches an open /cockpit/peers without a reload, and the page says live",
             "No cockpit or ui page that shows peers asks peers.list or mesh.state for them directly"
           ],
+          "completed_at": "2026-12-05T05:28:17Z",
+          "completed_event": "sha256:d4924fd2272df12ebf3077c6e20c0f50be99afc6d69e79ffc02c6dd979fb9737",
           "created_at": "2026-10-19",
           "current_state": "cockpit/pages.rs peers() asks peers.list and renders it once.",
           "depends_on": [
@@ -49237,7 +49251,9 @@
             "the-peer-blackboard-is-one-reality#every-surface-reads-it"
           ],
           "slug": "the-cockpit-peers-page-follows-the-blackboard",
-          "updated_at": "2026-10-19",
+          "started_at": "2026-12-05T05:26:26Z",
+          "started_event": "sha256:02810c385f743c2caee98cf8e7d95c4f144b9e6e9ca1339cf5d94837de64c9dd",
+          "updated_at": "2026-12-05T05:28:17Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3386_the_cockpit_peers_page_follows_the_blackboard"
@@ -50503,6 +50519,8 @@
         "route": "/cockpit/objects/issue/i3073",
         "source": ".ai/repo/project/issues/I3073.yaml",
         "facts": {
+          "completed_at": "2026-12-05T05:32:56Z",
+          "completed_event": "sha256:f2322572c10c3fc832584e6eb13d4878b04bd0624ba214e39f05e5bc94ba3931",
           "created_at": "2026-10-19",
           "current_state": "No section of the home page names the blackboard. docs/BLACKBOARD.md lists I2998, I2984 and I2999 under Not yet, and nothing holds the home page to that list.",
           "depends_on": [
@@ -50528,7 +50546,9 @@
             "the-peer-blackboard-is-one-reality#explained"
           ],
           "slug": "the-home-page-explains-the-blackboard",
-          "updated_at": "2026-10-19",
+          "started_at": "2026-12-05T05:29:30Z",
+          "started_event": "sha256:464b1ecf33dae52e533c8de32869cbd2046b403f90cc54fb93f0dd30d14e7935",
+          "updated_at": "2026-12-05T05:32:56Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3387_the_home_page_explains_the_blackboard"
@@ -53038,7 +53058,8 @@
           "created_at": "2026-10-18",
           "depends_on": [
             "I3137",
-            "I3182"
+            "I3182",
+            "I2983"
           ],
           "desired_state": "One page answers who is working on what and what is blocked across the mesh, live, with source and age; an expired peer reads expired and a link reads the state mesh.peers reports.",
           "evidence_required": [
@@ -53071,7 +53092,7 @@
             "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
           ],
           "slug": "the-mesh-page-recovers-after-a-reconnect",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-05",
           "validation": [
             "scripts/ui audit",
             "bash test/run.sh 1092_the_ui_snapshot_holds_every_screen",
@@ -70849,6 +70870,8 @@
             "The caller's own sentence (you have not announced anything) precedes the board line in the initialize instructions",
             "A small board still names every claim, as before"
           ],
+          "completed_at": "2026-12-05T05:16:08Z",
+          "completed_event": "sha256:a18b7870e6f5867a28608bdf233b9095a21480df8c6596aa5ae35f0b5fbc98a4",
           "created_at": "2026-10-22",
           "current_state": "apps/majordomus-cli/src/mcp/protocol.rs pushes board.summary() with every claim's whole intent before the caller-specific sentences; PeerBoard::summary has no bound.",
           "depends_on": [],
@@ -70869,7 +70892,9 @@
             "apps/majordomus-cli/src/mcp/protocol.rs"
           ],
           "slug": "the-initialize-board-line-is-bounded",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-05T05:12:33Z",
+          "started_event": "sha256:14659832d86f77f02276fa2f4f92733b68c19c1d7a8cce3b5d7c04d8198539a4",
+          "updated_at": "2026-12-05T05:16:08Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- peers::tests protocol::tests",
             "bin/majordomus plan validate"
@@ -70890,6 +70915,8 @@
             "view full lists every covered checkout and counts none away",
             "brief and the cockpit report every covered checkout, and the cockpit says how many it does not list"
           ],
+          "completed_at": "2026-12-05T05:20:51Z",
+          "completed_event": "sha256:34d3d50a32a20c7d83ac6082e587e3a482212eac82fd1b5cab38c662e02e0602",
           "created_at": "2026-10-22",
           "current_state": "peers.list lists one BoardView per registered checkout whatever its standing; brief and the cockpit count checkouts as boards.len().",
           "depends_on": [],
@@ -70913,7 +70940,9 @@
             "test/cases/343_the_cockpit_shows_who_else_is_here.sh"
           ],
           "slug": "the-board-answers-a-summary",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-05T05:17:46Z",
+          "started_event": "sha256:ae1bb8114f309b293c116a00a6deb406ca933ff87a4ccd8e34a9c07d000795ce",
+          "updated_at": "2026-12-05T05:20:51Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- peers:: brief::tests cockpit::pages::tests::the_peers_page",
             "bash test/run.sh 250_the_board_is_repository_wide 343_the_cockpit_shows_who_else_is_here",
@@ -72568,6 +72597,45 @@
           ],
           "verified_at": "2026-10-28T12:23:17Z",
           "verified_event": "sha256:2a1a53468ea5ec96fb810f63c0cbace53e125472add9ae66514ff258db5b0d3b"
+        }
+      },
+      {
+        "id": "majordomus://issue/I4201",
+        "kind": "issue",
+        "label": "I4201",
+        "summary": "A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
+        "route": "/cockpit/objects/issue/i4201",
+        "source": ".ai/repo/project/issues/I4201.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "cargo test --lib http::follow:: passes with the new test",
+            "With the heartbeat break removed, the new test does not return (it is killed at its bound)",
+            "coverage-differential reports follow.rs:673-674 covered"
+          ],
+          "created_at": "2026-10-24",
+          "depends_on": [],
+          "desired_state": "The heartbeat break (follow.rs:673-674 at d4aeafdd2ec) is covered on every run. With the break removed, the new test never returns, so a regression there cannot pass.",
+          "evidence_required": [
+            "heartbeat_failure_ends_the_follower"
+          ],
+          "milestone": "test-evidence",
+          "non_scope": [
+            "The follower's behaviour, which is unchanged",
+            "The existing timing-dependent tests"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4201.yaml",
+            "apps/majordomus-cli/src/http/follow.rs"
+          ],
+          "serves": [],
+          "slug": "a-follower-ends-where-its-heartbeat-fails",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- http::follow::"
+          ]
         }
       },
       {
@@ -88010,7 +88078,9 @@
         "source": ".ai/repo/project/issues/I4856.yaml",
         "facts": {
           "created_at": "2026-11-29",
-          "depends_on": [],
+          "depends_on": [
+            "I4201"
+          ],
           "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
           "evidence_required": [
             "the_follower_heartbeat_branch_lands_or_retires"
@@ -88031,6 +88101,7 @@
           ],
           "serves": [],
           "slug": "the-follower-heartbeat-branch-lands-or-retires",
+          "updated_at": "2026-12-05",
           "validation": [
             "bin/majordomus plan validate",
             "gh pr list --state all --search \\\"I4856\\\""
@@ -89796,7 +89867,6 @@
             "The seed variable is classified as a secret"
           ],
           "created_at": "2026-12-01",
-          "current_state": "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED.",
           "depends_on": [
             "I3826"
           ],
@@ -89818,7 +89888,7 @@
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-hub-seed-leaves-the-environment",
-          "updated_at": "2026-12-01",
+          "updated_at": "2026-12-05",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test seed_environment"
           ]
@@ -152180,6 +152250,11 @@
       },
       {
         "source": "majordomus://issue/I3138",
+        "target": "majordomus://issue/I2983",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I3138",
         "target": "majordomus://issue/I3137",
         "kind": "depends_on"
       },
@@ -158529,6 +158604,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4201",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4201",
+        "target": "majordomus://milestone/test-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4203",
         "target": "kind:issue",
         "kind": "is_a"
@@ -162767,6 +162852,11 @@
         "source": "majordomus://issue/I4856",
         "target": "kind:issue",
         "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4856",
+        "target": "majordomus://issue/I4201",
+        "kind": "depends_on"
       },
       {
         "source": "majordomus://issue/I4856",
@@ -176650,8 +176740,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10744,
       "acyclic": false,
       "truncated": false
     }

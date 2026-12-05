@@ -15,7 +15,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3191](https://majordomus.dev/plan/i3191/) | BLOCKED | 2 | I2414, I3138, I3196, I3182 | The UI reads any linked runtime the mesh names, and says which runtime every reading came from |
+| [I3191](https://majordomus.dev/plan/i3191/) | BLOCKED | 5 | I2414, I3138, I3196, I3182 | The UI reads any linked runtime the mesh names, and says which runtime every reading came from |
 | [I3192](https://majordomus.dev/plan/i3192/) | BLOCKED | 6 | I1205, I3139, I3196 | An operation started from /ui/mesh is authorised, executed, audited and its result streamed back |
 
 ## Findings
