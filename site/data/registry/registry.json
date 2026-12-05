@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6d5b7b685a304bcedda738deb4a8e3b0333ed68ab45ee146f4bb3caa71d5fc96",
+    "fingerprint": "090fe0e1dffedb8fdbb9e749500055a4825de464ac52a1e78a3d4d764c1cc7b2",
     "summary": {
-      "total": 4277,
+      "total": 4279,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4039,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4039
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4049
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4097,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101738,7 +101738,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 365,
+        "capabilities": 366,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1413,
+        "capabilities": 1414,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f3c451202c4f02665cf36098f6b4f74f1edd2c9362cd596b7605ba820e7c16f5",
+    "fingerprint": "09be7290844597af7b8926d0ea96c0f2499c0d7822503a43b1676e5a66699355",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102803,13 +102803,13 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 365,
+      "document": 366,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1414,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110461,6 +110461,15 @@
         "bytes": 17199
       },
       {
+        "uri": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "kind": "document",
+        "identity": "docs/MEMORY-PAIRED-REPLAY.md",
+        "title": "Compare BioCortex NCM and Majordomus on the same questions",
+        "path": "docs/MEMORY-PAIRED-REPLAY.md",
+        "source_class": "document",
+        "bytes": 8638
+      },
+      {
         "uri": "majordomus://document/docs/MESH.md",
         "kind": "document",
         "identity": "docs/MESH.md",
@@ -110548,7 +110557,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156445
+        "bytes": 156610
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110602,7 +110611,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27928
+        "bytes": 28277
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -130146,6 +130155,17 @@
         "bytes": 2172
       },
       {
+        "uri": "majordomus://issue/I5086",
+        "kind": "issue",
+        "identity": "I5086",
+        "title": "A paired memory job is verified from its own files, and its launch is capped in calls and dollars",
+        "description": "scripts/memory-external-run.mjs gains `verify JOB_DIR...`. It recomputes every hash a paired Majordomus x BioCortex NCM job records: code from the runner's commit, the scenarios, questions and prompts, the price table, the plan, the raw files and the receipt. It binds each raw run to the frozen plan question by question, renders the pair views again byte for byte, and recomputes counts and pooled micro-F1 from per-question records. It exits 0 only when everything holds, else 4 with one finding per line. A dollar cap (MEMORY_BENCH_MAX_USD) stands beside the call cap. Both are frozen in the plan with a per-call price table derived from committed runs, checked before every attempt (retries included), and an unknown price is `unknown`, never 0.",
+        "path": ".ai/repo/project/issues/I5086.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5697
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144947,7 +144967,7 @@
         "identity": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "source_class": "case",
-        "bytes": 6573
+        "bytes": 7618
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -147330,7 +147350,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 365
+      "objects": 366
     },
     {
       "name": "domain",
@@ -147387,7 +147407,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1413
+      "objects": 1414
     },
     {
       "name": "knowledge",

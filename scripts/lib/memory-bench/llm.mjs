@@ -80,15 +80,27 @@ function once(bin, args, input, timeoutMs) {
   });
 }
 
-export function claudeTransport({ bin = 'claude', retries = 3, timeoutMs = 180000 } = {}) {
+// `budget` (budget.mjs callBudget), when given, is asked before every attempt, retries
+// included, and its refusal ends the call unretried; each attempt is then charged its cost.
+export function claudeTransport({
+  bin = 'claude', retries = 3, timeoutMs = 180000, budget = null, retryDelayMs = 2000,
+} = {}) {
   return {
     name: 'claude-cli',
     async call({ model, system, schema, message }) {
       let last;
       for (let attempt = 1; attempt <= retries; attempt += 1) {
+        budget?.before(model);
         const t0 = Date.now();
         try {
-          const reply = await once(bin, claudeArgs({ model, system, schema }), message, timeoutMs);
+          let reply;
+          try {
+            reply = await once(bin, claudeArgs({ model, system, schema }), message, timeoutMs);
+          } catch (e) {
+            budget?.after(model, undefined);
+            throw e;
+          }
+          budget?.after(model, reply.total_cost_usd);
           return {
             text: typeof reply.result === 'string' ? reply.result : '',
             structured: reply.structured_output ?? null,
@@ -98,7 +110,7 @@ export function claudeTransport({ bin = 'claude', retries = 3, timeoutMs = 18000
           };
         } catch (e) {
           last = e;
-          await new Promise((r) => setTimeout(r, 2000 * attempt));
+          await new Promise((r) => setTimeout(r, retryDelayMs * attempt));
         }
       }
       throw last;
