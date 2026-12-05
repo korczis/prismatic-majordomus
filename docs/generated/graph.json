@@ -90117,6 +90117,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I5053",
+        "kind": "issue",
+        "label": "I5053",
+        "summary": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "route": "/cockpit/objects/issue/i5053",
+        "source": ".ai/repo/project/issues/I5053.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/ci/homepage-check passes with `mesh` in the declared order",
+            "scripts/site-check passes within its budgets",
+            "The Czech homepage renders the section translated"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
+          "depends_on": [],
+          "evidence_required": [
+            "homepage_mesh_section_rendered"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "docs/MESH.md",
+            "Raising any homepage or copy budget"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5053.yaml",
+            "site/templates/index.html",
+            "site/data/homepage.toml",
+            "site/data/manifesto.toml",
+            "site/i18n/cs/memory"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-homepage-tells-the-mesh",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "scripts/site-check",
+            "scripts/ci/homepage-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5057",
         "kind": "issue",
         "label": "I5057",
@@ -90177,7 +90222,7 @@
           "evidence_required": [
             "5055_the_mesh_decides_by_consensus"
           ],
-          "milestone": "the-mesh-is-operated-from-one-page",
+          "milestone": "landing-survives-any-session",
           "non_scope": [
             "A reader that enforces the two windows in code (the vacant seat offered, I3912); until it exists they are not policy keys",
             "Changing pull request 3438; its escalation is noted here and in the rule",
@@ -90197,7 +90242,6 @@
             "test/cases/5055_the_mesh_decides_by_consensus.sh"
           ],
           "serves": [
-            "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work",
             "landing-survives-any-session#vacant-seat-is-taken"
           ],
           "slug": "the-mesh-decides-by-consensus",
@@ -163729,6 +163773,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5053",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5053",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5057",
         "target": "kind:issue",
         "kind": "is_a"
@@ -163745,7 +163799,7 @@
       },
       {
         "source": "majordomus://issue/I5058",
-        "target": "majordomus://milestone/the-mesh-is-operated-from-one-page",
+        "target": "majordomus://milestone/landing-survives-any-session",
         "kind": "belongs_to"
       },
       {
@@ -177080,8 +177134,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4769,
-      "edges": 10773,
+      "nodes": 4770,
+      "edges": 10775,
       "acyclic": false,
       "truncated": false
     }

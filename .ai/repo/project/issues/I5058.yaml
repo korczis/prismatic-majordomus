@@ -1,5 +1,5 @@
 id: I5058
-milestone: the-mesh-is-operated-from-one-page
+milestone: landing-survives-any-session
 title: "The mesh carries out the owner's order and decides by consensus, never by asking the owner again"
 slug: the-mesh-decides-by-consensus
 priority: p1
@@ -35,7 +35,6 @@ validation:
 evidence_required:
   - "5055_the_mesh_decides_by_consensus"
 serves:
-  - "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work"
   - "landing-survives-any-session#vacant-seat-is-taken"
 created_at: 2026-12-05
 updated_at: 2026-12-05
