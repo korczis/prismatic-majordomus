@@ -2140,6 +2140,45 @@ mod tests {
         }
     }
 
+    /// Every line `prs janitor` prints is a write that may be refused, and each refusal is the
+    /// command's error, in text and in JSON; a trunk that waits but is not starved says so
+    /// without the word.
+    #[test]
+    fn a_refused_write_fails_the_janitor_on_every_line() {
+        let snapshot: integration::janitor::JanitorSnapshot =
+            serde_json::from_str(JANITOR_SNAPSHOT).unwrap();
+        let d = integration::janitor::decide(&snapshot);
+        // the trunk line, one act of each kind, one kept run
+        let lines = text(|o| render_janitor(&d, o)).lines().count();
+        assert_eq!(lines, 4);
+        for n in 0..lines {
+            assert!(render_janitor(&d, &mut RefuseAfter(n)).is_err(), "line {n}");
+        }
+        let mut calm = snapshot.clone();
+        calm.observed_at = "2026-12-03T18:10:00Z".into();
+        let d = integration::janitor::decide(&calm);
+        let t = text(|o| render_janitor(&d, o));
+        assert!(
+            t.contains("has waited 10 min (since 2026-12-03T18:00:00Z)\n"),
+            "{t}"
+        );
+        assert!(!t.contains("starved"), "{t}");
+        let mut none = calm.clone();
+        none.runs.retain(|r| r.event != "push");
+        let d = integration::janitor::decide(&none);
+        assert!(render_janitor(&d, &mut RefuseAfter(0)).is_err());
+
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("snapshot.json");
+        std::fs::write(&file, JANITOR_SNAPSHOT).unwrap();
+        for format in [OutputFormat::Text, OutputFormat::Json] {
+            assert!(
+                janitor(&file, format, &mut RefuseAfter(0)).is_err(),
+                "{format:?}"
+            );
+        }
+    }
+
     /// Every line `prs trains` prints is a write that may be refused, and each refusal is
     /// the command's error: with trains, without any, and a train with no next link.
     #[test]
