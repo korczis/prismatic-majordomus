@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 6
+version: 7
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -175,6 +175,13 @@ announced with `majordomus_announce`, naming the number and the record, before t
 written; `majordomus adr next` and `scripts/case-numbers next` survey refs and one board's
 words, not every machine's claims, so their answer is a candidate to announce and never a
 number to take on its own.
+The number itself is reserved by `plan.allocate`: `majordomus mesh allocate issue --session
+<id>` on the command line (`case` and `adr` likewise), or `majordomus_plan_allocate` over MCP.
+Over the command line the session must be named and is at most 64 characters, which the
+runtime-qualified id `majordomus start` prints for its scope claim is not; open a short one
+with `majordomus mesh session open --session <id>` first (curated note
+s-20261110141959-348c-427bd2090965 met the same command after a server restart). There is no
+`majordomus plan allocate`; on 2026-12-03 an evolve run was told to use it.
 
 A lesson whose remedy is a step a person must remember on every machine — export a
 variable, start a server by hand, build before a read — is not delivered by writing the step
