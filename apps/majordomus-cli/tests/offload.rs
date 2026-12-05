@@ -51,6 +51,17 @@ if [ ! -d "$h" ] || [ -e "$h/down" ]; then
   exit 255
 fi
 cd "$h/home" || exit 255
+# the host drops ssh for the first $OFFLOAD_SSH_DROP looks at its queue, as lundra did under
+# memory pressure on 2026-12-04 (I5027)
+if [ -n "$OFFLOAD_SSH_DROP" ]; then
+  case "$*" in *'free ${f'*)
+    n=$(cat "$h/dropped" 2>/dev/null || echo 0)
+    if [ "$n" -lt "$OFFLOAD_SSH_DROP" ]; then
+      echo $((n + 1)) > "$h/dropped"
+      echo "ssh: connect to host $addr port 22: Operation timed out" >&2; exit 255
+    fi ;;
+  esac
+fi
 # a test fails the one remote command carrying $OFFLOAD_SSH_FAIL, with its exit code
 if [ -n "$OFFLOAD_SSH_FAIL" ]; then
   case "$*" in *"$OFFLOAD_SSH_FAIL"*)
@@ -1207,4 +1218,67 @@ fn a_repository_without_a_declaration_has_nothing_to_offload_to() {
     let (code, _, err) = common::run_in(&f.root(), &["offload", "probe"], "");
     assert_eq!(code, 12);
     assert!(err.contains("declares no derive-offload host"), "{err}");
+}
+
+/// lundra stopped answering ssh for minutes on 2026-12-04, and every waiting offload exited
+/// 12 and lost its place. A host that drops ssh while a derive waits in its queue is asked
+/// again, and the derive goes through once it answers (I5027).
+#[test]
+fn a_derive_waiting_on_a_host_that_drops_ssh_goes_through_when_it_answers_again() {
+    let c = Cluster::new(&[("u@lundra", 50)]);
+    let d = c.declaration(&["u@lundra"]);
+    let s = c.session();
+    std::fs::write(s.join("a.txt"), "two\n").unwrap();
+    let out = c.derive(&d, &["--host", "h0"], &env(&[("OFFLOAD_SSH_DROP", "2")]));
+    let err = text(&out.stderr);
+    assert!(out.status.success(), "{err}");
+    assert_eq!(err.matches("does not answer ssh").count(), 2, "{err}");
+    assert!(err.contains("Operation timed out"), "{err}");
+    assert!(err.contains("answers again after"), "{err}");
+    assert_eq!(
+        std::fs::read_to_string(s.join("generated.txt")).unwrap(),
+        "derived from: two\n"
+    );
+}
+
+/// A failed derive under `--keep` keeps its build output on the host and names where it is;
+/// without `--keep` it is removed as before (I5027).
+#[test]
+fn a_failed_derive_under_keep_keeps_its_build_output_and_names_it() {
+    let c = Cluster::new(&[("u@lundra", 50)]);
+    let d = c.declaration(&["u@lundra"]);
+    let decl = d.to_str().unwrap();
+    let s = c.session();
+    std::fs::write(s.join("FAIL"), "").unwrap();
+    c.git(&s, &["add", "FAIL"]);
+
+    let out = c.offload(&["derive", ".", "--declaration", decl], None);
+    assert_eq!(out.status.code(), Some(10), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("--keep keeps its build output too"),
+        "{}",
+        text(&out.stderr)
+    );
+
+    let out = c.offload(&["derive", ".", "--keep", "--declaration", decl], None);
+    let err = text(&out.stderr);
+    assert_eq!(out.status.code(), Some(10), "{err}");
+    let kept = err
+        .split("its build output at h0:")
+        .nth(1)
+        .and_then(|r| r.split_whitespace().next())
+        .unwrap_or_else(|| panic!("the build output is not named: {err}"));
+    assert!(
+        err.contains(&format!("the build output is kept at {kept}")),
+        "{err}"
+    );
+    let dir = if kept.starts_with('/') {
+        PathBuf::from(kept)
+    } else {
+        c.home("u@lundra").join(kept)
+    };
+    assert!(
+        dir.join("debug/majordomus").exists(),
+        "the kept build output holds what the derive built: {err}"
+    );
 }

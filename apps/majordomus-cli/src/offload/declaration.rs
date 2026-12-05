@@ -70,6 +70,12 @@ pub struct QueueConfig {
     /// Seconds a waiter waits in all before it gives up.
     #[serde(default = "default_wait_max")]
     pub wait_max_seconds: u64,
+    /// Seconds a waiter keeps asking a host that stopped answering ssh before it gives up
+    /// (I5027): a host under memory pressure drops ssh for a few minutes, and a waiter that
+    /// gave up at the first refused look lost its place in the queue. While it asks again,
+    /// with a backoff, its ticket keeps its arrival; 0 gives up at once, as before.
+    #[serde(default = "default_reconnect")]
+    pub reconnect_seconds: u64,
 }
 
 impl Default for QueueConfig {
@@ -79,6 +85,7 @@ impl Default for QueueConfig {
             lock: default_lock_dir(),
             poll_seconds: default_poll(),
             wait_max_seconds: default_wait_max(),
+            reconnect_seconds: default_reconnect(),
         }
     }
 }
@@ -172,6 +179,9 @@ fn default_poll() -> u64 {
 }
 fn default_wait_max() -> u64 {
     14_400
+}
+fn default_reconnect() -> u64 {
+    300
 }
 fn default_checkout() -> String {
     "dev/prismatic-majordomus".into()

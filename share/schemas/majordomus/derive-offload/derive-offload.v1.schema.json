@@ -43,7 +43,8 @@
         "directory": { "description": "The ticket directory, absolute on the host (default /tmp/offload-queue).", "type": "string", "pattern": "^/" },
         "lock": { "description": "The lock directory, absolute on the host (default /tmp/offload-derive.lock).", "type": "string", "pattern": "^/" },
         "poll_seconds": { "description": "Seconds between looks at the queue (default 5).", "type": "integer", "minimum": 1 },
-        "wait_max_seconds": { "description": "Seconds a waiter waits in all before it withdraws (default 14400).", "type": "integer", "minimum": 1 }
+        "wait_max_seconds": { "description": "Seconds a waiter waits in all before it withdraws (default 14400).", "type": "integer", "minimum": 1 },
+        "reconnect_seconds": { "description": "Seconds a waiter asks a host that stopped answering ssh again, with a backoff, before it gives up; its ticket keeps its place meanwhile (default 300; 0 gives up at the first refused look).", "type": "integer", "minimum": 0 }
       }
     },
     "remote": {

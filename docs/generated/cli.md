@@ -3389,7 +3389,7 @@ majordomus offload derive [OPTIONS] [WORKTREE]
 |---|---|---|---|
 | `<WORKTREE>` | `<WORKTREE>` | `.` | The worktree to derive |
 | `--host` | `<HOST>` | — | A declared host, by id or address, instead of the one the probe chooses |
-| `--keep` | flag | — | Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept) |
+| `--keep` | flag | — | Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept), and a failed derive's build output, which is named |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |

@@ -619,6 +619,7 @@ mod tests {
             observe: "",
             held: false,
             runs: runs.to_str().unwrap(),
+            keep: false,
             owner: &me("claude-code-a").args(),
             touch: &[],
         });

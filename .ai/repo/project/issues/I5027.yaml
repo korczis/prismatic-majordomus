@@ -1,0 +1,43 @@
+id: I5027
+milestone: development-runtime
+title: "An offload waiting in a host's queue survives a short ssh drop and keeps its place"
+slug: an-offload-wait-survives-a-short-ssh-drop
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "While `majordomus offload derive` waits in a host's queue (apps/majordomus-cli/src/offload/queue.rs Queue::wait), a host that stops answering ssh (exit 255) is asked again with a backoff for a bounded time declared as queue.reconnect_seconds (default 300), and the waiter keeps its ticket's place: when the outage ended the connection that held its ticket alive, it rejoins under a new holder with the same arrival. Two gaps reported the same day are taken with it: under --keep a failed derive keeps its build output and the error names where it is, and a failing use-case scenario of generate-site-data is named in the error."
+why: "Observed 2026-12-04, three times: lundra (8 cores, 15 GB RAM) stopped answering ssh for a few minutes under memory pressure ('Operation timed out'; PSI memory full avg10 46%, 9.7 GB swap used). Every waiting `majordomus offload` job then ended with exit 12, no verdict, and its ticket was requeued at the end of the queue; one project had about eight jobs lose their place each time. A worker reported the same day: (a) after a failed derive the build output is removed even with --keep, (b) when generate-site-data fails with 'a use-case scenario failed (exit 10)' the scenario is not named, so the failure cannot be diagnosed."
+current_state: "On master f54835dbf Queue::wait breaks with QueueError::Host at the first observation that fails, and the run answers exit 12 (EXIT_UNAVAILABLE); the waiter's holder ends with its ssh connection, so its ticket is dead and removed by the next waiter. The DERIVE script's EXIT trap removes the run directory (<shared>-<tag>) however the derive ends, and --keep keeps only the worktree. scripts/generate-site-data renders failing use cases from the run's JSON, and the observed failure under offload named none."
+desired_state: "A refused observation (ssh exit 255) is retried with a backoff from poll_seconds doubling to 30 s, each refusal and the return logged, for at most queue.reconnect_seconds, after which the wait ends with exit 12 and says how long the host was asked; a waiter whose holder ended meanwhile rejoins with its original arrival and takes the lock ahead of later arrivals. A failed derive under --keep keeps its run directory, the host prints 'the build output is kept at <dir>', and the refusal names <host>:<dir>."
+scope:
+  - ".ai/repo/project/issues/I5027.yaml"
+  - "apps/majordomus-cli/src/offload/queue.rs"
+  - "apps/majordomus-cli/src/offload/remote.rs"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "apps/majordomus-cli/src/offload/host.rs"
+  - "apps/majordomus-cli/src/offload/declaration.rs"
+  - "apps/majordomus-cli/src/offload/owner.rs"
+  - "apps/majordomus-cli/src/offload/stop.rs"
+  - "apps/majordomus-cli/tests/offload.rs"
+  - "apps/majordomus-cli/src/commands/offload.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json"
+  - "share/allow/derive-offload.txt"
+  - "docs/OFFLOAD.md"
+  - "site/content/docs/offload.md"
+non_scope:
+  - "Retrying the steps before and after the wait (prepare, upload, the derive itself, the download): the derive holds its standard input open so that a caller gone stops it, and a retry there is a separate decision"
+  - "The exit code of a host that never comes back, which stays 12 (EXIT_UNAVAILABLE)"
+  - "The memory pressure on lundra itself"
+depends_on: []
+acceptance_criteria:
+  - "The offload wait retries the ssh connection with a backoff for a bounded time, configurable as queue.reconnect_seconds in the offload declaration, before giving up, and keeps its ticket's place while retrying: queue::tests::a_host_that_drops_ssh_for_a_while_is_asked_again_and_the_waiter_keeps_its_place, a_waiter_whose_holder_died_in_the_outage_rejoins_at_its_arrival, a_host_that_does_not_come_back_ends_the_wait_after_the_window"
+  - "--keep keeps the build output of a failed derive and says where it is: run::tests::a_remote_derive_builds_only_inside_its_run_directory_and_removes_it, a_failed_derive_names_its_kept_build_output"
+  - "LEFT OPEN: a failing use-case scenario of generate-site-data is named in the error. scripts/generate-site-data already renders '<use case>: <reason>' from the run's JSON and falls back to the tool's stderr; the report gives no log of the run that named none, so the cause (the JSON's shape, or the derive's tail -8 of the log under offload cutting the names) is not established and is not guessed at here"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::"
+evidence_required:
+  - ci
+risk: "A host that is down for good now fails a waiting offload after reconnect_seconds (300 s by default) instead of at once; 0 restores the old behaviour. A rejoined ticket goes ahead of waiters that arrived after it while it could not be seen, which is the place it had."
+created_at: 2026-12-04
+updated_at: 2026-12-04

@@ -541,6 +541,7 @@ mod tests {
             observe: "",
             held: false,
             runs: "r",
+            keep: false,
             owner: &["a", "b", "c", "d", "e"].map(String::from),
             touch: &["x".to_string()],
         });
@@ -556,7 +557,7 @@ mod tests {
         }
         assert_eq!(
             script.1,
-            ["l", "w", "t", "s", "d", "sp", "", "", "0", "r", "a", "b", "c", "d", "e", "x"]
+            ["l", "w", "t", "s", "d", "sp", "", "", "0", "r", "0", "a", "b", "c", "d", "e", "x"]
                 .map(String::from)
         );
     }

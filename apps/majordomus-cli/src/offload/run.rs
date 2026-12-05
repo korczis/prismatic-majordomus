@@ -97,7 +97,7 @@ pub struct OffloadRequest {
     pub worktree: PathBuf,
     /// A declared host id or address; absent means choose.
     pub host: Option<String>,
-    /// Keep the host's worktree after the derive.
+    /// Keep the host's worktree after the derive, and a failed derive's build output.
     pub keep: bool,
 }
 
@@ -268,7 +268,9 @@ git clean -fdq"#;
 /// (colon-separated), the commit the derived files may observe (exported to the derive as
 /// `MJ_DERIVE_OBSERVE`; empty leaves it unset), whether the caller holds standard input open
 /// (`1`: its end means the caller is gone, and the run is stopped), the run-record directory,
-/// the owner's session, peer, issue, host and pid ([`super::owner::RunOwner::args`]), then the
+/// whether a failed derive keeps its run directory (`1`, `offload --keep`: the build output
+/// is what diagnoses the failure, I5027; it is named on stderr as `the build output is kept
+/// at <dir>`), the owner's session, peer, issue, host and pid ([`super::owner::RunOwner::args`]), then the
 /// files to touch; [`derive_command`] builds them. Prints `pid <shell>`, `target <dir>`,
 /// `group <pgid|none>`, then `nothing` or `derived <sha>`; exit 10 when the derive fails, 13
 /// when the lock is not there, 14 when `offload stop` stopped it, 129 when the caller went
@@ -285,7 +287,7 @@ git clean -fdq"#;
 /// stopped — its caller gone, a signal — is stopped as a group, `TERM` and then `KILL`, so no
 /// `rustc` under it is left running with init as its parent.
 const DERIVE: &str = r#"l=$1; w=$2; tag=$3; shared=$4; derive=$5; spool=$6; prefix=$7; observe=$8; held=$9
-runs=${10}; os=${11}; op=${12}; oi=${13}; oh=${14}; opid=${15}; shift 15
+runs=${10}; keep=${11}; os=${12}; op=${13}; oi=${14}; oh=${15}; opid=${16}; shift 16
 [ -d "$l" ] || { echo "the lock $l is not held" >&2; exit 13; }
 echo "pid $$"
 : > "$l/$$"
@@ -299,10 +301,12 @@ private="$shared-$tag"; log="$spool/offload-$tag.log"; record="$runs/$tag.run"
 mkdir -p "$shared" "$spool" "$runs"; rm -rf "$private"
 if [ "$(uname)" = Darwin ]; then cp -cR "$shared" "$private" 2>/dev/null || { rm -rf "$private"; mkdir -p "$private"; }
 else cp -a --reflink=always "$shared" "$private" 2>/dev/null || { rm -rf "$private"; mkdir -p "$private"; }; fi
-child=""; pg=""; watch=""
+child=""; pg=""; watch=""; failed=""
 ended() {
   [ -n "$watch" ] && kill "$watch" 2>/dev/null
-  rm -f "$record" "$record.tmp" "$runs/$tag.stopped"; rm -rf "$private"
+  rm -f "$record" "$record.tmp" "$runs/$tag.stopped"
+  if [ "$keep" = 1 ] && [ -n "$failed" ]; then echo "the build output is kept at $private" >&2
+  else rm -rf "$private"; fi
 }
 stopped() {
   if [ -n "$pg" ]; then
@@ -359,6 +363,7 @@ fi
 if [ "$rc" != 0 ]; then
   echo "derive failed on $(hostname); the last lines of $log:" >&2
   grep -vE ' INFO |^ +(Compiling|Checking)' "$log" | tail -8 >&2
+  failed=1
   exit 10
 fi
 grep -E '^==> derive: done' "$log" >&2 || true
@@ -393,6 +398,8 @@ pub(crate) struct DeriveArgs<'a> {
     pub held: bool,
     /// The host's run-record directory ([`super::owner::runs_directory`]).
     pub runs: &'a str,
+    /// Whether a failed derive keeps its run directory, the build output (`offload --keep`).
+    pub keep: bool,
     /// The owner, as [`super::owner::RunOwner::args`] gives it.
     pub owner: &'a [String; 5],
     /// The files to touch before the derive.
@@ -413,6 +420,7 @@ pub(crate) fn derive_command(a: &DeriveArgs) -> (&'static str, Vec<String>) {
         a.observe,
         if a.held { "1" } else { "0" },
         a.runs,
+        if a.keep { "1" } else { "0" },
     ]
     .iter()
     .map(|s| s.to_string())
@@ -420,6 +428,24 @@ pub(crate) fn derive_command(a: &DeriveArgs) -> (&'static str, Vec<String>) {
     args.extend(a.owner.iter().cloned());
     args.extend(a.touch.iter().cloned());
     (DERIVE, args)
+}
+
+/// What a failed derive answers: where its worktree is, and — under `--keep` — where its
+/// build output is, from the `target <dir>` line the host printed (I5027).
+fn failed_derive(host: &str, stdout: &str, keep: bool) -> String {
+    let target = stdout
+        .lines()
+        .find_map(|l| l.strip_prefix("target "))
+        .map(str::trim);
+    match (keep, target) {
+        (true, Some(dir)) => format!(
+            "the derive failed on {host}; its worktree is kept there, and its build output at {host}:{dir}"
+        ),
+        (true, None) => format!("the derive failed on {host}; its worktree is kept there"),
+        (false, _) => format!(
+            "the derive failed on {host}; its worktree is kept there (--keep keeps its build output too)"
+        ),
+    }
 }
 
 /// Upload: standard input to a spool file. Arguments: spool, file name.
@@ -617,21 +643,24 @@ pub fn offload(
         lock: &d.queue.lock,
         poll: Duration::from_secs(d.queue.poll_seconds),
         wait_max: Duration::from_secs(d.queue.wait_max_seconds),
+        reconnect_max: Duration::from_secs(d.queue.reconnect_seconds),
     };
-    let holder = Holder::start(&remote).map_err(|e| {
+    let mut holder = Holder::start(&remote).map_err(|e| {
         refuse(
             EXIT_UNAVAILABLE,
             format!("{}: no holder process could be started: {e}", host.id),
         )
     })?;
-    let ticket = queue
+    let mut ticket = queue
         .enqueue(holder.pid, &tag)
         .map_err(|e| refuse(EXIT_UNAVAILABLE, e.to_string()))?;
     let wait_started = Instant::now();
-    queue.wait(&ticket, holder.pid, log).map_err(|e| match e {
-        QueueError::TimedOut(_) => refuse(EXIT_TIMED_OUT, e.to_string()),
-        _ => refuse(EXIT_UNAVAILABLE, e.to_string()),
-    })?;
+    queue
+        .wait_holding(&mut ticket, &mut holder, log)
+        .map_err(|e| match e {
+            QueueError::TimedOut(_) => refuse(EXIT_TIMED_OUT, e.to_string()),
+            _ => refuse(EXIT_UNAVAILABLE, e.to_string()),
+        })?;
     let waited = wait_started.elapsed().as_secs();
     let mut lock = HeldLock {
         queue: &queue,
@@ -662,6 +691,7 @@ pub fn offload(
         observe: &observe,
         held: true,
         runs: &runs,
+        keep: request.keep,
         owner: &owner.args(),
         touch: &d.remote.touch,
     });
@@ -709,10 +739,7 @@ pub fn offload(
             cleanup(true);
             return Err(refuse(
                 EXIT_DERIVE_FAILED,
-                format!(
-                    "the derive failed on {}; its worktree is kept there",
-                    host.id
-                ),
+                failed_derive(&host.id, &out.stdout, request.keep),
             ));
         }
         other => {
@@ -1001,6 +1028,7 @@ mod tests {
             observe: "",
             held: true,
             runs: runs.to_str().unwrap(),
+            keep: false,
             owner: &owner,
             touch: &[],
         });
@@ -1090,15 +1118,21 @@ mod tests {
 
     /// The remote derive, run here exactly as a host runs it: whatever build directory the
     /// caller's environment names, the derive compiles inside its own run directory, and
-    /// that directory is gone afterwards, whether the derive succeeds or fails. The shared
-    /// directory it was seeded from is left as it was.
+    /// that directory is gone afterwards, whether the derive succeeds or fails — unless the
+    /// derive failed under `--keep`, when the build output is what diagnoses it and is kept
+    /// and named (I5027). The shared directory it was seeded from is left as it was.
     #[test]
     fn a_remote_derive_builds_only_inside_its_run_directory_and_removes_it() {
         let root = tempfile::tempdir().expect("a temporary directory");
         let at = |p: &str| root.path().join(p);
         let decoy = at("build-shared");
         std::fs::create_dir_all(&decoy).unwrap();
-        for (tag, outcome) in [("ok1", 0), ("bad1", 1)] {
+        for (tag, outcome, keep) in [
+            ("ok1", 0, false),
+            ("bad1", 1, false),
+            ("okkept1", 0, true),
+            ("kept1", 1, true),
+        ] {
             let lock = at(&format!("lock-{tag}"));
             std::fs::create_dir_all(&lock).unwrap();
             let tree = at(&format!("wt/offload-{tag}"));
@@ -1147,6 +1181,7 @@ mod tests {
                 observe: "",
                 held: false,
                 runs: runs.to_str().unwrap(),
+                keep,
                 owner: &owner,
                 touch: &[],
             });
@@ -1165,10 +1200,21 @@ mod tests {
                 format!("{private}\n{private}\n"),
                 "{tag}: the build and target directories are the run's own"
             );
-            assert!(
-                !std::path::Path::new(&private).exists(),
-                "{tag}: the run directory is removed: {out:?}"
+            let kept = keep && outcome != 0;
+            assert_eq!(
+                std::path::Path::new(&private).join("debug/deps/x").exists(),
+                kept,
+                "{tag}: the run directory is removed unless a failed derive keeps it: {out:?}"
             );
+            assert_eq!(
+                String::from_utf8_lossy(&out.stderr)
+                    .contains(&format!("the build output is kept at {private}")),
+                kept,
+                "{tag}: a kept build output is named: {out:?}"
+            );
+            if kept {
+                std::fs::remove_dir_all(&private).unwrap();
+            }
             assert_eq!(
                 std::fs::read_dir(&decoy).unwrap().count(),
                 0,
@@ -1191,6 +1237,23 @@ mod tests {
                 assert_eq!(code, Some(i32::from(EXIT_DERIVE_FAILED)), "{out:?}");
             }
         }
+    }
+
+    /// A failed derive names where its build output was kept under `--keep`, and says how to
+    /// keep it without (I5027).
+    #[test]
+    fn a_failed_derive_names_its_kept_build_output() {
+        let stdout = "pid 7\ntarget /home/u/build-shared/majordomus-abc\ngroup 7\n";
+        assert_eq!(
+            failed_derive("lundra", stdout, true),
+            "the derive failed on lundra; its worktree is kept there, and its build output at \
+             lundra:/home/u/build-shared/majordomus-abc"
+        );
+        assert!(failed_derive("lundra", stdout, false).contains("--keep keeps its build output"));
+        assert_eq!(
+            failed_derive("lundra", "", true),
+            "the derive failed on lundra; its worktree is kept there"
+        );
     }
 
     /// The host's prepare, run here as a host runs it, against a `git` whose fetch is refused

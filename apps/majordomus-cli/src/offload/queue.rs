@@ -14,6 +14,12 @@
 //! - A lock directory with no pid file in it was taken by a v1 or v2 waiter (or is being
 //!   taken this instant) and cannot be checked: it is waited for, never reclaimed.
 //!
+//! - A host that stops answering ssh — on 2026-12-04 lundra did, for minutes at a time,
+//!   under memory pressure — is asked again with a backoff for the declared
+//!   `reconnect_seconds` before the waiter gives up (I5027). When the connection that held
+//!   the waiter's ticket alive died meanwhile, the waiter rejoins under a new holder with the
+//!   arrival its ticket had, so it keeps its place rather than going to the end.
+//!
 //! The paths and the ticket names are the v2 script's, so waiters of both kinds see each
 //! other's tickets while sessions move over.
 
@@ -22,7 +28,14 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
-use super::remote::Remote;
+use super::remote::{Holder, Remote};
+
+/// What ssh exits with when it could not reach the host or lost the connection; a remote
+/// command's own exit status is passed through and is never 255 here.
+pub const SSH_UNREACHABLE: i32 = 255;
+
+/// The longest pause between two attempts to reach a host that stopped answering.
+const RECONNECT_PAUSE_MAX: Duration = Duration::from_secs(30);
 
 /// One waiter's ticket as the host reported it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -172,6 +185,21 @@ pub fn decide(obs: &Observation, mine: &str) -> Decision {
     Decision { remove, step }
 }
 
+/// The same ticket under another holder: its arrival and tag kept, so it sorts where it
+/// stood. `None` when the name is not `<arrival>-<pid>-<tag>`.
+pub fn rejoined_name(ticket: &str, pid: u32) -> Option<String> {
+    let (arrival, rest) = ticket.split_once('-')?;
+    let (_, tag) = rest.split_once('-')?;
+    Some(format!("{arrival}-{pid}-{tag}"))
+}
+
+/// The pause before the `attempt`th look at a host that did not answer: the poll interval,
+/// doubled each time, at most [`RECONNECT_PAUSE_MAX`] (or the poll, when that is longer).
+pub fn reconnect_pause(poll: Duration, attempt: u32) -> Duration {
+    poll.saturating_mul(1u32 << attempt.min(16))
+        .min(RECONNECT_PAUSE_MAX.max(poll))
+}
+
 /// The name of a ticket: the arrival time in nanoseconds since the epoch, nineteen digits as
 /// v2's `date +%s%N` writes them, then the holder's pid and the derive's tag. The time is
 /// the waiter's own clock read once: waiters on one machine are ordered exactly, and the
@@ -231,6 +259,9 @@ const RELEASE: &str =
 pub enum QueueError {
     /// The host could not be asked, or answered in a way the queue does not read.
     Host(String),
+    /// ssh could not reach the host (exit 255) — after the declared reconnect window, when
+    /// it ends a wait.
+    Unreachable(String),
     /// The waiter's ticket disappeared: its holder was taken for dead.
     Lost,
     /// The declared wait ran out; the ticket is withdrawn.
@@ -240,7 +271,7 @@ pub enum QueueError {
 impl std::fmt::Display for QueueError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            QueueError::Host(e) => write!(f, "{e}"),
+            QueueError::Host(e) | QueueError::Unreachable(e) => write!(f, "{e}"),
             QueueError::Lost => write!(
                 f,
                 "this waiter's ticket is gone from the host's queue: its holder was taken for dead"
@@ -263,6 +294,8 @@ pub struct Queue<'a> {
     pub poll: Duration,
     /// In all.
     pub wait_max: Duration,
+    /// How long a host that stopped answering ssh is asked again before the wait gives up.
+    pub reconnect_max: Duration,
 }
 
 fn host_err(what: &str, e: impl std::fmt::Display) -> QueueError {
@@ -277,12 +310,17 @@ impl Queue<'_> {
             .run(OBSERVE, &[self.directory, self.lock], None)
             .map_err(|e| host_err(&format!("{} could not be asked", self.remote.label), e))?;
         if !out.ok() {
-            return Err(QueueError::Host(format!(
+            let e = format!(
                 "{} did not answer the observation (exit {:?}): {}",
                 self.remote.label,
                 out.code,
                 out.stderr.trim()
-            )));
+            );
+            return Err(if out.code == Some(SSH_UNREACHABLE) {
+                QueueError::Unreachable(e)
+            } else {
+                QueueError::Host(e)
+            });
         }
         Observation::parse(&out.stdout).map_err(QueueError::Host)
     }
@@ -294,9 +332,15 @@ impl Queue<'_> {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let name = ticket_name(arrival, holder_pid, tag);
+        self.write_ticket(&name)?;
+        Ok(name)
+    }
+
+    /// Write a ticket of this name on the host.
+    fn write_ticket(&self, name: &str) -> Result<(), QueueError> {
         let out = self
             .remote
-            .run(ENQUEUE, &[self.directory, &name], None)
+            .run(ENQUEUE, &[self.directory, name], None)
             .map_err(|e| host_err("the ticket could not be written", e))?;
         if !out.ok() {
             return Err(QueueError::Host(format!(
@@ -304,7 +348,7 @@ impl Queue<'_> {
                 out.stderr.trim()
             )));
         }
-        Ok(name)
+        Ok(())
     }
 
     /// Withdraw a ticket; a ticket already gone is not an error.
@@ -323,19 +367,124 @@ impl Queue<'_> {
     /// Wait in the queue until this ticket takes the lock under `holder_pid`. Every change
     /// of position, every removed ticket and every reclaim is written to `log`. On success
     /// the ticket is withdrawn and the lock is held; on failure the ticket is withdrawn.
+    /// A host that stops answering ssh is asked again for `reconnect_max`. The command waits
+    /// with [`Queue::wait_holding`], which can also rejoin; this is the tests' plain waiter.
+    #[cfg(test)]
     pub fn wait(
         &self,
         ticket: &str,
         holder_pid: u32,
         log: &mut dyn Write,
     ) -> Result<(), QueueError> {
+        let mut ticket = ticket.to_string();
+        self.wait_as(&mut ticket, holder_pid, None, log)
+    }
+
+    /// [`Queue::wait`] with the holder that keeps the ticket alive: when the host stopped
+    /// answering long enough for that holder's connection to end, the waiter starts a new
+    /// holder and rejoins with its ticket's arrival, so it keeps its place (I5027). On
+    /// success `ticket` and `holder` are the ones that hold the lock.
+    pub fn wait_holding(
+        &self,
+        ticket: &mut String,
+        holder: &mut Holder,
+        log: &mut dyn Write,
+    ) -> Result<(), QueueError> {
+        let pid = holder.pid;
+        self.wait_as(ticket, pid, Some(holder), log)
+    }
+
+    /// Start a new holder and write the ticket again under it, at its arrival; the old
+    /// ticket is removed.
+    fn rejoin(&self, ticket: &mut String, holder: &mut Holder) -> Result<(), QueueError> {
+        let fresh = Holder::start(self.remote)
+            .map_err(|e| host_err("no new holder could be started", e))?;
+        let name = rejoined_name(ticket, fresh.pid).ok_or_else(|| {
+            QueueError::Host(format!(
+                "the ticket {ticket:?} is not <arrival>-<pid>-<tag>"
+            ))
+        })?;
+        self.write_ticket(&name)?;
+        self.withdraw(ticket);
+        *ticket = name;
+        *holder = fresh;
+        Ok(())
+    }
+
+    fn wait_as(
+        &self,
+        ticket: &mut String,
+        mut holder_pid: u32,
+        mut holder: Option<&mut Holder>,
+        log: &mut dyn Write,
+    ) -> Result<(), QueueError> {
         let started = Instant::now();
         let mut last: Option<Step> = None;
+        // since when the host has not answered, and how many looks it has refused
+        let mut outage: Option<(Instant, u32)> = None;
         let result = loop {
             let obs = match self.observe() {
                 Ok(o) => o,
+                Err(QueueError::Unreachable(e)) => {
+                    let (since, attempt) = *outage.get_or_insert((Instant::now(), 0));
+                    let gone = since.elapsed();
+                    if gone >= self.reconnect_max {
+                        break Err(QueueError::Unreachable(format!(
+                            "{e}; still unreachable after {} s of asking again",
+                            gone.as_secs()
+                        )));
+                    }
+                    if started.elapsed() >= self.wait_max {
+                        break Err(QueueError::TimedOut(started.elapsed()));
+                    }
+                    let pause = reconnect_pause(self.poll, attempt).min(self.reconnect_max - gone);
+                    let _ = writeln!(
+                        log,
+                        "derive-offload: {} does not answer ssh ({e}); asking again in {} ms, \
+                         the ticket keeps its place (gives up after {} s)",
+                        self.remote.label,
+                        pause.as_millis(),
+                        self.reconnect_max.as_secs()
+                    );
+                    outage = Some((since, attempt + 1));
+                    std::thread::sleep(pause);
+                    continue;
+                }
                 Err(e) => break Err(e),
             };
+            if let Some((since, attempts)) = outage.take() {
+                let _ = writeln!(
+                    log,
+                    "derive-offload: {} answers again after {} s and {attempts} refused look(s)",
+                    self.remote.label,
+                    since.elapsed().as_secs()
+                );
+            }
+            if let Some(h) = holder.as_deref_mut() {
+                let alive = obs.tickets.iter().any(|t| t.name == *ticket && t.alive);
+                if !alive && h.ended() {
+                    // a holder that ends again at once must not turn the wait into a loop of
+                    // ssh starts: a rejoin waits its poll, and the declared wait bounds it
+                    if started.elapsed() >= self.wait_max {
+                        break Err(QueueError::TimedOut(started.elapsed()));
+                    }
+                    let old = ticket.clone();
+                    match self.rejoin(ticket, h) {
+                        Ok(()) => {
+                            holder_pid = h.pid;
+                            let _ = writeln!(
+                                log,
+                                "derive-offload: the connection holding {old} on {} ended; \
+                                 rejoined at its arrival as {ticket}",
+                                self.remote.label
+                            );
+                            std::thread::sleep(self.poll);
+                            continue;
+                        }
+                        Err(e) => break Err(e),
+                    }
+                }
+            }
             let d = decide(&obs, ticket);
             if !d.remove.is_empty() {
                 let _ = writeln!(
@@ -423,6 +572,7 @@ mod tests {
             lock: lock.to_str().unwrap(),
             poll: Duration::from_millis(40),
             wait_max: Duration::from_secs(30),
+            reconnect_max: Duration::from_secs(10),
         }
     }
 
@@ -839,5 +989,264 @@ esac"#,
             lock.join(gone_pid.to_string()).exists(),
             "a reclaim that never ran removed the dead holder's file"
         );
+    }
+
+    /// A stand-in for a host that drops ssh for its first `refusals` observations: each of
+    /// them exits 255, as ssh does when it cannot reach the host; every other command runs.
+    fn dropping(dir: &Path, refusals: u32) -> std::path::PathBuf {
+        let count = dir.join("refused");
+        stand_in(
+            dir,
+            &format!(
+                r#"case "$1" in *'free ${{f'*)
+  n=$(cat {c} 2>/dev/null || echo 0)
+  if [ "$n" -lt {refusals} ]; then echo $((n + 1)) > {c}; echo 'ssh: connect to host lundra port 22: Operation timed out' >&2; exit 255; fi ;;
+esac"#,
+                c = count.display()
+            ),
+        )
+    }
+
+    /// lundra, 2026-12-04: the host stopped answering ssh for minutes under memory pressure,
+    /// and every waiter ended with exit 12 and went to the end of the queue. A host that
+    /// stops answering is asked again with a backoff, and the waiter takes the lock in its
+    /// turn once it answers — ahead of the waiter that arrived after it (I5027).
+    #[test]
+    fn a_host_that_drops_ssh_for_a_while_is_asked_again_and_the_waiter_keeps_its_place() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let r = Remote::through(&dropping(tmp.path(), 3));
+        let q = on_disk(&r, &dir, &lock);
+        let local = Remote::local();
+        let me = Holder::start(&local).unwrap();
+        let ticket = q.enqueue(me.pid, "mmmmmmmmmm").unwrap();
+        let later = Holder::start(&local).unwrap();
+        let later_ticket = q.enqueue(later.pid, "llllllllll").unwrap();
+        let mut log = Vec::new();
+        q.wait(&ticket, me.pid, &mut log).unwrap();
+        let log = String::from_utf8(log).unwrap();
+        assert_eq!(
+            log.matches("does not answer ssh").count(),
+            3,
+            "every refused look is said: {log}"
+        );
+        assert!(log.contains("Operation timed out"), "{log}");
+        assert!(log.contains("the ticket keeps its place"), "{log}");
+        assert!(
+            log.contains("answers again after") && log.contains("3 refused look(s)"),
+            "{log}"
+        );
+        assert!(lock.join(me.pid.to_string()).exists(), "the lock is mine");
+        assert!(
+            dir.join(&later_ticket).exists(),
+            "the later waiter still waits"
+        );
+        q.release(&[me.pid]);
+    }
+
+    /// The outage lasted long enough for the connection that held the ticket alive to end:
+    /// the ticket is dead on the host. The waiter starts a new holder and rejoins with its
+    /// ticket's arrival, so it still goes before the waiter that arrived after it (I5027).
+    #[test]
+    fn a_waiter_whose_holder_died_in_the_outage_rejoins_at_its_arrival() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let r = Remote::through(&dropping(tmp.path(), 2));
+        let q = on_disk(&r, &dir, &lock);
+        let mut me = Holder::start(&r).unwrap();
+        let mut ticket = q.enqueue(me.pid, "mmmmmmmmmm").unwrap();
+        let later = Holder::start(&Remote::local()).unwrap();
+        let later_ticket = q.enqueue(later.pid, "llllllllll").unwrap();
+        let first_pid = me.pid;
+        // the connection drops: the holder on the host ends, and its ssh here with it
+        // SAFETY: the pid is the holder this test started a moment ago
+        unsafe { libc::kill(first_pid as i32, libc::SIGKILL) };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !me.ended() {
+            assert!(Instant::now() < deadline, "the holder never ended");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let arrival = ticket.split('-').next().unwrap().to_string();
+        let mut log = Vec::new();
+        q.wait_holding(&mut ticket, &mut me, &mut log).unwrap();
+        let log = String::from_utf8(log).unwrap();
+        assert_ne!(me.pid, first_pid, "a new holder holds the ticket: {log}");
+        assert_eq!(ticket, format!("{arrival}-{}-mmmmmmmmmm", me.pid), "{log}");
+        assert!(log.contains("rejoined at its arrival"), "{log}");
+        assert!(
+            lock.join(me.pid.to_string()).exists(),
+            "the rejoined waiter took the lock ahead of the later one: {log}"
+        );
+        assert!(
+            dir.join(&later_ticket).exists(),
+            "the later waiter still waits"
+        );
+        q.release(&[me.pid]);
+    }
+
+    /// A host that does not come back within the declared window ends the wait, says how
+    /// long it was asked, and the ticket is withdrawn.
+    #[test]
+    fn a_host_that_does_not_come_back_ends_the_wait_after_the_window() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let r = Remote::through(&dropping(tmp.path(), u32::MAX / 2));
+        let mut q = on_disk(&r, &dir, &lock);
+        q.reconnect_max = Duration::from_millis(500);
+        let me = Holder::start(&Remote::local()).unwrap();
+        let ticket = q.enqueue(me.pid, "gggggggggg").unwrap();
+        let begun = Instant::now();
+        let mut log = Vec::new();
+        match q.wait(&ticket, me.pid, &mut log) {
+            Err(QueueError::Unreachable(e)) => {
+                assert!(e.contains("still unreachable after"), "{e}");
+                assert!(e.contains("exit Some(255)"), "{e}");
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(
+            begun.elapsed() < Duration::from_secs(5),
+            "the window is bounded"
+        );
+        assert!(!dir.join(&ticket).exists(), "the ticket is withdrawn");
+        assert!(!lock.exists());
+        // with no window at all, the first refused look ends it, as before I5027
+        q.reconnect_max = Duration::ZERO;
+        let ticket = q.enqueue(me.pid, "hhhhhhhhhh").unwrap();
+        let err = q.wait(&ticket, me.pid, &mut std::io::sink()).unwrap_err();
+        assert!(matches!(err, QueueError::Unreachable(_)), "{err}");
+    }
+
+    #[test]
+    fn a_reconnect_backs_off_to_a_bound_and_a_rejoin_keeps_the_arrival() {
+        let poll = Duration::from_secs(5);
+        let pauses: Vec<u64> = (0..6).map(|n| reconnect_pause(poll, n).as_secs()).collect();
+        assert_eq!(pauses, [5, 10, 20, 30, 30, 30]);
+        assert_eq!(
+            reconnect_pause(Duration::from_secs(60), 3),
+            Duration::from_secs(60)
+        );
+        assert_eq!(
+            rejoined_name("1760140000000000005-4242-ab-cd", 7).as_deref(),
+            Some("1760140000000000005-7-ab-cd")
+        );
+        assert_eq!(rejoined_name("nonsense", 7), None);
+        assert_eq!(rejoined_name("1-2", 7), None);
+    }
+
+    /// Every way a rejoin can fail is a queue error that says what failed, and a rejoin
+    /// that fails ends the wait with it: no new holder, a ticket that is not
+    /// `<arrival>-<pid>-<tag>`, a ticket that cannot be written again.
+    #[test]
+    fn a_rejoin_that_fails_says_why_and_ends_the_wait() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let local = Remote::local();
+        let mut holder = Holder::start(&local).unwrap();
+
+        let gone = Remote::through(&tmp.path().join("no-such-ssh"));
+        let mut ticket = "1-1-aaaaaaaaaa".to_string();
+        match on_disk(&gone, &dir, &lock).rejoin(&mut ticket, &mut holder) {
+            Err(QueueError::Host(e)) => {
+                assert!(e.starts_with("no new holder could be started: "), "{e}")
+            }
+            other => panic!("{other:?}"),
+        }
+
+        let q = on_disk(&local, &dir, &lock);
+        let mut odd = "nonsense".to_string();
+        match q.rejoin(&mut odd, &mut holder) {
+            Err(QueueError::Host(e)) => {
+                assert_eq!(e, "the ticket \"nonsense\" is not <arrival>-<pid>-<tag>")
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(odd, "nonsense", "a failed rejoin keeps the ticket it had");
+
+        // the queue directory cannot be made: a file stands where it would be. The waiter's
+        // ticket is not there, its holder has ended, and its rejoin cannot write the ticket
+        let file = tmp.path().join("a-file");
+        std::fs::write(&file, "").unwrap();
+        let blocked = file.join("queue");
+        let q = on_disk(&local, &blocked, &lock);
+        let mut ended = Holder::start(&local).unwrap();
+        // SAFETY: the pid is the holder this test started a moment ago
+        unsafe { libc::kill(ended.pid as i32, libc::SIGKILL) };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !ended.ended() {
+            assert!(Instant::now() < deadline, "the holder never ended");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let mut ticket = format!("1-{}-bbbbbbbbbb", ended.pid);
+        match q.wait_holding(&mut ticket, &mut ended, &mut std::io::sink()) {
+            Err(QueueError::Host(e)) => {
+                assert!(e.starts_with("the ticket could not be written: "), "{e}")
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(!lock.exists(), "a waiter whose rejoin failed took the lock");
+    }
+
+    /// The declared wait in all still bounds a waiter whose host does not answer: an outage
+    /// that outlasts it ends the wait as a timeout, not as an unreachable host.
+    #[test]
+    fn the_declared_wait_bounds_a_waiter_asking_a_silent_host_again() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let r = Remote::through(&dropping(tmp.path(), u32::MAX / 2));
+        let mut q = on_disk(&r, &dir, &lock);
+        q.wait_max = Duration::from_millis(300);
+        let me = Holder::start(&Remote::local()).unwrap();
+        let ticket = q.enqueue(me.pid, "tttttttttt").unwrap();
+        match q.wait(&ticket, me.pid, &mut std::io::sink()) {
+            Err(QueueError::TimedOut(d)) => assert!(d >= Duration::from_millis(300), "{d:?}"),
+            other => panic!("{other:?}"),
+        }
+        assert!(!dir.join(&ticket).exists(), "the ticket is withdrawn");
+    }
+
+    /// A holder that the host ends as soon as it starts — ssh answers, the process does not
+    /// stay — is rejoined once a poll, and the declared wait still ends the wait: the rejoin
+    /// is never a loop of ssh starts.
+    #[test]
+    fn a_holder_that_never_stays_is_rejoined_once_a_poll_until_the_wait_runs_out() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let starts = tmp.path().join("starts");
+        // the holder prints a pid no process has, and ends at once
+        let r = Remote::through(&stand_in(
+            tmp.path(),
+            &format!(
+                "case \"$1\" in *'exec cat'*) echo x >> {s}; echo 4000000; exit 0 ;; esac",
+                s = starts.display()
+            ),
+        ));
+        let mut q = on_disk(&r, &dir, &lock);
+        q.wait_max = Duration::from_millis(400);
+        let mut holder = Holder::start(&r).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !holder.ended() {
+            assert!(Instant::now() < deadline, "the holder never ended");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let mut ticket = q.enqueue(holder.pid, "nnnnnnnnnn").unwrap();
+        let begun = Instant::now();
+        let mut log = Vec::new();
+        match q.wait_holding(&mut ticket, &mut holder, &mut log) {
+            Err(QueueError::TimedOut(_)) => {}
+            other => panic!("{other:?}"),
+        }
+        assert!(
+            begun.elapsed() < Duration::from_secs(5),
+            "the wait is bounded"
+        );
+        let n = std::fs::read_to_string(&starts).unwrap().lines().count();
+        // one start before the wait, then at most one a poll (40 ms) for 400 ms
+        assert!(
+            (2..=12).contains(&n),
+            "{n} holder starts: {}",
+            String::from_utf8_lossy(&log)
+        );
+        assert!(!lock.exists());
     }
 }
