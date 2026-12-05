@@ -89982,6 +89982,87 @@
         }
       },
       {
+        "id": "majordomus://issue/I5048",
+        "kind": "issue",
+        "label": "I5048",
+        "summary": "A commit naming an issue is its delivery only when it changes something the issue scopes",
+        "route": "/cockpit/objects/issue/i5048",
+        "source": ".ai/repo/project/issues/I5048.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A pull request that names an issue and changes only its record plus a knowledge note leaves the issue at the stage it had without that pull request",
+            "A pull request that names an issue and changes one path its scope names makes the issue merged, and the proof names that path",
+            "A change that names an issue and touches only derived paths under one of its directory scope entries does not make the issue merged",
+            "A change that names an issue and touches authored paths none of which is in its scope is reported as named_outside_scope with those paths, neither merged nor silently dropped",
+            "An issue without a scope beyond its own record is judged as before",
+            "plan drift on the trunk no longer reports I4567, I4573, I4577, I4588 or I4628 as merged_not_recorded through their filing pull requests"
+          ],
+          "created_at": "2026-12-05",
+          "evidence_required": [
+            "delivery_touches_the_issue_scope"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/tests/plan_delivery.rs",
+            "test/cases/3101_merged_work_unrecorded_is_drift.sh",
+            "docs/PLANNING.md",
+            ".ai/repo/project/issues/I5048.yaml"
+          ],
+          "serves": [],
+          "slug": "a-delivery-touches-what-the-issue-scopes",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
+            "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift",
+            "majordomus plan drift --format json"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5049",
+        "kind": "issue",
+        "label": "I5049",
+        "summary": "plan drift reads each issue's status at the revision it says it is live at",
+        "route": "/cockpit/objects/issue/i5049",
+        "source": ".ai/repo/project/issues/I5049.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a checkout behind its trunk, plan drift's findings equal those of a checkout at the trunk, and the header names the revision the statuses came from",
+            "When the statuses come from a work tree that is not the named revision, the output says so with the distance"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "plan drift resolves the trunk's history and the forge at origin/master, but loads the project model (statuses and stamps) from the checkout's work tree.",
+          "evidence_required": [
+            "drift_reads_status_at_its_revision"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "Moving the checkout or fetching on the caller's behalf (a read must not move the repository)."
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/plan/drift.rs",
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/tests/plan_delivery.rs",
+            "docs/PLANNING.md",
+            ".ai/repo/project/issues/I5049.yaml"
+          ],
+          "serves": [],
+          "slug": "drift-reads-status-at-its-revision",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
+            "bash test/run.sh 3101_merged_work_unrecorded_is_drift"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -94471,6 +94552,146 @@
           "date": "2026-11-29",
           "epistemics": "observed",
           "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-1494f4d56091",
+        "summary": "a push from a worktree made by majordomus worktree create was refused by the mesh gate (scope never claimed: no shared server answered) until majordomus serve ensure ran and check claimed the scope; the step must be remembered per worktree",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-1494f4d56091",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-1494f4d56091.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:worktree.create",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-1a6fad762fd5",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-1a6fad762fd5",
+        "summary": "record-closing pull requests stall behind trains: #2964 (2026-11-07) and #3353 (2026-12-01) still owed five closes on 2026-12-05 and #3337 sits in conflicting train #3432; a third sweep folded them",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-1a6fad762fd5",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-1a6fad762fd5.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/project/issues",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-2725dd9c02c4",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-2725dd9c02c4",
+        "summary": "plan drift on origin/master 195a894901a named 60 issues merged_not_recorded; checked against merged diffs and green validate 47286602327, 29 of 59 were partial or undelivered, mostly named by knowledge/evolve/plan pull requests that filed the record beside other documents, so the planning-only rule did not apply (I5048)",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-2725dd9c02c4",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-2725dd9c02c4.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/plan/delivery.rs",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-3f8034372d91",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-3f8034372d91",
+        "summary": "plan done refused 'the runtime that moves an issue is not built' in a worktree whose other commands answered through the installed release of the tree's generation: mj_plan_done calls mj_rust_bin, not mj_rust_resolve; MAJORDOMUS_BIN=<versions>/libexec/majordomus-cli was the workaround",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-3f8034372d91",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-3f8034372d91.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/plan.sh",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-8599b66cc9a5",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-8599b66cc9a5",
+        "summary": "plan drift in a primary checkout 27 commits behind printed 'live at origin/master 195a894901a' with 64 findings; a fresh worktree at that commit gave 60: statuses are read from the work tree while the history is read at origin/master (I5049)",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-8599b66cc9a5",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-8599b66cc9a5.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/plan/drift.rs",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-a502f407ce7d",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-a502f407ce7d",
+        "summary": "delivered work under a blocked milestone cannot be recorded: plan start refuses a BLOCKED issue (I3995 waits on milestone a-stranger-adopts-it-unaided), so eight verified deliveries stay open with their evidence only in a pull request body",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-a502f407ce7d",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-a502f407ce7d.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:plan.start",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205031629-0d42-bb20e1115eb9",
+        "kind": "knowledge",
+        "label": "s-20261205031629-0d42-bb20e1115eb9",
+        "summary": "plan evidence wrote a --result beginning with blank lines as a multi-line double-quoted scalar; the project model then did not parse and every later plan command failed until the record was repaired by hand (mj_plan_evidence escapes only double quotes; fixed by I5047)",
+        "route": "/cockpit/objects/knowledge/s-20261205031629-0d42-bb20e1115eb9",
+        "source": ".ai/repo/knowledge/curated/s-20261205031629-0d42-bb20e1115eb9.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/plan.sh",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -163379,6 +163600,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5048",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5048",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5049",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5049",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -164525,6 +164766,41 @@
       },
       {
         "source": "majordomus://knowledge/s-20261129095652-996e-b7cd2dfb1fc1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-1a6fad762fd5",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-2725dd9c02c4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-3f8034372d91",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-8599b66cc9a5",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-a502f407ce7d",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205031629-0d42-bb20e1115eb9",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -176650,8 +176926,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4769,
+      "edges": 10751,
       "acyclic": false,
       "truncated": false
     }

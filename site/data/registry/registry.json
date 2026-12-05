@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96",
+    "fingerprint": "5765bf5d77f77c9e5af25acf2db8cd8c439c04561cd3dd1e6ad10c1e67e5da15",
     "summary": {
-      "total": 4277,
+      "total": 4286,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4046,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4046
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4056
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4104,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1418,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 249,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc20713659d0f430d6101a7c96b0506890780c778761317b27e18ad54b715341",
+    "fingerprint": "49975f50a5a63f174058bb055714ec13e65959bd27d40b0d001dafb38ae8f945",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
-      "knowledge": 242,
+      "issue": 1418,
+      "knowledge": 249,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156900
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130141,28 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5048",
+        "kind": "issue",
+        "identity": "I5048",
+        "title": "A commit naming an issue is its delivery only when it changes something the issue scopes",
+        "description": "plan.delivery counts a commit or pull request that names an issue as that issue's delivery only when its changes reach a path the issue's scope names, other than the issue's own record and the planning set I2749 defines. A change that only files, plans or describes the issue (a knowledge, evolve or plan pull request that also edits documents) no longer makes the issue merged, and plan.drift stops reporting it as merged_not_recorded.",
+        "path": ".ai/repo/project/issues/I5048.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5166
+      },
+      {
+        "uri": "majordomus://issue/I5049",
+        "kind": "issue",
+        "identity": "I5049",
+        "title": "plan drift reads each issue's status at the revision it says it is live at",
+        "description": "plan.drift reads issue statuses from the same revision its header names. When it says 'live at origin/master <sha>', the statuses come from that commit's issue records, not from the checkout's work tree. A primary checkout that stands behind the trunk then reports the trunk's drift, or says plainly that it reads its own tree and how far that tree lags.",
+        "path": ".ai/repo/project/issues/I5049.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2693
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -133603,6 +133625,111 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-1494f4d56091",
+        "title": "a push from a worktree made by majordomus worktree create was refused by the mesh gate (scope never claimed: no shared server answered) until majordomus serve ensure ran and check claimed the scope; the step must be remembered per worktree",
+        "description": "Observed as friction about command:worktree.create in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-1494f4d56091.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1728,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-1a6fad762fd5",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-1a6fad762fd5",
+        "title": "record-closing pull requests stall behind trains: #2964 (2026-11-07) and #3353 (2026-12-01) still owed five closes on 2026-12-05 and #3337 sits in conflicting train #3432; a third sweep folded them",
+        "description": "Observed as repetition about .ai/repo/project/issues in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-1a6fad762fd5.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1559,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-2725dd9c02c4",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-2725dd9c02c4",
+        "title": "plan drift on origin/master 195a894901a named 60 issues merged_not_recorded; checked against merged diffs and green validate 47286602327, 29 of 59 were partial or undelivered, mostly named by knowledge/evolve/plan pull requests that filed the record beside other documents, so the planning-only rule did not apply (I5048)",
+        "description": "Observed as defect about apps/majordomus-cli/src/plan/delivery.rs in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-2725dd9c02c4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2113,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-3f8034372d91",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-3f8034372d91",
+        "title": "plan done refused 'the runtime that moves an issue is not built' in a worktree whose other commands answered through the installed release of the tree's generation: mj_plan_done calls mj_rust_bin, not mj_rust_resolve; MAJORDOMUS_BIN=<versions>/libexec/majordomus-cli was the workaround",
+        "description": "Observed as friction about lib/plan.sh in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-3f8034372d91.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1738,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-8599b66cc9a5",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-8599b66cc9a5",
+        "title": "plan drift in a primary checkout 27 commits behind printed 'live at origin/master 195a894901a' with 64 findings; a fresh worktree at that commit gave 60: statuses are read from the work tree while the history is read at origin/master (I5049)",
+        "description": "Observed as drift about apps/majordomus-cli/src/plan/drift.rs in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-8599b66cc9a5.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1636,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-a502f407ce7d",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-a502f407ce7d",
+        "title": "delivered work under a blocked milestone cannot be recorded: plan start refuses a BLOCKED issue (I3995 waits on milestone a-stranger-adopts-it-unaided), so eight verified deliveries stay open with their evidence only in a pull request body",
+        "description": "Observed as friction about command:plan.start in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-a502f407ce7d.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1653,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205031629-0d42-bb20e1115eb9",
+        "kind": "knowledge",
+        "identity": "s-20261205031629-0d42-bb20e1115eb9",
+        "title": "plan evidence wrote a --result beginning with blank lines as a multi-line double-quoted scalar; the project model then did not parse and every later plan command failed until the record was repaired by hand (mj_plan_evidence escapes only double quotes; fixed by I5047)",
+        "description": "Observed as defect about lib/plan.sh in episode s-20261205031629-0d42.",
+        "path": ".ai/repo/knowledge/curated/s-20261205031629-0d42-bb20e1115eb9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1597,
         "tags": [
           "derived",
           "observation"
@@ -147392,7 +147519,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1418
     },
     {
       "name": "knowledge",
@@ -147402,7 +147529,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 249
     },
     {
       "name": "mesh-declaration",
