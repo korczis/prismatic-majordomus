@@ -1,0 +1,40 @@
+id: I5087
+milestone: a-provider-carries-the-contract-natively
+title: "agents.check derives the Claude Code agent roster and refuses every reference to an agent type outside it"
+slug: agent-references-resolve
+priority: p1
+profile: implementation
+objective: "Derive the agent roster Claude Code offers (built-ins, agent files with front matter, enabled plugins' agents) and refuse every command, skill or agent that names an agent type outside it, every agent file the client never loads and every path an agent of this repository names that the checkout lacks, in doctor and in a case."
+why: "Owner, 2026-12-05: automatic agent selection, solved once, stopped working and nothing noticed. /orchestrate named feature-dev and pr-review-toolkit agents months after those plugins were disabled in enabledPlugins, and Bash, which never was an agent type; five ~/.claude/agents files had no front matter; mesh-monitor pointed at a skill and script only on #3427. Every one was a hand-typed name never compared with the roster."
+current_state: "Observed 2026-12-05: no check compares an agent reference with the roster; ~/.claude/commands/orchestrate.md was rewritten the same day to route by role against the session's live roster."
+desired_state: "majordomus agents check (agents.check, majordomus_agents_check) answers the roster and the findings, exits 10 on a finding; doctor FAILs a finding in the repository's files and WARNs one under the home directory; rule project.agent-references-resolve and case 5064 pin it."
+scope:
+  - "apps/majordomus-cli/src/agents.rs"
+  - "apps/majordomus-cli/src/capability/builtin/agents.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mod.rs"
+  - "apps/majordomus-cli/src/commands/agents.rs"
+  - "apps/majordomus-cli/src/commands/mod.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/lib.rs"
+  - "lib/doctor.sh"
+  - ".ai/repo/rules/project/agent-references-resolve.v1.md"
+  - "test/cases/5064_an_agent_reference_resolves_in_the_roster.sh"
+  - "docs/AGENT_ROSTER.md"
+non_scope:
+  - "Re-enabling plugins in a user's settings"
+  - "Editing or deleting files under ~/.claude"
+  - "prismatic-platform's own agent tree cleanup"
+acceptance_criteria:
+  - "A command naming an agent of an installed but disabled plugin is refused with the plugin named"
+  - "A preference chain with a member the roster holds passes"
+  - "An agent file without front matter, followed through a symbolic link, is refused"
+  - "An agent of this repository pointing at a path the checkout lacks is refused"
+  - "This repository's own commands and skills pass with an empty home"
+validation:
+  - "majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml agents"
+  - "test/run.sh 5064"
+evidence_required:
+  - "case_5064_an_agent_reference_resolves_in_the_roster"
+created_at: 2026-12-05
+updated_at: 2026-12-05

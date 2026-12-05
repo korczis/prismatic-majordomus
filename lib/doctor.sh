@@ -82,6 +82,7 @@ mj_cmd_doctor() {
   mj_report_environment
   mj_report_reasoning
   mj_report_layout
+  mj_report_agents
   mj_fleet_report_licence
   mj_report_budget doctor "$t_start"
   mj_finish_doctor
@@ -677,6 +678,39 @@ mj_report_layout() {
     printf '%s' "$report" | jq -r '.findings[] | [.path, .contract, .excludes, .reason] | @tsv' | \
       while IFS="$(printf '\t')" read -r path contract excludes reason; do
         mj_fail layout "$path" "violates $contract: excludes $excludes; $reason" "majordomus layout check"
+      done
+  fi
+  return 0
+}
+
+# The Claude Code agent roster, judged by the executable (I5087): a command, skill or agent
+# that names an agent type no built-in, agent file or enabled plugin provides; an agent file
+# the client never loads; an agent of this repository pointing at a path the checkout lacks.
+# A finding in the repository's own files fails; one under the home directory is the
+# machine's, so it warns. Exit 10 is the check's verdict on a finding, not a failure to run.
+mj_report_agents() {
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  local bin share report
+  bin="$(mj_rust_bin "$MJ_HOME")"
+  if [ ! -x "$bin" ]; then
+    mj_info agents "-" "the executable is not built, so the agent roster is not judged here (majordomus agents check)"
+    return 0
+  fi
+  share="$(mj_rust_share "$MJ_ROOT")"
+  report="$( ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+               "$bin" agents check --repo "$MJ_ROOT" --format json ) 2>/dev/null )" || true
+  if [ -z "$report" ] || [ "$(printf '%s' "$report" | jq -r '.schema // empty')" != agent-roster/v1 ]; then
+    mj_info agents "-" "the agent roster could not be judged (majordomus agents check)"
+  elif [ "$(printf '%s' "$report" | jq -r '.passes')" = true ]; then
+    mj_ok agents "-" "$(printf '%s' "$report" | jq -r '"agents check: \(.roster | length) agent type(s) in the roster, \(.scanned) file(s) scanned; no finding"')"
+  else
+    printf '%s' "$report" | jq -r '.findings[] | [.code, .path, (.line // "" | tostring), .subject, .reason] | @tsv' | \
+      while IFS="$(printf '\t')" read -r code path line subject reason; do
+        case "$path" in
+          "~/"*|/*) mj_warn agents "$path${line:+:$line}" "$code \`$subject\`: $reason" "majordomus agents check" ;;
+          *) mj_fail agents "$path${line:+:$line}" "$code \`$subject\`: $reason" "majordomus agents check" ;;
+        esac
       done
   fi
   return 0

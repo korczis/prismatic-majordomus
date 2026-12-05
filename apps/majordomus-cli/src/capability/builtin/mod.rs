@@ -30,6 +30,7 @@
 //! );
 //! ```
 
+pub mod agents;
 pub mod allocate;
 pub mod artifacts;
 pub(crate) mod blackboard;
@@ -188,6 +189,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
     compose_modules![
         release,
         commit,
+        agents,
         repository,
         objects,
         entity,
