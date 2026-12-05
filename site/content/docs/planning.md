@@ -648,6 +648,7 @@ plain `scripts/derive` at the head cannot help, since the head does not know the
 name the issue. Observe the anticipated merge instead and commit only that file, with a
 subject that names no issue (`chore(site): derive #<n> at its merge commit`):
 
+<!-- majordomus:unrun it judges one open pull request, by its live title, branch and number -->
 ```sh
 majordomus plan delivery --at HEAD --merge-title "<live title>" \
   --merge-branch <head branch> --merge-number <n> --format json > site/data/generated/delivery.json
