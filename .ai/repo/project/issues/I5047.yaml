@@ -1,0 +1,36 @@
+id: I5047
+milestone: a-claim-stands-only-on-its-evidence
+title: "plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold"
+slug: evidence-is-written-as-the-reader-reads-it
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "`majordomus plan evidence` never writes a record the project model's readers refuse or read differently: a `--covers`, `--command`, `--result` or `--artifact` value carrying a newline, carriage return, tab or other control character is refused with exit 2 naming the flag before anything is written, and every accepted value is written as a scalar that the shell flattener (MJ_FLATTEN_AWK, mj_pj_get) and the executable's index (src/metadata/yaml.rs) both give back byte for byte."
+why: "Observed on 2026-12-05 in this repository: `plan evidence I4816 --covers T --type ci --command ... --result ...` with a value that began with two newlines wrote a multi-line double-quoted scalar, the shell loader then refused the whole model (`.ai/repo/project/I4816: does not parse (cannot parse line 46: ...)`, `the canonical project model does not parse`), and every later plan command failed until the record was repaired by hand. The writer accepted what the reader refuses. Refusing was chosen over normalising: evidence is one line of text, the subset has no multi-line scalar and refuses a tab on any line, and a normalised value would record a command or a result that is not the one that ran."
+current_state: 'Measured at origin/master 195a894901a: mj_plan_evidence (lib/plan.sh:624-668) writes `covers`, `command`, `result` and `artifact` as `"%s"` with only `"` escaped by sed and validates nothing about the bytes. Both readers strip a double-quoted scalar''s quotes and unescape nothing (lib/common.sh unq, src/metadata/yaml.rs unquote), so a value holding `"` is read back as `\"`, and a value with a newline makes the record unparseable; single quotes are the one form both read with an escape, a doubled quote. A newline in --covers also reaches `grep -qx` as two patterns, one of which can match a declared token. Mutation check on the fix branch (2026-12-05): with origin/master''s lib/plan.sh restored, case 5047 fails at step 1 (the newline value is recorded with exit 0); with only the old double-quote escaping restored, it fails at step 3 (plan show gives each double quote back with a backslash before it); with the fix it passes.'
+desired_state: 'A refused value leaves the record byte for byte as it was and writes no ledger line; an accepted value round-trips through both readers; an ordinary value (no `"`, no `\`) keeps the double-quoted form every existing entry has, so no existing record or golden changes.'
+scope:
+  - ".ai/repo/project/issues/I5047.yaml"
+  - "lib/plan.sh"
+  - "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh"
+  - "docs/PLANNING.md"
+non_scope:
+  - 'Teaching either reader double-quote escapes: the subset is shared by an awk script and the executable, and changing what `"..."` means would change how every existing record is read'
+  - 'Repairing records written earlier with `\"` inside double quotes: they parse, and read back what the old writer wrote'
+  - "Entry placement inside the `evidence:` sequence: I4661 (PR #3219)"
+  - "Matching --covers as a fixed string rather than a regular expression (`grep -qx`): a separate defect"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "Case 5047: a newline in --command (two, leading, as observed) or --result exits 2 naming the flag; the record is unchanged and no plan_evidence ledger line is written"
+  - 'Case 5047: a carriage return in --result, a tab in --artifact, \001 and DEL in --command, and a newline in --covers are each refused with exit 2 naming the flag, the record unchanged'
+  - 'Case 5047: a value holding `"`, `\`, a literal `\n`, `: `, ` # `, `''` and non-ASCII text is read back byte for byte by `plan show` (the shell reader) and by objects.get (the executable''s index)'
+  - 'Case 5047: a value without `"` or `\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0'
+  - 'Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\"` back for `"`'
+validation:
+  - "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it"
+  - "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "evidence_is_written_as_the_reader_reads_it"
+created_at: 2026-12-05

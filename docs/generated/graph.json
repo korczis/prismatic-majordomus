@@ -89982,6 +89982,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I5047",
+        "kind": "issue",
+        "label": "I5047",
+        "summary": "plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold",
+        "route": "/cockpit/objects/issue/i5047",
+        "source": ".ai/repo/project/issues/I5047.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5047: a newline in --command (two, leading, as observed) or --result exits 2 naming the flag; the record is unchanged and no plan_evidence ledger line is written",
+            "Case 5047: a carriage return in --result, a tab in --artifact, \\001 and DEL in --command, and a newline in --covers are each refused with exit 2 naming the flag, the record unchanged",
+            "Case 5047: a value holding `\"`, `\\`, a literal `\\n`, `: `, ` # `, `'` and non-ASCII text is read back byte for byte by `plan show` (the shell reader) and by objects.get (the executable's index)",
+            "Case 5047: a value without `\"` or `\\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0",
+            "Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\\\"` back for `\"`"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "evidence_is_written_as_the_reader_reads_it"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Teaching either reader double-quote escapes: the subset is shared by an awk script and the executable, and changing what `\"...\"` means would change how every existing record is read",
+            "Repairing records written earlier with `\\\"` inside double quotes: they parse, and read back what the old writer wrote",
+            "Entry placement inside the `evidence:` sequence: I4661 (PR #3219)",
+            "Matching --covers as a fixed string rather than a regular expression (`grep -qx`): a separate defect"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5047.yaml",
+            "lib/plan.sh",
+            "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+            "docs/PLANNING.md"
+          ],
+          "serves": [],
+          "slug": "evidence-is-written-as-the-reader-reads-it",
+          "validation": [
+            "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it",
+            "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -118996,6 +119041,13 @@
         "label": "test/cases/503_every_use_case_has_a_feature.sh",
         "route": "/cockpit/objects/test/test-cases-503-every-use-case-has-a-feature-sh",
         "source": "test/cases/503_every_use_case_has_a_feature.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "kind": "test",
+        "label": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "route": "/cockpit/objects/test/test-cases-5047-evidence-is-written-as-the-reader-reads-it-sh",
+        "source": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh"
       },
       {
         "id": "majordomus://test/test/cases/504_public_text_is_redacted_once.sh",
@@ -163379,6 +163431,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5047",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5047",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171544,6 +171606,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/504_public_text_is_redacted_once.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176650,8 +176717,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4762,
+      "edges": 10743,
       "acyclic": false,
       "truncated": false
     }

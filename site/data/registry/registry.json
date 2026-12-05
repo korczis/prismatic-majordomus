@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96",
+    "fingerprint": "49dd1cef7891bdbd96b2bb4873f53fb1b41efbbdff272aabef80c1a51573996d",
     "summary": {
-      "total": 4277,
+      "total": 4279,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4039,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4039
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4049
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4097,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 729,
+        "capabilities": 730,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc20713659d0f430d6101a7c96b0506890780c778761317b27e18ad54b715341",
+    "fingerprint": "f889f71b4f853e18ea182e3d30f7ff4d4053b40829e484b6975e4061af6f89e5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
@@ -110510,7 +110510,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 51222
+        "bytes": 51907
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156802
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113882,7 +113882,7 @@
         "identity": "lib/plan.sh",
         "path": "lib/plan.sh",
         "source_class": "library",
-        "bytes": 36166
+        "bytes": 38123
       },
       {
         "uri": "majordomus://implementation/lib/plan_json.awk",
@@ -130141,6 +130141,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5047",
+        "kind": "issue",
+        "identity": "I5047",
+        "title": "plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold",
+        "description": "`majordomus plan evidence` never writes a record the project model's readers refuse or read differently: a `--covers`, `--command`, `--result` or `--artifact` value carrying a newline, carriage return, tab or other control character is refused with exit 2 naming the flag before anything is written, and every accepted value is written as a scalar that the shell flattener (MJ_FLATTEN_AWK, mj_pj_get) and the executable's index (src/metadata/yaml.rs) both give back byte for byte.",
+        "path": ".ai/repo/project/issues/I5047.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4677
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145019,6 +145030,14 @@
         "bytes": 7318
       },
       {
+        "uri": "majordomus://test/test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "kind": "test",
+        "identity": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "path": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+        "source_class": "case",
+        "bytes": 5642
+      },
+      {
         "uri": "majordomus://test/test/cases/504_public_text_is_redacted_once.sh",
         "kind": "test",
         "identity": "test/cases/504_public_text_is_redacted_once.sh",
@@ -147392,7 +147411,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",
@@ -147554,7 +147573,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 729
+      "objects": 730
     },
     {
       "name": "use-case",
