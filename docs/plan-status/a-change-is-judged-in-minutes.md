@@ -190,6 +190,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4671` | shares lib/init.sh with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5081; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5083; they may not run concurrently |

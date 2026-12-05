@@ -83,6 +83,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4587` | shares test/cases/4587_an_owner_decision_reaches_every_session.sh with I5083; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares test/cases/1025_the_start_briefs_the_mesh.sh with I5081; they may not run concurrently |

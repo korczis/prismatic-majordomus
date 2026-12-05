@@ -73,9 +73,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I4789` | shares lib/check.sh with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5081; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5083; they may not run concurrently |
+| WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares test/cases/4791_every_mention_is_a_link_both_ways.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares test/cases/4791_every_mention_is_a_link_both_ways.sh with I5081; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares test/cases/4791_every_mention_is_a_link_both_ways.sh with I5083; they may not run concurrently |

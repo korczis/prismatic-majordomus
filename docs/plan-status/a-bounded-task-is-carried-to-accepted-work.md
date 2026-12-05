@@ -152,6 +152,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4464` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4464` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares test/cases/4464_ready_work_names_the_build_it_needs.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares test/cases/4464_ready_work_names_the_build_it_needs.sh with I5081; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares test/cases/4464_ready_work_names_the_build_it_needs.sh with I5083; they may not run concurrently |
@@ -311,6 +312,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares lib with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I4976; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I5019; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5021; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares test/cases/4468_every_exemption_names_its_approver_and_its_end.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares test/cases/4468_every_exemption_names_its_approver_and_its_end.sh with I5081; they may not run concurrently |
@@ -331,12 +335,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4567` | shares lib/check.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4567` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4567` | shares lib/finish.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4567` | shares lib/check.sh with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-commit with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-push with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .ai/repo/workflows/task-lifecycle.md with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-commit with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares lib/check.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-commit with I4965; they may not run concurrently |
+| WARN | `scope_conflict` | `I4573` | shares lib/check.sh with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares test/cases/4575_a_commit_outside_a_task_is_told_so.sh with I5080; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares test/cases/4575_a_commit_outside_a_task_is_told_so.sh with I5081; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares test/cases/4575_a_commit_outside_a_task_is_told_so.sh with I5083; they may not run concurrently |
