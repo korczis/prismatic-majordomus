@@ -90019,6 +90019,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5074",
+        "kind": "issue",
+        "label": "I5074",
+        "summary": "The shard matrices run where a repository variable says",
+        "route": "/cockpit/objects/issue/i5074",
+        "source": ".ai/repo/project/issues/I5074.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "shard_runner_is_a_variable_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Setting vars.MJ_SHARD_RUNNER or vars.MJ_AGGREGATE_RUNNER: the owner's decision, made when lundra has headroom",
+            "Provisioning the self-hosted runner with zsh, sudo or google-chrome",
+            "The install, bench and macos jobs, and the single (non-matrix) jobs",
+            "docs/CI.md, under another session's claim on 2026-12-05: the sentence it owes is written in current_state"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5074.yaml",
+            ".github/workflows/validate.yml",
+            "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+            "site/content/plan/I5074.md"
+          ],
+          "serves": [],
+          "slug": "the-shard-matrices-run-where-a-variable-says",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring 3027_the_release_path_goes_first",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -119040,6 +119078,13 @@
         "label": "test/cases/504_public_text_is_redacted_once.sh",
         "route": "/cockpit/objects/test/test-cases-504-public-text-is-redacted-once-sh",
         "source": "test/cases/504_public_text_is_redacted_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+        "kind": "test",
+        "label": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+        "route": "/cockpit/objects/test/test-cases-5057-the-shard-matrices-run-where-a-variable-says-sh",
+        "source": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
       },
       {
         "id": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -163431,6 +163476,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5074",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5074",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171601,6 +171656,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176702,8 +176762,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4761,
-      "edges": 10743,
+      "nodes": 4763,
+      "edges": 10746,
       "acyclic": false,
       "truncated": false
     }
