@@ -89982,6 +89982,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5054",
+        "kind": "issue",
+        "label": "I5054",
+        "summary": "The /ui dashboard says what is new between the running build and the newest stable release",
+        "route": "/cockpit/objects/issue/i5054",
+        "source": ".ai/repo/project/issues/I5054.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The served /ui lists exactly the released changelog sections above the running version and up to the newest stable, and no other",
+            "At the newest stable it says so with that release's notes link; with no readable stable it says not observed and never up to date",
+            "A case fails when the panel is absent or draws other data"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "whats_new_panel_derived_from_the_changelog",
+            "whats_new_panel_not_observed_is_never_up_to_date"
+          ],
+          "milestone": "the-ui-runs-and-explains",
+          "non_scope": [
+            "Running the self-update network check from the UI",
+            "A new control: the panel carries links only"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5054.yaml",
+            "apps/majordomus-cli/src/ui/dashboard.rs",
+            "apps/majordomus-cli/src/ui/mod.rs",
+            "test/cases/5054_the_dashboard_says_what_is_new.sh"
+          ],
+          "serves": [],
+          "slug": "the-dashboard-says-what-is-new",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5054_the_dashboard_says_what_is_new",
+            "cargo test -p majordomus-cli --lib ui::dashboard",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -119003,6 +119046,13 @@
         "label": "test/cases/504_public_text_is_redacted_once.sh",
         "route": "/cockpit/objects/test/test-cases-504-public-text-is-redacted-once-sh",
         "source": "test/cases/504_public_text_is_redacted_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "kind": "test",
+        "label": "test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "route": "/cockpit/objects/test/test-cases-5054-the-dashboard-says-what-is-new-sh",
+        "source": "test/cases/5054_the_dashboard_says_what_is_new.sh"
       },
       {
         "id": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -163379,6 +163429,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5054",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5054",
+        "target": "majordomus://milestone/the-ui-runs-and-explains",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171549,6 +171609,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176650,8 +176715,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4762,
+      "edges": 10743,
       "acyclic": false,
       "truncated": false
     }

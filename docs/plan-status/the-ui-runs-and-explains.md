@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-ui-runs-and-explains](https://majordomus.dev/plan/the-ui-runs-and-explains/) | PLANNED | 0/7 | 3 | 4 | 0 | 0 | 0 | I3225, I3226, I3227, I3228, I3229 and I3230 close these gaps on the existing screens. |
+| [the-ui-runs-and-explains](https://majordomus.dev/plan/the-ui-runs-and-explains/) | PLANNED | 0/8 | 4 | 4 | 0 | 0 | 0 | I3225, I3226, I3227, I3228, I3229 and I3230 close these gaps on the existing screens. |
 
 ## Issues
 
@@ -22,6 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3229](https://majordomus.dev/plan/i3229/) | READY | 1 | I2770 | Every version badge says whose version it is and how it stands to the latest release |
 | [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 2 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
 | [I4483](https://majordomus.dev/plan/i4483/) | READY | 0 | — | An execution opens on the UI: its state, steps, log and outcome at an address of its own |
+| [I5054](https://majordomus.dev/plan/i5054/) | READY | 0 | — | The /ui dashboard says what is new between the running build and the newest stable release |
 
 ## Findings
 
@@ -51,3 +52,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/view.rs with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/command.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I5054; they may not run concurrently |

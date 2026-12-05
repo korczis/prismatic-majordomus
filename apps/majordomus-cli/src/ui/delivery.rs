@@ -11,7 +11,7 @@ use crate::cockpit::html::{el, El};
 use crate::cockpit::view::word_badge;
 use serde_json::Value;
 
-use super::dashboard::releases_panel;
+use super::dashboard::{releases_panel, whats_new_panel, CHANGELOG};
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
@@ -36,12 +36,13 @@ const GATES: Source = Source::of("gates.model");
 // next version (the plan critique of 2026-10-19)
 const CURRENCY: Source = Source::with("release.currency", r#"{"next":false}"#);
 
-/// The CI/CD & Releases screen.
-pub fn screen(ctx: &Context) -> View {
+/// The CI/CD & Releases screen, of the executable that is `running` (its own version).
+pub fn screen(ctx: &Context, running: &str) -> View {
     let answers = ask_all(
         ctx,
         &[
             RELEASES,
+            CHANGELOG,
             VERSION,
             DEPLOYMENTS,
             GATES,
@@ -115,6 +116,12 @@ pub fn screen(ctx: &Context) -> View {
     let grid = el("div")
         .class("mj-ui-grid")
         .child(releases_panel(releases, version, None))
+        .child(whats_new_panel(
+            releases,
+            &answers[&CHANGELOG],
+            running,
+            None,
+        ))
         .child(panel(
             "Deployments",
             "Where the product is declared to run.",
@@ -254,12 +261,17 @@ mod tests {
     fn every_deployment_and_every_gate_is_a_row_that_says_when_it_runs() {
         let repo = furnished();
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, "0.0.0-test").main.render();
         assert!(
             html.contains("The Majordomus layer, served from its container image"),
             "{html}"
         );
         assert!(!html.contains("No deployment is declared."), "{html}");
+        // the dashboard's panel leads here, so this screen holds the whole of it
+        assert!(
+            html.contains("What is new") && html.contains("release.changelog"),
+            "{html}"
+        );
         for (gate, when) in [
             ("every-plan", "every plan"),
             ("when-asked", "on demand"),
@@ -377,7 +389,7 @@ mod tests {
     fn the_screen_says_whether_the_trunk_is_released() {
         let repo = furnished();
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, "0.0.0-test").main.render();
         assert!(html.contains("Since then"), "{html}");
         assert!(html.contains("Is the trunk released?"), "{html}");
         assert!(
@@ -409,7 +421,7 @@ mod tests {
 
         let repo = furnished();
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, "0.0.0-test").main.render();
         assert!(html.contains("id=\"gate-every-plan\""), "{html}");
         assert!(
             html.contains("href=\"/ui/delivery#gate-by-path\""),

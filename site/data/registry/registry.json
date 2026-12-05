@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96",
+    "fingerprint": "b6d21810ba503d011aa4aa3a0725c3175d0b1e273df3ba85ecfd9916d6f278db",
     "summary": {
-      "total": 4277,
+      "total": 4279,
       "builtin": 240,
-      "declarative": 4037,
+      "declarative": 4039,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4037
+        "resource": 4039
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4047
+        "implemented": 4049
       },
       "mcp_tools": 220,
-      "mcp_resources": 4095,
+      "mcp_resources": 4097,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1416,
+        "capabilities": 1417,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 729,
+        "capabilities": 730,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc20713659d0f430d6101a7c96b0506890780c778761317b27e18ad54b715341",
+    "fingerprint": "307f4bbad84ea8cd6dfec7b9b5f73eea1bd1dcd1b34497432927f4b4a0448757",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1416,
+      "issue": 1417,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
@@ -110519,7 +110519,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156628
+        "bytes": 156775
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130141,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5054",
+        "kind": "issue",
+        "identity": "I5054",
+        "title": "The /ui dashboard says what is new between the running build and the newest stable release",
+        "description": "Add a What is new panel to the /ui dashboard, beside Releases, derived from release.changelog filtered to the released sections above the running version and up to the newest stable that distribution.releases names.",
+        "path": ".ai/repo/project/issues/I5054.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2450
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145027,6 +145038,14 @@
         "bytes": 6732
       },
       {
+        "uri": "majordomus://test/test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "kind": "test",
+        "identity": "test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "path": "test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "source_class": "case",
+        "bytes": 8588
+      },
+      {
         "uri": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "kind": "test",
         "identity": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -147392,7 +147411,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1416
+      "objects": 1417
     },
     {
       "name": "knowledge",
@@ -147554,7 +147573,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 729
+      "objects": 730
     },
     {
       "name": "use-case",
