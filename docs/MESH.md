@@ -1003,7 +1003,7 @@ copied binary would not follow the release; `--executable` names one on purpose)
 
 <!-- majordomus:unrun it installs a service on the host it runs on; case 4783 runs install, its status and uninstall against a stub service manager in a home of its own -->
 ```bash
-git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.4.0
+git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.5.0
 cd ~/dev/prismatic-majordomus-hub
 majordomus mesh hub install            # the plan: every unit missing or drifted, every command owed
 majordomus mesh hub install --apply    # write and load them; a second --apply does nothing
@@ -1201,8 +1201,9 @@ key link, and a machine whose key is missing is told so. `test/cases/494_the_mes
 tracked, enabled, `deny_unknown`, allowlists at least as many keys as the trust row above names
 machines, and names a hub — so adding a machine is a key under `trust.allow` and a node id in
 that row, in one commit — and a disposable repository proves every briefing answer and exit 10
-through the start event. The hubs are started by hand; an installer that runs one as a service
-is owed as a typed capability or a Rhai workflow (ADR 0059).
+through the start event. A hub runs as a service that `majordomus mesh hub install` writes
+([The hubs as services](#this-repository-s-mesh)), held by
+`test/cases/4783_the_hub_service_is_written_by_a_capability.sh`.
 
 ## The sccache client of a node
 
