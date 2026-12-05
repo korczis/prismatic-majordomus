@@ -106,6 +106,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4866; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .githooks/pre-commit with I4965; they may not run concurrently |
+| WARN | `scope_conflict` | `I4357` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4362` | shares lib/adr.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4568` | shares scripts/ci/commit-policy with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I4568` | shares apps/majordomus-cli/src/capability/builtin/trace.rs with I4622; they may not run concurrently |

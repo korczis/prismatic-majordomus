@@ -71,3 +71,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I5047; they may not run concurrently |
