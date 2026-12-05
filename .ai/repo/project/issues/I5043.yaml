@@ -1,0 +1,30 @@
+id: I5043
+milestone: the-runtime-supervises-itself
+title: "majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai"
+slug: majordomus-tui-opens-any-screen
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Generalise the ratatui surface of I5042 into src/tui: a Screen trait, a SCREENS registry of built-in and Rhai-declared screens, and the command majordomus tui [screen] whose data comes only through capabilities (ui::source::ask_all)."
+why: "The owner's intent the-majordomus-tui-is-a-derived-surface: the terminal UI is extensible and data-driven, a screen added without recompiling."
+current_state: "The only screen is majordomus mesh top (I5042)."
+desired_state: "src/tui holds the Screen trait and registry; majordomus tui lists and opens screens; mesh top is one screen of it; a Rhai screen under .ai/repo/tui/ runs in the sandboxed engine of ADR 0069 and returns ViewSpecs."
+scope:
+  - apps/majordomus-cli/src/tui
+  - apps/majordomus-cli/src/mesh/top
+  - apps/majordomus-cli/src/commands
+  - apps/majordomus-cli/src/script
+non_scope:
+  - "Views derived from output schemas; that is I5044"
+acceptance_criteria:
+  - "majordomus tui lists every screen of the registry and opens each by name"
+  - "A Rhai screen is drawn by the same renderer and pinned by the same snapshot test as a built-in one"
+  - "A10: mouse focus and wheel, refused by --no-mouse"
+  - "A12: a palette (: or Ctrl-P) over the capability registry"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
+evidence_required: []
+depends_on:
+  - I5042
+serves: []
+created_at: 2026-12-05

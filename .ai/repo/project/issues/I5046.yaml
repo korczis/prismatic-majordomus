@@ -1,0 +1,28 @@
+id: I5046
+milestone: the-runtime-supervises-itself
+title: "The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README"
+slug: the-terminal-surface-is-documented-and-shown
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Document the terminal surface (docs/TUI.md, docs/SURFACES.md, the tui skill, how to write a Rhai panel), show it on the site with an interactive page that replays frames rendered at build time from the fixtures (keys, zoom and resize simulated in the browser, Playwright-tested), and keep the README figure derived by the renderer with a --check gate."
+why: "The owner's intent the-majordomus-tui-is-a-derived-surface: documented, marketed, interactive and always up to date."
+current_state: "The README section and docs/TUI.md describe mesh top (I5042); the site has no page for the terminal."
+desired_state: "A site page under site/content replays the frames, built on Flowbite Pro and the page contract, tested by Playwright and deployed; the SURFACES table has the terminal column; the tui skill teaches it."
+scope:
+  - docs/TUI.md
+  - docs/SURFACES.md
+  - site
+  - README.md
+  - .ai/repo/skills
+non_scope: []
+acceptance_criteria:
+  - "The site page replays real frames rendered from the fixtures, with keys, zoom and resize, and a Playwright test drives it on the deployed site"
+  - "The README figure is rendered at build time and a --check gate refuses a stale one"
+validation:
+  - "just verify"
+evidence_required: []
+depends_on:
+  - I5042
+serves: []
+created_at: 2026-12-05

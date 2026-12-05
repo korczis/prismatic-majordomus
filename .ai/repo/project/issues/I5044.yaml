@@ -1,0 +1,27 @@
+id: I5044
+milestone: the-runtime-supervises-itself
+title: "A terminal view is derived from a capability's output schema and fed live by the event stream"
+slug: tui-views-derive-from-output-schemas
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Derive a generic terminal view (majordomus tui cap <id>) from a capability's declared output schema, and give the board, plan, gates, executions and peers screens, each updated live from the monitor and /events stream."
+why: "The owner's intent the-majordomus-tui-is-a-derived-surface: derived, inferred, generic and realtime, not hand-drawn per screen."
+current_state: "Each screen's panels are written by hand (I5042, I5043)."
+desired_state: "Any capability's answer can be drawn by the terminal from its schema; five screens built that way follow the event stream."
+scope:
+  - apps/majordomus-cli/src/tui
+non_scope:
+  - "The Tui projection and its gate; that is I5045"
+acceptance_criteria:
+  - "majordomus tui cap <id> draws any capability's answer from its output schema"
+  - "A3: 500 events per second hold under 5 % of a core, 30 data frames per second and 60 MB for an hour"
+  - "A13: / filters with a count, ! inverts"
+  - "A15: a stale source is badged within 2 s and retried with backoff"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
+evidence_required: []
+depends_on:
+  - I5043
+serves: []
+created_at: 2026-12-05

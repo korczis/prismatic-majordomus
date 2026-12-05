@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-runtime-supervises-itself](https://majordomus.dev/plan/the-runtime-supervises-itself/) | BLOCKED | 0/14 | 0 | 14 | 0 | 0 | 1 | One read capability classifies the runtime's work; a bounded repair loop acts only through ensure, recovery, leases and the reaper. |
+| [the-runtime-supervises-itself](https://majordomus.dev/plan/the-runtime-supervises-itself/) | BLOCKED | 0/19 | 0 | 19 | 0 | 0 | 1 | One read capability classifies the runtime's work; a bounded repair loop acts only through ensure, recovery, leases and the reaper. |
 
 ## Issues
 
@@ -30,7 +30,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4713](https://majordomus.dev/plan/i4713/) | BLOCKED | 1 | I4712 | A bounded subprocess's output is read while it runs, so a long answer is answered and not timed out |
 | [I4993](https://majordomus.dev/plan/i4993/) | BLOCKED | 0 | — | The whole mesh is drawn on one page by majordomus mesh top, from the model the capability mesh.overview serves |
 | [I4995](https://majordomus.dev/plan/i4995/) | BLOCKED | 1 | I4993 | The landing page and the README lead to majordomus mesh top, and its skill, manual and CLI reference link each other |
+| [I5042](https://majordomus.dev/plan/i5042/) | BLOCKED | 1 | I4993 | majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime |
+| [I5043](https://majordomus.dev/plan/i5043/) | BLOCKED | 2 | I5042 | majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai |
+| [I5044](https://majordomus.dev/plan/i5044/) | BLOCKED | 3 | I5043 | A terminal view is derived from a capability's output schema and fed live by the event stream |
+| [I5045](https://majordomus.dev/plan/i5045/) | BLOCKED | 3 | I5043 | The terminal is a projection of the registry, enforced by rules and a gate |
+| [I5046](https://majordomus.dev/plan/i5046/) | BLOCKED | 2 | I5042 | The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `no_evidence_required` | `I5043` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I5044` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I5045` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I5046` | requires no evidence; nothing gates its completion |

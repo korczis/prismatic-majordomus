@@ -471,10 +471,24 @@ fn sources_that_fail_are_findings_and_never_a_crash() {
     let (_, err, code) = b.page(&["--record", "/no/such/dir/rec.json"], &[]);
     assert_eq!(code, 1);
     assert!(err.contains("could not be recorded"), "{err}");
-    // ssh missing from PATH, and one that never answers
+    // ssh missing from PATH: the system's programs without it, since macOS and most Linux
+    // images ship /usr/bin/ssh; and one that never answers
+    let no_ssh = b.path("no-ssh");
+    std::fs::create_dir_all(&no_ssh).unwrap();
+    for dir in ["/usr/bin", "/bin"] {
+        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            if e.file_name() != "ssh" {
+                // the first directory's program wins, as it would on PATH
+                let _ = std::os::unix::fs::symlink(e.path(), no_ssh.join(e.file_name()));
+            }
+        }
+    }
     let (p, _, _) = b.page(
         &["--zoom", "2", "--width", "160", "--height", "40"],
-        &[("PATH", "/usr/bin:/bin"), ("MESHMON_SSH", "bravo")],
+        &[
+            ("PATH", no_ssh.to_str().unwrap()),
+            ("MESHMON_SSH", "bravo"),
+        ],
     );
     assert!(p.contains("(ssh failed)"), "{p}");
     let (p, _, _) = b.page(
@@ -498,8 +512,8 @@ fn pty() -> (OwnedFd, OwnedFd) {
             &mut c,
             &mut t,
             std::ptr::null_mut(),
-            std::ptr::null(),
-            // a raw pointer: Linux declares it const and macOS mutable
+            std::ptr::null_mut(),
+            // raw mutable pointers: Linux declares these two const and macOS mutable
             &raw mut ws,
         )
     };

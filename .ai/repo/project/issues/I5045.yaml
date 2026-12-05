@@ -1,0 +1,27 @@
+id: I5045
+milestone: the-runtime-supervises-itself
+title: "The terminal is a projection of the registry, enforced by rules and a gate"
+slug: the-terminal-is-an-enforced-projection
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Declare Projection::Tui so that every capability states whether the terminal draws it, and enforce the surface with the rules tui-is-a-projection, tui-screens-are-snapshotted and tui-palette-is-the-design and a tui-check gate in .ai/repo/ci/gates.yaml."
+why: "The owner's intent the-majordomus-tui-is-a-derived-surface: enforced via .ai, always current."
+current_state: "Nothing refuses a screen without a snapshot or a colour that is not a design token."
+desired_state: "majordomus generate projects the terminal like every other surface; the gate refuses an unsnapshotted screen and a literal colour."
+scope:
+  - apps/majordomus-cli/src/capability
+  - .ai/repo/rules/project
+  - .ai/repo/ci/gates.yaml
+non_scope:
+  - "Documentation and the site page; that is I5046"
+acceptance_criteria:
+  - "Every capability declares whether the terminal projects it, and majordomus generate --check refuses a stale projection"
+  - "Each of the three rules has its proof, and the gate refuses a screen without a snapshot"
+validation:
+  - "majordomus generate --check"
+evidence_required: []
+depends_on:
+  - I5043
+serves: []
+created_at: 2026-12-05

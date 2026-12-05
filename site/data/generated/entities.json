@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 172,
+      "count": 173,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 172
+      "count": 173
     },
     {
       "kind": "application",
@@ -166,7 +166,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 48
+      "count": 49
     },
     {
       "kind": "issue",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1419
+      "count": 1424
     },
     {
       "kind": "knowledge",
@@ -15322,6 +15322,67 @@
           "kind": "test",
           "route": null,
           "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0245",
+      "identity": "adr-0245",
+      "slug": "adr-0245",
+      "cockpit": "/cockpit/objects/adr/adr-0245",
+      "title": "The terminal is a surface, drawn with ratatui",
+      "status": "proposed",
+      "tags": [
+        "tui",
+        "surface",
+        "mesh",
+        "design"
+      ],
+      "source": ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/commands/mesh_top.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/top/mod.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-majordomus-tui-is-a-derived-surface",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5042",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "mesh-monitor",
+          "kind": "skill",
+          "route": "/skills/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/mesh_top.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
         }
       ],
       "referenced_by": []

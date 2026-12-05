@@ -1,0 +1,50 @@
+id: I5042
+milestone: the-runtime-supervises-itself
+title: "majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime"
+slug: mesh-top-is-drawn-with-ratatui
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Port majordomus mesh top from its hand-rolled terminal layer to ratatui on crossterm (ADR 0245): one Buffer renderer for the watching screen and the transcript modes, panels declared in one PanelSpec table whose content is a ViewSpec, the theme taken from the design tokens with Oklab gradients and the colour depth decided once, breakpoints for any terminal size, a realtime loop under a frame budget with synchronized output, help derived from the keymap, and value-change effects."
+why: "The owner's order of 2026-12-05 (intent the-majordomus-tui-is-a-derived-surface): the terminal UI is a surface of its own, built on the best established libraries rather than reimplemented, data-driven, extensible, coloured from the design and best in class."
+current_state: "src/mesh/top/term.rs, draw.rs, layout.rs, colour.rs and keys.rs implement termios, a fixed 150x28 grid, cell arithmetic, regex re-colouring with RGB literals and a byte parser for keys."
+desired_state: "src/mesh/top renders through ratatui; term.rs, draw.rs, layout.rs and colour.rs are deleted; the command's flags are unchanged; rust-version is 1.88; snapshot tests over TestBackend at 40x10, 80x24, 100x30, 150x40, 187x53 and 220x60, style assertions per colour depth and pseudo-terminal tests of the loop pin the behaviour."
+scope:
+  - apps/majordomus-cli/Cargo.toml
+  - apps/majordomus-cli/Cargo.lock
+  - apps/majordomus-cli/src/mesh/top
+  - apps/majordomus-cli/src/commands/mesh_top.rs
+  - apps/majordomus-cli/tests/mesh_top.rs
+  - .ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md
+  - .ai/repo/skills/mesh-monitor/SKILL.md
+  - docs/TUI.md
+  - docs/SURFACES.md
+  - README.md
+non_scope:
+  - "The generic majordomus tui and its Screen registry; that is I5043"
+  - "Views derived from capability output schemas and Rhai panels; that is I5044"
+  - "The Tui projection, its rules and gate; that is I5045"
+  - "The site page replaying frames; that is I5046"
+acceptance_criteria:
+  - "A1: the first frame is drawn within 50 ms of start (p95) and the first data within 300 ms of it"
+  - "A2: idle, the screen draws nothing but its 1 Hz clock"
+  - "A4: a 220x60 frame renders in 2 ms or less (p99), and an unchanged frame flushes 64 bytes or fewer"
+  - "A5: a key reaches the terminal within 16 ms (p95)"
+  - "A6: every frame is drawn inside a synchronized update, and the screen is erased only on resize"
+  - "A7: effects run at 55 fps or more while they move and stop within 50 ms of finishing"
+  - "A8: three columns at 160 cells or more, two from 100, one below; under 60x20 the screen says so and q still quits"
+  - "A9: truecolor uses Oklab gradients, 256 and 16 colours are semantic, NO_COLOR draws glyphs only"
+  - "A11: the help is the keymap registry"
+  - "A14: zoom by key or Enter; the view is set from the command line"
+  - "A16: the terminal is restored on panic, q, SIGINT, SIGTERM, SIGHUP and Ctrl-Z"
+  - "A17: a changed value is highlighted and fades within 600 ms"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top"
+  - "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+evidence_required:
+  - mesh_top_draws_one_page
+depends_on:
+  - I4993
+serves: []
+created_at: 2026-12-05

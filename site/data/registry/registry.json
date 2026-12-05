@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "8426862968358bea9d25fa0a87f802193c41c24c83335b8d8835a92279d90162",
+    "fingerprint": "d5707ea231fdab746a53877fbcec62d7ca77854b0acd431d9d647c94ea942898",
     "summary": {
-      "total": 4284,
+      "total": 4291,
       "builtin": 241,
-      "declarative": 4043,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4043
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4053
+        "implemented": 4060
       },
       "mcp_tools": 221,
-      "mcp_resources": 4101,
+      "mcp_resources": 4108,
       "http_routes": 225,
       "cli_commands": 136,
       "modules": 97,
@@ -102237,7 +102237,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 172,
+        "capabilities": 173,
         "capability_ids": []
       },
       {
@@ -102845,7 +102845,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 48,
+        "capabilities": 49,
         "capability_ids": []
       },
       {
@@ -102894,7 +102894,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1419,
+        "capabilities": 1424,
         "capability_ids": []
       },
       {
@@ -103626,7 +103626,7 @@
     ]
   },
   "index": {
-    "fingerprint": "e4cb397396dfd6081e538344a5ec68f88add14304d399d56942a0ba65375a884",
+    "fingerprint": "fbc28bd7f8b365c913f17a05308aa1d96cf3229e5932f75e32d6a896cbe6536f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103649,7 +103649,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 172,
+      "adr": 173,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -103665,8 +103665,8 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
-      "issue": 1419,
+      "intent": 49,
+      "issue": 1424,
       "knowledge": 243,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -106476,6 +106476,23 @@
           "release",
           "mesh",
           "runtime"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0245",
+        "kind": "adr",
+        "identity": "adr-0245",
+        "title": "The terminal is a surface, drawn with ratatui",
+        "description": "The terminal is a surface, drawn with ratatui",
+        "path": ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 4656,
+        "tags": [
+          "tui",
+          "surface",
+          "mesh",
+          "design"
         ]
       },
       {
@@ -111376,7 +111393,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156650
+        "bytes": 156773
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115321,6 +115338,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4270
+      },
+      {
+        "uri": "majordomus://intent/the-majordomus-tui-is-a-derived-surface",
+        "kind": "intent",
+        "identity": "the-majordomus-tui-is-a-derived-surface",
+        "title": "The Majordomus TUI is a derived, generic, live surface built on the best Rust TUI libraries",
+        "description": "Owner, 2026-12-05 (session 3f4395a9, verbatim): \\\"uz je z toho konecne \\\"/dashboard\\\" skill / command / mod / app ? overene? commitnute? pushnute? integrovane? derived ? infered? dynamic? generic? another surface always up to date via .ai/ .. at je to best of the best rust tui, feel free to install best libs, do not reimplemented, it is ascii, but it shoukd have colors, gradients, be responsive, data driven, extensible, samotnej majordomus cli tui best of best - another derived infered / dynamic / generic surface, documented, enforced via .ai, documented, marketed, always up to date\\\"; and then: \\\"at je to sexy best of the best derived / infered . dybanucic / generic - best on market reponsible realtime ascii ui, tui\\\"; and: \\\"ssoucasat cli, rust, rhai, docs, ...\\\"; and: \\\"vse dokumentuj / vse popis na landing README.md / pridej grafiku, interqaktivu, enforce it via .ai / deploy asap\\\"; and: \\\"tohle musi byt realtime, mit tbs, proste si nastuduj nejlepsi ui/ux/dx patterns for ascii tui a udelej to komponetne, dokumentovane, infered, derived, dynamic, generic, datadriven, rhai, integrated and deployed asap\\\"\\n\\nWhat must become true: the Majordomus CLI has a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP. It is built on established libraries (ratatui, crossterm and a gradient crate) instead of a hand-rolled terminal layer. It is coloured with gradients from the shared design tokens, responsive to any terminal size, and data-driven and extensible through a declarative registry of screens and panels derived from the capability registry. It is realtime: it updates from the same event stream /ui uses, not from a minute poll, with a frame budget and no flicker. It is measurably best in class against the leading TUIs (btop, bottom, k9s, lazygit, gitui, yazi), with acceptance criteria for start time, idle CPU, input latency, frame time, small-terminal behaviour, colour depths, help, filter and palette, each checked by a test or benchmark. It is built from components (each panel and screen a component with its own state, events and render, composed by a registry) and navigated by tabs, one tab per screen, derived from the registry, with the best UI/UX/DX patterns of the leading TUIs (context help, command palette, filter, zoom, mouse). The mesh page (`majordomus mesh top`, PR #3427) is its first screen. It is part of the CLI executable, written in Rust, and extensible in Rhai: a screen or panel can be declared by a Rhai script under .ai/repo/ running in the one sandboxed engine of ADR 0069 (src/script), reading data only through capabilities and returning a declarative view the Rust side draws, so extending the TUI needs no recompiled code and no other scripting language. It is enforced by .ai rules and gates (generated projection with a --check, snapshot tests per screen, coverage of every changed line), documented (docs and the skill), presented on the landing README.md with figures rendered at build time from fixtures by the TUI's own renderer (refused by a --check gate when stale), presented on the site with an interactive page that replays real frames, every part of it documented, and always current: on master, released, deployed and verified.",
+        "path": ".ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 3481
       },
       {
         "uri": "majordomus://intent/the-mesh-is-operated-from-any-device",
@@ -131029,6 +131057,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 1569
+      },
+      {
+        "uri": "majordomus://issue/I5042",
+        "kind": "issue",
+        "identity": "I5042",
+        "title": "majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime",
+        "description": "Port majordomus mesh top from its hand-rolled terminal layer to ratatui on crossterm (ADR 0245): one Buffer renderer for the watching screen and the transcript modes, panels declared in one PanelSpec table whose content is a ViewSpec, the theme taken from the design tokens with Oklab gradients and the colour depth decided once, breakpoints for any terminal size, a realtime loop under a frame budget with synchronized output, help derived from the keymap, and value-change effects.",
+        "path": ".ai/repo/project/issues/I5042.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3618
+      },
+      {
+        "uri": "majordomus://issue/I5043",
+        "kind": "issue",
+        "identity": "I5043",
+        "title": "majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai",
+        "description": "Generalise the ratatui surface of I5042 into src/tui: a Screen trait, a SCREENS registry of built-in and Rhai-declared screens, and the command majordomus tui [screen] whose data comes only through capabilities (ui::source::ask_all).",
+        "path": ".ai/repo/project/issues/I5043.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1638
+      },
+      {
+        "uri": "majordomus://issue/I5044",
+        "kind": "issue",
+        "identity": "I5044",
+        "title": "A terminal view is derived from a capability's output schema and fed live by the event stream",
+        "description": "Derive a generic terminal view (majordomus tui cap <id>) from a capability's declared output schema, and give the board, plan, gates, executions and peers screens, each updated live from the monitor and /events stream.",
+        "path": ".ai/repo/project/issues/I5044.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1432
+      },
+      {
+        "uri": "majordomus://issue/I5045",
+        "kind": "issue",
+        "identity": "I5045",
+        "title": "The terminal is a projection of the registry, enforced by rules and a gate",
+        "description": "Declare Projection::Tui so that every capability states whether the terminal draws it, and enforce the surface with the rules tui-is-a-projection, tui-screens-are-snapshotted and tui-palette-is-the-design and a tui-check gate in .ai/repo/ci/gates.yaml.",
+        "path": ".ai/repo/project/issues/I5045.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1381
+      },
+      {
+        "uri": "majordomus://issue/I5046",
+        "kind": "issue",
+        "identity": "I5046",
+        "title": "The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README",
+        "description": "Document the terminal surface (docs/TUI.md, docs/SURFACES.md, the tui skill, how to write a Rhai panel), show it on the site with an interactive page that replays frames rendered at build time from the fixtures (keys, zoom and resize simulated in the browser, Playwright-tested), and keep the README figure derived by the renderer with a --check gate.",
+        "path": ".ai/repo/project/issues/I5046.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1584
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -148161,7 +148244,7 @@
       "identity": [
         "id"
       ],
-      "objects": 172
+      "objects": 173
     },
     {
       "name": "application",
@@ -148314,7 +148397,7 @@
       "identity": [
         "id"
       ],
-      "objects": 48
+      "objects": 49
     },
     {
       "name": "issue",
@@ -148324,7 +148407,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1419
+      "objects": 1424
     },
     {
       "name": "knowledge",

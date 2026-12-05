@@ -2952,6 +2952,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/commands/mesh_top.rs",
+        "kind": "file",
+        "label": "mesh_top.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/commands/mesh_top.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/commands/prs.rs",
         "kind": "file",
         "label": "prs.rs",
@@ -3621,6 +3629,14 @@
         "label": "tailscale.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/mesh/tailscale.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/mesh/top/mod.rs",
+        "kind": "file",
+        "label": "mod.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/top/mod.rs",
         "external": true
       },
       {
@@ -10082,6 +10098,32 @@
             "release",
             "mesh",
             "runtime"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0245",
+        "kind": "adr",
+        "label": "adr-0245",
+        "summary": "The terminal is a surface, drawn with ratatui",
+        "route": "/cockpit/objects/adr/adr-0245",
+        "source": ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-05",
+          "related": [
+            "file:.ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
+            "file:.ai/repo/project/issues/I5042.yaml",
+            "file:.ai/repo/skills/mesh-monitor/SKILL.md",
+            "file:apps/majordomus-cli/src/mesh/top/mod.rs",
+            "file:apps/majordomus-cli/src/commands/mesh_top.rs",
+            "test:apps/majordomus-cli/tests/mesh_top.rs"
+          ],
+          "tags": [
+            "tui",
+            "surface",
+            "mesh",
+            "design"
           ]
         }
       },
@@ -23692,6 +23734,21 @@
             "Lowering devcontext selector confidence for a stale note"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/the-majordomus-tui-is-a-derived-surface",
+        "kind": "intent",
+        "label": "the-majordomus-tui-is-a-derived-surface",
+        "summary": "The Majordomus TUI is a derived, generic, live surface built on the best Rust TUI libraries",
+        "route": "/cockpit/objects/intent/the-majordomus-tui-is-a-derived-surface",
+        "source": ".ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "invariants": [],
+          "milestones": [],
+          "satisfaction": [],
+          "updated_at": "2026-12-05"
         }
       },
       {
@@ -90129,6 +90186,225 @@
         }
       },
       {
+        "id": "majordomus://issue/I5042",
+        "kind": "issue",
+        "label": "I5042",
+        "summary": "majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime",
+        "route": "/cockpit/objects/issue/i5042",
+        "source": ".ai/repo/project/issues/I5042.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A1: the first frame is drawn within 50 ms of start (p95) and the first data within 300 ms of it",
+            "A2: idle, the screen draws nothing but its 1 Hz clock",
+            "A4: a 220x60 frame renders in 2 ms or less (p99), and an unchanged frame flushes 64 bytes or fewer",
+            "A5: a key reaches the terminal within 16 ms (p95)",
+            "A6: every frame is drawn inside a synchronized update, and the screen is erased only on resize",
+            "A7: effects run at 55 fps or more while they move and stop within 50 ms of finishing",
+            "A8: three columns at 160 cells or more, two from 100, one below; under 60x20 the screen says so and q still quits",
+            "A9: truecolor uses Oklab gradients, 256 and 16 colours are semantic, NO_COLOR draws glyphs only",
+            "A11: the help is the keymap registry",
+            "A14: zoom by key or Enter; the view is set from the command line",
+            "A16: the terminal is restored on panic, q, SIGINT, SIGTERM, SIGHUP and Ctrl-Z",
+            "A17: a changed value is highlighted and fades within 600 ms"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "src/mesh/top/term.rs, draw.rs, layout.rs, colour.rs and keys.rs implement termios, a fixed 150x28 grid, cell arithmetic, regex re-colouring with RGB literals and a byte parser for keys.",
+          "depends_on": [
+            "I4993"
+          ],
+          "evidence_required": [
+            "mesh_top_draws_one_page"
+          ],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "The generic majordomus tui and its Screen registry; that is I5043",
+            "Views derived from capability output schemas and Rhai panels; that is I5044",
+            "The Tui projection, its rules and gate; that is I5045",
+            "The site page replaying frames; that is I5046"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/Cargo.toml",
+            "apps/majordomus-cli/Cargo.lock",
+            "apps/majordomus-cli/src/mesh/top",
+            "apps/majordomus-cli/src/commands/mesh_top.rs",
+            "apps/majordomus-cli/tests/mesh_top.rs",
+            ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
+            ".ai/repo/skills/mesh-monitor/SKILL.md",
+            "docs/TUI.md",
+            "docs/SURFACES.md",
+            "README.md"
+          ],
+          "serves": [],
+          "slug": "mesh-top-is-drawn-with-ratatui",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top",
+            "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5043",
+        "kind": "issue",
+        "label": "I5043",
+        "summary": "majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai",
+        "route": "/cockpit/objects/issue/i5043",
+        "source": ".ai/repo/project/issues/I5043.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "majordomus tui lists every screen of the registry and opens each by name",
+            "A Rhai screen is drawn by the same renderer and pinned by the same snapshot test as a built-in one",
+            "A10: mouse focus and wheel, refused by --no-mouse",
+            "A12: a palette (: or Ctrl-P) over the capability registry"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "The only screen is majordomus mesh top (I5042).",
+          "depends_on": [
+            "I5042"
+          ],
+          "evidence_required": [],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "Views derived from output schemas; that is I5044"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/tui",
+            "apps/majordomus-cli/src/mesh/top",
+            "apps/majordomus-cli/src/commands",
+            "apps/majordomus-cli/src/script"
+          ],
+          "serves": [],
+          "slug": "majordomus-tui-opens-any-screen",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
+          ],
+          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: the terminal UI is extensible and data-driven, a screen added without recompiling."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5044",
+        "kind": "issue",
+        "label": "I5044",
+        "summary": "A terminal view is derived from a capability's output schema and fed live by the event stream",
+        "route": "/cockpit/objects/issue/i5044",
+        "source": ".ai/repo/project/issues/I5044.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "majordomus tui cap <id> draws any capability's answer from its output schema",
+            "A3: 500 events per second hold under 5 % of a core, 30 data frames per second and 60 MB for an hour",
+            "A13: / filters with a count, ! inverts",
+            "A15: a stale source is badged within 2 s and retried with backoff"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "Each screen's panels are written by hand (I5042, I5043).",
+          "depends_on": [
+            "I5043"
+          ],
+          "desired_state": "Any capability's answer can be drawn by the terminal from its schema; five screens built that way follow the event stream.",
+          "evidence_required": [],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "The Tui projection and its gate; that is I5045"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/tui"
+          ],
+          "serves": [],
+          "slug": "tui-views-derive-from-output-schemas",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
+          ],
+          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: derived, inferred, generic and realtime, not hand-drawn per screen."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5045",
+        "kind": "issue",
+        "label": "I5045",
+        "summary": "The terminal is a projection of the registry, enforced by rules and a gate",
+        "route": "/cockpit/objects/issue/i5045",
+        "source": ".ai/repo/project/issues/I5045.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every capability declares whether the terminal projects it, and majordomus generate --check refuses a stale projection",
+            "Each of the three rules has its proof, and the gate refuses a screen without a snapshot"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "Nothing refuses a screen without a snapshot or a colour that is not a design token.",
+          "depends_on": [
+            "I5043"
+          ],
+          "desired_state": "majordomus generate projects the terminal like every other surface; the gate refuses an unsnapshotted screen and a literal colour.",
+          "evidence_required": [],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "Documentation and the site page; that is I5046"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability",
+            ".ai/repo/rules/project",
+            ".ai/repo/ci/gates.yaml"
+          ],
+          "serves": [],
+          "slug": "the-terminal-is-an-enforced-projection",
+          "validation": [
+            "majordomus generate --check"
+          ],
+          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: enforced via .ai, always current."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5046",
+        "kind": "issue",
+        "label": "I5046",
+        "summary": "The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README",
+        "route": "/cockpit/objects/issue/i5046",
+        "source": ".ai/repo/project/issues/I5046.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The site page replays real frames rendered from the fixtures, with keys, zoom and resize, and a Playwright test drives it on the deployed site",
+            "The README figure is rendered at build time and a --check gate refuses a stale one"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "The README section and docs/TUI.md describe mesh top (I5042); the site has no page for the terminal.",
+          "depends_on": [
+            "I5042"
+          ],
+          "desired_state": "A site page under site/content replays the frames, built on Flowbite Pro and the page contract, tested by Playwright and deployed; the SURFACES table has the terminal column; the tui skill teaches it.",
+          "evidence_required": [],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "docs/TUI.md",
+            "docs/SURFACES.md",
+            "site",
+            "README.md",
+            ".ai/repo/skills"
+          ],
+          "serves": [],
+          "slug": "the-terminal-surface-is-documented-and-shown",
+          "validation": [
+            "just verify"
+          ],
+          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: documented, marketed, interactive and always up to date."
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123121,6 +123397,14 @@
         "external": true
       },
       {
+        "id": "test:apps/majordomus-cli/tests/mesh_top.rs",
+        "kind": "test",
+        "label": "mesh_top.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/tests/mesh_top.rs",
+        "external": true
+      },
+      {
         "id": "test:apps/majordomus-cli/tests/preflight.rs",
         "kind": "test",
         "label": "preflight.rs",
@@ -135240,6 +135524,41 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0245",
+        "target": "file:apps/majordomus-cli/src/commands/mesh_top.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "file:apps/majordomus-cli/src/mesh/top/mod.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "majordomus://intent/the-majordomus-tui-is-a-derived-surface",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "majordomus://issue/I5042",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "majordomus://skill/mesh-monitor",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "test:apps/majordomus-cli/tests/mesh_top.rs",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -143686,6 +144005,11 @@
       },
       {
         "source": "majordomus://intent/the-layer-evolves-when-it-is-due",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/the-majordomus-tui-is-a-derived-surface",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -163650,6 +163974,81 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5042",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5042",
+        "target": "majordomus://issue/I4993",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5042",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5043",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5043",
+        "target": "majordomus://issue/I5042",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5043",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5044",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5044",
+        "target": "majordomus://issue/I5043",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5044",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5045",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5045",
+        "target": "majordomus://issue/I5043",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5045",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5046",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5046",
+        "target": "majordomus://issue/I5042",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5046",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176951,8 +177350,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4767,
-      "edges": 10759,
+      "nodes": 4777,
+      "edges": 10782,
       "acyclic": false,
       "truncated": false
     }
