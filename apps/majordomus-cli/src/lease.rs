@@ -1510,8 +1510,13 @@ impl Occupant {
 /// assert_eq!(occupant(1, std::path::Path::new("/r"), Duration::from_millis(200)), Occupant::Nobody);
 /// ```
 pub fn occupant(port: u16, root: &Path, timeout: Duration) -> Occupant {
-    occupant_at(&format!("http://127.0.0.1:{port}"), Some(root), timeout)
+    occupant_at(&format!("http://{LOOPBACK}:{port}"), Some(root), timeout)
 }
+
+/// The loopback address a client of this machine dials: the one every shadowing question is
+/// asked on. The functions that ask it take it as a parameter inside this module only, so that
+/// a test can stand a second listener on another loopback address of the same port.
+const LOOPBACK: &str = "127.0.0.1";
 
 /// Who answers at `url`; `root` is the asking checkout, or `None` when no checkout asks (a
 /// process about to bind, to which every answering server is somebody else's).
@@ -1586,15 +1591,24 @@ fn wildcard_port(url: &str) -> Option<u16> {
 /// assert_eq!(answering_instead("http://127.0.0.1:1", std::path::Path::new("/r")), None);
 /// ```
 pub fn answering_instead(url: &str, root: &Path) -> Option<String> {
-    let timeout = timings().probe_timeout;
+    answering_instead_on(url, root, LOOPBACK, timings().probe_timeout)
+}
+
+/// [`answering_instead`], asking `loopback` the shadowing question.
+fn answering_instead_on(
+    url: &str,
+    root: &Path,
+    loopback: &str,
+    timeout: Duration,
+) -> Option<String> {
     let at = occupant_at(url, Some(root), timeout);
     if at.foreign() {
         return at.describe();
     }
     let port = wildcard_port(url)?;
-    let loopback = occupant(port, root, timeout);
-    loopback.describe().map(|who| {
-        format!("{who}, which answers on 127.0.0.1:{port} in place of this checkout's server")
+    let there = occupant_at(&format!("http://{loopback}:{port}"), Some(root), timeout);
+    there.describe().map(|who| {
+        format!("{who}, which answers on {loopback}:{port} in place of this checkout's server")
     })
 }
 
@@ -1613,6 +1627,11 @@ enum Answer {
 /// Ask a published URL the probe's three questions within `timeout`, telling a server that
 /// said no apart from one that said nothing in time.
 fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
+    ask_on(url, root, timeout, LOOPBACK)
+}
+
+/// [`ask`], asking `loopback` whether a server bound to every interface is shadowed.
+fn ask_on(url: &str, root: &Path, timeout: Duration, loopback: &str) -> Answer {
     // marked as a probe, so that asking whether a server is there does not keep it there
     // (I4007): a server's idle timer counts a client reading its home page, not this
     let probe = [(crate::idle::PROBE_HEADER, "1")];
@@ -1628,7 +1647,9 @@ fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
             // machine only when loopback reaches it too: a more specific bind of another
             // checkout on the same port takes loopback from it on macOS (I5040).
             let shadowed = ours
-                && wildcard_port(url).is_some_and(|port| occupant(port, root, timeout).foreign());
+                && wildcard_port(url).is_some_and(|port| {
+                    occupant_at(&format!("http://{loopback}:{port}"), Some(root), timeout).foreign()
+                });
             if ours && !shadowed {
                 Answer::Ours(v)
             } else {
@@ -2027,6 +2048,140 @@ mod signals {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A listener on `host:port` (0 for a free one) that answers every request with `body`
+    /// for as long as the test runs; its port, or `None` where the address cannot be bound
+    /// (127.0.0.2 is a loopback address on Linux and not on macOS).
+    fn answering_on(host: &str, port: u16, body: String) -> Option<u16> {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind((host, port)).ok()?;
+        let port = listener.local_addr().ok()?.port();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut buf = [0u8; 2048];
+                let _ = stream.read(&mut buf);
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        Some(port)
+    }
+
+    fn index(repository_id: &str) -> String {
+        format!(
+            r#"{{"name":"majordomus","repository":"other","repository_id":"{repository_id}","branch":"main"}}"#
+        )
+    }
+
+    /// I5040: another checkout of the same repository is named as such, a worktree or not.
+    #[test]
+    fn a_checkout_of_this_repository_is_named_as_one() {
+        let of = |linked| {
+            Occupant::Majordomus(ForeignServer {
+                repository: Some("r".into()),
+                branch: None,
+                linked_worktree: linked,
+                same_repository: true,
+                version: None,
+            })
+        };
+        assert_eq!(
+            of(true).describe().unwrap(),
+            "the Majordomus server of another linked worktree of this repository"
+        );
+        assert_eq!(
+            of(false).describe().unwrap(),
+            "the Majordomus server of another checkout of this repository"
+        );
+        let unnamed = Occupant::Majordomus(ForeignServer {
+            repository: None,
+            branch: None,
+            linked_worktree: false,
+            same_repository: false,
+            version: None,
+        });
+        assert!(unnamed.describe().unwrap().contains("(unnamed)"));
+    }
+
+    /// I5040: a listener that accepts and never answers is a stranger; an address that cannot
+    /// even be dialed is nobody; a reply that is not a Majordomus index is a stranger.
+    #[test]
+    fn who_answers_a_port_is_told_apart() {
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", silent.local_addr().unwrap());
+        assert_eq!(
+            occupant_at(&url, None, Duration::from_millis(200)),
+            Occupant::Stranger
+        );
+        assert_eq!(
+            occupant_at("http://[::1:80", None, Duration::from_millis(200)),
+            Occupant::Nobody,
+            "a URL that does not parse is not a listener"
+        );
+        let other = answering_on("127.0.0.1", 0, "not json".into()).unwrap();
+        assert_eq!(
+            occupant_at(
+                &format!("http://127.0.0.1:{other}"),
+                None,
+                Duration::from_secs(2)
+            ),
+            Occupant::Stranger
+        );
+        let root = Path::new("/r");
+        let mine = answering_on("127.0.0.1", 0, index(&crate::repository::identity(root))).unwrap();
+        assert_eq!(occupant(mine, root, Duration::from_secs(2)), Occupant::This);
+        assert!(loopback_taken(mine)
+            .unwrap()
+            .contains("Majordomus server of repository `other`"));
+    }
+
+    /// I5040, the 2026-12-04 shadowing: a server bound to every interface is this checkout's
+    /// only when the loopback address a client dials reaches it too. Linux will not bind a
+    /// wildcard and a loopback listener on one port at once, so the second loopback address
+    /// stands in for the more specific bind macOS hands loopback to.
+    #[test]
+    fn a_wildcard_server_shadowed_on_loopback_is_not_ours() {
+        let root = Path::new("/r");
+        let ours = index(&crate::repository::identity(root));
+        let Some(port) = answering_on("127.0.0.1", 0, ours.clone()) else {
+            return;
+        };
+        let Some(_) = answering_on("127.0.0.2", port, index("someone-else")) else {
+            return; // no second loopback address on this system
+        };
+        let wildcard = format!("http://0.0.0.0:{port}");
+        let t = Duration::from_secs(2);
+        assert!(matches!(
+            ask_on(&wildcard, root, t, "127.0.0.1"),
+            Answer::Ours(_)
+        ));
+        assert!(
+            matches!(ask_on(&wildcard, root, t, "127.0.0.2"), Answer::NotOurs),
+            "a server another checkout shadows on loopback is never ours"
+        );
+        // and the stale reason names who answers there instead
+        let nobody_at = format!("http://0.0.0.0:{}", {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            l.local_addr().unwrap().port()
+        });
+        assert_eq!(answering_instead_on(&nobody_at, root, "127.0.0.2", t), None);
+        let Some(shadow) = answering_on("127.0.0.2", 0, index("someone-else")) else {
+            return;
+        };
+        let named = answering_instead_on(&format!("http://0.0.0.0:{shadow}"), root, "127.0.0.2", t)
+            .unwrap();
+        assert!(
+            named.contains("repository `other`") && named.contains(&format!("127.0.0.2:{shadow}")),
+            "{named}"
+        );
+        // a URL that names a host and not every interface is never asked about loopback
+        assert_eq!(wildcard_port("http://127.0.0.1:8741"), None);
+        assert_eq!(wildcard_port("https://0.0.0.0:8741"), None);
+        assert_eq!(wildcard_port("http://0.0.0.0:8741/mcp"), Some(8741));
+    }
 
     /// The identity of `path` as it stands now, the way [`executable_identity`] records the
     /// running executable.

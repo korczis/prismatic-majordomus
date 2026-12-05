@@ -1332,6 +1332,32 @@ mod tests {
 
     /// `serve status` names the served tree's distance from the remote trunk when the
     /// answer carries one, under the repository line, and adds no line when it does not.
+    /// I5040: a foreign occupant is printed with its finding and its fix, and an answer that
+    /// carries neither still prints the line rather than failing.
+    #[test]
+    fn serve_status_names_a_foreign_server_on_the_port() {
+        let render = |s: &Value| {
+            let mut out = Vec::new();
+            render_status(&mut out, s, Checkouts::This).expect("rendered");
+            String::from_utf8(out).expect("text")
+        };
+        let base = |foreign: Value| {
+            json!({
+                "standing": "stale",
+                "desired": { "host": "127.0.0.1", "port": 9800, "version": "0" },
+                "servers": [],
+                "foreign": foreign,
+            })
+        };
+        let text = render(&base(json!({ "finding": "x answers", "remedy": "do y" })));
+        assert!(
+            text.contains("foreign    x answers\n           fix: do y"),
+            "{text}"
+        );
+        let text = render(&base(json!({})));
+        assert!(text.contains("foreign    -\n           fix: -"), "{text}");
+    }
+
     #[test]
     fn serve_status_names_the_trunk_distance_the_answer_carries() {
         let answer = json!({

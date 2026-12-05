@@ -9345,6 +9345,32 @@ mod tests {
     use super::*;
     use clap::Parser;
 
+    /// I5040: a primary checkout's port is the declared one only when the policy can be read;
+    /// a directory no repository holds, and a repository whose policy cannot be loaded, derive.
+    #[test]
+    fn an_unreadable_declaration_derives_the_port() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(declared_port(dir.path()), None, "no repository at all");
+        std::fs::create_dir_all(dir.path().join(".ai/repo")).unwrap();
+        std::fs::write(
+            dir.path().join(".ai/manifest.yaml"),
+            "schema: ai-repository/v1\nrepo:\n  path: repo\nlocal:\n  path: local\n  tracked: false\n  implicit_context: false\nsections:\n  policy: repo/policy.yaml\n",
+        )
+        .unwrap();
+        // the manifest names a policy that is not there
+        assert_eq!(declared_port(dir.path()), None, "no policy to read");
+        assert_eq!(
+            checkout_port(dir.path()),
+            primary_port(&crate::repository::identity(dir.path()))
+        );
+        std::fs::write(
+            dir.path().join(".ai/repo/policy.yaml"),
+            "version: 1\nserver:\n  port: 9999\n",
+        )
+        .unwrap();
+        assert_eq!(declared_port(dir.path()), Some(9999));
+    }
+
     fn view(args: &[&str]) -> MeshViewArgs {
         let cli = Cli::try_parse_from(["majordomus", "mesh", "state"].iter().chain(args))
             .expect("the flags parse");
