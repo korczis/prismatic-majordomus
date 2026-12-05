@@ -90224,6 +90224,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I5076",
+        "kind": "issue",
+        "label": "I5076",
+        "summary": "A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT",
+        "route": "/cockpit/objects/issue/i5076",
+        "source": ".ai/repo/project/issues/I5076.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A clean checkout's build, newer than its sources, names the checkout's HEAD, also when MAJORDOMUS_BIN names it",
+            "scripts/derive borrows that build over a merge of the same crate without MAJORDOMUS_BIN_COMMIT and builds nothing",
+            "A checkout whose crate has an uncommitted change is not borrowed, and the derive builds once",
+            "A checkout whose crate has an untracked file is not borrowed",
+            "A build older than its sources is not borrowed",
+            "A checkout of another crate generation is refused on the crate difference",
+            "An explicit MAJORDOMUS_BIN_COMMIT wins over the inference",
+            "Negative: the case fails against lib/rust_bin.sh before this change"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "a_checkouts_own_build_names_its_commit"
+          ],
+          "milestone": "ordinary-commands-never-build",
+          "non_scope": [
+            "The code floor's default (I3825 waits on the owner's answer)",
+            "The merge-history projections of an uncommitted merge (I5056)",
+            "Executables outside a checkout, such as a copied binary without RELEASE.json"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rust_bin.sh",
+            "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+            ".ai/repo/project/issues/I5076.yaml",
+            "docs/WORKTREES.md"
+          ],
+          "serves": [
+            "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
+          ],
+          "slug": "a-checkouts-own-build-names-its-commit",
+          "updated_at": "2026-12-05"
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -119282,6 +119327,13 @@
         "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
         "route": "/cockpit/objects/test/test-cases-5055-the-mesh-decides-by-consensus-sh",
         "source": "test/cases/5055_the_mesh_decides_by_consensus.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "kind": "test",
+        "label": "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "route": "/cockpit/objects/test/test-cases-5059-a-checkouts-own-build-names-its-commit-sh",
+        "source": "test/cases/5059_a_checkouts_own_build_names_its_commit.sh"
       },
       {
         "id": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -163748,6 +163800,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5076",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5076",
+        "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171978,6 +172040,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177079,8 +177146,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4768,
-      "edges": 10770,
+      "nodes": 4770,
+      "edges": 10773,
       "acyclic": false,
       "truncated": false
     }

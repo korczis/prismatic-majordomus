@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d2dc4883a4b0f71d1c0d48767b54d1573b55d16afb7b72975b34ad934f15b5ad",
+    "fingerprint": "287eea8e8a6085bfdf1f9e4e82ce9da9a1cbedc1a15528516d793b2fb3281dea",
     "summary": {
-      "total": 4285,
+      "total": 4287,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4047,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4047
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4057
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4105,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1421,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "71a60acf88a992a9b0e8707251268487518b79bd7ba23310efc1ef17aeabacf5",
+    "fingerprint": "03dc47cbd4c698124f698effc32252e79c55c0a380db5e7aa584513e49b32231",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1421,
+      "issue": 1422,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157187
+        "bytes": 157455
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110733,7 +110733,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 62662
+        "bytes": 63372
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -113970,7 +113970,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 122746
+        "bytes": 124093
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -130212,6 +130212,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5076",
+        "kind": "issue",
+        "identity": "I5076",
+        "title": "A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT",
+        "description": "mj_rust_built_commit infers the commit of an executable at <checkout>/apps/majordomus-cli/target/<profile>/majordomus from that checkout's HEAD. It does so when the executable is no launcher, is not older than its own sources, and the checkout's crate inputs hold nothing uncommitted or untracked. This is the test mj_rust_sibling already applies to a worktree. scripts/derive then borrows such an executable over a merge of the same crate without MAJORDOMUS_BIN_COMMIT, instead of building in its place.",
+        "path": ".ai/repo/project/issues/I5076.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4040
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145123,6 +145134,14 @@
         "bytes": 4535
       },
       {
+        "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "kind": "test",
+        "identity": "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "path": "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
+        "source_class": "case",
+        "bytes": 7335
+      },
+      {
         "uri": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "kind": "test",
         "identity": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -147488,7 +147507,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1421
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147650,7 +147669,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
