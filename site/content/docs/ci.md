@@ -503,7 +503,8 @@ release's token dispatched. While any of them is queued or running:
 - once the path is clear, `scripts/ci/release-path resume` re-runs the newest validate run of
   each labelled pull request's head when that run is the cancelled one, and removes the label.
   It is asked at the end of every validate run that is not a pull request's (the record's
-  verdict is one) and every fifteen minutes by `release-path.yml`'s schedule.
+  verdict is one), by the Pages deploy's own `resume` job when its run ends (I5052), and every
+  fifteen minutes by `release-path.yml`'s schedule.
 
 Never cancelled by this: anything of the release path, master's validate, the schedule and a
 dispatch, a run on a record branch, and a run whose pull request GitHub does not name. Nor a
