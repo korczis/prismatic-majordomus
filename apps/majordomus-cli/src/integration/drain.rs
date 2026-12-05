@@ -2865,9 +2865,8 @@ impl Integrator for ForgeIntegrator<'_> {
     }
 
     fn hold_branch(&mut self, branch: &str) -> Result<Option<super::exclusive::MeshClaim>, String> {
-        use super::exclusive::{hold_branch, server_of, Mesh};
-        let mesh = server_of(self.root).map(|m| Box::new(m) as Box<dyn Mesh>);
-        hold_branch(self.root, branch, mesh)
+        use super::exclusive::{hold_branch, server_of};
+        hold_branch(self.root, branch, server_of(self.root))
     }
 
     fn rescue(&mut self, a: &PullRequestAssessment) -> Result<String, String> {

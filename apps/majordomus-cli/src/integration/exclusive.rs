@@ -372,7 +372,7 @@ fn holder(mesh: &dyn Mesh, scope: &str) -> String {
 pub fn hold_branch(
     root: &Path,
     branch: &str,
-    mesh: Option<Box<dyn Mesh>>,
+    mesh: Option<impl Mesh + 'static>,
 ) -> Result<Option<MeshClaim>, String> {
     let Some(mesh) = mesh else {
         return Ok(None);
@@ -384,7 +384,7 @@ pub fn hold_branch(
         super::drain::host()
     );
     match claim(
-        mesh,
+        Box::new(mesh),
         &session(root, "repair-lane"),
         &format!("refs/heads/{branch}"),
         &intent,
@@ -533,12 +533,12 @@ mod tests {
     fn the_repair_lane_holds_a_branch_on_the_mesh_or_leaves_it_to_its_holder() {
         let here = tempfile::tempdir().unwrap();
         // no mesh: nothing to hold, nothing refused
-        assert!(hold_branch(here.path(), "feature/x", None)
+        assert!(hold_branch(here.path(), "feature/x", None::<Scripted>)
             .unwrap()
             .is_none());
         // granted: the claim is the branch's ref, exclusive, as the lane's own session
         let mesh = Scripted::new(vec![Ok((200, json!({ "key": "s1/c-9" })))]);
-        let held = hold_branch(here.path(), "feature/x", Some(Box::new(mesh.clone())))
+        let held = hold_branch(here.path(), "feature/x", Some(mesh.clone()))
             .unwrap()
             .expect("held");
         assert_eq!(held.key(), "s1/c-9");
@@ -553,12 +553,12 @@ mod tests {
         drop(held);
         // a mesh that is not active: the clone alone, nothing held
         let mesh = Scripted::new(vec![refused("not_active: the mesh is off")]);
-        assert!(hold_branch(here.path(), "feature/x", Some(Box::new(mesh)))
+        assert!(hold_branch(here.path(), "feature/x", Some(mesh))
             .unwrap()
             .is_none());
         // another session holds it: refused, naming the claim
         let mesh = Scripted::new(vec![refused("claim_conflict: s2/c-1 meets it")]);
-        let why = hold_branch(here.path(), "feature/x", Some(Box::new(mesh))).unwrap_err();
+        let why = hold_branch(here.path(), "feature/x", Some(mesh)).unwrap_err();
         assert!(
             why.contains("refs/heads/feature/x") && why.contains("claim_conflict"),
             "{why}"
