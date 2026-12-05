@@ -257,9 +257,9 @@ impl NodeIdentity {
                 "{source}: the node seed is not 32 bytes (64 hex characters)"
             ))
         })?;
-        Ok(NodeIdentity {
+        Self::assemble(SigningKey::from_bytes(&seed), None).map(|identity| NodeIdentity {
             hosted: true,
-            ..Self::assemble(SigningKey::from_bytes(&seed), None)?
+            ..identity
         })
     }
 
