@@ -45,10 +45,13 @@ export function jobWriter(dir) {
 }
 
 // The code a paired job runs: both entry points, every module of the benchmark library except
-// its tests, and the two canonical records the runner reads.
+// its tests, and the canonical records the runner reads (the methodology, the pairing policy,
+// the pre-registration and the frozen holdout it pins).
 const CODE_FILES = [
+  '.ai/repo/benchmarks/memory/holdout/v1.json',
   '.ai/repo/benchmarks/memory/methodology.json',
   '.ai/repo/benchmarks/memory/paired-replay.json',
+  '.ai/repo/benchmarks/memory/preregistration.json',
   'scripts/memory-external-run.mjs',
   'scripts/memory-pair.mjs',
 ];
@@ -128,7 +131,8 @@ export function planQuestions(scenarios) {
 }
 
 // The plan the runner freezes before its first model call. The keys of the first plans keep
-// their order and meaning; the inventory, code, players and budget follow them.
+// their order and meaning; the inventory, code, players and budget follow them, then the
+// registered job the plan claims to be (null for an exploratory job, preregistration.mjs).
 export function freezePlan(p) {
   return {
     schema: PLAN_SCHEMA,
@@ -157,6 +161,7 @@ export function freezePlan(p) {
     questions: p.questions,
     code: p.code,
     budget: p.budget,
+    preregistration: p.preregistration ?? null,
     created: p.created,
   };
 }
@@ -174,9 +179,11 @@ export function plannedCalls(plan) {
 export const playerFile = (repeat, name) => `${repeat}-${name}.json`;
 export const pairFiles = (repeat) => [`pair-${repeat}.json`, `pair-${repeat}.html`];
 
-// What every raw run of the job carries besides the record runSuite returns.
-export function stampRun(run, { methodology, planSha, repeat, bytes }) {
+// What every raw run of the job carries besides the record runSuite returns. A run of the
+// frozen holdout names it beside the xmemory commit its prompts were read from.
+export function stampRun(run, { methodology, planSha, repeat, bytes, holdout = null }) {
   run.dataset = { repository: methodology.dataset.repository, commit: methodology.dataset.commit };
+  if (holdout) run.dataset.holdout = { file: holdout.file, sha256: holdout.sha256 };
   run.methodology_version = methodology.version;
   run.comparison = { plan_sha256: planSha, repeat, context_bytes: bytes, publishable: false };
   return run;

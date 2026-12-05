@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "090fe0e1dffedb8fdbb9e749500055a4825de464ac52a1e78a3d4d764c1cc7b2",
+    "fingerprint": "a0b5cb89c593f3c54a8ba007aed0ffd1400fd97eb93d1fdb2d9ffeb0f411ae8d",
     "summary": {
-      "total": 4279,
+      "total": 4280,
       "builtin": 240,
-      "declarative": 4039,
+      "declarative": 4040,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4039
+        "resource": 4040
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4049
+        "implemented": 4050
       },
       "mcp_tools": 220,
-      "mcp_resources": 4097,
+      "mcp_resources": 4098,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1414,
+        "capabilities": 1415,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "09be7290844597af7b8926d0ea96c0f2499c0d7822503a43b1676e5a66699355",
+    "fingerprint": "a7fa614712e84a8492558fba67af25a47fc0348b9aba575504a11e8aac0e8a3f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1414,
+      "issue": 1415,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110467,7 +110467,7 @@
         "title": "Compare BioCortex NCM and Majordomus on the same questions",
         "path": "docs/MEMORY-PAIRED-REPLAY.md",
         "source_class": "document",
-        "bytes": 8638
+        "bytes": 13305
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110557,7 +110557,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156610
+        "bytes": 156617
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130166,6 +130166,17 @@
         "bytes": 5697
       },
       {
+        "uri": "majordomus://issue/I5092",
+        "kind": "issue",
+        "identity": "I5092",
+        "title": "The paired memory evaluation is pre-registered with a frozen holdout, and a job that deviates from it is refused",
+        "description": ".ai/repo/benchmarks/memory/preregistration.json declares the whole Majordomus x BioCortex NCM evaluation before any registered job runs: cohorts with record volume in UTF-8 bytes, scenario count and domains, context budgets, repeats, the native, equal-synthesis-budget and retrieval-only tracks, the players and baselines (BM25, full-history), the primary metric (exact answers over all planned reads) with coverage, error rate and the evaluated subset, pooled micro-F1, p50/p95 latency per stage, tokens, cost per correct answer, scenario-clustered uncertainty, the primary comparison, the decision rule, the drilldown and the stopping rule. .ai/repo/benchmarks/memory/holdout/v1.json is a frozen, synthetic, hash-pinned holdout of six kinds of question. The runner runs a named registered job and refuses a launch that deviates from it. verify refuses a registered job whose plan deviates, whose holdout was altered, or whose evaluation reports a retrieval-only score where the track is unsupported or micro-F1 averaged from percentages.",
+        "path": ".ai/repo/project/issues/I5092.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6944
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144967,7 +144978,7 @@
         "identity": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "source_class": "case",
-        "bytes": 7618
+        "bytes": 8413
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -147407,7 +147418,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1414
+      "objects": 1415
     },
     {
       "name": "knowledge",
