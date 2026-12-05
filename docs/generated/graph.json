@@ -21019,7 +21019,8 @@
             "majordomus.rule-package-integrity",
             "project.no-claim-without-test",
             "project.english-only",
-            "project.finding-carries-reproduce"
+            "project.finding-carries-reproduce",
+            "project.a-capability-exists-only-when-all-four-legs-hold"
           ],
           "short_title": "Doctrine",
           "tags": [
@@ -94515,6 +94516,146 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-0a39ce7da141",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-0a39ce7da141",
+        "summary": "majordomus finish refused a task because another open episode owned it: a task started under one episode cannot be finished from a second episode of the same checkout until the first is closed or the task is handed over; read majordomus lifecycle episodes before a finish and close the stale episode first",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-0a39ce7da141",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-0a39ce7da141.md",
+        "status": "candidate",
+        "facts": {
+          "about": "command:finish",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-1816ea3b0bc4",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-1816ea3b0bc4",
+        "summary": "on 2026-12-05 a stale 1.4.0 runtime still held port 8741 on two cluster nodes after their hubs moved to 1.5.0, so the node's own session server could not take the port and mesh reads met the older runtime; mesh peers prints each runtime's version and is the check before assuming a node runs the current release",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-1816ea3b0bc4",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-1816ea3b0bc4.md",
+        "status": "candidate",
+        "facts": {
+          "about": "docs/MESH.md",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-1955c5a085e2",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-1955c5a085e2",
+        "summary": "the auto-mode permission classifier refuses gh run rerun of a master CI run to a worker session (validate 47464118662 rust job lost its runner on 2026-12-05); the rerun is the landing seat's act, so a worker names the run on the board for the seat rather than retrying or working around the refusal",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-1955c5a085e2",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-1955c5a085e2.md",
+        "status": "candidate",
+        "facts": {
+          "about": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-29f36dfdcf97",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-29f36dfdcf97",
+        "summary": "on 2026-12-05 offloaded derives ran on two build hosts while they stood below the disk floor; the offload must refuse (or pick another host) when the chosen host's free space is under the floor, as a local build is refused, instead of running and starving every other worker there",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-29f36dfdcf97",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-29f36dfdcf97.md",
+        "status": "candidate",
+        "facts": {
+          "about": "command:offload",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-6cb836feb208",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-6cb836feb208",
+        "summary": "the cost of case 430_economics was rebuilding the work graph once per issue, not the economics arithmetic: the case's seconds grow with the plan's issue count; building the graph once per run and reading every issue from it is the fix (I4976, PR 3459)",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-6cb836feb208",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-6cb836feb208.md",
+        "status": "candidate",
+        "facts": {
+          "about": "test/cases/430_economics.sh",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-da1152bdabb9",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-da1152bdabb9",
+        "summary": "on 2026-12-05 a Pages workflow_dispatch for an old commit (run 47463727581, head 1bec8ef9f83, already published) held the pages concurrency group from 01:48 to 03:22Z, 94 minutes, while the push run for the newer master 195a894901a (47464118715) was cancelled behind it; a dispatch must be for the trunk's head, and a dispatch whose head production already serves should exit at once instead of holding the group",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-da1152bdabb9",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-da1152bdabb9.md",
+        "status": "candidate",
+        "facts": {
+          "about": ".github/workflows/pages.yml",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205052710-3b8e-f35cfce61afa",
+        "kind": "knowledge",
+        "label": "s-20261205052710-3b8e-f35cfce61afa",
+        "summary": "subagents of one Claude Code session share their parent's MCP session and so its one unnamed board claim: each unnamed announce from a subagent replaced the parent's claim and the last speaker's scope stood alone; a brief that fans work out must give every subagent its own named claim (announce with claim:<name>)",
+        "route": "/cockpit/objects/knowledge/s-20261205052710-3b8e-f35cfce61afa",
+        "source": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-f35cfce61afa.md",
+        "status": "candidate",
+        "facts": {
+          "about": "capability:peers.announce",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -105893,6 +106034,33 @@
             "shell",
             "build",
             "worktrees"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "kind": "rule",
+        "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "summary": "A capability exists only when it is tested, documented, enforced and visible",
+        "route": "/cockpit/objects/rule/project-a-capability-exists-only-when-all-four-legs-hold-1",
+        "source": ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.new-code-is-covered@1",
+            "project.no-claim-without-test@1",
+            "project.native-cli-documented@1",
+            "project.product-surface-derived@1",
+            "project.homepage-tells-a-declared-story@2"
+          ],
+          "tags": [
+            "product",
+            "testing",
+            "documentation",
+            "enforcement",
+            "site",
+            "doctrine"
           ]
         }
       },
@@ -119040,6 +119208,13 @@
         "label": "test/cases/504_public_text_is_redacted_once.sh",
         "route": "/cockpit/objects/test/test-cases-504-public-text-is-redacted-once-sh",
         "source": "test/cases/504_public_text_is_redacted_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+        "kind": "test",
+        "label": "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+        "route": "/cockpit/objects/test/test-cases-5056-a-capability-exists-only-when-all-four-legs-hold-sh",
+        "source": "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh"
       },
       {
         "id": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -164581,6 +164756,41 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-0a39ce7da141",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-1816ea3b0bc4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-1955c5a085e2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-29f36dfdcf97",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-6cb836feb208",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-da1152bdabb9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205052710-3b8e-f35cfce61afa",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -166538,6 +166748,36 @@
       {
         "source": "majordomus://rule/project.a-build-never-waits-in-silence-on-anothers-lock@1",
         "target": "majordomus://rule/project.worktrees-share-build-intermediates@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "majordomus://rule/project.homepage-tells-a-declared-story@2",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "majordomus://rule/project.native-cli-documented@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "majordomus://rule/project.new-code-is-covered@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "majordomus://rule/project.no-claim-without-test@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "target": "majordomus://rule/project.product-surface-derived@1",
         "kind": "depends_on"
       },
       {
@@ -171597,6 +171837,11 @@
       },
       {
         "source": "majordomus://test/test/cases/504_public_text_is_redacted_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -176702,8 +176947,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4761,
-      "edges": 10743,
+      "nodes": 4770,
+      "edges": 10757,
       "acyclic": false,
       "truncated": false
     }

@@ -95,6 +95,41 @@ Exit 10 of either script is a fail, exit 12 is unknown.
 Phase 1 computes these as `unknown`, reason *evidence model lands with PR #577*. They exist
 in the type so that phase 2 fills them — and so that, until it does, **no feature exists**.
 
+## The four legs the gate refuses
+
+Delivery is a verdict a person reads. Four legs of existence are also a refusal at the gate,
+because the owner's order of 2026-12-05 says that what is not covered by tests, named in every
+relevant Markdown, enforced through `.ai` and visible on the landing, app or home page does
+not exist. Rule
+[`project.a-capability-exists-only-when-all-four-legs-hold`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md)
+holds it, and `scripts/ci/existence-check` judges it from the same model this page reads:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| leg | asked of | holds when |
+|---|---|---|
+| placed | every `capability!` module | at least one stable feature names it |
+| tested | every stable feature | a guaranteed claim names a test in the tree, and every module it names is behaviorally verified |
+| documented | every stable feature | it names a document in the tree, and `README.md` names one of them or its route |
+| enforced | every stable feature | it names a blocking, enforced rule whose file is in the tree |
+| visible | every stable feature | its page source is in the tree; over the build, its page exists and the home or features page links it |
+
+</div>
+
+
+<!-- majordomus:unrun a gate of this repository, not a command of the tool; the existence-check gate runs it on every plan, scripts/site-check over every build, and case 5056 runs every form against a fixture -->
+```bash
+scripts/ci/existence-check                     # the tree; KNOWN lines are the backlog
+scripts/ci/existence-check --site site/public  # also the built site (site-check adds --site-only)
+scripts/ci/existence-check --strict            # honour no exemption: the whole debt
+```
+
+The backlog the rule arrived to is `.ai/repo/existence-baseline.txt`. Every run prints each
+exempted finding as `KNOWN`, a finding outside it fails, and a line whose finding no longer
+stands fails too, as does a line the trunk's copy of the list does not carry, so paying a debt
+removes its line in the same change and no change adds one. A feature that cannot
+hold a leg yet is honestly below `stable`, which claims nothing, rather than an exemption.
+
 ## Hermetic runs
 
 `MAJORDOMUS_DELIVERY_SITE_URL` replaces the site's address. A `file://` directory holding a

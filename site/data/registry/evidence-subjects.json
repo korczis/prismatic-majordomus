@@ -20967,6 +20967,7 @@
         "rule:majordomus.doctrine-wiring-integrity",
         "rule:majordomus.enforcement-wiring",
         "rule:majordomus.rule-package-integrity",
+        "rule:project.a-capability-exists-only-when-all-four-legs-hold",
         "rule:project.english-only",
         "rule:project.finding-carries-reproduce",
         "rule:project.no-claim-without-test",
@@ -25443,6 +25444,29 @@
         }
       ],
       "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.a-capability-exists-only-when-all-four-legs-hold": {
+      "kind": "rule",
+      "id": "project.a-capability-exists-only-when-all-four-legs-hold",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5056_a_capability_exists_only_when_all_four_legs_hold",
+          "path": "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+            ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/existence-check"
+      ],
       "findings": []
     },
     "rule:project.a-checkout-serves-the-current-trunk": {

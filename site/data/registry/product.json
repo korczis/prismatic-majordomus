@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "fecb0d0e3a82e1df4b074b3c360e15998ac35669561cf6934f84227fa318d6c6",
+  "fingerprint": "9372517fa5ba899db0af10d5e537c3dadeb60e1023ec2aaa42e5725457321d89",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1672,8 +1672,8 @@
         "claims": 29,
         "tested": 25,
         "use_cases": 8,
-        "rules": 17,
-        "enforced_rules": 17,
+        "rules": 18,
+        "enforced_rules": 18,
         "capabilities": 11,
         "moments": 33
       },
@@ -7628,7 +7628,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 242
+          "objects": 249
         },
         {
           "name": "document",
@@ -7905,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 780,
+        "mcp_resources": 787,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 777,
+        "objects": 784,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -7971,7 +7971,8 @@
         "majordomus.rule-package-integrity",
         "project.no-claim-without-test",
         "project.english-only",
-        "project.finding-carries-reproduce"
+        "project.finding-carries-reproduce",
+        "project.a-capability-exists-only-when-all-four-legs-hold"
       ],
       "docs": [
         "docs/DOCTRINE.md",
@@ -8144,7 +8145,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 194
+          "objects": 195
         }
       ],
       "rule_refs": [
@@ -8203,6 +8204,14 @@
           "class": "blocking",
           "enforced": true,
           "path": ".ai/repo/rules/project/finding-carries-reproduce.v1.md"
+        },
+        {
+          "id": "project.a-capability-exists-only-when-all-four-legs-hold",
+          "identity": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "title": "A capability exists only when it is tested, documented, enforced and visible",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md"
         }
       ],
       "doc_refs": [
@@ -8520,13 +8529,13 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 196,
+        "mcp_resources": 197,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 194,
-        "rules": 7,
-        "enforced_rules": 7,
+        "objects": 195,
+        "rules": 8,
+        "enforced_rules": 8,
         "docs": 2,
         "adrs": 0,
         "claims": 12,
@@ -17973,7 +17982,7 @@
       },
       {
         "id": "knowledge",
-        "title": "knowledge (242)",
+        "title": "knowledge (249)",
         "features": [
           "knowledge"
         ]
@@ -18029,7 +18038,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (194)",
+        "title": "rule (195)",
         "features": [
           "doctrine"
         ]
@@ -18562,6 +18571,14 @@
       "path": ".ai/repo/rules/vendor/majordomus/rules/principle-08-verify-outcomes.v1.md"
     },
     {
+      "id": "project.a-capability-exists-only-when-all-four-legs-hold",
+      "identity": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+      "title": "A capability exists only when it is tested, documented, enforced and visible",
+      "class": "blocking",
+      "enforced": true,
+      "path": ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md"
+    },
+    {
       "id": "project.a-personal-layer-changes-nothing-shared",
       "identity": "project.a-personal-layer-changes-nothing-shared@1",
       "title": "A personal layer changes nothing shared",
@@ -19026,17 +19043,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4278,
+    "capabilities": 4287,
     "builtin": 240,
-    "declarative": 4038,
+    "declarative": 4047,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4096,
+    "mcp_resources": 4105,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4038,
+    "objects": 4047,
     "by_kind": {
       "adr": 172,
       "application": 5,
@@ -19056,7 +19073,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1417,
-      "knowledge": 242,
+      "knowledge": 249,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -19064,12 +19081,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 194,
+      "rule": 195,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 729,
+      "test": 730,
       "use-case": 50,
       "workspace": 1
     },
