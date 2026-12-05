@@ -15984,13 +15984,39 @@
         {
           "defaults": [],
           "global": false,
-          "help": "The pull request: its number, or its head branch",
+          "help": "The pull request: its number, or its head branch. Not with `--lane`",
           "name": "target",
           "positional": true,
           "possible_values": [],
-          "required": true,
+          "required": false,
           "takes_value": true,
           "value_name": "TARGET"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "The repair lane (I4998): walk every open pull request in the queue's rank order instead of one named; repair each eligible one, at most `--max`, writing and proving a rescue ref under refs/rescue/repair-lane/ before each push and skipping a branch another session holds on the mesh; label an authored conflict `conflict:authored` and tell its owner the paths, once per head; leave drafts alone",
+          "long": "lane",
+          "name": "lane",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "LANE"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "With `--lane`: at most this many repairs in one run (3 when not given). Never with a named target; a bool flag is always present to `requires`, so the target is what it conflicts with",
+          "long": "max",
+          "name": "max",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "MAX"
         },
         {
           "defaults": [
@@ -16133,7 +16159,7 @@
         "repair"
       ],
       "route": "/docs/cli/prs/repair/",
-      "usage": "majordomus prs repair [OPTIONS] <TARGET>"
+      "usage": "majordomus prs repair [OPTIONS] [TARGET]"
     },
     {
       "about": "The audit trail: every selection, merge, refusal, stale decision and closure this checkout's executor recorded",
@@ -43415,7 +43441,7 @@
     }
   ],
   "counts": {
-    "arguments": 1888,
+    "arguments": 1890,
     "commands": 272,
     "examples": 270,
     "runnable": 236

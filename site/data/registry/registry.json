@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c3b99d84f5b1b2835e2fc6bddb35f10022e3968299a3ad44c87eaf3ff303d52a",
+    "fingerprint": "666c2f6341519b31ec0d352293013b9460c3b0889a500d98112b86b0587533f0",
     "summary": {
-      "total": 4284,
+      "total": 4286,
       "builtin": 240,
-      "declarative": 4044,
+      "declarative": 4046,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4044
+        "resource": 4046
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4054
+        "implemented": 4056
       },
       "mcp_tools": 220,
-      "mcp_resources": 4102,
+      "mcp_resources": 4104,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1420,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d9c2078b6ebb10c74ab95415cb3a2ceeb963c1ab595d1b46ec380981ef546ec5",
+    "fingerprint": "55ad69c0e5621282392dce847d5979e664cbd25f8f6f1010f84112fc31b6f9f6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1420,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110103,7 +110103,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 54445
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110400,7 +110400,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 88752
+        "bytes": 91266
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156897
+        "bytes": 157105
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130157,6 +130157,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I4998",
+        "kind": "issue",
+        "identity": "I4998",
+        "title": "The repair lane brings master into every pull request whose only quarrel with it is derived, in the order the queue ranks them, without being asked",
+        "description": "Make conflicts stop being the bottleneck of landing: `majordomus prs repair --lane` walks every open pull request in the queue's rank order, decides each with repair::decide, and brings master into at most `--max` per run whose relation is `behind` with no authored conflict — a rescue ref under refs/rescue/repair-lane/ pushed and proven first, a branch another session holds on the mesh left alone — and labels each pull request whose conflict is on an authored path `conflict:authored`, telling its owner the paths once per head; a scheduled workflow runs it, so nobody has to ask.",
+        "path": ".ai/repo/project/issues/I4998.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4965
+      },
+      {
         "uri": "majordomus://issue/I5016",
         "kind": "issue",
         "identity": "I5016",
@@ -145056,6 +145067,14 @@
         "bytes": 11477
       },
       {
+        "uri": "majordomus://test/test/cases/4998_the_repair_lane_walks_the_queue.sh",
+        "kind": "test",
+        "identity": "test/cases/4998_the_repair_lane_walks_the_queue.sh",
+        "path": "test/cases/4998_the_repair_lane_walks_the_queue.sh",
+        "source_class": "case",
+        "bytes": 15866
+      },
+      {
         "uri": "majordomus://test/test/cases/49_roadmap_doctrine.sh",
         "kind": "test",
         "identity": "test/cases/49_roadmap_doctrine.sh",
@@ -147477,7 +147496,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1420
+      "objects": 1421
     },
     {
       "name": "knowledge",
@@ -147639,7 +147658,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
@@ -161295,16 +161314,42 @@
             ],
             "route": "/docs/cli/prs/repair/",
             "executable": true,
-            "usage": "majordomus prs repair [OPTIONS] <TARGET>",
+            "usage": "majordomus prs repair [OPTIONS] [TARGET]",
             "about": "Bring master into one named pull request whose only conflict with it is over derived (`merge=derived`) files. Eligible only when the classification says it is behind master and its merge conflicts on no authored path; an authored conflict is refused, naming the files. A dry run by default, decided offline on the last recorded observation, like `status`. With `--apply` it takes the integration lease, observes the forge again, records the act on the trail first, and merges master in a scratch worktree, derives, commits and pushes a fast-forward leased on the observed head; it never merges into master. Exit 10 on a refusal or an absent observation, 12 when it could not act",
             "args": [
               {
                 "name": "target",
                 "positional": true,
-                "help": "The pull request: its number, or its head branch",
+                "help": "The pull request: its number, or its head branch. Not with `--lane`",
                 "value_name": "TARGET",
                 "takes_value": true,
-                "required": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "lane",
+                "long": "lane",
+                "positional": false,
+                "help": "The repair lane (I4998): walk every open pull request in the queue's rank order instead of one named; repair each eligible one, at most `--max`, writing and proving a rescue ref under refs/rescue/repair-lane/ before each push and skipping a branch another session holds on the mesh; label an authored conflict `conflict:authored` and tell its owner the paths, once per head; leave drafts alone",
+                "value_name": "LANE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "max",
+                "long": "max",
+                "positional": false,
+                "help": "With `--lane`: at most this many repairs in one run (3 when not given). Never with a named target; a bool flag is always present to `requires`, so the target is what it conflicts with",
+                "value_name": "MAX",
+                "takes_value": true,
+                "required": false,
                 "global": false,
                 "possible_values": [],
                 "defaults": []

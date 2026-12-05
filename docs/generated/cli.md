@@ -3168,12 +3168,14 @@ Examples:
 Bring master into one named pull request whose only conflict with it is over derived (`merge=derived`) files. Eligible only when the classification says it is behind master and its merge conflicts on no authored path; an authored conflict is refused, naming the files. A dry run by default, decided offline on the last recorded observation, like `status`. With `--apply` it takes the integration lease, observes the forge again, records the act on the trail first, and merges master in a scratch worktree, derives, commits and pushes a fast-forward leased on the observed head; it never merges into master. Exit 10 on a refusal or an absent observation, 12 when it could not act
 
 ```text
-majordomus prs repair [OPTIONS] <TARGET>
+majordomus prs repair [OPTIONS] [TARGET]
 ```
 
 | argument | value | default | description |
 |---|---|---|---|
-| `<TARGET>` | `<TARGET>` | required | The pull request: its number, or its head branch |
+| `<TARGET>` | `<TARGET>` | — | The pull request: its number, or its head branch. Not with `--lane` |
+| `--lane` | flag | — | The repair lane (I4998): walk every open pull request in the queue's rank order instead of one named; repair each eligible one, at most `--max`, writing and proving a rescue ref under refs/rescue/repair-lane/ before each push and skipping a branch another session holds on the mesh; label an authored conflict `conflict:authored` and tell its owner the paths, once per head; leave drafts alone |
+| `--max` | `<MAX>` | — | With `--lane`: at most this many repairs in one run (3 when not given). Never with a named target; a bool flag is always present to `requires`, so the target is what it conflicts with |
 | `--apply` | flag | — | Act: take the lease, observe the forge again, record the act, merge, derive, commit and push. Without it nothing is changed, fetched or recorded |
 | `--dry-run` | flag | — | Decide and change nothing: the default, spelled out |
 | `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |

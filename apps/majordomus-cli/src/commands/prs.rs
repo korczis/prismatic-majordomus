@@ -21,7 +21,7 @@ use crate::error::{Error, Result};
 use crate::integration::{
     self,
     drain::{self, DrainStepOutcome, ForgeIntegrator, IntegrationLease},
-    repair, IntegrationQueue, PullRequestAssessment, RelationToMaster,
+    lane, repair, IntegrationQueue, PullRequestAssessment, RelationToMaster,
 };
 
 const FINDING: u8 = 10;
@@ -362,6 +362,92 @@ fn repair_applied(
         .map_err(unusable)
 }
 
+/// The act of `prs repair --lane --apply`: under the base branch's lease for the whole run,
+/// as a named repair is. Every way it cannot be taken is unusable (12).
+fn lane_applied(root: &std::path::Path, max: usize) -> Result<lane::LaneReport> {
+    executor_base(root)
+        .and_then(|base| integration::exclusive::acquire(root, &base))
+        .and_then(|lease| {
+            let mut integrator = ForgeIntegrator {
+                root,
+                lease: Some(&lease),
+            };
+            lane::apply(root, &mut integrator, max)
+        })
+        .map_err(unusable)
+}
+
+/// A lane run exits 10 when an act it took was refused, or a dry run read a diagnosed
+/// observation; 0 otherwise. A pull request held by another session, a draft, an authored
+/// conflict told to its owner and one deferred past the bound are the lane working, not
+/// findings.
+fn lane_exit(r: &lane::LaneReport) -> u8 {
+    let acted_and_refused = r.count(|a| {
+        matches!(
+            a,
+            lane::LaneAction::Refused {
+                refusal: repair::RepairRefusal::ActFailed { .. }
+            }
+        )
+    });
+    if acted_and_refused > 0 || (r.dry_run && !r.diagnostics.is_empty()) {
+        FINDING
+    } else {
+        0
+    }
+}
+
+/// One line per pull request the lane acted on or would act on, then the tally. A pull
+/// request with nothing to bring in is counted, not listed.
+fn render_lane(r: &lane::LaneReport, out: &mut impl Write) -> Result<()> {
+    use lane::LaneAction as A;
+    let mut lines = vec![format!(
+        "repair lane{} against {} {}, at most {} repair(s), decided on the forge as observed at {}",
+        if r.dry_run { " (dry run)" } else { "" },
+        r.base,
+        short(&r.master_sha),
+        r.max,
+        r.observed_at
+    )];
+    for e in &r.entries {
+        let who = format!("#{} ({}) at {}", e.pr, e.branch, short(&e.head_sha));
+        let said = match &e.action {
+            A::Nothing { .. } => continue,
+            A::WouldRepair => format!("would repair {who}: rescue, merge, derive, push"),
+            A::Repaired { rescue, head_after } => {
+                format!(
+                    "repaired {who}: now {}, rescued at {rescue}",
+                    short(head_after)
+                )
+            }
+            A::Deferred => format!("deferred {who}: past this run's bound"),
+            A::Held { by } => format!("held {who}: {by}"),
+            A::Draft => format!("draft {who}: left to its author"),
+            A::WouldTellOwner { paths } => {
+                format!("would tell {who}'s owner: {}", paths.join(", "))
+            }
+            A::OwnerTold { paths } => format!("told {who}'s owner: {}", paths.join(", ")),
+            A::OwnerAlreadyTold { paths } => {
+                format!("already told {who}'s owner: {}", paths.join(", "))
+            }
+            A::Refused { refusal } => format!("REFUSE {who}: {refusal}"),
+        };
+        lines.push(said);
+    }
+    let n = |p: fn(&A) -> bool| r.count(p);
+    lines.push(format!(
+        "{} repaired, {} would repair, {} deferred, {} held, {} owner(s) told, {} refused, {} with nothing to bring in",
+        n(|a| matches!(a, A::Repaired { .. })),
+        n(|a| matches!(a, A::WouldRepair)),
+        n(|a| matches!(a, A::Deferred)),
+        n(|a| matches!(a, A::Held { .. })),
+        n(|a| matches!(a, A::OwnerTold { .. } | A::WouldTellOwner { .. } | A::OwnerAlreadyTold { .. })),
+        n(|a| matches!(a, A::Refused { .. })),
+        n(|a| matches!(a, A::Nothing { .. })),
+    ));
+    w(out, lines.join("\n"))
+}
+
 /// The finding of a dry run that has no observation to decide from.
 fn unobserved(reason: String) -> Error {
     Error::Refused {
@@ -620,8 +706,30 @@ pub fn run(args: PrsArgs) -> Result<u8> {
             // never by refresh, which the executor runs before every decision.
             cleanup_branches(&root, &mut out).map(|()| 0)
         }
+        PrsCommand::Repair {
+            lane: true,
+            max,
+            apply,
+            ..
+        } => {
+            let max = max.unwrap_or(lane::DEFAULT_MAX);
+            // the lane: the same read by default, the same lease and trail when applied
+            let report = if apply {
+                lane_applied(&root, max)
+            } else {
+                lane::plan(&root, max).map_err(unobserved)
+            }?;
+            let printed = if format == OutputFormat::Json {
+                json(&mut out, &report)
+            } else {
+                report.diagnostics.iter().for_each(|d| eprintln!("! {d}"));
+                render_lane(&report, &mut out)
+            };
+            printed.map(|()| lane_exit(&report))
+        }
         PrsCommand::Repair { target, apply, .. } => {
-            let target = repair::RepairTarget::parse(&target);
+            // clap requires a target wherever --lane is absent
+            let target = repair::RepairTarget::parse(target.as_deref().unwrap_or_default());
             // the default is the read `status` makes, from the last recorded observation — no
             // network, no lease, nothing written to the trail; `--apply` is the act
             let report = if apply {
@@ -1252,6 +1360,120 @@ mod tests {
         store_observation, wait, CheckObservation, CheckRunState, ForgeObservation,
         PullRequestObservation, OBSERVATION_SCHEMA,
     };
+
+    /// A lane report with one entry of every kind.
+    fn every_lane_action(dry_run: bool) -> lane::LaneReport {
+        use lane::LaneAction as A;
+        let paths = vec!["a.txt".to_string()];
+        let actions = vec![
+            A::WouldRepair,
+            A::Repaired {
+                rescue: "refs/rescue/repair-lane/pr-2/h2".into(),
+                head_after: "n2".into(),
+            },
+            A::Deferred,
+            A::Held {
+                by: "session other holds refs/heads/feature/4".into(),
+            },
+            A::Draft,
+            A::WouldTellOwner {
+                paths: paths.clone(),
+            },
+            A::OwnerTold {
+                paths: paths.clone(),
+            },
+            A::OwnerAlreadyTold { paths },
+            A::Nothing {
+                why: "its head already contains master".into(),
+            },
+        ];
+        lane::LaneReport {
+            dry_run,
+            base: "master".into(),
+            master_sha: "m1".into(),
+            observed_at: "2026-12-04T00:00:00Z".into(),
+            max: 3,
+            entries: actions
+                .into_iter()
+                .enumerate()
+                .map(|(i, action)| lane::LaneEntry {
+                    pr: i as u64 + 1,
+                    branch: format!("feature/{}", i + 1),
+                    head_sha: format!("h{}", i + 1),
+                    action,
+                })
+                .collect(),
+            diagnostics: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_lane_says_one_line_per_act_and_counts_every_kind() {
+        let mut out = Vec::new();
+        render_lane(&every_lane_action(true), &mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        for line in [
+            "repair lane (dry run) against master m1, at most 3 repair(s)",
+            "would repair #1 (feature/1) at h1: rescue, merge, derive, push",
+            "repaired #2 (feature/2) at h2: now n2, rescued at refs/rescue/repair-lane/pr-2/h2",
+            "deferred #3 (feature/3) at h3: past this run's bound",
+            "held #4 (feature/4) at h4: session other holds refs/heads/feature/4",
+            "draft #5 (feature/5) at h5: left to its author",
+            "would tell #6 (feature/6) at h6's owner: a.txt",
+            "told #7 (feature/7) at h7's owner: a.txt",
+            "already told #8 (feature/8) at h8's owner: a.txt",
+            "1 repaired, 1 would repair, 1 deferred, 1 held, 3 owner(s) told, 0 refused, 1 with nothing to bring in",
+        ] {
+            assert!(text.contains(line), "{line:?} not in:\n{text}");
+        }
+        // nothing to bring in is counted, not listed
+        assert!(!text.contains("#9"), "{text}");
+        // an applied run says so by not saying dry run
+        let mut out = Vec::new();
+        render_lane(&every_lane_action(false), &mut out).unwrap();
+        assert!(String::from_utf8(out)
+            .unwrap()
+            .starts_with("repair lane against master"));
+    }
+
+    #[test]
+    fn a_lane_run_exits_10_only_for_a_refused_act_or_a_diagnosed_dry_run() {
+        // held, drafts, owners told and the deferred are the lane working
+        assert_eq!(lane_exit(&every_lane_action(false)), 0);
+        assert_eq!(lane_exit(&every_lane_action(true)), 0);
+        let mut diagnosed = every_lane_action(true);
+        diagnosed
+            .diagnostics
+            .push("the observation is stale".into());
+        assert_eq!(lane_exit(&diagnosed), FINDING);
+        // a diagnosed observation under an applied run was observed afresh: not a finding
+        diagnosed.dry_run = false;
+        assert_eq!(lane_exit(&diagnosed), 0);
+        let mut refused = every_lane_action(false);
+        refused.entries[0].action = lane::LaneAction::Refused {
+            refusal: repair::RepairRefusal::ActFailed {
+                reason: "the push was refused".into(),
+                class: drain::FailureClass::Stale,
+            },
+        };
+        assert_eq!(lane_exit(&refused), FINDING);
+        let mut out = Vec::new();
+        render_lane(&refused, &mut out).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        assert!(
+            text.contains(
+                "REFUSE #1 (feature/1) at h1: nothing reached the branch: the push was refused"
+            ),
+            "{text}"
+        );
+        // an authored conflict is the owner's, not a refused act
+        refused.entries[0].action = lane::LaneAction::Refused {
+            refusal: repair::RepairRefusal::AuthoredConflict {
+                paths: vec!["a.txt".into()],
+            },
+        };
+        assert_eq!(lane_exit(&refused), 0);
+    }
 
     struct Scratch(std::path::PathBuf);
     impl Drop for Scratch {

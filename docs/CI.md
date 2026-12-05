@@ -90,6 +90,21 @@ pull request may start (`project.the-projection-is-applied-at-landing@2`). Its m
 it to the rule and `test/cases/3970_a_pull_request_carries_its_metadata.sh` to its model,
 and drives the adapter against a scripted forge.
 
+A fifth repairs what the forge cannot. `.github/workflows/repair-lane.yml` runs `majordomus
+prs repair --lane --max 3 --apply` at :17 and :47 past every hour, on a dispatch, and as soon
+as master's own validate succeeds — never after a red one, which would be merged into
+everybody's branch. It brings master into the open pull requests that conflict with it only
+in `merge=derived` files, a rescue ref first, and labels and names an authored conflict for
+its owner (`docs/INTEGRATION.md`, "The repair lane"). Its builder runs where
+`vars.MJ_REPAIR_RUNNER` points (a self-hosted label such as `lundra`, whose build capacity
+`lib/rust_bin.sh` bounds), and on a hosted runner while that is unset. A push of
+`GITHUB_TOKEN` starts no workflow, so it dispatches validate on each head it pushed (planned
+as the change it is); with the secret `MJ_REPAIR_TOKEN` set, the push starts the pull
+request's own run. It holds `contents`, `issues`, `pull-requests` and `actions: write`, runs
+one at a time, and is never cancelled. Its model is `.ai/repo/ci/repair-lane.yaml`, and
+`test/cases/4998_the_repair_lane_walks_the_queue.sh` holds it to the model and drives the
+lane against a scripted forge.
+
 ## The model: what can affect what
 
 `.ai/repo/ci/gates.yaml` is the one place the dependency map lives. It declares the gates

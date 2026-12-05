@@ -1,0 +1,95 @@
+# The repair lane on a clock (I4998). The model is .ai/repo/ci/repair-lane.yaml, the prose
+# docs/INTEGRATION.md ("The repair lane"); case 4998 holds this file to both.
+name: repair-lane
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_run:
+    workflows: [validate]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "at most this many repairs"
+        required: false
+        default: '3'
+
+# contents: the rescue refs and the fast-forward pushes to pull-request branches; issues and
+# pull-requests: the conflict:authored label and the note to an owner; actions: validate
+# dispatched on a pushed head, which a GITHUB_TOKEN push does not start by itself.
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+# one lane at a time: two would race each other's derive and push
+concurrency:
+  group: repair-lane
+  cancel-in-progress: false
+
+jobs:
+  lane:
+    # a red master is never merged into anybody's branch
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ${{ vars.MJ_REPAIR_RUNNER || 'ubuntu-latest' }}
+    # a build, a refresh and at most three derives
+    timeout-minutes: 120
+    steps:
+      # the whole history: the relation to master is git's answer over both histories
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MJ_REPAIR_TOKEN || github.token }}
+
+      - name: the derived merge driver and the committer
+        run: |
+          git config merge.derived.name "derived artifacts: resolve to ours, regenerate before committing"
+          git config merge.derived.driver "scripts/merge-derived %O %A %B %P"
+          git config user.name "majordomus repair lane"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - uses: ./.github/actions/setup-rust
+
+      - name: the executable that walks the queue
+        run: cargo build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml
+
+      - id: lane
+        name: the lane
+        env:
+          GH_TOKEN: ${{ secrets.MJ_REPAIR_TOKEN || github.token }}
+          MAX: ${{ github.event.inputs.max || '3' }}
+        run: |
+          mj="$PWD/apps/majordomus-cli/target/debug/majordomus"
+          rc=0
+          "$mj" prs refresh > "$RUNNER_TEMP/refresh.txt" 2>&1 || rc=$?
+          sed 's/^/    /' "$RUNNER_TEMP/refresh.txt"
+          [ "$rc" != 12 ] || { echo "repair-lane: the forge could not be observed" >&2; exit 12; }
+          rc=0
+          "$mj" prs repair --lane --max "$MAX" --apply --format json > "$RUNNER_TEMP/lane.json" || rc=$?
+          jq -r '.entries[] | select(.action != "nothing") | "#\(.pr) \(.branch) \(.action)"' "$RUNNER_TEMP/lane.json" | tee "$RUNNER_TEMP/lane.txt" || true
+          {
+            printf '## The repair lane\n\n```\n'
+            cat "$RUNNER_TEMP/lane.txt"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.entries[] | select(.action == "repaired") | .branch' "$RUNNER_TEMP/lane.json" > "$RUNNER_TEMP/pushed.txt" || true
+          # 10 is the lane working (a branch its author moved); 12 is the lane unable to act
+          [ "$rc" != 12 ] || { echo "repair-lane: the lane could not act" >&2; exit 12; }
+          [ "$rc" = 0 ] || [ "$rc" = 10 ] || { echo "repair-lane: majordomus prs exited $rc" >&2; exit "$rc"; }
+
+      # a push of GITHUB_TOKEN starts no workflow: each pushed head is judged by a dispatched
+      # validate, planned as the change it is; MJ_REPAIR_TOKEN's push started its own run
+      - name: validate on every pushed head
+        if: always() && steps.lane.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_TOKEN: ${{ secrets.MJ_REPAIR_TOKEN != '' }}
+        run: |
+          [ "$OWN_TOKEN" != true ] || exit 0
+          [ -s "$RUNNER_TEMP/pushed.txt" ] || exit 0
+          while IFS= read -r branch; do
+            gh workflow run validate.yml --ref "$branch" -f plan=change \
+              || echo "::warning::validate could not be dispatched on $branch: gh workflow run validate.yml --ref $branch -f plan=change"
+          done < "$RUNNER_TEMP/pushed.txt"

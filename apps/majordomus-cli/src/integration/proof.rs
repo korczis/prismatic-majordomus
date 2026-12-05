@@ -100,7 +100,8 @@ pub struct DryRunProof {
     pub classification: Vec<ObservedClassification>,
 }
 
-fn run(root: &Path, program: &str, args: &[&str]) -> Result<String, String> {
+/// `program args` in `root`: its standard output, or what it said when it refused.
+pub(crate) fn run(root: &Path, program: &str, args: &[&str]) -> Result<String, String> {
     let out = Command::new(program)
         .current_dir(root)
         .args(args)

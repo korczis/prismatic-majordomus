@@ -1302,6 +1302,33 @@ pub trait Integrator {
     fn holds(&mut self, _act: &str) -> Result<(), String> {
         Ok(())
     }
+    /// Hold `branch` for the repair lane's act: an exclusive mesh claim on
+    /// `refs/heads/<branch>`, released when the guard is dropped; `None` where no mesh runs.
+    /// `Err` names who holds it, and the lane then leaves the branch alone (I4998). Nobody
+    /// holds anything by default.
+    fn hold_branch(
+        &mut self,
+        _branch: &str,
+    ) -> Result<Option<super::exclusive::MeshClaim>, String> {
+        Ok(None)
+    }
+    /// Write the head the decision was taken on to origin as
+    /// [`super::lane::rescue_ref`] and read it back; the ref, once proven. The repair lane
+    /// pushes nothing to a branch whose rescue this did not prove. Refused by default.
+    fn rescue(&mut self, _a: &PullRequestAssessment) -> Result<String, String> {
+        Err("this integrator writes no rescue ref".into())
+    }
+    /// Label `a` with `label` and post `body` on it, unless its owner was told at this head
+    /// already ([`super::lane::told_marker`]): `true` when told now, `false` when told before.
+    /// Refused by default.
+    fn tell_owner(
+        &mut self,
+        _a: &PullRequestAssessment,
+        _label: &str,
+        _body: &str,
+    ) -> Result<bool, String> {
+        Err("this integrator cannot write to the forge".into())
+    }
 }
 
 /// [`record`], and the integrator told when the event advances the queue: every line an
@@ -2484,6 +2511,17 @@ pub struct ForgeIntegrator<'a> {
     pub lease: Option<&'a IntegrationLease>,
 }
 
+impl ForgeIntegrator<'_> {
+    /// What runs the repair lane's own forge and git commands (I4998): `gh` as every other
+    /// forge call of the executor, asked again through an outage; `git` in the repository.
+    fn lane_runner(&self) -> impl FnMut(&str, &[&str]) -> Result<String, String> + '_ {
+        move |program, args| match program {
+            "gh" => super::retry::forge(|| gh(self.root, args)),
+            _ => super::proof::run(self.root, program, args),
+        }
+    }
+}
+
 fn gh(root: &Path, args: &[&str]) -> Result<String, String> {
     let out = Command::new("gh")
         .current_dir(root)
@@ -2824,6 +2862,24 @@ impl Integrator for ForgeIntegrator<'_> {
             // a view that cannot be read is not a state to act on
             Err(why) => RecordStanding::NotYet(format!("#{pr} could not be read: {why}")),
         }
+    }
+
+    fn hold_branch(&mut self, branch: &str) -> Result<Option<super::exclusive::MeshClaim>, String> {
+        use super::exclusive::{hold_branch, server_of};
+        hold_branch(self.root, branch, server_of(self.root))
+    }
+
+    fn rescue(&mut self, a: &PullRequestAssessment) -> Result<String, String> {
+        super::lane::push_rescue(&mut self.lane_runner(), a)
+    }
+
+    fn tell_owner(
+        &mut self,
+        a: &PullRequestAssessment,
+        label: &str,
+        body: &str,
+    ) -> Result<bool, String> {
+        super::lane::tell(&mut self.lane_runner(), a, label, body)
     }
 
     fn reopen(&mut self, pr: u64, head_sha: &str, comment: &str) -> Result<(), String> {

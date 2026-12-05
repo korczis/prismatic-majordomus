@@ -198,6 +198,18 @@ struct World {
     holds_asked: Vec<String>,
     /// The lease is no longer held, for this reason: another executor was admitted over it.
     lease_lost: Option<String>,
+    /// Rescue refs written to origin, in order (I4998).
+    rescued: Vec<String>,
+    /// Writing a rescue ref fails.
+    rescue_fails: bool,
+    /// Branches another session holds on the mesh.
+    held_by_others: BTreeSet<String>,
+    /// Every comment an owner was told with, by pull request (I4998).
+    told: Vec<(u64, String)>,
+    /// Labels put on pull requests, by pull request.
+    labelled: Vec<(u64, String)>,
+    /// The forge refuses to label or comment.
+    tell_fails: bool,
     /// When the lease is found lost, this trail refuses every append from then on: the loss
     /// cannot be recorded.
     trail_breaks_with_the_lease: Option<std::path::PathBuf>,
@@ -243,6 +255,12 @@ impl Default for World {
             holds_asked: Vec::new(),
             lease_lost: None,
             trail_breaks_with_the_lease: None,
+            rescued: Vec::new(),
+            rescue_fails: false,
+            held_by_others: BTreeSet::new(),
+            told: Vec::new(),
+            labelled: Vec::new(),
+            tell_fails: false,
         }
     }
 }
@@ -582,6 +600,47 @@ impl Integrator for World {
         s.contains = master;
         s.head = format!("h{}.{master}", s.number);
         Ok(s.head.clone())
+    }
+
+    fn hold_branch(
+        &mut self,
+        branch: &str,
+    ) -> Result<Option<crate::integration::exclusive::MeshClaim>, String> {
+        if self.held_by_others.contains(branch) {
+            return Err(format!("session other holds refs/heads/{branch}"));
+        }
+        Ok(None)
+    }
+
+    fn rescue(&mut self, a: &PullRequestAssessment) -> Result<String, String> {
+        if self.rescue_fails {
+            return Err("git push: remote rejected".into());
+        }
+        let name = crate::integration::lane::rescue_ref(a.number, &a.evaluated_against.head_sha);
+        self.rescued.push(name.clone());
+        Ok(name)
+    }
+
+    fn tell_owner(
+        &mut self,
+        a: &PullRequestAssessment,
+        label: &str,
+        body: &str,
+    ) -> Result<bool, String> {
+        if self.tell_fails {
+            return Err("HTTP 403: Resource not accessible by integration".into());
+        }
+        let marker = crate::integration::lane::told_marker(&a.evaluated_against.head_sha);
+        if self
+            .told
+            .iter()
+            .any(|(n, b)| *n == a.number && b.contains(&marker))
+        {
+            return Ok(false);
+        }
+        self.labelled.push((a.number, label.to_string()));
+        self.told.push((a.number, body.to_string()));
+        Ok(true)
     }
 
     fn close(&mut self, pr: u64, head_sha: &str, comment: &str) -> Result<(), String> {
@@ -9199,4 +9258,450 @@ fn a_forge_integrator_without_a_lease_beats_nothing_and_holds() {
     };
     forge.progressed("selected #1");
     assert!(forge.holds("merging #1").is_ok());
+}
+
+// ---------------------------------------------------------------- the repair lane (I4998)
+
+use crate::integration::lane::{self, LaneAction};
+
+/// The lane's word on each pull request of `r`, by number.
+fn lane_words(r: &lane::LaneReport) -> BTreeMap<u64, String> {
+    r.entries
+        .iter()
+        .map(|e| {
+            let word = serde_json::to_value(&e.action).unwrap()["action"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            (e.pr, word)
+        })
+        .collect()
+}
+
+/// #1, #7 and #8 behind and clean but for derived files; #2 conflicting on an authored path;
+/// #3 up to date; #4 a fork; #5 auto-merge armed; #6 another base; #9 a draft, behind.
+fn lane_world() -> World {
+    let mut w = repair_world();
+    w.open.push(sim(7));
+    w.open.push(sim(8));
+    let mut draft = sim(9);
+    draft.draft = true;
+    w.open.push(draft);
+    w
+}
+
+#[test]
+fn the_lane_decides_every_open_pull_request_in_rank_order_and_bounds_its_repairs() {
+    let w = lane_world();
+    let q = w.queue();
+    let r = lane::dry_run(&q, 2);
+    assert!(r.dry_run);
+    assert_eq!(r.max, 2);
+    // every open pull request, in the queue's own order
+    let order: Vec<u64> = r.entries.iter().map(|e| e.pr).collect();
+    let ranked: Vec<u64> = q.assessments.iter().map(|a| a.number).collect();
+    assert_eq!(order, ranked);
+    let words = lane_words(&r);
+    assert_eq!(words[&2], "would_tell_owner");
+    assert_eq!(words[&3], "nothing");
+    assert_eq!(words[&4], "refused");
+    assert_eq!(words[&5], "refused");
+    assert_eq!(words[&6], "refused");
+    assert_eq!(words[&9], "draft");
+    // three eligible, two repaired: the first two in rank order, the third deferred
+    let eligible: Vec<u64> = r
+        .entries
+        .iter()
+        .filter(|e| matches!(e.action, LaneAction::WouldRepair | LaneAction::Deferred))
+        .map(|e| e.pr)
+        .collect();
+    assert_eq!(eligible.len(), 3, "{words:?}");
+    assert_eq!(words[&eligible[0]], "would_repair");
+    assert_eq!(words[&eligible[1]], "would_repair");
+    assert_eq!(words[&eligible[2]], "deferred");
+    assert_eq!(r.count(|a| matches!(a, LaneAction::WouldRepair)), 2);
+    // the authored conflict names its paths
+    let told = r.entries.iter().find(|e| e.pr == 2).unwrap();
+    assert_eq!(
+        told.action,
+        LaneAction::WouldTellOwner {
+            paths: vec!["src/2.rs".into()]
+        }
+    );
+}
+
+#[test]
+fn an_applied_lane_rescues_before_it_pushes_and_never_merges_into_master() {
+    let root = scratch();
+    let mut w = lane_world();
+    let r = lane::apply(&root, &mut w, 2).unwrap();
+    assert!(!r.dry_run);
+    let repaired: Vec<&lane::LaneEntry> = r
+        .entries
+        .iter()
+        .filter(|e| matches!(e.action, LaneAction::Repaired { .. }))
+        .collect();
+    assert_eq!(repaired.len(), 2, "{r:?}");
+    // one rescue per repair, of the head that was decided on, written before the push
+    assert_eq!(w.rescued.len(), 2);
+    for e in &repaired {
+        let LaneAction::Repaired { rescue, head_after } = &e.action else {
+            unreachable!()
+        };
+        assert_eq!(rescue, &lane::rescue_ref(e.pr, &e.head_sha));
+        assert!(w.rescued.contains(rescue));
+        assert_ne!(head_after, &e.head_sha);
+    }
+    assert_eq!(w.refresh_calls, 2, "the bound was not kept");
+    assert_eq!((w.merge_calls, w.master), (0, 1), "master was touched");
+    // the trail names each act before it, and the rescue in the attempt
+    let actions = trail_actions(&root);
+    assert_eq!(
+        actions.iter().filter(|a| *a == "repair_selected").count(),
+        2
+    );
+    assert_eq!(actions.iter().filter(|a| *a == "repaired").count(), 2);
+    let attempts: Vec<String> = drain::events(&root)
+        .into_iter()
+        .filter(|e| e.action.as_str() == "repair_attempted")
+        .map(|e| e.detail)
+        .collect();
+    assert!(
+        attempts
+            .iter()
+            .all(|d| d.contains("refs/rescue/repair-lane/")),
+        "{attempts:?}"
+    );
+    // the authored conflict is labelled and its owner told the paths, with the head's marker
+    assert_eq!(w.labelled, [(2, lane::AUTHORED_CONFLICT_LABEL.to_string())]);
+    assert_eq!(w.told.len(), 1);
+    assert!(w.told[0].1.contains("`src/2.rs`"), "{}", w.told[0].1);
+    assert!(w.told[0].1.contains(&lane::told_marker("h2.0")));
+    // the draft, the fork, the armed one and the other base were left alone
+    let words = lane_words(&r);
+    assert_eq!(words[&9], "draft");
+    assert_eq!(words[&2], "owner_told");
+}
+
+#[test]
+fn a_second_lane_run_at_the_same_head_tells_the_owner_nothing_new() {
+    let root = scratch();
+    let mut w = lane_world();
+    lane::apply(&root, &mut w, 0).unwrap();
+    assert_eq!(w.told.len(), 1);
+    let r = lane::apply(&root, &mut w, 0).unwrap();
+    assert_eq!(w.told.len(), 1, "the owner was told twice at one head");
+    assert_eq!(lane_words(&r)[&2], "owner_already_told");
+    // a bound of nothing repairs nothing and defers every eligible one
+    assert_eq!(w.refresh_calls, 0);
+    assert_eq!(r.count(|a| matches!(a, LaneAction::Deferred)), 3);
+}
+
+#[test]
+fn the_lane_leaves_a_branch_another_session_holds() {
+    let root = scratch();
+    let mut w = lane_world();
+    w.held_by_others.insert("feature/1".into());
+    let r = lane::apply(&root, &mut w, 3).unwrap();
+    let held = r.entries.iter().find(|e| e.pr == 1).unwrap();
+    assert!(
+        matches!(&held.action, LaneAction::Held { by } if by.contains("refs/heads/feature/1")),
+        "{held:?}"
+    );
+    assert!(
+        !w.rescued.iter().any(|r| r.contains("pr-1/")),
+        "a held branch was rescued"
+    );
+    // the other two were repaired; the held one was not pushed to
+    assert_eq!(w.refresh_calls, 2);
+    assert_eq!(w.open.iter().find(|s| s.number == 1).unwrap().head, "h1.0");
+}
+
+#[test]
+fn a_rescue_that_cannot_be_proven_pushes_nothing() {
+    let root = scratch();
+    let mut w = lane_world();
+    w.rescue_fails = true;
+    let r = lane::apply(&root, &mut w, 3).unwrap();
+    assert_eq!(
+        w.refresh_calls, 0,
+        "a branch was pushed to without a rescue"
+    );
+    let refused: Vec<&lane::LaneEntry> = r
+        .entries
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.action,
+                LaneAction::Refused {
+                    refusal: RepairRefusal::ActFailed { .. }
+                }
+            )
+        })
+        .collect();
+    assert_eq!(refused.len(), 3, "{r:?}");
+    let LaneAction::Refused { refusal } = &refused[0].action else {
+        unreachable!()
+    };
+    assert!(refusal.to_string().contains("no rescue ref"), "{refusal}");
+    assert!(trail_actions(&root).iter().all(|a| a != "repair_attempted"));
+}
+
+#[test]
+fn a_lane_repair_whose_push_is_refused_is_reported_and_the_lane_goes_on() {
+    let root = scratch();
+    let mut w = lane_world();
+    w.refresh_fails = true;
+    let r = lane::apply(&root, &mut w, 3).unwrap();
+    assert_eq!(w.refresh_calls, 3, "one refusal stopped the lane");
+    assert_eq!(
+        r.count(|a| matches!(
+            a,
+            LaneAction::Refused {
+                refusal: RepairRefusal::ActFailed { .. }
+            }
+        )),
+        3
+    );
+    // the default integrator writes no rescue and tells nobody: the lane refuses rather than
+    // push unrescued
+    struct Bare(World);
+    impl Integrator for Bare {
+        fn observe(&mut self) -> Result<IntegrationQueue, String> {
+            self.0.observe()
+        }
+        fn merge(&mut self, pr: u64, head: &str, method: &str) -> Result<(), String> {
+            self.0.merge(pr, head, method)
+        }
+        fn verify(
+            &mut self,
+            pr: u64,
+            at: &crate::integration::EvaluatedAgainst,
+            method: &str,
+        ) -> Result<drain::Landed, drain::NotLanded> {
+            self.0.verify(pr, at, method)
+        }
+        fn refresh_branch(
+            &mut self,
+            a: &PullRequestAssessment,
+            base: &str,
+        ) -> Result<String, String> {
+            self.0.refresh_branch(a, base)
+        }
+        fn close(&mut self, pr: u64, head: &str, comment: &str) -> Result<(), String> {
+            self.0.close(pr, head, comment)
+        }
+        fn record_standing(&mut self, pr: u64, head: &str) -> drain::RecordStanding {
+            self.0.record_standing(pr, head)
+        }
+        fn reopen(&mut self, pr: u64, head: &str, comment: &str) -> Result<(), String> {
+            self.0.reopen(pr, head, comment)
+        }
+    }
+    let root = scratch();
+    let mut bare = Bare(lane_world());
+    let r = lane::apply(&root, &mut bare, 3).unwrap();
+    assert_eq!(bare.0.refresh_calls, 0);
+    let words = lane_words(&r);
+    assert_eq!(words[&1], "refused");
+    assert_eq!(
+        words[&2], "refused",
+        "an owner the integrator cannot tell is a refusal"
+    );
+}
+
+#[test]
+fn the_lane_stops_when_its_lease_is_lost() {
+    let root = scratch();
+    let mut w = lane_world();
+    w.lease_lost = Some("overtaken by another executor".into());
+    let e = lane::apply(&root, &mut w, 3).unwrap_err();
+    assert!(e.contains("lease was lost"), "{e}");
+    assert_eq!(w.refresh_calls, 0);
+    assert!(w.rescued.is_empty());
+}
+
+#[test]
+fn a_lane_dry_run_reads_the_recorded_observation() {
+    let dir = unique_temp("mj-integration-lane-plan");
+    assert!(lane::plan(&dir, 3).is_err(), "no observation is no plan");
+}
+
+#[test]
+fn the_owner_comment_names_every_path_and_what_to_do() {
+    let w = repair_world();
+    let q = w.queue();
+    let a = q.get(2).unwrap();
+    let body = lane::owner_comment(a, "master", "m1", &["a.rs".into(), "b.rs".into()]);
+    assert!(body.starts_with(&lane::told_marker("h2.0")), "{body}");
+    assert!(body.contains("2 authored file(s)"));
+    assert!(body.contains("- `a.rs`\n- `b.rs`\n"));
+    assert!(body.contains("scripts/derive"));
+    assert!(body.contains(lane::AUTHORED_CONFLICT_LABEL));
+}
+
+#[test]
+fn the_rescue_ref_and_the_told_marker_are_spelled_once() {
+    // the module is the crate's own, so a doctest cannot reach it: the spellings the case
+    // and the forge read are held here
+    assert_eq!(
+        lane::rescue_ref(3360, "abc"),
+        "refs/rescue/repair-lane/pr-3360/abc"
+    );
+    assert_eq!(
+        lane::told_marker("abc"),
+        "<!-- majordomus-repair-lane head=abc -->"
+    );
+}
+
+#[test]
+fn every_trail_write_of_the_lane_that_is_refused_stops_it_with_an_error() {
+    // each world takes a different road through the lane: a repair, a held branch, a rescue
+    // that fails, a push that is refused, and an owner the forge will not let it tell
+    type Shape = fn(&mut World);
+    let worlds: Vec<(&str, Shape)> = vec![
+        ("repairs", |_| {}),
+        ("held", |w| {
+            w.held_by_others.insert("feature/1".into());
+            w.held_by_others.insert("feature/7".into());
+            w.held_by_others.insert("feature/8".into());
+        }),
+        ("rescue fails", |w| w.rescue_fails = true),
+        ("push refused", |w| w.refresh_fails = true),
+        ("owner untold", |w| w.tell_fails = true),
+    ];
+    for (name, shape) in worlds {
+        let mut refused_at = 0;
+        // write k of the run is refused, for every k the run makes
+        for k in 1..=16 {
+            let root = scratch();
+            let mut w = lane_world();
+            shape(&mut w);
+            drain::FAIL_WRITE.with(|n| n.set(k));
+            let outcome = lane::apply(&root, &mut w, 3);
+            let left = drain::FAIL_WRITE.with(|n| n.replace(0));
+            match outcome {
+                Err(e) => {
+                    refused_at += 1;
+                    assert!(e.contains("injected"), "{name}, write {k}: {e}");
+                }
+                // a run that made fewer than k writes was never refused, and says so by
+                // leaving the counter where it was
+                Ok(_) => assert!(
+                    left > 0,
+                    "{name}: write {k} was refused and the lane went on"
+                ),
+            }
+        }
+        assert!(
+            refused_at > 0,
+            "{name}: no write of the lane was ever refused"
+        );
+    }
+}
+
+#[test]
+fn a_lane_whose_forge_cannot_be_observed_or_whose_lost_lease_cannot_be_recorded_errs() {
+    let root = scratch();
+    let mut w = lane_world();
+    w.outages.push("HTTP 502: Bad Gateway".into());
+    let e = lane::apply(&root, &mut w, 3).unwrap_err();
+    assert!(e.contains("502"), "{e}");
+    assert_eq!(w.refresh_calls, 0);
+    // the lease is lost and the trail breaks with it: the loss itself cannot be recorded
+    let root = scratch();
+    let mut w = World {
+        lease_lost: Some("the integration claim s1/c-1 is released on the mesh".into()),
+        trail_breaks_with_the_lease: Some(trail_of(&root)),
+        ..lane_world()
+    };
+    assert!(lane::apply(&root, &mut w, 3).is_err());
+    assert_eq!(w.refresh_calls, 0);
+    assert!(w.rescued.is_empty());
+}
+
+/// What a scripted runner was asked, in order.
+type Asked = std::rc::Rc<std::cell::RefCell<Vec<String>>>;
+
+/// A runner that answers from a script, recording what it was asked.
+fn scripted(
+    answers: Vec<Result<String, String>>,
+) -> (Asked, impl FnMut(&str, &[&str]) -> Result<String, String>) {
+    let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = asked.clone();
+    let mut answers = answers.into_iter();
+    let run = move |program: &str, args: &[&str]| {
+        seen.borrow_mut()
+            .push(format!("{program} {}", args.join(" ")));
+        answers.next().unwrap_or_else(|| Ok(String::new()))
+    };
+    (asked, run)
+}
+
+#[test]
+fn a_rescue_is_pushed_and_proven_or_refused_in_the_words_of_the_step_that_failed() {
+    let q = repair_world().queue();
+    let a = q.get(1).unwrap();
+    let head = a.evaluated_against.head_sha.clone();
+    let name = lane::rescue_ref(1, &head);
+    // proven: pushed, then read back as the head
+    let (asked, mut run) = scripted(vec![Ok(String::new()), Ok(format!("{head}\t{name}\n"))]);
+    assert_eq!(lane::push_rescue(&mut run, a).unwrap(), name);
+    assert_eq!(
+        *asked.borrow(),
+        [
+            format!("git push origin {head}:{name}"),
+            format!("git ls-remote origin {name}")
+        ]
+    );
+    // the push refused
+    let (_, mut run) = scripted(vec![Err("remote rejected".into())]);
+    assert_eq!(
+        lane::push_rescue(&mut run, a).unwrap_err(),
+        "remote rejected"
+    );
+    // the read-back refused
+    let (_, mut run) = scripted(vec![Ok(String::new()), Err("could not read".into())]);
+    assert_eq!(
+        lane::push_rescue(&mut run, a).unwrap_err(),
+        "could not read"
+    );
+    // origin serves another commit there, or nothing
+    let (_, mut run) = scripted(vec![Ok(String::new()), Ok(format!("other\t{name}"))]);
+    assert!(lane::push_rescue(&mut run, a)
+        .unwrap_err()
+        .contains("origin serves other at"));
+    let (_, mut run) = scripted(vec![Ok(String::new()), Ok(String::new())]);
+    assert!(lane::push_rescue(&mut run, a)
+        .unwrap_err()
+        .contains("origin serves nothing at"));
+}
+
+#[test]
+fn an_owner_is_told_once_per_head_and_a_refusing_forge_is_named() {
+    let q = repair_world().queue();
+    let a = q.get(2).unwrap();
+    let marker = lane::told_marker(&a.evaluated_against.head_sha);
+    // told: the comments read, then the label, then the note
+    let (asked, mut run) = scripted(vec![Ok("an older note\n".into())]);
+    assert!(lane::tell(&mut run, a, "conflict:authored", "the note").unwrap());
+    let asked = asked.borrow();
+    assert_eq!(asked.len(), 3);
+    assert!(asked[0].starts_with("gh api repos/{owner}/{repo}/issues/2/comments"));
+    assert!(asked[1].ends_with("issues/2/labels -f labels[]=conflict:authored"));
+    assert!(asked[2].ends_with("issues/2/comments -f body=the note"));
+    // told before at this head: nothing is written
+    let (asked, mut run) = scripted(vec![Ok(format!("{marker}\nthe note"))]);
+    assert!(!lane::tell(&mut run, a, "conflict:authored", "the note").unwrap());
+    assert_eq!(asked.borrow().len(), 1);
+    // each step the forge refuses is the refusal
+    for failing in 0..3 {
+        let mut answers: Vec<Result<String, String>> = vec![Ok(String::new()); failing];
+        answers.push(Err(format!("step {failing} refused")));
+        let (_, mut run) = scripted(answers);
+        assert_eq!(
+            lane::tell(&mut run, a, "conflict:authored", "the note").unwrap_err(),
+            format!("step {failing} refused")
+        );
+    }
 }
