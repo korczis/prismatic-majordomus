@@ -89912,6 +89912,8 @@
             "A heading of the published site is found by its role and visible text",
             "The heading still links to its own anchor"
           ],
+          "completed_at": "2026-12-05T02:09:47Z",
+          "completed_event": "sha256:ddd38edc3525fd4662b756ab2ffd318318adb4560b0d0a504eb6ee56d659ff21",
           "created_at": "2026-12-03",
           "current_state": "site/config.toml: insert_anchor_links = \\\"heading\\\"; every rendered h1-h6 of a Markdown page carries an aria-label of the form \\\"Anchor link for: <slug>\\\".",
           "evidence_required": [
@@ -89932,7 +89934,9 @@
             "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
           ],
           "slug": "a-heading-is-named-by-its-text",
-          "updated_at": "2026-12-03",
+          "started_at": "2026-12-05T02:09:12Z",
+          "started_event": "sha256:9d67e0cbe020b179f8353220e41e1ab71009f78c490e908a9c959f4bf8abc691",
+          "updated_at": "2026-12-05T02:09:47Z",
           "validation": [
             "test/run.sh 4942_a_heading_is_named_by_its_text",
             "scripts/pages verify against the published copy"
@@ -89977,6 +89981,50 @@
           "updated_at": "2026-12-03",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 430_economics",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5017",
+        "kind": "issue",
+        "label": "I5017",
+        "summary": "A node accepts the hosted hub's advertisement, whose endpoint is an https URL",
+        "route": "/cockpit/objects/issue/i5017",
+        "source": ".ai/repo/project/issues/I5017.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A unit test parses an advertisement carrying the Procfile's --advertise value and accepts it",
+            "A unit test refuses ws://, a URL with a path, an http URL without a port and a bare host without a port",
+            "A node on the fixed release lists the hosted hub's node after a rendezvous round, observed live"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "protocol.rs plausible_authority accepts host:port only. Every receiver up to and including 1.5.0 refuses the hosted hub's advertisement, so I3827's hub_relays_a_claim cannot be observed.",
+          "depends_on": [],
+          "evidence_required": [
+            "hosted_hub_advertisement_accepted",
+            "a_node_links_to_the_hosted_hub"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Changing what the hosted hub advertises",
+            "Weakening the 64-byte bound or the signature check",
+            "Surfacing the rendezvous loop's dropped registration errors (a separate issue)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5017.yaml",
+            "apps/majordomus-cli/src/mesh/protocol.rs"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-advertises-its-https-address",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::protocol",
             "majordomus plan validate"
           ]
         }
@@ -163379,6 +163427,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5017",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5017",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176708,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

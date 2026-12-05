@@ -26,4 +26,16 @@ evidence_required:
 serves:
   - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
 created_at: 2026-12-03
-updated_at: 2026-12-03
+updated_at: 2026-12-05T02:09:47Z
+started_at: 2026-12-05T02:09:12Z
+started_event: sha256:9d67e0cbe020b179f8353220e41e1ab71009f78c490e908a9c959f4bf8abc691
+completed_at: 2026-12-05T02:09:47Z
+completed_event: sha256:ddd38edc3525fd4662b756ab2ffd318318adb4560b0d0a504eb6ee56d659ff21
+evidence:
+  - covers: "heading_named_by_its_text"
+    type: manual
+    command: "Playwright (Chromium 1255) on https://majordomus.dev/features/mesh/: getByRole('heading', { name: <own text>, exact: true }) for every h2/h3, then click the link inside 'The hosted hub'"
+    result: "2026-12-04 ~17:50Z, gh-pages 844d1996424 (site from 1bec8ef): status 200; 23 headings in the accessibility tree, 0 named 'Anchor link for'; all 27 h2/h3 found by role and exact visible name; clicking the link inside 'The hosted hub' sets the hash to #the-hosted-hub"
+    artifact: "https://majordomus.dev/features/mesh/"
+    commit: 1bec8ef9f8369f62c4da33b2735f087bd5d10ed6
+    recorded_at: 2026-12-05T01:54:09Z
