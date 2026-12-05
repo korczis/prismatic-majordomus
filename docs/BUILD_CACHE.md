@@ -76,8 +76,11 @@ An idle directory is renamed aside and checked again before it is deleted: one t
 use in between is given back, never deleted.
 
 `majordomus mesh doctor` on the build host shows a `build_host` row: `ok` when the host holds
-the policy, `WARN` with the number of owed changes and the command when it does not. A warning
-leaves the verdict as it is. The CLI prints every check that holds yet names a remedy as
+the policy, `WARN` with the number of owed changes and the command when it does not. A file
+the doctor may not read is never counted as owed. Each node's `env` is root's 0600 file, and
+the home's `credentials` are a copy of root's file, so an unprivileged doctor cannot read them.
+It counts them as files "this process may not read", and `sudo majordomus mesh build-cache
+provision` (the plan, run as root) judges them (I5016). A warning leaves the verdict as it is. The CLI prints every check that holds yet names a remedy as
 `WARN`, so `mesh verify` now shows the loopback-only `endpoints` row as `WARN` too; JSON, MCP
 and the UI still read a plain `ok: true` with a `remediation`. Nobody else applies the plan.
 The owner runs it as root, from a checkout, with an executable that carries this change, after

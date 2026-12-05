@@ -1,0 +1,28 @@
+id: I5016
+milestone: development-runtime
+title: "The build host's doctor never counts a file it may not read as an owed change"
+slug: an-unreadable-provisioning-file-is-not-owed
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "mesh doctor's build_host row, run as an ordinary user, counts a provisioning file it may see but not read as unobservable, never as an owed change; only the root plan judges such a file."
+why: "Observed 2026-12-04 on lundra: as korczis, mesh doctor said 'WARN build_host lundra owes 6 provisioning change(s): /etc/majordomus/mesh-build-cache/lundra/env, .../mbp/env, ...', while `sudo majordomus mesh build-cache provision` said all six were current ('plan 0 change(s) owed, 0 not observable here'). The env files are root's 0600 files in directories anyone may enter: observe() read their metadata, failed to read their content, and the empty content compared as Different. The home's credentials, a copy of root's 0600 file, failed the same way."
+current_state: "observe() marks a file unreadable only when its metadata cannot be read; a content read that fails with PermissionDenied leaves the text empty, and plan() counts the file as Different (owed)."
+desired_state: "A content read (or a copy's source read) that fails with PermissionDenied marks the file unreadable; plan() counts it apart as unobservable and the doctor reports 'file(s) this process may not read, judged by an apply as root' instead of owed changes."
+scope:
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "docs/BUILD_CACHE.md"
+  - ".ai/repo/project/issues/I5016.yaml"
+acceptance_criteria:
+  - "A provisioning file whose directory may be entered but whose content may not be read is Unobservable, not Different, and the plan owes nothing for it"
+  - "A copy whose source may not be read is Unobservable"
+  - "The doctor's build_host row then says no file is owed and names the files it may not read"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision::tests::a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
+evidence_required:
+  - "unreadable_provisioning_file_is_not_owed"
+depends_on:
+  - "I4352"
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04
