@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "cef354c565370787843db6d269bfac5e51b8b68ccff43d73d170db18d5535342",
+    "fingerprint": "77c69e092a8367cbfb6b1a27f17538570cd25c5e1b87305488ee9e77b3b74ed6",
     "summary": {
-      "total": 4288,
+      "total": 4290,
       "builtin": 243,
-      "declarative": 4045,
+      "declarative": 4047,
       "by_kind": {
         "command": 48,
         "query": 195,
-        "resource": 4045
+        "resource": 4047
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 77,
-        "implemented": 4055
+        "implemented": 4057
       },
       "mcp_tools": 223,
-      "mcp_resources": 4103,
+      "mcp_resources": 4105,
       "http_routes": 227,
       "cli_commands": 138,
       "modules": 98,
@@ -102999,7 +102999,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1419,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -103744,7 +103744,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5a90319654174f82b84fdc70e76cc9cc17760fac6d8c81285150c4eacf9e4e2a",
+    "fingerprint": "8b46459bd39bf66cb1597a29a138780e464885cc749113bd73af8eaed42335d0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103784,7 +103784,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1419,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -111510,7 +111510,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156773
+        "bytes": 157037
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131152,6 +131152,28 @@
         "bytes": 2731
       },
       {
+        "uri": "majordomus://issue/I5052",
+        "kind": "issue",
+        "identity": "I5052",
+        "title": "The Pages deploy asks for the runs that yielded to it when its own run ends",
+        "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+        "path": ".ai/repo/project/issues/I5052.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2364
+      },
+      {
+        "uri": "majordomus://issue/I5053",
+        "kind": "issue",
+        "identity": "I5053",
+        "title": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "description": "Add one declared homepage section, `mesh`, that says in the site's plain voice what the mesh gives a team: every machine one mesh out of the box, a hub to meet at, and a release followed only after its provenance checks out, and links the stable feature and the documentation pages.",
+        "path": ".ai/repo/project/issues/I5053.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2032
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -143506,7 +143528,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 23493
+        "bytes": 24630
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -148458,7 +148480,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1419
+      "objects": 1421
     },
     {
       "name": "knowledge",
