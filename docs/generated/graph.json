@@ -90069,6 +90069,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5016",
+        "kind": "issue",
+        "label": "I5016",
+        "summary": "A provisioning file the doctor may see but not read is unobservable, never owed",
+        "route": "/cockpit/objects/issue/i5016",
+        "source": ".ai/repo/project/issues/I5016.yaml",
+        "facts": {
+          "created_at": "2026-12-04",
+          "depends_on": [
+            "I4352"
+          ],
+          "evidence_required": [
+            "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Changing the modes of the provisioned files: root's 0600 files stay root's",
+            "Making the doctor read anything with privilege"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5016.yaml",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "docs/BUILD_CACHE.md"
+          ],
+          "serves": [],
+          "slug": "an-unreadable-provisioning-file-is-not-owed",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5059",
         "kind": "issue",
         "label": "I5059",
@@ -164401,6 +164438,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5016",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5016",
+        "target": "majordomus://issue/I4352",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5016",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5059",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177942,8 +177994,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4781,
-      "edges": 10811,
+      "nodes": 4782,
+      "edges": 10814,
       "acyclic": false,
       "truncated": false
     }

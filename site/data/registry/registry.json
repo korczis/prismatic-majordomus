@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "1deeb45d3e0d96e8e41bfb021fbeece2787d012ceeee5e55986cd761f94e014a",
+    "fingerprint": "b5308cc947eb1f71a14314fa746b861f9d09d4a5130c7a979db8817049c74b4a",
     "summary": {
-      "total": 4296,
+      "total": 4297,
       "builtin": 240,
-      "declarative": 4056,
+      "declarative": 4057,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4056
+        "resource": 4057
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4066
+        "implemented": 4067
       },
       "mcp_tools": 220,
-      "mcp_resources": 4114,
+      "mcp_resources": 4115,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1431,
+        "capabilities": 1432,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "06940014487e4ce9ef989db1cc9ecaf86986e307102128edc9a3e559ef710978",
+    "fingerprint": "971d28912b2e00fd721f8e2130e2b6e107f705ebc17843c66deb0cd88e847c25",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 49,
-      "issue": 1431,
+      "issue": 1432,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 123,
@@ -110089,7 +110089,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7410
+        "bytes": 7677
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110548,7 +110548,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157840
+        "bytes": 157971
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130181,6 +130181,17 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5016",
+        "kind": "issue",
+        "identity": "I5016",
+        "title": "A provisioning file the doctor may see but not read is unobservable, never owed",
+        "description": "`mesh build-cache provision`'s observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged `mesh doctor` never reports it as an owed provisioning change.",
+        "path": ".ai/repo/project/issues/I5016.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2731
+      },
+      {
         "uri": "majordomus://issue/I5059",
         "kind": "issue",
         "identity": "I5059",
@@ -147608,7 +147619,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1431
+      "objects": 1432
     },
     {
       "name": "knowledge",
