@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "195a894901a141bee418c989c4a2cb49a0cab5db",
+  "commit": "9fca0a6074ff52dbd21287c13c8202d855fea5cb",
   "source_version": "1.5.0",
-  "registry_fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96"
+  "registry_fingerprint": "5a56dd5d6bbba2396b26107038f03b3f0af3ca65430463f087f7884bb25d3b1c"
  },
  "counts": {
-  "pages": 6920,
-  "capabilities": 4277,
+  "pages": 6922,
+  "capabilities": 4278,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4095,
+  "mcp_resources": 4096,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1416
+   "count": 1417
   },
   {
    "kind": "knowledge",
@@ -17130,6 +17130,12 @@
    "route": "/cs/plan/i4976/",
    "title": "I4976 — 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
    "description": "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5016/",
+   "title": "I5016 — A provisioning file the doctor may see but not read is unobservable, never owed",
+   "description": "mesh build-cache provision's observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged mesh doctor never reports it as an owed provisioning change.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35721,6 +35727,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5016/",
+   "title": "I5016 — A provisioning file the doctor may see but not read is unobservable, never owed",
+   "description": "mesh build-cache provision's observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged mesh doctor never reports it as an owed provisioning change.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39767,7 +39779,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 195a894901a141bee418c989c4a2cb49a0cab5db: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 9fca0a6074ff52dbd21287c13c8202d855fea5cb: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
