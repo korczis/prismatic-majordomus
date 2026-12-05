@@ -364,7 +364,7 @@ run_judged() {
   [ "$rc" = 3 ] || return "$rc"
   p="$(speed_now)"
   [ "$p" -ge "$SPEED_SLOW" ] || return 3
-  JUDGED_NOTE=slow-runner
+  JUDGED_NOTE="slow-runner"
   echo "    the runner is measured at ${p}% of the reference speed's time (slow from ${SPEED_SLOW}%): a slow-runner timeout, so the case runs once more under the bound that reading gives" >&2
   rc=0; run_case "$case" "$p" || rc=$?
   [ "$rc" = 3 ] && return 5

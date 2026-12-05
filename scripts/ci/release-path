@@ -486,7 +486,7 @@ janitor)
       mark_and_tell "$pr" "$id" "" "Validate run $id of this pull request yielded to the trunk's verdict: $why. It runs again once the trunk's validate has its runners (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml, janitor."
     fi
     if out="$(api -X POST "repos/$SLUG/actions/runs/$id/cancel" 2>&1)"; then
-      say "$act  run $id ($(basename "$wf")${pr:+, #$pr}): $why"; done_word=done; n=$((n + 1))
+      say "$act  run $id ($(basename "$wf")${pr:+, #$pr}): $why"; done_word="done"; n=$((n + 1))
     else
       warn "run $id could not be cancelled: $(printf '%s' "$out" | head -n 1)"; done_word="refused: $(printf '%s' "$out" | head -n 1)"
     fi
