@@ -950,6 +950,7 @@
     "schema-PeerId": "docs/api/shared/",
     "schema-PeerList": "docs/api/peers/",
     "schema-PeerListView": "docs/api/peers/",
+    "schema-PeerStanding": "docs/api/shared/",
     "schema-PeerTree": "docs/api/mesh/",
     "schema-PeerVerdict": "docs/api/mesh/",
     "schema-PeerView": "docs/api/mesh/",
@@ -1454,7 +1455,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1165,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2505,6 +2506,7 @@
     "PeerId": "shared",
     "PeerList": "peers",
     "PeerListView": "peers",
+    "PeerStanding": "shared",
     "PeerTree": "mesh",
     "PeerVerdict": "mesh",
     "PeerView": "mesh",
@@ -3796,6 +3798,22 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`.",
+          "name": "activity_seconds_ago",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+          "name": "standing",
+          "refs": [
+            "PeerStanding"
+          ],
+          "required": false,
+          "type": "PeerStanding"
         },
         {
           "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does.",
@@ -6437,6 +6455,29 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "Seconds since it last made an MCP request that is not a ping, or announced (I3990).",
+          "name": "progress_seconds_ago",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "Seconds since its client's process tree last showed activity (I5055); absent when it\nwas not observed (another host, no pid, process gone), never 0.",
+          "name": "activity_seconds_ago",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "`working`, `busy_silent`, `idle` or `unobserved`, from the two signals above; only\n`idle` is stalled. Absent for a mesh session no board peer is joined to.",
+          "name": "standing",
+          "refs": [
+            "PeerStanding"
+          ],
+          "required": false,
+          "type": "PeerStanding | null"
         },
         {
           "description": "Milliseconds since its runtime last beat. A beat is liveness, not work done.",
@@ -43272,6 +43313,22 @@
           "type": "integer | null"
         },
         {
+          "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`.",
+          "name": "activity_seconds_ago",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+          "name": "standing",
+          "refs": [
+            "PeerStanding"
+          ],
+          "required": false,
+          "type": "PeerStanding"
+        },
+        {
           "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does.",
           "name": "attached",
           "refs": [],
@@ -43597,6 +43654,39 @@
         {
           "description": "Every covered checkout, one entry each.",
           "value": "full"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "What the board concludes about a peer, from both signals.",
+      "home": "shared",
+      "is_enum": true,
+      "name": "PeerStanding",
+      "properties": [],
+      "type": "\"working\" | \"busy_silent\" | \"idle\" | \"unobserved\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "Announced",
+        "BlackboardWorker",
+        "Peer"
+      ],
+      "values": [
+        {
+          "description": "Progress is recent.",
+          "value": "working"
+        },
+        {
+          "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled.",
+          "value": "busy_silent"
+        },
+        {
+          "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off.",
+          "value": "idle"
+        },
+        {
+          "description": "The peer's process tree could not be observed (another host, no pid, process gone).",
+          "value": "unobserved"
         }
       ],
       "variants": []

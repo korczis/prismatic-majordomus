@@ -24098,6 +24098,20 @@
             "minimum": 0,
             "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
           },
+          "activity_seconds_ago": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+          },
+          "standing": {
+            "$ref": "#/components/schemas/PeerStanding",
+            "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+            "default": "unobserved"
+          },
           "attached": {
             "type": "boolean",
             "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -26121,6 +26135,35 @@
             "format": "uint64",
             "minimum": 0,
             "description": "Seconds since its board last heard from it."
+          },
+          "progress_seconds_ago": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Seconds since it last made an MCP request that is not a ping, or announced (I3990)."
+          },
+          "activity_seconds_ago": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Seconds since its client's process tree last showed activity (I5055); absent when it\nwas not observed (another host, no pid, process gone), never 0."
+          },
+          "standing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeerStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`working`, `busy_silent`, `idle` or `unobserved`, from the two signals above; only\n`idle` is stalled. Absent for a mesh session no board peer is joined to."
           },
           "last_beat_ms": {
             "type": [
@@ -54505,6 +54548,20 @@
             "minimum": 0,
             "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
           },
+          "activity_seconds_ago": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+          },
+          "standing": {
+            "$ref": "#/components/schemas/PeerStanding",
+            "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+            "default": "unobserved"
+          },
           "attached": {
             "type": "boolean",
             "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -54774,6 +54831,31 @@
           }
         ],
         "description": "How many of the covered checkouts `peers.list` lists one by one — the same two words, and\nthe same default, as the mesh's own `view` (`mesh::page::View`), for the same reason.\n\nOn 2026-10-22 this repository registered 625 checkouts, 601 of them with no server and\nnobody attached, and the default answer was 168 kB: past what an MCP client shows, so\nthe read every worker is told to make before it starts went through a saved file. A\ncheckout with no server holds no board (`ServerStanding::Absent`, or a `Stale` lease that\nnames a process that is gone), so listing it says only that it exists; the summary counts\nthose by standing and lists every other. The evidence is\n`the_summary_counts_only_checkouts_that_hold_no_board` below."
+      },
+      "PeerStanding": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "working",
+            "description": "Progress is recent."
+          },
+          {
+            "type": "string",
+            "const": "busy_silent",
+            "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+          },
+          {
+            "type": "string",
+            "const": "idle",
+            "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+          },
+          {
+            "type": "string",
+            "const": "unobserved",
+            "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
+          }
+        ],
+        "description": "What the board concludes about a peer, from both signals."
       },
       "PeerTree": {
         "type": "object",

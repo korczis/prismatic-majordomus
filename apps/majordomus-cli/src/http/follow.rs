@@ -303,6 +303,8 @@ fn substance(snapshot: &Value) -> Value {
             for w in workers {
                 if let Some(w) = w.as_object_mut() {
                     w.remove("last_seen_seconds_ago");
+                    w.remove("progress_seconds_ago");
+                    w.remove("activity_seconds_ago");
                     w.remove("last_beat_ms");
                 }
             }
