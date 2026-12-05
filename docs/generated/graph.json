@@ -89982,6 +89982,40 @@
         }
       },
       {
+        "id": "majordomus://issue/I5056",
+        "kind": "issue",
+        "label": "I5056",
+        "summary": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "route": "/cockpit/objects/issue/i5056",
+        "source": ".ai/repo/project/issues/I5056.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "The repair lane scripts themselves; they are right to derive over the staged merge"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5056.yaml",
+            "apps/majordomus-cli/src/release/changelog.rs",
+            "apps/majordomus-cli/tests/changelog_staged_merge.rs"
+          ],
+          "serves": [],
+          "slug": "a-staged-merge-derives-to-a-fixed-point",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test -p majordomus-cli --test changelog_staged_merge",
+            "majordomus generate --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163379,6 +163413,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5056",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5056",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176650,8 +176694,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4760,
-      "edges": 10740,
+      "nodes": 4761,
+      "edges": 10742,
       "acyclic": false,
       "truncated": false
     }

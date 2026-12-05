@@ -1,0 +1,30 @@
+id: I5056
+milestone: development-runtime
+title: "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone"
+slug: a-staged-merge-derives-to-a-fixed-point
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks."
+why: "Observed on 2026-12-05 on lundra, merging master 195a894901a into #3412 (plan/I4964-pr-meta-starts, cut before v1.5.0). Five runs of scripts/derive over the staged merge, and the pre-commit hook, each ended with `generated artifact(s) stale: docs/generated/changelog.json (differs) ... artifacts.json (differs)`. One generate pass wrote ADR-0234 and ADR-0235 under `## v1.5.0 — Decisions`, as master's committed changelog has them, and the next pass dropped them. `majordomus generate --check` reported `in sync` only directly after a bare `generate`, and the site data was then stale. #3412 could not take master at all and was replaced by #3456, a fresh branch from master. Every branch cut before v1.5.0 meets the same loop when a repair lane merges master into it."
+current_state: "apps/majordomus-cli/src/release/changelog.rs on master 195a894901a: added_at() runs `git log --diff-filter=A --format=%H --max-count=1 -- <path>` with no revision, which means HEAD. During a staged merge, an ADR that master added is in the tree and the index, but the commit that added it is reachable only from MERGE_HEAD. added_at() therefore answers None, and decisions_between() leaves the decision out of the release that carried it. The tree's index and the release window disagree, and the derive's passes do not converge."
+desired_state: "added_at() reads `git log HEAD MERGE_HEAD` when .git/MERGE_HEAD exists, and HEAD alone otherwise. The changelog composed over a staged merge equals the one composed over the merge commit that records it. One derive over a staged merge leaves `majordomus generate --check` and scripts/derive-check in sync."
+scope:
+  - ".ai/repo/project/issues/I5056.yaml"
+  - "apps/majordomus-cli/src/release/changelog.rs"
+  - "apps/majordomus-cli/tests/changelog_staged_merge.rs"
+non_scope:
+  - "The repair lane scripts themselves; they are right to derive over the staged merge"
+depends_on: []
+acceptance_criteria:
+  - "A test builds a repository where a side branch adds an ADR and a release record whose commit contains it. It merges that branch into an older one with --no-commit, and composes the changelog: the ADR is listed under that release, as it is after the merge is committed. The test fails before the change"
+  - "Composing the changelog twice over the same staged merge gives identical documents"
+  - "Without a merge in progress, the changelog is unchanged (master's docs/generated/changelog.* regenerate byte for byte)"
+validation:
+  - "cargo test -p majordomus-cli --test changelog_staged_merge"
+  - "majordomus generate --check"
+evidence_required:
+  - "test"
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05
