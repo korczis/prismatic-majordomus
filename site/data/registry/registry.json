@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d2dc4883a4b0f71d1c0d48767b54d1573b55d16afb7b72975b34ad934f15b5ad",
+    "fingerprint": "8f0dae7f2d92f0d93761c5213489dda94b59af5c04bdfa217433e29663d43e43",
     "summary": {
-      "total": 4285,
+      "total": 4287,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4047,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4047
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4057
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4105,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1421,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "71a60acf88a992a9b0e8707251268487518b79bd7ba23310efc1ef17aeabacf5",
+    "fingerprint": "6997e6a6fb20eacac2169ccabddc4554dda8d5784628a658c9e672c149196c31",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1421,
+      "issue": 1422,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110346,7 +110346,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 70202
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157187
+        "bytes": 157370
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130212,6 +130212,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5084",
+        "kind": "issue",
+        "identity": "I5084",
+        "title": "The changelog lists what master holds beyond the newest release, even when no executable measured the delta",
+        "description": "Every since-deploy record scripts/site-build composes carries `unreleased`: the commits on the built commit's history after the newest release the committed changelog projection names, read from git alone. /changelog/ renders them under \\\"On master, not released\\\", apart from the released versions, each linked to its commit at its SHA and to every recorded issue its subject names. The Pages since step measures the delta with the executable the run built at this commit, and an unknown delta says why in a visitor's words, never a build instruction.",
+        "path": ".ai/repo/project/issues/I5084.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3622
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145131,6 +145142,14 @@
         "bytes": 18773
       },
       {
+        "uri": "majordomus://test/test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "kind": "test",
+        "identity": "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "path": "test/cases/5061_the_changelog_lists_what_master_holds_beyond_the_release.sh",
+        "source_class": "case",
+        "bytes": 11203
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -147488,7 +147507,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1421
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147650,7 +147669,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
