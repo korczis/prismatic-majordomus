@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "948cf5b68f27515aebd9492990979b727c21f49217119ad27fa00f92fb57d662",
+  "source_hash": "43e07732bfa36a0b23cfcedcaf63bcf5a81aeb1635583af6950a35b82fea04ce",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -984,6 +984,7 @@
     "test/cases/502_evidence_is_judged_at_the_presented_revision.sh",
     "test/cases/503_every_use_case_has_a_feature.sh",
     "test/cases/504_public_text_is_redacted_once.sh",
+    "test/cases/5055_the_mesh_decides_by_consensus.sh",
     "test/cases/505_a_recording_carries_what_its_run_measured.sh",
     "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
     "test/cases/507_evidence_subjects_are_derived.sh",
@@ -3047,6 +3048,9 @@
     ".ai/repo/project/issues/I4965.yaml",
     ".ai/repo/project/issues/I4966.yaml",
     ".ai/repo/project/issues/I4976.yaml",
-    ".ai/repo/project/issues/I5027.yaml"
+    ".ai/repo/project/issues/I5016.yaml",
+    ".ai/repo/project/issues/I5027.yaml",
+    ".ai/repo/project/issues/I5057.yaml",
+    ".ai/repo/project/issues/I5058.yaml"
   ]
 }
