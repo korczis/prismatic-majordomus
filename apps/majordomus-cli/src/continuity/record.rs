@@ -414,14 +414,15 @@ impl Leak {
 }
 
 /// Every value in `record` that must not leave the machine: a credential of a known shape,
-/// a value of one of `secret_values` (the publisher's own secret environment), an absolute
+/// a value of one of `secret_values` (the publisher's own secret environment, by variable
+/// name and value, named in the finding but never repeated), an absolute
 /// path of a developer's disk, and — in the fields that hold repository paths — anything
 /// that is not a relative path inside the repository.
 ///
 /// Refusing rather than redacting is deliberate: a redacted handover is a different
 /// handover from the one its author wrote, and the author is the one who should decide
 /// what it says instead.
-pub fn portability(record: &Record, secret_values: &[String]) -> Vec<Leak> {
+pub fn portability(record: &Record, secret_values: &[(String, String)]) -> Vec<Leak> {
     let value = serde_json::to_value(record).unwrap_or(Value::Null);
     let mut leaks = Vec::new();
     walk(&value, String::new(), &mut |pointer, text| {
@@ -434,16 +435,17 @@ pub fn portability(record: &Record, secret_values: &[String]) -> Vec<Leak> {
             });
             return;
         }
-        if secret_values
+        if let Some((name, _)) = secret_values
             .iter()
-            .any(|s| s.len() >= 8 && text.contains(s.as_str()))
+            .find(|(_, s)| s.len() >= 8 && text.contains(s.as_str()))
         {
             leaks.push(Leak {
                 code: "continuity.secret".into(),
                 field: pointer.to_string(),
-                reason: "it carries the value of a secret environment variable of the \
-                         publishing machine"
-                    .into(),
+                reason: format!(
+                    "it carries the value of the secret environment variable {name} of the \
+                     publishing machine"
+                ),
             });
             return;
         }
@@ -740,7 +742,7 @@ mod tests {
         r.source.changed = vec!["apps/ok.rs".into(), "../escape".into()];
         let home = format!("/{}/someone/dev/x", "Users");
         r.task.as_mut().unwrap().scope = vec![home];
-        let leaks = portability(&r, &["hunter2hunter2".into()]);
+        let leaks = portability(&r, &[("DEPLOY_PASSWORD".into(), "hunter2hunter2".into())]);
         let fields: Vec<&str> = leaks.iter().map(|l| l.field.as_str()).collect();
         assert!(fields.contains(&"/handover/body"), "{fields:?}");
         assert!(fields.contains(&"/task/title"), "{fields:?}");
@@ -753,6 +755,10 @@ mod tests {
             "a leak never repeats the value"
         );
         assert!(!rendered.contains(&token));
+        assert!(
+            rendered.contains("DEPLOY_PASSWORD"),
+            "the variable is named: {rendered}"
+        );
     }
 
     #[test]

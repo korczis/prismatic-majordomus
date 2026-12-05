@@ -424,10 +424,23 @@ pub fn carry_decisions(
     Ok(appended)
 }
 
-/// The values of this process's secret environment variables: every variable whose name
-/// says it holds a credential, with a value long enough to be one. A publication refuses a
-/// record carrying any of them, whatever shape they have.
-pub fn secret_environment() -> Vec<String> {
+/// This process's secret environment variables, by name and value: every variable whose name
+/// says it holds a credential, with a value long enough to be one, and every node seed the
+/// server took out of the environment (I4935). A publication refuses a record carrying any of
+/// them, whatever shape they have, and names the variable.
+pub fn secret_environment() -> Vec<(String, String)> {
+    let mut secrets: Vec<(String, String)> = std::env::vars()
+        .filter(|(k, v)| is_secret_variable(k, v))
+        .collect();
+    secrets.extend(crate::shared::taken_seeds());
+    secrets
+}
+
+/// Whether the variable `name` holding `value` holds a credential: its name carries a mark of
+/// one and its value is long enough to be one. A name marked only as a seed (I4935) is a
+/// secret when its value is a node seed's shape, 32 hex characters or more, so that a
+/// `PYTHONHASHSEED` or a `RANDOM_SEED` is not one.
+pub fn is_secret_variable(name: &str, value: &str) -> bool {
     const MARKS: &[&str] = &[
         "TOKEN",
         "SECRET",
@@ -440,18 +453,46 @@ pub fn secret_environment() -> Vec<String> {
         "ACCESS_KEY",
         "AUTH",
     ];
-    std::env::vars()
-        .filter(|(k, v)| {
-            let k = k.to_ascii_uppercase();
-            v.len() >= 8 && MARKS.iter().any(|m| k.contains(m))
-        })
-        .map(|(_, v)| v)
-        .collect()
+    let name = name.to_ascii_uppercase();
+    if value.len() >= 8 && MARKS.iter().any(|m| name.contains(m)) {
+        return true;
+    }
+    let value = value.trim();
+    name.contains("SEED") && value.len() >= 32 && value.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A node seed is a secret by its variable's name and its shape, as every credential is;
+    /// a short or non-hex value under a seed's name, and an unmarked name, are not (I4935).
+    #[test]
+    fn a_seed_variable_is_a_secret() {
+        let seed = "ab".repeat(32);
+        assert!(is_secret_variable("MAJORDOMUS_MESH_NODE_SEED", &seed));
+        assert!(
+            is_secret_variable("node_seed", &format!("{seed}\n")),
+            "whatever its case"
+        );
+        assert!(is_secret_variable("GITHUB_TOKEN", &seed));
+        assert!(!is_secret_variable("MAJORDOMUS_MESH_NODE_SEED", "short"));
+        assert!(!is_secret_variable("PYTHONHASHSEED", "12345678"));
+        assert!(!is_secret_variable("DB_SEED_FILE", &"z".repeat(40)));
+        assert!(!is_secret_variable("MAJORDOMUS_MESH_NODE", &seed));
+    }
+
+    /// A seed the server took out of the environment is still a secret of this process: a
+    /// publication inside the hub refuses to carry it (I4935).
+    #[test]
+    fn a_taken_seed_stays_a_secret() {
+        let var = "MAJORDOMUS_TEST_I4935_CONTINUITY_SEED";
+        let seed = "0b".repeat(32);
+        std::env::set_var(var, &seed);
+        assert!(crate::shared::take_node_seed(var).is_some());
+        assert!(std::env::var_os(var).is_none());
+        assert!(secret_environment().contains(&(var.to_string(), seed)));
+    }
 
     #[test]
     fn the_templates_commented_example_is_not_a_decision() {
