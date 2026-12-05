@@ -685,6 +685,15 @@ fn render_status(v: &Value) -> String {
     if let Some(policy) = v["trust_policy"].as_str() {
         out.push_str(&format!("trust      {policy}\n"));
     }
+    if let Some(role) = v["role"]["role"].as_str() {
+        out.push_str(&format!(
+            "role       {role}{}\n",
+            v["role"]["because"]
+                .as_str()
+                .map(|b| format!(" — {b}"))
+                .unwrap_or_default()
+        ));
+    }
     for p in v["providers"].as_array().into_iter().flatten() {
         out.push_str(&format!(
             "provider   {} {} sent {} received {}{}\n",
@@ -696,6 +705,18 @@ fn render_status(v: &Value) -> String {
                 .as_str()
                 .map(|d| format!(" — {d}"))
                 .unwrap_or_default(),
+        ));
+    }
+    // what the role does not do, each with why (I4931)
+    for skip in v["skipped"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "skipped    {}{} — {}\n",
+            skip["id"].as_str().unwrap_or("?"),
+            skip["endpoint"]
+                .as_str()
+                .map(|e| format!(" {e}"))
+                .unwrap_or_default(),
+            skip["reason"].as_str().unwrap_or("?"),
         ));
     }
     let t = &v["tallies"];
@@ -2625,6 +2646,38 @@ mod tests {
             on.ends_with("nodes      3 (2 trusted, 1 present); accepted 10, replayed 1, expired 0"),
             "{on}"
         );
+    }
+
+    /// A hosted hub's status names its role, what made it that, and every piece of work it
+    /// skipped with why; a node's names its role alone (I4931).
+    #[test]
+    fn the_status_names_the_role_and_what_it_skipped() {
+        let hub = render_status(&json!({
+            "active": true,
+            "role": { "role": "hub", "because": "the deployment it serves names the provider gigalixir" },
+            "providers": [],
+            "skipped": [
+                { "id": "udp_multicast", "reason": "no LAN" },
+                { "id": "rendezvous", "endpoint": "http://192.168.1.2:8791",
+                  "reason": "192.168.1.2 is a private address (RFC 1918)" },
+            ],
+            "tallies": {},
+        }));
+        assert!(
+            hub.contains(
+                "role       hub — the deployment it serves names the provider gigalixir\n"
+            ),
+            "{hub}"
+        );
+        assert!(hub.contains("skipped    udp_multicast — no LAN\n"), "{hub}");
+        assert!(
+            hub.contains("skipped    rendezvous http://192.168.1.2:8791 — 192.168.1.2 is a private address (RFC 1918)\n"),
+            "{hub}"
+        );
+        let node = render_status(&json!({
+            "active": true, "role": { "role": "node" }, "tallies": {} }));
+        assert!(node.contains("role       node\n"), "{node}");
+        assert!(!node.contains("skipped"), "{node}");
     }
 
     #[test]

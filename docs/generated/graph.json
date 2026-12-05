@@ -89689,6 +89689,7 @@
             "apps/majordomus-cli/src/commands/serve.rs",
             "apps/majordomus-cli/src/shared.rs",
             "apps/majordomus-cli/src/mesh/manager.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
             "apps/majordomus-cli/tests/hub_role.rs",
             "docs/MESH.md",
             ".ai/repo/project/issues/I4931.yaml"
@@ -89697,7 +89698,7 @@
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-hosted-hub-runs-the-hubs-work-only",
-          "updated_at": "2026-12-01",
+          "updated_at": "2026-12-05",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_role"
           ]

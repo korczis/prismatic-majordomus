@@ -57,6 +57,20 @@ pub struct MeshHosting {
     /// The one endpoint this node advertises, instead of the addresses of the interface it
     /// is bound to: what a peer outside the platform's network can dial.
     pub advertise: Option<String>,
+    /// The hosting provider the deployment this server binds names (`gigalixir`), when it
+    /// names one: with a seed variable, what makes the server a hosted hub (I4931).
+    pub provider: Option<String>,
+}
+
+impl MeshHosting {
+    /// The role this server takes on the mesh: a hosted hub when a provider hosts it or its
+    /// key is a deployment's secret, a node otherwise (I4931).
+    fn role(&self) -> crate::mesh::manager::RoleChoice {
+        crate::mesh::manager::RoleChoice::of_server(
+            self.provider.as_deref(),
+            self.node_seed_env.as_deref(),
+        )
+    }
 }
 
 /// The key this node signs with, or the reason the mesh stays off. A hosted hub's key is its
@@ -166,6 +180,7 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
         .unwrap_or_default();
     let node = identity.public.node_id.clone();
     let identity = Arc::new(identity);
+    let role = hosting.role();
     // the trust list may close this runtime now or later, and listing the key again opens it
     // at the next generation the server reads, with this same activation (I4571)
     {
@@ -174,13 +189,14 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
             activate_mesh(ctx, &version, &url, &hosting)
         }));
     }
-    match ctx.mesh.activate_as(
+    match ctx.mesh.activate_in_role(
         &config,
         Arc::clone(&identity),
         &runtime,
         endpoints.clone(),
         repos,
         version,
+        &role,
     ) {
         Ok(()) if !ctx.mesh.status().active => {
             // closed by the trust list (or otherwise declined): no cooperation either,
@@ -233,7 +249,8 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
         journal_path: Some(root.join(".ai/local/state/mesh/journal.jsonl")),
         registry: Arc::clone(ctx.mesh.registry()),
         transport: Arc::new(crate::mesh::link::HttpTransport),
-        board: Some(Arc::clone(&ctx.peers)),
+        // a hosted hub's board holds nobody's work: its callers project their own (I4931)
+        board: role.role.projects_board().then(|| Arc::clone(&ctx.peers)),
         checkout: crate::mesh::cooperation::CheckoutFacts {
             id: Some(crate::repository::identity(root)),
             root: Some(root.to_path_buf()),
@@ -242,8 +259,14 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
     match crate::mesh::cooperation::Cooperation::new(setup) {
         Ok(cooperation) => {
             // the store this node serves, if its own file outside the repository declares one,
-            // is offered on the journal from the first heartbeat (I2671)
-            cooperation.serve_build_cache_from(crate::mesh::build_cache::offer::node_file());
+            // is offered on the journal from the first heartbeat (I2671); a hosted hub builds
+            // nothing and offers nothing (I4931)
+            let offer = role.role.offers_build_cache();
+            cooperation.serve_build_cache_from(
+                offer
+                    .then(crate::mesh::build_cache::offer::node_file)
+                    .flatten(),
+            );
             cooperation.start();
             ctx.mesh.attach_cooperation(cooperation);
         }
@@ -761,6 +784,7 @@ mod tests {
         let hosted = MeshHosting {
             node_seed_env: Some("SEED".into()),
             advertise: None,
+            ..MeshHosting::default()
         };
         let seed = "22".repeat(32);
         let no_file = || -> Option<std::path::PathBuf> { panic!("a hosted hub reads no key file") };
@@ -796,6 +820,7 @@ mod tests {
         let hosted = MeshHosting {
             node_seed_env: None,
             advertise: Some("https://hub.example/".into()),
+            ..MeshHosting::default()
         };
         assert_eq!(endpoints(&hosted, "0.0.0.0:4000"), ["https://hub.example"]);
         assert_eq!(
@@ -841,6 +866,7 @@ mod tests {
         let hosted = MeshHosting {
             node_seed_env: Some(var.into()),
             advertise: None,
+            ..MeshHosting::default()
         };
         activate_mesh(&ctx, crate::VERSION, "http://127.0.0.1:1", &hosted);
         let reason = ctx.mesh.status().reason.unwrap_or_default();
@@ -889,6 +915,7 @@ mod tests {
         let hosting = MeshHosting {
             node_seed_env: Some(var.into()),
             advertise: None,
+            ..MeshHosting::default()
         };
         use crate::capability::builtin::mesh::OwnTrust;
         let own = crate::capability::builtin::mesh::retrust_own_key;
@@ -1051,6 +1078,81 @@ mod tests {
         );
     }
 
+    /// A server a hosting provider runs does the hub's work only: from a declaration that
+    /// asks for multicast, the tailnet probe, cooperation and rendezvous at a LAN, a tailnet
+    /// and its own address, it starts no provider at all, still serves registration and
+    /// links, projects no board and offers no build cache, and `mesh.status` names its role
+    /// and every skipped piece with its reason (I4931).
+    #[test]
+    fn a_hosted_hub_runs_the_hubs_work_only() {
+        let fixture = SyntheticRepository::small().unwrap();
+        let sources = fixture.root().join(".ai/repo/knowledge/sources.yaml");
+        let mut text = std::fs::read_to_string(&sources).unwrap();
+        text.push_str("  - id: mesh-declaration\n    kind: mesh-declaration\n    discovery: vcs\n    pathspec: ':(glob).ai/repo/mesh/*.yaml'\n    required: false\n");
+        std::fs::write(&sources, text).unwrap();
+        let dir = fixture.root().join(".ai/repo/mesh");
+        std::fs::create_dir_all(&dir).unwrap();
+        let seed = "31".repeat(32);
+        let key = crate::mesh::NodeIdentity::from_seed_hex(&seed, "test")
+            .unwrap()
+            .public
+            .public_key;
+        // reserved and documentation addresses only: nothing is dialed, and none is a host
+        std::fs::write(
+            dir.join("majordomus.yaml"),
+            format!("schema: mesh/v1\nkind: mesh-declaration\nid: majordomus\nenabled: true\nrendezvous:\n  endpoints:\n    - http://192.168.0.1:8791\n    - http://100.64.0.1:8791\n    - https://hub.example\ncooperation:\n  repository: i4931-fixture\ntrust:\n  allow:\n    - {key}\n"),
+        )
+        .unwrap();
+        let app = App::load(&RepoArgs {
+            repo: Some(fixture.root().to_path_buf()),
+            discovery: DiscoveryMode::Filesystem,
+            share: Some(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share")),
+            ..Default::default()
+        })
+        .unwrap();
+        let ctx = Arc::new(app.context);
+        // a variable no other test reads: the node key of this hub, 32 bytes of hex
+        let var = "MAJORDOMUS_TEST_I4931_SHARED_NODE_SEED";
+        std::env::set_var(var, &seed);
+        let hosting = MeshHosting {
+            node_seed_env: Some(var.into()),
+            advertise: Some("https://hub.example/".into()),
+            provider: Some("gigalixir".into()),
+        };
+        activate_mesh(&ctx, crate::VERSION, "http://0.0.0.0:1", &hosting);
+        let status = ctx.mesh.status();
+        assert!(status.active, "{:?}", status.reason);
+        let role = status.role.expect("an active mesh names its role");
+        assert_eq!(role.role, crate::mesh::manager::MeshRole::Hub);
+        assert!(role.because.unwrap().contains("gigalixir"));
+        assert!(status.providers.is_empty(), "{:?}", status.providers);
+        let skipped: Vec<(&str, Option<&str>)> = status
+            .skipped
+            .iter()
+            .map(|s| (s.id.as_str(), s.endpoint.as_deref()))
+            .collect();
+        assert_eq!(
+            skipped,
+            [
+                ("udp_multicast", None),
+                ("rendezvous", Some("http://192.168.0.1:8791")),
+                ("rendezvous", Some("http://100.64.0.1:8791")),
+                ("rendezvous", Some("https://hub.example")),
+                ("tailscale", None),
+                ("board_projection", None),
+                ("build_cache_offer", None),
+            ]
+        );
+        assert!(status.skipped.iter().all(|s| !s.reason.is_empty()));
+        // the hub's own work goes on: its cooperation stands ready for the links it is opened
+        assert!(
+            ctx.mesh.cooperation().is_some(),
+            "{:?}",
+            ctx.mesh.cooperation_status()
+        );
+        ctx.mesh.stop();
+    }
+
     /// A server bound to every interface advertises the addresses the machine holds when a
     /// beacon is cut, not the ones it held at start: the source it follows is read by
     /// `mesh.status`.
@@ -1088,6 +1190,7 @@ mod tests {
         let hosting = MeshHosting {
             node_seed_env: Some(var.into()),
             advertise: None,
+            ..MeshHosting::default()
         };
         activate_mesh(&ctx, crate::VERSION, "http://0.0.0.0:1", &hosting);
         let status = ctx.mesh.status();

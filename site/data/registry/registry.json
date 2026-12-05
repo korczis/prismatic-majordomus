@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9946017e51b0e935756442c56ca38c32c3a6aaac3b05cd7cc7151fab5964da96",
+    "fingerprint": "6d964d76ee42f534bb8afa8804c83ee9850c5ec79d8b824b238fa3ffcdfd70bd",
     "summary": {
       "total": 4277,
       "builtin": 240,
@@ -64848,6 +64848,24 @@
                   "null"
                 ],
                 "description": "When the mesh started, RFC 3339."
+              },
+              "role": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/RoleChoice"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What this server is on the mesh, and why, while the mesh is active (I4931)."
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Skipped"
+                },
+                "description": "The work the declaration asks for that this server's role does not do, each with\nwhy: configured and not started, apart from `providers`, which started (I4931)."
               }
             },
             "required": [
@@ -65074,6 +65092,66 @@
                   "self_heard"
                 ],
                 "description": "Refused datagrams, by reason. The diagnosis of a hostile or misconfigured network:\na mesh that hears garbage says so, with numbers, instead of being quietly empty."
+              },
+              "RoleChoice": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "$ref": "#/$defs/MeshRole",
+                    "description": "The role."
+                  },
+                  "because": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What made it this role; absent for a node, which is what a server is by default."
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "description": "A role, with what decided it."
+              },
+              "MeshRole": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "node",
+                    "description": "Every provider the declaration asks for."
+                  },
+                  {
+                    "type": "string",
+                    "const": "hub",
+                    "description": "A hosted hub: the hub's work only."
+                  }
+                ],
+                "description": "What a server is on the mesh (I4931). A node — a checkout's server, or a hub on the\nowner's own network — runs every provider its declaration asks for. A hosted hub, a\nserver a hosting provider runs, does the hub's work only: its HTTP routes, the registry,\n`mesh.register` and the links its trusted callers open. Multicast, broadcast, the tailnet\nprobe and rendezvous at a private or overlay address can reach nothing from a provider's\nnetwork, and each would be work and attack surface on a small instance.\n\n```\nuse majordomus_cli::mesh::manager::MeshRole;\nassert_eq!(MeshRole::default(), MeshRole::Node);\nassert_eq!(serde_json::to_value(MeshRole::Hub).unwrap(), serde_json::json!(\"hub\"));\nassert!(MeshRole::Node.projects_board() && !MeshRole::Hub.projects_board());\nassert!(MeshRole::Node.offers_build_cache() && !MeshRole::Hub.offers_build_cache());\n```"
+              },
+              "Skipped": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The provider's id (`udp_multicast`, `udp_broadcast`, `tailscale`, `rendezvous`), or\nthe cooperation work skipped (`board_projection`, `build_cache_offer`)."
+                  },
+                  "endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The one endpoint skipped, when the provider runs for the others or for none."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Why this role does not do it."
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "description": "Mesh work a declaration asks for and a role does not do, with why (I4931)."
               }
             }
           }
@@ -102769,7 +102847,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc20713659d0f430d6101a7c96b0506890780c778761317b27e18ad54b715341",
+    "fingerprint": "54626e776474b65120385e7831595b7ee34df38fb5ca910516c04d6cc4d10b02",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110438,7 +110516,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 116687
+        "bytes": 118228
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -130061,7 +130139,7 @@
         "path": ".ai/repo/project/issues/I4931.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2218
+        "bytes": 2265
       },
       {
         "uri": "majordomus://issue/I4933",

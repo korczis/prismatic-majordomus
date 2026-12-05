@@ -127,6 +127,307 @@ pub struct MeshStatus {
     /// When the mesh started, RFC 3339.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_at: Option<String>,
+    /// What this server is on the mesh, and why, while the mesh is active (I4931).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<RoleChoice>,
+    /// The work the declaration asks for that this server's role does not do, each with
+    /// why: configured and not started, apart from `providers`, which started (I4931).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skipped: Vec<Skipped>,
+}
+
+/// What a server is on the mesh (I4931). A node — a checkout's server, or a hub on the
+/// owner's own network — runs every provider its declaration asks for. A hosted hub, a
+/// server a hosting provider runs, does the hub's work only: its HTTP routes, the registry,
+/// `mesh.register` and the links its trusted callers open. Multicast, broadcast, the tailnet
+/// probe and rendezvous at a private or overlay address can reach nothing from a provider's
+/// network, and each would be work and attack surface on a small instance.
+///
+/// ```
+/// use majordomus_cli::mesh::manager::MeshRole;
+/// assert_eq!(MeshRole::default(), MeshRole::Node);
+/// assert_eq!(serde_json::to_value(MeshRole::Hub).unwrap(), serde_json::json!("hub"));
+/// assert!(MeshRole::Node.projects_board() && !MeshRole::Hub.projects_board());
+/// assert!(MeshRole::Node.offers_build_cache() && !MeshRole::Hub.offers_build_cache());
+/// ```
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum MeshRole {
+    /// Every provider the declaration asks for.
+    #[default]
+    Node,
+    /// A hosted hub: the hub's work only.
+    Hub,
+}
+
+impl MeshRole {
+    /// Whether this role projects its own peer board into the journal. Nobody works in a
+    /// hosted hub's checkout: its callers' boards travel from their own runtimes.
+    pub fn projects_board(self) -> bool {
+        self == MeshRole::Node
+    }
+
+    /// Whether this role offers a build cache it serves. A hosted hub builds nothing, and
+    /// its disk is gone at every boot.
+    pub fn offers_build_cache(self) -> bool {
+        self == MeshRole::Node
+    }
+}
+
+/// A role, with what decided it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RoleChoice {
+    /// The role.
+    pub role: MeshRole,
+    /// What made it this role; absent for a node, which is what a server is by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub because: Option<String>,
+}
+
+impl RoleChoice {
+    /// The role `serve` derives from how it was started: a hub when the deployment it binds
+    /// names a hosting provider, or when its key is a deployment's secret
+    /// (`--node-seed-env`); a node otherwise (I4931).
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::manager::{MeshRole, RoleChoice};
+    /// let hub = RoleChoice::of_server(Some("gigalixir"), None);
+    /// assert_eq!(hub.role, MeshRole::Hub);
+    /// assert!(hub.because.unwrap().contains("gigalixir"));
+    /// let seeded = RoleChoice::of_server(None, Some("SEED"));
+    /// assert_eq!(seeded.role, MeshRole::Hub);
+    /// assert!(seeded.because.unwrap().contains("--node-seed-env SEED"));
+    /// assert_eq!(RoleChoice::of_server(None, None), RoleChoice::default());
+    /// ```
+    pub fn of_server(provider: Option<&str>, node_seed_env: Option<&str>) -> RoleChoice {
+        let because = match (provider, node_seed_env) {
+            (Some(provider), _) => {
+                format!("the deployment it serves names the provider {provider}")
+            }
+            (None, Some(var)) => {
+                format!("started with --node-seed-env {var}: its key is a deployment's secret")
+            }
+            (None, None) => return RoleChoice::default(),
+        };
+        RoleChoice {
+            role: MeshRole::Hub,
+            because: Some(because),
+        }
+    }
+}
+
+/// Mesh work a declaration asks for and a role does not do, with why (I4931).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Skipped {
+    /// The provider's id (`udp_multicast`, `udp_broadcast`, `tailscale`, `rendezvous`), or
+    /// the cooperation work skipped (`board_projection`, `build_cache_offer`).
+    pub id: String,
+    /// The one endpoint skipped, when the provider runs for the others or for none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<String>,
+    /// Why this role does not do it.
+    pub reason: String,
+}
+
+impl Skipped {
+    fn new(id: &str, endpoint: Option<&str>, reason: &str) -> Skipped {
+        Skipped {
+            id: id.into(),
+            endpoint: endpoint.map(str::to_string),
+            reason: reason.into(),
+        }
+    }
+}
+
+/// The providers a role starts for a declaration, not yet started, and what it skips with
+/// why: the whole difference between a node and a hosted hub, decided before any socket
+/// opens (I4931). `own` is what this server advertises: a hub skips a rendezvous at its own
+/// address, because registering with itself finds nobody.
+pub struct ProviderPlan {
+    /// What starts, in the order it starts.
+    pub providers: Vec<Box<dyn MeshProvider>>,
+    /// What does not, with why.
+    pub skipped: Vec<Skipped>,
+}
+
+impl ProviderPlan {
+    /// The plan of `role` for `config`.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::config::MeshConfig;
+    /// use majordomus_cli::mesh::manager::{MeshRole, ProviderPlan};
+    /// let config: MeshConfig = serde_json::from_value(serde_json::json!({
+    ///     "schema": "mesh/v1", "kind": "mesh", "id": "m", "enabled": true,
+    ///     "rendezvous": { "endpoints": ["http://192.168.1.2:8791", "https://hub.example"] },
+    /// })).unwrap();
+    /// let ids = |plan: &ProviderPlan| plan.providers.iter().map(|p| p.id()).collect::<Vec<_>>();
+    /// let node = ProviderPlan::of(&config, MeshRole::Node, &[]);
+    /// assert_eq!(ids(&node), ["udp_multicast", "rendezvous", "tailscale"]);
+    /// assert!(node.skipped.is_empty());
+    /// let hub = ProviderPlan::of(&config, MeshRole::Hub, &["https://hub.example".into()]);
+    /// assert!(ids(&hub).is_empty(), "its own address and a private one: nothing to dial");
+    /// assert_eq!(hub.skipped.len(), 6);
+    /// ```
+    pub fn of(config: &MeshConfig, role: MeshRole, own: &[String]) -> ProviderPlan {
+        let hub = role == MeshRole::Hub;
+        let mut providers: Vec<Box<dyn MeshProvider>> = Vec::new();
+        let mut skipped = Vec::new();
+        if config.multicast.enabled {
+            match hub {
+                true => skipped.push(Skipped::new(
+                    "udp_multicast",
+                    None,
+                    "a hosted hub joins no multicast group: a provider's network carries no LAN, and a UDP listener in its instance would hear nothing and stand open",
+                )),
+                false => {
+                    providers.push(Box::new(MulticastProvider::new(config.multicast.clone())))
+                }
+            }
+        }
+        if config.broadcast.mode != BroadcastMode::Disabled {
+            match hub {
+                true => skipped.push(Skipped::new(
+                    "udp_broadcast",
+                    None,
+                    "a hosted hub broadcasts nothing: a provider's network carries no LAN to broadcast on",
+                )),
+                false => providers.push(Box::new(BroadcastProvider::new(
+                    config.broadcast.clone(),
+                    !config.multicast.enabled,
+                ))),
+            }
+        }
+        let mut endpoints = config.rendezvous.endpoints.clone();
+        if hub {
+            endpoints.retain(|endpoint| match hub_skips(endpoint, own) {
+                Some(reason) => {
+                    skipped.push(Skipped::new("rendezvous", Some(endpoint), &reason));
+                    false
+                }
+                None => true,
+            });
+        }
+        if !endpoints.is_empty() {
+            providers.push(Box::new(RendezvousProvider::new(
+                endpoints,
+                config.rendezvous.interval_seconds,
+            )));
+        }
+        // the tailnet's online peers are asked as rendezvous: a machine joining the tailnet
+        // is found with no address written by hand (I2410)
+        if config.tailscale.enabled {
+            match hub {
+                true => skipped.push(Skipped::new(
+                    "tailscale",
+                    None,
+                    "a hosted hub runs no tailnet probe: a provider's instance is on no tailnet, and its peers' tailnet addresses are private to it",
+                )),
+                false => {
+                    providers.push(Box::new(TailscaleProvider::new(config.tailscale.clone())))
+                }
+            }
+        }
+        if hub {
+            skipped.push(Skipped::new(
+                "board_projection",
+                None,
+                "a hosted hub projects no peer board of its own: nobody works in its checkout, and its callers' boards travel from their own runtimes",
+            ));
+            skipped.push(Skipped::new(
+                "build_cache_offer",
+                None,
+                "a hosted hub offers no build cache: it builds nothing, and its disk is gone at every boot",
+            ));
+        }
+        ProviderPlan { providers, skipped }
+    }
+}
+
+/// Why a hosted hub does not register at the rendezvous `endpoint`, or `None` when it does:
+/// an address no provider's network routes to — loopback, private, link-local, a tailnet's or
+/// a carrier-grade NAT's, unique-local — a name only a LAN or a tailnet resolves, or the
+/// hub's own advertised address (`own`). Judged on the text the declaration holds, before
+/// anything is resolved or dialed; what a name resolves to at dial time is the transport's
+/// to judge.
+fn hub_skips(endpoint: &str, own: &[String]) -> Option<String> {
+    let bare = |e: &str| e.trim_end_matches('/').to_ascii_lowercase();
+    if own.iter().any(|o| bare(o) == bare(endpoint)) {
+        return Some(
+            "this hub's own advertised endpoint: registering with itself finds nobody".into(),
+        );
+    }
+    let authority = endpoint
+        .split_once("://")
+        .map_or(endpoint, |(_, rest)| rest)
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    let host = match authority.strip_prefix('[') {
+        Some(rest) => rest.split(']').next().unwrap_or_default(),
+        None => authority
+            .rsplit_once(':')
+            .map_or(authority, |(host, _)| host),
+    };
+    let class = match host.parse::<std::net::IpAddr>() {
+        Ok(ip) => unroutable(ip),
+        Err(_) => {
+            let name = host.to_ascii_lowercase();
+            let name = name.trim_end_matches('.');
+            if name == "localhost" || name.ends_with(".localhost") {
+                Some("a loopback name")
+            } else if name.ends_with(".local") {
+                Some("a name only a LAN resolves (mDNS .local)")
+            } else if name.ends_with(".ts.net") {
+                Some("a name only a tailnet resolves (.ts.net)")
+            } else {
+                None
+            }
+        }
+    }?;
+    Some(format!(
+        "{host} is {class}: a hosting provider's network does not reach it"
+    ))
+}
+
+/// The class of an address no hosting provider's network routes to, or `None` for one it
+/// may.
+fn unroutable(ip: std::net::IpAddr) -> Option<&'static str> {
+    use std::net::IpAddr;
+    match ip {
+        IpAddr::V4(v4) => {
+            let [a, b, ..] = v4.octets();
+            if v4.is_loopback() {
+                Some("a loopback address")
+            } else if v4.is_unspecified() {
+                Some("the unspecified address")
+            } else if v4.is_private() {
+                Some("a private address (RFC 1918)")
+            } else if v4.is_link_local() {
+                Some("a link-local address (169.254.0.0/16)")
+            } else if a == 100 && (64..128).contains(&b) {
+                Some("a tailnet or carrier-grade NAT address (100.64.0.0/10)")
+            } else {
+                None
+            }
+        }
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return unroutable(IpAddr::V4(v4));
+            }
+            let first = v6.segments()[0];
+            if v6.is_loopback() {
+                Some("a loopback address")
+            } else if v6.is_unspecified() {
+                Some("the unspecified address")
+            } else if first & 0xfe00 == 0xfc00 {
+                Some("a unique-local address (fc00::/7)")
+            } else if first & 0xffc0 == 0xfe80 {
+                Some("a link-local address (fe80::/10)")
+            } else {
+                None
+            }
+        }
+    }
 }
 
 struct Active {
@@ -136,6 +437,8 @@ struct Active {
     providers: Vec<Box<dyn MeshProvider>>,
     trust: TrustConfig,
     started_at: String,
+    role: RoleChoice,
+    skipped: Vec<Skipped>,
 }
 
 /// What opens a runtime the trust list closed, once the declaration in force trusts its key
@@ -549,6 +852,31 @@ impl MeshRuntime {
         repos: Vec<String>,
         version: &str,
     ) -> Result<(), MeshError> {
+        self.activate_in_role(
+            config,
+            identity,
+            runtime,
+            endpoints,
+            repos,
+            version,
+            &RoleChoice::default(),
+        )
+    }
+
+    /// [`MeshRuntime::activate_as`] in the role `role` names: a node starts every provider
+    /// the declaration asks for, a hosted hub only the ones [`ProviderPlan::of`] leaves it,
+    /// and `mesh.status` names the role and every skipped provider with its reason (I4931).
+    #[allow(clippy::too_many_arguments)]
+    pub fn activate_in_role(
+        &self,
+        config: &MeshConfig,
+        identity: Arc<NodeIdentity>,
+        runtime: &str,
+        endpoints: Vec<String>,
+        repos: Vec<String>,
+        version: &str,
+        role: &RoleChoice,
+    ) -> Result<(), MeshError> {
         self.decided.store(true, Ordering::SeqCst);
         let mut state = self.state.lock().expect("mesh state");
         if state.is_some() {
@@ -584,29 +912,12 @@ impl MeshRuntime {
             beacon: Arc::clone(&beacon),
         };
 
-        // The providers the declaration asks for. Each failure is that provider's
-        // status; the loop never stops on one.
-        let mut providers: Vec<Box<dyn MeshProvider>> = Vec::new();
-        if config.multicast.enabled {
-            providers.push(Box::new(MulticastProvider::new(config.multicast.clone())));
-        }
-        if config.broadcast.mode != BroadcastMode::Disabled {
-            providers.push(Box::new(BroadcastProvider::new(
-                config.broadcast.clone(),
-                !config.multicast.enabled,
-            )));
-        }
-        if !config.rendezvous.endpoints.is_empty() {
-            providers.push(Box::new(RendezvousProvider::new(
-                config.rendezvous.endpoints.clone(),
-                config.rendezvous.interval_seconds,
-            )));
-        }
-        // the tailnet's online peers are asked as rendezvous: a machine joining the tailnet
-        // is found with no address written by hand (I2410)
-        if config.tailscale.enabled {
-            providers.push(Box::new(TailscaleProvider::new(config.tailscale.clone())));
-        }
+        // The providers the declaration asks for, as far as the role starts them. Each
+        // failure is that provider's status; the loop never stops on one.
+        let ProviderPlan {
+            mut providers,
+            skipped,
+        } = ProviderPlan::of(config, role.role, &beacon.endpoints());
         for provider in providers.iter_mut() {
             if let Err(e) = provider.start(&ctx) {
                 tracing::warn!(provider = provider.id(), error = %e, "mesh provider did not start; the others run on");
@@ -644,6 +955,8 @@ impl MeshRuntime {
             providers,
             trust: config.trust.clone(),
             started_at: crate::peers::rfc3339(std::time::SystemTime::now()),
+            role: role.clone(),
+            skipped,
         });
         Ok(())
     }
@@ -753,6 +1066,8 @@ impl MeshRuntime {
                     tallies: Tallies::default(),
                     refusals: Refusals::default(),
                     started_at: Some(active.started_at.clone()),
+                    role: Some(active.role.clone()),
+                    skipped: active.skipped.clone(),
                 }
             }
             None => MeshStatus {
@@ -765,6 +1080,8 @@ impl MeshRuntime {
                 tallies: Tallies::default(),
                 refusals: Refusals::default(),
                 started_at: None,
+                role: None,
+                skipped: Vec::new(),
             },
         };
         status.tallies = self.registry.tallies();

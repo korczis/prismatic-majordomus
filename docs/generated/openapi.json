@@ -50906,6 +50906,21 @@
         ],
         "description": "An open review request, told briefly: its key, what is to be reviewed and whom it asks.\nOnly requests nobody has answered are listed in the summary.\n\n```\nuse majordomus_cli::mesh::page::ReviewBrief;\n\nlet brief = ReviewBrief { key: \"s/r1\".into(), subject: \"feature/x\".into(), issue: None,\n    reviewer: None };\nassert!(serde_json::to_value(&brief).unwrap().get(\"issue\").is_none(), \"absent, not null\");\n```"
       },
+      "MeshRole": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "node",
+            "description": "Every provider the declaration asks for."
+          },
+          {
+            "type": "string",
+            "const": "hub",
+            "description": "A hosted hub: the hub's work only."
+          }
+        ],
+        "description": "What a server is on the mesh (I4931). A node — a checkout's server, or a hub on the\nowner's own network — runs every provider its declaration asks for. A hosted hub, a\nserver a hosting provider runs, does the hub's work only: its HTTP routes, the registry,\n`mesh.register` and the links its trusted callers open. Multicast, broadcast, the tailnet\nprobe and rendezvous at a private or overlay address can reach nothing from a provider's\nnetwork, and each would be work and attack surface on a small instance.\n\n```\nuse majordomus_cli::mesh::manager::MeshRole;\nassert_eq!(MeshRole::default(), MeshRole::Node);\nassert_eq!(serde_json::to_value(MeshRole::Hub).unwrap(), serde_json::json!(\"hub\"));\nassert!(MeshRole::Node.projects_board() && !MeshRole::Hub.projects_board());\nassert!(MeshRole::Node.offers_build_cache() && !MeshRole::Hub.offers_build_cache());\n```"
+      },
       "MeshRuntimeSummary": {
         "type": "object",
         "properties": {
@@ -51139,6 +51154,24 @@
               "null"
             ],
             "description": "When the mesh started, RFC 3339."
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoleChoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this server is on the mesh, and why, while the mesh is active (I4931)."
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            },
+            "description": "The work the declaration asks for that this server's role does not do, each with\nwhy: configured and not started, apart from `providers`, which started (I4931)."
           }
         },
         "required": [
@@ -64217,6 +64250,26 @@
         ],
         "description": "Why a rule exists: which part of the declaration implied it. The role is what a person\nreads beside the rule and what a verdict names, and it is serialised in snake case.\n\n```\nuse majordomus_cli::mesh::firewall::Role;\n\nassert_eq!(serde_json::to_value(Role::Hub).unwrap(), \"hub\");\nlet back: Role = serde_json::from_value(serde_json::json!(\"multicast\")).unwrap();\nassert_eq!(back, Role::Multicast);\n```"
       },
+      "RoleChoice": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/MeshRole",
+            "description": "The role."
+          },
+          "because": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What made it this role; absent for a node, which is what a server is by default."
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "description": "A role, with what decided it."
+      },
       "Route": {
         "type": "string",
         "description": "A route a platform polls: an absolute path on this service, never a URL. The host is\nthe deployment's to know and not the object's to state."
@@ -67768,6 +67821,31 @@
           "findings"
         ],
         "description": "The verdict over every skill: valid when no finding refuses.\n\n```\nuse majordomus_cli::capability::builtin::skills::SkillVerification;\nlet v = SkillVerification { valid: true, skills: 3, failures: 0, warnings: 2, findings: vec![] };\n// warnings are debts, reported; they do not make the verdict false\nassert!(v.valid);\n```"
+      },
+      "Skipped": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id (`udp_multicast`, `udp_broadcast`, `tailscale`, `rendezvous`), or\nthe cooperation work skipped (`board_projection`, `build_cache_offer`)."
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The one endpoint skipped, when the provider runs for the others or for none."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this role does not do it."
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "description": "Mesh work a declaration asks for and a role does not do, with why (I4931)."
       },
       "Snapshot": {
         "type": "object",

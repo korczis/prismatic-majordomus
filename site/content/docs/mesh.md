@@ -1001,6 +1001,24 @@ trust reads its liveness and its repository, never the mesh (ADR 0220 decision 4
 session such a caller opens is never signed into the journal (I4927). A working tree that
 wants no public rendezvous removes the line from its copy of the declaration.
 
+**A hosted hub does the hub's work only.** `serve` derives a role from how it was started: a
+server whose deployment object names a `provider:`, or whose key is a deployment's secret
+(`--node-seed-env`), is a hub; every other server is a node (I4931). A hub reads the same
+declaration and starts its HTTP routes, the registry, `mesh.register` and the links its trusted
+callers open, and nothing that cannot reach anything from a provider's network: no multicast
+group and no broadcast (no LAN), no tailnet probe (no tailnet), no rendezvous at a loopback,
+RFC 1918, link-local, `100.64.0.0/10` or unique-local address or at a `localhost`, `.local` or
+`.ts.net` name, and none at its own advertised URL. It projects no peer board of its own
+(nobody works in its checkout) and offers no build cache (it builds nothing). The choice is
+made on the declaration's text before any socket opens; what a name resolves to when it is
+dialed is the transport's to judge (I4933). `mesh status` names the role and what decided it
+(on Gigalixir, whose Procfile passes the seed variable: `role       hub — started with
+--node-seed-env MAJORDOMUS_MESH_NODE_SEED: its key is a deployment's secret`), lists the
+providers that started apart from the ones the role skipped, and gives each skipped one its
+reason (`skipped    rendezvous http://192.168.100.30:8791 — 192.168.100.30 is a private
+address (RFC 1918): …`); `GET /api/v1/mesh` carries the same as `role` and `skipped`. With this
+repository's declaration the hosted hub starts no provider at all.
+
 **What travels.** What the security model above says: advertisements on the local segment and
 to the hubs; to linked runtimes of the owner's machines, session metadata, claim scopes, review
 subjects and published handover bodies. Nothing is encrypted but a request to an `https://`

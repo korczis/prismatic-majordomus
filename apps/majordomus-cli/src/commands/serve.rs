@@ -131,7 +131,7 @@ fn serve(args: &ServeArgs, repo: &Repository) -> Result<u8> {
         None => None,
     };
     let (host, port) = match &declared {
-        Some((_, listen)) => (listen.interface.host().to_string(), listen.port.get()),
+        Some((_, listen, _)) => (listen.interface.host().to_string(), listen.port.get()),
         None => (
             // an enrolled mesh node leaves loopback when nothing else names an interface
             crate::cli::node_http_host(
@@ -157,12 +157,16 @@ fn serve(args: &ServeArgs, repo: &Repository) -> Result<u8> {
         &host,
         port,
         args.fallback && declared.is_none(),
-        declared.as_ref().map(|(file, _)| file.as_str()),
+        declared.as_ref().map(|(file, _, _)| file.as_str()),
         lease,
         Some(app.share.dir()),
         &crate::shared::MeshHosting {
             node_seed_env: args.node_seed_env.clone(),
             advertise: args.advertise.clone(),
+            // a deployment a provider hosts makes this server a hosted hub (I4931)
+            provider: declared
+                .as_ref()
+                .and_then(|(_, _, provider)| provider.clone()),
         },
     )?;
     // this loop answers a stop signal itself, so that the process ends by its own return
@@ -1164,11 +1168,11 @@ fn signal_stop(_: u32) -> Result<()> {
     })
 }
 
-/// The listen address one deployment object declares, with the file that declares it. An
-/// id the layer does not have is refused by name rather than falling back to a default: a
-/// hosted process that quietly bound loopback would pass every check here and be
-/// unreachable in production.
-fn deployment(app: &App, id: &str) -> Result<(String, Listen)> {
+/// The listen address one deployment object declares, with the file that declares it and
+/// the hosting provider it names, when it names one (I4931). An id the layer does not have
+/// is refused by name rather than falling back to a default: a hosted process that quietly
+/// bound loopback would pass every check here and be unreachable in production.
+fn deployment(app: &App, id: &str) -> Result<(String, Listen, Option<String>)> {
     let object = app
         .context
         .index
@@ -1179,7 +1183,8 @@ fn deployment(app: &App, id: &str) -> Result<(String, Listen)> {
     let parsed = Deployment::parse(object).map_err(|refusal| Error::InvalidDeployment {
         reason: refusal.to_string(),
     })?;
-    Ok((object.provenance.path.clone(), parsed.listen))
+    let provider = parsed.provider.map(|p| p.name.as_str().to_string());
+    Ok((object.provenance.path.clone(), parsed.listen, provider))
 }
 
 #[cfg(test)]
@@ -1187,6 +1192,54 @@ mod tests {
     use super::*;
 
     const YOUNG: Duration = Duration::ZERO;
+
+    /// A deployment object answers its address, the file that declares it and the hosting
+    /// provider it names: what makes the server it starts a hosted hub (I4931). One no
+    /// provider hosts names none, and an id the layer does not have is refused.
+    #[test]
+    fn a_deployment_names_the_provider_that_hosts_it() {
+        let fixture = crate::synthetic::SyntheticRepository::small().unwrap();
+        let sources = fixture.root().join(".ai/repo/knowledge/sources.yaml");
+        let mut text = fs::read_to_string(&sources).unwrap();
+        text.push_str("  - id: deployment\n    kind: deployment\n    discovery: vcs\n    pathspec: ':(glob).ai/repo/deployments/*.yaml'\n    required: false\n");
+        fs::write(&sources, text).unwrap();
+        let dir = fixture.root().join(".ai/repo/deployments");
+        fs::create_dir_all(&dir).unwrap();
+        let object = |id: &str, provider: &str| {
+            format!(
+                "schema: deployment/v1\nkind: deployment\nid: {id}\ntitle: {id}\napplication: {id}\n\
+                 build:\n  package: majordomus-cli\n  binary: majordomus\n  profile: release\n  inputs:\n    - .ai\n\
+                 listen:\n  port: 8080\n  interface: all\n\
+                 health:\n  liveness: /api/v1/live\n  readiness: /api/v1/ready\n\
+                 resources:\n  cpu_kind: shared\n  cpus: 1\n  memory_mb: 256\n\
+                 machines:\n  count: 1\n  min_running: 0\n  autostart: true\n  autostop: true\n\
+                 region: fra\n{provider}"
+            )
+        };
+        fs::write(
+            dir.join("hosted.yaml"),
+            object(
+                "hosted",
+                "provider:\n  name: gigalixir\n  app: hosted\n  stack: gigalixir-24\n  url: https://hosted.example\n",
+            ),
+        )
+        .unwrap();
+        fs::write(dir.join("image.yaml"), object("image", "")).unwrap();
+        let app = App::load(&RepoArgs {
+            repo: Some(fixture.root().to_path_buf()),
+            discovery: DiscoveryMode::Filesystem,
+            share: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share")),
+            ..Default::default()
+        })
+        .unwrap();
+        let (file, listen, provider) = deployment(&app, "hosted").unwrap();
+        assert!(file.ends_with("deployments/hosted.yaml"), "{file}");
+        assert_eq!(listen.port.get(), 8080);
+        assert_eq!(provider.as_deref(), Some("gigalixir"));
+        let (_, _, none) = deployment(&app, "image").unwrap();
+        assert_eq!(none, None, "nobody hosts an image");
+        assert!(deployment(&app, "absent").is_err());
+    }
 
     /// `serve ensure` is a named reader of the runtime (I3179): a lease it finds stale for a
     /// process that is gone is recorded `failed` as `serve_ensure`; a live standing is not

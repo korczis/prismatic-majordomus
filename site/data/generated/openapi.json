@@ -867,6 +867,7 @@
     "schema-MeshRepositoryBasis": "docs/api/mesh/",
     "schema-MeshRepositoryIdentity": "docs/api/mesh/",
     "schema-MeshReviewBrief": "docs/api/mesh/",
+    "schema-MeshRole": "docs/api/mesh/",
     "schema-MeshRuntimeSummary": "docs/api/mesh/",
     "schema-MeshSessionCounts": "docs/api/mesh/",
     "schema-MeshSource": "docs/api/mesh/",
@@ -1153,6 +1154,7 @@
     "schema-ReviewView": "docs/api/mesh/",
     "schema-ReviewWithdrawInput": "docs/api/mesh/",
     "schema-Role": "docs/api/mesh/",
+    "schema-RoleChoice": "docs/api/mesh/",
     "schema-Route": "docs/api/deploy/",
     "schema-RouteCollision": "docs/api/entity/",
     "schema-RoutingDecision": "docs/api/models/",
@@ -1240,6 +1242,7 @@
     "schema-SkillTested": "docs/api/skills/",
     "schema-SkillUsed": "docs/api/skills/",
     "schema-SkillVerification": "docs/api/skills/",
+    "schema-Skipped": "docs/api/mesh/",
     "schema-Snapshot": "docs/api/integration/",
     "schema-SnapshotSection": "docs/api/integration/",
     "schema-Source": "docs/api/design/",
@@ -1454,7 +1457,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1167,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2422,6 +2425,7 @@
     "MeshRepositoryBasis": "mesh",
     "MeshRepositoryIdentity": "mesh",
     "MeshReviewBrief": "mesh",
+    "MeshRole": "mesh",
     "MeshRuntimeSummary": "mesh",
     "MeshSessionCounts": "mesh",
     "MeshSource": "mesh",
@@ -2708,6 +2712,7 @@
     "ReviewView": "mesh",
     "ReviewWithdrawInput": "mesh",
     "Role": "mesh",
+    "RoleChoice": "mesh",
     "Route": "deploy",
     "RouteCollision": "entity",
     "RoutingDecision": "models",
@@ -2795,6 +2800,7 @@
     "SkillTested": "skills",
     "SkillUsed": "skills",
     "SkillVerification": "skills",
+    "Skipped": "mesh",
     "Snapshot": "integration",
     "SnapshotSection": "integration",
     "Source": "design",
@@ -38667,6 +38673,29 @@
       "variants": []
     },
     {
+      "description": "What a server is on the mesh (I4931). A node — a checkout's server, or a hub on the\nowner's own network — runs every provider its declaration asks for. A hosted hub, a\nserver a hosting provider runs, does the hub's work only: its HTTP routes, the registry,\n`mesh.register` and the links its trusted callers open. Multicast, broadcast, the tailnet\nprobe and rendezvous at a private or overlay address can reach nothing from a provider's\nnetwork, and each would be work and attack surface on a small instance.\n\n```\nuse majordomus_cli::mesh::manager::MeshRole;\nassert_eq!(MeshRole::default(), MeshRole::Node);\nassert_eq!(serde_json::to_value(MeshRole::Hub).unwrap(), serde_json::json!(\"hub\"));\nassert!(MeshRole::Node.projects_board() && !MeshRole::Hub.projects_board());\nassert!(MeshRole::Node.offers_build_cache() && !MeshRole::Hub.offers_build_cache());\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "MeshRole",
+      "properties": [],
+      "type": "\"node\" | \"hub\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "RoleChoice"
+      ],
+      "values": [
+        {
+          "description": "Every provider the declaration asks for.",
+          "value": "node"
+        },
+        {
+          "description": "A hosted hub: the hub's work only.",
+          "value": "hub"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One runtime, counted: its liveness and beat, its sessions and claims by standing, and its\nnewest live claim. The summary lists these, the living runtimes first.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{ClaimMode, EventBody, Journal, SessionInfo, StreamLiveness};\nuse majordomus_cli::mesh::state::fold;\n\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::SessionOpened { info: SessionInfo::named(\"s1\", \"claude-code\") })\n    .unwrap();\nfor (claim, path) in [(\"c1\", \"apps/a\"), (\"c2\", \"apps/b\")] {\n    j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: \"s1\".into(),\n        scope: vec![path.into()], intent: Some(\"work\".into()), mode: ClaimMode::Exclusive,\n        issue: Some(\"#1\".into()) }).unwrap();\n}\nj.append_own(EventBody::ClaimReleased { claim: \"c1\".into(), reason: None }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::page::{summarize, RuntimeSummary};\n\nlet summary = summarize(&state, &[]);\nlet runtime: &RuntimeSummary = &summary.runtimes[0];\nassert_eq!((runtime.sessions.active, runtime.claims.held, runtime.claims.released), (1, 1, 1));\n```",
       "home": "mesh",
       "is_enum": false,
@@ -38953,6 +38982,24 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "What this server is on the mesh, and why, while the mesh is active (I4931).",
+          "name": "role",
+          "refs": [
+            "RoleChoice"
+          ],
+          "required": false,
+          "type": "RoleChoice | null"
+        },
+        {
+          "description": "The work the declaration asks for that this server's role does not do, each with\nwhy: configured and not started, apart from `providers`, which started (I4931).",
+          "name": "skipped",
+          "refs": [
+            "Skipped"
+          ],
+          "required": false,
+          "type": "array of Skipped"
         }
       ],
       "type": "object",
@@ -55705,6 +55752,37 @@
       "variants": []
     },
     {
+      "description": "A role, with what decided it.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RoleChoice",
+      "properties": [
+        {
+          "description": "The role.",
+          "name": "role",
+          "refs": [
+            "MeshRole"
+          ],
+          "required": true,
+          "type": "MeshRole"
+        },
+        {
+          "description": "What made it this role; absent for a node, which is what a server is by default.",
+          "name": "because",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "A route a platform polls: an absolute path on this service, never a URL. The host is\nthe deployment's to know and not the object's to state.",
       "home": "deploy",
       "is_enum": false,
@@ -60349,6 +60427,42 @@
         "skills.verify"
       ],
       "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Mesh work a declaration asks for and a role does not do, with why (I4931).",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "Skipped",
+      "properties": [
+        {
+          "description": "The provider's id (`udp_multicast`, `udp_broadcast`, `tailscale`, `rendezvous`), or\nthe cooperation work skipped (`board_projection`, `build_cache_offer`).",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The one endpoint skipped, when the provider runs for the others or for none.",
+          "name": "endpoint",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Why this role does not do it.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshStatus"
+      ],
       "values": [],
       "variants": []
     },
