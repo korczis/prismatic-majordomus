@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "23f4978c868e0cfdfb949d1cf0b7da778db16ca94b01df92f0eb52d19226fbdf",
+    "fingerprint": "d97ed729f9513a8c635284ec657efe5aa7924b624d3021c02e8766fa4efbc1ff",
     "summary": {
-      "total": 4284,
+      "total": 4285,
       "builtin": 240,
-      "declarative": 4044,
+      "declarative": 4045,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4044
+        "resource": 4045
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4054
+        "implemented": 4055
       },
       "mcp_tools": 220,
-      "mcp_resources": 4102,
+      "mcp_resources": 4103,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1420,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f8cae196c2a9448717293d42e188ce35fb7d9059fba1e8afa7e9e7e1d8709b0b",
+    "fingerprint": "d448c8437796d2c5d6acb95b939cc610dfcca3df86021aea9c97b04c58ceeab7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1420,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156907
+        "bytes": 157031
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130179,6 +130179,17 @@
         "bytes": 5130
       },
       {
+        "uri": "majordomus://issue/I5052",
+        "kind": "issue",
+        "identity": "I5052",
+        "title": "The Pages deploy asks for the runs that yielded to it when its own run ends",
+        "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+        "path": ".ai/repo/project/issues/I5052.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2364
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -142533,7 +142544,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 23493
+        "bytes": 24630
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -147477,7 +147488,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1420
+      "objects": 1421
     },
     {
       "name": "knowledge",
