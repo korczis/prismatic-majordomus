@@ -163,18 +163,39 @@ pub enum MeshRole {
 impl MeshRole {
     /// Whether this role projects its own peer board into the journal. Nobody works in a
     /// hosted hub's checkout: its callers' boards travel from their own runtimes.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::manager::MeshRole;
+    /// assert!(MeshRole::Node.projects_board());
+    /// assert!(!MeshRole::Hub.projects_board());
+    /// ```
     pub fn projects_board(self) -> bool {
         self == MeshRole::Node
     }
 
     /// Whether this role offers a build cache it serves. A hosted hub builds nothing, and
     /// its disk is gone at every boot.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::manager::MeshRole;
+    /// assert!(MeshRole::Node.offers_build_cache());
+    /// assert!(!MeshRole::Hub.offers_build_cache());
+    /// ```
     pub fn offers_build_cache(self) -> bool {
         self == MeshRole::Node
     }
 }
 
 /// A role, with what decided it.
+///
+/// ```
+/// use majordomus_cli::mesh::manager::{MeshRole, RoleChoice};
+/// let node = RoleChoice::default();
+/// assert_eq!(node.role, MeshRole::Node);
+/// assert_eq!(serde_json::to_value(&node).unwrap(), serde_json::json!({ "role": "node" }));
+/// let hub = RoleChoice::of_server(None, Some("SEED"));
+/// assert_eq!(serde_json::to_value(&hub).unwrap()["role"], "hub");
+/// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct RoleChoice {
     /// The role.
@@ -217,6 +238,21 @@ impl RoleChoice {
 }
 
 /// Mesh work a declaration asks for and a role does not do, with why (I4931).
+///
+/// ```
+/// use majordomus_cli::mesh::config::MeshConfig;
+/// use majordomus_cli::mesh::manager::{MeshRole, ProviderPlan};
+/// let config: MeshConfig = serde_json::from_value(serde_json::json!({
+///     "schema": "mesh/v1", "kind": "mesh", "id": "m", "enabled": true,
+///     "tailscale": { "enabled": false },
+///     "rendezvous": { "endpoints": ["http://10.0.0.1:8791"] },
+/// })).unwrap();
+/// let skipped = ProviderPlan::of(&config, MeshRole::Hub, &[]).skipped;
+/// let rendezvous = skipped.iter().find(|s| s.id == "rendezvous").unwrap();
+/// assert_eq!(rendezvous.endpoint.as_deref(), Some("http://10.0.0.1:8791"));
+/// assert!(rendezvous.reason.contains("a private address (RFC 1918)"));
+/// assert!(skipped.iter().any(|s| s.id == "udp_multicast" && s.endpoint.is_none()));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Skipped {
     /// The provider's id (`udp_multicast`, `udp_broadcast`, `tailscale`, `rendezvous`), or
@@ -243,6 +279,20 @@ impl Skipped {
 /// why: the whole difference between a node and a hosted hub, decided before any socket
 /// opens (I4931). `own` is what this server advertises: a hub skips a rendezvous at its own
 /// address, because registering with itself finds nobody.
+///
+/// ```
+/// use majordomus_cli::mesh::config::MeshConfig;
+/// use majordomus_cli::mesh::manager::{MeshRole, ProviderPlan};
+/// let config: MeshConfig = serde_json::from_value(serde_json::json!({
+///     "schema": "mesh/v1", "kind": "mesh", "id": "m", "enabled": true,
+///     "multicast": { "enabled": false }, "tailscale": { "enabled": false },
+///     "rendezvous": { "endpoints": ["https://hub.example"] },
+/// })).unwrap();
+/// let plan = ProviderPlan::of(&config, MeshRole::Hub, &[]);
+/// let ids: Vec<&str> = plan.providers.iter().map(|p| p.id()).collect();
+/// assert_eq!(ids, ["rendezvous"], "a public rendezvous is the hub's to register at");
+/// assert_eq!(plan.skipped.len(), 2, "its board and its build cache");
+/// ```
 pub struct ProviderPlan {
     /// What starts, in the order it starts.
     pub providers: Vec<Box<dyn MeshProvider>>,
@@ -866,6 +916,30 @@ impl MeshRuntime {
     /// [`MeshRuntime::activate_as`] in the role `role` names: a node starts every provider
     /// the declaration asks for, a hosted hub only the ones [`ProviderPlan::of`] leaves it,
     /// and `mesh.status` names the role and every skipped provider with its reason (I4931).
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    /// use majordomus_cli::mesh::config::MeshConfig;
+    /// use majordomus_cli::mesh::identity::NodeIdentity;
+    /// use majordomus_cli::mesh::manager::{MeshRole, MeshRuntime, RoleChoice};
+    ///
+    /// let identity = Arc::new(NodeIdentity::ephemeral().unwrap());
+    /// // multicast and a LAN rendezvous, asked for: a hub starts neither and says why
+    /// let config: MeshConfig = serde_json::from_value(serde_json::json!({
+    ///     "schema": "mesh/v1", "kind": "mesh", "id": "m", "enabled": true,
+    ///     "tailscale": { "enabled": false },
+    ///     "rendezvous": { "endpoints": ["http://192.168.0.1:8791"] },
+    ///     "trust": { "allow": [identity.public.public_key.clone()] } })).unwrap();
+    /// let mesh = MeshRuntime::new();
+    /// let hub = RoleChoice::of_server(Some("gigalixir"), None);
+    /// mesh.activate_in_role(&config, identity, "0000000000000001",
+    ///     vec!["https://hub.example".into()], vec![], "doc", &hub).unwrap();
+    /// let status = mesh.status();
+    /// assert!(status.active && status.providers.is_empty());
+    /// assert_eq!(status.role.unwrap().role, MeshRole::Hub);
+    /// assert_eq!(status.skipped.len(), 4, "multicast, the rendezvous, board, build cache");
+    /// mesh.stop();
+    /// ```
     #[allow(clippy::too_many_arguments)]
     pub fn activate_in_role(
         &self,
