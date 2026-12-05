@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-mesh-is-operated-from-one-page](https://majordomus.dev/plan/the-mesh-is-operated-from-one-page/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | /ui reads any linked runtime and says which runtime every reading came from, and one mutating operation is authorised, audited and streamed back. |
+| [the-mesh-is-operated-from-one-page](https://majordomus.dev/plan/the-mesh-is-operated-from-one-page/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | /ui reads any linked runtime and says which runtime every reading came from, and one mutating operation is authorised, audited and streamed back. |
 
 ## Issues
 
@@ -17,6 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3191](https://majordomus.dev/plan/i3191/) | BLOCKED | 2 | I2414, I3138, I3196, I3182 | The UI reads any linked runtime the mesh names, and says which runtime every reading came from |
 | [I3192](https://majordomus.dev/plan/i3192/) | BLOCKED | 6 | I1205, I3139, I3196 | An operation started from /ui/mesh is authorised, executed, audited and its result streamed back |
+| [I5057](https://majordomus.dev/plan/i5057/) | BLOCKED | 0 | — | Telemetry is journaled once by its producer, and every dashboard reads it in constant time |
 | [I5058](https://majordomus.dev/plan/i5058/) | BLOCKED | 0 | — | The mesh carries out the owner's order and decides by consensus, never by asking the owner again |
 
 ## Findings
