@@ -760,6 +760,19 @@ pub fn version_of(o: &Object) -> Option<String> {
 /// }
 /// ```
 pub fn select(ctx: &Context, graph: &Graph, req: &Request<'_>) -> Selection {
+    let unresolved = crate::graph::unresolved_relations(&ctx.registry, &ctx.index.objects);
+    select_over(ctx, graph, &unresolved, req)
+}
+
+/// [`select`] over the dangling references `unresolved_relations` already found in this
+/// index. They depend on the index alone, so a caller selecting for many requests over one
+/// index resolves them once (`super::Whole`) instead of once per request.
+pub(crate) fn select_over(
+    ctx: &Context,
+    graph: &Graph,
+    unresolved: &[crate::graph::Unresolved],
+    req: &Request<'_>,
+) -> Selection {
     let index = ctx.index.as_ref();
     let by_uri: BTreeMap<&str, usize> = index
         .objects
@@ -841,7 +854,7 @@ pub fn select(ctx: &Context, graph: &Graph, req: &Request<'_>) -> Selection {
         .values()
         .filter_map(|c| c.path.as_deref())
         .collect();
-    for u in crate::graph::unresolved_relations(&ctx.registry, &index.objects) {
+    for u in unresolved {
         if !declared_here.contains(u.declared_in.as_str()) {
             continue;
         }

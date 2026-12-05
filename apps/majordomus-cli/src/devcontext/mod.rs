@@ -790,6 +790,39 @@ fn resolve_seed(
 /// ));
 /// ```
 pub fn compile(ctx: &Context, input: CompileInput) -> Result<CompiledContext, CapabilityError> {
+    compile_over(ctx, input, None)
+}
+
+/// What a compilation reads of the whole repository rather than of its request: the composed
+/// graph and the references the layer declares that resolve to nothing. Both depend on the
+/// index alone, so a caller that compiles many requests over one index derives them once and
+/// hands them to [`compile_over`]. Derived again for every request, they were nine tenths of
+/// `economics measure` over this repository's 1416 issues: 71 % of its samples built and
+/// dropped the graph and 11 % resolved the references, once per issue (I4976).
+pub(crate) struct Whole {
+    graph: crate::graph::Graph,
+    unresolved: Vec<crate::graph::Unresolved>,
+}
+
+impl Whole {
+    /// Both derivations over `ctx`'s index.
+    pub(crate) fn of(ctx: &Context) -> Whole {
+        Whole {
+            // whole: a selection over a prefix would miss every object sorted past MAX_NODES
+            graph: crate::graph::composed_complete(&ctx.registry, ctx.index.as_ref()),
+            unresolved: crate::graph::unresolved_relations(&ctx.registry, &ctx.index.objects),
+        }
+    }
+}
+
+/// [`compile`] over the repository-wide derivations a caller already holds, or over fresh
+/// ones when it holds none. The answer is the same either way; only who pays for `whole` is
+/// not. A request refused for its input is refused before anything is derived.
+pub(crate) fn compile_over(
+    ctx: &Context,
+    input: CompileInput,
+    whole: Option<&Whole>,
+) -> Result<CompiledContext, CapabilityError> {
     let index = ctx.index.as_ref();
     let limit = input.budget_tokens.unwrap_or(DEFAULT_BUDGET_TOKENS);
     if limit == 0 {
@@ -862,8 +895,15 @@ pub fn compile(ctx: &Context, input: CompileInput) -> Result<CompiledContext, Ca
         .map(intent_terms)
         .unwrap_or_default();
 
-    // whole: a selection over a prefix would miss every object sorted past MAX_NODES
-    let graph = crate::graph::composed_complete(&ctx.registry, index);
+    let derived;
+    let whole = match whole {
+        Some(whole) => whole,
+        None => {
+            derived = Whole::of(ctx);
+            &derived
+        }
+    };
+    let graph = &whole.graph;
 
     let request = select::Request {
         seeds: object_seeds.iter().cloned().collect(),
@@ -877,7 +917,7 @@ pub fn compile(ctx: &Context, input: CompileInput) -> Result<CompiledContext, Ca
             _ => None,
         },
     };
-    let mut selection = select::select(ctx, &graph, &request);
+    let mut selection = select::select_over(ctx, graph, &whole.unresolved, &request);
 
     // the Rust source under the effective paths, one candidate per definition, spent by the
     // same budget in the same order as everything else (`source` is the one reader of files)
@@ -1271,7 +1311,7 @@ mod fixture {
         )
     }
 
-    fn adr(id: &str, title: &str, extra: &str) -> String {
+    pub(super) fn adr(id: &str, title: &str, extra: &str) -> String {
         format!(
             "---\nschema: adr/v1\nid: {id}\nkind: adr\ntitle: {title}\nstatus: accepted\ndate: 2026-09-10\ntags:\n  - context\n{extra}---\n\n## Context\n\nSomething had to be decided.\n\n## Decision\n\nIt was decided.\n\n## Consequences\n\nThings follow from it.\n"
         )
@@ -1672,6 +1712,71 @@ mod tests {
                 y.relevance
             );
         }
+    }
+
+    #[test]
+    fn one_derivation_of_the_whole_repository_answers_every_request_as_a_fresh_one() {
+        // a decision that names a rule nobody wrote, so the dangling references a held
+        // derivation carries are not empty
+        let repo = Planned::build().expect("a repository");
+        repo.write(
+            ".ai/repo/adrs/0003-gone.md",
+            &super::fixture::adr(
+                "adr-0003",
+                "The decision that names a rule nobody wrote",
+                "related:\n  - rule:project.alpha\n  - rule:project.imaginary\n",
+            ),
+        )
+        .unwrap();
+        let ctx = repo.context().expect("a context");
+        let whole = Whole::of(&ctx);
+        assert!(
+            whole
+                .unresolved
+                .iter()
+                .any(|u| u.reference == "rule:project.imaginary"),
+            "the held derivation lost the dangling reference: {:?}",
+            whole.unresolved
+        );
+        let inputs = [
+            CompileInput::default(),
+            CompileInput {
+                issue: Some("I0001".into()),
+                intent: Some("the decision that names an imaginary rule".into()),
+                budget_tokens: Some(1_000_000),
+                ..Default::default()
+            },
+            CompileInput {
+                milestone: Some("m1".into()),
+                ..Default::default()
+            },
+        ];
+        let mut reported = false;
+        for input in inputs {
+            let fresh = compile(&ctx, input.clone()).expect("an answer");
+            let held = compile_over(&ctx, input, Some(&whole)).expect("the same answer");
+            assert_eq!(fresh, held, "a held derivation changed the answer");
+            reported |= fresh
+                .diagnostics
+                .iter()
+                .any(|d| d.message.contains("rule:project.imaginary"));
+        }
+        assert!(
+            reported,
+            "no answer reported the dangling reference it reached"
+        );
+        // and a request refused for its input is refused the same way over either
+        assert!(matches!(
+            compile_over(
+                &ctx,
+                CompileInput {
+                    budget_tokens: Some(0),
+                    ..Default::default()
+                },
+                Some(&whole),
+            ),
+            Err(CapabilityError::InvalidInput(_))
+        ));
     }
 
     #[test]
