@@ -57329,7 +57329,7 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "only-history-gates-fetch-history",
-          "updated_at": "2026-10-29",
+          "updated_at": "2026-12-02",
           "validation": [
             "scripts/ci-plan --check",
             "bash test/run.sh 3749_a_full_history_checkout_is_bounded 96_site_deploy",
@@ -68792,6 +68792,8 @@
             "executions.list, executions.get, executions.events and executions.demonstrate answer a remote caller 403 and this machine as before",
             "/cockpit/executions and its subpaths answer a remote caller 403"
           ],
+          "completed_at": "2026-12-03T17:44:49Z",
+          "completed_event": "sha256:19ac4c81c984cd08b4f167d9b6a0b56277ea26157561a9b2a42cc3515432471d",
           "created_at": "2026-10-21",
           "current_state": "Router::websocket refuses only a rebound browser page; the executions read capabilities admit every remote caller (ADR 0126); /cockpit/executions answers anyone.",
           "depends_on": [
@@ -68819,7 +68821,9 @@
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-remote-caller-never-sees-the-executions",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-03T17:40:16Z",
+          "started_event": "sha256:812a2c8ecfd726d707cdd6c2a7f34343d9815a02202ffe6ffa7dc432d67761e6",
+          "updated_at": "2026-12-03T17:44:49Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3861_a_remote_caller_never_sees_the_executions",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib http::router"
@@ -89576,6 +89580,8 @@
             "What a caller says about itself is clipped to a board row",
             "A stranger is told nothing of the board and is named to no local agent"
           ],
+          "completed_at": "2026-12-03T17:43:33Z",
+          "completed_event": "sha256:2ef8ff208d32d162c4b370a749edf3277c31929a2df2af1748e4a3de9c877822",
           "created_at": "2026-12-01",
           "depends_on": [
             "I3826"
@@ -89602,7 +89608,9 @@
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-hub-signs-nothing-a-stranger-wrote",
-          "updated_at": "2026-12-01",
+          "started_at": "2026-12-03T17:39:12Z",
+          "started_event": "sha256:fccc0fa0003c0bce043ae7c445b51c73b719c14e350fbe355b522fc3638730e3",
+          "updated_at": "2026-12-03T17:43:33Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
@@ -89858,6 +89866,124 @@
           "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test deployment_observed_drift"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4965",
+        "kind": "issue",
+        "label": "I4965",
+        "summary": "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does",
+        "route": "/cockpit/objects/issue/i4965",
+        "source": ".ai/repo/project/issues/I4965.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "generate refuses a share directory that belongs to another worktree of this repository",
+            "The pre-commit hook refuses the same, so no commit carries artifacts from another checkout's share"
+          ],
+          "created_at": "2026-12-03",
+          "evidence_required": [
+            "foreign_share_refused_at_commit"
+          ],
+          "milestone": "ordinary-commands-never-build",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/lifecycle.rs",
+            "apps/majordomus-cli/src/commands/generate.rs",
+            ".githooks/pre-commit",
+            "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+            ".ai/repo/project/issues/I4965.yaml"
+          ],
+          "serves": [
+            "every-capability-has-one-owner-and-the-cli-never-builds#every-caller-declares-its-outcome"
+          ],
+          "slug": "generate-refuses-a-foreign-share",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "test/run.sh 4941_a_foreign_share_is_refused_at_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4966",
+        "kind": "issue",
+        "label": "I4966",
+        "summary": "A site heading's accessible name is its own text, not \\\"Anchor link for: <slug>\\\"",
+        "route": "/cockpit/objects/issue/i4966",
+        "source": ".ai/repo/project/issues/I4966.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A heading of the published site is found by its role and visible text",
+            "The heading still links to its own anchor"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "site/config.toml: insert_anchor_links = \\\"heading\\\"; every rendered h1-h6 of a Markdown page carries an aria-label of the form \\\"Anchor link for: <slug>\\\".",
+          "evidence_required": [
+            "heading_named_by_its_text"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/config.toml",
+            "site/templates",
+            "scripts/pages",
+            "test/cases/4942_a_heading_is_named_by_its_text.sh",
+            ".ai/repo/project/issues/I4966.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "a-heading-is-named-by-its-text",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "test/run.sh 4942_a_heading_is_named_by_its_text",
+            "scripts/pages verify against the published copy"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4976",
+        "kind": "issue",
+        "label": "I4976",
+        "summary": "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs",
+        "route": "/cockpit/objects/issue/i4976",
+        "source": ".ai/repo/project/issues/I4976.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A measurement of the case on CI names the phase that costs most, with its seconds",
+            "That cost is removed or bounded at its source, and the case still proves what it proved",
+            "The case's recorded CI duration is at most 300 s, measured on a master validate"
+          ],
+          "created_at": "2026-12-03",
+          "depends_on": [],
+          "evidence_required": [
+            "economics_case_cost_attributed",
+            "economics_case_within_half_its_bound"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Raising the case's declared 600 s bound",
+            "Removing the case's assertions"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4976.yaml",
+            "test/cases/430_economics.sh",
+            "apps/majordomus-cli/src/economics",
+            ".ai/repo/ci/suite-durations.tsv"
+          ],
+          "serves": [],
+          "slug": "the-economics-case-fits-its-bound-alone",
+          "updated_at": "2026-12-03",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 430_economics",
+            "majordomus plan validate"
           ]
         }
       },
@@ -104494,6 +104620,29 @@
         }
       },
       {
+        "id": "majordomus://release-record/v1.5.0",
+        "kind": "release-record",
+        "label": "v1.5.0",
+        "summary": "v1.5.0",
+        "route": "/cockpit/objects/release-record/v1-5-0",
+        "source": ".ai/repo/releases/v1.5.0.yaml",
+        "facts": {
+          "channel": "stable",
+          "commit": "ee6581a1e02b11011d2f6f7e400c110eef6a09ae",
+          "notes_url": "https://github.com/korczis/prismatic-majordomus/releases/tag/v1.5.0",
+          "published_at": "2026-12-04T06:15:14Z",
+          "required_targets": [
+            "macos-aarch64",
+            "macos-x86_64",
+            "linux-x86_64-gnu",
+            "linux-x86_64-musl",
+            "linux-aarch64-gnu",
+            "linux-aarch64-musl"
+          ],
+          "tag": "v1.5.0"
+        }
+      },
+      {
         "id": "majordomus://rule/majordomus.adr-integrity@1",
         "kind": "rule",
         "label": "majordomus.adr-integrity@1",
@@ -118797,6 +118946,13 @@
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "route": "/cockpit/objects/test/test-cases-493-mesh-compaction-keeps-what-is-live-sh",
         "source": "test/cases/493_mesh_compaction_keeps_what_is_live.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "kind": "test",
+        "label": "test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "route": "/cockpit/objects/test/test-cases-4942-a-heading-is-named-by-its-text-sh",
+        "source": "test/cases/4942_a_heading_is_named_by_its_text.sh"
       },
       {
         "id": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -163199,6 +163355,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4965",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4965",
+        "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4966",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4966",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4976",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4976",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -165695,6 +165881,11 @@
       },
       {
         "source": "majordomus://release-record/v1.4.0",
+        "target": "kind:release-record",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://release-record/v1.5.0",
         "target": "kind:release-record",
         "kind": "is_a"
       },
@@ -171319,6 +171510,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176460,8 +176656,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4755,
-      "edges": 10732,
+      "nodes": 4760,
+      "edges": 10740,
       "acyclic": false,
       "truncated": false
     }
