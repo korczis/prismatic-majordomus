@@ -1139,8 +1139,8 @@ systemd user unit `majordomus-hub.service`: `~/.local/bin/majordomus serve --rep
 ~/dev/prismatic-majordomus-hub --host 0.0.0.0 --port 8791 --idle 0`, `Restart=always`. Two
 facts of that machine decide how it is upgraded. Its glibc is older than the
 `aarch64-unknown-linux-gnu` archive needs — the 1.0.0-alpha.5 executable asks for `GLIBC_2.32`
-and stops before it starts — while the installer picks the gnu archive on any glibc machine; so
-jetson runs the `aarch64-unknown-linux-musl` archive, verified against its digest, unpacked
+and stops before it starts — while the installer then picked the gnu archive on any glibc
+machine; so jetson runs the `aarch64-unknown-linux-musl` archive, verified against its digest, unpacked
 beside the older trees under `~/.local/share/majordomus/versions/`, with both launchers in
 `~/.local/bin` pointed at it. And an executable refuses a manifest newer than itself
 (1.0.0-alpha.5 against the trunk of 2026-10-25: `unknown key(s): lifecycle`), so a hub's
@@ -1167,9 +1167,10 @@ majordomus-hub`), and both its hub and this MacBook's listed all five machines `
 leftovers of the hand-written unit were found on the way. systemd 237 cannot parse
 `ProtectHome=read-write` and logs that at every boot; a drop-in,
 `~/.config/systemd/user/majordomus-hub.service.d/10-systemd-237.conf`, sets `ProtectHome=no`,
-the same protection. And the installer still picks the gnu archive on glibc 2.27 (I2106), so a
-hub that follows the release by running the installer cannot follow it on jetson until the
-installer falls back to the musl build of the same release.
+the same protection. The installer used to pick the gnu archive on glibc 2.27, so a hub that
+follows the release by running the installer could not follow it on jetson; since I2106
+(pull request 3242) it runs the verified build before installing it and, when the glibc build
+does not start, installs the musl build of the same release, naming the loader's error.
 
 jetson also serves a build-cache store (ADR 0157): MinIO on `100.92.246.32:9000`, the systemd
 unit `majordomus-build-cache.service`, bucket `majordomus-build-cache` with a 200 GiB hard quota,
