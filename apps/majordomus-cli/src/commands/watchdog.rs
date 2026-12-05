@@ -716,6 +716,36 @@ mod tests {
         );
         assert!(code.is_err());
 
+        let replayed = WatchdogCommand::Act {
+            dry_run: false,
+            mention: None,
+            observed: Some("stalls.json".into()),
+        };
+        assert!(
+            run_in(root, replayed, OutputFormat::Text, exe, GH)
+                .0
+                .is_err(),
+            "a snapshot is replayed only dry"
+        );
+
+        // the command line itself, through the one dispatcher every command goes through
+        use clap::Parser;
+        let cli = crate::cli::Cli::try_parse_from([
+            "majordomus",
+            "watchdog",
+            "--repo",
+            root.to_str().unwrap(),
+            "--discovery",
+            "filesystem",
+            "--share",
+            crate::synthetic::crate_share().to_str().unwrap(),
+            "status",
+            "--observed",
+            "stalls.json",
+        ])
+        .unwrap();
+        assert_eq!(crate::commands::run(cli).unwrap(), EXIT_FINDINGS);
+
         let nowhere = tempfile::tempdir().unwrap();
         let (code, _, _) = run_in(
             &nowhere.path().join("absent"),
@@ -814,7 +844,8 @@ esac"#,
         let run = |command| run_in(root, command, OutputFormat::Text, &exe, &gh);
 
         // the last state succeeds: claimed, beaten, recorded done, released
-        let mut last = carry_command("carry-test-last", "1h", &["true"]);
+        // a step that runs long enough to be beaten at least once
+        let mut last = carry_command("carry-test-last", "1h", &["sleep", "1"]);
         if let WatchdogCommand::Carry { claim, last: l, .. } = &mut last {
             *claim = vec!["CHANGELOG.md".into()];
             *l = true;
@@ -831,6 +862,15 @@ esac"#,
             "{calls}"
         );
         assert!(calls.contains("mesh release --claim s/k1"), "{calls}");
+
+        // the last state without a claim records the carrier done and releases nothing
+        let mut unclaimed = carry_command("carry-test-unclaimed", "1h", &["true"]);
+        if let WatchdogCommand::Carry { last: l, .. } = &mut unclaimed {
+            *l = true;
+        }
+        let (code, _, err) = run(unclaimed);
+        assert_eq!(code.unwrap(), 0);
+        assert!(!err.contains("released"), "{err}");
 
         // a claim somebody else holds stops the carrier before it runs anything
         std::fs::write(bin.path().join("claim"), "refuse").unwrap();

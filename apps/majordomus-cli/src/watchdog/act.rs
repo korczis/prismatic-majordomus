@@ -100,9 +100,7 @@ impl Ledger {
     /// ledger that cannot be written is read again as it last was.
     fn save(&self) {
         let Some(path) = &self.at else { return };
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
+        let _ = std::fs::create_dir_all(path.parent().unwrap_or(path));
         let text = serde_json::to_string_pretty(self).unwrap_or_default();
         let tmp = path.with_extension("json.tmp");
         if std::fs::write(&tmp, text).is_ok() {
@@ -782,6 +780,36 @@ esac"#,
         assert_eq!(owner(&ch.program, root).as_deref(), Some("korczis"));
         assert!(asked(root, "gh")
             .contains("-X POST repos/{owner}/{repo}/actions/runs/7/rerun-failed-jobs"));
+
+        // every call that fails is the channel's error, never a quiet success
+        let broken = program(root, "broken", "echo 'HTTP 502' >&2; exit 1");
+        let mut down = GithubChannel {
+            program: broken.to_string_lossy().into_owned(),
+            root,
+            cooperation: None,
+        };
+        assert!(down.comment(5, "b").is_err());
+        assert!(down.issue(true).is_err());
+        let half = program(
+            root,
+            "half",
+            r#"case "$*" in *"issues?labels"*) echo '[]' ;; *"-X POST"*) echo 'HTTP 403' >&2; exit 1 ;; esac"#,
+        );
+        down.program = half.to_string_lossy().into_owned();
+        assert!(
+            down.issue(true).unwrap_err().contains("HTTP 403"),
+            "the issue cannot be opened"
+        );
+        let unread = program(
+            root,
+            "unread",
+            r#"case "$*" in *"issues?labels"*) echo '[{"number": 4}]' ;; *) echo 'HTTP 500' >&2; exit 1 ;; esac"#,
+        );
+        down.program = unread.to_string_lossy().into_owned();
+        assert!(
+            down.issue(false).unwrap_err().contains("HTTP 500"),
+            "its comments cannot be read"
+        );
 
         let c = crate::monitor::testing::cooperation();
         ch.cooperation = Some(c.clone());

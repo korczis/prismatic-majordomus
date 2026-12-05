@@ -373,6 +373,16 @@ mod tests {
         assert!(carrier(&ctx, good).unwrap().progressed);
     }
 
+    #[test]
+    fn every_benchmark_case_is_one_that_runs_here() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let index = repo.index().unwrap();
+        let ctx = CaseContext { index: &index };
+        assert_eq!(StatusInput::benchmark_cases(&ctx).len(), 1);
+        assert!(ActInput::benchmark_cases(&ctx)[0].input.dry_run);
+        assert_eq!(CarrierInput::benchmark_cases(&ctx)[0].input.name, "bench");
+    }
+
     /// The three places the watchdog runs durably all run `watchdog act`: GitHub's schedule,
     /// and a hub's systemd or launchd service off GitHub, which watches the queue GitHub's
     /// own schedule waits in.
