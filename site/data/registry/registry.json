@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4c160d9ce7fbb6aa24b6a450682dc23330cec051e670ba6f700956cdd63cd3e3",
+    "fingerprint": "4d73753e7ff2f2cdfdb8000462504611901a87289883bbba9a06f534b4c4242d",
     "summary": {
-      "total": 4282,
+      "total": 4283,
       "builtin": 240,
-      "declarative": 4042,
+      "declarative": 4043,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4042
+        "resource": 4043
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4052
+        "implemented": 4053
       },
       "mcp_tools": 220,
-      "mcp_resources": 4100,
+      "mcp_resources": 4101,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1418,
+        "capabilities": 1419,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "58d712b93f4006eea2e618c1372fa0255f0676ac9605730f79330aaf8deb4b5f",
+    "fingerprint": "83d23fb529f0b3aae59061f911a9725cae45c9b4b5f8102fcbea6355a02810ae",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1418,
+      "issue": 1419,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156766
+        "bytes": 156773
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130168,6 +130168,17 @@
         "bytes": 2731
       },
       {
+        "uri": "majordomus://issue/I5057",
+        "kind": "issue",
+        "identity": "I5057",
+        "title": "Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
+        "description": "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read.",
+        "path": ".ai/repo/project/issues/I5057.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4627
+      },
+      {
         "uri": "majordomus://issue/I5058",
         "kind": "issue",
         "identity": "I5058",
@@ -147455,7 +147466,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1418
+      "objects": 1419
     },
     {
       "name": "knowledge",
