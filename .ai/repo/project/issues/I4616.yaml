@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "`majordomus plan validate` and the commit hook read the mesh allocator's reservations for issue ids and refuse a new issue record whose id is reserved for another session, naming the holder and the reservation's time; with no reachable allocator they say the id is unverified instead of silently accepting it."
 why: "On 2026-11-15 a session numbered three new records (PR #3041) by hand: the maximum id across every git ref and every local worktree, plus one. git cannot see mesh reservations, and the allocator (prismatic-majordomus-44) had reserved two of those three ids for sonic-playground-28 about 18:40Z, whose built and tested work waited to push. `plan validate` reported 0 failures and every hook passed, so the collision surfaced only because the other session read the PR. A hand-picked id passes every local check today."
-current_state: "plan validate judges ids against the records in the tree; the commit hook runs plan validate; neither asks the allocator."
+current_state: "plan validate judges ids against the records in the tree; the commit hook runs plan validate; neither asks the allocator. Data point 2026-12-04 (a client adopter, anonymised): its issue-authoring skill numbered a new record as the highest issue file plus one and answered I0101 (synthetic ids), while two open pull requests already held I0101 and I0102 on their branches; the allocator, asked afterwards, answered I0103. Every local check would have accepted I0101. The same day in this repository a record staged as I4998 and not yet pushed lost its id to pull request #3439 and became I5017. I5020 removes the hand-numbering instruction at its source (skills verify); this issue remains the refusal of the id itself."
 desired_state: "A new record whose id the allocator has reserved for another session fails plan validate and the commit hook with the holder named; an id reserved for this session, or allocated and released, passes; an unreachable allocator yields an unverified finding, never a silent pass."
 scope:
   - ".ai/repo/project/issues/I4616.yaml"
@@ -24,4 +24,4 @@ validation:
 evidence_required:
   - "case_a_reserved_issue_id_is_refused_locally"
 created_at: 2026-11-15
-updated_at: 2026-11-15
+updated_at: 2026-12-04
