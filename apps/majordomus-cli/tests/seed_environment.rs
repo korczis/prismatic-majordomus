@@ -159,11 +159,13 @@ fn seed_not_inherited() {
     let _ = s.request("GET", "/api/v1/peers", None);
     // nor does the environment block the hub was started with still show it: what
     // `/proc/<pid>/environ` and `ps eww` read, and what any process of the user, a child of
-    // the hub among them, could read until the seed was overwritten where it lay
+    // the hub among them, could read until the seed was overwritten where it lay. The entry
+    // is `{VAR}=`: `ps eww` prints the command line first, and it names the variable in its
+    // `--node-seed-env` argument, which is no environment entry
     let started_with = environment_block(s.child.id());
     assert!(
-        !started_with.contains(VAR),
-        "the hub's own environment block names {VAR}"
+        !started_with.contains(&format!("{VAR}=")),
+        "the hub's own environment block holds an entry {VAR}="
     );
     assert!(
         !started_with.contains(&seed),
