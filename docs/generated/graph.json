@@ -90132,6 +90132,55 @@
         }
       },
       {
+        "id": "majordomus://issue/I5055",
+        "kind": "issue",
+        "label": "I5055",
+        "summary": "A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+        "route": "/cockpit/objects/issue/i5055",
+        "source": ".ai/repo/project/issues/I5055.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A growing process tree with stale progress reads busy_silent, a quiet one idle, a remote or pid-less peer unobserved",
+            "Sampling is throttled and never runs for a remote peer",
+            "A served board shows the fields for a real child process"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "The board counts only MCP calls and announcements as progress (I3990).",
+          "depends_on": [],
+          "evidence_required": [
+            "peer_activity_standing_proved"
+          ],
+          "milestone": "peer-blackboard",
+          "non_scope": [
+            "Suspending or keeping mesh claims by activity",
+            "docs/MESH.md"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5055.yaml",
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/peers",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/http/follow.rs",
+            "apps/majordomus-cli/tests/peer_activity.rs",
+            "docs/MCP.md",
+            "docs/BLACKBOARD.md",
+            "docs/generated"
+          ],
+          "serves": [
+            "the-peer-blackboard-is-one-reality#one-projection"
+          ],
+          "slug": "a-busy-peer-is-not-a-stalled-peer",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test -p majordomus-cli peers",
+            "cargo test -p majordomus-cli --test peer_activity"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5057",
         "kind": "issue",
         "label": "I5057",
@@ -163728,6 +163777,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5055",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5055",
+        "target": "majordomus://milestone/peer-blackboard",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5057",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177079,8 +177138,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4768,
-      "edges": 10770,
+      "nodes": 4769,
+      "edges": 10772,
       "acyclic": false,
       "truncated": false
     }

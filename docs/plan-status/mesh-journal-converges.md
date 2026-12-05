@@ -284,4 +284,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
+| WARN | `scope_conflict` | `I3810` | shares docs/generated with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I5058; they may not run concurrently |
