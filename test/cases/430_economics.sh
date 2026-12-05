@@ -1,4 +1,4 @@
-# majordomus-exclusive: economics measure walks and prices the whole repository copy with every core it can take; beside the suite's heaviest cases on CI's four-core runner it missed its 600 s bound (430 at 604 s, 431 at 608 s; alone it takes about a minute) (I4199)
+# majordomus-exclusive: economics measure compiles a context for every issue of the repository copy (1416 on 2026-12-05), and this case measures twice (dry run, then recorded); alone on CI's runner it took 315-605 s (validate 47286602327: 315 s; 47113579011: killed at 604 s), because every seed re-derived the composed graph and the dangling references, 82 % of an unoptimised measure; they are derived once per measurement since I4976 (I4199, I4976)
 # majordomus-covers: none
 # claims: context-selection-counted
 # majordomus-timeout: 600
