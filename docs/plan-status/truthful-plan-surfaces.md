@@ -241,6 +241,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3751` | shares site/content/roadmap.md with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3751` | shares site/templates/roadmap.html with I4298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3751` | shares site/templates/roadmap.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I3751` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I3754` | shares apps/majordomus-cli/src/plan/delivery.rs with I4701; they may not run concurrently |
 | WARN | `scope_conflict` | `I3756` | shares apps/majordomus-cli/src/ui/mod.rs with I3941; they may not run concurrently |
 | WARN | `scope_conflict` | `I3756` | shares apps/majordomus-cli/src/ui/roadmap.rs with I4327; they may not run concurrently |
@@ -289,6 +290,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3757` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares apps/majordomus-cli/src/ui/milestone.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3757` | shares site/templates/roadmap.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I3757` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares apps/majordomus-cli/src/plan.rs with I3763; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3762` | shares docs/generated with I3841; they may not run concurrently |
@@ -363,6 +365,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares lib/project.awk with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4596` | shares docs/PLANNING.md with I4702; they may not run concurrently |
