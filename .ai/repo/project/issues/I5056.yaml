@@ -27,4 +27,15 @@ evidence_required:
   - "test"
 serves: []
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-05T06:12:55Z
+started_at: 2026-12-05T06:11:13Z
+started_event: sha256:7f6afb3bd8539ebf2d3c6469d6087e2962cbbb334ce05dd727da8845fcec343f
+completed_at: 2026-12-05T06:12:55Z
+completed_event: sha256:ca98b9025ef7847d4e0c1cf7b20f79bcd1bf1d2ff7fcaa84817a8f57b795c3bb
+evidence:
+  - covers: "test"
+    type: test
+    command: "cargo test -p majordomus-cli --test changelog_staged_merge; cargo test -p majordomus-cli --lib changelog; cargo clippy -p majordomus-cli --all-targets -- -D warnings; cargo fmt --check; scripts/derive"
+    result: "Before the fix: a_staged_merge_lists_the_decision_under_the_release_that_carried_it FAILED at tests/changelog_staged_merge.rs:160 with assertion left == right failed: the decision MERGE_HEAD added is listed under the release that carried it, left: [], right: [\"ADR-0001\"]. After: 1 passed; lib changelog 18 passed; clippy -D warnings clean; fmt clean; scripts/derive leaves docs/generated/changelog.* byte-identical with no merge in progress."
+    commit: e3468643d84c76b7840d1a940be74823a2cef21f
+    recorded_at: 2026-12-05T06:12:18Z
