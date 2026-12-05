@@ -29,6 +29,7 @@ const REPOSITORY: Source = Source::of("repository.info");
 const HEALTH: Source = Source::of("health.report");
 const VERSION: Source = Source::of("release.version");
 const RELEASES: Source = Source::of("distribution.releases");
+pub(super) const CHANGELOG: Source = Source::of("release.changelog");
 const PLAN: Source = Source::of("plan.status");
 const ROADMAP: Source = Source::of("plan.roadmap");
 const MESH: Source = Source::of("mesh.peers");
@@ -38,14 +39,14 @@ const SERVER: Source = Source::with("server.status", r#"{"checkouts":"this"}"#);
 
 /// The sources the first paint asks, together.
 pub const FIRST_PAINT: &[Source] = &[
-    REPOSITORY, HEALTH, VERSION, RELEASES, PLAN, ROADMAP, MESH, SERVER,
+    REPOSITORY, HEALTH, VERSION, RELEASES, CHANGELOG, PLAN, ROADMAP, MESH, SERVER,
 ];
 
 /// How many rows a panel shows before it says how many there are in all.
 pub const ROWS: usize = 8;
 
-/// The Dashboard screen.
-pub fn screen(ctx: &Context) -> View {
+/// The Dashboard screen, of the executable that is `running` (its own version).
+pub fn screen(ctx: &Context, running: &str) -> View {
     let answers = ask_all(ctx, FIRST_PAINT);
     let a = |s: Source| &answers[&s];
 
@@ -107,6 +108,12 @@ pub fn screen(ctx: &Context) -> View {
         .child(issues_panel(a(PLAN)))
         .child(wide(queue_placeholder()))
         .child(releases_panel(a(RELEASES), a(VERSION), Some(ROWS)))
+        .child(whats_new_panel(
+            a(RELEASES),
+            a(CHANGELOG),
+            running,
+            Some(ROWS),
+        ))
         .child(mesh_panel(a(MESH)))
         .child(health_panel(a(HEALTH)));
 
@@ -289,6 +296,123 @@ pub fn releases_panel(releases: &Answer, version: &Answer, limit: Option<usize>)
         body,
         &[releases, version],
     )
+}
+
+/// What changed between the running executable and the newest stable release.
+///
+/// Derived, never typed: the sections of `release.changelog` that are released, newer than
+/// `running` and no newer than the newest stable `distribution.releases` names, each with
+/// what its groups count and the links the changelog itself carries. An executable already
+/// at the newest stable says so, with that release's notes; one ahead of it says that; and a
+/// newest stable that cannot be read, or a running version that is no version, is said to be
+/// not observed, because unknown is never drawn as up to date.
+pub fn whats_new_panel(
+    releases: &Answer,
+    changelog: &Answer,
+    running: &str,
+    limit: Option<usize>,
+) -> El {
+    use crate::release::version::Version;
+    let body = unanswered(releases)
+        .or_else(|| unanswered(changelog))
+        .unwrap_or_else(|| {
+            let stable = releases.read("/latest/version").text();
+            let (Some(stable_text), Some(run)) = (stable, Version::parse(running)) else {
+                return not_observed(
+                    "What is new",
+                    "the newest stable release or this executable's version cannot be read",
+                );
+            };
+            let Some(stable) = Version::parse(&stable_text) else {
+                return not_observed(
+                    "What is new",
+                    &format!("the newest stable release, `{stable_text}`, is no version"),
+                );
+            };
+            let released = list(changelog, "/sections")
+                .into_iter()
+                .filter(|s| s.get("unreleased").and_then(Value::as_bool) != Some(true))
+                .filter_map(|s| Version::parse(&text(&s, "version")).map(|v| (v, s)))
+                .collect::<Vec<_>>();
+            if run >= stable {
+                let notes = released
+                    .iter()
+                    .find(|(v, _)| *v == stable)
+                    .map(|(_, s)| text(s, "notes_url"))
+                    .filter(|u| !u.is_empty());
+                let said = if run == stable {
+                    format!("Up to date with {stable_text}.")
+                } else {
+                    format!("This build, v{running}, is ahead of the newest stable, {stable_text}.")
+                };
+                let line = el("p").class("mj-ui-line").text(said);
+                return el("div").child(match notes {
+                    Some(url) => line
+                        .text(" ")
+                        .child(super::view::link(url, format!("Notes of {stable_text}"))),
+                    None => line,
+                });
+            }
+            let between = released
+                .iter()
+                .filter(|(v, _)| *v > run && *v <= stable)
+                .map(|(_, s)| s)
+                .collect::<Vec<_>>();
+            let limit = limit.unwrap_or(between.len());
+            let entries = between
+                .iter()
+                .take(limit)
+                .map(|s| (text(s, "date"), format!("v{}", value(s, "version")), change_detail(s)))
+                .collect::<Vec<_>>();
+            el("div")
+                .child(el("p").class("mj-ui-line").text(format!(
+                    "v{running} is running; the newest stable is {stable_text}: {} release(s) behind.",
+                    between.len()
+                )))
+                .child(if entries.is_empty() {
+                    nothing("The changelog holds no section between this build and the newest stable.")
+                } else {
+                    timeline(entries)
+                })
+                .children(more(limit.min(between.len()), between.len(), None))
+        });
+    panel_to(
+        "What is new",
+        "What changed between this executable and the newest stable release.",
+        Some(super::delivery::ROUTE),
+        body,
+        &[releases, changelog],
+    )
+}
+
+/// One changelog section in a line: how many changes each of its groups holds, and the
+/// section's own links to its notes and its comparison.
+fn change_detail(section: &Value) -> El {
+    let groups = list_of(section, "groups")
+        .iter()
+        .map(|g| format!("{} {}", text(g, "heading"), list_of(g, "changes").len()))
+        .collect::<Vec<_>>();
+    let mut detail = el("span").class("mj-ui-dim").text(if groups.is_empty() {
+        "no change recorded".to_string()
+    } else {
+        groups.join(" · ")
+    });
+    for (key, label) in [("notes_url", "notes"), ("compare_url", "compare")] {
+        let url = text(section, key);
+        if !url.is_empty() {
+            detail = detail.text(" · ").child(super::view::link(url, label));
+        }
+    }
+    detail
+}
+
+/// The array at `key` of an entry, or none.
+fn list_of(entry: &Value, key: &str) -> Vec<Value> {
+    entry
+        .get(key)
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
 }
 
 /// The mesh as one figure: how many machines the runtime knows, and where no runtime is
@@ -709,7 +833,7 @@ mod tests {
     fn every_source_is_named_and_the_queue_waits_for_its_own_route() {
         let repo = SyntheticRepository::new(Shape::default()).expect("a synthetic repository");
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, "0.0.0-test").main.render();
         for s in FIRST_PAINT.iter().filter(|s| **s != REPOSITORY) {
             assert!(html.contains(s.capability), "{} is not named", s.capability);
         }
@@ -724,7 +848,7 @@ mod tests {
     fn the_first_figures_are_decided_where_no_server_runs() {
         let repo = SyntheticRepository::new(Shape::default()).expect("a synthetic repository");
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, "0.0.0-test").main.render();
         let cite = "read from health.report /repository";
         let at = html
             .find(cite)
@@ -888,6 +1012,174 @@ mod tests {
         assert!(releases_panel(&none, &version, Some(ROWS))
             .render()
             .contains("Nothing has been released yet."));
+    }
+
+    /// The changelog the repository publishes, as `release.changelog` answers it.
+    fn committed_changelog() -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/generated/changelog.json");
+        serde_json::from_str(&std::fs::read_to_string(path).expect("the committed changelog"))
+            .expect("a changelog")
+    }
+
+    fn stable(version: &str) -> Answer {
+        answer(
+            RELEASES,
+            serde_json::json!({ "latest": { "version": version }, "releases": [] }),
+        )
+    }
+
+    /// Behind the newest stable, the panel lists exactly the released sections of the
+    /// changelog above the running version and up to the stable one, each with its counts
+    /// and the links the changelog carries; the unreleased section and older ones are out.
+    #[test]
+    fn the_panel_lists_the_sections_between_the_running_build_and_the_stable() {
+        let log = committed_changelog();
+        let sections = log["sections"].as_array().expect("sections");
+        let versions: Vec<&str> = sections
+            .iter()
+            .filter(|s| s["unreleased"] != true)
+            .filter_map(|s| s["version"].as_str())
+            .collect();
+        assert!(versions.len() >= 3, "{versions:?}");
+        let (newest, running, oldest) = (versions[0], versions[2], versions[versions.len() - 1]);
+        let changelog = answer(CHANGELOG, log.clone());
+        let html = whats_new_panel(&stable(newest), &changelog, running, None).render();
+        assert!(html.contains("What is new"), "{html}");
+        assert!(html.contains("2 release(s) behind"), "{html}");
+        for shown in &versions[..2] {
+            assert!(html.contains(&format!("v{shown}<")), "{shown}: {html}");
+        }
+        for out in [running, oldest] {
+            assert!(
+                !html.contains(&format!("v{out}<")),
+                "{out} is not newer: {html}"
+            );
+        }
+        let first = &sections[0];
+        let notes = first["notes_url"].as_str().expect("a notes link");
+        assert!(
+            html.contains(&format!("href=\"{notes}\">notes</a>")),
+            "{html}"
+        );
+        let compare = first["compare_url"].as_str().expect("a compare link");
+        assert!(
+            html.contains(&format!("href=\"{compare}\">compare</a>")),
+            "{html}"
+        );
+        let first_group = &first["groups"][0];
+        assert!(
+            html.contains(&format!(
+                "{} {}",
+                first_group["heading"].as_str().unwrap(),
+                first_group["changes"].as_array().unwrap().len()
+            )),
+            "{html}"
+        );
+    }
+
+    /// A newer stable than the changelog holds anything for, a cut list and a section with
+    /// nothing to link are each said as what they are.
+    #[test]
+    fn the_panel_says_how_many_it_cuts_and_what_a_section_lacks() {
+        let section = |v: &str| serde_json::json!({ "version": v, "date": "2026-01-01T00:00:00Z" });
+        let changelog = answer(
+            CHANGELOG,
+            serde_json::json!({ "sections": [
+                { "version": "9.9.9", "unreleased": true },
+                section("3.0.0"), section("2.0.0"), section("1.0.0"), section("not-a-version")
+            ]}),
+        );
+        let html = whats_new_panel(&stable("3.0.0"), &changelog, "0.5.0", Some(1)).render();
+        assert!(
+            html.contains("v3.0.0<") && !html.contains("v2.0.0<"),
+            "{html}"
+        );
+        assert!(html.contains("3 release(s) behind"), "{html}");
+        assert!(html.contains("The first 1 of 3"), "{html}");
+        assert!(html.contains("no change recorded"), "{html}");
+        assert!(
+            !html.contains("v9.9.9") && !html.contains(">notes<"),
+            "{html}"
+        );
+        let gap = whats_new_panel(&stable("4.0.0"), &changelog, "3.0.0", None).render();
+        assert!(gap.contains("0 release(s) behind"), "{gap}");
+        assert!(
+            gap.contains(
+                "The changelog holds no section between this build and the newest stable."
+            ),
+            "{gap}"
+        );
+    }
+
+    /// At the newest stable the panel says so and leads to that release's notes; past it,
+    /// it says the build is ahead; neither draws a list.
+    #[test]
+    fn the_panel_says_up_to_date_only_when_it_is() {
+        let log = committed_changelog();
+        let newest = log["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["unreleased"] != true)
+            .expect("a release")
+            .clone();
+        let version = newest["version"].as_str().unwrap();
+        let changelog = answer(CHANGELOG, log);
+        let html = whats_new_panel(&stable(version), &changelog, version, Some(ROWS)).render();
+        assert!(
+            html.contains(&format!("Up to date with {version}.")),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!(
+                "href=\"{}\">Notes of {version}</a>",
+                newest["notes_url"].as_str().unwrap()
+            )),
+            "{html}"
+        );
+        assert!(!html.contains("mj-ui-timeline"), "{html}");
+        let ahead = whats_new_panel(&stable("0.1.0"), &changelog, version, Some(ROWS)).render();
+        assert!(
+            ahead.contains("is ahead of the newest stable, 0.1.0."),
+            "{ahead}"
+        );
+        assert!(!ahead.contains("Up to date"), "{ahead}");
+        assert!(
+            !ahead.contains(">Notes of"),
+            "no section for 0.1.0 means no link: {ahead}"
+        );
+    }
+
+    /// An unreadable stable, a running version that is no version, a stable that is no
+    /// version and a source that could not answer are never drawn as up to date.
+    #[test]
+    fn the_panel_never_draws_what_it_could_not_observe_as_up_to_date() {
+        let changelog = answer(CHANGELOG, serde_json::json!({ "sections": [] }));
+        let none = answer(RELEASES, serde_json::json!({ "releases": [] }));
+        let cases = [
+            whats_new_panel(&none, &changelog, "1.0.0", Some(ROWS)).render(),
+            whats_new_panel(&stable("1.0.0"), &changelog, "dev", Some(ROWS)).render(),
+            whats_new_panel(&stable("latest"), &changelog, "1.0.0", Some(ROWS)).render(),
+        ];
+        for html in &cases {
+            assert!(html.contains("not observed"), "{html}");
+            assert!(html.contains("What is new was not observed here"), "{html}");
+            assert!(!html.contains("Up to date"), "{html}");
+        }
+        assert!(cases[2].contains("`latest`, is no version"), "{}", cases[2]);
+        let mut failed = answer(CHANGELOG, serde_json::json!({}));
+        failed.value = Err("the changelog could not be composed".into());
+        let html = whats_new_panel(&stable("1.0.0"), &failed, "1.0.0", Some(ROWS)).render();
+        assert!(html.contains("could not be composed"), "{html}");
+        assert!(!html.contains("Up to date"), "{html}");
+        let mut no_releases = none.clone();
+        no_releases.value = Err("the distribution could not be read".into());
+        let html = whats_new_panel(&no_releases, &changelog, "1.0.0", None).render();
+        assert!(
+            html.contains("could not be read") && !html.contains("Up to date"),
+            "{html}"
+        );
     }
 
     /// A machine says whether it is this one, and each of its runtimes is its own liveness

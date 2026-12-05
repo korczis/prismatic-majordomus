@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d2dc4883a4b0f71d1c0d48767b54d1573b55d16afb7b72975b34ad934f15b5ad",
+    "fingerprint": "15f96e70b47ff0495f622f825c1a1fa6e543a471393426264f805e2204ff9ecb",
     "summary": {
-      "total": 4285,
+      "total": 4287,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4047,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4047
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4057
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4105,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1421,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "71a60acf88a992a9b0e8707251268487518b79bd7ba23310efc1ef17aeabacf5",
+    "fingerprint": "8ac40b997c632b2c32556df1e4b62dc941e0417848421bb433ed1f074044337d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1421,
+      "issue": 1422,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157187
+        "bytes": 157334
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130190,6 +130190,17 @@
         "bytes": 2113
       },
       {
+        "uri": "majordomus://issue/I5054",
+        "kind": "issue",
+        "identity": "I5054",
+        "title": "The /ui dashboard says what is new between the running build and the newest stable release",
+        "description": "Add a What is new panel to the /ui dashboard, beside Releases, derived from release.changelog filtered to the released sections above the running version and up to the newest stable that distribution.releases names.",
+        "path": ".ai/repo/project/issues/I5054.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2450
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -145115,6 +145126,14 @@
         "bytes": 6732
       },
       {
+        "uri": "majordomus://test/test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "kind": "test",
+        "identity": "test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "path": "test/cases/5054_the_dashboard_says_what_is_new.sh",
+        "source_class": "case",
+        "bytes": 8615
+      },
+      {
         "uri": "majordomus://test/test/cases/5055_the_mesh_decides_by_consensus.sh",
         "kind": "test",
         "identity": "test/cases/5055_the_mesh_decides_by_consensus.sh",
@@ -147488,7 +147507,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1421
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147650,7 +147669,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",

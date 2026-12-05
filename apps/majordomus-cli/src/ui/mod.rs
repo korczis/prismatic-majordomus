@@ -470,7 +470,7 @@ impl Ui {
         kiosk: bool,
     ) -> shell::View {
         match path {
-            "" | PREFIX => dashboard::screen(ctx),
+            "" | PREFIX => dashboard::screen(ctx, self.version),
             idd::ROUTE => idd::screen(ctx, query),
             roadmap::ROUTE => roadmap::screen(ctx, query),
             work::ROUTE => work::screen(ctx, query),
@@ -478,7 +478,7 @@ impl Ui {
             prs::ROUTE => prs::screen(ctx, query),
             mesh::ROUTE => mesh::screen(ctx, query),
             peers::ROUTE => peers::screen(ctx, &self.assets.url(peers::LIB)),
-            delivery::ROUTE => delivery::screen(ctx),
+            delivery::ROUTE => delivery::screen(ctx, self.version),
             deployments::ROUTE => deployments::screen(ctx),
             command::ROUTE => command::screen(ctx, query),
             capabilities::ROUTE => capabilities::screen(ctx, query),
@@ -794,7 +794,7 @@ mod tests {
             .expect("a synthetic repository");
         let ctx = repo.context().expect("a context");
         for (route, view) in [
-            (PREFIX, dashboard::screen(&ctx)),
+            (PREFIX, dashboard::screen(&ctx, "0.0.0-test")),
             (
                 idd::ROUTE,
                 idd::screen(&ctx, &[("intent".into(), "no-such-intent".into())]),
@@ -820,7 +820,7 @@ mod tests {
                 mesh::screen(&ctx, &[("node".into(), "nowhere".into())]),
             ),
             (peers::ROUTE, peers::screen(&ctx, "/ui/assets/live.js")),
-            (delivery::ROUTE, delivery::screen(&ctx)),
+            (delivery::ROUTE, delivery::screen(&ctx, "0.0.0-test")),
             (
                 evidence::ROUTE,
                 evidence::screen(&ctx, &[("claim".into(), "no-such-claim".into())]),
