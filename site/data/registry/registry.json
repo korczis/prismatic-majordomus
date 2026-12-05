@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "78934cbd2fad843b88d241e996672429675dc58630262e9e6881343c5d9aaa1c",
+    "fingerprint": "15f96e70b47ff0495f622f825c1a1fa6e543a471393426264f805e2204ff9ecb",
     "summary": {
-      "total": 4279,
+      "total": 4287,
       "builtin": 240,
-      "declarative": 4039,
+      "declarative": 4047,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4039
+        "resource": 4047
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4049
+        "implemented": 4057
       },
       "mcp_tools": 220,
-      "mcp_resources": 4097,
+      "mcp_resources": 4105,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 172,
+        "capabilities": 173,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1417,
+        "capabilities": 1422,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 194,
+        "capabilities": 195,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "40fc7a38853fc20f74f94768a7f8c3ab2815ec8f56129717fb2c419195b09a99",
+    "fingerprint": "8ac40b997c632b2c32556df1e4b62dc941e0417848421bb433ed1f074044337d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 172,
+      "adr": 173,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1417,
+      "issue": 1422,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102818,12 +102818,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 194,
+      "rule": 195,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -105619,6 +105619,22 @@
           "release",
           "mesh",
           "runtime"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0246",
+        "kind": "adr",
+        "identity": "adr-0246",
+        "title": "The mesh decides by consensus; the owner is asked only what no record allows",
+        "description": "The mesh decides by consensus; the owner is asked only what no record allows",
+        "path": ".ai/repo/adrs/0246-the-mesh-decides-by-consensus.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 5195,
+        "tags": [
+          "mesh",
+          "governance",
+          "coordination"
         ]
       },
       {
@@ -109952,7 +109968,7 @@
         "title": "AGENTS.md",
         "path": "AGENTS.md",
         "source_class": "readme",
-        "bytes": 10482
+        "bytes": 10927
       },
       {
         "uri": "majordomus://document/CLAUDE.md",
@@ -109961,7 +109977,7 @@
         "title": "CLAUDE.md",
         "path": "CLAUDE.md",
         "source_class": "readme",
-        "bytes": 9771
+        "bytes": 10216
       },
       {
         "uri": "majordomus://document/CONTRIBUTING.md",
@@ -109979,7 +109995,7 @@
         "title": "GEMINI.md",
         "path": "GEMINI.md",
         "source_class": "readme",
-        "bytes": 9989
+        "bytes": 10434
       },
       {
         "uri": "majordomus://document/README.md",
@@ -110060,7 +110076,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7410
+        "bytes": 7677
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110438,7 +110454,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 116687
+        "bytes": 117976
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110519,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156775
+        "bytes": 157334
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130141,6 +130157,39 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I5016",
+        "kind": "issue",
+        "identity": "I5016",
+        "title": "A provisioning file the doctor may see but not read is unobservable, never owed",
+        "description": "`mesh build-cache provision`'s observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged `mesh doctor` never reports it as an owed provisioning change.",
+        "path": ".ai/repo/project/issues/I5016.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2731
+      },
+      {
+        "uri": "majordomus://issue/I5052",
+        "kind": "issue",
+        "identity": "I5052",
+        "title": "The Pages deploy asks for the runs that yielded to it when its own run ends",
+        "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+        "path": ".ai/repo/project/issues/I5052.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2364
+      },
+      {
+        "uri": "majordomus://issue/I5053",
+        "kind": "issue",
+        "identity": "I5053",
+        "title": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "description": "Add one declared homepage section, `mesh`, that says in the site's plain voice what the mesh gives a team: every machine one mesh out of the box, a hub to meet at, and a release followed only after its provenance checks out, and links the stable feature and the documentation pages.",
+        "path": ".ai/repo/project/issues/I5053.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2113
+      },
+      {
         "uri": "majordomus://issue/I5054",
         "kind": "issue",
         "identity": "I5054",
@@ -130150,6 +130199,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2450
+      },
+      {
+        "uri": "majordomus://issue/I5057",
+        "kind": "issue",
+        "identity": "I5057",
+        "title": "Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
+        "description": "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read.",
+        "path": ".ai/repo/project/issues/I5057.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4627
+      },
+      {
+        "uri": "majordomus://issue/I5058",
+        "kind": "issue",
+        "identity": "I5058",
+        "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+        "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+        "path": ".ai/repo/project/issues/I5058.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3892
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -133814,7 +133885,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 5754
+        "bytes": 6059
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -139147,6 +139218,23 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.the-mesh-decides-by-consensus@1",
+        "kind": "rule",
+        "identity": "project.the-mesh-decides-by-consensus@1",
+        "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+        "description": "The owner's order of 2026-12-05 (ADR 0246, amending ADR 0167). An order the owner gave, quoted verbatim where the work lives, is carried out by the mesh without asking the owner again. A peer that cannot proceed puts its blocker on the board or the mesh for the coordinator to route, never to the owner. Peers decide between themselves by one mesh review to all, where the inspected expiry of a 10-minute consent window with no objection is consent among peers only, recorded as its own outcome and never the owner's approval, a permission or a review verdict; an objection names the change it asks for. A seat whose claim is suspended for lack of progress, or that answered no direct ask within 15 minutes, is superseded for that work by the coordinator's nomination, and its exclusive claims stay its own. The owner is asked only for what no rule, record or standing order allows.",
+        "path": ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 8868,
+        "tags": [
+          "process",
+          "mesh",
+          "governance",
+          "coordination"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.the-projection-is-applied-at-landing@2",
         "kind": "rule",
         "identity": "project.the-projection-is-applied-at-landing@2",
@@ -142467,7 +142555,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 23493
+        "bytes": 24630
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -145046,6 +145134,14 @@
         "bytes": 8615
       },
       {
+        "uri": "majordomus://test/test/cases/5055_the_mesh_decides_by_consensus.sh",
+        "kind": "test",
+        "identity": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+        "path": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+        "source_class": "case",
+        "bytes": 4535
+      },
+      {
         "uri": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "kind": "test",
         "identity": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -147248,7 +147344,7 @@
       "identity": [
         "id"
       ],
-      "objects": 172
+      "objects": 173
     },
     {
       "name": "application",
@@ -147411,7 +147507,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1417
+      "objects": 1422
     },
     {
       "name": "knowledge",
@@ -147508,7 +147604,7 @@
         "id",
         "version"
       ],
-      "objects": 194
+      "objects": 195
     },
     {
       "name": "scope",
@@ -147573,7 +147669,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
