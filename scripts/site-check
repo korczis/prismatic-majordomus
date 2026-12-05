@@ -1754,6 +1754,24 @@ rm -f "$HOMEROWS"
 [ "$home_rc" = 0 ] || [ "$fails" != "$home_before" ] \
   || bad homepage "homepage-check exited $home_rc and $home_said; a failed run that recorded no failure has not passed"
 
+# 13h. every stable feature is visible on the built site: its page exists and the home page or
+# the features page links it (rule project.a-capability-exists-only-when-all-four-legs-hold,
+# the visible leg over the build). scripts/ci/existence-check is the judge and test/cases/5056
+# proves it. --site-only asks the built-site half alone (the structure job's gate judges the
+# rest, so no leg is counted twice); a CANNOT is relayed as itself and is not a pass.
+EXISTROWS="$(mktemp "${TMPDIR:-/tmp}/mj-existence.XXXXXX")"; exist_rc=0; exist_before="$fails"
+"$ROOT/scripts/ci/existence-check" --site "$PUB" --site-only > "$EXISTROWS" 2>&1 || exist_rc=$?
+while IFS= read -r line; do
+  case "$line" in
+    OK*|KNOWN*|NOTE*|existence:*) printf '%s\n' "$line" ;;
+    CANNOT*) printf '%s\n' "$line"; fails=$((fails+1)) ;;
+    *) printf 'FAIL existence  %s\n' "${line#FAIL existence  }"; fails=$((fails+1)) ;;
+  esac
+done < "$EXISTROWS"
+rm -f "$EXISTROWS"
+[ "$exist_rc" = 0 ] || [ "$fails" != "$exist_before" ] \
+  || bad existence "existence-check exited $exist_rc and printed no failure; a failed run that recorded no failure has not passed"
+
 # 13n. every page the build publishes is classified, and every content page carries the share
 # contract in its head: one title, description and canonical, the full Open Graph and Twitter
 # set with an image whose declared type and size are the asset's, a locale agreeing with its
