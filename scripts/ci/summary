@@ -36,13 +36,23 @@ out="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
   if [ -n "$REPORT" ] && [ -s "$REPORT" ]; then
     # A SKIP is neither a pass nor a failure (test/run.sh): counted on its own, never
     # folded into "failed", which is the only other bucket a non-`ok` row used to reach.
-    printf 'Suite: %s cases, %s failed, %s skipped, %s case-seconds; the slowest:\n\n' \
+    # Nor is a SLOW (I5011): a case that timed out twice on a runner measured slow is a
+    # slow-runner timeout, counted apart, and every case that needed a retry for the runner's
+    # sake (the fifth column says slow-runner) is listed, so a red run reads as the runner's.
+    printf 'Suite: %s cases, %s failed, %s skipped, %s slow-runner, %s case-seconds; the slowest:\n\n' \
       "$(wc -l < "$REPORT" | tr -d ' ')" \
-      "$(awk -F'\t' '$2 != "ok" && $2 != "SKIP"' "$REPORT" | wc -l | tr -d ' ')" \
+      "$(awk -F'\t' '$2 != "ok" && $2 != "SKIP" && $2 != "SLOW"' "$REPORT" | wc -l | tr -d ' ')" \
       "$(awk -F'\t' '$2 == "SKIP"' "$REPORT" | wc -l | tr -d ' ')" \
+      "$(awk -F'\t' '$2 == "SLOW"' "$REPORT" | wc -l | tr -d ' ')" \
       "$(awk -F'\t' '{ s += $3 } END { print s + 0 }' "$REPORT")"
     printf '| case | result | seconds | phase |\n|---|---|---|---|\n'
     LC_ALL=C sort -t "$(printf '\t')" -k3,3nr "$REPORT" | head -8 | awk -F'\t' '{ printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }'
     printf '\n'
+    if awk -F'\t' '$5 == "slow-runner" { found = 1 } END { exit !found }' "$REPORT"; then
+      printf 'Slow runner: these cases reached their bound on a runner measured slow and ran once more; SLOW is a slow-runner timeout, not a failure of the case:\n\n'
+      printf '| case | result | seconds | phase |\n|---|---|---|---|\n'
+      awk -F'\t' '$5 == "slow-runner" { printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }' "$REPORT"
+      printf '\n'
+    fi
   fi
 } >> "$out"

@@ -4830,6 +4830,12 @@ pub enum PrsCommand {
     Trains,
     /// One line for a session briefing: the last queue built in this checkout (open, by lane, the next merge, the starving), who holds the integration lease and whether it reaches across machines, the last merge, and the last refresh, failure or stale decision. Offline, decides no relation, and prints nothing where the forge was never observed
     Brief,
+    /// The CI queue janitor's decision over one snapshot of the forge's unfinished runs and open pull requests (`scripts/ci/release-path janitor` writes it): which superseded or duplicate pull-request runs are cancelled, which pull-request validates yield to a starved trunk, and which runs are kept, each with why. A pure read of the one file; nothing is cancelled here. Exit 12 when the snapshot cannot be read or is not one
+    Janitor {
+        /// The snapshot file, read against the working directory.
+        #[arg(long)]
+        snapshot: PathBuf,
+    },
     /// Prove the non-mutating cycle moves nothing: snapshot origin's refs, the open pull requests, the audit trail, the lease and the local refs, run refresh, plan, drain --dry-run and cleanup (listing), snapshot again and compare; the refresh's fetched mirrors must equal what origin serves. Exit 10 naming what moved. Takes no flag: there is nothing to turn on
     ProveDryRun,
 }
@@ -7261,6 +7267,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["prs", "brief"],
             setup: &[],
             expect: Expect::ExitCode(0),
+        }],
+    },
+    CommandExamples {
+        command: "prs janitor",
+        examples: &[ExampleDoc {
+            id: "prs-janitor-no-snapshot",
+            title: "The janitor decides over a snapshot, or not at all",
+            description: "The decision is a pure function of the snapshot its adapter wrote from the forge. A snapshot that is not there cannot be decided over, so it exits 12 and nothing is cancelled: the adapter, which is the one that acts, then touches nothing and says why.",
+            argv: &["prs", "janitor", "--snapshot", "no-such-snapshot.json"],
+            setup: &[],
+            expect: Expect::ExitCode(12),
         }],
     },
     CommandExamples {
