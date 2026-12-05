@@ -294,6 +294,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5052; they may not run concurrently |
+| WARN | `scope_conflict` | `I2826` | shares test/cases with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares scripts/ci/mesh-lab-evidence with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3993; they may not run concurrently |
@@ -303,5 +304,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares docs/generated with I4895; they may not run concurrently |

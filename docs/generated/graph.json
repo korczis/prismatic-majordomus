@@ -90201,7 +90201,9 @@
             "site/data/manifesto.toml",
             "site/i18n/cs/memory"
           ],
-          "serves": [],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
           "slug": "the-homepage-tells-the-mesh",
           "updated_at": "2026-12-05",
           "validation": [
@@ -90271,7 +90273,7 @@
           "evidence_required": [
             "5055_the_mesh_decides_by_consensus"
           ],
-          "milestone": "the-mesh-is-operated-from-one-page",
+          "milestone": "landing-survives-any-session",
           "non_scope": [
             "A reader that enforces the two windows in code (the vacant seat offered, I3912); until it exists they are not policy keys",
             "Changing pull request 3438; its escalation is noted here and in the rule",
@@ -90291,7 +90293,6 @@
             "test/cases/5055_the_mesh_decides_by_consensus.sh"
           ],
           "serves": [
-            "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work",
             "landing-survives-any-session#vacant-seat-is-taken"
           ],
           "slug": "the-mesh-decides-by-consensus",
@@ -163824,7 +163825,7 @@
       },
       {
         "source": "majordomus://issue/I5058",
-        "target": "majordomus://milestone/the-mesh-is-operated-from-one-page",
+        "target": "majordomus://milestone/landing-survives-any-session",
         "kind": "belongs_to"
       },
       {
