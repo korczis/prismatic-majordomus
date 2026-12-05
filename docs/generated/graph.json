@@ -90131,6 +90131,136 @@
         }
       },
       {
+        "id": "majordomus://issue/I5052",
+        "kind": "issue",
+        "label": "I5052",
+        "summary": "The Pages deploy asks for the runs that yielded to it when its own run ends",
+        "route": "/cockpit/objects/issue/i5052",
+        "source": ".ai/repo/project/issues/I5052.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "pages.yml has a resume job with if: always(), a timeout, actions: write and pull-requests: write, running release-path resume --self",
+            "Case 3027 passes on the change and fails on a pages.yml without the job",
+            "After merge, a Pages run's end re-requests the validates that yielded to it, observed on a real run"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "scripts/ci/release-path resume runs at the end of every non-pull-request validate run and from release-path.yml's schedule. pages.yml has no job that asks.",
+          "depends_on": [],
+          "evidence_required": [
+            "pages_deploy_resumes_yielded_runs_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Changing what yields or when the schedule fires"
+          ],
+          "objective": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5052.yaml",
+            ".github/workflows/pages.yml",
+            ".ai/repo/ci/release-path.yaml",
+            "docs/CI.md sentence owed after I2639 lands (its holder owns the file)",
+            "test/cases/3027_the_release_path_goes_first.sh"
+          ],
+          "serves": [],
+          "slug": "the-deploy-resumes-what-yielded-to-it",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5053",
+        "kind": "issue",
+        "label": "I5053",
+        "summary": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "route": "/cockpit/objects/issue/i5053",
+        "source": ".ai/repo/project/issues/I5053.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/ci/homepage-check passes with `mesh` in the declared order",
+            "scripts/site-check passes within its budgets",
+            "The Czech homepage renders the section translated"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
+          "depends_on": [],
+          "evidence_required": [
+            "homepage_mesh_section_rendered"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "docs/MESH.md",
+            "Raising any homepage or copy budget"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5053.yaml",
+            "site/templates/index.html",
+            "site/data/homepage.toml",
+            "site/data/manifesto.toml",
+            "site/i18n/cs/memory"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-homepage-tells-the-mesh",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "scripts/site-check",
+            "scripts/ci/homepage-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5057",
+        "kind": "issue",
+        "label": "I5057",
+        "summary": "Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
+        "route": "/cockpit/objects/issue/i5057",
+        "source": ".ai/repo/project/issues/I5057.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "a_dashboard_read_starts_no_process",
+            "one_forge_observer_holds_the_mesh"
+          ],
+          "milestone": "the-mesh-is-operated-from-one-page",
+          "non_scope": [
+            "The views, tabs and rendering of mesh top and its ratatui port (I5042, pull request 3427, owner p4)",
+            "The live stream and Rhai views over the folded read (I5044) and the TUI-specific rules (I5045)",
+            "apps/majordomus-cli/src/mesh/top and commands/mesh_top.rs, which pull request 3427 rewrites",
+            "Asking the forge from more than one node at a time"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5057.yaml",
+            "apps/majordomus-cli/src/mesh/telemetry",
+            "apps/majordomus-cli/src/capability/builtin/mesh_telemetry.rs",
+            "docs/MONITOR.md"
+          ],
+          "serves": [
+            "the-mesh-is-operated-from-any-device#reads-any-linked-runtime"
+          ],
+          "slug": "telemetry-is-journaled-once",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::telemetry",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5058",
         "kind": "issue",
         "label": "I5058",
@@ -90149,7 +90279,7 @@
           "evidence_required": [
             "5055_the_mesh_decides_by_consensus"
           ],
-          "milestone": "the-mesh-is-operated-from-one-page",
+          "milestone": "landing-survives-any-session",
           "non_scope": [
             "A reader that enforces the two windows in code (the vacant seat offered, I3912); until it exists they are not policy keys",
             "Changing pull request 3438; its escalation is noted here and in the rule",
@@ -90169,7 +90299,6 @@
             "test/cases/5055_the_mesh_decides_by_consensus.sh"
           ],
           "serves": [
-            "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work",
             "landing-survives-any-session#vacant-seat-is-taken"
           ],
           "slug": "the-mesh-decides-by-consensus",
@@ -164601,13 +164730,43 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5052",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5052",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5053",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5053",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5057",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5057",
+        "target": "majordomus://milestone/the-mesh-is-operated-from-one-page",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5058",
         "target": "kind:issue",
         "kind": "is_a"
       },
       {
         "source": "majordomus://issue/I5058",
-        "target": "majordomus://milestone/the-mesh-is-operated-from-one-page",
+        "target": "majordomus://milestone/landing-survives-any-session",
         "kind": "belongs_to"
       },
       {
@@ -178212,8 +178371,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4786,
-      "edges": 10835,
+      "nodes": 4789,
+      "edges": 10841,
       "acyclic": false,
       "truncated": false
     }
