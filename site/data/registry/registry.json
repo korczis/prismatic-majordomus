@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6d4cfed80232942deecba36e26132975db706368719582206ee3a08af6fdf4bb",
+    "fingerprint": "8372dbfb0ab7919ae743e5e67d4f89d36a2e18252ef2677446903a1bb9019f8a",
     "summary": {
-      "total": 4286,
+      "total": 4285,
       "builtin": 240,
-      "declarative": 4046,
+      "declarative": 4045,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4046
+        "resource": 4045
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4056
+        "implemented": 4055
       },
       "mcp_tools": 220,
-      "mcp_resources": 4104,
+      "mcp_resources": 4103,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1422,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9cd4b07ff77c6d13da85b7eeff6ff86cca59ae5f05a71a1ca02ecc95b3fb2117",
+    "fingerprint": "2a52a93d1c46dcb464f2b449c2f956788c6b913df9c797d4d76a7266bfebb43e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1422,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157229
+        "bytes": 157188
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -126054,17 +126054,6 @@
         "bytes": 5289
       },
       {
-        "uri": "majordomus://issue/I4201",
-        "kind": "issue",
-        "identity": "I4201",
-        "title": "A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
-        "description": "Add one test to apps/majordomus-cli/src/http/follow.rs, a_follower_whose_heartbeat_cannot_be_written_ends. A Follower on its own repository with no writer, refresh an hour away and heartbeat 5 ms writes to a Sink that refuses only the stream.heartbeat frame, so the heartbeat is the write that fails and the follower returns through the break after `if !alive`.",
-        "path": ".ai/repo/project/issues/I4201.yaml",
-        "section": "project",
-        "source_class": "issue",
-        "bytes": 2724
-      },
-      {
         "uri": "majordomus://issue/I4203",
         "kind": "issue",
         "identity": "I4203",
@@ -129692,7 +129681,7 @@
         "path": ".ai/repo/project/issues/I4856.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3397
+        "bytes": 3467
       },
       {
         "uri": "majordomus://issue/I4857",
@@ -147499,7 +147488,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1422
+      "objects": 1421
     },
     {
       "name": "knowledge",

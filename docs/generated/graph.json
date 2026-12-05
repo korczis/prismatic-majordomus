@@ -72625,45 +72625,6 @@
         }
       },
       {
-        "id": "majordomus://issue/I4201",
-        "kind": "issue",
-        "label": "I4201",
-        "summary": "A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
-        "route": "/cockpit/objects/issue/i4201",
-        "source": ".ai/repo/project/issues/I4201.yaml",
-        "facts": {
-          "acceptance_criteria": [
-            "cargo test --lib http::follow:: passes with the new test",
-            "With the heartbeat break removed, the new test does not return (it is killed at its bound)",
-            "coverage-differential reports follow.rs:673-674 covered"
-          ],
-          "created_at": "2026-10-24",
-          "depends_on": [],
-          "desired_state": "The heartbeat break (follow.rs:673-674 at d4aeafdd2ec) is covered on every run. With the break removed, the new test never returns, so a regression there cannot pass.",
-          "evidence_required": [
-            "heartbeat_failure_ends_the_follower"
-          ],
-          "milestone": "test-evidence",
-          "non_scope": [
-            "The follower's behaviour, which is unchanged",
-            "The existing timing-dependent tests"
-          ],
-          "parallel_safe": true,
-          "priority": "p1",
-          "profile": "implementation",
-          "scope": [
-            ".ai/repo/project/issues/I4201.yaml",
-            "apps/majordomus-cli/src/http/follow.rs"
-          ],
-          "serves": [],
-          "slug": "a-follower-ends-where-its-heartbeat-fails",
-          "updated_at": "2026-12-05",
-          "validation": [
-            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- http::follow::"
-          ]
-        }
-      },
-      {
         "id": "majordomus://issue/I4203",
         "kind": "issue",
         "label": "I4203",
@@ -88103,9 +88064,7 @@
         "source": ".ai/repo/project/issues/I4856.yaml",
         "facts": {
           "created_at": "2026-11-29",
-          "depends_on": [
-            "I4201"
-          ],
+          "depends_on": [],
           "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
           "evidence_required": [
             "the_follower_heartbeat_branch_lands_or_retires"
@@ -158918,16 +158877,6 @@
         "kind": "belongs_to"
       },
       {
-        "source": "majordomus://issue/I4201",
-        "target": "kind:issue",
-        "kind": "is_a"
-      },
-      {
-        "source": "majordomus://issue/I4201",
-        "target": "majordomus://milestone/test-evidence",
-        "kind": "belongs_to"
-      },
-      {
         "source": "majordomus://issue/I4203",
         "target": "kind:issue",
         "kind": "is_a"
@@ -163166,11 +163115,6 @@
         "source": "majordomus://issue/I4856",
         "target": "kind:issue",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://issue/I4856",
-        "target": "majordomus://issue/I4201",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://issue/I4856",
@@ -177169,8 +177113,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4769,
-      "edges": 10774,
+      "nodes": 4768,
+      "edges": 10771,
       "acyclic": false,
       "truncated": false
     }
