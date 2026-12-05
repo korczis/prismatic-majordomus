@@ -103,7 +103,8 @@ pj_issue I0005 M000
   || note "attaching evidence to I0005 failed"
 git add -A >/dev/null 2>&1; git commit -qm "I0005 active" >/dev/null 2>&1
 before_records="$(records)"; before_ledger="$(cksum < "$L")"
-expect_exit 10 env MAJORDOMUS_BIN="$S/no-such-executable" "$MJ" plan "done" I0005 || fail=1
+expect_exit 12 env MAJORDOMUS_BIN="$S/no-such-executable" "$MJ" plan "done" I0005 || fail=1
+expect_grep 'no-such-executable is not an executable' || fail=1
 expect_grep 'the runtime that moves an issue is not built' || fail=1
 printf '#!/bin/sh\nprintf %s\n' "'{\"output\":{\"to\":\"DONE\"}}'" > "$S/answers-only"; chmod +x "$S/answers-only"
 expect_exit 0 env MAJORDOMUS_BIN="$S/answers-only" "$MJ" plan "done" I0005 || fail=1
@@ -150,6 +151,50 @@ expect_grep 'jq is not installed' || fail=1
 
 expect_exit 0 "$MJ" plan "done" I0005 || fail=1
 [ "$(pj_status I0005)" = DONE ] || note "ACTIVE I0005 done through the executable is $(pj_status I0005)"
+
+# ---------------------------------------------------------------- the resolver's executable (I5050)
+# `plan done` runs the executable every command of this tree runs (mj_rust_resolve, ADR 0224).
+# On 2026-12-05 it refused in a fresh worktree where every other command answered through the
+# installed release of the tree's generation. Here MAJORDOMUS_BIN is unset and the tree's own
+# executable is missing (CARGO_TARGET_DIR names an empty directory, which also leaves no
+# sibling worktree to ask): a release stamped with this tree's commit answers and is named on
+# stderr; one stamped with another commit does not, and done exits 12 with the resolver's
+# reason and writes nothing. The release is a stand-in that hands its words to $RB.
+mkdir -p "$S/empty-target" "$S/versions/9.9.9/bin"
+REL="$S/versions/9.9.9/bin/majordomus"
+# shellcheck disable=SC2016 # the words are the script's, expanded where it runs
+{ printf '#!/bin/sh\n'; printf '[ "$1" = --version ] && { echo "majordomus 9.9.9"; exit 0; }\n'
+  printf '"%s" "$@"\n' "$RB"; } > "$REL"; chmod +x "$REL"
+stamp() { printf '{\n  "schema": "majordomus/build/v1",\n  "version": "9.9.9",\n  "commit": "%s"\n}\n' "$1" > "$S/versions/9.9.9/RELEASE.json"; }
+released() { env -u MAJORDOMUS_BIN -u MAJORDOMUS_BIN_COMMIT -u CARGO_BUILD_TARGET_DIR \
+  CARGO_TARGET_DIR="$S/empty-target" MAJORDOMUS_INSTALLED_BIN="$REL" "$@"; }
+for i in I0006 I0007; do
+  pj_issue "$i" M000
+  "$MJ" plan start "$i" >/dev/null 2>&1 || note "plan start $i failed"
+  "$MJ" plan evidence "$i" --covers proof --type test --command true --result ok >/dev/null 2>&1 \
+    || note "attaching evidence to $i failed"
+done
+git add -A >/dev/null 2>&1; git commit -qm "I0006 and I0007 active" >/dev/null 2>&1
+stamp "$(git -C "$ROOT" rev-parse HEAD)"
+expect_exit 0 released "$MJ" plan "done" I0006 || fail=1
+expect_grep "plan done: .* is missing; answering through the installed release $REL" || fail=1
+expect_grep 'plan: I0006 DONE' || fail=1
+[ "$(pj_status I0006)" = DONE ] || note "I0006 done through a release of this generation is $(pj_status I0006)"
+# the same resolver brings `start` its executable for the mesh claim (lib/common.sh)
+# shellcheck disable=SC2016 # the words are the script's, expanded where it runs
+[ "$(released bash -c '. "$1/lib/common.sh"; MJ_HOME="$1"; MJ_LIB_DIR="$1/lib"
+       mj_mesh_task_bin && printf %s "$MJ_MESH_BIN"' _ "$ROOT" 2>/dev/null)" = "$REL" ] \
+  || note "the mesh claim of start does not take the release of this generation"
+git add -A >/dev/null 2>&1; git commit -qm "I0006 done" >/dev/null 2>&1
+before_records="$(records)"; before_ledger="$(cksum < "$L")"
+stamp 0000000000000000000000000000000000000000
+expect_exit 12 released "$MJ" plan "done" I0007 || fail=1
+expect_grep "is not of this tree's generation" || fail=1
+expect_grep 'run: just build' || fail=1
+expect_grep 'the runtime that moves an issue is not built' || fail=1
+[ "$(records)" = "$before_records" ] || note "a done no executable answered changed a record"
+[ "$(cksum < "$L")" = "$before_ledger" ] || note "a done no executable answered appended to the ledger"
+[ "$(pj_status I0007)" = ACTIVE ] || note "a done no executable answered moved I0007 to $(pj_status I0007)"
 
 [ "$fail" = 0 ] || exit 1
 echo "    done requires a started issue in both engines: READY, CANCELLED and DONE are refused and write nothing; the shell's done is the capability's"

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "12e8ed122ac9093a12fa2edbd4dbff46c87a9ee545eb3e0cd3dace4a56b0f27f",
+  "fingerprint": "b8c5c97de535142d10ed87f2ac70ce540560f7513febe424fd5f1ae29f02b782",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -2703,8 +2703,8 @@
             "cockpit": true,
             "docs": true
           },
-          "claims": 9,
-          "tested": 9,
+          "claims": 10,
+          "tested": 10,
           "use_cases": 5
         },
         {
@@ -3031,6 +3031,12 @@
           "test": "test/cases/84_distribution_model.sh"
         },
         {
+          "id": "installer-installs-what-the-host-can-load",
+          "claim": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+          "status": "guaranteed",
+          "test": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
+        },
+        {
           "id": "installer-verifies-before-installing",
           "claim": "The installer verifies an artifact's digest and inspects its archive before anything is unpacked, and any failure leaves the previous installation working",
           "status": "guaranteed",
@@ -3229,8 +3235,8 @@
       ],
       "counts": {
         "features": 7,
-        "claims": 35,
-        "tested": 35,
+        "claims": 36,
+        "tested": 36,
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
@@ -3239,7 +3245,7 @@
       },
       "evidence": {
         "claims": {
-          "guaranteed": 35
+          "guaranteed": 36
         },
         "modules": {}
       }
@@ -3514,7 +3520,7 @@
         },
         {
           "name": "claim",
-          "objects": 251
+          "objects": 252
         }
       ],
       "rule_refs": [
@@ -3787,11 +3793,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 325,
+        "mcp_resources": 326,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 318,
+        "objects": 319,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7624,15 +7630,15 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 173
+          "objects": 174
         },
         {
           "name": "knowledge",
-          "objects": 242
+          "objects": 249
         },
         {
           "name": "document",
-          "objects": 363
+          "objects": 364
         }
       ],
       "rule_refs": [
@@ -7905,11 +7911,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 781,
+        "mcp_resources": 790,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 778,
+        "objects": 787,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13014,6 +13020,7 @@
         "distribution-canonical-model",
         "install-command-is-derived",
         "installer-verifies-before-installing",
+        "installer-installs-what-the-host-can-load",
         "personal-layer-changes-nothing-shared",
         "release-is-complete-or-absent",
         "legacy-migration",
@@ -13271,6 +13278,12 @@
           "test": "test/cases/85_installer.sh"
         },
         {
+          "id": "installer-installs-what-the-host-can-load",
+          "claim": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+          "status": "guaranteed",
+          "test": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
+        },
+        {
           "id": "personal-layer-changes-nothing-shared",
           "claim": "A layer installed with --personal is one person's own in a shared repository: it changes no tracked file, no .gitignore line and nothing git status shows, and the command that makes the claim verifies it",
           "status": "guaranteed",
@@ -13363,13 +13376,13 @@
         "enforced_rules": 4,
         "docs": 3,
         "adrs": 2,
-        "claims": 9,
+        "claims": 10,
         "use_cases": 5,
         "moments": 2
       },
       "evidence": {
         "claims": {
-          "guaranteed": 9
+          "guaranteed": 10
         },
         "modules": {
           "behaviorally_verified": 1,
@@ -13790,15 +13803,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 122
+          "objects": 124
         },
         {
           "name": "issue",
-          "objects": 1425
+          "objects": 1462
         },
         {
           "name": "intent",
-          "objects": 48
+          "objects": 50
         },
         {
           "name": "gap",
@@ -13806,7 +13819,7 @@
         },
         {
           "name": "critique",
-          "objects": 44
+          "objects": 46
         }
       ],
       "rule_refs": [
@@ -14004,11 +14017,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1648,
+        "mcp_resources": 1691,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1645,
+        "objects": 1688,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -16941,8 +16954,8 @@
           "cockpit",
           "docs"
         ],
-        "proven": 9,
-        "claims": 9
+        "proven": 10,
+        "claims": 10
       },
       {
         "id": "planning",
@@ -17861,7 +17874,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (173)",
+        "title": "adr (174)",
         "features": [
           "knowledge"
         ]
@@ -17889,7 +17902,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (251)",
+        "title": "claim (252)",
         "features": [
           "declare-once"
         ]
@@ -17910,7 +17923,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (44)",
+        "title": "critique (46)",
         "features": [
           "planning"
         ]
@@ -17959,21 +17972,21 @@
       },
       {
         "id": "intent",
-        "title": "intent (48)",
+        "title": "intent (50)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1425)",
+        "title": "issue (1462)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (242)",
+        "title": "knowledge (249)",
         "features": [
           "knowledge"
         ]
@@ -17987,7 +18000,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (122)",
+        "title": "milestone (124)",
         "features": [
           "planning"
         ]
@@ -19026,39 +19039,39 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4289,
+    "capabilities": 4345,
     "builtin": 240,
-    "declarative": 4049,
+    "declarative": 4105,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4107,
+    "mcp_resources": 4163,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4049,
+    "objects": 4105,
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 251,
+      "claim": 252,
       "command": 32,
       "context": 39,
-      "critique": 44,
+      "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
-      "issue": 1425,
-      "knowledge": 242,
+      "intent": 50,
+      "issue": 1462,
+      "knowledge": 249,
       "mesh-declaration": 1,
-      "milestone": 122,
+      "milestone": 124,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -19069,7 +19082,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 733,
       "use-case": 50,
       "workspace": 1
     },
@@ -19087,7 +19100,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 233,
+    "declared": 234,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -19673,6 +19686,12 @@
         "supported": false
       },
       "install-command-is-derived": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "installer-installs-what-the-host-can-load": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

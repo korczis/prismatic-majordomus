@@ -635,9 +635,10 @@ mj_recover_strays() {
   # shellcheck source=rust_bin.sh
   # shellcheck disable=SC1091
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  [ -x "$bin" ] || mj_die "$MJ_EX_CONTRACT" \
-    "recover: the runtime that classifies a stray file is not built, and nothing here decides it a second time (build it: just build)"
+  # the executable every command of this tree runs (ADR 0224, I5050): the tree's own when
+  # current, else the installed release of its generation or a sibling worktree's build
+  bin="$(mj_rust_resolve "$MJ_HOME" 'recover: ')" || mj_die "$MJ_EX_CONTRACT" \
+    "recover: the runtime that classifies a stray file is not built (no executable answers for this tree, as said above), and nothing here decides it a second time (build it: just build)"
   command -v jq >/dev/null 2>&1 || mj_die "$MJ_EX_CONTRACT" \
     "recover: jq is not installed, so the runtime's verdicts cannot be read here (brew install jq)"
 
