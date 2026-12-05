@@ -83790,7 +83790,6 @@
             "With no allocator reachable the finding says unverified"
           ],
           "created_at": "2026-11-15",
-          "current_state": "plan validate judges ids against the records in the tree; the commit hook runs plan validate; neither asks the allocator.",
           "depends_on": [],
           "evidence_required": [
             "case_a_reserved_issue_id_is_refused_locally"
@@ -83806,7 +83805,7 @@
             "test/cases/4616_a_reserved_issue_id_is_refused_locally.sh"
           ],
           "slug": "a-reserved-issue-id-is-refused-locally",
-          "updated_at": "2026-11-15",
+          "updated_at": "2026-12-04",
           "validation": [
             "bash test/run.sh 4616_a_reserved_issue_id_is_refused_locally"
           ]
@@ -90040,6 +90039,178 @@
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision",
             "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5019",
+        "kind": "issue",
+        "label": "I5019",
+        "summary": "knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant",
+        "route": "/cockpit/objects/issue/i5019",
+        "source": ".ai/repo/project/issues/I5019.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "For each of transcript, messages, assistant, completion and response, a curated note whose body has a prose line beginning with that word and a space passes `majordomus knowledge check`",
+            "The same five lines in promote evidence pass `majordomus knowledge promote`",
+            "A body or evidence carrying `assistant: ...`, `messages:` or a role/content pair is still refused by both check and promote",
+            "A refusal names the file and the line number of the line it judged a turn",
+            "knowledge observe and the transcript skip of the scan use the same definition, with no second copy of the pattern"
+          ],
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_prose_line_is_not_a_conversation"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Dropping the transcript refusal (project.never-store-transcripts stands)",
+            "Case-insensitive widening of the trigger words"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5019.yaml",
+            "lib/knowledge.sh",
+            "test/cases/5019_a_prose_line_is_not_a_conversation.sh"
+          ],
+          "serves": [],
+          "slug": "a-prose-line-is-not-a-conversation",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 5019_a_prose_line_is_not_a_conversation",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5020",
+        "kind": "issue",
+        "label": "I5020",
+        "summary": "skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking `mesh allocate`",
+        "route": "/cockpit/objects/issue/i5020",
+        "source": ".ai/repo/project/issues/I5020.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture skill that says to take the highest issue file plus one yields a `hand-numbered-id` finding naming the skill, the file and the line",
+            "A fixture skill that takes its number from `majordomus mesh allocate` yields no such finding",
+            "A fixture skill that surveys the refs and passes the result as `--at-least` to the allocator yields no such finding",
+            "The finding is a warning and its remedy names the allocate command",
+            "This repository's active skills and workflows yield no `hand-numbered-id` finding"
+          ],
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_skill_that_hand_numbers_an_id_is_flagged"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Refusing the id itself at plan validate and the commit hook, which is I4616",
+            "Per-prefix id patterns of an adopter, which is I4679"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5020.yaml",
+            "apps/majordomus-cli/src/skill/mod.rs",
+            ".ai/repo/project/issues/README.md",
+            "test/cases/5020_a_skill_that_hand_numbers_an_id_is_flagged.sh"
+          ],
+          "serves": [],
+          "slug": "a-skill-that-hand-numbers-an-id-is-flagged",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 5020_a_skill_that_hand_numbers_an_id_is_flagged",
+            "majordomus skills verify",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5021",
+        "kind": "issue",
+        "label": "I5021",
+        "summary": "worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record",
+        "route": "/cockpit/objects/issue/i5021",
+        "source": ".ai/repo/project/issues/I5021.yaml",
+        "facts": {
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "case_migrate_moves_only_the_current_worktree"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "The canonical path derivation itself (project.worktree-topology)",
+            "Moving ephemeral session checkouts, which stays behind --include-ephemeral"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5021.yaml",
+            "apps/majordomus-cli/src/worktree/migrate.rs",
+            "apps/majordomus-cli/src/commands/worktree.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/capability/builtin/worktree.rs",
+            "lib/check.sh",
+            "docs/WORKTREES.md",
+            "test/cases/5021_migrate_moves_only_the_current_worktree.sh"
+          ],
+          "serves": [],
+          "slug": "migrate-moves-only-the-current-worktree",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 5021_migrate_moves_only_the_current_worktree",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5022",
+        "kind": "issue",
+        "label": "I5022",
+        "summary": "worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit",
+        "route": "/cockpit/objects/issue/i5022",
+        "source": ".ai/repo/project/issues/I5022.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a declared pattern `<type>/<one id>-<slug>`, `worktree create feature/I0001-I0002-two-ids` is refused before any branch or directory exists, naming the pattern",
+            "`worktree create feature/I0001-two-ids` under the same declaration succeeds",
+            "An existing branch and a branch taken up from the remote are not judged by the declaration",
+            "With no declaration, worktree create behaves exactly as before",
+            "The MCP worktree.create capability gives the same refusal as the command, through the shared service and no second check"
+          ],
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "case_worktree_create_checks_the_branch_pattern"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "The base a new branch starts from, which is I4684",
+            "Reading or parsing an adopter's own hook scripts: the declaration is the contract",
+            "Renaming existing branches"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5022.yaml",
+            "apps/majordomus-cli/src/worktree/service.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "share/allow/policy.txt",
+            "docs/WORKTREES.md",
+            "test/cases/5022_worktree_create_checks_the_branch_pattern.sh"
+          ],
+          "serves": [],
+          "slug": "worktree-create-checks-the-branch-pattern",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 5022_worktree_create_checks_the_branch_pattern",
+            "majordomus plan validate"
           ]
         }
       },
@@ -163769,6 +163940,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5019",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5019",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5020",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5020",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5021",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5021",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5022",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5022",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5052",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177155,8 +177366,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4770,
-      "edges": 10773,
+      "nodes": 4774,
+      "edges": 10781,
       "acyclic": false,
       "truncated": false
     }
