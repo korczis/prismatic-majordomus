@@ -109,9 +109,9 @@ serve_up serve.out serve.err || exit 1
 # what the changelog holds above this build and up to the stable, read from the changelog
 want="$(jq -r '.sections[] | select(.unreleased != true) | .version' api.json \
   | while IFS= read -r v; do
-      [ "$(printf '%s\n%s\n' "$running" "$v" | sort -V | tail -1)" = "$v" ] && [ "$v" != "$running" ] \
-        && [ "$(printf '%s\n%s\n' 99.0.0 "$v" | sort -V | head -1)" = "$v" ] && echo "$v"
-    done | sort -V | tr '\n' ' ')"
+      [ "$(printf '%s\n%s\n' "$running" "$v" | LC_ALL=C sort -V | tail -1)" = "$v" ] && [ "$v" != "$running" ] \
+        && [ "$(printf '%s\n%s\n' 99.0.0 "$v" | LC_ALL=C sort -V | head -1)" = "$v" ] && echo "$v"
+    done | LC_ALL=C sort -V | tr '\n' ' ')"
 [ "$want" = "50.0.0 99.0.0 " ] || { echo "    the changelog's sections between $running and 99.0.0 are '$want', not 50.0.0 and 99.0.0"; exit 1; }
 judge_behind page.html 2 "$want" 0.1.0 || exit 1
 notes="$(jq -r '.sections[] | select(.version == "99.0.0") | .notes_url' api.json)"
