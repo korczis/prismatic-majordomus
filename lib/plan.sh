@@ -541,15 +541,17 @@ mj_plan_transition() {
 # is one more caller of it, as lib/recover.sh is of recover.orphans. What stays here is the
 # command line's contract: a refusal for missing evidence exits 10 and names each token still
 # owed — the capability's sentence counts them, its hint is how that refusal is told apart — and
-# every other refusal exits 15 with the capability's own sentence.
+# every other refusal exits 15 with the capability's own sentence. The executable is the one
+# every command of this tree runs, from mj_rust_resolve (ADR 0224, I5050): the tree's own when
+# current, else the installed release of the tree's generation or a sibling worktree's build,
+# said on stderr; when none answers, exit 12 after the resolver's reason.
 mj_plan_done() {
   local id="$1" bin share out rc=0 code msg need missing=""
   # shellcheck source=rust_bin.sh
   # shellcheck disable=SC1091
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  [ -x "$bin" ] || mj_die "$MJ_EX_CONTRACT" \
-    "plan done: the runtime that moves an issue is not built at $bin, and nothing here moves it a second time (build it: bin/majordomus-cli --help)"
+  bin="$(mj_rust_resolve "$MJ_HOME" 'plan done: ')" || mj_die "$MJ_EX_MISSING" \
+    "plan done: the runtime that moves an issue is not built (no executable answers for this tree, as said above), and nothing here moves $id a second time"
   command -v jq >/dev/null 2>&1 || mj_die "$MJ_EX_CONTRACT" \
     "plan done: jq is not installed, so the runtime's answer cannot be read here (brew install jq)"
   # the repository's own distribution when it has one, else the tool's (as lib/recover.sh does)
