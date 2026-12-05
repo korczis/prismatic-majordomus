@@ -64,7 +64,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3162` | shares lib/knowledge.sh with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4806; they may not run concurrently |
-| WARN | `scope_conflict` | `I3162` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3162` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares lib/knowledge.sh with I3166; they may not run concurrently |
@@ -129,8 +128,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares site/content/guarantees with I4866; they may not run concurrently |
-| WARN | `scope_conflict` | `I3163` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3163` | shares apps/majordomus-cli/src/ui/knowledge.rs with I4896; they may not run concurrently |
@@ -152,7 +149,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3166` | shares apps/majordomus-cli/src/capability/builtin/knowledge_base.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares lib/knowledge.sh with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares lib/context.sh with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I3166` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3166` | shares apps/majordomus-cli/src/ui/knowledge.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4337` | shares .ai/repo/project/issues/I3974.yaml with I4357; they may not run concurrently |

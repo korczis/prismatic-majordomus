@@ -37391,6 +37391,8 @@
             "A projection committed without any change to its canonical inputs is still refused as outside the scope",
             "A path outside both the scope and the declared projection set is refused exactly as before"
           ],
+          "completed_at": "2026-12-05T02:43:25Z",
+          "completed_event": "sha256:e4e8a3c1ab1b7afdf62b9f57183292babae6a359bee69f195e5ebcab18824b58",
           "created_at": "2026-10-09",
           "evidence_required": [
             "projection_admitted_case"
@@ -37412,11 +37414,15 @@
             "test/cases"
           ],
           "slug": "a-tasks-scope-admits-what-its-derive-writes",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-05T02:42:10Z",
+          "started_event": "sha256:fc3389359b707703bcdaeb20a34d06884e116361a28ba1b681e3338fe5127617",
+          "updated_at": "2026-12-05T02:43:25Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the cases this issue adds>"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:42:53Z",
+          "verified_event": "sha256:615bbad0ffbd98c4bc9e41da21acbf05925fb5d11d6192dcbcb6407d2193336b"
         }
       },
       {
@@ -39709,6 +39715,8 @@
             "MAJORDOMUS_HTTP_HOST=127.0.0.1 keeps an enrolled machine on loopback",
             "A mesh query in a checkout with no executable of its generation is answered by the installed release and says so; a mesh command is refused with exit 12"
           ],
+          "completed_at": "2026-12-05T02:45:19Z",
+          "completed_event": "sha256:7ec7900cd2c3b7b41740fe5965cf915600c6e39a4f348098d3ad178b0bbd577d",
           "created_at": "2026-10-10",
           "depends_on": [],
           "evidence_required": [
@@ -39741,11 +39749,15 @@
             "README.md"
           ],
           "slug": "a-mesh-server-is-reachable-by-its-peers",
-          "updated_at": "2026-11-22",
+          "started_at": "2026-12-05T02:43:57Z",
+          "started_event": "sha256:684e1f3b017e3c290590e8e9c6a93bd8e4e83786a5cebde452fdb2ae37085406",
+          "updated_at": "2026-12-05T02:45:19Z",
           "validation": [
             "bin/majordomus plan validate",
             "bash test/run.sh 4654_an_enrolled_machine_binds_the_mesh_facing_interface 4655_a_mesh_read_does_not_wait_on_a_build 992_the_local_bind_is_the_machines_to_name"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:44:45Z",
+          "verified_event": "sha256:afa63961dcf24543609d46afaea11b2d418bf3408b946ab446fe27b265a55641"
         }
       },
       {
@@ -44380,6 +44392,8 @@
             "self update --apply installs the stable release through install.sh and the new launcher reports it",
             "A downgrade, a pre-release and an unlisted version are refused with the reason"
           ],
+          "completed_at": "2026-12-05T02:41:41Z",
+          "completed_event": "sha256:080f7df0dce720b16c4b0354935f5105f14a746898bfd14cd2c6dfe07d343cca",
           "created_at": "2026-10-14",
           "current_state": "self update --check and --apply exist (case 2720); --check also reports the follower of ADR 0235 and its last round.",
           "depends_on": [],
@@ -44404,11 +44418,15 @@
             "test/cases"
           ],
           "slug": "self-update-wraps-the-installer",
-          "updated_at": "2026-11-22",
+          "started_at": "2026-12-05T02:39:35Z",
+          "started_event": "sha256:8b5febc4f723a74f0ef45de2debd5b037d368eae19334e51389cee2a20323377",
+          "updated_at": "2026-12-05T02:41:41Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 85_installer <the case this issue adds>"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:41:08Z",
+          "verified_event": "sha256:e63f71587e6254c98b0529b8d25eca380111c9266eb0cc6e5631a6acf71b0c73"
         }
       },
       {
@@ -44424,6 +44442,8 @@
             "A pinned node and a node with follow: off are left alone, and say so in mesh doctor",
             "A mesh announcement naming a version the metadata does not list changes nothing"
           ],
+          "completed_at": "2026-12-05T02:52:43Z",
+          "completed_event": "sha256:87c9d0645a0dbb25eba4314ac0b4f64eab94bd078dab0647891e071c0d7f824a",
           "created_at": "2026-10-14",
           "depends_on": [
             "I2720",
@@ -44452,11 +44472,15 @@
             "test/cases"
           ],
           "slug": "a-node-follows-the-stable-pointer",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-05T02:50:14Z",
+          "started_event": "sha256:b6c7bb717eb4bc25a83dafdb988c92229bd147562652437e409ead9c720668d4",
+          "updated_at": "2026-12-05T02:52:43Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
           ],
+          "verified_at": "2026-12-05T02:51:48Z",
+          "verified_event": "sha256:304beae44f781dcee79e39b67bd34d0e577ed6bd12fcb192bf55d94538ce7c43",
           "why": "ADR 0161. On 2026-10-14 v0.25.0 reached the five mesh nodes only after one session upgraded each by hand, and v0.26.0 sat on the stable pointer while every node ran 0.25.0."
         }
       },
@@ -44518,6 +44542,8 @@
             "mesh peers prints each runtime's version and follow setting",
             "mesh doctor names a node more than one release behind the stable pointer"
           ],
+          "completed_at": "2026-12-05T02:47:30Z",
+          "completed_event": "sha256:facabe9b42ea469be6ec77254cb7491ef1163b71045a503d430ce469707a0456",
           "created_at": "2026-10-14",
           "depends_on": [],
           "desired_state": "Runtime info on the mesh carries version and follow; mesh peers and the Cockpit show them; mesh doctor and the dashboard show rollout progress per release.",
@@ -44536,11 +44562,15 @@
             "test/cases"
           ],
           "slug": "the-mesh-shows-the-rollout",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-05T02:45:50Z",
+          "started_event": "sha256:6425ea52428a622bbcba3ac7086e1f09aaca643cc08f6ba51b7172a94da0e826",
+          "updated_at": "2026-12-05T02:47:30Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh <the case this issue adds>"
           ],
+          "verified_at": "2026-12-05T02:46:52Z",
+          "verified_event": "sha256:151229d3cd976be8933d764596d7a320f8175942866e4996618abfde2bc5e7e8",
           "why": "ADR 0161. On 2026-10-14 the primary checkout's server was a 0.21.0 debug build beside a 0.25.0 CLI, and nothing on the board said so."
         }
       },
@@ -46800,6 +46830,7 @@
             "scripts/derive in a worktree with MERGE_HEAD present exits non-zero before stage A and names MERGE_HEAD",
             "The same derive after the merge is committed runs as before"
           ],
+          "cancelled": true,
           "created_at": "2026-10-21",
           "depends_on": [],
           "evidence_required": [
@@ -46818,7 +46849,7 @@
             ".ai/repo/project/issues/I2863.yaml"
           ],
           "slug": "a-derive-does-not-run-mid-merge",
-          "updated_at": "2026-10-21",
+          "updated_at": "2026-12-01",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -68843,6 +68874,8 @@
             "homepage-check fails when the built title lowercases or rewords the sentence",
             "The Czech homepage's title, description and og:description are Czech, and site-translate reach names the page each new key reaches"
           ],
+          "completed_at": "2026-12-01T18:43:05Z",
+          "completed_event": "sha256:e1f076f5d9b60edff09e2382ff5e095db5072d5b192b7b3ba644a5285f8bb553",
           "created_at": "2026-10-22",
           "depends_on": [
             "I3134"
@@ -68865,12 +68898,16 @@
             "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
           ],
           "slug": "the-homepage-title-says-the-sentence-in-every-language",
-          "updated_at": "2026-10-22T05:42:22Z",
+          "started_at": "2026-12-01T18:38:51Z",
+          "started_event": "sha256:c81871a150de31aa30ba34ebf479b86e77fa339a8ff40e9b801ee044cb43419a",
+          "updated_at": "2026-12-01T18:43:05Z",
           "validation": [
             "scripts/ci/homepage-check",
             "bash test/run.sh 333_homepage_narrative",
             "scripts/site-translate reach --lang cs --against origin/master"
-          ]
+          ],
+          "verified_at": "2026-12-01T18:40:08Z",
+          "verified_event": "sha256:071e69ba3cc94c0c1f3f1f89aea740c684143d3932831074e992f1db6bb7fda9"
         }
       },
       {
@@ -69665,6 +69702,8 @@
             "On a branch the audit is skipped after a failed earlier step; on integration/* it runs unless the job was cancelled",
             "Every case that reads .github/workflows/validate.yml passes"
           ],
+          "completed_at": "2026-10-30T19:05:17Z",
+          "completed_event": "sha256:dee6b0ff1e4d79ed97754d26b4b91ea8e2f3f7afc26a693e465f9e96e0303546",
           "created_at": "2026-10-22",
           "current_state": "The ui job runs the warm-screen budget, then `scripts/ui audit --report`, which checks the bar, audits every page, and fails at the end when the bar is stale.",
           "depends_on": [],
@@ -69685,7 +69724,9 @@
             ".ai/repo/project/issues/I3931.yaml"
           ],
           "slug": "the-ui-bar-is-judged-before-the-audit",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-10-30T19:04:38Z",
+          "started_event": "sha256:43d41922b310a80b5af36d4b838c96d6f9f083524b5a3c3b3eb3cd462330e6fd",
+          "updated_at": "2026-10-30T19:05:17Z",
           "validation": [
             "bash test/run.sh $(grep -lE 'validate\\\\.yml' test/cases/*.sh | sed 's#test/cases/##; s/\\\\.sh$//')",
             "actionlint .github/workflows/validate.yml"
@@ -69879,6 +69920,8 @@
             "Every case that reads .github/workflows/validate.yml passes, and actionlint is clean",
             "The next master run's pages-live passes without a rerun, or names a deploy that is slower than the heavy jobs"
           ],
+          "completed_at": "2026-10-30T19:06:30Z",
+          "completed_event": "sha256:da8ec428ee3ddd1ed1b3a5bdb6d4e9991fe2675c8be3d0804b7fcfb5fc6c3391",
           "created_at": "2026-10-22",
           "current_state": "The pages job needs only plan, so it starts in the first wave beside about nineteen jobs and its wait expires while the deploy is still queued behind them.",
           "depends_on": [],
@@ -69900,7 +69943,9 @@
             ".ai/repo/project/issues/I3936.yaml"
           ],
           "slug": "the-pages-gate-waits-behind-the-heavy-jobs",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-10-30T19:05:43Z",
+          "started_event": "sha256:79e6d53ebeb92e5f0409dbe15f3690a621ff432d497d8a9d0978fce092c2d5d1",
+          "updated_at": "2026-10-30T19:06:30Z",
           "validation": [
             "actionlint .github/workflows/validate.yml"
           ]
@@ -70262,6 +70307,8 @@
             "Case 10 with the argument measurement names no input-list argument as NEAR",
             "generate-site-data --check passes on the unchanged tree: source.json is byte-identical"
           ],
+          "completed_at": "2026-12-01T18:42:32Z",
+          "completed_event": "sha256:9d0dbb7b2c186d25b6dbcdb2bcf1011b839e286d0cadea48fb7158f5a629fdff",
           "created_at": "2026-10-23",
           "current_state": "Line 2006 of scripts/generate-site-data passes the whole newline-separated input list as one --arg.",
           "depends_on": [],
@@ -70283,10 +70330,14 @@
             ".ai/repo/project/issues/I3945.yaml"
           ],
           "slug": "the-inputs-list-reaches-jq-through-a-file",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-01T18:39:22Z",
+          "started_event": "sha256:908373060bd45a50bf1bcc4ccb435255f1a36b7ace8737d5b3623f6dd4a219b9",
+          "updated_at": "2026-12-01T18:42:32Z",
           "validation": [
             "bash test/run.sh 10_site_data 51_derived_artifacts_committed"
-          ]
+          ],
+          "verified_at": "2026-12-01T18:40:53Z",
+          "verified_event": "sha256:6080b69a3e8b1addc29b493e9d105d348a154a59283d11a0887859363327488a"
         }
       },
       {
@@ -85747,6 +85798,8 @@
             "An environment that sets MAJORDOMUS_REQUIRE_PROVENANCE=0 does not weaken the follower",
             "A manual self update without verifiable provenance installs and says it verified the checksum only"
           ],
+          "completed_at": "2026-12-05T02:49:45Z",
+          "completed_event": "sha256:aeebd002a130f96005a899237d4578c636e09850af75485b26a0bb652643b4f6",
           "created_at": "2026-11-25",
           "depends_on": [
             "I2720",
@@ -85770,14 +85823,18 @@
             "docs/DISTRIBUTION.md"
           ],
           "slug": "an-unattended-follower-requires-provenance",
+          "started_at": "2026-12-05T02:48:05Z",
+          "started_event": "sha256:c6b3f1f87f490da507ddf7f68a7a25e815728d299d35466f3bcb0e9f2e030c34",
           "traces": [
             "https://github.com/korczis/prismatic-majordomus/pull/3110"
           ],
-          "updated_at": "2026-11-28",
+          "updated_at": "2026-12-05T02:49:45Z",
           "validation": [
             "majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 85_installer <the case this issue adds>"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:49:13Z",
+          "verified_event": "sha256:a412081a228cf85d19d930589c3367fd84952f50d31f7468a11bc68085f76f7f"
         }
       },
       {
@@ -87143,6 +87200,8 @@
         "route": "/cockpit/objects/issue/i4816",
         "source": ".ai/repo/project/issues/I4816.yaml",
         "facts": {
+          "completed_at": "2026-12-05T02:31:43Z",
+          "completed_event": "sha256:10b682b737e662430ded1d18cd58703d73e835399d6f454faae80a8ad7ecf8af",
           "created_at": "2026-11-28",
           "evidence_required": [
             "hub_service_written_by_a_capability_test"
@@ -87166,12 +87225,16 @@
             ".ai/repo/project/issues/I2722.yaml"
           ],
           "slug": "the-hub-runs-as-a-service",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-05T02:29:02Z",
+          "started_event": "sha256:b3085b60a5b81b64c469b24f57294d06211a1c5ca617dca096ad07fbdd7b1381",
+          "updated_at": "2026-12-05T02:31:43Z",
           "validation": [
             "bin/majordomus plan validate",
             "env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::hub_service",
             "MJ_TEST_JOBS=4 bash test/run.sh 4783_the_hub_service_is_written_by_a_capability"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:30:56Z",
+          "verified_event": "sha256:80615da5cee0ecb81293c20e919fec77f62504f5071fb163293658edf0c12517"
         }
       },
       {
@@ -88407,6 +88470,8 @@
         "route": "/cockpit/objects/issue/i4866",
         "source": ".ai/repo/project/issues/I4866.yaml",
         "facts": {
+          "completed_at": "2026-12-05T02:27:50Z",
+          "completed_event": "sha256:b11ef8ba9bd9327fbe5e6385c4c0938b2511e7710f01201b805935a36abc6a43",
           "created_at": "2026-11-29",
           "depends_on": [],
           "evidence_required": [
@@ -88433,11 +88498,15 @@
           ],
           "serves": [],
           "slug": "the-coverage-runner-frees-its-disk",
-          "updated_at": "2026-11-30",
+          "started_at": "2026-12-05T02:24:32Z",
+          "started_event": "sha256:eadb3c93bc4aaad251c8be0dcb6e591240743d0e1a97e1f9d12495bfbeab3578",
+          "updated_at": "2026-12-05T02:27:50Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 132_coverage_differential 536_the_coverage_gate_names_the_failing_test 26_ci_wiring 94_ci_plan",
             "scripts/ci/english-only-check"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:26:09Z",
+          "verified_event": "sha256:2f62023ef375f7aa41ece101767cfed489e01c6a10079f24d0a6e3a8afae24c6"
         }
       },
       {
@@ -88448,6 +88517,8 @@
         "route": "/cockpit/objects/issue/i4869",
         "source": ".ai/repo/project/issues/I4869.yaml",
         "facts": {
+          "completed_at": "2026-12-05T02:34:32Z",
+          "completed_event": "sha256:d959c866a81fae1232939c2a1277b7bce4d454c0a302fa1aa7711b65589941dd",
           "created_at": "2026-11-29",
           "depends_on": [],
           "evidence_required": [
@@ -88487,12 +88558,16 @@
             "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
           ],
           "slug": "every-page-carries-its-share-contract",
-          "updated_at": "2026-11-29",
+          "started_at": "2026-12-05T02:32:28Z",
+          "started_event": "sha256:fe84004ad9414def58aad8f206ff1fe0729d38d8ea6999a4316e1a4e4ecc7b7e",
+          "updated_at": "2026-12-05T02:34:32Z",
           "validation": [
             "node --test scripts/lib/share-check.test.mjs",
             "bash test/run.sh 4864_every_page_carries_its_share_contract",
             "scripts/site-build && scripts/site-check"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:33:54Z",
+          "verified_event": "sha256:64bf168a1db2c5c6a0b92ee91d4cd3b405363579a7e832e79155fa5f8f7440b6"
         }
       },
       {
@@ -88722,6 +88797,8 @@
             "Every finding of the review has a fixture that is refused, and the clean fixture tree still passes",
             "case 4864 fails when validate.yml's site job stops running scripts/site-check"
           ],
+          "completed_at": "2026-12-05T02:36:48Z",
+          "completed_event": "sha256:f8e3ebb7f2ea1f69f336a2808ebc22f8df112ee41e0d45b8df9d69c1ad5780a2",
           "created_at": "2026-11-30",
           "depends_on": [
             "I4869"
@@ -88750,11 +88827,15 @@
             "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
           ],
           "slug": "the-share-gate-has-no-holes",
-          "updated_at": "2026-11-30",
+          "started_at": "2026-12-05T02:35:10Z",
+          "started_event": "sha256:7b24bb7b0b013b1b2a762b7068e896da55e0a6207017563d7355081068e72ba4",
+          "updated_at": "2026-12-05T02:36:48Z",
           "validation": [
             "node --test scripts/lib/share-check.test.mjs",
             "bash test/run.sh 4864_every_page_carries_its_share_contract"
-          ]
+          ],
+          "verified_at": "2026-12-05T02:36:06Z",
+          "verified_event": "sha256:9b237f8ce6a1999157e38fdf093d28dab00c797a2d01aff484a25e624cfe6485"
         }
       },
       {
