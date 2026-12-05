@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "fb8b2d5c6b68100bfebbd3b5fdbd09e0c7d5e73e",
+  "commit": "23c5d3176836281ba30383bb088eec19adb3a635",
   "source_version": "1.5.0",
-  "registry_fingerprint": "d2dc4883a4b0f71d1c0d48767b54d1573b55d16afb7b72975b34ad934f15b5ad"
+  "registry_fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49"
  },
  "counts": {
-  "pages": 6934,
-  "capabilities": 4285,
+  "pages": 6942,
+  "capabilities": 4289,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4103,
+  "mcp_resources": 4107,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1421
+   "count": 1425
   },
   {
    "kind": "knowledge",
@@ -17151,6 +17151,30 @@
    "route": "/cs/plan/i5016/",
    "title": "I5016 — A provisioning file the doctor may see but not read is unobservable, never owed",
    "description": "mesh build-cache provision's observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged mesh doctor never reports it as an owed provisioning change.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5019/",
+   "title": "I5019 — knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant",
+   "description": "The transcript test of the knowledge store matches what marks a turn of a conversation, a speaker label (messages:, assistant:, response: at the start of a line) or a transcript structure (a role/content pair), and no longer a bare trigger word followed by a space, so a wrapped paragraph of a curated note passes knowledge check and knowledge promote, while a real transcript is still refused by both.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5020/",
+   "title": "I5020 — skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking mesh allocate",
+   "description": "majordomus skills verify reports a finding, naming the skill, the file and the line, when an active skill instructs a worker to derive a new issue, case or ADR number from the files or refs it can see (the highest id plus one, the last file of a sorted listing, the next free number) and does not route the number through majordomus mesh allocate or plan.allocate; so the prevention reaches the instruction that produces the collision, where I4616 refuses the collision after it is written.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5021/",
+   "title": "I5021 — worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record",
+   "description": "majordomus worktree migrate run inside a linked worktree moves that worktree alone; the other misplaced worktrees are listed with the command that would move them (--all, or --only <branch>) and left where they are. Under --all, a worktree with a live mesh session, a live claim or a peer attached to its server is blocked with the holder named. A worktree that does move takes its working state with it: its active task record, its open session record and its mesh session and claims name the new path, so every lifecycle command works there at once.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5022/",
+   "title": "I5022 — worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit",
+   "description": "A repository can declare the shape of its branch names in its policy, and majordomus worktree create (command and the worktree.create capability) checks a new branch against that declaration before it creates anything, refusing with the pattern and the part that failed; so a name the repository's own commit-msg or pre-push hook will refuse is refused where it is chosen, not after work has been done in the worktree.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35778,6 +35802,30 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5019/",
+   "title": "I5019 — knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant",
+   "description": "The transcript test of the knowledge store matches what marks a turn of a conversation, a speaker label (messages:, assistant:, response: at the start of a line) or a transcript structure (a role/content pair), and no longer a bare trigger word followed by a space, so a wrapped paragraph of a curated note passes knowledge check and knowledge promote, while a real transcript is still refused by both.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5020/",
+   "title": "I5020 — skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking mesh allocate",
+   "description": "majordomus skills verify reports a finding, naming the skill, the file and the line, when an active skill instructs a worker to derive a new issue, case or ADR number from the files or refs it can see (the highest id plus one, the last file of a sorted listing, the next free number) and does not route the number through majordomus mesh allocate or plan.allocate; so the prevention reaches the instruction that produces the collision, where I4616 refuses the collision after it is written.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5021/",
+   "title": "I5021 — worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record",
+   "description": "majordomus worktree migrate run inside a linked worktree moves that worktree alone; the other misplaced worktrees are listed with the command that would move them (--all, or --only <branch>) and left where they are. Under --all, a worktree with a live mesh session, a live claim or a peer attached to its server is blocked with the holder named. A worktree that does move takes its working state with it: its active task record, its open session record and its mesh session and claims name the new path, so every lifecycle command works there at once.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5022/",
+   "title": "I5022 — worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit",
+   "description": "A repository can declare the shape of its branch names in its policy, and majordomus worktree create (command and the worktree.create capability) checks a new branch against that declaration before it creates anything, refusing with the pattern and the part that failed; so a name the repository's own commit-msg or pre-push hook will refuse is refused where it is chosen, not after work has been done in the worktree.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5052/",
    "title": "I5052 — The Pages deploy asks for the runs that yielded to it when its own run ends",
    "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
@@ -39857,7 +39905,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit fb8b2d5c6b68100bfebbd3b5fdbd09e0c7d5e73e: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 23c5d3176836281ba30383bb088eec19adb3a635: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
