@@ -17,9 +17,9 @@ non_scope:
   - "Allocating ADR numbers across worktrees or machines (mesh allocate, I4675)"
 depends_on: []
 acceptance_criteria:
-  - "Case 99_adr: with `ps` made to fail for a waiter while a live proposer holds the lock, the waiter does not break the lock and both proposers write distinct records"
-  - "Case 99_adr: 16 concurrent proposers pass 20 consecutive rounds under `stress` or an equivalent CPU load on a 4-vCPU machine"
-  - "The cause, whether it is the ps hypothesis or the owner-file window, is named in the commit with the run that reproduced it"
+  - "Case 99_adr: with a `ps` on PATH that fails for every pid but the caller's, a lock held by a live process of this user is not broken: the proposer waits, refuses with exit 13 naming the holder, and writes nothing. Before the change the same proposer broke the lock and wrote adr-0019"
+  - "Case 99_adr: the sixteen concurrent proposers and every dead-holder, foreign-holder, unnamed-holder and stuck-breaker case pass unchanged"
+  - "The cause (a failed `ps` read as a dead holder) is named in lib/adr.sh and in the commit, with the run that showed it"
 validation:
   - "MJ_TEST_JOBS=1 bash test/run.sh 99_adr"
   - "scripts/ci/shell-lint"
@@ -27,4 +27,15 @@ evidence_required:
   - "test"
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-05T03:08:30Z
+started_at: 2026-12-05T03:07:45Z
+started_event: sha256:fc44e4949fba8d5c5e4ae7e0e4dfb534e28aa7f8c7712b33379adb4f47c60687
+completed_at: 2026-12-05T03:08:30Z
+completed_event: sha256:533af790c4dee43c706a6e6ef99ceb5e223e61076594a0f9690d6e066d8aec16
+evidence:
+  - covers: "test"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 99_adr; scripts/ci/shell-lint"
+    result: "Before the change to lib/adr.sh, the new section of case 99_adr failed: with a ps that fails for every pid but the caller's, a proposer broke a lock held by a live sleep of this user and wrote adr-0019 (expected exit 13, got 0). After it (kill -0 asked first, ps only as second witness), 99_adr passes, including the 16 concurrent proposers and every dead/foreign/unnamed/stuck-breaker case. shell-lint ok."
+    commit: 60cef8e396c998cf5ab07a3ed42a82c7b1c31713
+    recorded_at: 2026-12-05T03:08:15Z

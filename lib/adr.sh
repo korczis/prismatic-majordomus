@@ -568,8 +568,11 @@ mj_adr_high_water() {
 # What it takes from that helper is that a lock can outlive its holder. A proposer killed
 # between mkdir and release leaves the directory behind, and every later proposer would wait
 # out its budget and refuse until a person removed it. A lock is broken only when its owner is
-# provably dead: the owner file names this host, and `ps -p` — which answers for any user's
-# process, where `kill -0` fails on a live process it may not signal — finds no such pid.
+# provably dead: the owner file names this host, `kill -0` cannot signal its pid, and `ps -p`
+# — which answers for any user's process, where `kill -0` fails on a live process it may not
+# signal — finds no such pid either. Neither witness alone is enough: a `ps` that could not
+# run reads as "no such process" (I5041), and `kill -0` reads another user's live holder as
+# gone.
 # Anything less certain is waited on and refused: a lock with no owner file (taken by an older
 # version, or by a proposer that died in the instant between mkdir and writing it), a lock
 # whose owner is on another host, and a lock on a system where `ps -p` cannot be shown to work.
@@ -641,7 +644,16 @@ mj_adr_lock_release() {
   fi
   rmdir "$lock.break" 2>/dev/null || true
 }
-# 0 when the owner file names this host and a pid `ps -p` finds no process for, 1 otherwise
+# 0 when the owner file names this host and a pid that neither `kill -0` can signal nor
+# `ps -p` can find, 1 otherwise.
+#
+# `kill -0` is asked first, and a holder it can signal is alive whatever `ps` says (I5041).
+# It is a builtin, so it never forks: on a saturated runner a `ps` that could not be spawned
+# fails exactly as one that found no process, and a live holder's lock was broken on that
+# answer alone (master 1bec8ef9f83, validate run 47363743162: "adr-0013 was taken while this
+# proposer held the identity lock"). A proposer's lock is held by a process of the same user,
+# which `kill -0` always reaches; `ps -p` stays as the second witness for a holder of another
+# user, which `kill -0` cannot signal while it lives.
 mj_adr_lock_owner_dead() {
   local host pid
   # stderr is redirected before the input: the holder may release at any moment, and a
@@ -649,6 +661,7 @@ mj_adr_lock_owner_dead() {
   read -r host pid 2>/dev/null < "$1/owner" \
     && [ "$host" = "$(mj_adr_host)" ] \
     && case "$pid" in ''|*[!0-9]*) false ;; *) true ;; esac \
+    && ! kill -0 "$pid" 2>/dev/null \
     && ps -p "$$" >/dev/null 2>&1 \
     && ! ps -p "$pid" >/dev/null 2>&1
 }

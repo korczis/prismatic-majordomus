@@ -112,6 +112,35 @@ told="$(cat "$T"/propose.*.out | sed -n 's/^proposed: \(adr-[0-9]*\) .*/\1/p' | 
 [ ! -e .ai/repo/adrs/.id.lock ] || { echo "    the identity lock was left behind:"; ls -la .ai/repo/adrs/.id.lock; exit 1; }
 [ ! -e .ai/repo/adrs/.id.lock.break ] || { echo "    the break lock was left behind"; exit 1; }
 
+# ---------------------------------------------------------------- a `ps` that cannot answer
+# A waiter judged a holder dead by asking `ps -p` for its pid. On a saturated runner a `ps`
+# that cannot run (a refused fork, an unreadable /proc) fails exactly as one that found no
+# such process, so a live holder's lock was broken: two proposers were inside at once and the
+# second refused with "adr-0013 was taken while this proposer held the identity lock" (I5041,
+# master 1bec8ef9f83, validate run 47363743162). Here `ps` answers only for the process that
+# asks about itself and fails for every other pid, and the lock is held by a live process of
+# this user: the waiter must still see it alive, wait, and refuse, writing nothing.
+mkdir -p "$T/failing-ps"
+cat > "$T/failing-ps/ps" <<'PS'
+#!/bin/sh
+# answers for the caller's own pid and fails for any other, as a `ps` that could not run does
+[ "$1" = -p ] && [ "$2" = "$PPID" ] && exit 0
+exit 1
+PS
+chmod +x "$T/failing-ps/ps"
+before_ps="$(ls .ai/repo/adrs/[0-9]*.md | wc -l | tr -d ' ')"
+sleep 60 & holder=$!
+mkdir .ai/repo/adrs/.id.lock
+printf '%s %s\n' "$(uname -n)" "$holder" > .ai/repo/adrs/.id.lock/owner
+expect_exit 13 env PATH="$T/failing-ps:$PATH" MJ_ADR_LOCK_WAIT=10 "$MJ" adr propose "Past a live holder ps cannot see"
+expect_grep "has been held for too long \(by $(uname -n) $holder\)"
+[ -d .ai/repo/adrs/.id.lock ] || { echo "    a live holder's lock was broken because ps could not answer for it"; exit 1; }
+[ "$(ls .ai/repo/adrs/[0-9]*.md | wc -l | tr -d ' ')" = "$before_ps" ] \
+  || { echo "    a proposer wrote a record past a live holder ps could not see"; ls .ai/repo/adrs/; exit 1; }
+kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null || true
+rm -f .ai/repo/adrs/.id.lock/owner
+rmdir .ai/repo/adrs/.id.lock
+
 # ---------------------------------------------------------------- a lock outliving its holder
 # A proposer killed while holding the lock leaves it behind. A lock whose owner is provably
 # dead is broken; any lock that cannot be proven abandoned is waited on and then refused —
