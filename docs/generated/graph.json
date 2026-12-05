@@ -90095,6 +90095,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5075",
+        "kind": "issue",
+        "label": "I5075",
+        "summary": "The README's figures are derived and its claims are true",
+        "route": "/cockpit/objects/issue/i5075",
+        "source": ".ai/repo/project/issues/I5075.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every claim of the sections Limitations, Interfaces, Mesh and models, Worktrees and From a pull request to master is true at the trunk and links its record",
+            "majordomus generate renders every README figure from repository data, and the same command with --check exits non-zero on a stale figure",
+            "A gate in .ai/repo/ci/gates.yaml runs the check, and a project rule with its proof and test case enforces it"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "The README section on the terminal surface; that is PR #3427 (I5042)",
+            "The README hunk of the terminal replay page; that is I5046"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "README.md",
+            ".ai/repo/project/issues/I5075.yaml",
+            "apps/majordomus-cli/src/capability/builtin",
+            ".ai/repo/rules/project",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases",
+            "docs"
+          ],
+          "serves": [],
+          "slug": "the-readme-is-derived-and-true",
+          "validation": [
+            "majordomus generate --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163589,6 +163629,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5075",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5075",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176920,8 +176970,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4765,
-      "edges": 10764,
+      "nodes": 4766,
+      "edges": 10766,
       "acyclic": false,
       "truncated": false
     }

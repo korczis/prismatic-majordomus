@@ -23,3 +23,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4893` | shares docs/UI.md with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5075; they may not run concurrently |

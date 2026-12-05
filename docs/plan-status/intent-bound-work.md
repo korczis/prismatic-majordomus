@@ -28,3 +28,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli/src/release/version.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4848` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I4848` | shares docs/ENTRY.md with I5075; they may not run concurrently |

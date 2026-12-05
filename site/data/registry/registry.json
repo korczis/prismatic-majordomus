@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4c160d9ce7fbb6aa24b6a450682dc23330cec051e670ba6f700956cdd63cd3e3",
+    "fingerprint": "7929acf4920325e84c9fd55ebe77f5810e63eb2a109e720b71e6f043d73de03c",
     "summary": {
-      "total": 4282,
+      "total": 4283,
       "builtin": 240,
-      "declarative": 4042,
+      "declarative": 4043,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4042
+        "resource": 4043
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4052
+        "implemented": 4053
       },
       "mcp_tools": 220,
-      "mcp_resources": 4100,
+      "mcp_resources": 4101,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1418,
+        "capabilities": 1419,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "58d712b93f4006eea2e618c1372fa0255f0676ac9605730f79330aaf8deb4b5f",
+    "fingerprint": "aae9d3feb840c634d7e5bad4b0653619b1afce88ae1684d12c515f7f15092cf0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1418,
+      "issue": 1419,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110004,7 +110004,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 53525
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156766
+        "bytes": 157067
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130179,6 +130179,17 @@
         "bytes": 3977
       },
       {
+        "uri": "majordomus://issue/I5075",
+        "kind": "issue",
+        "identity": "I5075",
+        "title": "The README's figures are derived and its claims are true",
+        "description": "Bring README.md in line with the trunk and with the owner's practice for public Markdown: every claim of its sections checked against the code, the records and the docs it names, the stale ones corrected and linked to their records; and its figures rendered at build time from repository data by majordomus generate, reproducible, with a --check gate in CI that refuses a stale figure and a project rule that enforces it.",
+        "path": ".ai/repo/project/issues/I5075.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2707
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147455,7 +147466,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1418
+      "objects": 1419
     },
     {
       "name": "knowledge",

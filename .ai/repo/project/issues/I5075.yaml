@@ -1,0 +1,32 @@
+id: I5075
+milestone: surfaces-never-disagree
+title: "The README's figures are derived and its claims are true"
+slug: the-readme-is-derived-and-true
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Bring README.md in line with the trunk and with the owner's practice for public Markdown: every claim of its sections checked against the code, the records and the docs it names, the stale ones corrected and linked to their records; and its figures rendered at build time from repository data by majordomus generate, reproducible, with a --check gate in CI that refuses a stale figure and a project rule that enforces it."
+why: "Owner, 2026-12-05 (verbatim): \"updatuj poradne README.md pro ~/dev/prismatic-majordomus, dodrzuj practices, updatuj vse - derived / infered / genric\". The owner's practice of 2026-12-04 asks every published README to carry figures rendered at build time from repository data, each reproducible and refused by a --check gate when stale. The README carried one hand-made screenshot, no generator and no gate, and some of its claims had fallen behind the trunk (the server's interface after ADR 0234, the hubs, self-update, seats and consensus)."
+current_state: "README.md's sections Mesh and models, From a pull request to master and What this is not describe the server as loopback-only and say nothing of the enrolled-machine defaults, the tailnet hubs, self-update, the seats or the mesh's consensus; its only figure is a hand-made PNG; no generator, gate or rule covers README figures."
+desired_state: "Every README section is true at the commit it is read on and links the record behind each claim; majordomus generate renders the README's figures from repository data, the gate refuses a stale one, and a project rule with its proof and test case enforces it."
+scope:
+  - README.md
+  - .ai/repo/project/issues/I5075.yaml
+  - apps/majordomus-cli/src/capability/builtin
+  - .ai/repo/rules/project
+  - .ai/repo/ci/gates.yaml
+  - test/cases
+  - docs
+non_scope:
+  - "The README section on the terminal surface; that is PR #3427 (I5042)"
+  - "The README hunk of the terminal replay page; that is I5046"
+acceptance_criteria:
+  - "Every claim of the sections Limitations, Interfaces, Mesh and models, Worktrees and From a pull request to master is true at the trunk and links its record"
+  - "majordomus generate renders every README figure from repository data, and the same command with --check exits non-zero on a stale figure"
+  - "A gate in .ai/repo/ci/gates.yaml runs the check, and a project rule with its proof and test case enforces it"
+validation:
+  - "majordomus generate --check"
+evidence_required: []
+depends_on: []
+serves: []
+created_at: 2026-12-05

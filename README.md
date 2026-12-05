@@ -449,11 +449,19 @@ claim plus a deterministic naming of the winner when two claims meet, not a lock
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
 again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
-posture — nothing leaves the machine — holds until a person decides otherwise. This
-repository's declaration also lists one public hub over TLS: the server on Gigalixir at
-`https://prismatic-majordomus.gigalixirapp.com`, whose key is a platform secret. Two machines
-with no path between them meet through it. It is optional, and the mesh works without it
-([`docs/MESH.md`](docs/MESH.md), "The hosted hub").
+posture — nothing leaves the machine — holds until a person decides otherwise. On a machine
+the declaration enrols (its key is in `trust.allow`), the mesh needs no command run by hand
+(ADR 0234): every server a session starts binds every interface unless
+`MAJORDOMUS_HTTP_HOST` names one, and the tailnet route finds it without a hub
+([`docs/MESH.md`](docs/MESH.md), "Out of the box"). This repository's declaration names its
+hubs: servers on machines of the owner's tailnet, and one public hub over TLS, the server on
+Gigalixir at `https://prismatic-majordomus.gigalixirapp.com`, whose key is a platform secret.
+Two machines with no path between them meet through it. It is optional, and the mesh works
+without it ([`docs/MESH.md`](docs/MESH.md), "The hosted hub"). An enrolled node follows the
+published release by itself, only with consent and handing its server over in order (ADR 0235,
+[`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md#self-update)). The sessions of the mesh carry
+out the owner's orders and settle between themselves by one mesh review to all (ADR 0246,
+rule [`project.the-mesh-decides-by-consensus`](.ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md)).
 
 ```mermaid
 flowchart LR
@@ -531,7 +539,8 @@ worktree somewhere else is a typed diagnostic on every surface — the command l
 `/api/v1/worktrees`, the Cockpit — and `worktree migrate` brings it home with its
 uncommitted work, fingerprinted before and after. The pre-commit hook refuses a feature
 branch committed from anywhere but its canonical worktree. Details:
-[`docs/WORKTREES.md`](docs/WORKTREES.md); the decision: ADR 21.
+[`docs/WORKTREES.md`](docs/WORKTREES.md); the decision:
+[ADR 21](.ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md).
 
 ## From a pull request to master
 
@@ -554,6 +563,14 @@ flowchart LR
 A merge is never forced and never decided on a master nobody judged: the drain re-observes
 before it acts and lands by a compare-and-swap the forge enforces. Related pull requests travel
 as one train whose top is validated once, and only one session at a time holds the landing seat.
+A seat is an exclusive claim on the mesh, never a name (ADR 0167): the landing seat lands green
+heads, the release seat cuts a release whenever master holds landed work past the last tag, and
+a seat that stops making progress is superseded for that work by the coordinator's nomination
+(ADR 0246). While the owner's authorisation for an expedited landing is in force, a named lander
+may merge past the required check, one pull request at a time, under the landing claim and on a
+head that contains master; each such landing is verified in production, and a release is still
+cut only on a commit whose required check succeeded (ADR 0155, rule
+[`project.an-expedited-landing-is-the-owners-word`](.ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md)).
 [`docs/INTEGRATION.md`](docs/INTEGRATION.md) is the manual; `majordomus prs status` and
 `majordomus prs explain <number>` say where each pull request stands and why.
 
@@ -575,9 +592,14 @@ Unknown keys anywhere are errors, so a typo fails loudly.
 - not a model, and it never invokes one
 - not an agent framework, orchestrator, or runtime
 - not a prompt library or a memory system
-- not a daemon, database, queue, or hosted service; the Rust executable's `mcp` and
-  `serve` are processes a client or a person starts and owns, one shared server per
-  repository on the loopback interface that ends when its last client leaves. The host's
+- not a database, a queue or a hosted product; the Rust executable's `mcp` and `serve` are
+  processes a client or a person starts and owns, one shared server per checkout that ends
+  when its last client leaves. It listens on loopback unless the machine is enrolled in an
+  enabled mesh, where it binds every interface so that peers can dial it (ADR 0234), or the
+  machine's own environment names another interface in `MAJORDOMUS_HTTP_HOST`. The
+  exceptions are deliberate and declared: a machine the mesh declaration names as a hub runs
+  its server as a service of its host, and the one public hub is this repository's own server
+  on Gigalixir ([`docs/MESH.md`](docs/MESH.md)). The host's
   inventory of those servers (`majordomus runtimes --host`) needs no process of its own: it
   is read from each checkout's lease, found through a disposable cache of checkout roots and
   the process table, by whoever asks. Most of what
@@ -740,14 +762,16 @@ capability of the one registry, through the one executor, and what a client may 
 whether to ask before running it, whether a Cancel button will do anything — is read from
 that capability's own descriptor
 ([`docs/EXECUTIONS.md`](docs/EXECUTIONS.md),
-[ADR 22](.ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md)).
+[ADR 33](.ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md)).
 
-**One server per repository.** The first `majordomus mcp` binds the loopback HTTP
+**One server per checkout.** The first `majordomus mcp` in a checkout binds the HTTP
 projection beside its stdio session and logs the URL and every surface it serves (the home
 page at `/`, the UI at `/ui`, the documentation at `/docs/`, the Cockpit at `/cockpit`, Swagger UI at
-`/swagger`, the OpenAPI document, MCP over HTTP at `/mcp`); every later `majordomus mcp` in the same repository
+`/swagger`, the OpenAPI document, MCP over HTTP at `/mcp`); every later `majordomus mcp` in the same checkout
 attaches to it instead of starting another, and the server ends when its last client
-leaves. It writes one file, a lease under `.ai/local/state/mcp/`, and nothing under the
+leaves. A linked worktree is a checkout with a server of its own, and `majordomus_peers`
+gathers the board of every checkout of the repository, each peer stamped with its worktree
+([ADR 44](.ai/repo/adrs/0044-cooperation-is-repository-wide-the-board-is-gathered-not-shared.md)). It writes one file, a lease under `.ai/local/state/mcp/`, and nothing under the
 tracked tree. Loopback is the default and no tracked file alone can move it: a machine whose
 key the trunk's committed, enabled mesh declaration lists binds every interface, because it is
 a mesh node its peers must dial (ADR 234), and any other machine that should be reachable
