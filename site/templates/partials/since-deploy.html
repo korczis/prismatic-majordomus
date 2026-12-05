@@ -79,7 +79,7 @@
   <ul class="mt-4 space-y-2 text-sm" role="list">
     {%- for c in u.commits %}
     <li class="min-w-0 break-words" data-unreleased-commit="{{ c.commit }}">
-      <span class="text-body">{{ c.subject }}</span>
+      <span class="text-body" translate="no">{{ c.subject }}</span>
       {%- for i in c.issues %} <a href="{{ get_url(path="/plan/" ~ (i | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand hover:underline" data-unreleased-issue="{{ i }}">{{ i }}</a>{% endfor %}
       {%- if repo_url %} <a href="{{ repo_url }}/commit/{{ c.commit }}" class="break-all font-mono text-xs text-fg-brand hover:underline">{{ c.commit | truncate(length=9, end="") }}</a>{% else %} <code class="font-mono text-xs text-body-subtle">{{ c.commit | truncate(length=9, end="") }}</code>{% endif %}
       <span class="text-xs text-body-subtle" data-unreleased-label>not released</span>
