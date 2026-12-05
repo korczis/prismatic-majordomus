@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `4c7edd4b443b`.
+Generated from canonical inputs `bcb7a1baf29b`.
 
 ## Milestones
 
@@ -591,15 +591,15 @@ Generated from canonical inputs `4c7edd4b443b`.
 
 ## Findings
 
-13121 finding(s), each on the page of the milestone its subject is or belongs to:
+13114 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 39 |
 | [`M003`](plan-status/M003.md) | 10 |
-| [`M004`](plan-status/M004.md) | 364 |
-| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 294 |
-| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 144 |
+| [`M004`](plan-status/M004.md) | 363 |
+| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 293 |
+| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 141 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 271 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 69 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 27 |
@@ -646,7 +646,7 @@ Generated from canonical inputs `4c7edd4b443b`.
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 134 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
 | [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 264 |
-| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 21 |
+| [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 20 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 76 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 243 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 13 |
@@ -671,6 +671,6 @@ Generated from canonical inputs `4c7edd4b443b`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 9 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 24 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 323 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 322 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 56 |

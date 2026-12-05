@@ -8,12 +8,12 @@ parallel_safe: true
 objective: "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end."
 why: "Observed on 2026-12-05: ten pull requests yielded to the Pages run 47463727581 (workflow_dispatch). It completed at about 03:23Z, but GitHub fired none of release-path.yml's cron ticks between 00:27Z and 03:25Z and master's validate, the other run that asks for resume (I2710), was still running, so the pull requests sat yielded for about an hour until a person dispatched release-path. The Pages workflow is part of the release path and never asked for resume when it ended."
 current_state: "scripts/ci/release-path resume runs at the end of every non-pull-request validate run and from release-path.yml's schedule. pages.yml has no job that asks."
-desired_state: "pages.yml ends with a resume job (needs the deploy, always) that runs scripts/ci/release-path resume --self with the permissions it needs; the model and docs/CI.md name it; case 3027 refuses a pages.yml without it."
+desired_state: "pages.yml ends with a resume job (needs the deploy, always) that runs scripts/ci/release-path resume --self with the permissions it needs; the model names it (docs/CI.md sentence owed after I2639 lands); case 3027 refuses a pages.yml without it."
 scope:
   - ".ai/repo/project/issues/I5052.yaml"
   - ".github/workflows/pages.yml"
   - ".ai/repo/ci/release-path.yaml"
-  - "docs/CI.md"
+  - "docs/CI.md sentence owed after I2639 lands (its holder owns the file)"
   - "test/cases/3027_the_release_path_goes_first.sh"
 non_scope:
   - "Changing what yields or when the schedule fires"
