@@ -90007,6 +90007,392 @@
         }
       },
       {
+        "id": "majordomus://issue/I4997",
+        "kind": "issue",
+        "label": "I4997",
+        "summary": "The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run",
+        "route": "/cockpit/objects/issue/i4997",
+        "source": ".ai/repo/project/issues/I4997.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The section names each seat's holder, or says the seat is free",
+            "Landings per day for the last seven days are drawn by I4542's chart module, with a table of the same values on the page",
+            "Open pull requests are counted by the reason the integration engine gives, and each count links to that list",
+            "The age of the oldest waiting CI run is shown with the time it was read; a source that does not answer reads as not observed and never as zero",
+            "The section declares no threshold and no health rule of its own",
+            "The case's browser test covers a change of a seat on an open page, a source that does not answer, a phone's width and the dark theme; it is numbered by `scripts/case-numbers next` at start"
+          ],
+          "created_at": "2026-12-03",
+          "current_state": "/ui/mesh draws the seats. Merges per day and CI durations are read by other screens. I3138 and I3181 are planned and not built; ECharts is loaded on the site and not on /ui (I4542).",
+          "depends_on": [
+            "I3138",
+            "I4542"
+          ],
+          "evidence_required": [
+            "case_mesh_page_flow_of_work"
+          ],
+          "milestone": "prismatic-lumen",
+          "non_scope": [
+            "The live page itself, its reconnect and its liveness words (I3138)",
+            "Pushing a remote change to an open page (I3181)",
+            "Constructing ECharts on /ui (I4542)",
+            "A new route, capability, store, channel or join of mesh.peers and mesh.state",
+            "The terminal page of pull request 3427"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui/mesh.rs",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/MONITOR.md"
+          ],
+          "serves": [
+            "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
+          ],
+          "slug": "the-mesh-page-shows-the-flow-of-work",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "node scripts/ui audit",
+            "bash test/run.sh <n>_the_mesh_page_shows_the_flow_of_work (n from scripts/case-numbers next)",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4998",
+        "kind": "issue",
+        "label": "I4998",
+        "summary": "The repair lane brings master into every pull request whose only quarrel with it is derived, in the order the queue ranks them, without being asked",
+        "route": "/cockpit/objects/issue/i4998",
+        "source": ".ai/repo/project/issues/I4998.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Given a queue of behind, conflicting, draft and current heads, one run repairs only the behind heads, in rank order, and stops at the bound it was given, deferring the rest to the next run",
+            "Before any push to a branch, refs/rescue/repair-lane/pr-<n>/<head> is on origin and read back as that head; a rescue that cannot be proven pushes nothing",
+            "A branch another session holds on the mesh is never pushed to, and the holder is named",
+            "A head with an authored conflict is never repaired; it is labelled conflict:authored and its owner is told once per head, naming the paths",
+            "Each repair is a fast-forward push recorded in the integration trail, and a refused one names why",
+            "A scheduled workflow runs the lane after a green master only, with the derived merge driver, and never merges, forces or tags"
+          ],
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "test_repair_lane_walks_the_queue_in_rank_order"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Resolving a conflict on an authored path: that stays the owner's",
+            "Merging anything into master, tagging or releasing",
+            "queue.yml, which stays an observer (case 350)",
+            "Naming the carrier of a red trunk (I2709)",
+            "Gating open pull requests by a newly landed gate (I4582)",
+            "Proposing a landing order between overlapping sessions (I4754)",
+            "Counting repaired, waiting and owner-bound heads in `prs status`: the lane's own report counts them; the queue's status is a later step"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I4998.yaml",
+            "apps/majordomus-cli/src/integration/lane.rs",
+            "apps/majordomus-cli/src/integration/mod.rs",
+            "apps/majordomus-cli/src/integration/drain.rs",
+            "apps/majordomus-cli/src/integration/exclusive.rs",
+            "apps/majordomus-cli/src/integration/tests.rs",
+            "apps/majordomus-cli/src/commands/prs.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            ".github/workflows/repair-lane.yml",
+            ".ai/repo/ci/repair-lane.yaml",
+            "test/cases/4998_the_repair_lane_walks_the_queue.sh",
+            "docs/INTEGRATION.md",
+            "docs/CI.md"
+          ],
+          "serves": [
+            "landing-survives-any-session#one-executor"
+          ],
+          "slug": "the-repair-lane-repairs-the-queue-in-rank-order",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "bash test/run.sh 4998_the_repair_lane_walks_the_queue",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4999",
+        "kind": "issue",
+        "label": "I4999",
+        "summary": "A task session older than a day that reports no progress is a doctor finding, and its claims stop counting on the board",
+        "route": "/cockpit/objects/issue/i4999",
+        "source": ".ai/repo/project/issues/I4999.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture session opened 25 hours ago with heartbeats and no progress is reported as silent_task_session with its age and claims; one with a commit an hour ago is not",
+            "The threshold is read from rule data, not typed in the finding",
+            "The board and mesh peers mark the silent session's claims as silent, and the overlap count leaves them out"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "A session that heartbeats is active; nothing compares its age with its last progress; advisory claims of a silent session count on the board like any other.",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_silent_task_session_is_a_finding"
+          ],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "Closing or reaping the session: that stays with its owner or a seat after assess-before-deleting (I4009)",
+            "The full supervision classification (I3182)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "apps/majordomus-cli/src/mesh/state.rs",
+            "apps/majordomus-cli/src/peers.rs",
+            "lib/doctor.sh",
+            "docs/MESH.md"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
+          ],
+          "slug": "a-silent-task-session-is-a-finding",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5000",
+        "kind": "issue",
+        "label": "I5000",
+        "summary": "Every surface that reports master's head reads it from the forge or a fetch it made, and says how old the reading is",
+        "route": "/cockpit/objects/issue/i5000",
+        "source": ".ai/repo/project/issues/I5000.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fixture whose origin/master was fetched five hours ago, every surface that reports master names the five-hour age and the source",
+            "After a fetch or a forge observation the age resets and the source says which",
+            "No surface reports master's head without its age (a case greps the surfaces' output)"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "Several surfaces read refs/remotes/origin/master directly; none prints when that ref was last updated.",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_reading_of_master_says_its_age"
+          ],
+          "milestone": "prismatic-lumen",
+          "non_scope": [
+            "The terminal page of pull request 3427 (scripts/mesh-monitor)",
+            "Fetching on every read: a read uses the newest reading and says its age"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/forge.rs",
+            "lib/context.sh",
+            "docs/MONITOR.md",
+            "docs/INTEGRATION.md",
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/src/monitor/mod.rs"
+          ],
+          "serves": [
+            "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
+          ],
+          "slug": "a-reading-of-master-says-its-age",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5001",
+        "kind": "issue",
+        "label": "I5001",
+        "summary": "A build or derive goes to the node with the capacity for it, read from each node's load per core and free disk",
+        "route": "/cockpit/objects/issue/i5001",
+        "source": ".ai/repo/project/issues/I5001.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a local reading of load 4 per core and 22 GiB free and a host at 0.5 per core and 150 GiB, a derive and a build are placed on the host and the decision names both readings",
+            "A host whose reading is older than its bound is not chosen on that reading",
+            "With no host within bounds the command waits bounded, naming the holders, as the heavy-work slot does"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "`offload derive` chooses among declared hosts that answer and have their free-space minimum, by the fewest derives queued; builds and pre-push runs stay local.",
+          "depends_on": [],
+          "evidence_required": [
+            "test_placement_weighs_load_and_disk"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Executing assigned work on a peer under a fenced lease (mesh-peers-execute-assigned-work)",
+            "Changing the builder cap or the disk floor"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/build_cache.rs",
+            "docs/OFFLOAD.md",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/offload/queue.rs"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "heavy-work-goes-where-the-capacity-is",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5002",
+        "kind": "issue",
+        "label": "I5002",
+        "summary": "A node that flaps or cannot be probed is a mesh doctor finding with its cause, never a silent gap",
+        "route": "/cockpit/objects/issue/i5002",
+        "source": ".ai/repo/project/issues/I5002.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture journal with six joins and leaves of one node within an hour reports it flapping with the times",
+            "A probe failing with ssh's host-key verification error reports the node unprobeable with that error and the fix",
+            "A node quiet for a day is absent, not flapping"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "A node that is not linked is absent from `mesh peers`; a failed ssh probe of an offload host is counted as not answering; join and leave events are folded by the monitor and never counted.",
+          "depends_on": [],
+          "desired_state": "Each declared node has a state among linked, flapping, unprobeable and absent, with the evidence that decided it, on `mesh peers`, `mesh doctor` and /ui/mesh.",
+          "evidence_required": [
+            "test_mesh_doctor_names_flapping_and_unprobeable_nodes"
+          ],
+          "milestone": "the-runtime-supervises-itself",
+          "non_scope": [
+            "Duplicate keys and slots (I3175, I3606)",
+            "Trusting an unknown host key automatically: the finding names the fix, a person or the enrol flow applies it"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "apps/majordomus-cli/src/mesh/link.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "docs/MESH.md"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
+          ],
+          "slug": "a-flapping-or-unprobeable-node-is-a-finding",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5003",
+        "kind": "issue",
+        "label": "I5003",
+        "summary": "An old MCP server held by a long-lived session is named with its session and retired in order, and does not fail the node's self-update",
+        "route": "/cockpit/objects/issue/i5003",
+        "source": ".ai/repo/project/issues/I5003.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A node whose installed release is current and one session server runs 1.2.0 passes self-update and reports the stale session server with its session and age",
+            "A stale session server idle past its bound is retired in order and its session keeps its claims and handovers",
+            "A node whose installed release is behind still fails self-update as before"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "The self-update check reads the oldest runtime of the node and fails the node; a session's server keeps the release it started with until the session ends.",
+          "depends_on": [],
+          "evidence_required": [
+            "test_a_stale_session_server_is_named_not_failed"
+          ],
+          "milestone": "the-host-knows-its-runtimes",
+          "non_scope": [
+            "Killing a session's process that is doing work",
+            "Changing how often the follower checks the stable pointer"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/release/follow.rs",
+            "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "docs/DISTRIBUTION.md"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+          ],
+          "slug": "an-old-session-server-does-not-hold-the-node-back",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib release",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5004",
+        "kind": "issue",
+        "label": "I5004",
+        "summary": "A delegation past its deadline is a monitor signal that names its last sign of life, and its watcher restarts it",
+        "route": "/cockpit/objects/issue/i5004",
+        "source": ".ai/repo/project/issues/I5004.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture delegation with no start comment 10 minutes after its handover yields one delegation_overdue signal for the delegator, naming the pull request and that no sign of life was seen",
+            "A comment or a push resets it; a closed delegation yields nothing",
+            "`monitor --until delegation_overdue --match '#<pr>' --timeout 1h` ends at the signal",
+            "The rule's Failure behaviour names the signal and the rule is decided by a test of it"
+          ],
+          "created_at": "2026-12-04",
+          "current_state": "A handover is a `handover` signal when published and `handover_taken` when consumed; it carries no deadline, and the GitHub source reads pull requests and runs, not comments.",
+          "depends_on": [],
+          "evidence_required": [
+            "test_an_overdue_delegation_is_signalled"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Dispatching the restart itself from the server: the watcher restarts it",
+            "The session-side /watchdog verb (I4009)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/handover.rs",
+            "docs/MONITOR.md",
+            "docs/MESH.md",
+            ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+            "apps/majordomus-cli/src/monitor/mesh.rs",
+            "apps/majordomus-cli/src/monitor/github.rs"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#a-stall-is-signalled"
+          ],
+          "slug": "an-overdue-delegation-is-signalled",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
+            "bash test/run.sh 4944_a_delegated_run_is_briefed_to_report",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5016",
         "kind": "issue",
         "label": "I5016",
@@ -94712,6 +95098,206 @@
           "date": "2026-11-29",
           "epistemics": "observed",
           "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "kind": "knowledge",
+        "label": "s-20261203224854-723e-c781b1f16227",
+        "summary": "On 2026-12-03 about twenty CI runs had jobs queued for ubuntu-latest, the oldest run eighteen hours old, while both lundra runners were idle: only the ci job may use them, and the labels of a queued job name its pool. MJ_AGGREGATE_RUNNER moves that one job, not the backlog, and a ci job queued before the change kept ubuntu-latest.",
+        "route": "/cockpit/objects/knowledge/s-20261203224854-723e-c781b1f16227",
+        "source": ".ai/repo/knowledge/curated/s-20261203224854-723e-c781b1f16227.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "kind": "knowledge",
+        "label": "s-20261203224854-723e-d944fe0a48e8",
+        "summary": "On 2026-12-03 a live mesh monitor was built as a Python terminal page although /ui/mesh and the live channel /events?follow=blackboard already existed; the owner asked why it was not a Flowbite Pro screen of /ui. An operator's live view starts as a screen of /ui over one model, and a terminal page is a second view of that model; the screen was already planned (I3138).",
+        "route": "/cockpit/objects/knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "source": ".ai/repo/knowledge/curated/s-20261203224854-723e-d944fe0a48e8.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.ui-uses-flowbite-pro",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-0c1e5f99028c",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-0c1e5f99028c",
+        "summary": "on 2026-12-04 a chat transcript painted a whole row of a terminal monitor red because the row began with a - mark and held several panels; a transcript colours a line by its first character, so only a line that says one thing may carry colour and no line starts with a mark",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-0c1e5f99028c",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-0c1e5f99028c.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-49596556fab4",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-49596556fab4",
+        "summary": "on 2026-12-04 master did not move from 07:06Z to 12:21Z while 137 of 153 open pull requests were in conflict, 3 landed in 24 h and pr-meta failed on master; prs repair repairs only a pull request a person names, so the conflicts are the throughput lever: a repair lane over the queue in rank order (I4998) and one named carrier for a red trunk (I2709)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-49596556fab4",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-49596556fab4.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/integration/repair.rs",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-b574e1226315",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-b574e1226315",
+        "summary": "on 2026-12-04 two nodes were lost as capacity without a finding: imac-4 online but unknown to ssh by host key, mbp joining and leaving the mesh every few minutes; a node that flaps or cannot be probed should be a finding with its cause (I5002)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-b574e1226315",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-b574e1226315.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/mesh/doctor.rs",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-b8fb98eae170",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-b8fb98eae170",
+        "summary": "on 2026-12-04 three 7-day-old Claude sessions still ran a 1.2.0 MCP server and mesh doctor failed self-update with this node is 3 releases behind because of them, though the installed release was current (I5003)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-b8fb98eae170",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-b8fb98eae170.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/release/follow.rs",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-bbab9fd1755a",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-bbab9fd1755a",
+        "summary": "on 2026-12-04 the 18-core development Mac ran at load 15-76 with 22-35 GiB free, under the 35 GiB builder floor, while lundra (8 cores, 150 GiB) and jetson-tx2 sat at load 0.5-4; offload chooses a host by queued derives and reads no load, and builds stay local (I5001)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-bbab9fd1755a",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-bbab9fd1755a.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/offload/host.rs",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-ec349935e042",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-ec349935e042",
+        "summary": "on 2026-12-03 a cloud worker briefed for pull request 3427 left no commit, comment or run for 13 hours and nobody noticed; a delegated run must announce its start, report every 30 minutes and be watched by its delegator, and silence past the deadline must be a finding that leads to a restart",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-ec349935e042",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-ec349935e042.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.a-delegated-run-is-watched-and-restarted",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-f075c51aa305",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-f075c51aa305",
+        "summary": "on 2026-12-04 eleven task sessions opened 2026-11-30 to 2026-12-03 still counted as active, beating and holding claims with no progress; claims met 135 times on the board and hid who works; nothing detects a task session older than 24 h with no progress (I4999)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-f075c51aa305",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-f075c51aa305.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.an-exclusive-claim-lives-by-its-holders-progress",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261204124027-46d2-f773ed094832",
+        "kind": "knowledge",
+        "label": "s-20261204124027-46d2-f773ed094832",
+        "summary": "on 2026-12-04 the mesh monitor read master from the local origin/master, which moves only on a fetch, and showed a head 4 h old as current; a surface that reports master must read the forge or fetch, and say how old its reading is (I5000)",
+        "route": "/cockpit/objects/knowledge/s-20261204124027-46d2-f773ed094832",
+        "source": ".ai/repo/knowledge/curated/s-20261204124027-46d2-f773ed094832.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.no-screen-waits-for-a-source",
+          "class": "lesson",
+          "date": "2026-12-04",
+          "epistemics": "observed",
+          "route": "enforcement",
           "tags": [
             "derived",
             "observation"
@@ -103772,6 +104358,17 @@
         }
       },
       {
+        "id": "majordomus://prompt/delegate",
+        "kind": "prompt",
+        "label": "delegate",
+        "summary": "delegate",
+        "route": "/cockpit/objects/prompt/delegate",
+        "source": ".ai/repo/prompts/delegate.md",
+        "facts": {
+          "name": "delegate"
+        }
+      },
+      {
         "id": "majordomus://prompt/handover",
         "kind": "prompt",
         "label": "handover",
@@ -106145,6 +106742,29 @@
             "integration",
             "evidence",
             "agents"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+        "kind": "rule",
+        "label": "project.a-delegated-run-is-watched-and-restarted@1",
+        "summary": "A delegated run announces its start, reports its progress and is watched, and a silent one is restarted",
+        "route": "/cockpit/objects/rule/project-a-delegated-run-is-watched-and-restarted-1",
+        "source": ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.every-wait-is-bounded@2",
+            "project.a-worker-that-stops-leaves-its-work-behind@2"
+          ],
+          "tags": [
+            "liveness",
+            "delegation",
+            "mesh",
+            "process",
+            "doctrine"
           ]
         }
       },
@@ -119218,6 +119838,13 @@
         "label": "test/cases/4942_a_heading_is_named_by_its_text.sh",
         "route": "/cockpit/objects/test/test-cases-4942-a-heading-is-named-by-its-text-sh",
         "source": "test/cases/4942_a_heading_is_named_by_its_text.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+        "kind": "test",
+        "label": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+        "route": "/cockpit/objects/test/test-cases-4944-a-delegated-run-is-briefed-to-report-sh",
+        "source": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh"
       },
       {
         "id": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -163692,6 +164319,96 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4997",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://issue/I3138",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://issue/I4542",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4997",
+        "target": "majordomus://milestone/prismatic-lumen",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4998",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4998",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I4999",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4999",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5000",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5000",
+        "target": "majordomus://milestone/prismatic-lumen",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5001",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5001",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5002",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5002",
+        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5003",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5003",
+        "target": "majordomus://milestone/the-host-knows-its-runtimes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5004",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5004",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5016",
         "target": "kind:issue",
         "kind": "is_a"
@@ -164897,6 +165614,56 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-0c1e5f99028c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-49596556fab4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-b574e1226315",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-b8fb98eae170",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-bbab9fd1755a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-ec349935e042",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-f075c51aa305",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261204124027-46d2-f773ed094832",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -166002,6 +166769,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://prompt/delegate",
+        "target": "kind:prompt",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://prompt/handover",
         "target": "kind:prompt",
         "kind": "is_a"
@@ -166894,6 +167666,21 @@
       {
         "source": "majordomus://rule/project.a-closing-question-is-answered-by-measurement@1",
         "target": "majordomus://rule/project.never-reported-is-not-green@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+        "target": "majordomus://rule/project.a-worker-that-stops-leaves-its-work-behind@2",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+        "target": "majordomus://rule/project.every-wait-is-bounded@2",
         "kind": "depends_on"
       },
       {
@@ -171928,6 +172715,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -177078,8 +177870,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4768,
-      "edges": 10770,
+      "nodes": 4789,
+      "edges": 10803,
       "acyclic": false,
       "truncated": false
     }

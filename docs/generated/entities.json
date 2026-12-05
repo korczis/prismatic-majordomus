@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1421
+      "count": 1429
     },
     {
       "kind": "knowledge",
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 242
+      "count": 252
     },
     {
       "kind": "mesh-declaration",
@@ -232,7 +232,7 @@
       "route": null,
       "title": null,
       "reason": "A prompt is an input to a provider, rendered with the repository's own state. Published on its own it would read as documentation of something a visitor cannot run.",
-      "count": 5
+      "count": 6
     },
     {
       "kind": "release-record",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 730
+      "count": 731
     },
     {
       "kind": "use-case",
@@ -18389,6 +18389,40 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+      "identity": "project.a-delegated-run-is-watched-and-restarted@1",
+      "slug": "project-a-delegated-run-is-watched-and-restarted-1",
+      "cockpit": "/cockpit/objects/rule/project-a-delegated-run-is-watched-and-restarted-1",
+      "title": "A delegated run announces its start, reports its progress and is watched, and a silent one is restarted",
+      "status": "active",
+      "tags": [
+        "liveness",
+        "delegation",
+        "mesh",
+        "process",
+        "doctrine"
+      ],
+      "source": ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.a-worker-that-stops-leaves-its-work-behind@2",
+          "kind": "rule",
+          "route": "/rules/project-a-worker-that-stops-leaves-its-work-behind-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-wait-is-bounded@2",
+          "kind": "rule",
+          "route": "/rules/project-every-wait-is-bounded-2/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
       "identity": "project.a-derive-offload-waits-its-turn@1",
       "slug": "project-a-derive-offload-waits-its-turn-1",
@@ -18931,6 +18965,13 @@
           "label": "project.a-closing-question-is-answered-by-measurement@1",
           "kind": "rule",
           "route": "/rules/project-a-closing-question-is-answered-by-measurement-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-delegated-run-is-watched-and-restarted@1",
+          "kind": "rule",
+          "route": "/rules/project-a-delegated-run-is-watched-and-restarted-1/",
           "external": false
         },
         {
@@ -20997,6 +21038,13 @@
           "label": "project.a-build-never-waits-in-silence-on-anothers-lock@1",
           "kind": "rule",
           "route": "/rules/project-a-build-never-waits-in-silence-on-anothers-lock-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-delegated-run-is-watched-and-restarted@1",
+          "kind": "rule",
+          "route": "/rules/project-a-delegated-run-is-watched-and-restarted-1/",
           "external": false
         },
         {

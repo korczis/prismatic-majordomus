@@ -1,0 +1,33 @@
+id: I5002
+milestone: the-runtime-supervises-itself
+title: "A node that flaps or cannot be probed is a mesh doctor finding with its cause, never a silent gap"
+slug: a-flapping-or-unprobeable-node-is-a-finding
+priority: p2
+profile: implementation
+parallel_safe: false
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
+objective: "`mesh doctor` and `mesh peers` report a declared node that joined and left more than a bounded number of times in an hour as `flapping`, with its join and leave times and the last disconnect reason, and a declared node that is online but cannot be probed as `unprobeable`, with the probe's own error (for ssh, an unknown host key, a refused key or a timeout) and the command that fixes it."
+why: "On 2026-12-04 two nodes were lost as capacity without a finding: imac-4 was online but ssh did not know its host key, so no probe or offload could reach it; mbp joined and left the mesh every few minutes. Both read as gaps on the monitor, not as causes. I3175 and I3606 name flapping that comes from a duplicated key or slot; neither covers a single node that flaps or a probe that fails."
+current_state: "A node that is not linked is absent from `mesh peers`; a failed ssh probe of an offload host is counted as not answering; join and leave events are folded by the monitor and never counted."
+desired_state: "Each declared node has a state among linked, flapping, unprobeable and absent, with the evidence that decided it, on `mesh peers`, `mesh doctor` and /ui/mesh."
+scope:
+  - "apps/majordomus-cli/src/mesh/doctor.rs"
+  - "apps/majordomus-cli/src/mesh/link.rs"
+  - "apps/majordomus-cli/src/offload/host.rs"
+  - "docs/MESH.md"
+non_scope:
+  - "Duplicate keys and slots (I3175, I3606)"
+  - "Trusting an unknown host key automatically: the finding names the fix, a person or the enrol flow applies it"
+depends_on: []
+acceptance_criteria:
+  - "A fixture journal with six joins and leaves of one node within an hour reports it flapping with the times"
+  - "A probe failing with ssh's host-key verification error reports the node unprobeable with that error and the fix"
+  - "A node quiet for a day is absent, not flapping"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_mesh_doctor_names_flapping_and_unprobeable_nodes"
+created_at: 2026-12-04
+updated_at: 2026-12-04

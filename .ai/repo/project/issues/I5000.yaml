@@ -1,0 +1,35 @@
+id: I5000
+milestone: prismatic-lumen
+title: "Every surface that reports master's head reads it from the forge or a fetch it made, and says how old the reading is"
+slug: a-reading-of-master-says-its-age
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
+objective: "A surface that states where master stands (`monitor`, `prs status`, `/ui/mesh`, the briefing, `worktree`) reads the head from the forge (through the integration observation) or from a fetch it made itself, and prints the time of that reading next to it; a reading of a local `origin/master` that nobody fetched is labelled with the age of its last fetch, never shown as current."
+why: "On 2026-12-04 the minute mesh monitor read master from the local origin/master, which moves only when someone fetches, and showed a head four hours old as current. Rule project.no-screen-waits-for-a-source asks a UI screen to show a stale reading as stale with its age; the terminal and briefing surfaces that report master have no such duty and read the tracking ref without saying when it last moved."
+current_state: "Several surfaces read refs/remotes/origin/master directly; none prints when that ref was last updated."
+desired_state: "One function answers master's head with its source (forge, fetch, tracking ref) and its observed time; every surface that reports master calls it and prints the age; a tracking ref older than its bound reads as stale."
+scope:
+  - "apps/majordomus-cli/src/integration/forge.rs"
+  - "lib/context.sh"
+  - "docs/MONITOR.md"
+  - "docs/INTEGRATION.md"
+  - "apps/majordomus-cli/src/monitor/github.rs"
+  - "apps/majordomus-cli/src/monitor/mod.rs"
+non_scope:
+  - "The terminal page of pull request 3427 (scripts/mesh-monitor)"
+  - "Fetching on every read: a read uses the newest reading and says its age"
+depends_on: []
+acceptance_criteria:
+  - "In a fixture whose origin/master was fetched five hours ago, every surface that reports master names the five-hour age and the source"
+  - "After a fetch or a forge observation the age resets and the source says which"
+  - "No surface reports master's head without its age (a case greps the surfaces' output)"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_a_reading_of_master_says_its_age"
+created_at: 2026-12-04
+updated_at: 2026-12-04

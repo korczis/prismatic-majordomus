@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "7719cba28d73eb9a31303a1767b872652d173fb8dc1a9a9ba9f1488d362dc0b5",
+    "fingerprint": "98cdbc7a794d95c3d5682862926ad580450b34fc2331b616cd10bd7675724358",
     "summary": {
-      "total": 4285,
+      "total": 4306,
       "builtin": 240,
-      "declarative": 4045,
+      "declarative": 4066,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4045
+        "resource": 4066
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4055
+        "implemented": 4076
       },
       "mcp_tools": 220,
-      "mcp_resources": 4103,
+      "mcp_resources": 4124,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1421,
+        "capabilities": 1429,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 252,
         "capability_ids": []
       },
       {
@@ -102400,7 +102400,7 @@
         "title": "prompt",
         "description": "Declarative objects of kind 'prompt' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 5,
+        "capabilities": 6,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "33b2033a04ce46fbdcb2479ff74a569fa5c8fc7e8e1c9b5c51282292c91fde4c",
+    "fingerprint": "fd29e7c6fa6a04844695f618f009e6b2816b0d31f521ba49acde3513cf1b544b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,21 +102809,21 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1421,
-      "knowledge": 242,
+      "issue": 1429,
+      "knowledge": 252,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
       "policy": 1,
       "profile": 4,
-      "prompt": 5,
+      "prompt": 6,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110472,7 +110472,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10082
+        "bytes": 10905
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157037
+        "bytes": 157984
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113954,7 +113954,7 @@
         "identity": "lib/rules.sh",
         "path": "lib/rules.sh",
         "source_class": "library",
-        "bytes": 33842
+        "bytes": 34244
       },
       {
         "uri": "majordomus://implementation/lib/runnable.sh",
@@ -130157,6 +130157,94 @@
         "bytes": 2618
       },
       {
+        "uri": "majordomus://issue/I4997",
+        "kind": "issue",
+        "identity": "I4997",
+        "title": "The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run",
+        "description": "Add one section to /ui/mesh, the page I3138 makes the owner's one mesh page: who holds each seat, how many merges landed per day, how many pull requests wait and why, and how long the oldest CI run has waited. It reads capabilities that exist and follows the channel the page already follows; it adds no route, no capability and no channel.",
+        "path": ".ai/repo/project/issues/I4997.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3123
+      },
+      {
+        "uri": "majordomus://issue/I4998",
+        "kind": "issue",
+        "identity": "I4998",
+        "title": "The repair lane brings master into every pull request whose only quarrel with it is derived, in the order the queue ranks them, without being asked",
+        "description": "Make conflicts stop being the bottleneck of landing: `majordomus prs repair --lane` walks every open pull request in the queue's rank order, decides each with repair::decide, and brings master into at most `--max` per run whose relation is `behind` with no authored conflict — a rescue ref under refs/rescue/repair-lane/ pushed and proven first, a branch another session holds on the mesh left alone — and labels each pull request whose conflict is on an authored path `conflict:authored`, telling its owner the paths once per head; a scheduled workflow runs it, so nobody has to ask.",
+        "path": ".ai/repo/project/issues/I4998.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4965
+      },
+      {
+        "uri": "majordomus://issue/I4999",
+        "kind": "issue",
+        "identity": "I4999",
+        "title": "A task session older than a day that reports no progress is a doctor finding, and its claims stop counting on the board",
+        "description": "Detect the orphaned task sessions doctrine already says are closed autonomously: `majordomus doctor` and `mesh doctor` name every task session open for more than 24 hours whose last progress (a commit, a checkpoint, a phase beat, an announcement that changed) is older than 24 hours, with its machine, branch, claims and the age of its last progress, and the board and `mesh peers` mark its claims as held by a silent session.",
+        "path": ".ai/repo/project/issues/I4999.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2686
+      },
+      {
+        "uri": "majordomus://issue/I5000",
+        "kind": "issue",
+        "identity": "I5000",
+        "title": "Every surface that reports master's head reads it from the forge or a fetch it made, and says how old the reading is",
+        "description": "A surface that states where master stands (`monitor`, `prs status`, `/ui/mesh`, the briefing, `worktree`) reads the head from the forge (through the integration observation) or from a fetch it made itself, and prints the time of that reading next to it; a reading of a local `origin/master` that nobody fetched is labelled with the age of its last fetch, never shown as current.",
+        "path": ".ai/repo/project/issues/I5000.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2466
+      },
+      {
+        "uri": "majordomus://issue/I5001",
+        "kind": "issue",
+        "identity": "I5001",
+        "title": "A build or derive goes to the node with the capacity for it, read from each node's load per core and free disk",
+        "description": "When a node is under its disk floor or its load per core is above its bound, a build, a derive or a pre-push judgement asked for there is placed on the declared offload host with the most headroom (load per core, free disk, builders running), and says where it went and why; the offload host choice reads load and disk, not only the queue.",
+        "path": ".ai/repo/project/issues/I5001.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2620
+      },
+      {
+        "uri": "majordomus://issue/I5002",
+        "kind": "issue",
+        "identity": "I5002",
+        "title": "A node that flaps or cannot be probed is a mesh doctor finding with its cause, never a silent gap",
+        "description": "`mesh doctor` and `mesh peers` report a declared node that joined and left more than a bounded number of times in an hour as `flapping`, with its join and leave times and the last disconnect reason, and a declared node that is online but cannot be probed as `unprobeable`, with the probe's own error (for ssh, an unknown host key, a refused key or a timeout) and the command that fixes it.",
+        "path": ".ai/repo/project/issues/I5002.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2421
+      },
+      {
+        "uri": "majordomus://issue/I5003",
+        "kind": "issue",
+        "identity": "I5003",
+        "title": "An old MCP server held by a long-lived session is named with its session and retired in order, and does not fail the node's self-update",
+        "description": "When a session's own MCP server runs a release older than the node's, `mesh doctor` reports it as a stale session server — naming the session, its age, its version and the provider process — separately from the node's self-update verdict, and the follower hands that session on at its next idle point rather than leaving the node failing as behind.",
+        "path": ".ai/repo/project/issues/I5003.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2591
+      },
+      {
+        "uri": "majordomus://issue/I5004",
+        "kind": "issue",
+        "identity": "I5004",
+        "title": "A delegation past its deadline is a monitor signal that names its last sign of life, and its watcher restarts it",
+        "description": "Make rule project.a-delegated-run-is-watched-and-restarted decidable by the tool: a mesh handover that records a delegation carries a deadline and the pull request it reports on; the monitor derives a `delegation_overdue` signal (severity action, for the delegator) when the deadline passes with no start comment, or 40 minutes pass with no comment and no push on that pull request, naming the last sign of life and its time; `monitor --until delegation_overdue --match '#<pr>'` lets the delegator wait on it bounded.",
+        "path": ".ai/repo/project/issues/I5004.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3001
+      },
+      {
         "uri": "majordomus://issue/I5016",
         "kind": "issue",
         "identity": "I5016",
@@ -133680,6 +133768,156 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261203224854-723e-c781b1f16227",
+        "kind": "knowledge",
+        "identity": "s-20261203224854-723e-c781b1f16227",
+        "title": "On 2026-12-03 about twenty CI runs had jobs queued for ubuntu-latest, the oldest run eighteen hours old, while both lundra runners were idle: only the ci job may use them, and the labels of a queued job name its pool. MJ_AGGREGATE_RUNNER moves that one job, not the backlog, and a ci job queued before the change kept ubuntu-latest.",
+        "description": "Observed as friction about .github/workflows/validate.yml in episode s-20261203224854-723e.",
+        "path": ".ai/repo/knowledge/curated/s-20261203224854-723e-c781b1f16227.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1851,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203224854-723e-d944fe0a48e8",
+        "kind": "knowledge",
+        "identity": "s-20261203224854-723e-d944fe0a48e8",
+        "title": "On 2026-12-03 a live mesh monitor was built as a Python terminal page although /ui/mesh and the live channel /events?follow=blackboard already existed; the owner asked why it was not a Flowbite Pro screen of /ui. An operator's live view starts as a screen of /ui over one model, and a terminal page is a second view of that model; the screen was already planned (I3138).",
+        "description": "Observed as drift about rule:project.ui-uses-flowbite-pro in episode s-20261203224854-723e.",
+        "path": ".ai/repo/knowledge/curated/s-20261203224854-723e-d944fe0a48e8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1872,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-0c1e5f99028c",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-0c1e5f99028c",
+        "title": "on 2026-12-04 a chat transcript painted a whole row of a terminal monitor red because the row began with a - mark and held several panels; a transcript colours a line by its first character, so only a line that says one thing may carry colour and no line starts with a mark",
+        "description": "Observed as defect about docs/MONITOR.md in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-0c1e5f99028c.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1756,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-49596556fab4",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-49596556fab4",
+        "title": "on 2026-12-04 master did not move from 07:06Z to 12:21Z while 137 of 153 open pull requests were in conflict, 3 landed in 24 h and pr-meta failed on master; prs repair repairs only a pull request a person names, so the conflicts are the throughput lever: a repair lane over the queue in rank order (I4998) and one named carrier for a red trunk (I2709)",
+        "description": "Observed as friction about apps/majordomus-cli/src/integration/repair.rs in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-49596556fab4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2086,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-b574e1226315",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-b574e1226315",
+        "title": "on 2026-12-04 two nodes were lost as capacity without a finding: imac-4 online but unknown to ssh by host key, mbp joining and leaving the mesh every few minutes; a node that flaps or cannot be probed should be a finding with its cause (I5002)",
+        "description": "Observed as defect about apps/majordomus-cli/src/mesh/doctor.rs in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-b574e1226315.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1533,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-b8fb98eae170",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-b8fb98eae170",
+        "title": "on 2026-12-04 three 7-day-old Claude sessions still ran a 1.2.0 MCP server and mesh doctor failed self-update with this node is 3 releases behind because of them, though the installed release was current (I5003)",
+        "description": "Observed as defect about apps/majordomus-cli/src/release/follow.rs in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-b8fb98eae170.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1500,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-bbab9fd1755a",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-bbab9fd1755a",
+        "title": "on 2026-12-04 the 18-core development Mac ran at load 15-76 with 22-35 GiB free, under the 35 GiB builder floor, while lundra (8 cores, 150 GiB) and jetson-tx2 sat at load 0.5-4; offload chooses a host by queued derives and reads no load, and builds stay local (I5001)",
+        "description": "Observed as friction about apps/majordomus-cli/src/offload/host.rs in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-bbab9fd1755a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1694,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-ec349935e042",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-ec349935e042",
+        "title": "on 2026-12-03 a cloud worker briefed for pull request 3427 left no commit, comment or run for 13 hours and nobody noticed; a delegated run must announce its start, report every 30 minutes and be watched by its delegator, and silence past the deadline must be a finding that leads to a restart",
+        "description": "Observed as defect about rule:project.every-wait-is-bounded in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-ec349935e042.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1974,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-f075c51aa305",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-f075c51aa305",
+        "title": "on 2026-12-04 eleven task sessions opened 2026-11-30 to 2026-12-03 still counted as active, beating and holding claims with no progress; claims met 135 times on the board and hid who works; nothing detects a task session older than 24 h with no progress (I4999)",
+        "description": "Observed as defect about rule:project.an-exclusive-claim-lives-by-its-holders-progress in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-f075c51aa305.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1902,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261204124027-46d2-f773ed094832",
+        "kind": "knowledge",
+        "identity": "s-20261204124027-46d2-f773ed094832",
+        "title": "on 2026-12-04 the mesh monitor read master from the local origin/master, which moves only on a fetch, and showed a head 4 h old as current; a surface that reports master must read the forge or fetch, and say how old its reading is (I5000)",
+        "description": "Observed as defect about rule:project.no-screen-waits-for-a-source in episode s-20261204124027-46d2.",
+        "path": ".ai/repo/knowledge/curated/s-20261204124027-46d2-f773ed094832.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1690,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -135939,6 +136177,17 @@
         "bytes": 857
       },
       {
+        "uri": "majordomus://prompt/delegate",
+        "kind": "prompt",
+        "identity": "delegate",
+        "title": "delegate",
+        "description": "brief a run delegated to another worker, with the liveness contract it must keep",
+        "path": ".ai/repo/prompts/delegate.md",
+        "section": "prompts",
+        "source_class": "prompt",
+        "bytes": 1559
+      },
+      {
         "uri": "majordomus://prompt/handover",
         "kind": "prompt",
         "identity": "handover",
@@ -137427,6 +137676,24 @@
           "integration",
           "evidence",
           "agents"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.a-delegated-run-is-watched-and-restarted@1",
+        "kind": "rule",
+        "identity": "project.a-delegated-run-is-watched-and-restarted@1",
+        "title": "A delegated run announces its start, reports its progress and is watched, and a silent one is restarted",
+        "description": "A run handed to another worker — a cloud worker, a scheduled task, a subagent on another machine — is briefed with the liveness contract of the `delegate` prompt, recorded where the mesh sees it, and watched by its delegator with a deadline; silence past the deadline is a finding that leads to a restart, never a wait.",
+        "path": ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 5725,
+        "tags": [
+          "liveness",
+          "delegation",
+          "mesh",
+          "process",
+          "doctrine"
         ]
       },
       {
@@ -145051,6 +145318,14 @@
         "bytes": 5424
       },
       {
+        "uri": "majordomus://test/test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+        "kind": "test",
+        "identity": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+        "path": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+        "source_class": "case",
+        "bytes": 4246
+      },
+      {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
         "kind": "test",
         "identity": "test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -147488,7 +147763,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1421
+      "objects": 1429
     },
     {
       "name": "knowledge",
@@ -147498,7 +147773,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 252
     },
     {
       "name": "mesh-declaration",
@@ -147564,7 +147839,7 @@
       "identity": [
         "name"
       ],
-      "objects": 5
+      "objects": 6
     },
     {
       "name": "release-record",
@@ -147585,7 +147860,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -147650,7 +147925,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",

@@ -18082,6 +18082,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4944_a_delegated_run_is_briefed_to_report",
+          "path": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
@@ -25491,6 +25497,27 @@
           "inputs": [
             "test/cases/131_completion_gates.sh",
             ".ai/repo/rules/project/a-closing-question-is-answered-by-measurement.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.a-delegated-run-is-watched-and-restarted": {
+      "kind": "rule",
+      "id": "project.a-delegated-run-is-watched-and-restarted",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4944_a_delegated_run_is_briefed_to_report",
+          "path": "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4944_a_delegated_run_is_briefed_to_report.sh",
+            ".ai/repo/rules/project/a-delegated-run-is-watched-and-restarted.v1.md"
           ]
         }
       ],

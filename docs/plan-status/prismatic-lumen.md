@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [prismatic-lumen](https://majordomus.dev/plan/prismatic-lumen/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | Lumen is a declared term naming one composed view over the runtime: a page that reads blackboard, peers, mesh and monitor with freshness and reconnect recovery, offers one authorised action whose result comes from the journal, and has measured latency before any is claimed. |
+| [prismatic-lumen](https://majordomus.dev/plan/prismatic-lumen/) | PLANNED | 0/6 | 2 | 4 | 0 | 0 | 0 | Lumen is a declared term naming one composed view over the runtime: a page that reads blackboard, peers, mesh and monitor with freshness and reconnect recovery, offers one authorised action whose result comes from the journal, and has measured latency before any is claimed. |
 
 ## Issues
 
@@ -19,6 +19,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3138](https://majordomus.dev/plan/i3138/) | BLOCKED | 1 | I3137, I3182 | One page shows the whole mesh from the blackboard, peers and monitor with each figure's freshness, and recovers after a reconnect |
 | [I3139](https://majordomus.dev/plan/i3139/) | BLOCKED | 5 | I3138, I1205 | The mesh page offers one authorised action through an existing capability, and shows its result from the journal |
 | [I3140](https://majordomus.dev/plan/i3140/) | BLOCKED | 2 | I3138 | The mesh page's latency is measured against a recorded baseline before any target is claimed |
+| [I4997](https://majordomus.dev/plan/i4997/) | BLOCKED | 7 | I3138, I4542 | The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run |
+| [I5000](https://majordomus.dev/plan/i5000/) | READY | 0 | — | Every surface that reports master's head reads it from the forge or a fetch it made, and says how old the reading is |
 
 ## Findings
 
@@ -37,3 +39,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares .ai/repo/adrs/0209-prismatic-lumen-names-the-owner-s-mesh-wide-view-and-it-owns-no.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I5000` | shares docs/MONITOR.md with I5004; they may not run concurrently |

@@ -1,0 +1,41 @@
+id: I4997
+milestone: prismatic-lumen
+title: "The mesh page shows how fast work moves: seats, landings per day and the oldest waiting CI run"
+slug: the-mesh-page-shows-the-flow-of-work
+priority: p2
+profile: implementation
+parallel_safe: false
+serves:
+  - "the-owner-oversees-the-mesh-from-one-page#the-mesh-is-overseen-from-one-page"
+objective: "Add one section to /ui/mesh, the page I3138 makes the owner's one mesh page: who holds each seat, how many merges landed per day, how many pull requests wait and why, and how long the oldest CI run has waited. It reads capabilities that exist and follows the channel the page already follows; it adds no route, no capability and no channel."
+why: "On 2026-12-03 a mesh monitor was built as a terminal page (pull request 3427) although /ui/mesh and the channel /events?follow=blackboard existed, and the owner asked why it was not a screen of the UI app built with Flowbite Pro, Alpine and ECharts. I3138 already plans the live mesh page and I3181 the push of remote changes; neither shows how fast work moves, which is the part of the terminal page the owner asked for that no issue plans."
+current_state: "/ui/mesh draws the seats. Merges per day and CI durations are read by other screens. I3138 and I3181 are planned and not built; ECharts is loaded on the site and not on /ui (I4542)."
+desired_state: "A person opens /ui/mesh and reads, beside the peers, whether work is moving: each seat's holder, the landings of the last seven days as a chart with its table, the pull requests by the reason they wait, and the age of the oldest waiting CI run. The section changes with the page and says so when its source is old."
+scope:
+  - "apps/majordomus-cli/src/ui/mesh.rs"
+  - "docs/MAJORDOMUS_UI.md"
+  - "docs/MONITOR.md"
+non_scope:
+  - "The live page itself, its reconnect and its liveness words (I3138)"
+  - "Pushing a remote change to an open page (I3181)"
+  - "Constructing ECharts on /ui (I4542)"
+  - "A new route, capability, store, channel or join of mesh.peers and mesh.state"
+  - "The terminal page of pull request 3427"
+depends_on:
+  - "I3138"
+  - "I4542"
+acceptance_criteria:
+  - "The section names each seat's holder, or says the seat is free"
+  - "Landings per day for the last seven days are drawn by I4542's chart module, with a table of the same values on the page"
+  - "Open pull requests are counted by the reason the integration engine gives, and each count links to that list"
+  - "The age of the oldest waiting CI run is shown with the time it was read; a source that does not answer reads as not observed and never as zero"
+  - "The section declares no threshold and no health rule of its own"
+  - "The case's browser test covers a change of a seat on an open page, a source that does not answer, a phone's width and the dark theme; it is numbered by `scripts/case-numbers next` at start"
+validation:
+  - "node scripts/ui audit"
+  - "bash test/run.sh <n>_the_mesh_page_shows_the_flow_of_work (n from scripts/case-numbers next)"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_mesh_page_flow_of_work"
+created_at: 2026-12-03
+updated_at: 2026-12-04
