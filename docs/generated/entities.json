@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 172,
+      "count": 173,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 194,
+      "count": 195,
       "dir": "rules",
       "statuses": [
         "active"
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 172
+      "count": 173
     },
     {
       "kind": "application",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1416
+      "count": 1419
     },
     {
       "kind": "knowledge",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 194
+      "count": 195
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 730
+      "count": 731
     },
     {
       "kind": "use-case",
@@ -10153,6 +10153,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0197/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
+          "external": false
         }
       ]
     },
@@ -15329,6 +15336,66 @@
       "referenced_by": []
     },
     {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0246",
+      "identity": "adr-0246",
+      "slug": "adr-0246",
+      "cockpit": "/cockpit/objects/adr/adr-0246",
+      "title": "The mesh decides by consensus; the owner is asked only what no record allows",
+      "status": "accepted",
+      "tags": [
+        "mesh",
+        "governance",
+        "coordination"
+      ],
+      "source": ".ai/repo/adrs/0246-the-mesh-decides-by-consensus.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0167",
+          "kind": "adr",
+          "route": "/adrs/adr-0167/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.an-expedited-landing-is-the-owners-word@1",
+          "kind": "rule",
+          "route": "/rules/project-an-expedited-landing-is-the-owners-word-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "kind": "rule",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
       "kind": "rule",
       "id": "majordomus://rule/majordomus.adr-integrity@1",
       "identity": "majordomus.adr-integrity@1",
@@ -16328,6 +16395,13 @@
           "label": "majordomus.session-records@1",
           "kind": "rule",
           "route": "/rules/majordomus-session-records-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -18692,6 +18766,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0226/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -18725,6 +18806,13 @@
           "label": "adr-0214",
           "kind": "adr",
           "route": "/adrs/adr-0214/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -19034,6 +19122,13 @@
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -19085,6 +19180,13 @@
           "external": false
         },
         {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
+          "external": false
+        },
+        {
           "edge": "depends_on",
           "label": "project.a-standing-approval-is-written-where-permissions-are-read@1",
           "kind": "rule",
@@ -19096,6 +19198,13 @@
           "label": "project.the-cooperation-model-is-the-owners-word@4",
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -20903,6 +21012,13 @@
           "kind": "rule",
           "route": "/rules/project-entry-converges-2/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -22019,6 +22135,13 @@
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -22085,6 +22208,13 @@
           "label": "project.mesh-cooperation-is-authenticated@2",
           "kind": "rule",
           "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -23622,7 +23752,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
@@ -24190,10 +24328,24 @@
           "external": false
         },
         {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
+          "external": false
+        },
+        {
           "edge": "depends_on",
           "label": "project.a-push-runs-what-ci-would-find-first@3",
           "kind": "rule",
           "route": "/rules/project-a-push-runs-what-ci-would-find-first-3/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -24345,6 +24497,103 @@
           "label": "project.entry-converges@2",
           "kind": "rule",
           "route": "/rules/project-entry-converges-2/",
+          "external": false
+        }
+      ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.the-mesh-decides-by-consensus@1",
+      "identity": "project.the-mesh-decides-by-consensus@1",
+      "slug": "project-the-mesh-decides-by-consensus-1",
+      "cockpit": "/cockpit/objects/rule/project-the-mesh-decides-by-consensus-1",
+      "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+      "status": "active",
+      "tags": [
+        "process",
+        "mesh",
+        "governance",
+        "coordination"
+      ],
+      "source": ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "majordomus.externalise-decisions@1",
+          "kind": "rule",
+          "route": "/rules/majordomus-externalise-decisions-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-session-joins-the-cluster-before-it-works@1",
+          "kind": "rule",
+          "route": "/rules/project-a-session-joins-the-cluster-before-it-works-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-standing-approval-is-written-where-permissions-are-read@1",
+          "kind": "rule",
+          "route": "/rules/project-a-standing-approval-is-written-where-permissions-are-read-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.an-exclusive-claim-lives-by-its-holders-progress@1",
+          "kind": "rule",
+          "route": "/rules/project-an-exclusive-claim-lives-by-its-holders-progress-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.an-expedited-landing-is-the-owners-word@1",
+          "kind": "rule",
+          "route": "/rules/project-an-expedited-landing-is-the-owners-word-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-wait-is-bounded@2",
+          "kind": "rule",
+          "route": "/rules/project-every-wait-is-bounded-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.mesh-cooperation-is-authenticated@2",
+          "kind": "rule",
+          "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.mesh-is-observation-not-authority@1",
+          "kind": "rule",
+          "route": "/rules/project-mesh-is-observation-not-authority-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.review-is-recorded-not-claimed@1",
+          "kind": "rule",
+          "route": "/rules/project-review-is-recorded-not-claimed-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "kind": "rule",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        }
+      ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
           "external": false
         }
       ]

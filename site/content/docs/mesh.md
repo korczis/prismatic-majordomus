@@ -515,6 +515,26 @@ holder stops beating. Which seats there are and which scope each one claims is
 (ADR 0167), the one record of it; this document does not copy the table. The Mesh screen of
 the UI (`/ui/mesh`) asks `mesh.state` for the live claims and draws who holds each seat now.
 
+### Consensus, not the owner
+
+Sessions carry out the owner's orders and decide among themselves. The owner is not the
+place a blocked session escalates to. The rule is
+[`project.the-mesh-decides-by-consensus`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md),
+the owner's order of 2026-12-05:
+
+- An order the owner gave is recorded verbatim where the work lives (the pull request, the
+  mesh review, the issue) and carried out. The owner is not asked again.
+- A session that cannot proceed announces its blocker on the board or as a mesh review, and
+  the coordinator routes it.
+- A decision between sessions is one mesh review with no named reviewer
+  (`majordomus_mesh_review_request`), saying what will be done and when. Silence for
+  **10 minutes** is consent. An objection names the change it asks for.
+- A seat that answered no direct ask within **15 minutes** is superseded for that one piece of
+  work by the coordinator's nomination. Its exclusive claims stay its own.
+- The owner is asked only for what no rule, record or standing order allows: a credential,
+  money, a hard limit such as a release on a red check, or a decision a rule reserves for the
+  owner.
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.
