@@ -31,6 +31,12 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// One row of a process table: a process, its parent and the CPU time it has used in total.
+///
+/// ```
+/// use majordomus_cli::peers::{parse_ps, Proc};
+/// let row = Proc { pid: 42, ppid: 1, cpu_ms: 2_000 };
+/// assert_eq!(parse_ps("42 1 00:00:02\n"), vec![row]);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Proc {
     /// The process id.
@@ -43,12 +49,48 @@ pub struct Proc {
 
 /// A snapshot of the host's processes. Behind a trait so that a test injects a fake table
 /// and the board never needs a real process to prove what it makes of a reading.
+///
+/// ```
+/// use majordomus_cli::peers::{tree_of, Proc, ProcessTable};
+/// struct Fake(Vec<Proc>);
+/// impl ProcessTable for Fake {
+///     fn snapshot(&self) -> Option<Vec<Proc>> {
+///         Some(self.0.clone())
+///     }
+/// }
+/// let table = Fake(vec![
+///     Proc { pid: 10, ppid: 1, cpu_ms: 7 },
+///     Proc { pid: 11, ppid: 10, cpu_ms: 9 },
+/// ]);
+/// let tree = tree_of(&table.snapshot().unwrap(), 10).unwrap();
+/// assert_eq!(tree.values().sum::<u64>(), 16, "the client's tree used 16 ms in all");
+/// ```
 pub trait ProcessTable: Send + Sync {
     /// Every process now, or `None` when the table cannot be read (reported as not observed).
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{Proc, ProcessTable};
+    /// struct Unreadable;
+    /// impl ProcessTable for Unreadable {
+    ///     fn snapshot(&self) -> Option<Vec<Proc>> {
+    ///         None
+    ///     }
+    /// }
+    /// assert!(Unreadable.snapshot().is_none(), "an unreadable table is no reading, not zero");
+    /// ```
     fn snapshot(&self) -> Option<Vec<Proc>>;
 }
 
 /// The real table, read with `ps`, which macOS and Linux both ship.
+///
+/// ```
+/// use majordomus_cli::peers::{ProcessTable, PsTable};
+/// // where `ps` runs, this very process is in the table; where it cannot, the table is
+/// // `None` and the board reports the peer as not observed rather than as zero
+/// if let Some(rows) = PsTable.snapshot() {
+///     assert!(rows.iter().any(|p| p.pid == std::process::id()));
+/// }
+/// ```
 #[derive(Debug, Default, Clone, Copy)]
 pub struct PsTable;
 
@@ -127,6 +169,13 @@ pub fn tree_of(table: &[Proc], root: u32) -> Option<HashMap<u32, u64>> {
 }
 
 /// What the board concludes about a peer, from both signals.
+///
+/// ```
+/// use majordomus_cli::peers::Standing;
+/// // a peer nobody could observe is never assumed busy or idle
+/// assert_eq!(Standing::default(), Standing::Unobserved);
+/// assert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), "\"busy_silent\"");
+/// ```
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(rename = "PeerStanding")]
@@ -223,6 +272,11 @@ pub(super) struct Probe {
 
 /// Seconds between samples of one peer (`MAJORDOMUS_PEER_ACTIVITY_SECS` overrides it for a
 /// test that cannot wait this long).
+///
+/// ```
+/// use majordomus_cli::peers::SAMPLE_EVERY;
+/// assert_eq!(SAMPLE_EVERY.as_secs(), 15);
+/// ```
 pub const SAMPLE_EVERY: Duration = Duration::from_secs(15);
 
 impl Default for Probe {

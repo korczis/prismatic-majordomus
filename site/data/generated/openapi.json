@@ -43659,7 +43659,7 @@
       "variants": []
     },
     {
-      "description": "What the board concludes about a peer, from both signals.",
+      "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```",
       "home": "shared",
       "is_enum": true,
       "name": "PeerStanding",

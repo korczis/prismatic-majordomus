@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "29d99246d50b1dd4ebfa2a424d4c31380850bfa9197fef1e905e8be3730f2111",
+    "fingerprint": "04da9faaf7f79992ea32249d07fbf90e1c0b9ba1f5dfcd76020c6d8e342d8d2b",
     "summary": {
       "total": 4286,
       "builtin": 240,
@@ -1047,7 +1047,7 @@
                     "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
                   }
                 ],
-                "description": "What the board concludes about a peer, from both signals."
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "BlackboardClaim": {
                 "type": "object",
@@ -69422,7 +69422,7 @@
                     "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
                   }
                 ],
-                "description": "What the board concludes about a peer, from both signals."
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -69934,7 +69934,7 @@
                     "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
                   }
                 ],
-                "description": "What the board concludes about a peer, from both signals."
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -102901,7 +102901,7 @@
     ]
   },
   "index": {
-    "fingerprint": "68091661ea5a7b7ccc0b8a40ab434f88a19b75e1a0372378812d11791f9886ea",
+    "fingerprint": "96ab1acc114f4665e086db9fc9a50636cb1e7e87675ddf67b96e18a1f52ebbb3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
