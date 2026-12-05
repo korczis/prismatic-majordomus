@@ -89912,6 +89912,8 @@
             "A heading of the published site is found by its role and visible text",
             "The heading still links to its own anchor"
           ],
+          "completed_at": "2026-12-05T02:09:47Z",
+          "completed_event": "sha256:ddd38edc3525fd4662b756ab2ffd318318adb4560b0d0a504eb6ee56d659ff21",
           "created_at": "2026-12-03",
           "current_state": "site/config.toml: insert_anchor_links = \\\"heading\\\"; every rendered h1-h6 of a Markdown page carries an aria-label of the form \\\"Anchor link for: <slug>\\\".",
           "evidence_required": [
@@ -89932,7 +89934,9 @@
             "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
           ],
           "slug": "a-heading-is-named-by-its-text",
-          "updated_at": "2026-12-03",
+          "started_at": "2026-12-05T02:09:12Z",
+          "started_event": "sha256:9d67e0cbe020b179f8353220e41e1ab71009f78c490e908a9c959f4bf8abc691",
+          "updated_at": "2026-12-05T02:09:47Z",
           "validation": [
             "test/run.sh 4942_a_heading_is_named_by_its_text",
             "scripts/pages verify against the published copy"
