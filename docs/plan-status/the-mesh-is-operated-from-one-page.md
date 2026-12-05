@@ -17,7 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3191](https://majordomus.dev/plan/i3191/) | BLOCKED | 2 | I2414, I3138, I3196, I3182 | The UI reads any linked runtime the mesh names, and says which runtime every reading came from |
 | [I3192](https://majordomus.dev/plan/i3192/) | BLOCKED | 6 | I1205, I3139, I3196 | An operation started from /ui/mesh is authorised, executed, audited and its result streamed back |
-| [I5058](https://majordomus.dev/plan/i5058/) | BLOCKED | 0 | — | The mesh carries out the owner's order and decides by consensus, never by asking the owner again |
+| [I5057](https://majordomus.dev/plan/i5057/) | BLOCKED | 0 | — | Telemetry is journaled once by its producer, and every dashboard reads it in constant time |
 
 ## Findings
 
