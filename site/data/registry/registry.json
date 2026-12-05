@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49",
+    "fingerprint": "7b5124fc2e7028ea58d64489f1554b5ab5fc48a8116e6ea45a04e765544e0e01",
     "summary": {
-      "total": 4289,
+      "total": 4290,
       "builtin": 240,
-      "declarative": 4049,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4049
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4059
+        "implemented": 4060
       },
       "mcp_tools": 220,
-      "mcp_resources": 4107,
+      "mcp_resources": 4108,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3a339391e5d3d43aec663de94d8d4d727a2877929152e2969e8b69a00cd6a4c7",
+    "fingerprint": "5c467aa8ecab127caca4ab4c66d2807388993c0d7b457773ac8bcb8acb2a0e9a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 158168
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130256,6 +130256,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5087",
+        "kind": "issue",
+        "identity": "I5087",
+        "title": "agents.check derives the Claude Code agent roster and refuses every reference to an agent type outside it",
+        "description": "Derive the agent roster Claude Code offers (built-ins, agent files with front matter, enabled plugins' agents) and refuse every command, skill or agent that names an agent type outside it, every agent file the client never loads and every path an agent of this repository names that the checkout lacks, in doctor and in a case.",
+        "path": ".ai/repo/project/issues/I5087.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3206
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147532,7 +147543,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1426
     },
     {
       "name": "knowledge",
