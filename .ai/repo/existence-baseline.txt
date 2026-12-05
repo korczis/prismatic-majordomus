@@ -1,0 +1,29 @@
+# Findings of scripts/ci/existence-check that stood when rule
+# project.a-capability-exists-only-when-all-four-legs-hold arrived: the backlog.
+# One '<subject> <leg>' per line. Written by scripts/ci/existence-check --write-baseline;
+# it only shrinks: a line whose finding no longer stands fails the gate, and so does a
+# line the base revision's list does not carry.
+capability:blackboard placed
+capability:layout placed
+capability:proceed placed
+capability:self placed
+feature:ci documented
+feature:commit documented
+feature:coordination tested
+feature:coverage documented
+feature:economics enforced
+feature:evidence documented
+feature:evidence enforced
+feature:install tested
+feature:interfaces tested
+feature:knowledge documented
+feature:mesh tested
+feature:models enforced
+feature:models tested
+feature:observatory tested
+feature:planning tested
+feature:reasoning documented
+feature:reasoning tested
+feature:skills documented
+feature:ui tested
+feature:why documented
