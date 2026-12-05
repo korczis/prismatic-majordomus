@@ -21,7 +21,7 @@ majordomus offload hosts                  # the declaration, defaults filled in;
 majordomus offload probe                  # measure every host, name the one a derive would take
 majordomus offload derive .               # derive this worktree on the chosen host, stage the result
 majordomus offload derive . --host lundra # on a named host (a declared id or address)
-majordomus offload derive . --keep        # keep the host's worktree afterwards
+majordomus offload derive . --keep        # keep the host's worktree, and a failed derive's build output
 majordomus offload stop <tag>             # stop your own run as a process group on its host
 majordomus offload stop <tag> --host lundra --grace 30   # on a named host, 30 s from TERM to KILL
 ```
@@ -67,6 +67,7 @@ address.
 | `base` | the ref the bundle is cut against | `origin/master` |
 | `queue.directory`, `queue.lock` | the ticket directory and the lock, absolute on the host | `/tmp/offload-queue`, `/tmp/offload-derive.lock` |
 | `queue.poll_seconds`, `queue.wait_max_seconds` | between looks, and in all | 5, 14400 |
+| `queue.reconnect_seconds` | how long a waiter asks a host that stopped answering ssh again before it gives up; 0 gives up at the first refused look | 300 |
 | `remote.checkout`, `remote.worktrees` | the host's checkout and where each derive's worktree is made, under its home | `dev/prismatic-majordomus`, `dev/prismatic-majordomus-wt` |
 | `remote.target` | the shared build directory each derive clones its own from | `.cache/majordomus-offload-target` |
 | `remote.spool` | where the bundles and the derive's log are written | `/tmp` |
@@ -107,6 +108,15 @@ never as part of their text.
   dead pids.
 - A lock directory with no pid file in it was taken by a waiter of the old scripts, and
   nobody can check it. It is waited for and never reclaimed.
+- A host that stops answering ssh (ssh's exit 255) is asked again, with a backoff from
+  `poll_seconds` doubling up to 30 s, for `queue.reconnect_seconds` (I5027). Each refused
+  look and the host's return are written to the log. On 2026-12-04 lundra stopped answering
+  for minutes at a time under memory pressure, and every waiting `offload derive` exited 12
+  and lost its place. If the outage outlasted the waiter's holder connection, so that its
+  ticket is dead on the host, the waiter starts a new holder and writes its ticket again with
+  the **same arrival**. It keeps its place ahead of everyone who arrived after it. A host that
+  does not answer within the window ends the wait with exit 12, and the error says how long
+  the host was asked.
 
 The paths and the ticket names are the ones `~/dev/.derive-offload-v2.sh` used. A v2 waiter
 and a waiter of this command therefore see each other's tickets while sessions move over. A
@@ -137,7 +147,10 @@ v1 waiter still races for the lock until its session stops using it.
 5. **Back here** the files the derive changed are checked out of the derived snapshot and
    staged, and the worktree is compared with that snapshot. A derive that deletes a tracked
    file is refused before anything is applied. The bundles are removed from the host, and so
-   is its worktree unless `--keep` is given or the derive failed.
+   is its worktree unless `--keep` is given or the derive failed. The derive's build
+   directory is removed however the derive ends, except when it failed under `--keep`. It is
+   then what diagnoses the failure, so it is kept, and the error names it as
+   `<host>:<directory>` (I5027).
 
 The machine's own derive lock (`project.one-derive-at-a-time`) is not taken: it guards this
 machine, and this machine is not deriving. On the host, `scripts/derive` takes that host's
@@ -246,12 +259,12 @@ exits 2 when the command starts a build on a declared host, with the rule
 
 | file | proves |
 |---|---|
-| `apps/majordomus-cli/src/offload/queue.rs` (unit) | the decision over observations: order, dead tickets, a dead lock reclaimed, an uncheckable lock waited for, a lost ticket, an unreadable answer refused |
+| `apps/majordomus-cli/src/offload/queue.rs` (unit) | the decision over observations: order, dead tickets, a dead lock reclaimed, an uncheckable lock waited for, a lost ticket, an unreadable answer refused; a host that drops ssh asked again with the waiter keeping its place, a waiter whose holder died in the outage rejoining at its arrival, a host that does not come back ending the wait after the window |
 | `apps/majordomus-cli/src/offload/host.rs` (unit) | host choice: least loaded, ties by declaration order, unreachable, under its minimum, unknown space, a host's own minimum |
 | `apps/majordomus-cli/src/offload/declaration.rs` (unit) | the declaration: defaults, unknown keys refused, addresses and paths validated |
 | `apps/majordomus-cli/src/offload/owner.rs` (unit) | the owner: an inherited owner wins, the address and the task name it, bad values are dropped, the board peer is the row with this worker's address, the run record's fields |
 | `apps/majordomus-cli/src/offload/stop.rs` (unit) | the stop: only the owner without `--force`, every refusal before a signal, a leftover record removed, a live run's group stopped with its grandchild |
-| `apps/majordomus-cli/src/offload/run.rs` (unit) | the host's derive script itself: the owner exported, the derive leading its group, the record written and removed, a caller that goes away stopping the group |
+| `apps/majordomus-cli/src/offload/run.rs` (unit) | the host's derive script itself: the owner exported, the derive leading its group, the record written and removed, a caller that goes away stopping the group, a failed derive's build directory kept and named under `--keep` |
 | `test/cases/3957_every_process_is_traced_to_its_session.sh` | the command end to end through a stand-in ssh: the owner exported and never the token, the group, the record's fields, another session's stop refused, the owner's stop ending the group |
 | `apps/majordomus-cli/src/guard/remote_build.rs` (unit) | the remote-build guard: every refused form, every allowed one, an undeclared host, the shell's quoting, wrappers, ssh's options, the nesting limit, the declared hosts read from the layer |
 | `apps/majordomus-cli/tests/offload.rs` | the queue against a real directory with real holder processes, and the command end to end against hosts that are directories on this machine, reached through a local stand-in for ssh |

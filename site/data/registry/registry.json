@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49",
+    "fingerprint": "676a358d7f9f549c8e188d7d6063c58a535b6134d2fd1a5e1203d8b83b14a173",
     "summary": {
-      "total": 4289,
+      "total": 4290,
       "builtin": 240,
-      "declarative": 4049,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4049
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4059
+        "implemented": 4060
       },
       "mcp_tools": 220,
-      "mcp_resources": 4107,
+      "mcp_resources": 4108,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3a339391e5d3d43aec663de94d8d4d727a2877929152e2969e8b69a00cd6a4c7",
+    "fingerprint": "1270de0a6e9513749a94c61be6ed6e218ad7f8e184f035428f4d9f549e8ea292",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110481,7 +110481,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21911
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 158124
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130212,6 +130212,17 @@
         "bytes": 3742
       },
       {
+        "uri": "majordomus://issue/I5027",
+        "kind": "issue",
+        "identity": "I5027",
+        "title": "An offload waiting in a host's queue survives a short ssh drop and keeps its place",
+        "description": "While `majordomus offload derive` waits in a host's queue (apps/majordomus-cli/src/offload/queue.rs Queue::wait), a host that stops answering ssh (exit 255) is asked again with a backoff for a bounded time declared as queue.reconnect_seconds (default 300), and the waiter keeps its ticket's place: when the outage ended the connection that held its ticket alive, it rejoins under a new holder with the same arrival. Two gaps reported the same day are taken with it: under --keep a failed derive keeps its build output and the error names where it is, and a failing use-case scenario of generate-site-data is named in the error.",
+        "path": ".ai/repo/project/issues/I5027.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5130
+      },
+      {
         "uri": "majordomus://issue/I5052",
         "kind": "issue",
         "identity": "I5052",
@@ -147532,7 +147543,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1426
     },
     {
       "name": "knowledge",
@@ -162343,7 +162354,7 @@
                 "name": "keep",
                 "long": "keep",
                 "positional": false,
-                "help": "Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept)",
+                "help": "Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept), and a failed derive's build output, which is named",
                 "value_name": "KEEP",
                 "takes_value": false,
                 "required": false,

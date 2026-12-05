@@ -234,6 +234,14 @@ impl Holder {
     }
 }
 
+impl Holder {
+    /// Whether the holder's connection has ended here: its ssh exited — the host dropped
+    /// it, or the process on the host ended — so the ticket it held can no longer be alive.
+    pub fn ended(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(Some(_)))
+    }
+}
+
 impl Drop for Holder {
     fn drop(&mut self) {
         if let Some(mut stdin) = self.child.stdin.take() {

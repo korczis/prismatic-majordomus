@@ -4912,7 +4912,7 @@ pub enum OffloadCommand {
         /// A declared host, by id or address, instead of the one the probe chooses
         #[arg(long, value_name = "HOST")]
         host: Option<String>,
-        /// Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept)
+        /// Keep the host's worktree after the derive (it is removed by default; a failed derive's is always kept), and a failed derive's build output, which is named
         #[arg(long)]
         keep: bool,
     },

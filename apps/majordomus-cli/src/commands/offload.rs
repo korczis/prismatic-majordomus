@@ -275,8 +275,12 @@ fn hosts(
     )?;
     writeln!(
         out,
-        "queue {} (lock {}), a look every {} s, at most {} s",
-        d.queue.directory, d.queue.lock, d.queue.poll_seconds, d.queue.wait_max_seconds
+        "queue {} (lock {}), a look every {} s, at most {} s, a host that drops ssh asked again for {} s",
+        d.queue.directory,
+        d.queue.lock,
+        d.queue.poll_seconds,
+        d.queue.wait_max_seconds,
+        d.queue.reconnect_seconds
     )?;
     writeln!(
         out,
@@ -393,7 +397,7 @@ mod tests {
             [
                 "declaration derive — base origin/master, minimum 10 GiB free",
                 "queue /tmp/offload-queue (lock /tmp/offload-derive.lock), a look every 5 s, \
-                 at most 14400 s",
+                 at most 14400 s, a host that drops ssh asked again for 300 s",
                 "on a host: checkout ~/dev/prismatic-majordomus, worktrees \
                  ~/dev/prismatic-majordomus-wt, shared build ~/.cache/majordomus-offload-target, \
                  runs scripts/derive",

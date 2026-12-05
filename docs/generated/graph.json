@@ -90215,6 +90215,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5027",
+        "kind": "issue",
+        "label": "I5027",
+        "summary": "An offload waiting in a host's queue survives a short ssh drop and keeps its place",
+        "route": "/cockpit/objects/issue/i5027",
+        "source": ".ai/repo/project/issues/I5027.yaml",
+        "facts": {
+          "created_at": "2026-12-04",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "development-runtime",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5027.yaml",
+            "apps/majordomus-cli/src/offload/queue.rs",
+            "apps/majordomus-cli/src/offload/remote.rs",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/offload/owner.rs",
+            "apps/majordomus-cli/src/offload/stop.rs",
+            "apps/majordomus-cli/tests/offload.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            "share/allow/derive-offload.txt",
+            "docs/OFFLOAD.md",
+            "site/content/docs/offload.md"
+          ],
+          "slug": "an-offload-wait-survives-a-short-ssh-drop",
+          "updated_at": "2026-12-04",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5052",
         "kind": "issue",
         "label": "I5052",
@@ -163919,6 +163960,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5027",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5027",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5052",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177290,8 +177341,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4772,
-      "edges": 10778,
+      "nodes": 4773,
+      "edges": 10780,
       "acyclic": false,
       "truncated": false
     }
