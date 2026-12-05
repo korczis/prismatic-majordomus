@@ -11,6 +11,9 @@ mj_runs node || {
   [ -z "${CI:-}" ] || { echo "    node is required on CI: the memory benchmark suite cannot run"; exit 1; }
   skip "$(mj_runs_why node)"; }
 
+# The external-provider contract never needs a vendor installation or a billed model.
+(cd "$ROOT" && node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs) || exit 1
+
 out="$(cd "$ROOT" && node --test --test-reporter=tap scripts/lib/memory-bench/memory-bench.test.mjs 2>&1)" \
   || { printf '%s\n' "$out" | grep -E '^not ok|# (pass|fail|skip)|Error|expected|actual' | head -40; exit 1; }
 printf '%s\n' "$out" | grep -qE '^# fail 0$' || { printf '%s\n' "$out" | tail -20; exit 1; }
@@ -57,7 +60,7 @@ if git ls-remote --exit-code https://github.com/xmemory-ai/datasets HEAD >/dev/n
   grep -q '"excluded_fake_runs": 1' "$work/fake/report.json" \
     || { echo "    a fake run was not excluded from the report"; exit 1; }
   printf 'dirty\n' >>"$ds/README.md"
-  st=0; node "$bench" run --suite end_to_end --adapter bm25 --llm fake --dataset "$ds" >"$work/dirty.out" 2>&1 || st=$?
+  st=0; node "$bench" run --suite end_to_end --adapter bm25 --dataset "$ds" >"$work/dirty.out" 2>&1 || st=$?
   [ "$st" -eq 3 ] && grep -q 'local changes' "$work/dirty.out" \
     || { cat "$work/dirty.out"; echo "    an edited dataset was not refused (exit $st)"; exit 1; }
 else
@@ -72,7 +75,7 @@ st=0; node "$bench" page >/dev/null 2>&1 || st=$?
 # handed to a runtime in the reader's browser
 st=0; MEMORY_BENCH_NODE_MODULES="$work/no-modules" node "$bench" page --out "$work/unstyled.html" >"$work/unstyled.out" 2>&1 || st=$?
 [ "$st" -eq 5 ] && grep -q 'no Tailwind CLI' "$work/unstyled.out" && [ ! -e "$work/unstyled.html" ] \
-  || { cat "$work/unstyled.out"; echo "    a page without its compiled stylesheet was not refused (exit $st)"; exit 1; }
+  || { cat "$work/unstyled.out"; echo "    a page without its compiled stylesheet was not refused, never compiled (exit $st)"; exit 1; }
 if [ ! -x "$ROOT/node_modules/.bin/tailwindcss" ]; then
   [ -z "${CI:-}" ] || { echo "    no Tailwind CLI on CI: the page was not compiled"; exit 1; }
   echo "    note: node_modules is not installed; the page was not compiled or driven"
