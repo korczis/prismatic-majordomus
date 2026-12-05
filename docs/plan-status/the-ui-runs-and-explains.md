@@ -20,7 +20,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3227](https://majordomus.dev/plan/i3227/) | BLOCKED | 1 | I3226 | A UI link a reader is about to follow is fetched ahead when the route is cheap and the connection allows it |
 | [I3228](https://majordomus.dev/plan/i3228/) | BLOCKED | 1 | I2902 | The UI's search finds any entity the registry addresses and offers the moves its status admits |
 | [I3229](https://majordomus.dev/plan/i3229/) | READY | 1 | I2770 | Every version badge says whose version it is and how it stands to the latest release |
-| [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 2 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
+| [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 5 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
 | [I4483](https://majordomus.dev/plan/i4483/) | READY | 0 | — | An execution opens on the UI: its state, steps, log and outcome at an address of its own |
 
 ## Findings

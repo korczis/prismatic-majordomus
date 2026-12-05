@@ -15,7 +15,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3181](https://majordomus.dev/plan/i3181/) | BLOCKED | 2 | I3138, I3222 | A change made on another node reaches every open page by push, and a gap is refetched |
+| [I3181](https://majordomus.dev/plan/i3181/) | BLOCKED | 5 | I3138, I3222 | A change made on another node reaches every open page by push, and a gap is refetched |
 | [I4893](https://majordomus.dev/plan/i4893/) | READY | 0 | — | A mesh page refused to a LAN-address caller names the loopback URL that shows it |
 
 ## Findings
