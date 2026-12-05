@@ -15,7 +15,6 @@
 //! stays stalled is not repeated every five minutes.
 
 use std::collections::BTreeMap;
-use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use schemars::JsonSchema;
@@ -57,32 +56,16 @@ pub(crate) struct Ledger {
 }
 
 impl Ledger {
-    /// Where the ledger is kept, given `MAJORDOMUS_WATCHDOG_DIR` and the user's state
-    /// directory: `<variable>/ledger.json`, else `<state dir>/watchdog/ledger.json`.
-    pub(crate) fn path_of(variable: Option<OsString>, state: Option<PathBuf>) -> Option<PathBuf> {
-        match variable.filter(|v| !v.is_empty()) {
-            Some(dir) => Some(PathBuf::from(dir).join("ledger.json")),
-            None => state.map(|d| d.join("watchdog").join("ledger.json")),
-        }
+    /// Where the ledger is kept, beside the carrier records: `<state dir>/watchdog/ledger.json`
+    /// for carriers kept in `<state dir>/carriers`.
+    pub(crate) fn beside(carriers: Option<PathBuf>) -> Option<PathBuf> {
+        carriers.map(|c| c.with_file_name("watchdog").join("ledger.json"))
     }
 
-    /// The ledger this process keeps.
-    #[cfg(not(test))]
+    /// The ledger this process keeps: beside this process's carrier records, so a test
+    /// build keeps it in the test run's own state directory and never the user's.
     pub(crate) fn load() -> Ledger {
-        Ledger::at(Ledger::path_of(
-            std::env::var_os("MAJORDOMUS_WATCHDOG_DIR"),
-            crate::mesh::identity::default_state_dir(),
-        ))
-    }
-
-    /// The ledger a test build keeps: in the test run's own state directory, never the user's.
-    #[cfg(test)]
-    pub(crate) fn load() -> Ledger {
-        Ledger::at(Some(
-            super::sources::testing::state()
-                .join("watchdog")
-                .join("ledger.json"),
-        ))
+        Ledger::at(Ledger::beside(super::sources::carrier_dir()))
     }
 
     /// The ledger kept at `path`, empty when there is none or it cannot be read.
@@ -683,13 +666,10 @@ pub(crate) mod tests {
     fn the_ledger_is_kept_where_it_was_loaded_from_and_forgets_after_a_month() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(
-            Ledger::path_of(Some(dir.path().into()), None),
-            Some(dir.path().join("ledger.json"))
-        );
-        assert_eq!(
-            Ledger::path_of(Some("".into()), Some("/s".into())),
+            Ledger::beside(Some(PathBuf::from("/s/carriers"))),
             Some(PathBuf::from("/s/watchdog/ledger.json"))
         );
+        assert_eq!(Ledger::beside(None), None);
         let at = dir.path().join("deep").join("ledger.json");
         let mut ledger = Ledger::at(Some(at.clone()));
         ledger.mark("old", 1);
