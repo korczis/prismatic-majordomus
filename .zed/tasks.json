@@ -1,6 +1,6 @@
 // GENERATED FILE — DO NOT EDIT DIRECTLY
 // Source: the recipes of the tracked justfile and .just/*.just; regenerate with `majordomus generate`
-// Generator: majordomus-cli 1.5.0
+// Generator: majordomus-cli 1.6.0
 [
   {
     "label": "just bridge",
@@ -157,6 +157,16 @@
     "command": "just",
     "args": [
       "home"
+    ],
+    "tags": [
+      "serve"
+    ]
+  },
+  {
+    "label": "just mesh-monitor",
+    "command": "just",
+    "args": [
+      "mesh-monitor"
     ],
     "tags": [
       "serve"

@@ -177,6 +177,137 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   last hour, the signals for you, and those that ask for attention.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
+## One page of the whole mesh
+
+The stream answers "what happened". A person who keeps a terminal beside their work also
+asks "what is the mesh doing now, and is anything wrong?", and wants the answer on one
+screen. `majordomus mesh top` draws that screen (I4993). It reads every source at once, each
+through the bounded process runner with its argument vector: the installed release's
+`mesh peers`, `mesh nodes`, `mesh status`, `mesh state`, `monitor` and `blackboard`; `gh` for
+pull requests, runs, the CI queue, master and the last release (master comes from GitHub,
+because a local `origin/master` is only as fresh as somebody's last fetch and the monitor
+moves no ref); `git` for master's merges; `tailscale status`; this machine's counters; and a
+batch-mode `ssh` probe of every machine of the mesh that the tailnet sees online, plus those
+`MESHMON_SSH` names. From those it derives one model, the answer of the capability
+`mesh.overview` (MCP `majordomus_mesh_overview`, `GET /api/v1/mesh/overview`), which the
+`/ui` screen of I4997 draws too, and draws keyed panels around a health verdict. It writes
+nothing but its own history and change log in its state directory.
+
+```console
+$ majordomus mesh top --watch            # full screen: keys, colours, refresh every 60 s
+$ majordomus mesh top                    # one plain page sized to the calling terminal
+$ majordomus mesh top --zoom 2           # one panel as the whole page
+$ majordomus mesh top --record now.json  # one collection, for MESHMON_REPLAY=now.json
+$ just mesh-monitor --watch              # the same command
+```
+
+The command line is in [the CLI reference](generated/cli.md) (`mesh top`), the skill is
+[`mesh-monitor`](../.ai/repo/skills/mesh-monitor/SKILL.md), and the landing page and the
+README link here.
+
+**Environment.** `MESHMON_REPO` (the repository watched, default the checkout the command
+runs in), `MESHMON_MAJORDOMUS` (the executable that answers the mesh reads, default the
+installed release in `~/.local/bin`), `MESHMON_STATE` (history and change log, default
+`$XDG_STATE_HOME/mesh-monitor`), `MESHMON_SSH` (machines always probed), `MESHMON_REPLAY` (draw a
+recorded collection), `MESHMON_PROC` (where Linux counters are read) and `MESHMON_ALIASES`
+(`long-name=short,…`). Every call to the installed release runs without `MAJORDOMUS_SHARE`.
+
+**What is on the page.** The header holds the verdict, the mesh's state, the time, the
+changes of the last ten minutes, the collection's duration, the discovery providers and a
+row of counters, most important first: machines, sessions working and idle, claims, signals
+addressed to you, CI, pull requests, master and its age, the last release and the commits
+since, then runtimes, links, reviews, handovers and events per minute, as many as the width
+holds. Below it are fourteen panels, each with its key in its title; a list longer than its
+box ends with how many more there are and the key that shows them all:
+
+| key | panel | drawn from |
+|---|---|---|
+| `n` | now: the critical findings, one line naming the warnings, the newest changes | the findings, the change log |
+| `1` | machines: runtimes live/total, versions, round trip, sessions, claims, load per core, memory, free disk, uptime, or why a machine has no numbers (`host key unknown`, `key refused`, `timeout`, `tailnet offline`, `no probe`) | `mesh peers`, `mesh nodes`, `mesh state`, local counters, ssh, a `host-*` session's phase |
+| `b` | blackboard: complete or not, checkouts and their standing, workers active, departed, absent and stale, claims that meet, reviews, handovers, records, workers by machine | `blackboard` |
+| `2` | health: every finding, critical first | all of the above |
+| `3` | network: providers sent and received, trust tallies, refusals | `mesh status` |
+| `4` | trends: mesh events and changes a minute, one column a minute with a time axis | the history, the change log |
+| `5` | sessions by machine and by client | `mesh peers` |
+| `6` | cooperation: sessions, claims, overlaps, open reviews, untaken handovers | `mesh state` |
+| `7` | GitHub: open pull requests by merge state, master's last runs, a failed run's id and age, run outcomes | `gh` |
+| `8` | work in flight: what each session says it does; blocked (`!`) and stalled on claims (`~`) first; idle task sessions folded into one `z` line per machine | `mesh peers` |
+| `9` | signals of the last hour, newest first, one line per kind and minute, and one line for repeated runs of one workflow; `»` is addressed to you | `monitor` |
+| `0` | sparklines: load and round trip per host, claims, pull requests, linked runtimes | the history |
+| `k` | coordination: merges in 24 hours and 7 days, where work waits (conflicts, the CI queue, stalled sessions, reviews, handovers), the coordinator's acts | `git`, `gh`, `coordination.log` |
+| `h` | changes: every recorded change, newest first | the change log |
+
+**Changes.** Each recorded minute is compared with the last (`last.json` in the state
+directory) and what differs is appended, dated, to `changes.log`: master moved, a release, a
+machine joined or left, a pull request opened or merged or closed, a CI run passed or
+failed, a session started or ended. That is what makes motion visible from one page to the
+next.
+
+**Charts.** A trend is a column chart, one column a minute, eight levels a row: a sampled
+zero is a dot and a minute with no sample a gap, the newest minute is on the right and the
+axis says how far back it reaches. A busy series that never falls near zero starts from a
+labelled floor, so its shape shows; counts start at zero.
+
+**Layout.** A page at least 150 columns wide with 28 rows of body is a grid: the NOW strip
+across the top, machines beside the blackboard, four columns, and work beside changes,
+coordination (when the column has 16 rows), signals and sparklines. A smaller page stacks the
+panels by importance and drops the least important first; a box that overflows keeps at
+least two lines. Every line has exactly the page's width in terminal cells, and colour is
+added after layout, so it never moves a character: 24-bit where `COLORTERM` says so and the
+nearest of 256 colours otherwise, gradients along bars and by height along charts, one
+accent a panel title, rounded corners.
+
+**Health.** The verdict is the worst finding:
+
+- `■` critical: a workflow whose newest master run failed (with its run id and age), a
+  conflicted claim, less than 10 GiB free, or a load above 2.5 times the cores.
+- `▲` degraded: less than the 35 GiB a builder needs, a load above 1.2 times the cores,
+  memory at 90 % or more, a machine with no present runtime (once per machine, with its
+  count), a probe that failed, an incomplete blackboard, a blocked session, sessions that
+  hold claims with no progress for 30 minutes (a task session is aged from its start when it
+  reports none), a source that did not answer, or a master that has not moved for 3 hours.
+- `·` information: task sessions opened over a day ago that report no progress, expired
+  runtimes still in the journal, superseded runtimes of a node that restarted, present
+  runtimes on a release older than the last tag, and suspended claims.
+
+**Keys in watch mode.**
+
+- `1`–`9`, `0`, `k`, `n`, `h` and `b` zoom a panel; the same key again, `g` or Esc returns
+  to the grid.
+- `r` refreshes now and `p` pauses.
+- `c` turns colour off and on.
+- `f` filters work in flight by machine, and `s` sorts it by attention, freshness, machine
+  or client.
+- `?` shows help, `q` quits, and Ctrl-Z gives the shell its screen back until `fg`.
+
+The keys are a pure state machine (`src/mesh/top/keys.rs`), tested key by key. The terminal
+is put in no-echo, unbuffered mode with libc's termios, sized with `TIOCGWINSZ` and drawn on
+the alternate screen; it is given back as it was found on every way out — `q`, SIGINT,
+SIGTERM, SIGHUP, an error or a panic — and redrawn on SIGWINCH. A collection that fails and
+data older than two intervals are said in the header; neither ends the monitor. Text a peer
+published is drawn without its control characters, and wide characters are measured in
+terminal cells.
+
+**In a transcript.** A chat cannot be cleared, so the one-shot form prints exactly one page.
+It finds the terminal of the session that called it through its ancestor processes, and
+leaves room for the prompt and the status line. A transcript carries one colour only, a
+```` ```diff ```` block's red `-` and green `+` lines, a whole line at a time. So
+`--diff-colour` marks only a line that is one box wide: `-` for a critical finding or a
+failure, `+` for good news; a row of several panels is never coloured by one of them. The
+skill `mesh-monitor` (`.ai/repo/skills/mesh-monitor/SKILL.md`) says how to keep that page
+every minute.
+
+**Next.** The panel layout becomes a Rhai script once scripted layouts exist (I4994, after
+I1801); the `/ui` screen is I4997.
+
+**Proof.** The unit tests under `src/mesh/top/` hold the exact page size in cells at every
+size and zoom, every health rule, colour that moves nothing, diff marks only on one-box
+lines, the change log and idle sessions, malformed sources and wide characters.
+`tests/mesh_top.rs` runs the executable against stubs that print an invented fixture
+(`test/fixtures/mesh-monitor`), including every key, a pause long enough to go stale, Ctrl-Z,
+a resize and SIGTERM in a pseudo-terminal. Case `4943_the_mesh_monitor_draws_one_page` holds
+the same contract from the shell.
+
 ## What it is not
 
 - It writes nothing and keeps no store. Every signal is derived from a record that already
