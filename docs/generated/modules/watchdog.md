@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `watchdog` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `watchdog` — The watchdog
 
 Which waiting work is stalled, on what evidence, and the bounded response to it: a deadline for each kind of wait (a queued or running run on master, a release or landing carrier in a named state, an exclusive mesh claim, landed work waiting for a release), progress rather than a heartbeat as the proof of life, one rerun of a failed trunk check that publishes nothing, and an escalation once per state on a GitHub issue and into the mesh, off the host the work runs on (I3182, I4009).
