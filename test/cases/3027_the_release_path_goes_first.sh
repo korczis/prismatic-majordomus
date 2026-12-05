@@ -23,7 +23,7 @@
 #   6  a forge that cannot be read decides nothing: status says 12, yield lets the run proceed
 #   7  the wiring: validate.yml asks first thing in its plan job on a pull request alone and
 #      resumes at the end of every other run; release-path.yml preempts on the tag push and
-#      resumes on the schedule the model declares
+#      resumes on the schedule the model declares; pages.yml's resume job (I5052)
 #   8  a train never yields (the owner, 2026-11-01): a pull request labelled with the model's
 #      exempt_label neither cancels itself nor is preempted, its members and every other pull
 #      request still are, and one whose labels cannot be read is not known to be a train and
@@ -239,6 +239,20 @@ grep -qFx "    - cron: '$cron'" "$WF" || { echo "    release-path.yml does not r
 grep -B4 'run: scripts/ci/release-path preempt' "$WF" | grep -q "if: github.event_name == 'push'" \
   || { echo "    release-path.yml does not preempt on the tag push"; exit 1; }
 grep -q 'run: scripts/ci/release-path resume' "$WF" || { echo "    release-path.yml does not resume"; exit 1; }
+# I5052: the Pages deploy is part of the path and asks for the runs that yielded to it when it ends
+PG="${PAGES_YML:-$ROOT/.github/workflows/pages.yml}"
+pg_resume="$(awk '$0 == "  resume:" {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$PG")"
+printf '%s\n' "$pg_resume" | grep -qx '    if: always()' \
+  || { echo "    pages.yml has no resume job that runs whatever became of the deploy (I5052)"; exit 1; }
+printf '%s\n' "$pg_resume" | grep -qE 'needs: \[.*deploy.*\]' \
+  || { echo "    pages.yml's resume job does not wait for the deploy"; exit 1; }
+printf '%s\n' "$pg_resume" | grep -qx '      actions: write' \
+  && printf '%s\n' "$pg_resume" | grep -qx '      pull-requests: write' \
+  || { echo "    pages.yml's resume job cannot rerun a validate and unlabel its pull request"; exit 1; }
+printf '%s\n' "$pg_resume" | grep -q 'timeout-minutes:' \
+  || { echo "    pages.yml's resume job carries no timeout"; exit 1; }
+printf '%s\n' "$pg_resume" | grep -qF 'run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"' \
+  || { echo "    pages.yml's resume job does not run release-path resume"; exit 1; }
 # the enforcer cancels from three places only — yield, preempt, and the janitor's acts (I5010,
 # held by case 5010) — and the workflow names no run of its own to cancel
 [ "$(grep -c '/cancel"' "$RP")" = 3 ] || { echo "    release-path cancels from more places than yield, preempt and the janitor"; exit 1; }
