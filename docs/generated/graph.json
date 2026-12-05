@@ -91169,6 +91169,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-standing-consent-2026-12-05",
+        "kind": "knowledge",
+        "label": "owner-standing-consent-2026-12-05",
+        "summary": "Owner decision 2026-12-05 (18:20Z): a standing consent to the confirmations the NCM benchmark and landing-proof missions ask for, read narrowly",
+        "route": "/cockpit/objects/knowledge/owner-standing-consent-2026-12-05",
+        "source": ".ai/repo/knowledge/curated/owner-standing-consent-2026-12-05.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-05",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "owner-answer",
+            "permissions",
+            "memory-benchmark"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "label": "positioning-leads-with-the-outcome",
@@ -164169,6 +164189,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-standing-consent-2026-12-05",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177290,8 +177315,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4772,
-      "edges": 10778,
+      "nodes": 4773,
+      "edges": 10779,
       "acyclic": false,
       "truncated": false
     }
