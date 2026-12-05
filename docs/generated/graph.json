@@ -90395,6 +90395,55 @@
         }
       },
       {
+        "id": "majordomus://issue/I5087",
+        "kind": "issue",
+        "label": "I5087",
+        "summary": "agents.check derives the Claude Code agent roster and refuses every reference to an agent type outside it",
+        "route": "/cockpit/objects/issue/i5087",
+        "source": ".ai/repo/project/issues/I5087.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A command naming an agent of an installed but disabled plugin is refused with the plugin named",
+            "A preference chain with a member the roster holds passes",
+            "An agent file without front matter, followed through a symbolic link, is refused",
+            "An agent of this repository pointing at a path the checkout lacks is refused",
+            "This repository's own commands and skills pass with an empty home"
+          ],
+          "created_at": "2026-12-05",
+          "evidence_required": [
+            "case_5064_an_agent_reference_resolves_in_the_roster"
+          ],
+          "milestone": "a-provider-carries-the-contract-natively",
+          "non_scope": [
+            "Re-enabling plugins in a user's settings",
+            "Editing or deleting files under ~/.claude",
+            "prismatic-platform's own agent tree cleanup"
+          ],
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/agents.rs",
+            "apps/majordomus-cli/src/capability/builtin/agents.rs",
+            "apps/majordomus-cli/src/capability/builtin/mod.rs",
+            "apps/majordomus-cli/src/commands/agents.rs",
+            "apps/majordomus-cli/src/commands/mod.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/lib.rs",
+            "lib/doctor.sh",
+            ".ai/repo/rules/project/agent-references-resolve.v1.md",
+            "test/cases/5064_an_agent_reference_resolves_in_the_roster.sh",
+            "docs/AGENT_ROSTER.md"
+          ],
+          "slug": "agent-references-resolve",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml agents",
+            "test/run.sh 5064"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163959,6 +164008,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5087",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5087",
+        "target": "majordomus://milestone/a-provider-carries-the-contract-natively",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177290,8 +177349,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4772,
-      "edges": 10778,
+      "nodes": 4773,
+      "edges": 10780,
       "acyclic": false,
       "truncated": false
     }

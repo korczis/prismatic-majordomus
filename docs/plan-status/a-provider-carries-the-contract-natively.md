@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-provider-carries-the-contract-natively](https://majordomus.dev/plan/a-provider-carries-the-contract-natively/) | ACTIVE | 1/11 | 5 | 5 | 0 | 0 | 0 | One generated Claude plugin, the edit guard wired and then refusing, a Stop-time owed report, extension provenance in doctor, bounded hooks and MCP listing, Codex hook parity where Codex offers the hook, Zed schema associations. |
+| [a-provider-carries-the-contract-natively](https://majordomus.dev/plan/a-provider-carries-the-contract-natively/) | ACTIVE | 1/12 | 6 | 5 | 0 | 0 | 0 | One generated Claude plugin, the edit guard wired and then refusing, a Stop-time owed report, extension provenance in doctor, bounded hooks and MCP listing, Codex hook parity where Codex offers the hook, Zed schema associations. |
 
 ## Issues
 
@@ -26,6 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3323](https://majordomus.dev/plan/i3323/) | BLOCKED | 1 | I3322 | An unclaimed edit is refused in Claude Code once no live peer edits without a claim |
 | [I3410](https://majordomus.dev/plan/i3410/) | BLOCKED | 2 | I3303, I3406 | A Codex prompt is captured through Codex's own UserPromptSubmit hook, and capture status stops calling Codex prompts unadapted |
 | [I3829](https://majordomus.dev/plan/i3829/) | DONE | 0 | — | A provider declares whether its client drives a browser beside the server, and preflight says when this machine's bridge is missing |
+| [I5087](https://majordomus.dev/plan/i5087/) | READY | 0 | — | agents.check derives the Claude Code agent roster and refuses every reference to an agent type outside it |
 
 ## Findings
 
@@ -120,3 +121,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3322` | shares .claude/hooks with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3322` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3322` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3322` | shares lib/doctor.sh with I5087; they may not run concurrently |
