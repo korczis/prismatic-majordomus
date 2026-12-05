@@ -171,7 +171,10 @@ MJ_RUST_CRATE_INPUTS='apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md si
 # executable for its build would load a whole index (1.5 s) to read one string. In order:
 #   MAJORDOMUS_BIN_COMMIT     when the executable is the one MAJORDOMUS_BIN names
 #   .../majordomus-master-bin/<sha>/...   the shared cache of master builds names its commit
-#   RELEASE.json              the stamp scripts/release-package writes at the root of a
+#   <checkout>/apps/majordomus-cli/target/<profile>/majordomus   a checkout's own build, when it
+#                             is no launcher, not older than its sources, and its crate holds
+#                             nothing uncommitted or untracked: that checkout's HEAD (I5076)
+#   RELEASE.json             the stamp scripts/release-package writes at the root of a
 #                             distribution: beside the executable's bin/, or beside the bin/ of
 #                             the version an installer's launcher execs
 # Prints nothing and fails (1) when none of them names it.
@@ -182,6 +185,22 @@ mj_rust_built_commit() {
   fi
   case "$mj_bc_exe" in */majordomus-master-bin/*/*)
     mj_bc_sha="${mj_bc_exe#*/majordomus-master-bin/}"; printf '%s\n' "${mj_bc_sha%%/*}"; return 0 ;;
+  esac
+  # A checkout's own build output is judged as mj_rust_sibling judges a worktree's. Borrowing
+  # one through MAJORDOMUS_BIN without MAJORDOMUS_BIN_COMMIT used to read as "unknown", and a
+  # derive then built in its place, below the disk floor (two sessions on 2026-12-05).
+  # mj_rust_stale trusts any MAJORDOMUS_BIN, so it is asked in a subshell without it.
+  case "$mj_bc_exe" in */apps/majordomus-cli/target/*/majordomus)
+    mj_bc_co="${mj_bc_exe%%/apps/majordomus-cli/target/*}"
+    # shellcheck disable=SC2086 # the inputs are one space-separated list of literal paths
+    if git -C "$mj_bc_co" rev-parse -q --verify HEAD >/dev/null 2>&1 \
+        && ! mj_rust_is_launcher "$mj_bc_exe" \
+        && ! ( unset MAJORDOMUS_BIN; mj_rust_stale "$mj_bc_co" "$mj_bc_exe" ) \
+        && git -C "$mj_bc_co" diff --quiet HEAD -- $MJ_RUST_CRATE_INPUTS 2>/dev/null \
+        && [ -z "$(git -C "$mj_bc_co" ls-files --others --exclude-standard -- \
+          $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
+      git -C "$mj_bc_co" rev-parse HEAD; return 0
+    fi ;;
   esac
   mj_bc_target="$mj_bc_exe"
   # the installer's launcher is a two-line script that execs the version's bin/majordomus;
