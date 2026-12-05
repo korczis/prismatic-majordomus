@@ -463,6 +463,11 @@ impl Queue<'_> {
             if let Some(h) = holder.as_deref_mut() {
                 let alive = obs.tickets.iter().any(|t| t.name == *ticket && t.alive);
                 if !alive && h.ended() {
+                    // a holder that ends again at once must not turn the wait into a loop of
+                    // ssh starts: a rejoin waits its poll, and the declared wait bounds it
+                    if started.elapsed() >= self.wait_max {
+                        break Err(QueueError::TimedOut(started.elapsed()));
+                    }
                     let old = ticket.clone();
                     match self.rejoin(ticket, h) {
                         Ok(()) => {
@@ -473,6 +478,7 @@ impl Queue<'_> {
                                  rejoined at its arrival as {ticket}",
                                 self.remote.label
                             );
+                            std::thread::sleep(self.poll);
                             continue;
                         }
                         Err(e) => break Err(e),
@@ -1197,5 +1203,50 @@ esac"#,
             other => panic!("{other:?}"),
         }
         assert!(!dir.join(&ticket).exists(), "the ticket is withdrawn");
+    }
+
+    /// A holder that the host ends as soon as it starts — ssh answers, the process does not
+    /// stay — is rejoined once a poll, and the declared wait still ends the wait: the rejoin
+    /// is never a loop of ssh starts.
+    #[test]
+    fn a_holder_that_never_stays_is_rejoined_once_a_poll_until_the_wait_runs_out() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (dir, lock) = (tmp.path().join("queue"), tmp.path().join("lock"));
+        let starts = tmp.path().join("starts");
+        // the holder prints a pid no process has, and ends at once
+        let r = Remote::through(&stand_in(
+            tmp.path(),
+            &format!(
+                "case \"$1\" in *'exec cat'*) echo x >> {s}; echo 4000000; exit 0 ;; esac",
+                s = starts.display()
+            ),
+        ));
+        let mut q = on_disk(&r, &dir, &lock);
+        q.wait_max = Duration::from_millis(400);
+        let mut holder = Holder::start(&r).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !holder.ended() {
+            assert!(Instant::now() < deadline, "the holder never ended");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let mut ticket = q.enqueue(holder.pid, "nnnnnnnnnn").unwrap();
+        let begun = Instant::now();
+        let mut log = Vec::new();
+        match q.wait_holding(&mut ticket, &mut holder, &mut log) {
+            Err(QueueError::TimedOut(_)) => {}
+            other => panic!("{other:?}"),
+        }
+        assert!(
+            begun.elapsed() < Duration::from_secs(5),
+            "the wait is bounded"
+        );
+        let n = std::fs::read_to_string(&starts).unwrap().lines().count();
+        // one start before the wait, then at most one a poll (40 ms) for 400 ms
+        assert!(
+            (2..=12).contains(&n),
+            "{n} holder starts: {}",
+            String::from_utf8_lossy(&log)
+        );
+        assert!(!lock.exists());
     }
 }
