@@ -508,7 +508,9 @@ mod tests {
                  "updatedAt": "2026-12-03T10:50:00Z", "displayTitle": "Merge #3421"},
                 {"status": "in_progress", "conclusion": "", "workflowName": "validate",
                  "headBranch": "fix/y", "createdAt": "2026-12-03T10:00:00Z",
-                 "startedAt": "2026-12-04T06:40:00Z", "displayTitle": "y"}
+                 "startedAt": "2026-12-04T06:40:00Z", "displayTitle": "y"},
+                {"status": "queued", "conclusion": "", "workflowName": "validate",
+                 "headBranch": "fix/z", "displayTitle": "a run without its creation time"}
             ]),
         };
         let now = parse_rfc3339("2026-12-04T07:06:00Z").unwrap();
@@ -523,6 +525,15 @@ mod tests {
         );
         assert_eq!(s.severity, MonitorSeverity::Attention);
         assert!(s.for_you, "the trunk's stall is everybody's");
+        // a branch's overdue run is for whoever the branch names
+        let late = parse_rfc3339("2026-12-04T10:41:00Z").unwrap();
+        let read = fold_at(&fetched, Some(0), 0, &Reader::named(Some("y")), late);
+        let branch = read
+            .signals
+            .iter()
+            .find(|(_, s)| s.branch.as_deref() == Some("fix/y"))
+            .unwrap();
+        assert!(branch.1.for_you, "{:?}", read.signals);
         let early = parse_rfc3339("2026-12-03T12:49:00Z").unwrap();
         assert!(fold_at(&fetched, Some(0), 0, &Reader::named(None), early)
             .signals

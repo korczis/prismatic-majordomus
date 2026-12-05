@@ -109,7 +109,7 @@ fn judged(ctx: &Context, observed: Option<&str>) -> Result<Report, CapabilityErr
             Ok(report(&o, fixture_sources()))
         }
         None => {
-            let (o, states) = sources::gather(ctx);
+            let (o, states) = sources::gather(ctx, sources::GH, sources::carrier_dir());
             Ok(report(&o, states))
         }
     }
@@ -128,7 +128,7 @@ fn act_now(ctx: &Context, input: ActInput) -> Result<Report, CapabilityError> {
     }
     let mut report = judged(ctx, input.observed.as_deref())?;
     let mut channel = GithubChannel {
-        program: "gh".into(),
+        program: sources::GH.into(),
         root: root(ctx),
         cooperation: ctx.mesh.cooperation(),
     };
@@ -140,10 +140,11 @@ fn act_now(ctx: &Context, input: ActInput) -> Result<Report, CapabilityError> {
     let now = sources::now();
     // an escalation nobody is notified of is the silence it exists to end: without a name,
     // the repository's owner is named
-    let mention = input
-        .mention
-        .clone()
-        .or_else(|| (!input.dry_run).then(|| owner("gh", root(ctx))).flatten());
+    let mention = match (&input.mention, input.dry_run) {
+        (Some(m), _) => Some(m.clone()),
+        (None, true) => None,
+        (None, false) => owner(sources::GH, root(ctx)),
+    };
     report.acts = act(
         &report.findings,
         &mut channel,
@@ -310,6 +311,66 @@ mod tests {
             ),
             Err(CapabilityError::InvalidInput(_))
         ));
+    }
+
+    /// Acting for real reads the live sources, keeps the ledger and asks the owner's name;
+    /// with no `gh` every escalation is reported failed rather than silently dropped. A
+    /// snapshot that is no snapshot is refused even in a dry run.
+    #[test]
+    fn acting_for_real_without_gh_reports_what_it_could_not_deliver() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = crate::monitor::testing::context(&repo);
+        let r = act_now(&ctx, ActInput::default()).unwrap();
+        assert!(r.sources.iter().any(|s| s.source == "github" && !s.read));
+        assert!(r.acts.iter().all(|a| a.did == "failed"), "{:?}", r.acts);
+        let named = act_now(
+            &ctx,
+            ActInput {
+                mention: Some("o".into()),
+                ..ActInput::default()
+            },
+        );
+        assert!(named.is_ok());
+        let live = status(&ctx, StatusInput::default()).unwrap();
+        assert!(!live.sources.is_empty());
+        std::fs::write(Path::new(&ctx.index.repository.root).join("bad.json"), "x").unwrap();
+        assert!(matches!(
+            act_now(
+                &ctx,
+                ActInput {
+                    dry_run: true,
+                    observed: Some("bad.json".into()),
+                    ..ActInput::default()
+                }
+            ),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        assert!(matches!(
+            act_now(
+                &ctx,
+                ActInput {
+                    dry_run: true,
+                    observed: Some("absent.json".into()),
+                    ..ActInput::default()
+                }
+            ),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        let bad = CarrierInput {
+            name: "../x".into(),
+            state: Some("s".into()),
+            ..CarrierInput::default()
+        };
+        assert!(matches!(
+            carrier(&ctx, bad),
+            Err(CapabilityError::InvalidInput(_))
+        ));
+        let good = CarrierInput {
+            name: "capability-test".into(),
+            state: Some("s".into()),
+            ..CarrierInput::default()
+        };
+        assert!(carrier(&ctx, good).unwrap().progressed);
     }
 
     /// The three places the watchdog runs durably all run `watchdog act`: GitHub's schedule,

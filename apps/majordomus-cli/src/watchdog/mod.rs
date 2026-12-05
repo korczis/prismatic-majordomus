@@ -23,7 +23,7 @@ pub use sources::SourceState;
 
 /// The watchdog's answer: every finding, how each source was read, the deadlines it was
 /// judged by and, after `watchdog act`, what was done.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[schemars(rename = "WatchdogReport")]
 pub struct Report {
     /// When it was judged, RFC 3339.

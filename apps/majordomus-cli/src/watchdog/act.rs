@@ -15,6 +15,7 @@
 //! stays stalled is not repeated every five minutes.
 
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use schemars::JsonSchema;
@@ -56,34 +57,56 @@ pub(crate) struct Ledger {
 }
 
 impl Ledger {
-    fn path() -> Option<PathBuf> {
-        if let Some(dir) = std::env::var_os("MAJORDOMUS_WATCHDOG_DIR").filter(|v| !v.is_empty()) {
-            return Some(PathBuf::from(dir).join("ledger.json"));
+    /// Where the ledger is kept, given `MAJORDOMUS_WATCHDOG_DIR` and the user's state
+    /// directory: `<variable>/ledger.json`, else `<state dir>/watchdog/ledger.json`.
+    pub(crate) fn path_of(variable: Option<OsString>, state: Option<PathBuf>) -> Option<PathBuf> {
+        match variable.filter(|v| !v.is_empty()) {
+            Some(dir) => Some(PathBuf::from(dir).join("ledger.json")),
+            None => state.map(|d| d.join("watchdog").join("ledger.json")),
         }
-        crate::mesh::identity::default_state_dir().map(|d| d.join("watchdog").join("ledger.json"))
     }
 
+    /// The ledger this process keeps.
+    #[cfg(not(test))]
     pub(crate) fn load() -> Ledger {
-        let at = Self::path();
-        let mut ledger: Ledger = at
-            .as_ref()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_default();
-        ledger.at = at;
+        Ledger::at(Ledger::path_of(
+            std::env::var_os("MAJORDOMUS_WATCHDOG_DIR"),
+            crate::mesh::identity::default_state_dir(),
+        ))
+    }
+
+    /// The ledger a test build keeps: in the test run's own state directory, never the user's.
+    #[cfg(test)]
+    pub(crate) fn load() -> Ledger {
+        Ledger::at(Some(
+            super::sources::testing::state()
+                .join("watchdog")
+                .join("ledger.json"),
+        ))
+    }
+
+    /// The ledger kept at `path`, empty when there is none or it cannot be read.
+    pub(crate) fn at(path: Option<PathBuf>) -> Ledger {
+        let text = match &path {
+            Some(p) => std::fs::read_to_string(p).unwrap_or_default(),
+            None => String::new(),
+        };
+        let mut ledger: Ledger = serde_json::from_str(&text).unwrap_or_default();
+        ledger.at = path;
         ledger
     }
 
+    /// Keep it where it was loaded from; a ledger loaded from nowhere is kept nowhere, and a
+    /// ledger that cannot be written is read again as it last was.
     fn save(&self) {
-        let Some(path) = self.at.clone() else { return };
+        let Some(path) = &self.at else { return };
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        if let Ok(text) = serde_json::to_string_pretty(self) {
-            let tmp = path.with_extension("json.tmp");
-            if std::fs::write(&tmp, text).is_ok() {
-                let _ = std::fs::rename(tmp, path);
-            }
+        let text = serde_json::to_string_pretty(self).unwrap_or_default();
+        let tmp = path.with_extension("json.tmp");
+        if std::fs::write(&tmp, text).is_ok() {
+            let _ = std::fs::rename(tmp, path);
         }
     }
 
@@ -110,8 +133,9 @@ pub(crate) trait Channel {
     fn comment(&mut self, number: u64, body: &str) -> Result<String, String>;
     /// Put the `stalled` label on issue `number`, or take it off.
     fn stalled(&mut self, number: u64, on: bool) -> Result<(), String>;
-    /// Say it on the mesh, when this process holds it; `Ok(false)` when it does not.
-    fn mesh(&mut self, finding: &Finding) -> Result<bool, String>;
+    /// Say it on the mesh; whether it was said (false when this process holds no mesh, or
+    /// the mesh refused it).
+    fn mesh(&mut self, finding: &Finding) -> bool;
 }
 
 /// The login an escalation names when it is given none: the repository's owner, so that an
@@ -254,11 +278,7 @@ pub(crate) fn act(
             Ok(url) => {
                 for f in &new {
                     ledger.mark(&f.key, now);
-                    let mesh = match channel.mesh(f) {
-                        Ok(true) => " and the mesh",
-                        Ok(false) => "",
-                        Err(_) => " (the mesh refused it)",
-                    };
+                    let mesh = if channel.mesh(f) { " and the mesh" } else { "" };
                     acts.push(Act {
                         key: f.key.clone(),
                         did: "escalated".into(),
@@ -300,8 +320,9 @@ fn planned(f: &Finding, detail: String) -> Act {
 /// and how to see it again, and the marker that keeps it from being said twice.
 pub(crate) fn comment_body(findings: &[&Finding], mention: Option<&str>) -> String {
     let mut body = String::new();
-    if let Some(who) = mention.filter(|m| !m.trim().is_empty()) {
-        body.push_str(&format!("@{} ", who.trim().trim_start_matches('@')));
+    let who = mention.unwrap_or_default().trim().trim_start_matches('@');
+    if !who.is_empty() {
+        body.push_str(&format!("@{who} "));
     }
     body.push_str(&format!(
         "{} piece(s) of work need a person:\n\n",
@@ -435,9 +456,9 @@ impl Channel for GithubChannel<'_> {
         }
     }
 
-    fn mesh(&mut self, f: &Finding) -> Result<bool, String> {
+    fn mesh(&mut self, f: &Finding) -> bool {
         let Some(c) = &self.cooperation else {
-            return Ok(false);
+            return false;
         };
         c.request_review(
             "watchdog",
@@ -452,8 +473,7 @@ impl Channel for GithubChannel<'_> {
             None,
             Some(format!("{}\nreproduce: {}", f.evidence, f.reproduce)),
         )
-        .map(|_| true)
-        .map_err(|e| e.to_string())
+        .is_ok()
     }
 }
 
@@ -471,6 +491,8 @@ pub(crate) mod tests {
         pub(crate) comments: Vec<String>,
         pub(crate) stalled: Option<bool>,
         pub(crate) refuse_rerun: bool,
+        pub(crate) refuse: Option<&'static str>,
+        pub(crate) mesh: bool,
     }
 
     impl Channel for Recorded {
@@ -482,22 +504,31 @@ pub(crate) mod tests {
             Ok(())
         }
         fn issue(&mut self, open: bool) -> Result<Option<(u64, Vec<String>)>, String> {
+            if self.refuse == Some("issue") {
+                return Err("HTTP 502".into());
+            }
             if self.issue.is_none() && open {
                 self.issue = Some(7);
             }
             Ok(self.issue.map(|n| (n, self.said.clone())))
         }
         fn comment(&mut self, _: u64, body: &str) -> Result<String, String> {
+            if self.refuse == Some("comment") {
+                return Err("HTTP 403".into());
+            }
             self.comments.push(body.to_string());
             self.said.extend(markers(body));
             Ok("https://github.com/o/r/issues/7#c".into())
         }
         fn stalled(&mut self, _: u64, on: bool) -> Result<(), String> {
+            if self.refuse == Some("label") {
+                return Err("HTTP 422".into());
+            }
             self.stalled = Some(on);
             Ok(())
         }
-        fn mesh(&mut self, _: &Finding) -> Result<bool, String> {
-            Ok(false)
+        fn mesh(&mut self, _: &Finding) -> bool {
+            self.mesh
         }
     }
 
@@ -608,5 +639,153 @@ pub(crate) mod tests {
             None,
         );
         assert_eq!(markers(&body), vec!["a:1", "b:2"]);
+    }
+
+    #[test]
+    fn a_channel_that_refuses_is_reported_and_nothing_is_marked_said() {
+        let f = [finding("trunk_run:9:queued", Action::Escalate)];
+        for (refuse, expect) in [("issue", "could not be read"), ("comment", "refused")] {
+            let mut ch = Recorded {
+                refuse: Some(refuse),
+                ..Recorded::default()
+            };
+            let mut ledger = Ledger::default();
+            let acts = act(&f, &mut ch, &mut ledger, 1, false, None);
+            assert_eq!(acts[0].did, "failed", "{refuse}: {acts:?}");
+            assert!(acts[0].detail.contains(expect), "{refuse}: {acts:?}");
+            assert!(
+                !ledger.has("trunk_run:9:queued"),
+                "a refused escalation is tried again"
+            );
+        }
+        let mut ch = Recorded {
+            refuse: Some("label"),
+            mesh: true,
+            ..Recorded::default()
+        };
+        let acts = act(&f, &mut ch, &mut Ledger::default(), 1, false, None);
+        assert!(acts[0].detail.ends_with(" and the mesh"), "{acts:?}");
+        assert_eq!(acts[1].key, "label:stalled");
+    }
+
+    #[test]
+    fn a_finding_with_a_link_names_it_in_the_comment() {
+        let mut f = finding("k", Action::Escalate);
+        f.link = Some("https://x/1".into());
+        f.deadline_seconds = None;
+        let body = comment_body(&[&f], Some("@"));
+        assert!(body.contains(" (https://x/1)"), "{body}");
+        assert!(
+            body.starts_with("1 piece"),
+            "an empty mention names nobody: {body}"
+        );
+    }
+
+    #[test]
+    fn the_ledger_is_kept_where_it_was_loaded_from_and_forgets_after_a_month() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(
+            Ledger::path_of(Some(dir.path().into()), None),
+            Some(dir.path().join("ledger.json"))
+        );
+        assert_eq!(
+            Ledger::path_of(Some("".into()), Some("/s".into())),
+            Some(PathBuf::from("/s/watchdog/ledger.json"))
+        );
+        let at = dir.path().join("deep").join("ledger.json");
+        let mut ledger = Ledger::at(Some(at.clone()));
+        ledger.mark("old", 1);
+        ledger.mark("new", 40 * 86_400);
+        ledger.save();
+        let again = Ledger::at(Some(at.clone()));
+        assert!(again.has("new") && !again.has("old"), "{again:?}");
+        std::fs::write(&at, "not json").unwrap();
+        assert!(!Ledger::at(Some(at)).has("new"));
+        assert!(!Ledger::at(None).has("new"));
+        Ledger::default().save();
+        let mut kept = Ledger::load();
+        kept.mark("test-run", 5);
+        kept.save();
+        assert!(Ledger::load().has("test-run"));
+        // a ledger whose directory cannot be made is not written, and that is not an error
+        let file = dir.path().join("a-file");
+        std::fs::write(&file, "").unwrap();
+        Ledger::at(Some(file.join("ledger.json"))).save();
+    }
+
+    /// The real channel, against a `gh` that answers each REST call the way GitHub does.
+    #[test]
+    fn the_github_channel_speaks_rest_through_gh() {
+        use crate::watchdog::sources::testing::{asked, program};
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let page: Vec<serde_json::Value> = (0..100)
+            .map(|i| serde_json::json!({"body": format!("<!-- watchdog:k{i} -->")}))
+            .collect();
+        std::fs::write(
+            root.join("page1.json"),
+            serde_json::to_string(&page).unwrap(),
+        )
+        .unwrap();
+        let gh = program(
+            root,
+            "gh",
+            &format!(
+                r#"case "$*" in
+  *rerun-failed-jobs*) echo '{{}}' ;;
+  *"issues?labels=watchdog"*) [ -f '{root}/open' ] && echo '[{{"number": 3, "pull_request": {{}}}}, {{"number": 5}}]' || echo '[]' ;;
+  *"-X POST repos/{{owner}}/{{repo}}/issues -f"*) [ -f '{root}/nonumber' ] && echo '{{}}' || echo '{{"number": 5}}' ;;
+  *"comments?per_page=100&page=1"*) cat '{root}/page1.json' ;;
+  *"comments?per_page=100&page=2"*) echo '[{{"body": "<!-- watchdog:last -->"}}, {{}}]' ;;
+  *"issues/5/comments -f"*) echo '{{"html_url": "https://x/5#c"}}' ;;
+  *"-X POST repos/{{owner}}/{{repo}}/issues/5/labels"*) echo '[]' ;;
+  *"-X DELETE"*) [ -f '{root}/gone' ] && {{ echo 'HTTP 404: Not Found' >&2; exit 1; }} || {{ echo 'HTTP 500' >&2; exit 1; }} ;;
+  "api repos/{{owner}}/{{repo}}") echo '{{"owner": {{"login": "korczis"}}}}' ;;
+esac"#,
+                root = root.display()
+            ),
+        );
+        let mut ch = GithubChannel {
+            program: gh.to_string_lossy().into_owned(),
+            root,
+            cooperation: None,
+        };
+        assert_eq!(ch.rerun_failed(7), Ok(()));
+        assert_eq!(
+            ch.issue(false),
+            Ok(None),
+            "no issue, and none is opened for nothing"
+        );
+        std::fs::write(root.join("nonumber"), "").unwrap();
+        assert!(ch.issue(true).unwrap_err().contains("no number"));
+        std::fs::remove_file(root.join("nonumber")).unwrap();
+        let (n, said) = ch.issue(true).unwrap().unwrap();
+        assert_eq!(
+            (n, said.len()),
+            (5, 101),
+            "opened, then both pages of comments read"
+        );
+        std::fs::write(root.join("open"), "").unwrap();
+        let (n, _) = ch.issue(false).unwrap().unwrap();
+        assert_eq!(n, 5, "a pull request labelled watchdog is not the issue");
+        assert_eq!(ch.comment(5, "b"), Ok("https://x/5#c".into()));
+        assert_eq!(ch.comment(6, "b"), Ok("commented".into()));
+        assert_eq!(ch.stalled(5, true), Ok(()));
+        assert!(ch.stalled(5, false).unwrap_err().contains("HTTP 500"));
+        std::fs::write(root.join("gone"), "").unwrap();
+        assert_eq!(
+            ch.stalled(5, false),
+            Ok(()),
+            "a label that is not there is off"
+        );
+        assert!(!ch.mesh(&finding("k", Action::Escalate)));
+        assert_eq!(owner(&ch.program, root).as_deref(), Some("korczis"));
+        assert!(asked(root, "gh")
+            .contains("-X POST repos/{owner}/{repo}/actions/runs/7/rerun-failed-jobs"));
+
+        let c = crate::monitor::testing::cooperation();
+        ch.cooperation = Some(c.clone());
+        assert!(ch.mesh(&finding("k", Action::Escalate)));
+        assert_eq!(c.state().reviews.len(), 1);
     }
 }

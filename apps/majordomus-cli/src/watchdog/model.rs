@@ -747,4 +747,117 @@ mod tests {
             assert!(!d.why.is_empty() && !d.done_when.is_empty(), "{d:?}");
         }
     }
+
+    #[test]
+    fn every_word_and_every_quiet_case_of_the_model() {
+        let kinds = [
+            StallKind::TrunkRun,
+            StallKind::Carrier,
+            StallKind::Claim,
+            StallKind::Release,
+        ];
+        let words: Vec<&str> = kinds.iter().map(|k| k.as_str()).collect();
+        assert_eq!(words, ["trunk_run", "carrier", "claim", "release"]);
+        let standings = [
+            Standing::Waiting,
+            Standing::Failed,
+            Standing::Orphaned,
+            Standing::Overdue,
+        ];
+        let words: Vec<&str> = standings.iter().map(|s| s.as_str()).collect();
+        assert_eq!(words, ["waiting", "failed", "orphaned", "overdue"]);
+        assert_eq!(
+            (human(30), human(120), human(3_660)),
+            ("30s".into(), "2m".into(), "1h01m".into())
+        );
+
+        // an attempt GitHub does not name is the first; a status that is no wait is no finding
+        let r: RunObservation = serde_json::from_value(serde_json::json!({
+            "id": 1, "workflow": "validate", "status": "unknown", "created": 0
+        }))
+        .unwrap();
+        assert_eq!(r.attempt, 1);
+        let c = CarrierRecord {
+            name: "c".into(),
+            state: "s".into(),
+            entered: 0,
+            deadline: 0,
+            pid: None,
+            host: String::new(),
+            done: false,
+            session: None,
+        };
+        let observed = Observed {
+            now: 60,
+            runs: vec![r],
+            carriers: vec![c],
+            claims: vec![ClaimObservation {
+                key: "k".into(),
+                session: "s".into(),
+                scope: vec![],
+                state: "held".into(),
+                reason: None,
+            }],
+            release: Some(ReleaseObservation {
+                stance: "owed".into(),
+                waited: None,
+                summary: "s".into(),
+            }),
+        };
+        let found = classify(&observed);
+        let shown: Vec<(StallKind, Standing, Option<u64>)> = found
+            .iter()
+            .map(|f| (f.kind, f.standing, f.deadline_seconds))
+            .collect();
+        assert_eq!(
+            shown,
+            vec![
+                (StallKind::Carrier, Standing::Waiting, Some(CARRIER_DEFAULT)),
+                (StallKind::Release, Standing::Waiting, Some(release_deadline())),
+            ],
+            "a held claim and an unknown status are no finding; a carrier without a deadline has the default"
+        );
+        let unknown = ReleaseObservation {
+            stance: "unknown".into(),
+            waited: None,
+            summary: "s".into(),
+        };
+        assert!(classify(&Observed {
+            release: Some(unknown),
+            ..Observed::default()
+        })
+        .is_empty());
+    }
+
+    #[test]
+    fn every_family_has_its_running_deadline() {
+        assert_eq!(run_deadline("Release", "in_progress"), Some(6 * HOUR));
+        assert_eq!(run_deadline("pages", "in_progress"), Some(2 * HOUR));
+        assert_eq!(run_deadline("validate", "in_progress"), Some(4 * HOUR));
+        assert_eq!(run_deadline("validate", "waiting"), Some(2 * HOUR));
+        assert_eq!(run_deadline("validate", "completed"), None);
+    }
+
+    #[test]
+    fn a_carrier_whose_process_is_gone_is_orphaned() {
+        let c = CarrierRecord {
+            name: "c".into(),
+            state: "s".into(),
+            entered: 0,
+            deadline: 10,
+            pid: Some(999_999_999),
+            host: super::super::sources::this_host(),
+            done: false,
+            session: None,
+        };
+        let f = &classify(&Observed {
+            now: 1,
+            carriers: vec![c],
+            ..Observed::default()
+        })[0];
+        assert_eq!(
+            (f.standing, &f.action),
+            (Standing::Orphaned, &Action::Escalate)
+        );
+    }
 }

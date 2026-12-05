@@ -139,7 +139,7 @@ pub(crate) fn record_in(dir: &Path, input: &CarrierInput, at: u64) -> Result<Rec
             .or_else(|| previous.as_ref().and_then(|p| p.session.clone())),
     };
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let text = serde_json::to_string_pretty(&record).map_err(|e| e.to_string())?;
+    let text = serde_json::to_string_pretty(&record).unwrap_or_default();
     let tmp = path.with_extension("json.tmp");
     std::fs::write(&tmp, text)
         .and_then(|()| std::fs::rename(&tmp, &path))
@@ -153,9 +153,15 @@ pub(crate) fn record_in(dir: &Path, input: &CarrierInput, at: u64) -> Result<Rec
 
 /// Record `input` in this user's carrier directory, as of now.
 pub(crate) fn record(input: &CarrierInput) -> Result<Recorded, String> {
-    let dir = carrier_dir()
-        .ok_or_else(|| "no state directory: neither XDG_STATE_HOME nor HOME is set".to_string())?;
-    record_in(&dir, input, now())
+    record_into(carrier_dir(), input)
+}
+
+/// Record `input` in `dir`, as of now; no directory is an error that says why.
+pub(crate) fn record_into(dir: Option<PathBuf>, input: &CarrierInput) -> Result<Recorded, String> {
+    match dir {
+        Some(dir) => record_in(&dir, input, now()),
+        None => Err("no state directory: neither XDG_STATE_HOME nor HOME is set".into()),
+    }
 }
 
 #[cfg(test)]
@@ -213,5 +219,44 @@ mod tests {
             i.name = bad.into();
             assert!(record_in(dir.path(), &i, 1).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn what_cannot_be_recorded_says_why() {
+        let dir = tempfile::tempdir().unwrap();
+        let bare = |state: Option<&str>, done, deadline: Option<&str>| CarrierInput {
+            name: "c".into(),
+            state: state.map(str::to_string),
+            deadline: deadline.map(str::to_string),
+            done,
+            ..CarrierInput::default()
+        };
+        let done = record_in(dir.path(), &bare(None, true, None), 1).unwrap();
+        assert_eq!(
+            done.record.state, "done",
+            "a carrier that ends before any state"
+        );
+        assert!(record_in(dir.path(), &bare(Some(" "), false, None), 1).is_err());
+        assert!(record_in(dir.path(), &bare(Some("s"), false, Some("4d")), 1).is_err());
+        // a directory that cannot be made, and a record whose place is a directory
+        let file = dir.path().join("file");
+        std::fs::write(&file, "").unwrap();
+        let e = record_in(&file.join("sub"), &bare(Some("s"), false, None), 1).unwrap_err();
+        assert!(e.contains("sub"), "{e}");
+        std::fs::create_dir_all(dir.path().join("taken.json").join("x")).unwrap();
+        let mut taken = bare(Some("s"), false, None);
+        taken.name = "taken".into();
+        assert!(record_in(dir.path(), &taken, 1)
+            .unwrap_err()
+            .contains("taken.json"));
+        assert!(record_into(None, &taken)
+            .unwrap_err()
+            .contains("no state directory"));
+        let mut kept = bare(Some("s"), false, None);
+        kept.name = "carrier-module-test".into();
+        assert!(record(&kept)
+            .unwrap()
+            .path
+            .ends_with("carrier-module-test.json"));
     }
 }
