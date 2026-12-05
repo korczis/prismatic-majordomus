@@ -62,8 +62,16 @@ waits = ["I3230", "I2984", "I2985", "I2999"]
 #   Their links were compacted to plain inline anchors first; 44% of the page is utility classes.
 # I3759's shorter capability picker takes bytes back; the budget can come down when a build
 # measures that. The "since the last deploy" link (#925, about 140 bytes) waited for this change.
+#
+# Raised a second time on 2026-12-05 (p3, #3477), from 172000 to 174000. The Czech homepage
+# served from master fb8b2d5c6b6 is 171,856 bytes, 144 under. The blackboard section names, in
+# order, exactly the issues docs/BLACKBOARD.md lists under "Not yet" (case 3387 reads them from
+# the document). Once that list holds the four issues still planned (I3230, I2984, I2985, I2999),
+# the Czech page builds to 172,629 bytes (validate run 47520477080, site job). The list cannot
+# honestly shrink, and nothing else on the page changed. 174000 leaves about 1.4 kB, the size of
+# two more listed issues; the next raise needs the same measurement.
 [budget]
-html_bytes = 172000
+html_bytes = 174000
 assets_bytes = 340000
 inline_json_bytes = 8000
 
