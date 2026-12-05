@@ -1,0 +1,769 @@
+{
+  "at": 1796400000,
+  "elapsed": 1,
+  "hostname": "alpha",
+  "peers": {
+    "active": true,
+    "digest": "x",
+    "repository": "example",
+    "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+    "view": "machines",
+    "refused": [],
+    "machines": [
+      {
+        "node": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "name": "alpha",
+        "local": true,
+        "runtimes": [
+          {
+            "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+            "liveness": "own",
+            "this_runtime": true,
+            "last_beat_ms": 10,
+            "link": {
+              "rtt_ms": 12,
+              "version": "1.4.0"
+            },
+            "sessions": [
+              {
+                "key": "board-p1",
+                "info": {
+                  "session": "board-p1",
+                  "client": "claude-code",
+                  "intent": "Write the release notes",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 2,
+                "progress_ms": 120000,
+                "phase": ""
+              },
+              {
+                "key": "board-p2",
+                "info": {
+                  "session": "board-p2",
+                  "client": "codex",
+                  "intent": "Review the landing queue",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 1,
+                "progress_ms": null,
+                "phase": "landing seat"
+              },
+              {
+                "key": "task-t-1",
+                "info": {
+                  "session": "task-t-1",
+                  "client": "cli",
+                  "intent": "",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": 60000,
+                "phase": ""
+              },
+              {
+                "key": "task-t-20261101000000",
+                "info": {
+                  "session": "task-t-20261101000000",
+                  "client": "cli",
+                  "intent": "An old task nobody closed",
+                  "branch": "feature/old"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": null,
+                "phase": ""
+              },
+              {
+                "key": "board-p3",
+                "info": {
+                  "session": "board-p3",
+                  "client": "claude-code",
+                  "intent": "Wait for the owner",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": 60000,
+                "phase": "",
+                "blocked": "asks the owner a question"
+              },
+              {
+                "key": "board-p4",
+                "info": {
+                  "session": "board-p4",
+                  "client": "codex",
+                  "intent": "Wait for anyone",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": 60000,
+                "phase": "",
+                "blocked": true
+              },
+              {
+                "key": "board-p5",
+                "info": {
+                  "session": "board-p5",
+                  "client": "cli",
+                  "intent": "Translate 日本語 café \u001b]0;title\u0007 done",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": 60000,
+                "phase": ""
+              },
+              {
+                "key": "old-1",
+                "info": {
+                  "session": "old-1",
+                  "client": "cli",
+                  "intent": "closed work",
+                  "branch": "feature/example"
+                },
+                "state": "closed",
+                "claims_held": 0,
+                "progress_ms": 60000,
+                "phase": ""
+              }
+            ]
+          },
+          {
+            "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000002",
+            "liveness": "expired",
+            "this_runtime": false,
+            "last_beat_ms": 999999,
+            "sessions": []
+          }
+        ]
+      },
+      {
+        "node": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "name": "bravo",
+        "local": false,
+        "runtimes": [
+          {
+            "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001",
+            "liveness": "live",
+            "this_runtime": false,
+            "last_beat_ms": 50,
+            "link": {
+              "rtt_ms": 40,
+              "version": "1.4.0"
+            },
+            "sessions": [
+              {
+                "key": "host-bravo",
+                "info": {
+                  "session": "host-bravo",
+                  "client": "cli",
+                  "intent": "bravo host: mesh hub",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 1,
+                "progress_ms": 30000,
+                "phase": "load 9.5 mem 7000/16000MiB free 170G derive idle"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "name": "charlie",
+        "local": false,
+        "runtimes": [
+          {
+            "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+            "liveness": "live",
+            "this_runtime": false,
+            "last_beat_ms": 80,
+            "link": {
+              "rtt_ms": 90,
+              "version": "1.3.0"
+            },
+            "sessions": [
+              {
+                "key": "board-p1",
+                "info": {
+                  "session": "board-p1",
+                  "client": "claude-code",
+                  "intent": "Fix a flaky case",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 3,
+                "progress_ms": 7200000,
+                "phase": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "name": "delta",
+        "local": false,
+        "runtimes": [
+          {
+            "runtime": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-0000000000000001",
+            "liveness": "live",
+            "this_runtime": false,
+            "last_beat_ms": 80,
+            "link": {
+              "rtt_ms": 200,
+              "version": "1.4.0"
+            },
+            "sessions": [
+              {
+                "key": "host-delta",
+                "info": {
+                  "session": "host-delta",
+                  "client": "cli",
+                  "intent": "delta host",
+                  "branch": "feature/example"
+                },
+                "state": "active",
+                "claims_held": 0,
+                "progress_ms": 200000000,
+                "phase": "load 2.4 mem 3000/8000MiB free 759G derive idle"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "nodes": {
+    "count": 7,
+    "nodes": [
+      {
+        "node_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+        "presence": "present",
+        "version": "1.4.0",
+        "display_name": "alpha",
+        "endpoints": [
+          "100.64.0.1:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.1:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001",
+        "presence": "present",
+        "version": "1.4.0",
+        "display_name": "bravo",
+        "endpoints": [
+          "100.64.0.2:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.2:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+        "presence": "present",
+        "version": "1.3.0",
+        "display_name": "charlie",
+        "endpoints": [
+          "127.0.0.1:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "192.168.1.3:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "runtime": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4-0000000000000001",
+        "presence": "present",
+        "version": "1.4.0",
+        "display_name": "delta",
+        "endpoints": [
+          "100.64.0.4:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.4:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "runtime": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5-0000000000000001",
+        "presence": "present",
+        "version": "1.4.0",
+        "display_name": "echo",
+        "endpoints": [
+          "100.64.0.5:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.5:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "runtime": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000002",
+        "presence": "absent",
+        "version": "1.4.0",
+        "display_name": "bravo",
+        "endpoints": [
+          "100.64.0.2:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.2:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      },
+      {
+        "node_id": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7",
+        "runtime": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7-0000000000000001",
+        "presence": "absent",
+        "version": "1.4.0",
+        "display_name": "golf",
+        "endpoints": [
+          "100.64.0.7:8791"
+        ],
+        "sources": [
+          {
+            "source": "udp_multicast",
+            "path": "100.64.0.7:5353",
+            "at": "2026-12-03T20:00:00Z"
+          }
+        ],
+        "last_seen": "2026-12-03T19:58:00Z"
+      }
+    ]
+  },
+  "status": {
+    "active": true,
+    "providers": [
+      {
+        "id": "rendezvous",
+        "state": "running",
+        "detail": "2 endpoint(s)",
+        "sent": 1200,
+        "received": 9800
+      },
+      {
+        "id": "udp_multicast",
+        "state": "stopped",
+        "detail": "no interface",
+        "sent": 0,
+        "received": 0
+      }
+    ],
+    "tallies": {
+      "nodes": 7,
+      "trusted": 5,
+      "present": 5,
+      "accepted": 50000,
+      "replayed": 12,
+      "expired": 1,
+      "evicted": 0
+    },
+    "refusals": {
+      "stale": 3,
+      "signature": 0,
+      "version": 1
+    },
+    "trust_policy": "deny-unknown"
+  },
+  "state": {
+    "active": true,
+    "summary": {
+      "sessions": {
+        "active": 6,
+        "closed": 4,
+        "expired": 1
+      },
+      "claims": {
+        "held": 8,
+        "conflicted": 1,
+        "released": 20,
+        "expired": 2,
+        "suspended": 3
+      },
+      "overlaps": 2,
+      "records": 10,
+      "runtimes": [
+        {
+          "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+          "liveness": "own",
+          "claims": {
+            "held": 3
+          }
+        },
+        {
+          "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+          "liveness": "live",
+          "claims": {
+            "held": 3
+          }
+        },
+        {
+          "runtime": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5-0000000000000001",
+          "liveness": "live",
+          "claims": {
+            "held": 2
+          }
+        }
+      ],
+      "open_reviews": [
+        {
+          "key": "r1",
+          "subject": "feature/example",
+          "reviewer": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001"
+        }
+      ],
+      "untaken_handovers": [
+        {
+          "id": "h1",
+          "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+          "branch": "feature/handed",
+          "issue": "I0001",
+          "published_lamport": 5
+        }
+      ]
+    }
+  },
+  "monitor": {
+    "for_you": 2,
+    "signals": [
+      {
+        "at": 1796320300,
+        "source": "mesh",
+        "kind": "review_requested",
+        "severity": "action",
+        "summary": "a review is asked of you"
+      },
+      {
+        "at": 1796320000,
+        "source": "github",
+        "kind": "run_failed",
+        "severity": "attention",
+        "summary": "ci failure on master"
+      },
+      {
+        "at": 1796320600,
+        "source": "mesh",
+        "kind": "session_changed",
+        "severity": "info",
+        "summary": "board-p1 now: Write the release notes"
+      },
+      {
+        "at": 1796320601,
+        "source": "mesh",
+        "kind": "session_left",
+        "severity": "info",
+        "summary": "board-p8 (codex) left"
+      },
+      {
+        "at": 1796320602,
+        "source": "mesh",
+        "kind": "session_left",
+        "severity": "info",
+        "summary": "board-p9 (codex) left"
+      },
+      {
+        "at": 1796320700,
+        "source": "github",
+        "kind": "run_succeeded",
+        "severity": "info",
+        "summary": "telemetry success on master"
+      },
+      {
+        "at": 1796320701,
+        "source": "github",
+        "kind": "run_succeeded",
+        "severity": "info",
+        "summary": "telemetry success on master"
+      },
+      {
+        "at": 1796320702,
+        "source": "github",
+        "kind": "run_succeeded",
+        "severity": "info",
+        "summary": "telemetry success on master"
+      }
+    ],
+    "sources": [
+      {
+        "source": "mesh",
+        "state": "ok",
+        "signals": 1,
+        "suppressed": 40
+      },
+      {
+        "source": "github",
+        "state": "ok",
+        "signals": 1,
+        "suppressed": 0
+      }
+    ]
+  },
+  "prs": [
+    {
+      "number": 10,
+      "title": "Example change",
+      "mergeStateStatus": "CLEAN",
+      "isDraft": true,
+      "headRefName": "feature/x",
+      "updatedAt": "2026-12-03T19:00:00Z"
+    },
+    {
+      "number": 11,
+      "title": "Example change",
+      "mergeStateStatus": "DIRTY",
+      "isDraft": false,
+      "headRefName": "feature/x",
+      "updatedAt": "2026-12-03T19:00:00Z"
+    },
+    {
+      "number": 12,
+      "title": "Example change",
+      "mergeStateStatus": "DIRTY",
+      "isDraft": false,
+      "headRefName": "feature/x",
+      "updatedAt": "2026-12-03T19:00:00Z"
+    },
+    {
+      "number": 13,
+      "title": "Example change",
+      "mergeStateStatus": "BLOCKED",
+      "isDraft": false,
+      "headRefName": "feature/x",
+      "updatedAt": "2026-12-03T19:00:00Z"
+    },
+    {
+      "number": 14,
+      "title": "Example change",
+      "mergeStateStatus": "STRANGE",
+      "isDraft": false,
+      "headRefName": "feature/x",
+      "updatedAt": "2026-12-03T19:00:00Z"
+    }
+  ],
+  "runs": [
+    {
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "ci",
+      "headBranch": "master",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 0
+    },
+    {
+      "status": "completed",
+      "conclusion": "success",
+      "name": "pages",
+      "headBranch": "master",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 1
+    },
+    {
+      "status": "completed",
+      "conclusion": "cancelled",
+      "name": "bench",
+      "headBranch": "master",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 2
+    },
+    {
+      "status": "completed",
+      "conclusion": "success",
+      "name": "telemetry",
+      "headBranch": "master",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 3
+    },
+    {
+      "status": "completed",
+      "conclusion": "success",
+      "name": "ci",
+      "headBranch": "feature/x",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 4
+    },
+    {
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "ci",
+      "headBranch": "feature/y",
+      "event": "push",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 99
+    }
+  ],
+  "queued": [
+    {
+      "name": "ci",
+      "headBranch": "feature/x",
+      "createdAt": "2026-12-03T19:00:00Z",
+      "databaseId": 9
+    }
+  ],
+  "blackboard": {
+    "complete": false,
+    "boards": [
+      {
+        "standing": "ok",
+        "worktree": "/work/example",
+        "this_checkout": true,
+        "branch": "master"
+      },
+      {
+        "standing": "unreachable",
+        "this_checkout": false,
+        "branch": "feature/example"
+      }
+    ],
+    "omitted": {
+      "absent": 1,
+      "stale": 2
+    },
+    "workers": [
+      {
+        "presence": "active",
+        "machine": "a1a1a1a1a1a1a1a1",
+        "origin": "board"
+      },
+      {
+        "presence": "active",
+        "machine": "",
+        "origin": "mesh"
+      },
+      {
+        "presence": "departed",
+        "machine": "",
+        "origin": ""
+      }
+    ],
+    "conflicts_total": 1,
+    "reviews": [
+      {
+        "key": "r1"
+      }
+    ],
+    "handovers": [],
+    "records_total": 4
+  },
+  "merges": [
+    1796445548,
+    1796445548
+  ],
+  "coordination": [],
+  "tailnet": {
+    "100.64.0.1": {
+      "name": "alpha",
+      "online": true
+    },
+    "100.64.0.2": {
+      "name": "bravo",
+      "online": true
+    },
+    "100.64.0.3": {
+      "name": "charlie",
+      "online": true
+    },
+    "100.64.0.4": {
+      "name": "delta",
+      "online": true
+    },
+    "100.64.0.5": {
+      "name": "echo",
+      "online": true
+    },
+    "100.64.0.9": {
+      "name": "foxtrot",
+      "online": false
+    },
+    "192.168.1.2": {
+      "name": "bravo",
+      "online": true
+    },
+    "192.168.1.3": {
+      "name": "charlie",
+      "online": true
+    }
+  },
+  "local": {
+    "load": 25.95703125,
+    "ncpu": 18,
+    "mem_used_pct": 93,
+    "disk_free_g": 43.45009994506836,
+    "up_s": 90000,
+    "via": "local"
+  },
+  "git": {
+    "sha": "abc1234def0",
+    "at": 1796299200,
+    "subject": "Merge pull request #3400 from example/branch",
+    "tag": "v1.4.0",
+    "since_tag": 3,
+    "worktrees": 1,
+    "via": "github"
+  },
+  "probes": {
+    "bravo": {
+      "stats": {
+        "load": 25,
+        "ncpu": 8,
+        "mem_used_pct": 94,
+        "disk_free_g": 5,
+        "up_s": 100551.5,
+        "via": "ssh"
+      },
+      "err": null
+    },
+    "delta": {
+      "stats": null,
+      "err": "host key unknown"
+    },
+    "echo": {
+      "stats": null,
+      "err": "timeout"
+    }
+  }
+}

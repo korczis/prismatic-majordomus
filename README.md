@@ -111,6 +111,7 @@ generated from this repository at every publication:
 | [Coverage and CI cost](https://majordomus.dev/trends/) | the coverage each master run measured and what each run cost, read from the runs themselves | Apache ECharts |
 | [How the site is derived](https://majordomus.dev/architecture/) | the website as a projection of the repository | Mermaid |
 | [Why you need this](https://majordomus.dev/why/) | the operational failure modes AI-heavy teams meet, and what Majordomus does and does not do about each | Cytoscape.js |
+| [The terminal UI](https://majordomus.dev/terminal/) | `majordomus mesh top` replayed from its own frames: every screen, terminal size and colour depth, minute by minute, with the keys the terminal answers | the executable's own ANSI output |
 | [The challenge](https://majordomus.dev/challenge/) | an agent strays, claims it is done and comes back; watch it being refused | recorded run |
 | [The film](https://korczis.github.io/majordomus-reel/) | every feature in one vertical film, narration, frames and sound rendered from code, its facts derived from the release | p5.js, Cytoscape.js, Apache ECharts |
 
@@ -121,6 +122,19 @@ Two of them as they stand at the last publication, each a link to the live chart
 </p>
 <p align="center">
   <a href="https://majordomus.dev/economics/"><img src="site/static/images/readme/economics-context-selection.png" alt="Context selection at each recorded run, drawn with Apache ECharts on majordomus.dev/economics" width="860"></a>
+</p>
+
+In the terminal, `majordomus mesh top` draws the whole mesh on one page of any size: every
+machine with its load, memory and disk, the runtimes, sessions and claims, the pull requests and
+CI runs, the findings ranked by severity and what changed minute by minute, with a zoom key per
+panel. The figure below is one of its frames, as the executable printed it over the fixture of
+invented machines; [majordomus.dev/terminal/](https://majordomus.dev/terminal/) replays all of
+them, screen by screen, size by size and minute by minute
+([how](docs/TERMINAL_REPLAY.md)). Both are recorded by `node scripts/terminal-frames.mjs`, and
+its `--check` refuses a figure the current executable would draw differently:
+
+<p align="center">
+  <a href="https://majordomus.dev/terminal/"><img src="site/static/images/readme/mesh-top.svg" alt="majordomus mesh top at 150 by 40 columns: the mesh header, the findings, every machine with load, memory and disk bars, the blackboard, work in flight, changes and coordination" width="860"></a>
 </p>
 
 On your own machine, `majordomus ui` serves how the delivery stands, every tile naming the

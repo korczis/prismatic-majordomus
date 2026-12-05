@@ -45,6 +45,8 @@ site/static/kit.css
 site/static/openapi.json
 site/static/build.json
 site/static/graphs/
+# the terminal replay's frames, copied by scripts/site-build from site/data/terminal/
+site/static/terminal/
 site/data/build.json
 # what moved since the deployment a build replaces (scripts/site-build `since_deploy`): composed
 # from the commit that deployment was built from to the one being built, so a committed copy

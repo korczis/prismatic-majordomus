@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{#- /terminal/: the terminal UI, `majordomus mesh top`, replayed from its own frames (I5046).
+
+    Every frame is the executable's output, recorded by scripts/terminal-frames.mjs into
+    data/terminal/frames.json: the tabs are the panels `mesh top --zoom` accepts, the presets
+    and colour depths are the ones it was drawn at, and the timeline is the fixture's steps. This
+    template names none of them; it renders the controls from the file and site/terminal.mjs
+    paints the frames. Without a script the page shows the README figure, the same frame drawn
+    once at build time. Rule: project.the-terminal-page-replays-current-frames. -#}
+{% block title %}{{ page.title }} — {{ project.name }}{% endblock title %}
+{% block ogtitle %}{{ page.title }} — {{ project.name }}{% endblock ogtitle %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block ogdescription %}{{ page.description }}{% endblock ogdescription %}
+{% block content %}
+{%- set tf = load_data(path="data/terminal/frames.json") -%}
+{%- set crumb_title = page.title -%}
+{%- set crumb_parent = false -%}
+<div class="border-b border-default bg-neutral-primary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+    {% include "partials/breadcrumb.html" %}
+    <p class="mt-4 font-mono text-xs uppercase tracking-widest text-fg-brand">majordomus mesh top</p>
+    <h1 class="mt-2 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">{{ page.title }}</h1>
+    <p class="mt-3 max-w-3xl break-words text-lg text-body">{{ page.description }}</p>
+    <dl class="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" data-term-counts>
+      <div class="rounded-base border border-default bg-neutral-primary p-3"><dt class="text-xs text-body-subtle">Screens</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="{{ tf.views | length }}">{{ tf.views | length }}</data></dd></div>
+      <div class="rounded-base border border-default bg-neutral-primary p-3"><dt class="text-xs text-body-subtle">Terminal sizes</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="{{ tf.sizes | length }}">{{ tf.sizes | length }}</data></dd></div>
+      <div class="rounded-base border border-default bg-neutral-primary p-3"><dt class="text-xs text-body-subtle">Recorded minutes</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="{{ tf.steps | length }}">{{ tf.steps | length }}</data></dd></div>
+      <div class="rounded-base border border-default bg-neutral-primary p-3"><dt class="text-xs text-body-subtle">Drawn by</dt><dd class="mt-1 break-words font-mono text-sm font-semibold text-heading" data-term-renderer>{{ tf.renderer.version }}</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 lg:px-8">
+  <figure class="m-0" data-term-fallback>
+    <img src="{{ get_url(path="images/readme/mesh-top.svg") }}" alt="majordomus mesh top, the whole page at {{ tf.defaults.size }}, drawn from the fixture" class="h-auto w-full rounded-base border border-default" loading="lazy" width="1280" height="700">
+    <figcaption class="mt-2 text-sm text-body-subtle">The replay needs JavaScript; this is one of its frames, drawn when the site was built.</figcaption>
+  </figure>
+  <section id="replay" class="rounded-base border border-default bg-neutral-primary-soft shadow-xs data-[term-maximized]:fixed data-[term-maximized]:inset-0 data-[term-maximized]:z-50 data-[term-maximized]:flex data-[term-maximized]:flex-col data-[term-maximized]:overflow-auto data-[term-maximized]:rounded-none data-[term-maximized]:border-0" aria-label="Terminal replay" data-term-root data-term-src="{{ get_url(path="terminal/frames.json") }}" hidden>
+    <div class="border-b border-default px-2" role="tablist" aria-label="Screens of mesh top">
+      <div class="flex gap-1 overflow-x-auto py-1 text-sm font-medium">
+        {%- for v in tf.views %}
+        <button type="button" role="tab" id="term-tab-{{ v.id }}" aria-controls="term-panel" aria-selected="{% if v.id == tf.defaults.view %}true{% else %}false{% endif %}" title="{{ v.title }}" class="inline-flex shrink-0 items-center gap-2 rounded-base px-3 py-2 text-body hover:bg-neutral-secondary-medium hover:text-heading aria-selected:bg-brand-softer aria-selected:text-fg-brand-strong focus:outline-none focus:ring-2 focus:ring-brand-medium" data-term-view="{{ v.id }}">{% if v.key %}<kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1 font-mono text-xs">{{ v.key }}</kbd>{% else %}<kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1 font-mono text-xs">Esc</kbd>{% endif %}{{ v.label }}</button>
+        {%- endfor %}
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 border-b border-default p-3">
+      <button type="button" class="inline-flex items-center gap-2 rounded-base bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium" aria-pressed="false" data-term-play><svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span data-term-play-label>Play</span></button>
+      <label class="flex min-w-0 grow items-center gap-3 text-sm text-body">
+        <span class="shrink-0">Minute</span>
+        <input type="range" min="0" max="{{ tf.steps | length - 1 }}" value="{{ tf.steps | length - 1 }}" step="1" class="h-2 min-w-0 grow cursor-pointer appearance-none rounded-full bg-neutral-quaternary accent-brand" aria-label="Recorded minute" data-term-step>
+        <output class="shrink-0 font-mono text-xs tabular-nums text-heading" data-term-step-label>{{ tf.steps | length }} / {{ tf.steps | length }}</output>
+      </label>
+      <button type="button" class="inline-flex items-center gap-2 rounded-base border border-default-medium bg-neutral-primary px-3 py-2 text-sm font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary" aria-pressed="false" title="Fill the window; Escape leaves" data-term-full><svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full window</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-default p-3 text-sm">
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <span class="text-body-subtle" id="term-sizes">Terminal</span>
+        <div class="inline-flex flex-wrap rounded-base shadow-xs" role="radiogroup" aria-labelledby="term-sizes">
+          {%- for s in tf.sizes %}
+          <button type="button" role="radio" aria-checked="{% if s.id == tf.defaults.size %}true{% else %}false{% endif %}" title="{{ s.label }}: {{ s.cols }} columns, {{ s.rows }} rows" class="border border-default-medium bg-neutral-primary px-2.5 py-1.5 font-mono text-xs text-heading first:rounded-s-base last:rounded-e-base hover:bg-neutral-secondary-medium aria-checked:bg-brand aria-checked:text-white focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand-medium" data-term-size="{{ s.id }}">{{ s.cols }}×{{ s.rows }}</button>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <span class="text-body-subtle" id="term-depths">Colour</span>
+        <div class="inline-flex flex-wrap rounded-base shadow-xs" role="radiogroup" aria-labelledby="term-depths">
+          {%- for d in tf.depths %}
+          <button type="button" role="radio" aria-checked="{% if d.id == tf.defaults.depth %}true{% else %}false{% endif %}" class="border border-default-medium bg-neutral-primary px-2.5 py-1.5 text-xs text-heading first:rounded-s-base last:rounded-e-base hover:bg-neutral-secondary-medium aria-checked:bg-brand aria-checked:text-white focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand-medium" data-term-depth="{{ d.id }}">{{ d.label }}</button>
+          {%- endfor %}
+        </div>
+      </div>
+    </div>
+    <div id="term-panel" role="tabpanel" aria-labelledby="term-tab-{{ tf.defaults.view }}" class="dark min-w-0 grow overflow-auto bg-neutral-primary p-3 text-heading">
+      <pre class="m-0 w-max font-mono leading-tight text-heading focus:outline-none focus:ring-2 focus:ring-brand-medium" tabindex="0" role="img" aria-label="majordomus mesh top" data-term-screen></pre>
+    </div>
+    <p class="border-t border-default px-3 py-2 text-xs text-body-subtle" aria-live="polite" data-term-status></p>
+  </section>
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <section aria-labelledby="term-keys" class="min-w-0">
+      <h2 id="term-keys" class="text-xl font-semibold text-heading">Keys</h2>
+      <p class="mt-2 text-sm text-body">With the screen focused, or the replay filling the window, the page answers the keys the terminal answers.</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm text-body">
+          <thead class="border-b border-default text-xs uppercase text-body-subtle"><tr><th scope="col" class="py-2 pe-4">Key</th><th scope="col" class="py-2">Shows</th></tr></thead>
+          <tbody>
+            {%- for v in tf.views %}{% if v.key %}
+            <tr class="border-b border-default"><td class="py-2 pe-4"><kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1.5 font-mono text-xs text-heading">{{ v.key }}</kbd></td><td class="py-2">{{ v.title }}</td></tr>
+            {%- endif %}{% endfor %}
+            <tr class="border-b border-default"><td class="py-2 pe-4"><kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1.5 font-mono text-xs text-heading">Esc</kbd></td><td class="py-2">Leave the full window, then back to the whole page</td></tr>
+            <tr class="border-b border-default"><td class="py-2 pe-4"><kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1.5 font-mono text-xs text-heading">Space</kbd></td><td class="py-2">Play or pause the recorded minutes</td></tr>
+            <tr><td class="py-2 pe-4"><kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1.5 font-mono text-xs text-heading">←</kbd> <kbd class="rounded-xs border border-default-medium bg-neutral-primary px-1.5 font-mono text-xs text-heading">→</kbd></td><td class="py-2">One minute back or forward</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="term-how" class="min-w-0">
+      <h2 id="term-how" class="text-xl font-semibold text-heading">How these frames are made</h2>
+      <p class="mt-2 text-sm text-body">Nothing on this page is drawn by the page. <code class="font-mono text-xs">scripts/terminal-frames.mjs</code> has the executable replay one recorded collection of invented machines, a minute at a time, and keeps every frame it prints: {{ tf.views | length }} screens at {{ tf.sizes | length }} sizes and every colour depth. The page parses the ANSI colour sequences and paints them, gradients included.</p>
+      <p class="mt-3 text-sm text-body">The same frames draw the figure in the README. CI runs the generator with <code class="font-mono text-xs">--check</code>, so a change to the terminal UI that leaves this page behind is refused before it lands.</p>
+      <p class="mt-3 text-sm"><a class="font-medium text-fg-brand underline hover:no-underline" href="{{ get_url(path="@/docs/terminal-replay.md") }}">How the replay and its generator work</a></p>
+    </section>
+  </div>
+</div>
+{% endblock content %}
+{% block scripts %}<script type="module" src="{{ get_url(path="js/terminal.mjs") }}"></script>{% endblock scripts %}

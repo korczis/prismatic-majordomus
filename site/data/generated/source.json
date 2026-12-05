@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "9e12b1b6a40cc5f1a60cbcccea8a4743890b6ea86c1108c5dc5527b7a4701974",
+  "source_hash": "d3d1ca87e1defff8ca0e8f70a318186230dff813d8abbd7ec681dfb41c0a6bb3",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -168,6 +168,7 @@
     "docs/SHELL.md",
     "docs/SITE_REVIEW.md",
     "docs/SURFACES.md",
+    "docs/TERMINAL_REPLAY.md",
     "docs/TWO_FOLDER_CONSOLIDATION.md",
     "docs/UI.md",
     "docs/USE_CASES.md",
@@ -983,6 +984,7 @@
     "test/cases/501_verdict_words_are_status_words.sh",
     "test/cases/502_evidence_is_judged_at_the_presented_revision.sh",
     "test/cases/503_every_use_case_has_a_feature.sh",
+    "test/cases/5046_the_terminal_page_replays_current_frames.sh",
     "test/cases/504_public_text_is_redacted_once.sh",
     "test/cases/505_a_recording_carries_what_its_run_measured.sh",
     "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -1424,6 +1426,7 @@
     "site/content-src/seats-not-names.md",
     "site/content-src/session-skonci-prace-ne.md",
     "site/content-src/silence-is-not-a-verdict.md",
+    "site/content-src/terminal.md",
     "site/content-src/teze.md",
     "site/content-src/the-bet-on-a-layer.md",
     "site/content-src/trends.md",

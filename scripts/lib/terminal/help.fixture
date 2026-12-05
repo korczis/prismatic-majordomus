@@ -1,0 +1,12 @@
+Usage: majordomus mesh top [OPTIONS]
+
+      --zoom <K>
+          One panel on the whole page
+
+          Possible values:
+          - 1: Machines: runtimes, versions
+          - 5: Sessions by machine and by client
+          - k: Coordination: how fast work lands
+
+      --colour
+          ANSI colours

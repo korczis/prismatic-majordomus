@@ -845,6 +845,19 @@ jobs:
           CHROME_BIN: google-chrome
           CI: "true"
         run: scripts/release-probe --wait 60 --out target/release-probe
+      # The terminal replay (/terminal/, I5046) as a browser drives it on the public site: every
+      # tab, size preset and colour depth, play and pause, the slider, the keys, a deep link and
+      # the full window, at desktop and phone width, with no console error and nothing loaded
+      # from another origin, after /build.json has named this commit
+      # (project.the-terminal-page-replays-current-frames). Runs once the site serves this
+      # commit, so what it finds is this build's page.
+      - name: the terminal page in a real browser
+        if: steps.public.outcome == 'success'
+        timeout-minutes: 4
+        env:
+          CHROME_BIN: google-chrome
+          CI: "true"
+        run: node scripts/lib/terminal/page.e2e.mjs --live "$(sed -n 's/^base_url = "\(.*\)"/\1/p' site/config.toml)/terminal/" --commit "$GITHUB_SHA"
       - name: the browser's reading, as an artifact
         if: always() && steps.browser.outcome != 'skipped'
         timeout-minutes: 1

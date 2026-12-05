@@ -371,6 +371,18 @@ their own; the `env` commands are CLI renderings recorded in `cli::LOCAL`. Run
 `majordomus-cli capabilities projections --format json` and compare the `cli` and `http`
 fields (**debt** F-4).
 
+### 7.9 The terminal
+
+`majordomus mesh top` (I5042, ADR 0245) is the terminal's surface: it draws the model the
+capability `mesh.overview` serves, the same model the `/ui` mesh screen reads, on one page of
+any size, with colour and a zoom per panel. A website cannot run a terminal, so the site shows
+the terminal through its own output. [`TERMINAL_REPLAY.md`](@/docs/terminal-replay.md) describes how
+`scripts/terminal-frames.mjs` has the executable draw a recorded fixture at every size, panel
+and colour depth into `site/data/terminal/frames.json`, how
+[`/terminal/`](https://majordomus.dev/terminal/) replays those frames, and how the README
+figure is drawn from them. The rule `project.the-terminal-page-replays-current-frames`
+refuses a page or figure that the current executable would draw differently.
+
 ## 8. The generation pipeline
 
 ### 8.1 The generators, in order

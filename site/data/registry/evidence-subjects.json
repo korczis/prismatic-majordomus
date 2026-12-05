@@ -29133,6 +29133,31 @@
       ],
       "findings": []
     },
+    "rule:project.the-terminal-page-replays-current-frames": {
+      "kind": "rule",
+      "id": "project.the-terminal-page-replays-current-frames",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5046_the_terminal_page_replays_current_frames",
+          "path": "test/cases/5046_the_terminal_page_replays_current_frames.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5046_the_terminal_page_replays_current_frames.sh",
+            ".ai/repo/rules/project/the-terminal-page-replays-current-frames.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/interaction-specs/terminal-replay.mjs",
+        "scripts/lib/terminal/page.e2e.mjs",
+        "scripts/lib/terminal/terminal.test.mjs"
+      ],
+      "findings": []
+    },
     "rule:project.the-ui-wears-the-sites-navbar": {
       "kind": "rule",
       "id": "project.the-ui-wears-the-sites-navbar",

@@ -594,6 +594,11 @@ cp "$SITE/api-anchors.js" "$SITE/static/js/api-anchors.js"
 cp "$SITE/nav.js" "$SITE/static/js/nav.js"
 # the kit's behaviour (copy, tabs, the table of contents), loaded by the base layout
 cp "$SITE/kit.js" "$SITE/static/js/kit.js"
+# the terminal replay (/terminal/, I5046): the module that paints the frames, and the frames it
+# fetches, byte for byte the fixture scripts/terminal-frames.mjs recorded from the executable
+cp "$SITE/terminal.mjs" "$SITE/static/js/terminal.mjs"
+mkdir -p "$SITE/static/terminal"
+cp "$SITE/data/terminal/frames.json" "$SITE/static/terminal/frames.json"
 # the site's one search, the navbar's dialog and the documentation hub's field, over the
 # /docs/index.json this build writes last; loaded by the base layout
 cp "$SITE/search.js" "$SITE/static/js/search.js"
