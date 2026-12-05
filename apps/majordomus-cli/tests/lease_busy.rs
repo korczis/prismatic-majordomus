@@ -256,6 +256,7 @@ fn every_declared_timing_is_the_one_a_contest_is_judged_by() {
         busy_grace_seconds: Some(6),
         read_deadline_seconds: Some(7),
         idle_seconds: Some(8),
+        port: None,
     };
     assert_eq!(
         Timings::from_policy(&declared),

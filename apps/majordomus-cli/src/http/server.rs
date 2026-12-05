@@ -93,7 +93,23 @@ pub struct Bound {
 }
 
 /// Bind `host:port`; `0` picks a free port. The error names the address when it fails.
+///
+/// A port that something already answers on through loopback is taken, even where the
+/// operating system would bind it: macOS lets `*:8741` and `127.0.0.1:8741` be held by two
+/// processes at once and hands loopback to the more specific one, so two repositories that
+/// bound one port that way each believed it had its server where only one had (I5040).
+/// Asking before binding makes every bind keep one rule on every system — one listener a
+/// loopback client can reach per port of this machine — whichever interface either binds.
 pub fn bind(host: &str, port: u16) -> Result<Bound> {
+    if port != 0 {
+        if let Some(who) = crate::lease::loopback_taken(port) {
+            return Err(Error::Http {
+                reason: format!(
+                    "cannot bind {host}:{port}: {who} already answers on 127.0.0.1:{port}, and a client of this machine would reach it rather than this server"
+                ),
+            });
+        }
+    }
     let server = Arc::new(Server::http((host, port)).map_err(|e| Error::Http {
         reason: format!("cannot bind {host}:{port}: {e}"),
     })?);

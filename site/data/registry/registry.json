@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "c3b99d84f5b1b2835e2fc6bddb35f10022e3968299a3ad44c87eaf3ff303d52a",
+    "fingerprint": "c2003786f24c95b2cc3c580b0abeaf7859698ab4eb9c73ff9141e1d696821ee2",
     "summary": {
-      "total": 4284,
+      "total": 4286,
       "builtin": 240,
-      "declarative": 4044,
+      "declarative": 4046,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4044
+        "resource": 4046
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4054
+        "implemented": 4056
       },
       "mcp_tools": 220,
-      "mcp_resources": 4102,
+      "mcp_resources": 4104,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -91518,6 +91518,17 @@
                   }
                 ],
                 "description": "Where this checkout's runtime stands — the lease's word refined by the server's\nreadiness report and mesh verdict and by the last recorded transition — with that\ntransition: when, why and who recorded it (I3179). `standing` keeps the lease's five\nwords; this is where the other seven appear. Absent only from an answer that predates\nthe field."
+              },
+              "foreign": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ForeignPort"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Who answers on loopback at this checkout's port — the lease's, else the one it\nderives — when that is not this checkout's server: another repository's or\ncheckout's server, or a stranger (I5040). Absent when nobody, or this checkout's\nown server, answers there."
               }
             },
             "required": [
@@ -91526,7 +91537,7 @@
               "standing",
               "servers"
             ],
-            "description": "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```",
+            "description": "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None, foreign: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```",
             "title": "ServerStatus",
             "$defs": {
               "GitIdentity": {
@@ -92112,6 +92123,137 @@
                   }
                 },
                 "description": "The thresholds `checkout.trunk_distance` declares, in commits behind the remote trunk.\nAbsent is absent: the reader supplies no default, and a distance with nothing to judge\nit against is reported as `unjudged`.\n\n```\nuse majordomus_cli::worktree::trunk::TrunkThresholds;\nlet t: TrunkThresholds = serde_json::from_str(r#\"{\"warn_behind\": 50, \"fail_behind\": 300}\"#).unwrap();\nassert_eq!((t.warn_behind, t.fail_behind), (Some(50), Some(300)));\nassert_eq!(TrunkThresholds::default().warn_behind, None, \"absent is not a default\");\n```"
+              },
+              "ForeignPort": {
+                "type": "object",
+                "properties": {
+                  "port": {
+                    "type": "integer",
+                    "format": "uint16",
+                    "minimum": 0,
+                    "maximum": 65535,
+                    "description": "The port."
+                  },
+                  "occupant": {
+                    "$ref": "#/$defs/Occupant",
+                    "description": "Who answers on it."
+                  },
+                  "shadowed": {
+                    "type": "boolean",
+                    "description": "Whether this checkout's lease names a server on that port: its clients then reach the\noccupant rather than their own server. Otherwise the port is only the one this\ncheckout derives, and its next server takes a free one."
+                  },
+                  "finding": {
+                    "type": "string",
+                    "description": "What is wrong, in a sentence."
+                  },
+                  "remedy": {
+                    "type": "string",
+                    "description": "The command or change that repairs it."
+                  }
+                },
+                "required": [
+                  "port",
+                  "occupant",
+                  "shadowed",
+                  "finding",
+                  "remedy"
+                ],
+                "description": "A port of this checkout that somebody else answers on, as a finding with its fix: what\n`serve status` prints and `majordomus doctor` reports (I5040).\n\n```\nuse majordomus_cli::capability::builtin::server::ForeignPort;\nuse majordomus_cli::lease::Occupant;\nlet f = ForeignPort::of(8741, true, Occupant::Stranger).unwrap();\nassert!(f.shadowed && f.finding.contains(\"shadowed\"), \"{}\", f.finding);\nassert!(f.remedy.contains(\"serve ensure\"));\nlet f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();\nassert!(!f.shadowed && f.finding.contains(\"free port\"), \"{}\", f.finding);\nassert!(ForeignPort::of(8741, true, Occupant::This).is_none());\n```"
+              },
+              "Occupant": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "nobody"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "Nothing accepted the connection."
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "this"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "The Majordomus server of the checkout asking."
+                  },
+                  {
+                    "$ref": "#/$defs/ForeignServer",
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "majordomus"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "A Majordomus server of another checkout: of another repository, or another checkout\nof this one."
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "stranger"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "description": "Something accepted the connection that does not answer as a Majordomus server, or did\nnot answer within the timeout."
+                  }
+                ],
+                "description": "Who answers a connection to one port of this machine's loopback address: what a client\non this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is\nbound there (I5040).\n\nmacOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to\nthe more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and\na third repository's `serve ensure` reported a ready server while its clients reached\nanother repository's. So a port is free only when nothing answers on it, and a server is\na checkout's only when the server that answers names that checkout.\n\n```\nuse majordomus_cli::lease::Occupant;\n// carried on the wire by its kind\nassert_eq!(serde_json::to_value(Occupant::Stranger).unwrap()[\"kind\"], \"stranger\");\nassert_eq!(serde_json::to_value(Occupant::Nobody).unwrap()[\"kind\"], \"nobody\");\n```"
+              },
+              "ForeignServer": {
+                "type": "object",
+                "properties": {
+                  "repository": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The repository's name, as the server gives it."
+                  },
+                  "branch": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The branch the server serves."
+                  },
+                  "linked_worktree": {
+                    "type": "boolean",
+                    "description": "Whether that checkout is a linked worktree.",
+                    "default": false
+                  },
+                  "same_repository": {
+                    "type": "boolean",
+                    "description": "Whether it is another checkout of the asking checkout's own git repository.",
+                    "default": false
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The version it serves."
+                  }
+                },
+                "description": "The Majordomus server of another checkout, as its index document describes it: by name and\nbranch, never by path (`http::router`).\n\n```\nuse majordomus_cli::lease::{ForeignServer, Occupant};\nlet f: ForeignServer = serde_json::from_str(\n    r#\"{\"repository\":\"x\",\"same_repository\":true,\"linked_worktree\":true}\"#,\n)\n.unwrap();\nassert_eq!(f.branch, None, \"what the server did not say is absent\");\nlet said = Occupant::Majordomus(f).describe().unwrap();\nassert_eq!(said, \"the Majordomus server of another linked worktree of this repository\");\n```"
               }
             }
           }
@@ -102038,7 +102180,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1420,
+        "capabilities": 1421,
         "capability_ids": []
       },
       {
@@ -102675,7 +102817,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102911,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d9c2078b6ebb10c74ab95415cb3a2ceeb963c1ab595d1b46ec380981ef546ec5",
+    "fingerprint": "926eefb26fa45e18afc2c13a567641c3972affe3e891b524a0a1eaf3b2f40bb6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102951,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1420,
+      "issue": 1421,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102965,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110445,7 +110587,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 89095
+        "bytes": 90009
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110535,7 +110677,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156897
+        "bytes": 157070
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113762,7 +113904,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121666
+        "bytes": 123828
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -114042,7 +114184,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75490
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -130168,6 +130310,17 @@
         "bytes": 2731
       },
       {
+        "uri": "majordomus://issue/I5040",
+        "kind": "issue",
+        "identity": "I5040",
+        "title": "Two repositories of one machine never share a server port, and a checkout never takes another checkout's server for its own",
+        "description": "Derive a primary checkout's server port from the checkout unless its policy declares one, refuse a port something already answers on through loopback, never report a server ready that answers for another checkout, and name a foreign server on this checkout's port in serve status and majordomus doctor with its fix.",
+        "path": ".ai/repo/project/issues/I5040.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4483
+      },
+      {
         "uri": "majordomus://issue/I5052",
         "kind": "issue",
         "identity": "I5052",
@@ -135859,7 +136012,7 @@
         "path": ".ai/repo/policy.yaml",
         "section": "policy",
         "source_class": "policy",
-        "bytes": 26319
+        "bytes": 26672
       },
       {
         "uri": "majordomus://profile/debugging",
@@ -145096,6 +145249,14 @@
         "bytes": 7318
       },
       {
+        "uri": "majordomus://test/test/cases/5040_two_repositories_one_port.sh",
+        "kind": "test",
+        "identity": "test/cases/5040_two_repositories_one_port.sh",
+        "path": "test/cases/5040_two_repositories_one_port.sh",
+        "source_class": "case",
+        "bytes": 4419
+      },
+      {
         "uri": "majordomus://test/test/cases/504_public_text_is_redacted_once.sh",
         "kind": "test",
         "identity": "test/cases/504_public_text_is_redacted_once.sh",
@@ -147477,7 +147638,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1420
+      "objects": 1421
     },
     {
       "name": "knowledge",
@@ -147639,7 +147800,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
@@ -147857,7 +148018,7 @@
             "name": "http_port",
             "long": "http-port",
             "positional": false,
-            "help": "Port the shared server binds when this process starts it; without it, the port this checkout derives (8741 for the primary checkout). When it is taken, a free port is used instead and the URL is logged on stderr either way",
+            "help": "Port the shared server binds when this process starts it; without it, the port this checkout derives (`server.port` of the policy for a primary checkout that declares it, else one derived from the checkout). When it is taken, a free port is used instead and the URL is logged on stderr either way",
             "value_name": "PORT",
             "takes_value": true,
             "required": false,
@@ -147995,7 +148156,7 @@
             "name": "port",
             "long": "port",
             "positional": false,
-            "help": "Port to bind; without it, the port this checkout derives (8741 for the primary checkout); 0 picks a free one and the address is logged on stderr",
+            "help": "Port to bind; without it, the port this checkout derives (the policy's `server.port` for a primary checkout that declares one, else one derived from the checkout); 0 picks a free one and the address is logged on stderr",
             "value_name": "PORT",
             "takes_value": true,
             "required": false,
@@ -148234,7 +148395,7 @@
                 "name": "port",
                 "long": "port",
                 "positional": false,
-                "help": "The port the started server asks for first, without it the one this checkout derives (8741 for the primary checkout); a taken one is replaced by a free one",
+                "help": "The port the started server asks for first, without it the one this checkout derives (the policy's `server.port`, else one derived from the checkout); a taken one, or one another checkout's server answers on, is replaced by a free one",
                 "value_name": "PORT",
                 "takes_value": true,
                 "required": false,

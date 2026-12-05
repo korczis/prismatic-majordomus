@@ -493,7 +493,7 @@
         {
           "defaults": [],
           "global": false,
-          "help": "Port the shared server binds when this process starts it; without it, the port this checkout derives (8741 for the primary checkout). When it is taken, a free port is used instead and the URL is logged on stderr either way",
+          "help": "Port the shared server binds when this process starts it; without it, the port this checkout derives (`server.port` of the policy for a primary checkout that declares it, else one derived from the checkout). When it is taken, a free port is used instead and the URL is logged on stderr either way",
           "long": "http-port",
           "name": "http_port",
           "positional": false,
@@ -643,7 +643,7 @@
         {
           "defaults": [],
           "global": false,
-          "help": "Port to bind; without it, the port this checkout derives (8741 for the primary checkout); 0 picks a free one and the address is logged on stderr",
+          "help": "Port to bind; without it, the port this checkout derives (the policy's `server.port` for a primary checkout that declares one, else one derived from the checkout); 0 picks a free one and the address is logged on stderr",
           "long": "port",
           "name": "port",
           "positional": false,
@@ -935,7 +935,7 @@
         {
           "defaults": [],
           "global": false,
-          "help": "The port the started server asks for first, without it the one this checkout derives (8741 for the primary checkout); a taken one is replaced by a free one",
+          "help": "The port the started server asks for first, without it the one this checkout derives (the policy's `server.port`, else one derived from the checkout); a taken one, or one another checkout's server answers on, is replaced by a free one",
           "long": "port",
           "name": "port",
           "positional": false,
@@ -43421,7 +43421,7 @@
     "runnable": 236
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
-  "generator_version": "1.5.0",
+  "generator_version": "1.6.0",
   "route_prefix": "/docs/cli",
   "schema": 1,
   "source": "docs/generated/cli.json"

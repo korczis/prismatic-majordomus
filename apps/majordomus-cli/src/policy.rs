@@ -681,6 +681,8 @@ mod tests {
 /// let p: ServerPolicy =
 ///     serde_json::from_str(r#"{"probe_timeout_seconds": 5}"#).expect("a server block");
 /// assert_eq!(p.probe_timeout_seconds, Some(5));
+/// let p: ServerPolicy = serde_json::from_str(r#"{"port": 8741}"#).expect("a declared port");
+/// assert_eq!(p.port, Some(8741));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
 pub struct ServerPolicy {
@@ -709,4 +711,10 @@ pub struct ServerPolicy {
     /// by itself. `--idle` on the command line overrides it.
     #[serde(default)]
     pub idle_seconds: Option<u64>,
+    /// `server.port:` — the port the primary checkout's shared server asks for first. Absent,
+    /// a port derived from the checkout's identity (`cli::checkout_port`), so that two
+    /// repositories of one machine do not both ask for one; a linked worktree derives its
+    /// own whatever this says.
+    #[serde(default)]
+    pub port: Option<u16>,
 }

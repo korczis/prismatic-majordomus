@@ -752,6 +752,46 @@ mj_report_clone() {
   mj_report_install_currency
   mj_report_trunk_distance
   mj_report_release_currency
+  mj_report_server_port
+}
+
+# Whether somebody else answers on this checkout's server port (I5040). On 2026-12-04 two
+# repositories of one Mac both held 8741 — one on every interface, one on loopback, which
+# macOS allows — and a third repository's clients reached a server that was not theirs while
+# `serve ensure` said ready. The reading is the executable's (`serve status`, its `foreign`
+# field): who answers on 127.0.0.1 at the lease's port, else the one the checkout derives.
+# Rendered here as a WARN with the fix, never a FAIL: it is this machine's state, and the
+# commit hook, which runs doctor, must not refuse a commit for another repository's server.
+# The hook leaves it out by name (MAJORDOMUS_DOCTOR_CONTEXT=commit), as the uncommitted-work
+# reading is: `serve status` loads the whole layer.
+mj_report_server_port() {
+  if [ "${MAJORDOMUS_DOCTOR_CONTEXT:-}" = commit ]; then
+    mj_info server "port" "not read in the commit hook (MAJORDOMUS_DOCTOR_CONTEXT=commit): it loads the layer; run it on its own" "majordomus serve status"
+    return 0
+  fi
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  local bin share out finding remedy
+  bin="$(mj_rust_bin "$MJ_HOME")"
+  if [ ! -x "$bin" ] || ! mj_has jq; then
+    mj_info server "port" "the executable or jq is absent, so who answers on this checkout's server port is not read here (majordomus serve status)"
+    return 0
+  fi
+  share="$(mj_rust_share "$MJ_ROOT")"
+  out="$( ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+            "$bin" serve --repo "$MJ_ROOT" status --checkouts this --format json ) 2>/dev/null )" || true
+  if ! printf '%s' "$out" | jq -e '.standing' >/dev/null 2>&1; then
+    mj_info server "port" "who answers on this checkout's server port could not be read (majordomus serve status)"
+    return 0
+  fi
+  finding="$(printf '%s' "$out" | jq -r '.foreign.finding // empty')"
+  if [ -n "$finding" ]; then
+    remedy="$(printf '%s' "$out" | jq -r '.foreign.remedy')"
+    mj_warn server "port" "$finding" "$remedy"
+  else
+    mj_ok server "port" "no other checkout's server and no stranger answers on this checkout's server port"
+  fi
+  return 0
 }
 
 # Whether each checkout's dependency install matches its lockfile (I4595). On 2026-11-14 an

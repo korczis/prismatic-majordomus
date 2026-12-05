@@ -1,0 +1,48 @@
+id: I5040
+milestone: runtime-lifecycle
+title: "Two repositories of one machine never share a server port, and a checkout never takes another checkout's server for its own"
+slug: one-port-one-checkout
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Derive a primary checkout's server port from the checkout unless its policy declares one, refuse a port something already answers on through loopback, never report a server ready that answers for another checkout, and name a foreign server on this checkout's port in serve status and majordomus doctor with its fix."
+why: "Reported on 2026-12-04 by session sonic-playground-44 on Majordomus 1.5.0. Every repository's primary checkout asked for port 8741. On one Mac, progresus-isir and prismatic-majordomus both ran serve on 8741, one bound *:8741 and the other 127.0.0.1:8741; macOS lets a wildcard and a loopback bind share a port and gives loopback to the more specific one. serve ensure in a third repository (sonic-playground) reported its lease ready while its loopback clients reached another repository's server; serve status said 'standing stale ... does not answer for this checkout', mesh state said 'cooperation inactive', mesh claim failed, and proceed.step handed out I0002, which another session had already claimed. The workaround was serve ensure --port 8751. The same shadowing happened on 2026-10-15 between a linked worktree and its primary checkout."
+current_state: "cli::checkout_port gives every primary checkout 8741 and every linked worktree a port in 8742-9740 derived from its identity. http::server::bind binds whatever the operating system lets it, so on macOS a wildcard and a loopback listener of two repositories share one port. The lease probe asks only the URL the lease names, which for a wildcard bind is reached by the wildcard listener while loopback reaches the other. Nothing in serve status or doctor names who answers on the port."
+desired_state: "A primary checkout asks for its policy's server.port, else a port in 9741-10739 derived from its identity; this repository declares 8741, where its mesh peers ask. A bind refuses a port that already answers on 127.0.0.1, so one machine holds one loopback-reachable listener per port whatever interface each binds, and a fallback server takes a free port. A probe of a wildcard-bound server also asks loopback, so a shadowed server is stale, never ready, and the stale reason names the repository that answers instead. server.status reports a foreign occupant under foreign with its fix, serve status prints it, and majordomus doctor WARNs 'server port' with the fix. Clients still find their server through the lease."
+scope:
+  - ".ai/repo/project/issues/I5040.yaml"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "apps/majordomus-cli/src/lease.rs"
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/capability/builtin/server.rs"
+  - "apps/majordomus-cli/src/mesh/tailscale.rs"
+  - "apps/majordomus-cli/tests/serve_lifecycle.rs"
+  - "apps/majordomus-cli/tests/lease_busy.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - ".ai/repo/policy.yaml"
+  - "lib/doctor.sh"
+  - "lib/usecase.sh"
+  - "docs/MCP.md"
+  - "test/cases/5040_two_repositories_one_port.sh"
+non_scope:
+  - "Moving this repository's primary checkout off 8741"
+  - "Changing how linked worktrees derive their ports"
+acceptance_criteria:
+  - "Two repositories whose policies declare no port derive two different ports, both in 9741-10739, and a declared server.port is the port the primary checkout asks for"
+  - "serve ensure never reports ready for a server that answers for another checkout, and starts this checkout's server on a port nobody else answers on"
+  - "A bind of a port something already answers on through 127.0.0.1 is refused with the occupant named, whatever interface is bound"
+  - "serve status and majordomus doctor name a foreign server on this checkout's port with its fix"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test serve_lifecycle"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5040_two_repositories_one_port"
+  - "majordomus plan validate"
+evidence_required:
+  - "primary_port_derived_per_checkout"
+  - "foreign_server_never_ready"
+  - "foreign_server_named_by_doctor"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

@@ -391,7 +391,7 @@ pub struct ServerView {
 /// let status = ServerStatus { checkout_id: "c".into(), git: None,
 ///     desired: Desired { host: "127.0.0.1".into(), port: 8741, version: "1.0.0".into(), executable: None },
 ///     this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),
-///     connections: None, trunk: None, runtime: None };
+///     connections: None, trunk: None, runtime: None, foreign: None };
 /// let text = serde_json::to_string(&status).unwrap();
 /// assert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);
 /// ```
@@ -431,6 +431,80 @@ pub struct ServerStatus {
     /// the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<RuntimeState>,
+    /// Who answers on loopback at this checkout's port — the lease's, else the one it
+    /// derives — when that is not this checkout's server: another repository's or
+    /// checkout's server, or a stranger (I5040). Absent when nobody, or this checkout's
+    /// own server, answers there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub foreign: Option<ForeignPort>,
+}
+
+/// A port of this checkout that somebody else answers on, as a finding with its fix: what
+/// `serve status` prints and `majordomus doctor` reports (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::ForeignPort;
+/// use majordomus_cli::lease::Occupant;
+/// let f = ForeignPort::of(8741, true, Occupant::Stranger).unwrap();
+/// assert!(f.shadowed && f.finding.contains("shadowed"), "{}", f.finding);
+/// assert!(f.remedy.contains("serve ensure"));
+/// let f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();
+/// assert!(!f.shadowed && f.finding.contains("free port"), "{}", f.finding);
+/// assert!(ForeignPort::of(8741, true, Occupant::This).is_none());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ForeignPort {
+    /// The port.
+    pub port: u16,
+    /// Who answers on it.
+    pub occupant: lease::Occupant,
+    /// Whether this checkout's lease names a server on that port: its clients then reach the
+    /// occupant rather than their own server. Otherwise the port is only the one this
+    /// checkout derives, and its next server takes a free one.
+    pub shadowed: bool,
+    /// What is wrong, in a sentence.
+    pub finding: String,
+    /// The command or change that repairs it.
+    pub remedy: String,
+}
+
+impl ForeignPort {
+    /// The finding for `port`, when `occupant` is somebody else; `leased` says whether this
+    /// checkout's lease names a server on that port.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::builtin::server::ForeignPort;
+    /// use majordomus_cli::lease::Occupant;
+    /// assert!(ForeignPort::of(9800, false, Occupant::Nobody).is_none(), "nobody is no finding");
+    /// let f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();
+    /// assert_eq!((f.port, f.shadowed), (9800, false));
+    /// assert!(f.remedy.contains("server.port"));
+    /// ```
+    pub fn of(port: u16, leased: bool, occupant: lease::Occupant) -> Option<ForeignPort> {
+        let who = occupant.describe()?;
+        let (finding, remedy) = if leased {
+            (
+                format!(
+                    "this checkout's server on port {port} is shadowed: {who} answers on 127.0.0.1:{port}, so this machine's clients of this checkout reach it instead"
+                ),
+                "majordomus serve stop, then majordomus serve ensure: the new server takes a port nobody else answers on".to_string(),
+            )
+        } else {
+            (
+                format!(
+                    "{who} answers on 127.0.0.1:{port}, the port this checkout derives; this checkout's server takes a free port instead, and its address moves on every start"
+                ),
+                "declare a port nobody else uses as `server.port` in .ai/repo/policy.yaml of one of the two repositories, or stop the other server (majordomus serve stop in its checkout)".to_string(),
+            )
+        };
+        Some(ForeignPort {
+            port,
+            occupant,
+            shadowed: leased,
+            finding,
+            remedy,
+        })
+    }
 }
 
 /// Decide where a server stands from what its lease file holds, how old the file is,
@@ -500,12 +574,7 @@ pub fn standing_of(
         };
     };
     if !answers(url) {
-        return (
-            ServerStanding::Stale,
-            Some(format!(
-                "the server the lease names at {url} does not answer for this checkout"
-            )),
-        );
+        return (ServerStanding::Stale, Some(not_answering(url, None)));
     }
     if let Some(reason) = doc
         .executable
@@ -541,6 +610,94 @@ pub fn standing_of(
                 "the server is serving version {theirs}; this executable is {version}"
             )),
         ),
+    }
+}
+
+/// Why a lease's server is stale: it does not answer for this checkout, and — when `instead`
+/// names one — who answers there in its place, with the fix (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::not_answering;
+/// let plain = not_answering("http://127.0.0.1:1", None);
+/// assert_eq!(plain, "the server the lease names at http://127.0.0.1:1 does not answer for this checkout");
+/// let named = not_answering("http://0.0.0.0:8741", Some("the Majordomus server of repository `x`".into()));
+/// assert!(named.contains("repository `x` answers there instead"), "{named}");
+/// assert!(named.contains("serve ensure"), "{named}");
+/// ```
+pub fn not_answering(url: &str, instead: Option<String>) -> String {
+    let plain = format!("the server the lease names at {url} does not answer for this checkout");
+    match instead {
+        None => plain,
+        Some(who) => format!(
+            "{plain}: {who} answers there instead; `majordomus serve stop` then `majordomus serve ensure` starts this checkout's server on a port nobody else answers on"
+        ),
+    }
+}
+
+/// [`standing_of`], with a stale reason that names who answers at the lease's URL instead:
+/// what every caller that really probes asks, so that a port another checkout's server holds
+/// is never reported as a silent stale lease (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::{standing_named, ServerStanding};
+/// use majordomus_cli::lease::{LeaseDocument, LeaseFile, SCHEMA};
+/// use std::path::Path;
+/// use std::time::Duration;
+/// // a lease naming a port nothing listens on: stale, and nobody answers there instead
+/// let doc = LeaseDocument { schema: SCHEMA.into(), pid: 0, token: "t".into(), root: "/r".into(),
+///     url: Some("http://127.0.0.1:1".into()), started_at: "2026-12-04T00:00:00Z".into(),
+///     executable: None, version: Some("1.0.0".into()) };
+/// let file = LeaseFile::Document(doc);
+/// let (standing, reason) = standing_named(&file, Duration::ZERO, Path::new("/r"), |_| false, "1.0.0");
+/// assert_eq!(standing, ServerStanding::Stale);
+/// assert!(reason.unwrap().ends_with("does not answer for this checkout"));
+/// // a lease that answers is not probed again
+/// let (standing, reason) = standing_named(&file, Duration::ZERO, Path::new("/r"), |_| true, "1.0.0");
+/// assert_eq!((standing, reason), (ServerStanding::Ready, None));
+/// ```
+pub fn standing_named(
+    file: &LeaseFile,
+    age: Duration,
+    root: &Path,
+    answers: impl Fn(&str) -> bool,
+    version: &str,
+) -> (ServerStanding, Option<String>) {
+    let (standing, reason) = standing_of(file, age, answers, version);
+    let reason = name_who_answers(standing, reason, file, root);
+    (standing, reason)
+}
+
+/// A stale reason of [`standing_of`], with who answers at the lease's URL instead: one probe,
+/// asked only of a lease whose URL did not answer for `root`, so that a caller that judges
+/// the same lease on every round of a wait asks it once, when it settles (I5040).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::server::{name_who_answers, ServerStanding};
+/// use majordomus_cli::lease::{LeaseDocument, LeaseFile, SCHEMA};
+/// use std::path::Path;
+/// use std::time::Duration;
+/// // a lease naming a port nothing listens on: stale, and nobody answers there instead
+/// let doc = LeaseDocument { schema: SCHEMA.into(), pid: 0, token: "t".into(), root: "/r".into(),
+///     url: Some("http://127.0.0.1:1".into()), started_at: "2026-12-04T00:00:00Z".into(),
+///     executable: None, version: Some("1.0.0".into()) };
+/// let file = LeaseFile::Document(doc);
+/// let plain = Some("stale".to_string());
+/// let named = name_who_answers(ServerStanding::Stale, plain.clone(), &file, Path::new("/r"));
+/// assert!(named.unwrap().contains("http://127.0.0.1:1 does not answer for this checkout"));
+/// // any other standing keeps its reason as it was
+/// assert_eq!(name_who_answers(ServerStanding::Starting, plain.clone(), &file, Path::new("/r")), plain);
+/// ```
+pub fn name_who_answers(
+    standing: ServerStanding,
+    reason: Option<String>,
+    file: &LeaseFile,
+    root: &Path,
+) -> Option<String> {
+    match (standing, file.document().and_then(|d| d.url.as_deref())) {
+        (ServerStanding::Stale, Some(url)) if reason.is_some() => {
+            Some(not_answering(url, lease::answering_instead(url, root)))
+        }
+        _ => reason,
     }
 }
 
@@ -589,9 +746,10 @@ pub fn standing_at(
     // this process's own lease is answered from memory: a probe would be a request to
     // itself, queued behind the very request asking (lease::is_own)
     let own = read.document().is_some_and(lease::is_own);
-    let (standing, reason) = standing_of(
+    let (standing, reason) = standing_named(
         &read,
         lease::file_age(&file),
+        worktree,
         |url| own || lease::probe(url, worktree),
         crate::VERSION,
     );
@@ -1191,13 +1349,21 @@ fn server_status(ctx: &Context, input: ServerStatusInput) -> Result<ServerStatus
     let this = servers.iter().find(|s| s.this_checkout);
     let standing = this.map(|s| s.standing).unwrap_or(ServerStanding::Absent);
     let runtime = this.and_then(|s| s.runtime.clone());
+    let desired_port = crate::cli::checkout_port(&root);
+    let foreign = foreign_port(
+        &root,
+        desired_port,
+        this.and_then(|s| s.lease.as_ref())
+            .and_then(|l| l.url.as_deref()),
+        lease::held().is_some(),
+    );
     Ok(ServerStatus {
         checkout_id: repository::identity(&root),
         git,
         desired: Desired {
             host: desired_host(linked, crate::capability::builtin::mesh::enrolled_here(ctx)),
             // the port this checkout asks for on every start (I2702)
-            port: crate::cli::checkout_port(&root),
+            port: desired_port,
             version: crate::VERSION.into(),
             executable: lease::executable_identity(),
         },
@@ -1207,7 +1373,27 @@ fn server_status(ctx: &Context, input: ServerStatusInput) -> Result<ServerStatus
         connections: crate::http::deadline::counts(),
         trunk: Some(crate::worktree::trunk::measure_checkout(&root)),
         runtime,
+        foreign,
     })
+}
+
+/// Who answers on loopback at this checkout's port, when it is somebody else: the port of
+/// the lease's URL when the lease names one, else the one the checkout derives. A process
+/// that is itself the server does not ask its own socket — the question would queue behind
+/// the request asking it (`lease::is_own`) — but asks about a derived port it did not take.
+fn foreign_port(
+    root: &Path,
+    desired: u16,
+    leased_url: Option<&str>,
+    serving_here: bool,
+) -> Option<ForeignPort> {
+    let leased = leased_url.and_then(port_of);
+    let port = leased.unwrap_or(desired);
+    if serving_here && leased.is_some() {
+        return None;
+    }
+    let occupant = lease::occupant(port, root, lease::timings().probe_timeout);
+    ForeignPort::of(port, leased.is_some(), occupant)
 }
 
 /// The interface a server started from this environment would bind — the same resolution

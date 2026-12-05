@@ -1,11 +1,11 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.0
+# Generator: majordomus-cli 1.6.0
 openapi: "3.1.0"
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: Majordomus
-  version: "1.5.0"
+  version: "1.6.0"
   summary: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry."
   description: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document."
   license:
@@ -28113,6 +28113,61 @@ components:
         - sans
         - mono
       description: The two type stacks.
+    ForeignPort:
+      type: object
+      properties:
+        port:
+          type: integer
+          format: uint16
+          minimum: 0
+          maximum: 65535
+          description: The port.
+        occupant:
+          "$ref": "#/components/schemas/Occupant"
+          description: Who answers on it.
+        shadowed:
+          type: boolean
+          description: "Whether this checkout's lease names a server on that port: its clients then reach the\noccupant rather than their own server. Otherwise the port is only the one this\ncheckout derives, and its next server takes a free one."
+        finding:
+          type: string
+          description: "What is wrong, in a sentence."
+        remedy:
+          type: string
+          description: The command or change that repairs it.
+      required:
+        - port
+        - occupant
+        - shadowed
+        - finding
+        - remedy
+      description: "A port of this checkout that somebody else answers on, as a finding with its fix: what\n`serve status` prints and `majordomus doctor` reports (I5040).\n\n```\nuse majordomus_cli::capability::builtin::server::ForeignPort;\nuse majordomus_cli::lease::Occupant;\nlet f = ForeignPort::of(8741, true, Occupant::Stranger).unwrap();\nassert!(f.shadowed && f.finding.contains(\"shadowed\"), \"{}\", f.finding);\nassert!(f.remedy.contains(\"serve ensure\"));\nlet f = ForeignPort::of(9800, false, Occupant::Stranger).unwrap();\nassert!(!f.shadowed && f.finding.contains(\"free port\"), \"{}\", f.finding);\nassert!(ForeignPort::of(8741, true, Occupant::This).is_none());\n```"
+    ForeignServer:
+      type: object
+      properties:
+        repository:
+          type:
+            - string
+            - "null"
+          description: "The repository's name, as the server gives it."
+        branch:
+          type:
+            - string
+            - "null"
+          description: The branch the server serves.
+        linked_worktree:
+          type: boolean
+          description: Whether that checkout is a linked worktree.
+          default: false
+        same_repository:
+          type: boolean
+          description: "Whether it is another checkout of the asking checkout's own git repository."
+          default: false
+        version:
+          type:
+            - string
+            - "null"
+          description: The version it serves.
+      description: "The Majordomus server of another checkout, as its index document describes it: by name and\nbranch, never by path (`http::router`).\n\n```\nuse majordomus_cli::lease::{ForeignServer, Occupant};\nlet f: ForeignServer = serde_json::from_str(\n    r#\"{\"repository\":\"x\",\"same_repository\":true,\"linked_worktree\":true}\"#,\n)\n.unwrap();\nassert_eq!(f.branch, None, \"what the server did not say is absent\");\nlet said = Occupant::Majordomus(f).describe().unwrap();\nassert_eq!(said, \"the Majordomus server of another linked worktree of this repository\");\n```"
     FoundBy:
       oneOf:
         - type: string
@@ -36737,6 +36792,42 @@ components:
         - prerelease
         - draft
       description: One release the forge published.
+    Occupant:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: nobody
+          required:
+            - kind
+          description: Nothing accepted the connection.
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: this
+          required:
+            - kind
+          description: The Majordomus server of the checkout asking.
+        - "$ref": "#/components/schemas/ForeignServer"
+          type: object
+          properties:
+            kind:
+              type: string
+              const: majordomus
+          required:
+            - kind
+          description: "A Majordomus server of another checkout: of another repository, or another checkout\nof this one."
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: stranger
+          required:
+            - kind
+          description: "Something accepted the connection that does not answer as a Majordomus server, or did\nnot answer within the timeout."
+      description: "Who answers a connection to one port of this machine's loopback address: what a client\non this machine reaches when it dials `127.0.0.1:<port>`, which is not always what is\nbound there (I5040).\n\nmacOS lets one process bind `*:8741` and another `127.0.0.1:8741`, and gives loopback to\nthe more specific bind. On 2026-12-04 two repositories of one Mac held 8741 that way, and\na third repository's `serve ensure` reported a ready server while its clients reached\nanother repository's. So a port is free only when nothing answers on it, and a server is\na checkout's only when the server that answers names that checkout.\n\n```\nuse majordomus_cli::lease::Occupant;\n// carried on the wire by its kind\nassert_eq!(serde_json::to_value(Occupant::Stranger).unwrap()[\"kind\"], \"stranger\");\nassert_eq!(serde_json::to_value(Occupant::Nobody).unwrap()[\"kind\"], \"nobody\");\n```"
     OpenEpisode:
       type: object
       properties:
@@ -45815,12 +45906,17 @@ components:
             - "$ref": "#/components/schemas/RuntimeState"
             - type: "null"
           description: "Where this checkout's runtime stands — the lease's word refined by the server's\nreadiness report and mesh verdict and by the last recorded transition — with that\ntransition: when, why and who recorded it (I3179). `standing` keeps the lease's five\nwords; this is where the other seven appear. Absent only from an answer that predates\nthe field."
+        foreign:
+          anyOf:
+            - "$ref": "#/components/schemas/ForeignPort"
+            - type: "null"
+          description: "Who answers on loopback at this checkout's port — the lease's, else the one it\nderives — when that is not this checkout's server: another repository's or\ncheckout's server, or a stranger (I5040). Absent when nobody, or this checkout's\nown server, answers there."
       required:
         - checkout_id
         - desired
         - standing
         - servers
-      description: "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```"
+      description: "The shared server of this checkout and of every other checkout of the repository.\n\n```\nuse majordomus_cli::capability::builtin::server::{Desired, ServerStanding, ServerStatus};\nlet status = ServerStatus { checkout_id: \"c\".into(), git: None,\n    desired: Desired { host: \"127.0.0.1\".into(), port: 8741, version: \"1.0.0\".into(), executable: None },\n    this_process: None, standing: ServerStanding::Absent, servers: Vec::new(),\n    connections: None, trunk: None, runtime: None, foreign: None };\nlet text = serde_json::to_string(&status).unwrap();\nassert_eq!(serde_json::from_str::<ServerStatus>(&text).unwrap(), status);\n```"
     ServerView:
       type: object
       properties:
@@ -51282,7 +51378,7 @@ components:
         - lamport
       description: "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```"
 x-majordomus:
-  generator: majordomus-cli 1.5.0
+  generator: majordomus-cli 1.6.0
   infrastructure:
     - id: home
       path: /
@@ -51334,4 +51430,4 @@ x-majordomus:
       code: internal
       reason: The capability failed for a reason of its own; the message names it.
 x-majordomus-generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`"
-x-majordomus-generator: majordomus-cli 1.5.0
+x-majordomus-generator: majordomus-cli 1.6.0

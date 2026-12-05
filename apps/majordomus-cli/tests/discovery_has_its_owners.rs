@@ -49,6 +49,11 @@ const OWNERS: &[(&str, usize, &str)] = &[
         "the trunk thresholds a checkout given by its path declares",
     ),
     (
+        "src/cli.rs",
+        1,
+        "checkout_port: the server port a checkout given by its path declares (I5040)",
+    ),
+    (
         "src/worktree/uncommitted.rs",
         1,
         "the threshold a checkout given by its path declares",

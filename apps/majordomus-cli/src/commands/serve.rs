@@ -47,7 +47,9 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::app::App;
-use crate::capability::builtin::server::{standing_of, Checkouts, ServerStanding};
+use crate::capability::builtin::server::{
+    name_who_answers, standing_of, Checkouts, ServerStanding,
+};
 use crate::cli::{DiscoveryMode, OutputFormat, RepoArgs, ServeArgs, ServeCommand};
 use crate::deploy::{Deployment, Listen, KIND};
 use crate::error::{Error, Result};
@@ -398,6 +400,16 @@ fn render_status(out: &mut impl Write, s: &Value, checkouts: Checkouts) -> Resul
             ),
         )?;
     }
+    if let Some(f) = s.get("foreign") {
+        w(
+            out,
+            format!(
+                "foreign    {}\n           fix: {}",
+                f["finding"].as_str().unwrap_or("-"),
+                f["remedy"].as_str().unwrap_or("-")
+            ),
+        )?;
+    }
     w(
         out,
         match checkouts {
@@ -695,10 +707,12 @@ pub fn converge_with(
         // A function of `started` rather than a closure over it: the loop assigns to
         // `started` in the arms below, and a closure that borrowed it would make that
         // assignment a borrow-check error.
+        // who answers at a stale lease's URL instead is asked once, when the call settles,
+        // and not on every round of the wait (I5040)
         let settle = |started: bool, timed_out: bool| Convergence {
             standing,
             document: doc.clone(),
-            reason: reason.clone(),
+            reason: name_who_answers(standing, reason.clone(), &file, repo.root()),
             started,
             timed_out,
             log: log.clone(),
@@ -1318,6 +1332,32 @@ mod tests {
 
     /// `serve status` names the served tree's distance from the remote trunk when the
     /// answer carries one, under the repository line, and adds no line when it does not.
+    /// I5040: a foreign occupant is printed with its finding and its fix, and an answer that
+    /// carries neither still prints the line rather than failing.
+    #[test]
+    fn serve_status_names_a_foreign_server_on_the_port() {
+        let render = |s: &Value| {
+            let mut out = Vec::new();
+            render_status(&mut out, s, Checkouts::This).expect("rendered");
+            String::from_utf8(out).expect("text")
+        };
+        let base = |foreign: Value| {
+            json!({
+                "standing": "stale",
+                "desired": { "host": "127.0.0.1", "port": 9800, "version": "0" },
+                "servers": [],
+                "foreign": foreign,
+            })
+        };
+        let text = render(&base(json!({ "finding": "x answers", "remedy": "do y" })));
+        assert!(
+            text.contains("foreign    x answers\n           fix: do y"),
+            "{text}"
+        );
+        let text = render(&base(json!({})));
+        assert!(text.contains("foreign    -\n           fix: -"), "{text}");
+    }
+
     #[test]
     fn serve_status_names_the_trunk_distance_the_answer_carries() {
         let answer = json!({
