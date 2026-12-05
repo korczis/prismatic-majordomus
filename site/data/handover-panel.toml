@@ -1,0 +1,55 @@
+# The handover panel: the words around one recorded scenario, and the steps it groups.
+#
+# `use_case` names the scenario. Everything the panel shows happening on the use case's page
+# (/use-cases/<use_case>/#handover) is that use case's recorded run in
+# site/data/generated/handover-panel.json: the commands, the exit codes and the whole output
+# come from .ai/repo/use-cases/<use_case>.md and from executing it, never from this file.
+#
+# Each [[step]] is one step of the panel, in order, and names the scenario steps it shows by
+# their ids. [control] is the optional positive control at the end of the same run. This file
+# holds the one sentence of consequence per step and the words around the panel, in English;
+# the Czech is site/i18n/cs/memory/handover-panel.jsonl, which translates the words and never
+# the numbers.
+#
+# scripts/generate-site-data refuses this file when the use case or a named step does not
+# exist, when it carries a number or an exit code (both are the run's to say), when the last
+# step stops being a refused finish that fails on the blocker and on the note while the
+# verification passes, and when the positive control stops ending in an accepted finish.
+# Keys it does not know are refused too, so an exit code cannot be typed here under a new name.
+
+use_case = "carry-a-blocker-across-a-handover"
+
+[panel]
+label = "Recorded run of the real scenario"
+title = "Hand over unfinished work"
+lead = "One agent stops with a question still open. The next agent starts a fresh task, finds the same question, and tries to finish. Each step below is what the tool printed when it ran the scenario in a disposable repository while this site was generated."
+tabs_label = "Steps of the handover"
+scope_title = "Where this result holds"
+scope = "The runner plays every step in one disposable repository, in the same worktree and on the same branch. The question carries over because the next task starts on that branch. Nothing here claims that work continues across machines or across repositories."
+verify_title = "What the passing verification means"
+verify_note = "The verification command test -d .ai only checks that the layer exists, and it passes. It is not a test suite. The refusal comes from the open question and from the missing note, both printed in full below."
+reproduce_title = "Run it yourself"
+reproduce_lead = "The scenario replays every step against your installed build in a fresh disposable repository, and fails if any recorded exit code or pattern no longer holds."
+source_label = "The scenario's source at the commit this page was built from"
+output_label = "Full output of this step"
+consequence_label = "What happens"
+
+[[step]]
+scenario_steps = ["hand-over"]
+title = "The first agent hands over"
+consequence = "The work is handed over with the question still open, and handing over answers nothing."
+
+[[step]]
+scenario_steps = ["follow-up", "still-blocked", "still-listed"]
+title = "The next agent finds the same question"
+consequence = "The next task starts from the handover and meets the same unresolved question, because a question belongs to the branch and not to the task that asked it."
+
+[[step]]
+scenario_steps = ["refused"]
+title = "It tries to finish and is refused"
+consequence = "Finishing is refused for two reasons, the open question and the missing note for this task, even though the verification command passes."
+
+[control]
+scenario_steps = ["note-for-this-task", "still-refused-by-the-question", "answer", "accepted"]
+title = "Positive control: only the answer changes"
+consequence = "With a note written for this task the open question alone still refuses, and once the question is answered the same finish is accepted."

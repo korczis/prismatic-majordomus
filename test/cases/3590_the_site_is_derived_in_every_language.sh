@@ -139,3 +139,28 @@ saveMemory(dir, m);
 JS
 node "$PASS" reach "$PWD/reach.json" "$PWD/memory-after" "$PWD/memory-before" cs >/dev/null \
   || { echo "    an edit whose every key reaches a page was refused"; exit 1; }
+
+# A link marked data-i18n-authored follows the page it names to the page written in this
+# language, where that page names one among its alternates (I5085): the Czech homepage's
+# comparison reaches the Czech article's copy under /cs/, carried as written, while an unmarked
+# link to the same page still reaches that page's own copy.
+A="$PWD/authored"
+mkdir -p "$A/public/compare" "$A/public/srovnani" "$A/i18n/cs/memory"
+cp "$SITE/i18n/languages.json" "$A/i18n/languages.json"
+printf '<!doctype html>\n<html lang="en"><head><title>Home</title><link rel="canonical" href="https://example.test/"></head><body><main><p><a href="https://example.test/compare/" data-i18n-authored>Compare</a> <a href="https://example.test/compare/">Compare, plain</a> <a href="https://example.test/compare/#top" data-i18n-authored>Compare, top</a></p></main></body></html>\n' \
+  > "$A/public/index.html"
+printf '<!doctype html>\n<html lang="en"><head><title>Compare</title><link rel="canonical" href="https://example.test/compare/">\n<link rel="alternate" hreflang="en" href="https://example.test/compare/">\n<link rel="alternate" hreflang="cs" href="https://example.test/srovnani/"></head><body><main><p>English.</p></main></body></html>\n' \
+  > "$A/public/compare/index.html"
+printf '<!doctype html>\n<html lang="cs"><head><title>Srovnání</title><link rel="canonical" href="https://example.test/srovnani/">\n<link rel="alternate" hreflang="cs" href="https://example.test/srovnani/">\n<link rel="alternate" hreflang="en" href="https://example.test/compare/"></head><body><main><p>Česky.</p></main></body></html>\n' \
+  > "$A/public/srovnani/index.html"
+printf '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n' > "$A/public/sitemap.xml"
+out="$(node "$PASS" build "$A/public" "$A/i18n" https://example.test "$PWD/missing-authored.json")" \
+  || { echo "    the pass failed over the authored fixture: $out"; exit 1; }
+grep -q '<a href="https://example.test/cs/srovnani/" data-i18n-authored>Compare</a>' "$A/public/cs/index.html" \
+  || { echo "    a link marked data-i18n-authored does not reach the page written in Czech"; exit 1; }
+grep -q '<a href="https://example.test/cs/compare/">Compare, plain</a>' "$A/public/cs/index.html" \
+  || { echo "    an unmarked link no longer reaches the copy of the page it names"; exit 1; }
+grep -q '<a href="https://example.test/cs/srovnani/#top" data-i18n-authored>' "$A/public/cs/index.html" \
+  || { echo "    a marked link lost its fragment on the way to the page written in Czech"; exit 1; }
+grep -q '<p>Česky.</p>' "$A/public/cs/srovnani/index.html" \
+  || { echo "    the page written in Czech is not carried as written under /cs/"; exit 1; }

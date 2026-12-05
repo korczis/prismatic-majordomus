@@ -9,7 +9,8 @@ export default {
   id: 'tabs',
   title: 'a tab selects itself alone and shows its panel alone',
   width: 1280,
-  claims: (el) => el.attrs.role === 'tab' && 'x-on:click' in el.attrs,
+  // the handover panel's step switches are its own spec's (handover-panel.mjs), keyboard included
+  claims: (el) => el.attrs.role === 'tab' && 'x-on:click' in el.attrs && !('data-handover-step' in el.attrs),
   async exercise({ controls, page, fail }) {
     const groups = await page.evaluate((ns) => {
       const byList = new Map();

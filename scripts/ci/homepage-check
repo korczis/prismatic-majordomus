@@ -100,6 +100,25 @@
 #               is a duplicate (a copy of an article written in another language), and it is
 #               out of the sitemap (rule project.every-page-carries-its-share-contract, I4869);
 #               nothing marked noindex is in the sitemap
+#   story       the visitor's path from the homepage to the recorded handover (I5085), in every
+#               language the story declares copy for, over the rendered pages, never a component:
+#               the hero's primary CTA carries its label and resolves, through any redirect and
+#               with no loop and no soft 404, to the use case's page in the same language at
+#               #handover; the secondary CTA reaches install; the comparison link reaches the
+#               comparison page of its language. On the use case's page #handover holds exactly
+#               the steps site/data/generated/handover-panel.json declares (three): each step is
+#               the content its switch (data-handover-step) names by aria-controls, else a tab
+#               panel of #handover; it is present without JavaScript (not in a <template>, no
+#               x-cloak, hidden or display:none), shows for every run it groups the exit code
+#               (data-exit, else the text "exit N") that handover-panel.json and catalogue.json's
+#               recorded evidence both give for that run's id, and links each run's full output
+#               (#step-<id>) on a page that has it; every language shows the same exit codes for
+#               the same steps. The comparison page each homepage links, and the one the source
+#               language's comparison names as each language's alternate, is built (no redirect
+#               loop, no soft 404), carries a canonical and hreflang alternates for every story
+#               language, says the declared sentence that no recall comparison was run, and puts
+#               no percentage in a sentence naming Majordomus. A tree with no
+#               handover-panel.json and no carry-a-blocker use case has no story to hold
 #
 # Output: one `OK`/`FAIL` line per check in site-check's format. Exit 0 clean, 10 findings,
 # 12 when site/public or a declaration it reads is missing.
@@ -1369,6 +1388,324 @@ if not pp:
                       + ", and no count of the plan's issues")
     else:
         ok("product", "the data gives no interface a person opens, and the hero opens none")
+
+# ---------------------------------------------------------------- story
+# The visitor's path (I5085): homepage -> one action -> the recorded handover, in both languages,
+# judged on the pages the build wrote. The copy a reader is promised is named here once per
+# language; every number is read from the generated data, never typed.
+from html.parser import HTMLParser
+
+STORY_USE_CASE = "carry-a-blocker-across-a-handover"
+STORY_COPY = {
+    "en": {"primary": "See the handover", "secondary": "Try it in your repository",
+           "comparison": "/majordomus-vs-ncm/",
+           "sentence": "We have not run a direct comparison of recall quality."},
+    "cs": {"primary": "Ukázat předání práce", "secondary": "Vyzkoušet ve vlastním repozitáři",
+           "sentence": "Přímé srovnání kvality vybavování jsme neprovedli."},
+}
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+class StoryNode:
+    def __init__(self, tag, attrs, parent):
+        self.tag, self.attrs, self.parent, self.children, self.texts = tag, attrs, parent, [], []
+    def walk(self):
+        yield self
+        for c in self.children:
+            yield from c.walk()
+    def text(self):
+        out = list(self.texts)
+        for c in self.children:
+            if c.tag not in ("script", "style"):
+                out.append(c.text())
+        return " ".join(" ".join(out).split())
+    def ancestors(self):
+        n = self.parent
+        while n is not None:
+            yield n
+            n = n.parent
+
+class StoryParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = StoryNode("#root", {}, None)
+        self.cur = self.root
+    def handle_starttag(self, tag, attrs):
+        n = StoryNode(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur)
+        self.cur.children.append(n)
+        if tag not in VOID_TAGS:
+            self.cur = n
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(StoryNode(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur))
+    def handle_endtag(self, tag):
+        n = self.cur
+        while n is not self.root and n.tag != tag:
+            n = n.parent
+        if n is not self.root:
+            self.cur = n.parent
+    def handle_data(self, data):
+        self.cur.texts.append(data)
+
+def story_dom(text):
+    p = StoryParser()
+    p.feed(text)
+    return p.root
+
+def story_hidden(node):
+    """What a reader without JavaScript cannot see: inside a <template>, or hidden by an attribute."""
+    for n in [node, *node.ancestors()]:
+        if n.tag == "template" or "x-cloak" in n.attrs or "hidden" in n.attrs:
+            return True
+        if re.search(r"display\s*:\s*none", n.attrs.get("style", "")):
+            return True
+    return False
+
+def story_sitehost():
+    sm = os.path.join(pub, "sitemap.xml")
+    m = re.search(r"<loc>(https?://[^/<]+)", open(sm).read()) if os.path.exists(sm) else None
+    return m.group(1) if m else ""
+
+story_host = story_sitehost()
+not_found_titles = set()
+for nf in ("404.html", "cs/404.html"):
+    p_ = os.path.join(pub, nf)
+    if os.path.exists(p_):
+        t_ = re.search(r"<title>(.*?)</title>", open(p_, errors="replace").read(), re.S)
+        if t_:
+            not_found_titles.add(" ".join(html.unescape(t_.group(1)).split()))
+
+def story_local(href, base_path="/"):
+    """A link as a path of this site, or None when it leaves the site."""
+    href = html.unescape(href or "")
+    if href.startswith("#"):
+        return base_path + href
+    m = re.match(r"^(https?:)?//([^/]+)(.*)$", href)
+    if m:
+        if not story_host or ("//" + m.group(2)) not in story_host:
+            return None
+        href = m.group(3) or "/"
+    return href if href.startswith("/") else None
+
+def story_resolve(path):
+    """Follow a path to the page the build wrote: (final path, fragment, html, why-not)."""
+    seen = []
+    frag = ""
+    while True:
+        if "#" in path:
+            path, frag = path.split("#", 1)
+        path = path.split("?", 1)[0] or "/"
+        if path in seen:
+            return path, frag, "", f"redirect loop {' -> '.join(seen + [path])}"
+        seen.append(path)
+        if len(seen) > 5:
+            return path, frag, "", f"more than four redirects {' -> '.join(seen)}"
+        rel = path.strip("/")
+        f = os.path.join(pub, rel, "index.html") if not os.path.splitext(rel)[1] else os.path.join(pub, rel)
+        if not os.path.isfile(f):
+            return path, frag, "", f"{path} is not a page the build wrote"
+        text = open(f, errors="replace").read()
+        head = text.split("</head>", 1)[0]
+        refresh = re.search(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', head, re.I)
+        if "<title>Redirect</title>" in head or refresh:
+            nxt = story_local(refresh.group(1), path) if refresh else None
+            if not nxt:
+                return path, frag, "", f"{path} redirects off the site or nowhere"
+            path = nxt
+            continue
+        t = re.search(r"<title>(.*?)</title>", head, re.S)
+        title = " ".join(html.unescape(t.group(1)).split()) if t else ""
+        if title in not_found_titles or title.lower().startswith("not found"):
+            return path, frag, text, f"{path} is a soft 404 ({title!r})"
+        if frag and not re.search(r'\bid="' + re.escape(frag) + r'"', text):
+            return path, frag, text, f"{path} has no #{frag}"
+        return path, frag, text, ""
+
+story_panel_path = os.path.join(root, "site", "data", "generated", "handover-panel.json")
+story_cat = load_own(["story"], "site/data/generated/catalogue.json") if os.path.exists(
+    os.path.join(root, "site", "data", "generated", "catalogue.json")) else {}
+story_uc = next((u for u in story_cat.get("use_cases", []) if u.get("id") == STORY_USE_CASE), None)
+story = []
+if not os.path.exists(story_panel_path) and story_uc is None:
+    ok("story", f"neither handover-panel.json nor the {STORY_USE_CASE} use case is in this tree: no story to hold")
+else:
+    panel = load_own(["story"], "site/data/generated/handover-panel.json")
+    if missing_inputs.get("story"):
+        story.append(f"{', '.join(missing_inputs['story'])} missing, so the homepage offers a story no data carries")
+    # each step of the panel groups runs of the scenario; each run is named by its evidence id and
+    # shows that run's exit code, which the recorded evidence gives for the same id
+    want_steps = [[(r.get("id"), r.get("exit"), r.get("anchor") or f"step-{r.get('id')}") for r in (st.get("runs") or [])]
+                  for st in panel.get("steps", [])]
+    evidence = {s.get("id"): s.get("exit") for s in ((story_uc or {}).get("evidence") or {}).get("steps", [])}
+    if panel and len(want_steps) != 3:
+        story.append(f"handover-panel.json declares {len(want_steps)} step(s), not the three the panel shows")
+    for i, runs in enumerate(want_steps, 1):
+        if not runs:
+            story.append(f"handover-panel.json step {i} shows no run")
+        for rid, ex, _ in runs:
+            if rid not in evidence:
+                story.append(f"handover-panel.json step {i} names run {rid!r}, which catalogue.json's recorded evidence for {STORY_USE_CASE} does not have")
+            elif evidence[rid] != ex:
+                story.append(f"handover-panel.json says run {rid!r} exited {ex}, the recorded evidence says {evidence[rid]}")
+    story_langs = (load_json("site/i18n/languages.json").get("languages") or ["en"]) \
+        if os.path.exists(os.path.join(root, "site", "i18n", "languages.json")) else ["en"]
+    shown = {}
+    comparison_paths = {}
+    # the comparison page of each language: the source language's at its declared route, every
+    # other one the alternate that page names for it
+    en_cmp_path, _, en_cmp, why_cmp = story_resolve(STORY_COPY["en"]["comparison"])
+    if why_cmp:
+        story.append(f"en: the comparison page {STORY_COPY['en']['comparison']}: {why_cmp}")
+    else:
+        comparison_paths["en"] = en_cmp_path
+        for lang in story_langs:
+            if lang == "en":
+                continue
+            alt = re.search(r'<link rel="alternate" hreflang="' + re.escape(lang) + r'" href="([^"]+)"', en_cmp)
+            if not alt:
+                story.append(f"{lang}: the comparison page names no hreflang={lang} alternate")
+                continue
+            p_, _, _, why_ = story_resolve(story_local(alt.group(1)) or "")
+            if why_:
+                story.append(f"{lang}: the comparison page's alternate: {why_}")
+            else:
+                comparison_paths[lang] = p_
+    for lang in story_langs:
+        copy = STORY_COPY.get(lang)
+        if copy is None:
+            story.append(f"{lang}: site/i18n/languages.json declares the language and the story names no copy for it")
+            continue
+        prefix = "" if lang == "en" else f"/{lang}"
+        home_path = prefix + "/"
+        uc_path = f"{prefix}/use-cases/{STORY_USE_CASE}/"
+        _, _, home_text, why_home = story_resolve(home_path)
+        if why_home:
+            story.append(f"{lang}: the homepage: {why_home}")
+            continue
+        dom = story_dom(home_text)
+        hero = next((n for n in dom.walk() if n.tag == "section" and n.attrs.get("id") == "hero"), None)
+        if hero is None:
+            story.append(f"{lang}: the homepage renders no <section id=\"hero\">")
+            continue
+        links = [n for n in hero.walk() if n.tag == "a" and "href" in n.attrs]
+        prim = next((i for i, a in enumerate(links) if a.text() == copy["primary"]), None)
+        sec = next((i for i, a in enumerate(links) if a.text() == copy["secondary"]), None)
+        if prim is None:
+            story.append(f"{lang}: the hero has no link labelled {copy['primary']!r}")
+        else:
+            href = links[prim].attrs["href"]
+            p_, frag, _, why = story_resolve(story_local(href, home_path) or "")
+            if why:
+                story.append(f"{lang}: the primary CTA {href}: {why}")
+            elif p_ != uc_path or frag != "handover":
+                story.append(f"{lang}: the primary CTA reaches {p_}#{frag}, not {uc_path}#handover")
+            other_ctas = [i for i, a in enumerate(links) if "data-cta" in a.attrs and i != prim]
+            if other_ctas and min(other_ctas) < prim:
+                story.append(f"{lang}: the primary CTA is not the hero's first call to action")
+        if sec is None:
+            story.append(f"{lang}: the hero has no link labelled {copy['secondary']!r}")
+        else:
+            href = links[sec].attrs["href"]
+            p_, frag, _, why = story_resolve(story_local(href, home_path) or "")
+            if why:
+                story.append(f"{lang}: the secondary CTA {href}: {why}")
+            elif not (frag == "install" or "install" in p_ or "getting-started" in p_):
+                story.append(f"{lang}: the secondary CTA reaches {p_}#{frag}, which is not the install")
+            elif prim is not None and sec < prim:
+                story.append(f"{lang}: the secondary CTA comes before the primary one")
+        # the comparison: the hero's link to it (data-compare), every other link of the homepage
+        # to it, and the page the source language's comparison names as this language's
+        # alternate, are built pages of this language that say the sentence, with a canonical,
+        # hreflang alternates and no Majordomus percentage. The page written in this language is
+        # reached at its own address or as its copy under the language's prefix, which the i18n
+        # pass carries as written (data-i18n-authored); the hero's link reaches nothing else.
+        want_cmp = comparison_paths.get(lang)
+        want_cmps = {want_cmp.rstrip("/"), (prefix + want_cmp).rstrip("/")} if want_cmp else set()
+        hero_cmps = {id(a) for a in links if "data-compare" in a.attrs}
+        if not hero_cmps:
+            story.append(f"{lang}: the hero links no comparison (data-compare)")
+        reached = set()
+        for a in [n for n in dom.walk() if n.tag == "a" and "href" in n.attrs]:
+            lp = story_local(a.attrs["href"], home_path)
+            in_hero = id(a) in hero_cmps
+            if lp and (in_hero or lp.split("#")[0].rstrip("/") in want_cmps):
+                p_, _, _, why = story_resolve(lp)
+                if why:
+                    story.append(f"{lang}: the homepage's comparison link {a.attrs['href']}: {why}")
+                elif in_hero and want_cmps and p_.rstrip("/") not in want_cmps:
+                    story.append(f"{lang}: the hero's comparison link reaches {p_}, not the comparison written in {lang}, {want_cmp}")
+                else:
+                    reached.add(p_)
+        if not reached:
+            story.append(f"{lang}: the homepage links no comparison page that resolves")
+        for cmp_path in sorted(reached | ({want_cmp} if want_cmp else set())):
+            _, _, cmp_text, why = story_resolve(cmp_path)
+            if why:
+                continue
+            head = cmp_text.split("</head>", 1)[0]
+            if not re.search(r'<link rel="canonical" href="[^"]+"', head):
+                story.append(f"{lang}: the comparison page {cmp_path} carries no canonical")
+            for l2 in story_langs:
+                if not re.search(r'<link rel="alternate" hreflang="' + re.escape(l2) + r'" href="[^"]+"', head):
+                    story.append(f"{lang}: the comparison page {cmp_path} carries no hreflang={l2} alternate")
+            main_c = re.search(r"<main\b[^>]*>(.*)</main>", cmp_text, re.S)
+            body_text = story_dom(main_c.group(1) if main_c else cmp_text).text()
+            if copy["sentence"] not in body_text:
+                story.append(f"{lang}: the comparison page {cmp_path} does not say {copy['sentence']!r}")
+            for sentence in re.split(r"(?<=[.!?])\s+", body_text):
+                if "Majordomus" in sentence and re.search(r"\d+(?:[.,]\d+)?\s?%", sentence):
+                    story.append(f"{lang}: the comparison page {cmp_path} gives Majordomus a percentage: {sentence[:160]!r}")
+            if re.search(r"95[.,]68", body_text):
+                story.append(f"{lang}: the comparison page {cmp_path} shows the unpublished benchmark figure 95.68")
+        # the use case's page: the panel, its steps, their exits and their full output
+        _, _, uc_text, why = story_resolve(uc_path + "#handover")
+        if why:
+            story.append(f"{lang}: the use case's page: {why}")
+            continue
+        uc_dom = story_dom(uc_text)
+        by_id = {n.attrs["id"]: n for n in uc_dom.walk() if "id" in n.attrs}
+        panel_node = by_id.get("handover")
+        # a step is the content its switch (data-handover-step) controls, else a tab panel of #handover
+        switches = [n for n in panel_node.walk() if "data-handover-step" in n.attrs] if panel_node else []
+        contents = [by_id.get(n.attrs.get("aria-controls", ""), n) for n in switches] if switches else \
+            ([n for n in panel_node.walk() if n.attrs.get("role") == "tabpanel"] if panel_node else [])
+        if len(contents) != len(want_steps):
+            story.append(f"{lang}: #handover shows {len(contents)} step(s), handover-panel.json declares {len(want_steps)}")
+        shown[lang] = []
+        for i, (content, runs) in enumerate(zip(contents, want_steps), 1):
+            if story_hidden(content):
+                story.append(f"{lang}: step {i} is not readable without JavaScript (in a <template>, x-cloak, hidden or display:none)")
+            marked = [c for c in content.walk() if "data-exit" in c.attrs]
+            if marked:
+                vals = [int(m.group(1)) if (m := re.search(r"(\d+)", c.text())) else None for c in marked]
+            else:
+                vals = [int(v) for v in re.findall(r"\bexit\s+(\d+)\b", content.text())]
+            shown[lang].append(vals)
+            want = [ex for _, ex, _ in runs]
+            recorded = [evidence.get(rid) for rid, _, _ in runs]
+            if vals != want or vals != recorded:
+                story.append(f"{lang}: step {i} shows exit code(s) {vals}; handover-panel.json says {want}, the recorded evidence {recorded}")
+            links = [c for c in content.walk() if c.tag == "a" and "href" in c.attrs]
+            for rid, _, anchor in runs:
+                full = [c for c in links if c.attrs["href"].endswith("#" + anchor)]
+                if not full:
+                    story.append(f"{lang}: step {i} links no full output of run {rid!r} (#{anchor})")
+                    continue
+                if story_hidden(full[0]):
+                    story.append(f"{lang}: step {i}'s full output of run {rid!r} is hidden without JavaScript")
+                _, _, _, why_o = story_resolve(story_local(full[0].attrs["href"], uc_path) or "")
+                if why_o:
+                    story.append(f"{lang}: step {i}'s full output of run {rid!r}: {why_o}")
+    # locale parity: one evidence id, one value, in every language
+    if len(shown) > 1:
+        base_lang, base = next(iter(shown.items()))
+        for lang, vals in shown.items():
+            for i, (b_, v_) in enumerate(zip(base, vals), 1):
+                if b_ != v_:
+                    story.append(f"locale parity: step {i} shows exit code(s) {b_} in {base_lang} and {v_} in {lang}")
+    if story:
+        for s in story:
+            bad("story", s)
+    else:
+        ok("story", f"in {', '.join(story_langs)}: the hero's primary CTA opens {STORY_USE_CASE}#handover, the secondary reaches install, the comparison page resolves and says no recall comparison was run; the {len(want_steps)} steps show the exit codes the recorded evidence gives ({'; '.join(', '.join(f'{r} {e}' for r, e, _ in runs) for runs in want_steps)}), without JavaScript too, with each run's full output linked, the same in every language")
 
 # ---------------------------------------------------------------- weight
 # What this page decides: its own HTML, the same-origin scripts and stylesheets it links, and

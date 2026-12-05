@@ -1,12 +1,12 @@
-# The only hand-written prose on the site: positioning sentences and button labels; no claims
-# (derived from the layer) and no numbers (computed). scripts/site-check holds it to 90 lines.
+# Hand-written positioning and button labels only: no claims (derived), no numbers (computed).
 [hero]
 eyebrow = "The control layer for AI-assisted development"
 title = "Your AI agents say the work is done."
 subtitle = "Majordomus makes them prove it."
-lead = "Majordomus keeps AI coding agents honest. It remembers what every session learned, keeps parallel agents out of each other's way, and accepts a task as finished only when your own checks pass. It works beside the agent you already use, and it never calls a model."
-cta_primary = "Watch it refuse unfinished work"
-cta_install = "Get started"
+lead = "Majordomus keeps the rules and each task's scope in your repository and its handover in your checkout, reports where two started tasks claim the same files, and accepts a task it is asked to finish only when your own checks pass. It works beside the agent you already use; the agent still writes the code."
+situation = "One agent hands over a parser change with a question still open. See what the next agent inherits and why Majordomus refuses to close the task."
+cta_primary = "See the handover"
+cta_install = "Try it in your repository"
 cta_product = "Open the product"
 reassure = "Open source. One command to install. No account, no sign-up."
 scenarios_label = "Or step into one recorded refusal"

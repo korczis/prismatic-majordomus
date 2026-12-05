@@ -1,0 +1,93 @@
+{#- The handover panel: one recorded run, told in the steps a reader follows.
+
+    Given `hp` (site/data/generated/handover-panel.json), rendered by use-case.html at the
+    anchor the generator writes into this use case's content (<div id="handover">), so a link
+    to /use-cases/<id>/#handover lands here and Zola checks it. The words are
+    site/data/handover-panel.toml's; every command, exit code and line of output is the use
+    case's recorded run, joined by scripts/lib/handover-panel.jq. Nothing here names a step, a
+    command, an exit code or a count.
+
+    Each step says its consequence first, in one sentence, then every scenario step it groups
+    (partials/handover-run.html): the command as recorded, its exit code, what it checked and
+    decided, the whole output, and a link to the full record of that step on this page. The
+    positive control, when the declaration has one, follows the steps as a block of its own.
+
+    The step switches carry `data-handover-step`, which scripts/lib/interaction-specs/
+    handover-panel.mjs claims and drives (keyboard, no-JS, exit codes against the evidence); arrow
+    keys move between them as in a tab strip. Without JavaScript every step renders in order,
+    because `x-show` alone hides nothing and no panel carries `x-cloak` or `hidden`, so the panel
+    reads straight down. Pressing a switch runs nothing; it shows what already ran. -#}
+{%- set hp_n = hp.steps | length -%}
+<section id="handover" class="mt-6 min-w-0 scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6" aria-labelledby="handover-title" data-handover-panel="{{ hp.use_case.id }}">
+  <p class="m-0"><span class="inline-flex items-center gap-1.5 rounded-base border border-brand-subtle bg-brand-softer px-2 py-0.5 text-xs font-medium text-fg-brand-strong" data-handover-label>{{ hp.panel.label }}</span></p>
+  <h2 id="handover-title" class="mt-3 text-xl font-semibold tracking-tight text-heading">{{ hp.panel.title }}</h2>
+  <p class="mt-2 max-w-3xl text-sm leading-relaxed text-body">{{ hp.panel.lead }}</p>
+
+  <div class="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_16rem]">
+    <div class="min-w-0">
+      <div class="min-w-0" x-data="{ s: 0 }">
+        <div role="tablist" aria-label="{{ hp.panel.tabs_label }}" class="flex min-w-0 flex-wrap gap-1.5">
+          {%- for st in hp.steps -%}
+          {%- set i = loop.index0 -%}{%- set nx = (i + 1) % hp_n -%}{%- set pv = (i + hp_n - 1) % hp_n -%}
+          <button type="button" role="tab" id="handover-tab-{{ i }}" aria-controls="handover-step-{{ i }}" data-handover-step="{{ st.n }}"
+            x-on:click="s = {{ i }}"
+            x-on:keydown.arrow-right.prevent="s = {{ nx }}; $el.parentElement.children[{{ nx }}].focus()"
+            x-on:keydown.arrow-left.prevent="s = {{ pv }}; $el.parentElement.children[{{ pv }}].focus()"
+            :aria-selected="s === {{ i }} ? 'true' : 'false'" :tabindex="s === {{ i }} ? 0 : -1"
+            class="inline-flex min-w-0 items-center gap-1.5 rounded-base border px-2.5 py-1 text-left text-xs focus:outline-none focus:ring-2 focus:ring-neutral-tertiary"
+            :class="s === {{ i }} ? 'border-brand-subtle bg-brand-softer font-medium text-fg-brand-strong' : 'border-default bg-neutral-primary text-body hover:bg-neutral-secondary-medium hover:text-heading'">
+            <span class="font-mono text-body-subtle" aria-hidden="true">{{ st.n }}</span>
+            <span class="min-w-0">{{ st.title }}</span>
+          </button>
+          {%- endfor -%}
+        </div>
+
+        {%- for st in hp.steps -%}
+        {%- set i = loop.index0 -%}
+        <div x-show="s === {{ i }}" id="handover-step-{{ i }}" role="tabpanel" aria-labelledby="handover-tab-{{ i }}"{% if st.final %} data-handover-final{% endif %}
+          class="mt-3 min-w-0 overflow-hidden rounded-base border border-default bg-neutral-primary">
+          <div class="border-b border-default px-4 py-3">
+            <h3 class="m-0 text-base font-semibold text-heading">{{ st.title }}</h3>
+            <p class="mt-2 mb-0 font-mono text-xs uppercase tracking-wide text-body-subtle">{{ hp.panel.consequence_label }}</p>
+            <p class="mt-1 mb-0 text-sm leading-relaxed text-heading" data-handover-consequence>{{ st.consequence }}</p>
+          </div>
+          <ol class="m-0 list-none divide-y divide-default p-0">
+            {%- for r in st.runs %}{% include "partials/handover-run.html" %}{% endfor -%}
+          </ol>
+        </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if hp.control %}
+      {#- the positive control: the same run, continued, with only the answer changed; always shown -#}
+      <div class="mt-4 min-w-0 overflow-hidden rounded-base border border-success-subtle bg-neutral-primary" data-handover-control>
+        <div class="border-b border-default px-4 py-3">
+          <h3 class="m-0 text-base font-semibold text-heading">{{ hp.control.title }}</h3>
+          <p class="mt-2 mb-0 font-mono text-xs uppercase tracking-wide text-body-subtle">{{ hp.panel.consequence_label }}</p>
+          <p class="mt-1 mb-0 text-sm leading-relaxed text-heading" data-handover-consequence>{{ hp.control.consequence }}</p>
+        </div>
+        <ol class="m-0 list-none divide-y divide-default p-0">
+          {%- for r in hp.control.runs %}{% include "partials/handover-run.html" %}{% endfor -%}
+        </ol>
+      </div>
+      {%- endif %}
+    </div>
+
+    <aside class="min-w-0 space-y-4" aria-label="{{ hp.panel.scope_title }}">
+      <div class="rounded-base border border-default bg-neutral-primary p-4" data-handover-scope>
+        <h3 class="m-0 text-sm font-semibold text-heading">{{ hp.panel.scope_title }}</h3>
+        <p class="mt-1 mb-0 text-sm leading-relaxed text-body">{{ hp.panel.scope }}</p>
+      </div>
+      <div class="rounded-base border border-warning-subtle bg-warning-soft p-4" data-handover-verify>
+        <h3 class="m-0 text-sm font-semibold text-heading">{{ hp.panel.verify_title }}</h3>
+        <p class="mt-1 mb-0 text-sm leading-relaxed text-heading">{{ hp.panel.verify_note }}</p>
+      </div>
+      <div class="rounded-base border border-default bg-neutral-primary p-4" data-handover-reproduce>
+        <h3 class="m-0 text-sm font-semibold text-heading">{{ hp.panel.reproduce_title }}</h3>
+        <p class="mt-1 text-sm leading-relaxed text-body">{{ hp.panel.reproduce_lead }}</p>
+        <pre class="m-0 whitespace-pre-wrap break-all rounded border border-default bg-neutral-secondary-soft p-2 font-mono text-xs text-heading"><code>{{ hp.reproduce }}</code></pre>
+        <p class="mt-3 mb-0 text-xs"><a href="{{ <source_blob path={hp.use_case.source} /> }}" class="break-words font-medium text-fg-brand hover:underline" data-handover-source>{{ hp.panel.source_label }} &rarr;</a></p>
+      </div>
+    </aside>
+  </div>
+</section>

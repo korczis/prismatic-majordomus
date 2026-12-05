@@ -491,11 +491,15 @@ function pagesOf(dir, skip) {
 /** The English route a page is served at, from its file. */
 const routeOf = (rel) => `/${rel.replace(/(^|\/)index\.html$/, '$1')}`;
 
-export function localise(html, { lang, memory, base, routes, route, englishRoute }) {
+export function localise(html, { lang, memory, base, routes, route, englishRoute,
+  authored = new Map() }) {
   const root = parse(html);
   const segs = segments(html, root);
   const prefix = `/${lang}`;
-  const counterpart = (url) => {
+  // `toAuthored`: the link asked (data-i18n-authored) for the page written in this language
+  // where the page it names has one (`authored`, from that page's own alternates), and it gets
+  // that page's copy here, which is carried as it was written
+  const counterpart = (url, toAuthored = false) => {
     let path = url;
     let origin = '';
     if (base && url.startsWith(base)) { origin = base; path = url.slice(base.length) || '/'; }
@@ -505,14 +509,16 @@ export function localise(html, { lang, memory, base, routes, route, englishRoute
     if (p.startsWith(`${prefix}/`) || p === prefix) return url;
     const dir = p.endsWith('/') ? p : null;
     if (dir === null || !routes.has(dir)) return url;
-    return `${origin}${prefix}${p}${m[2]}`;
+    const own = toAuthored ? authored.get(dir)?.[lang] : undefined;
+    return `${origin}${prefix}${own ?? p}${m[2]}`;
   };
   const rewriteTag = (raw) => {
     // the switch and the alternates name each language's copy already
     if (/\bdata-i18n-keep\b|\shreflang=/.test(raw)) return raw;
+    const toAuthored = /\sdata-i18n-authored\b/.test(raw);
     return raw.replace(/(\s(?:href|content)\s*=\s*")([^"]*)(")/gi, (all, a, url, c) => {
       if (/\scontent\s*=/i.test(a) && !/property\s*=\s*"og:url"/i.test(raw)) return all;
-      return `${a}${counterpart(url)}${c}`;
+      return `${a}${counterpart(url, toAuthored)}${c}`;
     });
   };
   const edits = [];
@@ -671,9 +677,23 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
   let reachLang = null;
   // the pages written in another language at an English address: their copies are duplicates
   // that name the original canonical, so the sitemap lists the original alone
-  const authored = new Set(pages.filter((p) => (/<html[^>]*\slang="([^"]+)"/
-    .exec(readFileSync(p, 'utf8'))?.[1] ?? config.source) !== config.source)
-    .map((p) => routeOf(relative(publicDir, p))));
+  const authored = new Set();
+  // and the alternates each source page names for them (its [extra.translations]), which a link
+  // marked data-i18n-authored follows: English route -> { language: authored route }
+  const alternates = new Map();
+  for (const p of pages) {
+    const html = readFileSync(p, 'utf8');
+    const route = routeOf(relative(publicDir, p));
+    const pageLang = /<html[^>]*\slang="([^"]+)"/.exec(html)?.[1] ?? config.source;
+    if (pageLang !== config.source) { authored.add(route); continue; }
+    for (const m of html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)) {
+      if (m[1] === config.source || !m[2].startsWith(base)) continue;
+      alternates.set(route, { ...alternates.get(route), [m[1]]: m[2].slice(base.length) || '/' });
+    }
+  }
+  const counterparts = new Map([...alternates]
+    .map(([r, by]) => [r, Object.fromEntries(Object.entries(by).filter(([, t]) => authored.has(t)))])
+    .filter(([, by]) => Object.keys(by).length));
   for (const lang of config.languages) {
     if (lang === config.source) continue;
     if (reachLang === null) reachLang = lang;
@@ -709,7 +729,8 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
           .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${base}${englishRoute}">`);
         result.total = 0; result.done = 0; result.missing = [];
       } else {
-        result = localise(html, { lang, memory, base, routes, route: englishRoute, englishRoute });
+        result = localise(html, { lang, memory, base, routes, route: englishRoute, englishRoute,
+          authored: counterparts });
         if (lang === reachLang) {
           for (const k of new Set(result.keys)) {
             const r = reach.get(k) ?? { pages: 0, routes: [] };

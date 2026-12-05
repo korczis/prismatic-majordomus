@@ -8,6 +8,8 @@ source = ".ai/repo/use-cases/carry-a-blocker-across-a-handover.md"
 category = "continuity"
 maturity = "guaranteed"
 +++
+<div id="handover" data-handover-panel></div>
+
 
 ## Situation
 
@@ -59,6 +61,30 @@ steps:
     expect:
       exit: 10
       stdout_contains: ['^FAIL blockers']
+  - id: note-for-this-task
+    run: ['handover']
+    stdin: handover-body.md
+    note: 'a completion note for the follow-up task; the question is untouched'
+    expect:
+      exit: 0
+  - id: still-refused-by-the-question
+    run: ['finish', '--outcome', 'completed', '--verify-command', 'test -d .ai']
+    note: 'with a valid note, the open question alone refuses'
+    expect:
+      exit: 10
+      stdout_contains: ['^FAIL blockers', '^OK   note', 'refused. 1 unmet']
+  - id: answer
+    run: ['question', 'resolve', '1', '--answer', 'no: tabs stay refused with a message']
+    note: 'only the resolution changes'
+    expect:
+      exit: 0
+      stdout_contains: ['resolved']
+  - id: accepted
+    run: ['finish', '--outcome', 'completed', '--verify-command', 'test -d .ai']
+    note: 'the same note, the question answered: accepted'
+    expect:
+      exit: 0
+      stdout_contains: ['^OK   blockers', 'completed$']
 then:
   - 'the handover carries the branch and head it was written at'
   - 'a question is a fact of the branch, not of the task that happened to open it'

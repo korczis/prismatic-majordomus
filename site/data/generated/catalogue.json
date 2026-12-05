@@ -4529,6 +4529,71 @@
                 "^FAIL blockers"
               ]
             }
+          },
+          {
+            "id": "note-for-this-task",
+            "run": [
+              "handover"
+            ],
+            "stdin": "handover-body.md",
+            "note": "a completion note for the follow-up task; the question is untouched",
+            "expect": {
+              "exit": 0
+            }
+          },
+          {
+            "id": "still-refused-by-the-question",
+            "run": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "test -d .ai"
+            ],
+            "note": "with a valid note, the open question alone refuses",
+            "expect": {
+              "exit": 10,
+              "stdout_contains": [
+                "^FAIL blockers",
+                "^OK   note",
+                "refused. 1 unmet"
+              ]
+            }
+          },
+          {
+            "id": "answer",
+            "run": [
+              "question",
+              "resolve",
+              "1",
+              "--answer",
+              "no: tabs stay refused with a message"
+            ],
+            "note": "only the resolution changes",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "resolved"
+              ]
+            }
+          },
+          {
+            "id": "accepted",
+            "run": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "test -d .ai"
+            ],
+            "note": "the same note, the question answered: accepted",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^OK   blockers",
+                "completed$"
+              ]
+            }
           }
         ],
         "then": [
@@ -4708,6 +4773,136 @@
               {
                 "kind": "stdout_contains",
                 "pattern": "^FAIL blockers",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "note-for-this-task",
+            "actor": "tool",
+            "command": "majordomus handover",
+            "argv": [
+              "handover"
+            ],
+            "stdin": "handover-body.md",
+            "exit": 0,
+            "expected_exit": 0,
+            "output": ".ai/local/state/handovers/<time>--main--<head>--<hash>.md",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "still-refused-by-the-question",
+            "actor": "tool",
+            "command": "majordomus finish --outcome completed --verify-command 'test -d .ai'",
+            "argv": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "test -d .ai"
+            ],
+            "stdin": null,
+            "exit": 10,
+            "expected_exit": 10,
+            "output": "FAIL blockers    t-<id> — 1 unresolved question(s) on this branch; first: t-<id> — does the parser need to accept tabs?  [reproduce: majordomus question list]\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — test -d .ai — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.blocker-resolution\nverify output: .ai/local/state/verify/<time>--t-<id>--2.log, 0 line(s)",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 10,
+                "observed": 10,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^FAIL blockers",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK   note",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "refused. 1 unmet",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "answer",
+            "actor": "tool",
+            "command": "majordomus question resolve 1 --answer 'no: tabs stay refused with a message'",
+            "argv": [
+              "question",
+              "resolve",
+              "1",
+              "--answer",
+              "no: tabs stay refused with a message"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "resolved for t-<id>: does the parser need to accept tabs?",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "resolved",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "accepted",
+            "actor": "tool",
+            "command": "majordomus finish --outcome completed --verify-command 'test -d .ai'",
+            "argv": [
+              "finish",
+              "--outcome",
+              "completed",
+              "--verify-command",
+              "test -d .ai"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "OK   blockers    t-<id> — none open\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — test -d .ai — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nverify output: .ai/local/state/verify/<time>--t-<id>--3.log, 0 line(s)\nfinish: t-<id> completed",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK   blockers",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "completed$",
                 "result": "pass"
               }
             ],

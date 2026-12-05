@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49",
+    "fingerprint": "05fd7201eb3202cb7ad3aef845c51f624435d5dd269b9ebd32a353bb95eca327",
     "summary": {
-      "total": 4289,
+      "total": 4291,
       "builtin": 240,
-      "declarative": 4049,
+      "declarative": 4051,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4049
+        "resource": 4051
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4059
+        "implemented": 4061
       },
       "mcp_tools": 220,
-      "mcp_resources": 4107,
+      "mcp_resources": 4109,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3a339391e5d3d43aec663de94d8d4d727a2877929152e2969e8b69a00cd6a4c7",
+    "fingerprint": "79fa3b1b08c8a2a7b99aa7a353a3b84af1d9e6f68de1049f3bbec634204dfc34",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -102823,7 +102823,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 158138
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130256,6 +130256,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5085",
+        "kind": "issue",
+        "identity": "I5085",
+        "title": "The homepage opens a recorded handover proof and a fair NCM comparison",
+        "description": "A first-time visitor of majordomus.dev, in English or Czech, sees on the first screen one situation (an agent hands over a parser change with a question still open), opens with one action the recorded run of the use case carry-a-blocker-across-a-handover grouped into three steps and a positive control on that use case's page (#handover), can replay it with the command shown, and reaches a symmetric comparison with BioCortexAI's NCM that keeps vendor figures apart from Majordomus and says that no direct comparison of recall quality was run.",
+        "path": ".ai/repo/project/issues/I5085.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4874
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -138383,7 +138394,7 @@
         "path": ".ai/repo/rules/project/homepage-tells-a-declared-story.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 7493,
+        "bytes": 7554,
         "tags": [
           "web",
           "homepage",
@@ -143732,7 +143743,7 @@
         "identity": "test/cases/3590_the_site_is_derived_in_every_language.sh",
         "path": "test/cases/3590_the_site_is_derived_in_every_language.sh",
         "source_class": "case",
-        "bytes": 9342
+        "bytes": 12076
       },
       {
         "uri": "majordomus://test/test/cases/359_live_scenarios.sh",
@@ -145175,6 +145186,14 @@
         "bytes": 18773
       },
       {
+        "uri": "majordomus://test/test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "kind": "test",
+        "identity": "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "path": "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "source_class": "case",
+        "bytes": 13404
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -146540,7 +146559,7 @@
         "identity": "test/cases/94_use_cases.sh",
         "path": "test/cases/94_use_cases.sh",
         "source_class": "case",
-        "bytes": 22450
+        "bytes": 23762
       },
       {
         "uri": "majordomus://test/test/cases/95_executable_reference.sh",
@@ -146862,7 +146881,7 @@
         "path": ".ai/repo/use-cases/carry-a-blocker-across-a-handover.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 3219
+        "bytes": 4133
       },
       {
         "uri": "majordomus://use-case/catch-an-agent-that-says-it-is-done",
@@ -147532,7 +147551,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1426
     },
     {
       "name": "knowledge",
@@ -147694,7 +147713,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",

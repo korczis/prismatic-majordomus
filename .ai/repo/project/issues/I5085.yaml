@@ -1,0 +1,62 @@
+id: I5085
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The homepage opens a recorded handover proof and a fair NCM comparison"
+slug: the-homepage-opens-a-recorded-handover-proof
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "A first-time visitor of majordomus.dev, in English or Czech, sees on the first screen one situation (an agent hands over a parser change with a question still open), opens with one action the recorded run of the use case carry-a-blocker-across-a-handover grouped into three steps and a positive control on that use case's page (#handover), can replay it with the command shown, and reaches a symmetric comparison with BioCortexAI's NCM that keeps vendor figures apart from Majordomus and says that no direct comparison of recall quality was run."
+why: "The hero led to a challenge and a list of use cases, and nothing on the site explained how Majordomus differs from AI memory products, while NCM 2 was reported by Lupa.cz on 2026-12-04 as long-term memory for Claude and ChatGPT. The difference to show is between equipping an agent with experience and enforcing a condition when work is finished, and the defensible proof of it is the use case's recorded run (catalogue.json evidence, held by test/cases/94_use_cases.sh) and test/cases/50_blocker_across_handover.sh, not /evidence/, whose ledger shows this claim as not run. The memory benchmark lives only on open pull requests (#3401, #3404, #3413), so no Majordomus benchmark figure is published."
+current_state: "On master 23c5d317683 the hero's primary call opens the install, the challenge is the only recorded story it links, no panel groups a recorded run into steps, and no page compares Majordomus with an AI memory product."
+desired_state: "The hero keeps the declared sentence as its H1, says the situation, and offers 'See the handover' (data-cta=handover, /use-cases/carry-a-blocker-across-a-handover/#handover) before 'Try it in your repository' (#install) and a link to /majordomus-vs-ncm/ (Czech: /majordomus-a-ncm/); the use case's page renders a panel generated from site/data/handover-panel.toml joined to the recorded run, readable without JavaScript, with every command, exit code and output the run's; scripts/ci/homepage-check `story` holds both languages to it, and both homepages stay within html_bytes = 172000."
+scope:
+  - ".ai/repo/project/issues/I5085.yaml"
+  - ".ai/repo/rules/project/homepage-tells-a-declared-story.v2.md"
+  - ".ai/repo/use-cases/carry-a-blocker-across-a-handover.md"
+  - "scripts/ci/homepage-check"
+  - "scripts/ci/english-only-allow.txt"
+  - "scripts/generate-site-data"
+  - "scripts/lib/handover-panel.jq"
+  - "scripts/lib/panel-toml.awk"
+  - "scripts/lib/site-i18n.mjs"
+  - "scripts/lib/interaction-specs"
+  - "site/content-src"
+  - "site/data/handover-panel.toml"
+  - "site/data/marketing.toml"
+  - "site/data/nav.toml"
+  - "site/templates/index.html"
+  - "site/templates/use-case.html"
+  - "site/templates/partials/handover-panel.html"
+  - "site/templates/partials/handover-run.html"
+  - "site/i18n/cs/memory"
+  - "test/cases/5062_the_homepage_opens_the_recorded_handover.sh"
+  - "test/cases/3590_the_site_is_derived_in_every_language.sh"
+  - "test/cases/94_use_cases.sh"
+non_scope:
+  - "Raising any homepage or copy budget (open pull request #3477 owns html_bytes)"
+  - "Publishing any Majordomus memory-benchmark figure or a ranking of recall"
+  - "A new memory engine, an NCM integration, a benchmark framework, a deployment system or a dashboard"
+  - "The README and the rest of the hero copy of I4873 (#3275), whose hero part this supersedes"
+acceptance_criteria:
+  - "scripts/ci/homepage-check passes in full, its budget included, and `--only story` passes for en and cs"
+  - "scripts/generate-site-data --check passes, and its handover-panel assertions exit 10 under each mutation"
+  - "bash test/run.sh 5062_the_homepage_opens_the_recorded_handover 94_use_cases 50_blocker_across_handover passes"
+  - "scripts/interaction-probe and scripts/lib/site-i18n-probe.mjs pass on /, /cs/, the use case's page in both languages and both comparison pages"
+  - "The Czech homepage's comparison link reaches the Czech article"
+validation:
+  - "scripts/ci/homepage-check"
+  - "scripts/ci/homepage-check --only story"
+  - "scripts/generate-site-data --check"
+  - "scripts/pages check"
+  - "scripts/ci/interaction-check"
+  - "bash test/run.sh 5062_the_homepage_opens_the_recorded_handover 94_use_cases 50_blocker_across_handover"
+evidence_required:
+  - "homepage_story_check_passes"
+  - "handover_panel_generated_from_the_recorded_run"
+  - "published_homepage_probed_after_deploy"
+depends_on: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#scenarios-are-recorded"
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-12-05
+updated_at: 2026-12-05

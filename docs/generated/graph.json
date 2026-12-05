@@ -90395,6 +90395,78 @@
         }
       },
       {
+        "id": "majordomus://issue/I5085",
+        "kind": "issue",
+        "label": "I5085",
+        "summary": "The homepage opens a recorded handover proof and a fair NCM comparison",
+        "route": "/cockpit/objects/issue/i5085",
+        "source": ".ai/repo/project/issues/I5085.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/ci/homepage-check passes in full, its budget included, and `--only story` passes for en and cs",
+            "scripts/generate-site-data --check passes, and its handover-panel assertions exit 10 under each mutation",
+            "bash test/run.sh 5062_the_homepage_opens_the_recorded_handover 94_use_cases 50_blocker_across_handover passes",
+            "scripts/interaction-probe and scripts/lib/site-i18n-probe.mjs pass on /, /cs/, the use case's page in both languages and both comparison pages",
+            "The Czech homepage's comparison link reaches the Czech article"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "homepage_story_check_passes",
+            "handover_panel_generated_from_the_recorded_run",
+            "published_homepage_probed_after_deploy"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Raising any homepage or copy budget (open pull request #3477 owns html_bytes)",
+            "Publishing any Majordomus memory-benchmark figure or a ranking of recall",
+            "A new memory engine, an NCM integration, a benchmark framework, a deployment system or a dashboard",
+            "The README and the rest of the hero copy of I4873 (#3275), whose hero part this supersedes"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5085.yaml",
+            ".ai/repo/rules/project/homepage-tells-a-declared-story.v2.md",
+            ".ai/repo/use-cases/carry-a-blocker-across-a-handover.md",
+            "scripts/ci/homepage-check",
+            "scripts/ci/english-only-allow.txt",
+            "scripts/generate-site-data",
+            "scripts/lib/handover-panel.jq",
+            "scripts/lib/panel-toml.awk",
+            "scripts/lib/site-i18n.mjs",
+            "scripts/lib/interaction-specs",
+            "site/content-src",
+            "site/data/handover-panel.toml",
+            "site/data/marketing.toml",
+            "site/data/nav.toml",
+            "site/templates/index.html",
+            "site/templates/use-case.html",
+            "site/templates/partials/handover-panel.html",
+            "site/templates/partials/handover-run.html",
+            "site/i18n/cs/memory",
+            "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+            "test/cases/3590_the_site_is_derived_in_every_language.sh",
+            "test/cases/94_use_cases.sh"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#scenarios-are-recorded",
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-homepage-opens-a-recorded-handover-proof",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "scripts/ci/homepage-check --only story",
+            "scripts/generate-site-data --check",
+            "scripts/pages check",
+            "scripts/ci/interaction-check",
+            "bash test/run.sh 5062_the_homepage_opens_the_recorded_handover 94_use_cases 50_blocker_across_handover"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -119460,6 +119532,13 @@
         "label": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "route": "/cockpit/objects/test/test-cases-505-a-recording-carries-what-its-run-measured-sh",
         "source": "test/cases/505_a_recording_carries_what_its_run_measured.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "kind": "test",
+        "label": "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "route": "/cockpit/objects/test/test-cases-5062-the-homepage-opens-the-recorded-handover-sh",
+        "source": "test/cases/5062_the_homepage_opens_the_recorded_handover.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -163959,6 +164038,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5085",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5085",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -172194,6 +172283,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177290,8 +177384,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4772,
-      "edges": 10778,
+      "nodes": 4774,
+      "edges": 10781,
       "acyclic": false,
       "truncated": false
     }

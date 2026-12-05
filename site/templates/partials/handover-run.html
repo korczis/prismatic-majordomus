@@ -1,0 +1,31 @@
+{#- One run of the handover panel (partials/handover-panel.html), given `r` (a run of
+    site/data/generated/handover-panel.json) and `hp`: the command as the run recorded it
+    (shell-quoted, `command`), its exit code (`data-exit`, the value the recorded evidence holds,
+    which scripts/lib/interaction-specs/handover-panel.mjs reads back), the scenario's note, the
+    contract lines and the verdict it printed, the whole output as printed, never folded, and the
+    link to the same step under "What the tool did", where the scenario's assertions are. -#}
+<li class="min-w-0 px-4 py-3" data-handover-run="{{ r.id }}">
+  <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+    <p class="m-0 min-w-0 flex-1 break-all font-mono text-xs leading-relaxed text-heading"><span class="select-none text-body-subtle" aria-hidden="true">$</span> <code>{{ r.command }}</code>{% if r.stdin %}<span class="text-body-subtle"> &lt; {{ r.stdin }}</span>{% endif %}</p>
+    <span class="shrink-0" data-exit="{{ r.exit }}">
+      {%- set status = "ok" if r.exit | int == 0 else "fail" -%}{%- set status_kind = "" -%}{%- set status_label = "exit " ~ r.exit -%}
+      {% include "partials/status-badge.html" %}
+      {%- set status_label = "" -%}
+    </span>
+  </div>
+  {%- if r.note %}<p class="mt-2 mb-0 text-xs text-body">{{ r.note }}</p>{% endif %}
+  {%- if r.checks | length > 0 %}
+  <ul class="mt-2 mb-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="What the run checked">
+    {%- for c in r.checks %}
+    <li>{% set status = "pass" if c.pass else "fail" %}{% set status_kind = "" %}{% set status_label = c.name %}{% include "partials/status-badge.html" %}<span class="sr-only"> {% if c.pass %}passed{% else %}failed{% endif %}</span></li>
+    {%- endfor %}
+  </ul>
+  {%- set status_label = "" -%}
+  {%- endif %}
+  {%- if r.verdict %}<p class="mt-2 mb-0 font-mono text-xs font-semibold text-heading">&rarr; {{ r.verdict }}</p>{% endif %}
+  {%- if r.output %}
+  <pre class="mt-2 mb-0 whitespace-pre-wrap break-words rounded border border-default bg-neutral-secondary-soft p-3 font-mono text-xs leading-relaxed text-body">{% for line in r.output | trim_end | split(pat="\n") %}{% if line is starting_with(pat="FAIL") %}<span class="font-semibold text-heading">{{ line }}</span>{% else %}{{ line }}{% endif %}
+{% endfor %}</pre>
+  {%- endif %}
+  <p class="mt-2 mb-0 text-xs"><a href="#{{ r.anchor }}" class="font-medium text-fg-brand hover:underline">{{ hp.panel.output_label }} &rarr;</a></p>
+</li>
