@@ -1,0 +1,33 @@
+id: I5080
+milestone: the-host-knows-its-runtimes
+title: "mesh verify's capacity remediation names the runtime that refused and the version it runs, before it asks anyone to count the journal"
+slug: a-capacity-refusal-names-the-runtime-that-refused
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When mesh.verify reports rejections for capacity, its remediation names the refusing runtime (node and runtime id), the version and checkout that runtime serves, and whether it is an older runtime of the same node than the one answering, so the stale process is found in one read."
+why: "Observed on 2026-11-29 (knowledge candidate s-20261129095652-996e-63532f2292a4, promoted by the periodic evolve of 2026-12-05): a freshly restarted 1.4.0 hub answered mesh verify ok:false with 209 rejections for capacity from an older runtime of the same node, a 0.24.0 debug build serving the host's stale primary checkout on port 8741 and started by an interactive ssh login. The remediation said to count the journal's events per node (apps/majordomus-cli/src/mesh/cooperation.rs), the journal held 6 events of that node, and the remediation led away from the cause."
+current_state: "The capacity remediation in apps/majordomus-cli/src/mesh/cooperation.rs is one fixed sentence that sends the reader to count the journal's events per node (I2825); it does not name the runtime the rejections came from or the version it runs."
+desired_state: "The remediation is derived from the rejections: it names each refusing runtime with its version and served checkout as mesh peers reports them, says when that runtime is an older one of the answering node, and only then points at the journal count; a case drives an older runtime that refuses for capacity and reads the remediation."
+scope:
+  - ".ai/repo/project/issues/I5080.yaml"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "docs/MESH.md"
+  - "test/cases"
+non_scope:
+  - "Changing the event quota or the compaction threshold"
+  - "Stopping another runtime automatically"
+acceptance_criteria:
+  - "A capacity rejection's remediation names the refusing runtime, its version and its served checkout"
+  - "When the refusing runtime is an older runtime of the answering node, the remediation says so first"
+  - "A case fails on the current fixed sentence and passes on the derived remediation"
+  - "docs/MESH.md's mesh verify section says what the remediation names"
+validation:
+  - "env -u MAJORDOMUS_SHARE cargo test -p majordomus-cli mesh::cooperation (on a build host or CI, never below the disk floor)"
+evidence_required:
+  - "capacity_remediation_names_the_refusing_runtime_case"
+depends_on: []
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+created_at: 2026-12-05
+updated_at: 2026-12-05

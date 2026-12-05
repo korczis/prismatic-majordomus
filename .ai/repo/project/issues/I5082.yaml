@@ -1,0 +1,32 @@
+id: I5082
+milestone: mesh-peers-execute-assigned-work
+title: "An offloaded derive is sent only to a host at or above the builder floor, the one number the cooperation rule names"
+slug: an-offload-host-holds-the-builder-floor
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "majordomus offload chooses a build host only when its free space is at or above the builder floor that rule project.the-cooperation-model-is-the-owners-word names (35 GiB), read from one place, and refuses with every host's free space when none qualifies, as a local build is refused."
+why: "Observed on 2026-12-05 (knowledge candidate s-20261205052710-3b8e-29f36dfdcf97): offloaded derives ran on two build hosts while they stood below the disk floor, starving every other worker there. The offload declaration .ai/repo/offload/derive.yaml admits a host at min_free_gib: 10, a second floor beside the cooperation rule's 35 GiB that no rule names."
+current_state: "apps/majordomus-cli/src/offload/declaration.rs defaults min_free_gib to 10 and .ai/repo/offload/derive.yaml sets 10; the cooperation rule says no build starts below 35 GiB free."
+desired_state: "The offload host floor is the cooperation rule's builder floor, read from the same declaration (or the declaration is refused when it names a lower one); offload refuses with each host's free space when no host qualifies; docs/MESH.md and the offload manual say so; a case drives a fixture host below the floor and sees the refusal."
+scope:
+  - ".ai/repo/project/issues/I5082.yaml"
+  - ".ai/repo/offload/derive.yaml"
+  - "apps/majordomus-cli/src/offload"
+  - "docs"
+  - "test/cases"
+non_scope:
+  - "Changing the floor's value; that is the owner's word in the cooperation rule"
+acceptance_criteria:
+  - "No offloaded derive starts on a host below the builder floor"
+  - "With no host at or above the floor, offload refuses and lists every host's free space"
+  - "One number is the floor: the offload declaration cannot name a lower one unseen"
+validation:
+  - "cargo test -p majordomus-cli offload (on a build host or CI, never below the disk floor)"
+evidence_required:
+  - "offload_refuses_a_host_below_the_floor_case"
+depends_on: []
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#assigned-work-returns"
+created_at: 2026-12-05
+updated_at: 2026-12-05

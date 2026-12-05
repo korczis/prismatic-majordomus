@@ -24,7 +24,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1425
+      "count": 1429
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 242
+      "count": 249
     },
     {
       "kind": "mesh-declaration",
@@ -246,7 +246,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 730
+      "count": 731
     },
     {
       "kind": "use-case",
@@ -18305,6 +18305,62 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+      "identity": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+      "slug": "project-a-capability-exists-only-when-all-four-legs-hold-1",
+      "cockpit": "/cockpit/objects/rule/project-a-capability-exists-only-when-all-four-legs-hold-1",
+      "title": "A capability exists only when it is tested, documented, enforced and visible",
+      "status": "active",
+      "tags": [
+        "product",
+        "testing",
+        "documentation",
+        "enforcement",
+        "site",
+        "doctrine"
+      ],
+      "source": ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.homepage-tells-a-declared-story@2",
+          "kind": "rule",
+          "route": "/rules/project-homepage-tells-a-declared-story-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.native-cli-documented@1",
+          "kind": "rule",
+          "route": "/rules/project-native-cli-documented-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.new-code-is-covered@1",
+          "kind": "rule",
+          "route": "/rules/project-new-code-is-covered-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.no-claim-without-test@1",
+          "kind": "rule",
+          "route": "/rules/project-no-claim-without-test-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.product-surface-derived@1",
+          "kind": "rule",
+          "route": "/rules/project-product-surface-derived-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.a-checkout-serves-the-current-trunk@1",
       "identity": "project.a-checkout-serves-the-current-trunk@1",
       "slug": "project-a-checkout-serves-the-current-trunk-1",
@@ -21405,6 +21461,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "kind": "rule",
+          "route": "/rules/project-a-capability-exists-only-when-all-four-legs-hold-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.every-page-carries-its-share-contract@1",
           "kind": "rule",
           "route": "/rules/project-every-page-carries-its-share-contract-1/",
@@ -22258,6 +22321,13 @@
       "referenced_by": [
         {
           "edge": "depends_on",
+          "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "kind": "rule",
+          "route": "/rules/project-a-capability-exists-only-when-all-four-legs-hold-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "project.operation-transport-parity@1",
           "kind": "rule",
           "route": "/rules/project-operation-transport-parity-1/",
@@ -22478,7 +22548,15 @@
       ],
       "source": ".ai/repo/rules/project/new-code-is-covered.v1.md",
       "references": [],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "depends_on",
+          "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "kind": "rule",
+          "route": "/rules/project-a-capability-exists-only-when-all-four-legs-hold-1/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
@@ -22528,6 +22606,13 @@
           "label": "project.a-brief-is-kept-as-received@1",
           "kind": "rule",
           "route": "/rules/project-a-brief-is-kept-as-received-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "kind": "rule",
+          "route": "/rules/project-a-capability-exists-only-when-all-four-legs-hold-1/",
           "external": false
         },
         {
@@ -23385,6 +23470,13 @@
           "label": "adr-0104",
           "kind": "adr",
           "route": "/adrs/adr-0104/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+          "kind": "rule",
+          "route": "/rules/project-a-capability-exists-only-when-all-four-legs-hold-1/",
           "external": false
         },
         {

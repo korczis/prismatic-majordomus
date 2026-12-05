@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 6
+version: 7
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -174,7 +174,20 @@ A number is taken on the board first. An issue id, a case number or an ADR numbe
 announced with `majordomus_announce`, naming the number and the record, before the file is
 written; `majordomus adr next` and `scripts/case-numbers next` survey refs and one board's
 words, not every machine's claims, so their answer is a candidate to announce and never a
-number to take on its own.
+number to take on its own. The number that is the run's own is reserved through `plan.allocate`
+(MCP `majordomus_plan_allocate`, or `POST /api/v1/plan/allocate` with `{"kind":"issue",
+"session":"<the session holding the run's mesh claim>"}` on the checkout's server), which
+claims `id:<kind>/<number>` across the mesh; it has no command-line form, so `majordomus plan
+allocate` is refused as an unknown subcommand, and when the MCP server has lost its checkout
+lease the HTTP route of `majordomus serve ensure`'s server answers instead. The reservation
+ends with its session, so the records it numbers are committed and pushed before the claim
+is released. On 2026-12-05 a periodic evolve met both refusals before it reserved
+I5080-I5083 over HTTP.
+
+Every lesson delivered answers the owner's four-part existence rule
+(`project.a-capability-exists-only-when-all-four-legs-hold`): a test runs it, every relevant
+Markdown names it, a rule or gate enforces it, and the landing, app or home page shows it.
+A leg this run cannot give is an issue record that names the missing leg, never silence.
 
 A lesson whose remedy is a step a person must remember on every machine — export a
 variable, start a server by hand, build before a read — is not delivered by writing the step

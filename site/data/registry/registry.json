@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49",
+    "fingerprint": "6e671300e8ce581e1f67648e175ffdfd08f5539edbcb18c9b8e2ef33828d5429",
     "summary": {
-      "total": 4289,
+      "total": 4302,
       "builtin": 240,
-      "declarative": 4049,
+      "declarative": 4062,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4049
+        "resource": 4062
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4059
+        "implemented": 4072
       },
       "mcp_tools": 220,
-      "mcp_resources": 4107,
+      "mcp_resources": 4120,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1429,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 249,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3a339391e5d3d43aec663de94d8d4d727a2877929152e2969e8b69a00cd6a4c7",
+    "fingerprint": "295928b9787d9ff6f7c3f8337765161f6979a5b241baa47ea5372d97de9506b9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
-      "knowledge": 242,
+      "issue": 1429,
+      "knowledge": 249,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -102818,12 +102818,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -110193,7 +110193,7 @@
         "title": "Delivery",
         "path": "docs/DELIVERY.md",
         "source_class": "document",
-        "bytes": 4326
+        "bytes": 6458
       },
       {
         "uri": "majordomus://document/docs/DESIGN.md",
@@ -110445,7 +110445,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 89095
+        "bytes": 89834
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 158898
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113251,7 +113251,7 @@
         "path": ".ai/repo/features/doctrine.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 3073,
+        "bytes": 3131,
         "tags": [
           "rules",
           "doctrine",
@@ -130256,6 +130256,50 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5080",
+        "kind": "issue",
+        "identity": "I5080",
+        "title": "mesh verify's capacity remediation names the runtime that refused and the version it runs, before it asks anyone to count the journal",
+        "description": "When mesh.verify reports rejections for capacity, its remediation names the refusing runtime (node and runtime id), the version and checkout that runtime serves, and whether it is an older runtime of the same node than the one answering, so the stale process is found in one read.",
+        "path": ".ai/repo/project/issues/I5080.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2787
+      },
+      {
+        "uri": "majordomus://issue/I5081",
+        "kind": "issue",
+        "identity": "I5081",
+        "title": "A Pages dispatch for a commit production already serves, or for one behind the trunk's head, exits at once instead of holding the deploy group",
+        "description": "pages.yml, started by workflow_dispatch, compares the commit it was asked to deploy with the commit production serves and with the trunk's head; it ends at once, saying why, when production already serves that commit or when the trunk's head is newer, so it never holds the pages concurrency group while a push run of the newer master waits or is cancelled behind it.",
+        "path": ".ai/repo/project/issues/I5081.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2517
+      },
+      {
+        "uri": "majordomus://issue/I5082",
+        "kind": "issue",
+        "identity": "I5082",
+        "title": "An offloaded derive is sent only to a host at or above the builder floor, the one number the cooperation rule names",
+        "description": "majordomus offload chooses a build host only when its free space is at or above the builder floor that rule project.the-cooperation-model-is-the-owners-word names (35 GiB), read from one place, and refuses with every host's free space when none qualifies, as a local build is refused.",
+        "path": ".ai/repo/project/issues/I5082.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2314
+      },
+      {
+        "uri": "majordomus://issue/I5083",
+        "kind": "issue",
+        "identity": "I5083",
+        "title": "A worker's conduct lessons of 2026-12-05 are held, not only written: a fan-out names a board claim per subagent, and a master rerun is named for the landing seat",
+        "description": "Give the two conduct lessons the evolve of 2026-12-05 promoted the legs they lack: a check that an agent brief which fans work out tells each subagent to announce under its own claim name, and a check that the integrator skill keeps the step that hands a master rerun to the landing seat.",
+        "path": ".ai/repo/project/issues/I5083.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2553
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -133669,10 +133713,10 @@
         "identity": "s-20261129095652-996e-63532f2292a4",
         "title": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "description": "Observed as friction about command:mesh.verify in episode s-20261129095652-996e.",
-        "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
+        "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
         "section": "knowledge",
-        "source_class": "candidates",
-        "bytes": 1464,
+        "source_class": "curated",
+        "bytes": 2031,
         "tags": [
           "derived",
           "observation"
@@ -133718,6 +133762,111 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2155,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-0a39ce7da141",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-0a39ce7da141",
+        "title": "majordomus finish refused a task because another open episode owned it: a task started under one episode cannot be finished from a second episode of the same checkout until the first is closed or the task is handed over; read majordomus lifecycle episodes before a finish and close the stale episode first",
+        "description": "Observed as friction about command:finish in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-0a39ce7da141.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1517,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-1816ea3b0bc4",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-1816ea3b0bc4",
+        "title": "on 2026-12-05 a stale 1.4.0 runtime still held port 8741 on two cluster nodes after their hubs moved to 1.5.0, so the node's own session server could not take the port and mesh reads met the older runtime; mesh peers prints each runtime's version and is the check before assuming a node runs the current release",
+        "description": "Observed as drift about docs/MESH.md in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/candidates/s-20261205052710-3b8e-1816ea3b0bc4.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1482,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-1955c5a085e2",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-1955c5a085e2",
+        "title": "the auto-mode permission classifier refuses gh run rerun of a master CI run to a worker session (validate 47464118662 rust job lost its runner on 2026-12-05); the rerun is the landing seat's act, so a worker names the run on the board for the seat rather than retrying or working around the refusal",
+        "description": "Observed as workaround about .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-1955c5a085e2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2089,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-29f36dfdcf97",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-29f36dfdcf97",
+        "title": "on 2026-12-05 offloaded derives ran on two build hosts while they stood below the disk floor; the offload must refuse (or pick another host) when the chosen host's free space is under the floor, as a local build is refused, instead of running and starving every other worker there",
+        "description": "Observed as defect about command:offload in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-29f36dfdcf97.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1603,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-6cb836feb208",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-6cb836feb208",
+        "title": "the cost of case 430_economics was rebuilding the work graph once per issue, not the economics arithmetic: the case's seconds grow with the plan's issue count; building the graph once per run and reading every issue from it is the fix (I4976, PR 3459)",
+        "description": "Observed as defect about test/cases/430_economics.sh in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-6cb836feb208.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1540,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-da1152bdabb9",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-da1152bdabb9",
+        "title": "on 2026-12-05 a Pages workflow_dispatch for an old commit (run 47463727581, head 1bec8ef9f83, already published) held the pages concurrency group from 01:48 to 03:22Z, 94 minutes, while the push run for the newer master 195a894901a (47464118715) was cancelled behind it; a dispatch must be for the trunk's head, and a dispatch whose head production already serves should exit at once instead of holding the group",
+        "description": "Observed as defect about .github/workflows/pages.yml in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-da1152bdabb9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1962,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205052710-3b8e-f35cfce61afa",
+        "kind": "knowledge",
+        "identity": "s-20261205052710-3b8e-f35cfce61afa",
+        "title": "subagents of one Claude Code session share their parent's MCP session and so its one unnamed board claim: each unnamed announce from a subagent replaced the parent's claim and the last speaker's scope stood alone; a brief that fans work out must give every subagent its own named claim (announce with claim:<name>)",
+        "description": "Observed as friction about capability:peers.announce in episode s-20261205052710-3b8e.",
+        "path": ".ai/repo/knowledge/curated/s-20261205052710-3b8e-f35cfce61afa.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1885,
         "tags": [
           "derived",
           "observation"
@@ -137438,6 +137587,25 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "kind": "rule",
+        "identity": "project.a-capability-exists-only-when-all-four-legs-hold@1",
+        "title": "A capability exists only when it is tested, documented, enforced and visible",
+        "description": "Every capability module the executable declares is placed in a stable feature of the product model, and every stable feature holds four legs at once — a test proves it, every relevant Markdown names it, a rule of the layer enforces it, and the site shows it — judged by one gate derived from the registry and the product model, with the backlog it arrived to printed on every run.",
+        "path": ".ai/repo/rules/project/a-capability-exists-only-when-all-four-legs-hold.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 7363,
+        "tags": [
+          "product",
+          "testing",
+          "documentation",
+          "enforcement",
+          "site",
+          "doctrine"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.a-checkout-serves-the-current-trunk@1",
         "kind": "rule",
         "identity": "project.a-checkout-serves-the-current-trunk@1",
@@ -140702,7 +140870,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18207,
+        "bytes": 19271,
         "tags": [
           "knowledge",
           "review",
@@ -140736,7 +140904,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16993,
+        "bytes": 18045,
         "tags": [
           "integration",
           "landing",
@@ -142452,7 +142620,7 @@
         "identity": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "path": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "source_class": "case",
-        "bytes": 8310
+        "bytes": 8542
       },
       {
         "uri": "majordomus://test/test/cases/3006_diagrams_are_interactive_and_linkable.sh",
@@ -145167,6 +145335,14 @@
         "bytes": 4535
       },
       {
+        "uri": "majordomus://test/test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+        "kind": "test",
+        "identity": "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+        "path": "test/cases/5056_a_capability_exists_only_when_all_four_legs_hold.sh",
+        "source_class": "case",
+        "bytes": 12265
+      },
+      {
         "uri": "majordomus://test/test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "kind": "test",
         "identity": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
@@ -147532,7 +147708,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1429
     },
     {
       "name": "knowledge",
@@ -147542,7 +147718,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 249
     },
     {
       "name": "mesh-declaration",
@@ -147629,7 +147805,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -147694,7 +147870,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",

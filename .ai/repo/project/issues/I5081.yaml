@@ -1,0 +1,33 @@
+id: I5081
+milestone: finished-work-reaches-a-verified-release
+title: "A Pages dispatch for a commit production already serves, or for one behind the trunk's head, exits at once instead of holding the deploy group"
+slug: a-stale-pages-dispatch-exits-at-once
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "pages.yml, started by workflow_dispatch, compares the commit it was asked to deploy with the commit production serves and with the trunk's head; it ends at once, saying why, when production already serves that commit or when the trunk's head is newer, so it never holds the pages concurrency group while a push run of the newer master waits or is cancelled behind it."
+why: "Observed on 2026-12-05 (knowledge candidate s-20261205052710-3b8e-da1152bdabb9): Pages run 47463727581, a workflow_dispatch for 1bec8ef9f83, a commit already published, held the pages concurrency group from 01:48Z to 03:22Z, 94 minutes, while the push run 47464118715 for the newer master 195a894901a was cancelled behind it at 01:59Z. The site stood behind the trunk for the whole time, the opposite of what a dispatch is for."
+current_state: "pages.yml deploys whatever commit its dispatch names; nothing compares it with the served commit (site revision) or with origin/master before the build starts."
+desired_state: "The first step of a dispatched Pages run reads the served revision and the trunk's head; a dispatch whose commit is already served, or older than the trunk's head, exits 0 with a one-line reason before the build; docs/CI.md (its holder's change) and docs/DISTRIBUTION.md's hand deploy say a dispatch is for the trunk's head; a case refuses a pages.yml without the guard."
+scope:
+  - ".ai/repo/project/issues/I5081.yaml"
+  - ".github/workflows/pages.yml"
+  - "scripts/pages"
+  - "docs/DISTRIBUTION.md"
+  - "test/cases"
+non_scope:
+  - "The resume of runs that yielded to the deploy (I5052)"
+  - "Changing the concurrency group itself"
+acceptance_criteria:
+  - "A dispatched Pages run for a commit production already serves ends before its build step and says so"
+  - "A dispatched Pages run for a commit behind origin/master ends before its build step and names the newer head"
+  - "A case fails on a pages.yml without the guard"
+validation:
+  - "env -u MAJORDOMUS_SHARE bash test/run.sh 26_ci_wiring"
+evidence_required:
+  - "a_stale_dispatch_exits_case"
+depends_on: []
+serves:
+  - "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+created_at: 2026-12-05
+updated_at: 2026-12-05

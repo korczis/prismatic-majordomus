@@ -1,0 +1,32 @@
+id: I5083
+milestone: peer-blackboard
+title: "A worker's conduct lessons of 2026-12-05 are held, not only written: a fan-out names a board claim per subagent, and a master rerun is named for the landing seat"
+slug: fan-out-and-rerun-conduct-is-held
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Give the two conduct lessons the evolve of 2026-12-05 promoted the legs they lack: a check that an agent brief which fans work out tells each subagent to announce under its own claim name, and a check that the integrator skill keeps the step that hands a master rerun to the landing seat."
+why: "Promoted on 2026-12-05 (knowledge candidates s-20261205052710-3b8e-f35cfce61afa and s-20261205052710-3b8e-1955c5a085e2). Subagents of one Claude Code session share their parent's MCP session and its one unnamed board claim, so each unnamed announce replaced the last and the board described only the last speaker. And the provider's permission classifier refused gh run rerun of master validate 47464118662 to a worker session; the rerun is the landing seat's act. The periodic evolve wrote both down (docs/MCP.md, the integrator skill, two curated notes) but nothing yet fails when they are lost: the existence rule's enforced and tested legs are owed."
+current_state: "docs/MCP.md says a session that fans work out names each claim; the integrator skill says a worker names a master rerun on the board for the landing seat. No case reads either sentence, and no brief template is checked."
+desired_state: "A case holds both sentences (fails when either is removed); the fan-out guidance a brief is built from names claim:<name> per subagent and a gate refuses a brief template that omits it; the home page's blackboard section names named claims."
+scope:
+  - ".ai/repo/project/issues/I5083.yaml"
+  - "docs/MCP.md"
+  - ".ai/repo/skills/integrator/SKILL.md"
+  - "test/cases"
+non_scope:
+  - "Changing the provider's permission classifier"
+  - "Making the board key a claim by subagent automatically"
+acceptance_criteria:
+  - "A case fails when docs/MCP.md stops telling a fan-out to name each subagent's claim"
+  - "A case fails when the integrator skill stops handing a master rerun to the landing seat"
+  - "The home page's blackboard section says a worker may hold several named claims"
+validation:
+  - "env -u MAJORDOMUS_SHARE bash test/run.sh <the new case>"
+evidence_required:
+  - "conduct_sentences_are_held_case"
+depends_on: []
+serves:
+  - "the-peer-blackboard-is-one-reality#explained"
+created_at: 2026-12-05
+updated_at: 2026-12-05

@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+# existence-check — a capability exists only when four legs hold: it is tested, every
+# relevant Markdown names it, a rule of the layer enforces it, and the site shows it.
+# Rule project.a-capability-exists-only-when-all-four-legs-hold; the owner's order of
+# 2026-12-05.
+#
+#   scripts/ci/existence-check                    judge the tree
+#   scripts/ci/existence-check --site DIR         also judge the built site in DIR
+#   scripts/ci/existence-check --site DIR --site-only
+#                                                 judge only the built site (scripts/site-check),
+#                                                 so the structure job's legs are not counted twice
+#   scripts/ci/existence-check --write-baseline   record today's findings as the exemptions
+#   scripts/ci/existence-check --strict           no exemption is honoured
+#
+# THE SUBJECTS ARE DERIVED, NEVER LISTED. Every capability module the executable declares
+# (`capability!`, a module of source `builtin` in site/data/registry/registry.json) and every
+# stable feature of the product model (site/data/registry/product.json). Both files are
+# projections the derive writes and derive-check holds current, so a capability or a feature
+# added tomorrow is judged tomorrow, and nothing here names one.
+#
+# THE LEGS, each read from what the model already resolved:
+#
+#   placed      a capability module is named by at least one stable feature. A module no
+#               stable feature names has no feature that claims it, so none of the four legs
+#               is asked of it; a draft naming it claims nothing and does not place it.
+#   tested      the feature has at least one guaranteed claim whose test is in the tree, and
+#               every module it names is behaviorally verified. A claim is guaranteed only
+#               when its test is recorded passing (the claim-proof gate); every changed
+#               executable line is held by rule project.new-code-is-covered.
+#   documented  the feature names at least one document that is in the tree, and README.md,
+#               the product's front page in Markdown, names one of those documents or the
+#               feature's route. The bootstraps and the skills are relevant to a feature only
+#               when it names them, and the features name none.
+#   enforced    the feature names at least one rule that is blocking and enforced (it names
+#               a validator or the tests that prove it), and that rule's file is in the tree.
+#   visible     the feature's page source site/content/features/<id>.md is in the tree, which
+#               is what puts it on /features/. With --site, the built page
+#               DIR/features/<id>/index.html exists and the home page or the features page of
+#               DIR links it. The app (/ui) is not read: either page is enough.
+#
+# THE EXEMPTIONS ONLY SHRINK. .ai/repo/existence-baseline.txt lists the findings that stood
+# when the rule arrived, one `<subject> <leg>` per line. A finding on the list prints KNOWN,
+# every run, so the backlog is never silent; a finding not on it prints FAIL; a line whose
+# finding no longer stands prints FAIL too (`stale exemption`), because a list that is not
+# trimmed when debt is paid can absorb the next one; and a line the base revision's list does
+# not carry prints FAIL (`exemption added`), so --write-baseline cannot widen it unseen. The
+# base is MJ_EXISTENCE_BASE_REF (default origin/master); a base without the file, or a tree
+# git cannot read, judges no addition and says so.
+#
+# Exit 0 clean, 10 findings, 12 an input is missing, unreadable or empty (cannot tell),
+# 2 usage.
+#
+#   MJ_ROOT=DIR   judge another tree (the case's fixtures)
+set -u
+set -f
+ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+PRODUCT="$ROOT/site/data/registry/product.json"
+REGISTRY="$ROOT/site/data/registry/registry.json"
+README="$ROOT/README.md"
+BASELINE_REL=.ai/repo/existence-baseline.txt
+BASELINE="$ROOT/$BASELINE_REL"
+BASE_REF="${MJ_EXISTENCE_BASE_REF:-origin/master}"
+
+usage() { echo "existence-check: $1" >&2; exit 2; }
+site=""; site_only=0; write=0; strict=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --site) [ $# -ge 2 ] && [ -n "$2" ] || usage "--site needs a directory"; site="$2"; shift 2 ;;
+    --site-only) site_only=1; shift ;;
+    --write-baseline) write=1; shift ;;
+    --strict) strict=1; shift ;;
+    -h|--help) sed -n '2,53p' "$0"; exit 0 ;;
+    *) usage "unknown argument $1" ;;
+  esac
+done
+[ "$site_only" = 0 ] || [ -n "$site" ] || usage "--site-only needs --site DIR"
+[ "$site_only" = 0 ] || [ "$write" = 0 ] || usage "--site-only judges part of the legs and cannot write the baseline"
+
+cannot() { printf 'CANNOT existence  %s\n' "$1"; exit 12; }
+command -v jq >/dev/null 2>&1 || cannot "jq is not available"
+[ -f "$PRODUCT" ] || cannot "${PRODUCT#"$ROOT"/} is missing; scripts/derive writes it"
+[ -f "$REGISTRY" ] || cannot "${REGISTRY#"$ROOT"/} is missing; scripts/derive writes it"
+[ -f "$README" ] || cannot "README.md is missing"
+if [ -n "$site" ]; then
+  [ -d "$site" ] || cannot "the built site $site is missing; scripts/site-build writes it"
+fi
+
+found="$(mktemp "${TMPDIR:-/tmp}/mj-existence.XXXXXX")"
+trap 'rm -f "$found" "$found".*' EXIT
+finding() { printf '%s %s\t%s\n' "$1" "$2" "$3" >> "$found"; }
+in_tree() { [ -n "$1" ] && [ -f "$ROOT/$1" ]; }
+# read_jq OUT FILTER FILE — jq or CANNOT: a model jq cannot read is not a clean model
+read_jq() { jq -r "$2" "$3" > "$1" 2> "$1.err" || cannot "jq could not read ${3#"$ROOT"/}: $(head -c 200 "$1.err")"; }
+
+# ------------------------------------------------------------------- placed: every capability
+read_jq "$found.modules" '.registry.modules[] | select(.source == "builtin") | .id' "$REGISTRY"
+read_jq "$found.placed" '.features[] | select(.status == "stable") | .module_refs[]? | .id' "$PRODUCT"
+LC_ALL=C sort -u -o "$found.modules" "$found.modules"; LC_ALL=C sort -u -o "$found.placed" "$found.placed"
+capabilities=$(wc -l < "$found.modules" | tr -d ' ')
+[ "$capabilities" -gt 0 ] || cannot "${REGISTRY#"$ROOT"/} declares no capability module of source builtin"
+if [ "$site_only" = 0 ]; then
+  while IFS= read -r m; do
+    finding "capability:$m" placed "no stable feature names the capability module $m, so no page, rule or document claims it"
+  done < <(comm -23 "$found.modules" "$found.placed")
+fi
+
+# --------------------------------------------------------------- the four legs of each feature
+# One row per stable feature, every value the model resolved, separated by the unit separator
+# (a tab is whitespace to `read`, which would fold an empty field into its neighbour); a list
+# inside a field is separated by the record separator, so a path is never split on a space:
+# id, route, guaranteed claims' tests, module ids not behaviorally verified, doc paths,
+# blocking enforced rule paths.
+read_jq "$found.rows" '.features[] | select(.status == "stable") | [
+    .id,
+    (.route // ""),
+    ([.claim_refs[]? | select(.status == "guaranteed" and (.test // "") != "") | .test] | join("\u001e")),
+    ([.module_refs[]? | select(.stability != "behaviorally_verified") | .id] | join(",")),
+    ([.doc_refs[]?.path] | join("\u001e")),
+    ([.rule_refs[]? | select(.class == "blocking" and .enforced == true) | .path] | join("\u001e"))
+  ] | join("\u001f")' "$PRODUCT"
+read_jq "$found.unclaimed" '[.features[] | select(.status != "stable")] | length' "$PRODUCT"
+features=$(wc -l < "$found.rows" | tr -d ' ')
+unclaimed=$(cat "$found.unclaimed")
+[ "$features" -gt 0 ] || cannot "${PRODUCT#"$ROOT"/} holds no stable feature"
+
+US="$(printf '\037')"; RS="$(printf '\036')"
+any_in_tree() { # any_in_tree LIST — one path of an RS-separated list is in the tree
+  local p
+  while IFS= read -r -d "$RS" p; do in_tree "$p" && return 0; done < <(printf '%s%s' "$1" "$RS")
+  return 1
+}
+while IFS="$US" read -r id route tests unverified docs rules; do
+  s="feature:$id"
+  if [ "$site_only" = 0 ]; then
+    # tested
+    any_in_tree "$tests" || finding "$s" tested "no guaranteed claim of $id names a test that is in the tree"
+    [ -z "$unverified" ] || finding "$s" tested "$id names modules that are not behaviorally verified: $unverified"
+    # documented
+    d=0; named=0
+    while IFS= read -r -d "$RS" p; do
+      in_tree "$p" || continue
+      d=1; grep -qF -- "$p" "$README" && named=1
+    done < <(printf '%s%s' "$docs" "$RS")
+    [ "$d" = 1 ] || finding "$s" documented "$id names no document that is in the tree"
+    if [ -n "$route" ] && grep -qF -- "$route" "$README"; then named=1; fi
+    [ "$named" = 1 ] || finding "$s" documented "README.md names none of $id's documents and not its route ${route:-(none)}"
+    # enforced
+    any_in_tree "$rules" || finding "$s" enforced "$id names no blocking, enforced rule that is in the tree"
+    # visible, in the tree
+    in_tree "site/content/features/$id.md" \
+      || finding "$s" visible "site/content/features/$id.md is not in the tree, so /features/ does not show $id"
+  fi
+  # visible, over the build
+  if [ -n "$site" ]; then
+    if [ ! -f "$site/features/$id/index.html" ]; then
+      finding "$s" visible "the built site has no page features/$id/index.html"
+    elif ! cat "$site/index.html" "$site/features/index.html" 2>/dev/null \
+        | grep -qF -- "/features/$id/\""; then
+      finding "$s" visible "neither the built home page nor the features page links /features/$id/"
+    fi
+  fi
+done < "$found.rows"
+
+# -------------------------------------------------------------------------------- the verdict
+cut -f1 "$found" | LC_ALL=C sort -u > "$found.keys"
+if [ "$write" = 1 ]; then
+  { echo "# Findings of scripts/ci/existence-check that stood when rule"
+    echo "# project.a-capability-exists-only-when-all-four-legs-hold arrived: the backlog."
+    echo "# One '<subject> <leg>' per line. Written by scripts/ci/existence-check --write-baseline;"
+    echo "# it only shrinks: a line whose finding no longer stands fails the gate, and so does a"
+    echo "# line the base revision's list does not carry."
+    cat "$found.keys"; } > "$BASELINE"
+  echo "existence-check: wrote $(wc -l < "$found.keys" | tr -d ' ') exemption(s) to $BASELINE_REL"
+  exit 0
+fi
+# exemptions: comments and blank lines dropped, trailing whitespace and CR trimmed
+clean_list() { grep -v '^#' | sed -e 's/[[:space:]]*$//' -e '/^$/d' | LC_ALL=C sort -u; }
+: > "$found.base"
+[ "$strict" = 1 ] || [ ! -f "$BASELINE" ] || clean_list < "$BASELINE" > "$found.base"
+
+fails=0; known=0
+while IFS="$(printf '\t')" read -r key why; do
+  if grep -qxF -- "$key" "$found.base"; then
+    printf 'KNOWN existence  %s: %s\n' "$key" "$why"; known=$((known+1))
+  else
+    printf 'FAIL existence  %s: %s\n' "$key" "$why"; fails=$((fails+1))
+  fi
+done < <(LC_ALL=C sort "$found")
+if [ "$site_only" = 0 ]; then
+  while IFS= read -r key; do
+    printf 'FAIL existence  %s: stale exemption, the finding no longer stands; remove the line from %s\n' \
+      "$key" "$BASELINE_REL"
+    fails=$((fails+1))
+  done < <(comm -23 "$found.base" "$found.keys")
+  # an exemption the base revision does not carry: the list only shrinks
+  prefix="$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)" || prefix=""
+  if [ -s "$found.base" ] && git -C "$ROOT" show "$BASE_REF:$prefix$BASELINE_REL" > "$found.old" 2>/dev/null; then
+    clean_list < "$found.old" > "$found.oldlist"
+    while IFS= read -r key; do
+      printf 'FAIL existence  %s: exemption added, %s does not carry it; pay the debt instead of exempting it\n' \
+        "$key" "$BASE_REF"
+      fails=$((fails+1))
+    done < <(comm -23 "$found.base" "$found.oldlist")
+  elif [ -s "$found.base" ]; then
+    printf 'NOTE existence  %s carries no %s here, so no exemption is judged as added\n' "$BASE_REF" "$BASELINE_REL"
+  fi
+fi
+
+printf 'existence: %s capability module(s), %s stable feature(s), %s feature(s) not claimed stable; ' \
+  "$capabilities" "$features" "$unclaimed"
+printf '%s finding(s) outside the exemptions, %s exempted (the backlog, %s)\n' \
+  "$fails" "$known" "$BASELINE_REL"
+[ "$fails" = 0 ] || exit 10
+if [ "$known" = 0 ]; then
+  printf 'OK existence  every capability is placed and every stable feature holds all four legs\n'
+else
+  printf 'OK existence  no finding outside the backlog; the backlog above is still owed\n'
+fi
+exit 0
