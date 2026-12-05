@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "89d58d3dba7065ddeddbe224f02cd8e3d6548ac4d0eae144d72cf116d6cfa707",
+    "fingerprint": "98cdbc7a794d95c3d5682862926ad580450b34fc2331b616cd10bd7675724358",
     "summary": {
-      "total": 4305,
+      "total": 4306,
       "builtin": 240,
-      "declarative": 4065,
+      "declarative": 4066,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4065
+        "resource": 4066
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4075
+        "implemented": 4076
       },
       "mcp_tools": 220,
-      "mcp_resources": 4123,
+      "mcp_resources": 4124,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1428,
+        "capabilities": 1429,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cdf81b8874fe0f986f1df59c2f114cbb8d50b9b4de646abf209ab32d8e41f9ec",
+    "fingerprint": "fd29e7c6fa6a04844695f618f009e6b2816b0d31f521ba49acde3513cf1b544b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1428,
+      "issue": 1429,
       "knowledge": 252,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157844
+        "bytes": 157984
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130267,6 +130267,17 @@
         "bytes": 2364
       },
       {
+        "uri": "majordomus://issue/I5053",
+        "kind": "issue",
+        "identity": "I5053",
+        "title": "The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
+        "description": "Add one declared homepage section, `mesh`, that says in the site's plain voice what the mesh gives a team: every machine one mesh out of the box, a hub to meet at, and a release followed only after its provenance checks out, and links the stable feature and the documentation pages.",
+        "path": ".ai/repo/project/issues/I5053.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2032
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -147752,7 +147763,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1428
+      "objects": 1429
     },
     {
       "name": "knowledge",

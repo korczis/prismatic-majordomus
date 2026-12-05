@@ -288,3 +288,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/cli.rs with I4998; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I5004; they may not run concurrently |
+| WARN | `scope_conflict` | `I3810` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
