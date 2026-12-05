@@ -576,6 +576,27 @@ since a retitle starts no validate run) or a trunk or head that moved since the 
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
 into the trunk, or a tree with no projection, has nothing to judge.
 
+A pull request whose title names the issue it delivers is refused for that title alone
+("I5076: none -> merged, because the pull request's title or branch names it") until its
+committed projection observes its own merge. Retitling it would hide what it delivers, and a
+plain `scripts/derive` at the head cannot help, since the head does not know the merge will
+name the issue. Observe the anticipated merge instead and commit only that file, with a
+subject that names no issue (`chore(site): derive #<n> at its merge commit`):
+
+```sh
+majordomus plan delivery --at HEAD --merge-title "<live title>" \
+  --merge-branch <head branch> --merge-number <n> --format json > site/data/generated/delivery.json
+MJ_MERGE_TITLE="<live title>" MJ_MERGE_BRANCH=<head branch> MJ_MERGE_NUMBER=<n> \
+  scripts/ci/merge-delivery-check
+```
+
+When the crate of the branch equals a build that already exists, this needs no build:
+`MAJORDOMUS_BIN` names that executable (I5076 infers its commit). On 2026-12-05 #3482 and
+#3478 passed `merge-delivery-check` this way with no build. The projection goes stale again
+at the next trunk move, which
+is why records-only pull requests are better landed together in one top (`docs/INTEGRATION.md`,
+"A records top built by hand").
+
 ### Where the work is now
 
 `plan.roadmap`'s `now` is the first open milestone in the plan's order, whether or not anybody
