@@ -1,0 +1,187 @@
+---
+schema: adr/v1
+id: adr-0247
+kind: adr
+title: The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices
+status: proposed
+date: 2026-12-05
+tags:
+  - http
+  - server
+  - websocket
+  - runtime
+  - performance
+related:
+  - file:.ai/repo/project/intents/the-server-is-an-async-web-server-with-websockets-and-routes.yaml
+  - file:.ai/repo/project/milestones/the-server-runs-on-an-async-stack.yaml
+  - file:.ai/repo/adrs/0002-canonical-capability-registry.md
+  - file:.ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md
+  - file:.ai/repo/adrs/0033-an-execution-is-a-watched-capability-call-not-a-second-registry.md
+  - file:.ai/repo/adrs/0142-no-screen-waits-for-a-source.md
+  - file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md
+  - file:.ai/repo/project/issues/I2488.yaml
+  - file:.ai/repo/project/issues/I5059.yaml
+  - file:apps/majordomus-cli/src/http/server.rs
+  - file:apps/majordomus-cli/src/http/router.rs
+  - file:apps/majordomus-cli/src/http/ws.rs
+  - file:apps/majordomus-cli/src/http/events.rs
+  - file:scripts/ci/crate-boundary
+provenance:
+  origin: authored
+---
+
+# 247. The server runs on tokio and axum, reached in small slices
+
+## Context
+
+The shared server (`majordomus serve`, the server `majordomus mcp` elects, every hub) is
+`tiny_http` 0.12: four accept threads, a thread per request up to 64 (`http/server.rs`
+`WORKERS`, `MAX_HANDLERS`), a read-deadline sweeper of its own (`http/deadline.rs`), a
+WebSocket written by hand (`http/ws.rs`) that can only write, because `tiny_http`'s upgrade
+hands over one `Read + Write` value that cannot be split (ADR 0033), and every live stream
+(`/events`, `/events?follow=blackboard`, the Cockpit's and `/ui`'s live pages) held open on
+a thread of its own. ADR 0002 and ADR 0033 rejected an async runtime when the server had six
+loopback routes; ADR 0142 part 3 and I2488 asked for the stack to be chosen by measurement
+once long-lived streams became the load. That load is here: every `/ui` page, the Cockpit,
+the monitor, the mesh page, `mesh top` and the hubs of five machines hold streams, and
+`monitor --follow` polls because nothing can be told to it.
+
+The owner decided on 2026-12-05 (intent
+`the-server-is-an-async-web-server-with-websockets-and-routes`, quoted verbatim there): mio,
+tokio, advanced web servers and serde are allowed; the server is rewritten progressively onto
+the best async web stack on the market, with WebSockets and routes; the surfaces are derived,
+inferred, dynamic and generic; and the work is delivered in small validated slices, each
+integrated, deployed and debriefed.
+
+Two facts of the current code make a progressive move cheap, and decide its shape:
+
+- **The router is already transport-neutral.** `http::Router::handle(&Request) -> Response`
+  names no socket library; `tiny_http` is reached only in `http/server.rs`. A second stack is
+  an adapter in front of the same router, not a second router.
+- **Every route is already derived.** `/api/v1/*` is the capability registry's
+  `HttpExposure` (`capability/model.rs`), and the native routes (`/`, `/openapi.json`,
+  `/swagger`, `/mcp`, `/events`, `/cockpit`, `/ui`) are declared once in
+  `web::discover` and bound in `http/surfaces.rs`, whose test refuses a native surface with
+  no handler. Nothing needs to be hand-written for axum either.
+
+## Decision
+
+1. **The stack is tokio (multi-threaded runtime) with axum 0.8 over hyper 1, tower and
+   tower-http, and axum's WebSocket (tokio-tungstenite).** serde is already in the crate.
+   The comparison, on what this server needs:
+
+   | | axum | actix-web | poem | hyper only |
+   |---|---|---|---|---|
+   | maintained by | tokio project | actix org | one maintainer | tokio project |
+   | handlers | `Send` futures on the shared tokio pool | `!Send`, a runtime per worker thread | `Send`, tokio | hand-written |
+   | middleware | tower `Layer` (shared with hyper, tonic, reqwest) | own `Transform` | own `Middleware` | tower |
+   | WebSocket | built in, split sink/stream | actix-ws, actor-flavoured | built in | hand-written |
+   | routing from data | `Router::route(path, MethodRouter)` built in a loop | `web::resource` in a loop | `Route::at` in a loop | hand-written |
+   | OpenAPI | from our registry (we have it) | same | `poem-openapi` macros (a second source of truth) | same |
+
+   actix-web is as fast in published benchmarks, but its per-thread `!Send` model fights the
+   shared `Arc<Context>` and the blocking bridge below, and its middleware is not tower.
+   poem's OpenAPI macros would be a second definition of every route, which ADR 0004
+   forbids. hyper alone would re-create routing, extraction and WebSocket by hand, which is
+   what this decision removes. axum is the smallest dependency set that gives routing, a
+   splittable WebSocket and tower middleware, and is the one the rest of the ecosystem
+   composes with. The numbers are owed, not assumed: I5069 measures tiny_http against axum
+   on the same routes and 64/256/1024 idle subscribers (I2488's measurement), and the default
+   flips (I5070) only on a recorded result that does not regress the p95 of any route.
+
+2. **Routes are projected from the registry, generically.** The axum `Router` is built in
+   one loop over the registry: for every capability with an `HttpExposure`, one
+   `MethodRouter` for its method at its path, all calling one generic handler that binds the
+   input exactly as `Request::bind` does today (query for GET, JSON body for POST) and runs
+   `Context::execute`. The native surfaces are bound from the same `http/surfaces.rs` table.
+   The OpenAPI document and Swagger are derived from that one route table, and a test
+   asserts that the set of paths the axum router answers equals the OpenAPI path set and the
+   registry's exposures. No route, path or method is written by hand anywhere (ADR 0004).
+
+3. **One WebSocket hub carries every live stream.** `/events` stays the endpoint and its
+   URL protocol stays valid (a reconnect is still a URL with a cursor). What changes: the
+   server now reads frames, so a client may also `subscribe`, `unsubscribe` and `resume`
+   topics on one socket; the topics are derived from the capability registry (a capability
+   that declares a stream is a topic, the same declaration the CLI's `--follow` and the TUI
+   read), and the first topics are the existing ones (executions, blackboard, monitor
+   signals) plus `dashboard.overview` and `mesh.overview` fed by the one journaled telemetry
+   read of I5057. Fan-out is a `tokio::sync::broadcast` per topic; each connection has a
+   bounded queue, and a lagging client is sent `stream.lagged` with the cursor to resume from
+   rather than slowing anybody else. The UI, the Cockpit, the TUI (`mesh top`, `majordomus
+   tui`) and `monitor --follow` are clients of this one hub.
+
+4. **The synchronous code stays synchronous while it migrates.** Capability handlers,
+   `Context`, the execution store, git reads and Rhai stay blocking. Every handler runs on
+   `tokio::task::spawn_blocking` behind a semaphore of the same bound the server has today
+   (64), so admission (I2156: past the bound a request is answered 503, except the probe),
+   the remote-caller rules (ADR 0126, I2151) and idle accounting (I2131) keep their meaning.
+   Producers that already publish on `std::sync::mpsc` (`ExecutionStore::subscribe`, the
+   monitor) are bridged into the broadcast channels by one blocking forwarder each. Nothing
+   below the HTTP layer gains an `async fn` in this milestone; a module that would gain from
+   becoming async is its own later decision.
+
+5. **Both stacks run behind one switch until the old one is removed.** `majordomus serve
+   --http-stack axum|tiny` (and `MAJORDOMUS_HTTP_STACK`) selects the stack; `tiny` is the
+   default until I5070 flips it on measured evidence, and I5072 removes `tiny_http`,
+   `http/ws.rs`, the deadline sweeper and the switch one release after that. Every HTTP
+   test of the crate runs against both stacks while both exist. The repository keeps one
+   stack in its default build at every release (ADR 0142).
+
+6. **The crate boundary moves by exactly these crates.** `scripts/ci/crate-boundary` and
+   ADR 0032 allow, as an HTTP **server** only: `tokio` (rt-multi-thread, net, sync, time,
+   macros, signal), `mio` (through tokio), `hyper`, `hyper-util`, `http`, `http-body`,
+   `tower`, `tower-http` (compression, trace, timeout, limit), `axum` (with `ws`, `json`,
+   `query`, `tokio`, `http1`, `http2`; no `macros` unless needed), `tokio-tungstenite`
+   and `tungstenite` (the sync `tungstenite` client is what the TUI and the CLI followers
+   use, so the terminal loop keeps ADR 0245's single std-thread concurrency model). Still
+   forbidden: an HTTP **client** library (`reqwest`, `ureq`, `isahc`), `openssl`,
+   `native-tls`, `aws-lc`, `tokio-rustls` (TLS of a hosted server stays the platform's, ADR
+   0220), and a CDP client. PR #3427 (ADR 0245) amends the same gate for the terminal; the
+   slice that lands second merges the two allow-lists rather than reverting either.
+
+## Alternatives rejected
+
+- **Keep tiny_http and grow the hand-written WebSocket.** Reading frames needs a split
+  socket `tiny_http` cannot give; holding 1024 streams costs 1024 threads; and every new
+  middleware (compression, timeouts, limits) is written by hand. That is the cost ADR 0033
+  accepted for six loopback routes, not for the mesh.
+- **A big-bang rewrite.** The owner ordered small slices, and the server is what every
+  session, hub and page depends on; a broken day costs the whole mesh.
+- **async-std, smol or glommio.** Not where the ecosystem (hyper, tower, tungstenite)
+  lives; glommio is Linux-only.
+- **Server-Sent Events instead of WebSockets.** One-way again, and the reason for the move is
+  that a client must be able to subscribe and resume on one connection. SSE stays only
+  where a protocol requires it (MCP's Streamable HTTP GET stream, I5064).
+- **Making the handlers async now.** Doubles the slice size and touches every capability;
+  `spawn_blocking` bounded by a semaphore gives the same admission semantics at no cost to
+  the handlers.
+
+## Consequences
+
+- The milestone `the-server-runs-on-an-async-stack` carries the slices I5059–I5072; each is
+  one PR that keeps every route, test and client working, is landed by the landing seat,
+  released, deployed (hubs and majordomus.dev) and debriefed before the next one starts.
+- ADR 0002's and ADR 0033's rejection of an async runtime is superseded for the HTTP layer
+  only; ADR 0142 part 3's measurement is I5069; I2488 is realised by I5069 and I5070.
+- The binary grows (tokio, hyper, axum); I5069 records size and build time beside latency,
+  and the musl and cross builds of every release target are part of I5059's acceptance.
+- Every document that describes the server (docs/SURFACES.md, docs/MCP.md,
+  docs/EXECUTIONS.md, docs/PERFORMANCE.md, docs/COCKPIT.md, docs/MAJORDOMUS_UI.md, README and
+  the site's main page) is changed in the slice that changes what it describes; I5071 is the
+  narrative and the derived figures.
+
+## Risks
+
+- **Blocking pool exhaustion.** A slow capability holds a blocking thread; the semaphore keeps
+  the bound at today's 64 and the probe exempt, and I5061 proves it with the existing
+  `http_busy_probe` and `http_slow_client` tests on axum.
+- **Two concurrency models in one process.** Bounded by decision 4: tokio owns sockets and
+  fan-out only. A blocking call on a runtime thread is refused by review and by a clippy
+  `disallowed-methods` list on the axum module.
+- **Lease, idle and shutdown semantics.** The lease probe (I2700), idle stop (I2131) and the
+  signal handler that unlinks the lease must hold on axum's graceful shutdown; I5061 runs
+  `serve_lifecycle`, `serve_in_use` and `mesh_lease_retirement` on both stacks.
+- **Build cost below the disk floor.** tokio and axum add compile time on a machine that is
+  often under 45 GiB; slices build through `majordomus offload` or CI, never by hand.
+- **The crate boundary is touched by two branches at once** (#3427 and I5059): resolved by
+  merging the allow-lists in whichever lands second.

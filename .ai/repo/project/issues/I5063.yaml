@@ -1,0 +1,39 @@
+id: I5063
+milestone: the-server-runs-on-an-async-stack
+title: "One WebSocket hub: a client subscribes to, unsubscribes from and resumes topics on one /events socket, and a lagging client never slows another"
+slug: one-websocket-hub
+priority: p1
+profile: deep-work
+parallel_safe: false
+objective: "On axum, /events becomes a bidirectional hub: the server reads client frames (subscribe, unsubscribe, resume with a cursor per topic) as well as the URL protocol of ADR 0033 and follow.rs, which stays valid; each topic (executions, blackboard, monitor signals) is a tokio broadcast channel fed by one blocking forwarder from its existing std::sync::mpsc producer; each connection has a bounded queue, and a client that lags is sent stream.lagged with the cursor to resume from."
+why: "ADR 0247 decision 3. ADR 0033 made the channel one-way only because tiny_http's upgrade cannot be split; with that constraint gone, one socket per page can carry every stream it needs, and holding streams stops costing a thread each. This is what I2981, I2982, I2998 and I3219 (the live board, monitor and Observatory) need to scale."
+current_state: "/events is one-way: the subscription is the request target, client frames are drained and ignored (http/ws.rs, http/events.rs, http/follow.rs); one thread per open stream."
+desired_state: "apps/majordomus-cli/src/http/hub.rs owns topics, connections and backpressure; the old URL protocol and frame shapes are unchanged for existing clients; a test opens 1024 idle subscribers on one process and the thread count stays bounded by the runtime's workers plus the forwarders."
+scope:
+  - "apps/majordomus-cli/src/http/hub.rs"
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/http/follow.rs"
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/tests/cov_runtime_b_http_channel.rs"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "docs/EXECUTIONS.md"
+  - ".ai/repo/project/issues/I5063.yaml"
+non_scope:
+  - "New topics derived from capability declarations: I5065"
+  - "Browser and terminal clients: I5066, I5067"
+acceptance_criteria:
+  - "Every existing /events URL form (execution, after, follow=blackboard, frames, for, sources, checkouts) answers the same frames on axum as on tiny_http"
+  - "On one socket a client subscribes to two topics, unsubscribes from one and resumes the other from a cursor after a reconnect, without a gap or a duplicate"
+  - "A client that stops reading is sent stream.lagged and dropped at its bound while another client on the same topic receives every frame on time"
+  - "1024 idle subscribers hold no more than the runtime's worker threads plus one forwarder per topic"
+  - "docs/EXECUTIONS.md documents the client frames and the lag rule"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test cov_runtime_b_http_channel --test http_stacks"
+evidence_required:
+  - "hub_subscribe_resume_lag"
+depends_on:
+  - I5061
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+created_at: 2026-12-05
+updated_at: 2026-12-05

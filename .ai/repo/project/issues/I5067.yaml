@@ -1,0 +1,37 @@
+id: I5067
+milestone: the-server-runs-on-an-async-stack
+title: "The terminal and the CLI followers read the hub: mesh top, majordomus tui and monitor --follow subscribe over a sync WebSocket client instead of polling"
+slug: terminal-and-cli-follow-the-hub
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics of the checkout's server and hands frames to the TUI's bounded sync_channel (I5042, I5044) and to majordomus monitor --follow and --until; with no server reachable they fall back to today's in-process read and say so."
+why: "The owner's \"cli\" and the TUI intent the-majordomus-tui-is-a-derived-surface (I5044: views fed live by the event stream). monitor --follow busy-polls at 70-100 % of a core per process (observed 2026-10-24), which a subscription removes."
+current_state: "monitor --follow polls; mesh top reads mesh.overview on a timer (PR #3427); majordomus tui is planned (I5043, I5044) with a live feed of its own."
+desired_state: "mesh top, majordomus tui and monitor --follow subscribe to the hub and redraw on frames; idle CPU of monitor --follow is under 1 % of a core; the fallback is visible."
+scope:
+  - "apps/majordomus-cli/src/commands/monitor.rs"
+  - "apps/majordomus-cli/src/monitor/mod.rs"
+  - "apps/majordomus-cli/src/http/client_ws.rs"
+  - "apps/majordomus-cli/tests/monitor_follow_ws.rs"
+  - "docs/MONITOR.md"
+  - ".ai/repo/project/issues/I5067.yaml"
+non_scope:
+  - "The TUI's screens and renderer (I5042-I5046); this slice gives them the feed and wires mesh top once #3427 has landed"
+acceptance_criteria:
+  - "monitor --follow against an axum server prints a signal within 1 s of its publication and uses under 1 % of a core while idle, measured over 60 s"
+  - "monitor --follow --until merged --match '#<pr>' exits on the event without polling"
+  - "With no reachable server, monitor --follow says it is reading in-process and still works"
+  - "A pseudo-terminal test of mesh top (or majordomus tui when I5044 has landed) redraws on a published frame"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test monitor_follow_ws"
+evidence_required:
+  - "cli_follows_the_hub"
+depends_on:
+  - I5065
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+traces:
+  - "https://github.com/korczis/prismatic-majordomus/pull/3427"
+created_at: 2026-12-05
+updated_at: 2026-12-05

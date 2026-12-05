@@ -1,0 +1,42 @@
+id: I5072
+milestone: the-server-runs-on-an-async-stack
+title: "tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary forbids them again"
+slug: tiny-http-is-removed
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "One release after I5070, delete the tiny_http stack: http/server.rs's tiny_http workers, http/ws.rs, http/deadline.rs's sweeper, the URL-only path of http/events.rs and http/follow.rs that only the old stack used, the --http-stack switch and MAJORDOMUS_HTTP_STACK; drop tiny_http from Cargo.toml and from scripts/ci/crate-boundary's allow-list (so it cannot come back unnoticed); every test runs on the one stack."
+why: "ADR 0142 and ADR 0247 decision 5: the repository keeps one HTTP stack; the owner's rule that a dead surface is deleted, not maintained."
+current_state: "Both stacks in the build; axum is the default (I5070)."
+desired_state: "One stack; the URL protocol of /events still answers (it is part of the hub's contract); the crate is smaller in lines and the binary carries one HTTP server."
+scope:
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/http/ws.rs"
+  - "apps/majordomus-cli/src/http/deadline.rs"
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/http/follow.rs"
+  - "apps/majordomus-cli/src/http/mod.rs"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/Cargo.toml"
+  - "apps/majordomus-cli/Cargo.lock"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "scripts/ci/crate-boundary"
+  - "docs/SURFACES.md"
+  - ".ai/repo/project/issues/I5072.yaml"
+non_scope:
+  - "Changing the /events URL protocol or any frame shape"
+acceptance_criteria:
+  - "cargo tree of the default build lists no tiny_http, and crate-boundary refuses it"
+  - "http/ws.rs does not exist and no test or document names --http-stack"
+  - "The whole suite and the production checks pass on the release that carries the removal"
+validation:
+  - "scripts/ci/crate-boundary"
+  - "bash test/run.sh"
+evidence_required:
+  - "one_http_stack"
+depends_on:
+  - I5070
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+created_at: 2026-12-05
+updated_at: 2026-12-05

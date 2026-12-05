@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "0bb400afddc0cc676124e8d051729a3b510decf4a960ed453108766a988aeb18",
+  "fingerprint": "0592afcfae3eb62876d4f54aad84a73f3133c3c587299514eb53209714d3696d",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7624,7 +7624,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 172
+          "objects": 173
         },
         {
           "name": "knowledge",
@@ -7905,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 780,
+        "mcp_resources": 781,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 777,
+        "objects": 778,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13790,15 +13790,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 122
+          "objects": 123
         },
         {
           "name": "issue",
-          "objects": 1416
+          "objects": 1430
         },
         {
           "name": "intent",
-          "objects": 48
+          "objects": 49
         },
         {
           "name": "gap",
@@ -14004,11 +14004,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1639,
+        "mcp_resources": 1655,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1636,
+        "objects": 1652,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17861,7 +17861,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (172)",
+        "title": "adr (173)",
         "features": [
           "knowledge"
         ]
@@ -17959,14 +17959,14 @@
       },
       {
         "id": "intent",
-        "title": "intent (48)",
+        "title": "intent (49)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1416)",
+        "title": "issue (1430)",
         "features": [
           "planning"
         ]
@@ -17987,7 +17987,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (122)",
+        "title": "milestone (123)",
         "features": [
           "planning"
         ]
@@ -19026,19 +19026,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4277,
+    "capabilities": 4294,
     "builtin": 240,
-    "declarative": 4037,
+    "declarative": 4054,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4095,
+    "mcp_resources": 4112,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4037,
+    "objects": 4054,
     "by_kind": {
-      "adr": 172,
+      "adr": 173,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -19054,11 +19054,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 48,
-      "issue": 1416,
+      "intent": 49,
+      "issue": 1430,
       "knowledge": 242,
       "mesh-declaration": 1,
-      "milestone": 122,
+      "milestone": 123,
       "moment": 38,
       "policy": 1,
       "profile": 4,

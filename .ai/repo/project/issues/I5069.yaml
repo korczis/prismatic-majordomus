@@ -1,0 +1,37 @@
+id: I5069
+milestone: the-server-runs-on-an-async-stack
+title: "The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile"
+slug: the-two-stacks-are-measured
+priority: p1
+profile: deep-work
+parallel_safe: true
+objective: "Carry out I2488's measurement now that both stacks exist: one bench target (system.http) times a cached JSON route, a server-rendered /ui screen, a streamed response and an MCP initialize on tiny_http and on axum, alone and with N idle WebSocket subscribers (N in 64, 256, 1024), and records p50, p95, p99, RSS, threads, binary size and release build time on a release build on an idle host; the result is committed under .ai/repo/benchmarks and budgets become benchmark policy."
+why: "ADR 0142 part 3 and I2488: the stack is chosen by measurement and the repository keeps one; ADR 0247 decision 1 says the default flips only on a recorded result that regresses no route's p95. The owner's \"best on the market\" is a claim, and a claim needs its evidence (rule project.no-claim-without-test)."
+current_state: "benches/routes.rs times routes on tiny_http only; no stream load; I2488 open since 2026-10-12."
+desired_state: "majordomus bench system.http --profile full runs both stacks; .ai/repo/benchmarks/rust holds the committed result; docs/PERFORMANCE.md shows it as a figure derived from that data; the budgets are policy keys checked by bench --check."
+scope:
+  - "apps/majordomus-cli/src/bench/system.rs"
+  - "apps/majordomus-cli/benches/routes.rs"
+  - ".ai/repo/benchmarks/rust"
+  - ".ai/repo/policy.yaml"
+  - "docs/PERFORMANCE.md"
+  - ".ai/repo/project/issues/I5069.yaml"
+non_scope:
+  - "Tuning: a regression found here is a new issue against the slice that caused it"
+acceptance_criteria:
+  - "One bench target times the same four routes on both stacks, with 0, 64, 256 and 1024 idle subscribers, and its result is committed with the commit, the host and the build profile"
+  - "The result states binary size and release build time for both"
+  - "docs/PERFORMANCE.md carries the comparison as a figure regenerated from the committed data, with a --check that refuses a stale figure"
+  - "Budgets for the axum stack are policy keys and majordomus bench --check refuses a run over them"
+validation:
+  - "majordomus bench system.http --profile quick --no-write"
+  - "majordomus bench --check"
+evidence_required:
+  - "http_stack_benchmark_results"
+depends_on:
+  - I5060
+  - I5063
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-move-is-measured"
+created_at: 2026-12-05
+updated_at: 2026-12-05

@@ -1,0 +1,41 @@
+id: I5061
+milestone: the-server-runs-on-an-async-stack
+title: "On axum, admission, read deadlines, origin and remote-caller rules, idle accounting and the lease probe are tower layers with the meaning they have today"
+slug: server-guards-are-tower-layers
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Carry every guard of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), the foreign-origin, DNS-rebinding and local-only-page refusals (I2151, ADR 0126, ADR 0220 decision 4), idle accounting of requests and open channels (I2131), the cheap liveness probe the lease asks (I2700) and graceful shutdown that unlinks the lease."
+why: "ADR 0247 decision 4 and its risks (the guards were built by I2131, I2151, I2156 and I2700): the move must not change who may read what, how a busy server answers, or when an idle server stops. Today some of these live inside Router::handle and some in http/server.rs and http/deadline.rs; on axum they become declared layers, applied per route group, testable on their own."
+current_state: "Admission, deadline and idle accounting are in http/server.rs and http/deadline.rs (tiny_http only); origin and remote rules are in Router::handle (both stacks through the I5059 fallback)."
+desired_state: "The axum stack carries the same guards as tower layers; the existing guard tests run against both stacks."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http/deadline.rs"
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/idle.rs"
+  - "apps/majordomus-cli/tests/http_busy_probe.rs"
+  - "apps/majordomus-cli/tests/http_slow_client.rs"
+  - "apps/majordomus-cli/tests/http_host.rs"
+  - "apps/majordomus-cli/tests/serve_in_use.rs"
+  - "apps/majordomus-cli/tests/serve_lifecycle.rs"
+  - "apps/majordomus-cli/tests/mesh_lease_retirement.rs"
+  - ".ai/repo/project/issues/I5061.yaml"
+non_scope:
+  - "Changing any limit's value: the bound, deadlines and idle window keep their policy keys"
+acceptance_criteria:
+  - "http_busy_probe, http_slow_client, http_host, serve_in_use, serve_lifecycle and mesh_lease_retirement pass on both stacks"
+  - "Past 64 concurrent handlers the axum stack answers 503 and still answers the probe"
+  - "A request from a foreign origin or a rebinding Host is refused on axum exactly as on tiny_http"
+  - "A clippy disallowed-methods list refuses std::thread::sleep and blocking std::sync::mpsc::Receiver::recv inside the axum module"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_busy_probe --test http_slow_client --test http_host --test serve_in_use --test serve_lifecycle"
+evidence_required:
+  - "guards_identical_on_both_stacks"
+depends_on:
+  - I5059
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+created_at: 2026-12-05
+updated_at: 2026-12-05

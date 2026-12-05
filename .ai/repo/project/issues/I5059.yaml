@@ -1,0 +1,48 @@
+id: I5059
+milestone: the-server-runs-on-an-async-stack
+title: "majordomus serve --http-stack axum answers every route through the existing router on tokio, and /events over axum's WebSocket"
+slug: axum-behind-a-switch
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, selectable with serve --http-stack axum (and MAJORDOMUS_HTTP_STACK=axum), that answers every route by handing the request to the existing transport-neutral http::Router::handle on spawn_blocking, and serves the /events live channel over axum's WebSocket from the same execution store subscription. tiny_http stays the default."
+why: "Owner order of 2026-12-05 (intent the-server-is-an-async-web-server-with-websockets-and-routes): rewrite progressively onto a best-in-class async web server with WebSockets and routes, in small validated slices. The router is already transport-neutral (http/router.rs: Request in, Response out) and tiny_http is reached only in http/server.rs, so the first slice is an adapter, not a second router; it proves the runtime, the boundary amendment and the build of every release target before any route moves."
+current_state: "tiny_http 0.12 is the only stack (http/server.rs: 4 accept threads, a thread per request up to 64); /events is the hand-written one-way WebSocket of http/ws.rs; scripts/ci/crate-boundary forbids an async runtime (ADR 0032)."
+desired_state: "apps/majordomus-cli/src/http/axum.rs binds, serves and stops an axum server; every request goes through one fallback handler that converts to http::Request, runs Router::handle on spawn_blocking behind a semaphore of MAX_HANDLERS, and converts back; the /events upgrade is axum's WebSocket fed by ExecutionStore::subscribe through one blocking forwarder; the server reports which stack it runs (server status and the home page); crate-boundary allows exactly the server crates ADR 0247 decision 6 names; every release target (macOS, Linux musl, cross) still builds in CI."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/mod.rs"
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/Cargo.toml"
+  - "apps/majordomus-cli/Cargo.lock"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "scripts/ci/crate-boundary"
+  - ".ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md"
+  - "docs/SURFACES.md"
+  - ".ai/repo/project/issues/I5059.yaml"
+non_scope:
+  - "Native axum routes for capabilities: I5060"
+  - "Admission, deadline and origin rules as tower layers: I5061 (this slice inherits them because every request still passes through Router::handle)"
+  - "Reading client frames on /events: I5063"
+acceptance_criteria:
+  - "majordomus serve --http-stack axum serves /, /openapi.json, /api/v1/live, one /api/v1 capability route, /ui and /cockpit with the same status and body as the tiny_http stack (tests/http_stacks.rs, both stacks in one run)"
+  - "A WebSocket client on /events?execution=<id> on the axum stack receives the same stream.ready and execution frames, in the same order, as on tiny_http, and a reconnect with after=<sequence> replays the gap"
+  - "Default behaviour is unchanged: without the switch the server is tiny_http and every existing HTTP test passes untouched"
+  - "scripts/ci/crate-boundary passes with the ADR 0247 allow-list and still refuses reqwest, ureq, openssl, native-tls, aws-lc and tokio-rustls (its case proves each refusal)"
+  - "Every release target builds in CI, and the binary size delta is recorded in the PR"
+  - "docs/SURFACES.md says how to select the stack and that tiny_http is the default"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_stacks"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_serve"
+  - "scripts/ci/crate-boundary"
+evidence_required:
+  - "routes_identical_on_both_stacks"
+  - "events_identical_on_both_stacks"
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+traces:
+  - "https://github.com/korczis/prismatic-majordomus/pull/3427"
+created_at: 2026-12-05
+updated_at: 2026-12-05

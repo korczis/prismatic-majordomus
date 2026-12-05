@@ -1,0 +1,31 @@
+id: the-server-is-an-async-web-server-with-websockets-and-routes
+title: "The Majordomus server is a best-in-class async web server with WebSockets and declared routes, rewritten progressively in small delivered slices"
+statement: "Owner, 2026-12-05 ~04:45Z (session 3f4395a9, verbatim): \"povoluji mio, tokio a pokrocile web servers, serde, etc, si uloz\"; \"projekt pokrocil, doba pokrocila, naopak prubezne prepisuj na best on the market async webserver with websockets, routes\"; \"integrate all issues / milestones / intents related to that\"; \"derive / infere / dynamic / generic surfaces\"; \"update all docs, all tooling, landing page, main page, app, rest, cli, ... everything .. you know ... walk an extra mile\"; \"nezapomen na prubezne \\\"/evolve\\\" a deliver often and validate, deliver and integrate in small chunks\"; \"split into small taksa / todo items\"; \"deliver efton\"; \"debrief after each sep\".\n\nWhat must become true: the Majordomus server (`majordomus serve`, the HTTP/MCP/UI/mesh surfaces) runs on a best-on-the-market async Rust web stack (tokio with an established router and WebSocket support such as axum), with every route derived from the canonical capability registry (no hand-written route table, ADR 0004), realtime streams over WebSockets for the UI, the Cockpit, the TUI and the mesh monitor, and the same constant-time telemetry read (I5057) behind every projection. The rewrite is progressive: each slice is a small PR that keeps every existing route, test and client working, is integrated, released, deployed to majordomus.dev and verified before the next one; the crate boundary of ADR 0032 is amended for it. Every related issue, milestone and intent is linked to this intent; docs, tooling, the README landing, the site's main page, the app, REST, MCP and CLI documentation are updated in the slice that changes them; lessons are folded by /evolve after slices; and the owner receives a debrief after each step."
+invariants:
+  - "Every route, OpenAPI operation and WebSocket topic is derived from the capability registry or the native-surface table; none is written by hand (ADR 0004)"
+  - "Each slice keeps every existing route, test and client working, and is landed, released, deployed and debriefed before the next one starts"
+  - "The default build carries one HTTP stack at every release (ADR 0142)"
+non_goals:
+  - "Making capability handlers or the execution store async in this milestone"
+  - "An HTTP client library or an async TLS stack in the crate"
+milestones:
+  - "the-server-runs-on-an-async-stack"
+satisfaction:
+  - id: the-routes-are-derived-and-identical
+    criterion: "On the axum stack, every route the registry and the native-surface table declare answers with the same status and body as on tiny_http, and the axum router's path set equals the OpenAPI path set (I5059, I5060, I5062; planned proof: apps/majordomus-cli/tests/http_stacks.rs, which I5059 adds and whose first commit flips this criterion to evidence: test)"
+    evidence: command
+    ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
+  - id: one-websocket-carries-every-live-stream
+    criterion: "One WebSocket connection subscribes to, unsubscribes from and resumes any derived topic (executions, blackboard, monitor, dashboard.overview, mesh.overview), and /ui, the Cockpit, the TUI and monitor --follow use it, proven in a real browser and a pseudo-terminal (I5063-I5067; planned proof: the hub tests in apps/majordomus-cli/tests/http_stacks.rs, the Playwright case I5066 allocates, and apps/majordomus-cli/tests/monitor_follow_ws.rs)"
+    evidence: command
+    ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
+  - id: the-move-is-measured
+    criterion: "A committed benchmark times the same routes and 64/256/1024 idle subscribers on tiny_http and on axum, with commit, host and profile, and the default flips only on a result that regresses no route's p95 (I5069, I5070; planned proof: majordomus bench --check over the committed result under .ai/repo/benchmarks/rust)"
+    evidence: command
+    ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
+  - id: production-serves-axum-and-tiny-http-is-gone
+    criterion: "The hosted hub and every enrolled node's hub serve a release built on axum, verified in a real browser, and the default build carries no tiny_http and no hand-written WebSocket (I5070, I5072; planned proof: majordomus served reading http_stack and the commit from each deployment, the production Playwright checks of the release, and scripts/ci/crate-boundary refusing tiny_http)"
+    evidence: command
+    ref: "majordomus intent explain the-server-is-an-async-web-server-with-websockets-and-routes"
+created_at: 2026-12-05
+updated_at: 2026-12-05

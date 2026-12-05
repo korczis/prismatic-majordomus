@@ -1,0 +1,39 @@
+id: I5066
+milestone: the-server-runs-on-an-async-stack
+title: "/ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, and say reconnecting and resume after a dropped connection"
+slug: ui-and-cockpit-follow-one-socket
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Move share/ui/socket.js and share/cockpit/socket.js to the hub's subscribe protocol: one socket per page, a subscription per live panel derived from the panel's declared capability and its stream topic, per-topic cursors kept across reconnects, an exponential backoff with a visible reconnecting state, and a fallback to the URL protocol against a server still on tiny_http."
+why: "The owner's \"app\" in intent the-server-is-an-async-web-server-with-websockets-and-routes and ADR 0142 (no screen waits for a source: one subscription tells the page which readings changed). Today each live page opens its own one-way stream per concern; the dashboard, the board, the monitor and the mesh page each hold separate sockets and some still poll (I2982)."
+current_state: "socket.js in /ui and in the Cockpit open one one-way /events URL per concern; pages that are not wired poll."
+desired_state: "Every live /ui and Cockpit page opens one socket and subscribes per panel; the published Pages snapshot (I2483, I2495) still renders with no server and no socket."
+scope:
+  - "share/ui/socket.js"
+  - "share/cockpit/socket.js"
+  - "apps/majordomus-cli/src/ui/dashboard.rs"
+  - "apps/majordomus-cli/src/ui/peers.rs"
+  - "apps/majordomus-cli/src/ui/mesh.rs"
+  - "apps/majordomus-cli/src/cockpit/monitor.rs"
+  - "docs/MAJORDOMUS_UI.md"
+  - "docs/COCKPIT.md"
+  - ".ai/repo/project/issues/I5066.yaml"
+non_scope:
+  - "Redesigning any page: markup stays on Flowbite Pro as it is"
+acceptance_criteria:
+  - "A real-browser Playwright case opens /ui (dashboard, peers, mesh) and /cockpit/monitor on the axum stack, sees exactly one WebSocket per page, sees a panel change after its topic is published, forces a disconnect, sees reconnecting, then the current state without a reload and without a duplicated row"
+  - "The same pages work unchanged against the tiny_http stack (URL-protocol fallback)"
+  - "The published /ui and /cockpit snapshots on majordomus.dev render and pass their privacy gates (I3432) after the change"
+  - "Every line of socket.js the change adds is run by the browser case (V8 coverage)"
+validation:
+  - "the Playwright case allocated at start (scripts/case-numbers next), run by test/run.sh"
+  - "scripts/pages verify against the published copy"
+evidence_required:
+  - "ui_follows_one_socket"
+depends_on:
+  - I5065
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+created_at: 2026-12-05
+updated_at: 2026-12-05

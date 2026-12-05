@@ -1,0 +1,36 @@
+id: I5060
+milestone: the-server-runs-on-an-async-stack
+title: "On axum, every capability route is an axum route generated in one loop over the registry's HTTP exposures"
+slug: capability-routes-are-generated-axum-routes
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. Nothing is written per route."
+why: "ADR 0004 and ADR 0247 decision 2 (and I0916, the smoke suite derived from the route registry): routes are projections of the canonical capability! declarations. Native routing is what lets later slices put per-route layers (admission slots, compression, mesh slots) on a route by its declaration instead of by string matching inside Router::handle."
+current_state: "After I5059 every request on axum passes through one fallback to Router::handle, which matches /api/v1 paths at run time (http/router.rs fn capability)."
+desired_state: "The axum router is generated from the registry and the native-surface table at construction; the fallback answers only what the table does not route (static directories). A differential test enumerates every HTTP-exposed capability and every native surface and asserts equal status, content type and body on both stacks for a declared example input."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http/surfaces.rs"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "docs/SURFACES.md"
+  - ".ai/repo/project/issues/I5060.yaml"
+non_scope:
+  - "Changing any capability's path, method, input or output"
+  - "The OpenAPI document's derivation: I5062"
+acceptance_criteria:
+  - "No /api/v1 path or method literal exists in the axum module; a test refuses one"
+  - "Every HTTP-exposed capability in the registry answers on axum with the same status and body as on tiny_http for its declared example input"
+  - "A capability added to the registry is served on axum without any edit under apps/majordomus-cli/src/http (proven by a test registry with one extra capability)"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_stacks"
+  - "bin/majordomus-cli generate --check"
+evidence_required:
+  - "routes_identical_on_both_stacks"
+depends_on:
+  - I5059
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+created_at: 2026-12-05
+updated_at: 2026-12-05
