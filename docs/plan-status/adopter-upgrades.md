@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 19/31 | 7 | 5 | 0 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
+| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 20/31 | 6 | 5 | 0 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
 
 ## Issues
 
@@ -30,7 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I1996](https://majordomus.dev/plan/i1996/) | DONE | 0 | — | doctor does not fail an adopter on a check written for this repository |
 | [I1998](https://majordomus.dev/plan/i1998/) | DONE | 0 | — | A health command in an unsupervised repository does not exit 0 |
 | [I1999](https://majordomus.dev/plan/i1999/) | READY | 0 | — | A tracked file a hook regenerates does not refuse a task that never touched it |
-| [I2106](https://majordomus.dev/plan/i2106/) | READY | 0 | — | The installer installs a Linux build this machine's C library can load |
+| [I2106](https://majordomus.dev/plan/i2106/) | DONE | 0 | — | The installer installs a Linux build this machine's C library can load |
 | [I2464](https://majordomus.dev/plan/i2464/) | DONE | 0 | — | A path that holds a space is one path to the scope doctrine |
 | [I2491](https://majordomus.dev/plan/i2491/) | DONE | 0 | — | A personal layer changes nothing shared: init --personal and install.sh --personal keep the layer one person's own, verify it, and --shared hands it to the team |
 | [I2849](https://majordomus.dev/plan/i2849/) | DONE | 0 | — | release next raises from the trunk the repository names, never from a branch name written in the tool |
@@ -55,7 +55,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I1997; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares share/skeleton with I1999; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I2059; they may not run concurrently |
-| WARN | `scope_conflict` | `I1980` | shares share/install with I2106; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares share/skeleton with I2148; they may not run concurrently |
@@ -322,7 +321,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I1997; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares lib/finish.sh with I1999; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I2059; they may not run concurrently |
-| WARN | `scope_conflict` | `I1990` | shares test/cases with I2106; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares docs/CLI.md with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares share/skeleton with I2148; they may not run concurrently |
@@ -537,7 +535,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2059; they may not run concurrently |
-| WARN | `scope_conflict` | `I1999` | shares test/cases with I2106; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |
@@ -826,34 +823,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5052; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2114; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2115; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2148; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2350; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2720; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2723; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I2826; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2918; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I2919; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares site/static/install.sh with I3005; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares test/cases/1017_the_installer_installs_what_the_libc_can_load.sh with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I2106` | shares share/install/install.sh.in with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4416; they may not run concurrently |

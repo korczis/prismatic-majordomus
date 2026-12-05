@@ -317,7 +317,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `deploy/gigalixir/bin/compile` | `deployment` | text | 432 | `ec41143398e3794a` |
 | `deploy/gigalixir/bin/detect` | `deployment` | text | 345 | `60601c82b8b7adb3` |
 | `deploy/gigalixir/bin/release` | `deployment` | text | 354 | `1a9af0500bbe3fc3` |
-| `docs/INSTALL.md` | `install-guide` | markdown | 17163 | `1190c9cc06bfe39b` |
+| `docs/INSTALL.md` | `install-guide` | markdown | 18397 | `917be27c13756cb2` |
 | `docs/generated/artifacts.json` | `artifacts` | json | — | — (this file) |
 | `docs/generated/artifacts.md` | `artifacts` | markdown | — | — (this file) |
 | `docs/generated/artifacts.yaml` | `artifacts` | yaml | — | — (this file) |
@@ -338,8 +338,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `a990b4054675f546` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
-| `docs/generated/entities.json` | `entities` | json | 754251 | `559fa28752b3e019` |
-| `docs/generated/graph.json` | `graph` | json | 7154441 | `0eae10368d6df068` |
+| `docs/generated/entities.json` | `entities` | json | 754251 | `703bfcf29b7888a4` |
+| `docs/generated/graph.json` | `graph` | json | 7157334 | `8e11e9260336c16e` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -469,10 +469,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `25940dc11ce75c83` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 900209 | `6c349bc1c34a0bd8` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `be932c0f9381f454` |
-| `site/data/registry/product.json` | `site-product` | json | 793647 | `535b01548c025814` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9594437 | `08df89d4d424b8ea` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 901176 | `4ac803bd77c3c941` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `7a0225d06a739270` |
+| `site/data/registry/product.json` | `site-product` | json | 794737 | `1b86862ee446cbd9` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9596029 | `14112587c4e947e7` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |
