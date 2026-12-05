@@ -95,7 +95,7 @@ read_jq() { jq -r "$2" "$3" > "$1" 2> "$1.err" || cannot "jq could not read ${3#
 # ------------------------------------------------------------------- placed: every capability
 read_jq "$found.modules" '.registry.modules[] | select(.source == "builtin") | .id' "$REGISTRY"
 read_jq "$found.placed" '.features[] | select(.status == "stable") | .module_refs[]? | .id' "$PRODUCT"
-sort -u -o "$found.modules" "$found.modules"; sort -u -o "$found.placed" "$found.placed"
+LC_ALL=C sort -u -o "$found.modules" "$found.modules"; LC_ALL=C sort -u -o "$found.placed" "$found.placed"
 capabilities=$(wc -l < "$found.modules" | tr -d ' ')
 [ "$capabilities" -gt 0 ] || cannot "${REGISTRY#"$ROOT"/} declares no capability module of source builtin"
 if [ "$site_only" = 0 ]; then
@@ -162,7 +162,7 @@ while IFS="$US" read -r id route tests unverified docs rules; do
 done < "$found.rows"
 
 # -------------------------------------------------------------------------------- the verdict
-cut -f1 "$found" | sort -u > "$found.keys"
+cut -f1 "$found" | LC_ALL=C sort -u > "$found.keys"
 if [ "$write" = 1 ]; then
   { echo "# Findings of scripts/ci/existence-check that stood when rule"
     echo "# project.a-capability-exists-only-when-all-four-legs-hold arrived: the backlog."
@@ -174,7 +174,7 @@ if [ "$write" = 1 ]; then
   exit 0
 fi
 # exemptions: comments and blank lines dropped, trailing whitespace and CR trimmed
-clean_list() { grep -v '^#' | sed -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u; }
+clean_list() { grep -v '^#' | sed -e 's/[[:space:]]*$//' -e '/^$/d' | LC_ALL=C sort -u; }
 : > "$found.base"
 [ "$strict" = 1 ] || [ ! -f "$BASELINE" ] || clean_list < "$BASELINE" > "$found.base"
 
@@ -185,7 +185,7 @@ while IFS="$(printf '\t')" read -r key why; do
   else
     printf 'FAIL existence  %s: %s\n' "$key" "$why"; fails=$((fails+1))
   fi
-done < <(sort "$found")
+done < <(LC_ALL=C sort "$found")
 if [ "$site_only" = 0 ]; then
   while IFS= read -r key; do
     printf 'FAIL existence  %s: stale exemption, the finding no longer stands; remove the line from %s\n' \
