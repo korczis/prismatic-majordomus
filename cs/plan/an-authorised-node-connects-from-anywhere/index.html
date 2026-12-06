@@ -193,7 +193,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </dl>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Problém</h2>
-  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Dva důvěryhodné uzly Majordomu spolupracují, ať sdílejí LAN, tailnet, nebo ani jedno, samy zvolí funkční cestu, přepnou na relay, když přímá cesta neexistuje, a každá plocha ukazuje používanou cestu a proč byla zvolena. Navrženo v ADR 0202 (Mesh směruje práci na identitu, nikdy na adresu, a vybírá z prověřených přenosů místo implementace NAT traversal); ADR 0203 (GitHub Pages jsou podepsaná bootstrap kotva meshe, nikdy jeho signalizační kanál) (navrženo; nemá žádnou autoritu, dokud ho vlastník nepřijme). Zdroje: chatgpt-majordomus:c237#5, chatgpt-majordomus:c279#7, chatgpt-majordomus:c282#2.</p>
+  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. Proposed in ADR 0202 (The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal); ADR 0203 (GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel) (both accepted by the owner on 2026-12-05, knowledge record owner-accepts-the-connectivity-decisions-2026-12-05). Sources: chatgpt-majordomus:c237#5, chatgpt-majordomus:c279#7, chatgpt-majordomus:c282#2.</p>
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Výsledek</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Dva důvěryhodné uzly Majordomus spolupracují, ať sdílejí LAN, tailnet, nebo ani jedno, samy zvolí funkční cestu, při neexistenci přímé cesty se vrátí k relay a každé rozhraní ukazuje používanou cestu a proč byla zvolena.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Aktuální stav</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Jeho úkoly rozšiřují existující milníky; viz zdůvodnění každého úkolu.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Cílový stav</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Každé kritérium záměru nese zde některý úkol a dokazuje ho jeho test.</p>
 
@@ -360,7 +360,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
+  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show an-authorised-node-connects-from-anywhere</code>.</p>
 </div>
 
 </div>
@@ -410,16 +410,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/81f2771eba776d65fd1aa0adfc05dcb6397cce9c" class="font-mono underline">81f2771</a> · inputs <span class="font-mono">a55f3527b26f</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/acdc602f6a8d11f6d6956e8c363168aa322239ca" class="font-mono underline">acdc602</a> · inputs <span class="font-mono">9379fea8ab6c</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

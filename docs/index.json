@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "81f2771eba776d65fd1aa0adfc05dcb6397cce9c",
+  "commit": "acdc602f6a8d11f6d6956e8c363168aa322239ca",
   "source_version": "1.5.0",
-  "registry_fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969"
+  "registry_fingerprint": "8744898d772774c30870f9c1ac985ebfe32122f3e71853c2b29de1e258c42def"
  },
  "counts": {
-  "pages": 6944,
-  "capabilities": 4291,
+  "pages": 6950,
+  "capabilities": 4295,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4109,
+  "mcp_resources": 4113,
   "modules": 97
  },
  "kinds": [
@@ -22,7 +22,7 @@
    "route": "/adrs/",
    "title": "Decisions",
    "reason": null,
-   "count": 173
+   "count": 174
   },
   {
    "kind": "application",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1426
+   "count": 1428
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 242
+   "count": 243
   },
   {
    "kind": "mesh-declaration",
@@ -1896,6 +1896,15 @@
    "section": "Decisions"
   },
   {
+   "route": "/adrs/adr-0251/",
+   "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+   "description": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+   "kind": "adr",
+   "id": "majordomus://adr/adr-0251",
+   "source": ".ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+   "section": "Decisions"
+  },
+  {
    "route": "/applications/",
    "title": "Applications",
    "description": "Where it fits, and where it does not. Every entry declares both, because a catalogue that only lists fits is not a description.",
@@ -3255,6 +3264,12 @@
    "route": "/cs/adrs/adr-0246/",
    "title": "The mesh decides by consensus; the owner is asked only what no record allows",
    "description": "The mesh decides by consensus; the owner is asked only what no record allows",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/adrs/adr-0251/",
+   "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+   "description": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17205,6 +17220,18 @@
    "route": "/cs/plan/i5079/",
    "title": "I5079 — A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
    "description": "A first-time visitor who asks \\\"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\\\" follows the homepage's existing mesh section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \\\"Which situation is yours?\\\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5097/",
+   "title": "I5097 — A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub",
+   "description": "Serve a static browser client from Pages that reads the signed bootstrap manifest, signals through a trusted hub's https WebSocket (the Gigalixir hub first), and opens a WebRTC data channel to an authenticated node behind NAT, with STUN and short-lived TURN credentials from Cloudflare Realtime; the link names its path (direct or relayed through TURN), and web sign-in decides what the browser may read or do.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5098/",
+   "title": "I5098 — A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL",
+   "description": "Add a cloudflare-tunnel provider to the deployment model: a deployment object names the host, the local origin (address and port), the public hostname under a Cloudflare zone, the Access policy reference and the health URL; majordomus plans and, with --apply, ensures by name and idempotently the remote-managed tunnel, its ingress, the proxied CNAME and the Access application through the Cloudflare API (token from the environment, never a file), installs or checks cloudflared as a service of the host, and deployments observed reads the public URL and judges the served commit.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35862,6 +35889,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5097/",
+   "title": "I5097 — A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub",
+   "description": "Serve a static browser client from Pages that reads the signed bootstrap manifest, signals through a trusted hub's https WebSocket (the Gigalixir hub first), and opens a WebRTC data channel to an authenticated node behind NAT, with STUN and short-lived TURN credentials from Cloudflare Realtime; the link names its path (direct or relayed through TURN), and web sign-in decides what the browser may read or do.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5098/",
+   "title": "I5098 — A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL",
+   "description": "Add a cloudflare-tunnel provider to the deployment model: a deployment object names the host, the local origin (address and port), the public hostname under a Cloudflare zone, the Access policy reference and the health URL; majordomus plans and, with --apply, ensures by name and idempotently the remote-managed tunnel, its ingress, the proxied CNAME and the Access application through the Cloudflare API (token from the environment, never a file), installs or checks cloudflared as a service of the host, and deployments observed reads the public URL and judges the served commit.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39917,7 +39956,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 81f2771eba776d65fd1aa0adfc05dcb6397cce9c: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit acdc602f6a8d11f6d6956e8c363168aa322239ca: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
