@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: integrator
-version: 8
+version: 9
 title: Take finished work to a verified master
 description: Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.
 status: active
@@ -150,8 +150,25 @@ when its own pre-push judgement passed, not when it is committed:
   died at build. Fixed by #2959 and #2960; the same failure on four tops was the evidence.
 - **Read the red job, not the fan-ins.** A pull request's run that is not an
   `integration/*` branch cancels itself at its first red ("a failed branch run ends here"),
-  so every other shard then reads `cancelled`. The job to read is the one with a failed step:
-  `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length > 0) | .name'`.
+  so every other shard then reads `cancelled`, and so can the job that failed, because the
+  cancel lands while it is still running. The red is a failed step, whatever its job's
+  conclusion says. Read every job of one named attempt by its steps:
+  `gh run view <id> --attempt <n> --json jobs --jq '.jobs[] | . as $j | .steps[] | select(.conclusion == "failure") | "\($j.name) [\($j.conclusion)] :: \(.name)"'`.
+  Name the attempt. Without it the read is of the newest attempt, and a rerun that is still
+  queued holds no step, so the red of the attempt before it reads as nothing. Run
+  47635150849 on 2026-12-06: attempt 2's `coverage` job read `cancelled` and held two failed
+  steps ("Text file busy (os error 26)"); with attempt 3 queued, the unqualified query
+  answered `[]`. Prefer `gh run view` to the REST list `actions/runs/<id>/jobs`, which
+  returns 30 jobs a page while a validate run has up to 43. An empty answer means "no gate
+  refused" only once every job of that attempt has completed. The `ci` verdict lists each
+  selected gate as cancelled and names no step; I5105 owes a run that names its own red.
+- **A conflicting head has no validate run.** GitHub starts no `pull_request` workflow for
+  a pull request it calls CONFLICTING (DIRTY). A push to such a head starts only `pr-meta`
+  (`pull_request_target`, which runs on the base), and the checks the page shows belong to an
+  older head. #3508's head a3f1ea1961f0 had three runs on 2026-12-06, all of them `pr-meta`.
+  So no checks on a DIRTY head is neither a pass nor a stuck queue. Bring master in first
+  (`prs repair <n>` when the relation is `behind`, the owner's merge when it is
+  `conflicting`), then read the run of the new head.
 - **Run what the budget leaves out when a record is renamed.** `run-plan --before-push`
   runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
   120 s (`.ai/repo/ci/structure-durations.tsv`), so core-check and knowledge-nodes are

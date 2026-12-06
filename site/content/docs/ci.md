@@ -458,6 +458,28 @@ and a dispatch are never cancelled this way: the trunk's remaining jobs are the 
 its other lanes. Read a failed job's log through the jobs API (`gh run view --job <id> --log`)
 rather than waiting for the run. Case 3019 holds every job to it (I2664).
 
+The cancel hides the red it answers. It lands while the failed job is still running, so that
+job reads `cancelled` like every other, and the `ci` verdict lists each selected gate as "its
+job reported cancelled" without naming a step. Attempt 2 of run 47635150849 (2026-12-06) had
+43 jobs: 31 cancelled, 8 passed, 3 skipped, and one failure, `ci` itself. The red was two
+failed steps of `coverage`, a job that read `cancelled`: a test failed on "Text file busy (os
+error 26)", and `scripts/rust-coverage` exited 12. So the red is read by its steps, for one
+named attempt:
+`gh run view <id> --attempt <n> --json jobs` lists every job with its steps. Without
+`--attempt`, the newest attempt is read, and a rerun that is still queued has no steps, so it
+answers nothing. The REST list `actions/runs/<id>/jobs` returns 30 jobs a page. Until the run
+names its red itself (I5105), the integrator skill's "Read the red job" is the procedure.
+
+A pull request that GitHub calls CONFLICTING (DIRTY) gets no run of this workflow at all.
+GitHub starts no `pull_request` workflow while it cannot compute the merge commit. A push to
+such a head starts only `pr-meta`, whose `pull_request_target` event runs on the base. The
+checks the pull request shows are an older head's, or none. #3508's head a3f1ea1961f0 had
+three runs on 2026-12-06, all of them `pr-meta`. In this repository that is the usual state,
+not a rare one: the forge cannot run the `merge=derived` driver, so nearly every landing
+makes the open pull requests CONFLICTING (see `docs/INTEGRATION.md`, "Repair").
+A missing verdict on such a head means master has not been merged in yet. It is not a queue
+or a pass.
+
 A run that reaches its plan for a head its pull request no longer has gives its runners back:
 the plan job's first step after the held-member yield reads the pull request's head and, when
 it moved, cancels its own run before any gate asks for a runner. That is not a newer commit

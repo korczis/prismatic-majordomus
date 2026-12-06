@@ -538,6 +538,15 @@ master, the third on the second's, and each says so with a `Stacked on #N` line 
 Every link's required checks run at the same time, each on a head that holds everything below
 it.
 
+Master enters a stack at its bottom link and nowhere else. The forge judges each link's
+mergeable state against that link's base branch, not against master, so a stack that has
+fallen behind shows as one DIRTY bottom with MERGEABLE links above it. Every check above the
+bottom then judges a tree without the current master. On 2026-12-06 the memory-benchmark stack
+#3401 → #3491 → #3499 → #3501 stood 63 commits behind master that way. While the bottom is
+CONFLICTING, no new validate run can start on it (`docs/CI.md`). A link that takes master directly
+stands on two bases and leaves the bottom conflicting. The relation that counts is the one
+`prs trains` prints for each link.
+
 | The link | Is |
 |---|---|
 | the lowest, with its checks passed | `ready`, `contains_master` |

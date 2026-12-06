@@ -78,7 +78,7 @@
       "title": "Evolve the repository's know-how",
       "description": "Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.",
       "status": "active",
-      "version": 6,
+      "version": 7,
       "tags": [
         "knowledge",
         "review",
@@ -101,7 +101,7 @@
         "a delivered change, and an announcement and a handover that name what moved"
       ],
       "path": ".ai/repo/skills/evolve/SKILL.md",
-      "sha256": "c2802628d277bb6ea0b4d3c7a3c940a7794fa014243bc14890a5b8031a4f1ed0",
+      "sha256": "15cc8cc47733f0dc48407a2dfcf13b77ec0364e9d169874db7579fa0699e86eb",
       "examples": [
         {
           "path": ".ai/repo/skills/evolve/examples/after-an-incident.md",
@@ -177,7 +177,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 8,
+      "version": 9,
       "tags": [
         "integration",
         "landing",
@@ -203,7 +203,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
+      "sha256": "35054d152cf819898fa5cb33b4ef48743bd90b92442a2ea914269c1d569e471a",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -354,7 +354,7 @@
       "title": "Bring a branch current by the cheapest safe strategy",
       "description": "Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "integration",
         "merge",
@@ -379,7 +379,7 @@
         "the head pushed, the run of the required check it started, and the queue read again afterwards"
       ],
       "path": ".ai/repo/skills/rebaser/SKILL.md",
-      "sha256": "f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9",
+      "sha256": "387a1190b90c6b276cfcc59baf9169a7b576ebd16a445b5faa379ffea046bd1a",
       "examples": [
         {
           "path": ".ai/repo/skills/rebaser/examples/a-link-behind-master.md",

@@ -1,0 +1,41 @@
+id: I5105
+milestone: a-change-is-judged-in-minutes
+title: "A self-cancelled validate run names the job and the step that ended it"
+slug: a-self-cancelled-run-names-its-red
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A pull request's validate run that cancelled itself at its first red (I2664) says, inside the run, which job and which step failed. The failed gate job writes '<job> / <step>' as an error annotation and at the top of its step summary before it cancels, and the ci job starts its log and summary with 'ended at its first red: <job> / <step>' before its verdict. On an integration/* top, which is never cancelled, both name that red as one of several."
+why: "The first-red cancel lands while the failed job is still running, so that job reads cancelled like every other, and the ci verdict lists each selected gate as 'its job reported cancelled' without naming a step. Workers keep taking such runs for outside cancellations, rerunning them, or reading an empty job list as 'no gate refused'. On 2026-10-15 the grand top's runs 38665445251 and 38667725668 were taken for outside cancellations twice. On 2026-12-06 attempt 2 of run 47635150849 (#3502) had 43 jobs, 31 of them cancelled and only ci failed, while the red was two failed steps of coverage, which read cancelled. The same day an evolve pull request (#3481) described run 47520628627 as 'every job cancelled with no failed step', yet its structure-b job holds the failed step 'the structure-b gates of the plan'. Every misread costs a rerun or a hunt, which is the queue wait a-change-is-judged-in-minutes#pr-verdict-within-five-minutes reports."
+current_state: "Measured at 81f2771eba7. validate.yml carries 23 steps named 'a failed branch run ends here', and none of them names the red; scripts/ci/verdict reads only the needs' results. The work was done once and never landed. Branch fix/a-self-cancelled-run-names-its-red (f6e4f4577d1 and 06b40c89419, 2026-10-15, record I2726, no pull request ever opened, built on the master of that day) adds scripts/ci/first-red, which reads the run's jobs through the API and never fails a job, the steps in validate.yml that call it, an inventory exemption, a paragraph of docs/CI.md and case 3054. Its I2726 record never reached master. The same id with other bytes also sits on the dead top integration/next-top-20261015, so this record takes a new id rather than reviving I2726's file and colliding with both."
+desired_state: "The objective holds on every pull request's validate. The work is revived from the branch with its bytes kept: master is merged in, or the commits are cut again onto master, the record is I5105 (I2726.yaml is dropped), and the case number is taken again through plan allocate. Reading the steps can never fail a job. A jobs listing that cannot be read is reported, not fatal. Before the shell script is kept as shell, the reviewer decides by ADR 0069 whether it stays a shell unit with an inventory exemption or becomes the verdict's own reading."
+scope:
+  - ".ai/repo/project/issues/I5105.yaml"
+  - ".github/workflows/validate.yml"
+  - "scripts/ci/first-red"
+  - "scripts/ci/verdict"
+  - ".ai/repo/automation/inventory.jsonl"
+  - "docs/CI.md"
+  - ".ai/repo/skills/integrator/SKILL.md"
+  - "test/cases/3019_a_failed_branch_run_cancels_itself.sh"
+non_scope:
+  - "The first-red cancel itself, its condition and its place as each job's last step (I2664, case 3019)"
+  - "The verdict's gate table"
+  - "Whether a run is rerun, which stays the landing seat's act"
+depends_on: []
+serves:
+  - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+acceptance_criteria:
+  - "A gate job that fails on a pull request annotates '<job> / <step> failed' and writes it to its step summary before its run is cancelled"
+  - "The ci job's log and summary start with 'ended at its first red: <job> / <step>' when a step failed in any job, a cancelled one included"
+  - "A jobs listing that cannot be read is reported, and fails neither the gate job nor the ci job"
+  - "The listing reads every job of the run's own attempt, past the REST API's page of 30"
+  - "The integrator skill's 'Read the red job' step points at the run's own naming once it exists"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+  - "bash test/run.sh 3019_a_failed_branch_run_cancels_itself 26_ci_wiring"
+evidence_required:
+  - "the case that drives first-red with jobs-API listings, and a validate run of the pull request that names its own red"
+created_at: 2026-12-06
+updated_at: 2026-12-06
