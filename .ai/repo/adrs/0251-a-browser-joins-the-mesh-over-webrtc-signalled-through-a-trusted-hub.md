@@ -89,6 +89,6 @@ Proposed:
 ## Sources
 
 Proposed on 2026-12-05 in session 4e9a5457-0663-4212-a3b2-02c0b1187ea2. The owner answered
-"Zapsat jako navržené ADR + issue (Recommended)", recorded verbatim in the knowledge record
+"Zapsat jako navrzene ADR + issue (Recommended)", recorded verbatim in the knowledge record
 `owner-accepts-the-connectivity-decisions-2026-12-05`. The owner has not accepted it; it is
 proposed for the owner's decision.

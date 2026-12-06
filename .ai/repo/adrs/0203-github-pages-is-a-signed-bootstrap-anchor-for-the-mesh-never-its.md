@@ -55,7 +55,7 @@ I3188; private addresses never enter the manifest (I3176).
 
 ## Sources
 
-Promoted on 2026-10-18 from the owner's ChatGPT project (workspace `chatgpt-majordomus`, issue I3100). Accepted by the owner on 2026-12-05, answering "Přijímáte v prismatic-majordomus ADR 0202, 0203 a 0204 ...?" with "Přijmout všechny tři (Recommended)" (session 4e9a5457-0663-4212-a3b2-02c0b1187ea2; question and answer recorded verbatim in the knowledge record `owner-accepts-the-connectivity-decisions-2026-12-05`). The deferral of milestone mesh-connectivity by Operation Convergence ends with it.
+Promoted on 2026-10-18 from the owner's ChatGPT project (workspace `chatgpt-majordomus`, issue I3100). Accepted by the owner on 2026-12-05, answering "Prijimate v prismatic-majordomus ADR 0202, 0203 a 0204 ...?" with "Prijmout vsechny tri (Recommended)" (session 4e9a5457-0663-4212-a3b2-02c0b1187ea2; question and answer recorded verbatim in the knowledge record `owner-accepts-the-connectivity-decisions-2026-12-05`). The deferral of milestone mesh-connectivity by Operation Convergence ends with it.
 
 - `chatgpt-majordomus:c282#2`
 

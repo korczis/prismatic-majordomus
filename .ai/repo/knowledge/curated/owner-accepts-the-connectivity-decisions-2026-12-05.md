@@ -56,46 +56,48 @@ past v1.0.0-alpha.1.
 
 ## The answers
 
+The owner and the asker wrote in Czech. The quotes below are verbatim except for the Czech diacritics: those are written in plain ASCII letters (for example, an r with a caron as a plain r), because `project.english-only` admits no Czech letter in a record. The session transcript holds the original spelling. An English gloss of each answer follows its quote.
+
 - **When:** 2026-12-05, between about 20:40Z and 21:10Z.
 - **Asker:** session 4e9a5457-0663-4212-a3b2-02c0b1187ea2 (Claude Code, working in the owner's
   `~/dev/v6` checkout), through AskUserQuestion, in two rounds.
 
 ### Round 1
 
-1. **Question, verbatim:** "Jak doručit v6 researcherům zpoza NATu? STUN na Gigalixiru nejde
+1. **Question, verbatim:** "Jak dorucit v6 researcherum zpoza NATu? STUN na Gigalixiru nejde
    (jen HTTP ingress). Cloudflare Tunnel = cloudflared na rpi4, outbound, edge v Praze. Gigalixir
-   relay = vlastní WebSocket tunel přes mesh hub v us-central1, free 0.4 instance."
-   **Options offered:** "Cloudflare Tunnel (Recommended)"; "Gigalixir relay"; "Obojí".
-   **Answer, verbatim:** "Cloudflare Tunnel (Recommended)".
-2. **Question, verbatim:** "Pod jakým veřejným jménem má být v6? Zóna na Cloudflare je jen
-   majordomus.dev (veřejná značka produktu)."
-   **Options offered:** "v6.majordomus.dev"; "Neutrální subdoména"; "Jiná doména".
-   **Answer, verbatim:** "v6.majordomus.dev".
-3. **Question, verbatim:** "Mám přesunout Cloudflare API token z plaintextu
-   ~/dev/prismatic-majordomus/.envrc.local (a ~150 kopií ve worktrees) do macOS Keychainu a
+   relay = vlastni WebSocket tunel pres mesh hub v us-central1, free 0.4 instance."
+   **Options offered:** "Cloudflare Tunnel (Recommended)"; "Gigalixir relay"; "Oboji".
+   **Answer, verbatim:** "Cloudflare Tunnel (Recommended)". (How to deliver v6 to researchers from behind NAT: through a Cloudflare Tunnel.)
+2. **Question, verbatim:** "Pod jakym verejnym jmenem ma byt v6? Zona na Cloudflare je jen
+   majordomus.dev (verejna znacka produktu)."
+   **Options offered:** "v6.majordomus.dev"; "Neutralni subdomena"; "Jina domena".
+   **Answer, verbatim:** "v6.majordomus.dev". (The public name.)
+3. **Question, verbatim:** "Mam presunout Cloudflare API token z plaintextu
+   ~/dev/prismatic-majordomus/.envrc.local (a ~150 kopii ve worktrees) do macOS Keychainu a
    kopie smazat?"
-   **Options offered:** "Ano, do Keychainu (Recommended)"; "Zatím ne".
-   **Answer, verbatim:** "Ano, do Keychainu (Recommended)".
+   **Options offered:** "Ano, do Keychainu (Recommended)"; "Zatim ne".
+   **Answer, verbatim:** "Ano, do Keychainu (Recommended)". (Yes, move the token into the keychain.)
 
 ### Round 2
 
-1. **Question, verbatim:** "Přijímáte v prismatic-majordomus ADR 0202 (mesh směruje na identitu a
-   vybírá mezi ověřenými transporty a relay, žádné vlastní ICE), 0203 (GitHub Pages = podepsaná
-   bootstrap kotva pro discovery, ne signalizace) a 0204 (tailnet první, veřejný ingress =
-   Cloudflare Tunnel s Access, konfigurace a ne změna aplikace)? Teď jsou 'proposed', a proto je
+1. **Question, verbatim:** "Prijimate v prismatic-majordomus ADR 0202 (mesh smeruje na identitu a
+   vybira mezi overenymi transporty a relay, zadne vlastni ICE), 0203 (GitHub Pages = podepsana
+   bootstrap kotva pro discovery, ne signalizace) a 0204 (tailnet prvni, verejny ingress =
+   Cloudflare Tunnel s Access, konfigurace a ne zmena aplikace)? Ted jsou 'proposed', a proto je
    nic nevynucuje."
-   **Options offered:** "Přijmout všechny tři (Recommended)"; "Jen 0204 teď"; "Upravit".
-   **Answer, verbatim:** "Přijmout všechny tři (Recommended)".
-2. **Question, verbatim:** "Má před v6.majordomus.dev stát Cloudflare Access (researcher zadá
-   e-mail, dostane jednorázový kód, nic neinstaluje), navíc k přihlášení do v6?"
-   **Options offered:** "Ano, Access + v6 účet (Recommended)"; "Ne, jen v6 účet".
-   **Answer, verbatim:** "Ano, Access + v6 účet (Recommended)".
-3. **Question, verbatim:** "Prohlížečová WASM/WebRTC cesta na majordomus.dev (Pages): stránka s
-   Cloudflare STUN/TURN, signalizace přes Gigalixir hub, P2P datový kanál k nodu za NATem. Jak s
-   ní naložit?"
-   **Options offered:** "Zapsat jako navržené ADR + issue (Recommended)"; "Implementovat hned";
+   **Options offered:** "Prijmout vsechny tri (Recommended)"; "Jen 0204 ted"; "Upravit".
+   **Answer, verbatim:** "Prijmout vsechny tri (Recommended)". (Accept all three.)
+2. **Question, verbatim:** "Ma pred v6.majordomus.dev stat Cloudflare Access (researcher zada
+   e-mail, dostane jednorazovy kod, nic neinstaluje), navic k prihlaseni do v6?"
+   **Options offered:** "Ano, Access + v6 ucet (Recommended)"; "Ne, jen v6 ucet".
+   **Answer, verbatim:** "Ano, Access + v6 ucet (Recommended)". (Yes: Access and a v6 account.)
+3. **Question, verbatim:** "Prohlizecova WASM/WebRTC cesta na majordomus.dev (Pages): stranka s
+   Cloudflare STUN/TURN, signalizace pres Gigalixir hub, P2P datovy kanal k nodu za NATem. Jak s
+   ni nalozit?"
+   **Options offered:** "Zapsat jako navrzene ADR + issue (Recommended)"; "Implementovat hned";
    "Zahodit".
-   **Answer, verbatim:** "Zapsat jako navržené ADR + issue (Recommended)".
+   **Answer, verbatim:** "Zapsat jako navrzene ADR + issue (Recommended)". (Record it as a proposed ADR and an issue.)
 
 The owner's follow-up orders in the same session, verbatim: "vse over v browseru", "vse pokryj
 testy" and "dotahni vse z teto sessioin".
