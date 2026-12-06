@@ -3,10 +3,10 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "8a8fc38046add587d2731800d5da1a48d9cb57fa424bdcf2be83d0dd9477ebe0",
+    "fingerprint": "cec65349c3f42f3a7750e92d7b6836b0c95b5be2dd8ca845a8144449f18c37a7",
     "summary": {
       "total": 4290,
       "builtin": 240,
@@ -54058,7 +54058,7 @@
                   "latency_ms",
                   "at"
                 ],
-                "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+                "description": "One dial attempt: the endpoint, the outcome, how long it took and when.\n\n```\nuse majordomus_cli::mesh::link::{AttemptOutcome, DialAttempt};\n\nlet attempt = DialAttempt { endpoint: \"192.0.2.1:8791\".into(), outcome: AttemptOutcome::Linked,\n    latency_ms: 4, at: \"2026-12-05T10:00:00Z\".into(), detail: None };\nlet json = serde_json::to_value(&attempt).unwrap();\nassert_eq!(json[\"outcome\"], \"linked\");\nassert!(json.get(\"detail\").is_none(), \"no detail, no field\");\n```"
               },
               "AttemptOutcome": {
                 "oneOf": [
@@ -54078,7 +54078,7 @@
                     "description": "Something answered and the link was refused (the detail names the code)."
                   }
                 ],
-                "description": "What one dial attempt at one endpoint came to."
+                "description": "What one dial attempt at one endpoint came to.\n\n```\nuse majordomus_cli::mesh::link::AttemptOutcome;\n\nassert_eq!(serde_json::to_value(AttemptOutcome::Unreachable).unwrap(), \"unreachable\");\n```"
               },
               "PathRule": {
                 "oneOf": [
@@ -54118,7 +54118,7 @@
                     "description": "No candidate answered, or none was live."
                   }
                 ],
-                "description": "The rule that put an endpoint first, as `mesh peers` names it."
+                "description": "The rule that put an endpoint first, as `mesh peers` names it.\n\n```\nuse majordomus_cli::mesh::link::PathRule;\n\nassert_eq!(serde_json::to_value(PathRule::Kept).unwrap(), \"kept\");\nassert_eq!(serde_json::to_value(PathRule::Unreached).unwrap(), \"unreached\");\n```"
               },
               "RefusedView": {
                 "type": "object",
@@ -58940,7 +58940,7 @@
                   "latency_ms",
                   "at"
                 ],
-                "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+                "description": "One dial attempt: the endpoint, the outcome, how long it took and when.\n\n```\nuse majordomus_cli::mesh::link::{AttemptOutcome, DialAttempt};\n\nlet attempt = DialAttempt { endpoint: \"192.0.2.1:8791\".into(), outcome: AttemptOutcome::Linked,\n    latency_ms: 4, at: \"2026-12-05T10:00:00Z\".into(), detail: None };\nlet json = serde_json::to_value(&attempt).unwrap();\nassert_eq!(json[\"outcome\"], \"linked\");\nassert!(json.get(\"detail\").is_none(), \"no detail, no field\");\n```"
               },
               "AttemptOutcome": {
                 "oneOf": [
@@ -58960,7 +58960,7 @@
                     "description": "Something answered and the link was refused (the detail names the code)."
                   }
                 ],
-                "description": "What one dial attempt at one endpoint came to."
+                "description": "What one dial attempt at one endpoint came to.\n\n```\nuse majordomus_cli::mesh::link::AttemptOutcome;\n\nassert_eq!(serde_json::to_value(AttemptOutcome::Unreachable).unwrap(), \"unreachable\");\n```"
               },
               "PathRule": {
                 "oneOf": [
@@ -59000,7 +59000,7 @@
                     "description": "No candidate answered, or none was live."
                   }
                 ],
-                "description": "The rule that put an endpoint first, as `mesh peers` names it."
+                "description": "The rule that put an endpoint first, as `mesh peers` names it.\n\n```\nuse majordomus_cli::mesh::link::PathRule;\n\nassert_eq!(serde_json::to_value(PathRule::Kept).unwrap(), \"kept\");\nassert_eq!(serde_json::to_value(PathRule::Unreached).unwrap(), \"unreached\");\n```"
               },
               "MeshClaimBrief": {
                 "type": "object",
@@ -60352,7 +60352,7 @@
                   "latency_ms",
                   "at"
                 ],
-                "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+                "description": "One dial attempt: the endpoint, the outcome, how long it took and when.\n\n```\nuse majordomus_cli::mesh::link::{AttemptOutcome, DialAttempt};\n\nlet attempt = DialAttempt { endpoint: \"192.0.2.1:8791\".into(), outcome: AttemptOutcome::Linked,\n    latency_ms: 4, at: \"2026-12-05T10:00:00Z\".into(), detail: None };\nlet json = serde_json::to_value(&attempt).unwrap();\nassert_eq!(json[\"outcome\"], \"linked\");\nassert!(json.get(\"detail\").is_none(), \"no detail, no field\");\n```"
               },
               "AttemptOutcome": {
                 "oneOf": [
@@ -60372,7 +60372,7 @@
                     "description": "Something answered and the link was refused (the detail names the code)."
                   }
                 ],
-                "description": "What one dial attempt at one endpoint came to."
+                "description": "What one dial attempt at one endpoint came to.\n\n```\nuse majordomus_cli::mesh::link::AttemptOutcome;\n\nassert_eq!(serde_json::to_value(AttemptOutcome::Unreachable).unwrap(), \"unreachable\");\n```"
               },
               "PathRule": {
                 "oneOf": [
@@ -60412,7 +60412,7 @@
                     "description": "No candidate answered, or none was live."
                   }
                 ],
-                "description": "The rule that put an endpoint first, as `mesh peers` names it."
+                "description": "The rule that put an endpoint first, as `mesh peers` names it.\n\n```\nuse majordomus_cli::mesh::link::PathRule;\n\nassert_eq!(serde_json::to_value(PathRule::Kept).unwrap(), \"kept\");\nassert_eq!(serde_json::to_value(PathRule::Unreached).unwrap(), \"unreached\");\n```"
               },
               "MeshClaimBrief": {
                 "type": "object",
@@ -103363,7 +103363,7 @@
     ]
   },
   "index": {
-    "fingerprint": "873b06fbc74c31ea6c67bc2cbe019c235b14a8c2281e080186913ab2c50cd7ed",
+    "fingerprint": "45b4393e780531511e5799c7f5f53a2c4b09972daea725a5036209e6aec28b57",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {

@@ -543,12 +543,9 @@ fn path_rows(runtimes: &[Value]) -> Vec<El> {
                 .find(|a| text(a, "endpoint") == endpoint)
                 .map_or_else(
                     || "not tried".to_string(),
-                    |a| {
-                        format!(
-                            "{} in {} ms",
-                            text(a, "outcome"),
-                            a.get("latency_ms").and_then(Value::as_u64).unwrap_or(0)
-                        )
+                    |a| match a.get("latency_ms").and_then(Value::as_u64) {
+                        Some(ms) => format!("{} in {ms} ms", text(a, "outcome")),
+                        None => format!("{} in an unknown time", text(a, "outcome")),
                     },
                 );
             rows.push(
@@ -1155,7 +1152,9 @@ mod tests {
                                 ],
                                 "attempts": [
                                     { "endpoint": "192.0.2.5:8791", "outcome": "linked",
-                                      "latency_ms": 4, "at": "2026-12-05T10:00:01Z" }
+                                      "latency_ms": 4, "at": "2026-12-05T10:00:01Z" },
+                                    { "endpoint": "192.0.2.6:8791", "outcome": "unreachable",
+                                      "at": "2026-12-05T10:00:01Z" }
                                 ],
                                 "chosen": "192.0.2.5:8791",
                                 "rule": "ranked",
@@ -1189,7 +1188,11 @@ mod tests {
         );
         assert!(html.contains("linked in 4 ms"), "{html}");
         assert!(html.contains("192.0.2.6:8791 (candidate)"), "{html}");
-        assert!(html.contains("not tried"), "{html}");
+        assert!(
+            html.contains("unreachable in an unknown time"),
+            "an attempt that says no latency is not drawn as instant: {html}"
+        );
+        assert!(html.contains("not tried"), "the expired candidate was never tried: {html}");
         assert!(
             html.contains("192.0.2.7:8791 (expired, not dialed)"),
             "{html}"

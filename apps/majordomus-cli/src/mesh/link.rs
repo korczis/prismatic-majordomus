@@ -1043,6 +1043,14 @@ pub struct Candidate {
 impl Candidate {
     /// A candidate a person declared (`seed`) or a caller named (`given`): observed now,
     /// never expiring.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::link::Candidate;
+    ///
+    /// let seed = Candidate::declared("192.0.2.8:8791", "seed");
+    /// assert_eq!(seed.source, "seed");
+    /// assert!(seed.expires_at.is_none() && seed.via.is_none());
+    /// ```
     pub fn declared(endpoint: &str, source: &str) -> Self {
         Candidate {
             endpoint: endpoint.to_string(),
@@ -1054,7 +1062,15 @@ impl Candidate {
     }
 
     /// A candidate a discovery source observed at `observed` (unix seconds) through `via`,
-    /// dialed for `ttl` seconds from then.
+    /// dialed for `ttl` seconds from then. An empty `via` records no path.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::link::Candidate;
+    ///
+    /// let hub = Candidate::observed("192.0.2.9:8791", "rendezvous", "", 0, Some(900));
+    /// assert_eq!(hub.via, None);
+    /// assert_eq!(hub.expires_at.as_deref(), Some("1970-01-01T00:15:00Z"));
+    /// ```
     pub fn observed(
         endpoint: &str,
         source: &str,
@@ -1073,6 +1089,16 @@ impl Candidate {
 
     /// Whether it may still be dialed at `now` (unix seconds). An expiry that does not parse
     /// is expired: a candidate whose age cannot be told is not trusted to be current.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::link::Candidate;
+    ///
+    /// let seen = Candidate::observed("192.0.2.7:8791", "udp_multicast", "", 100, Some(10));
+    /// assert!(seen.live(109));
+    /// assert!(!seen.live(110));
+    /// let garbled = Candidate { expires_at: Some("soon".into()), ..seen };
+    /// assert!(!garbled.live(0));
+    /// ```
     pub fn live(&self, now: u64) -> bool {
         match &self.expires_at {
             None => true,
@@ -1086,6 +1112,12 @@ fn unix_rfc3339(secs: u64) -> String {
 }
 
 /// What one dial attempt at one endpoint came to.
+///
+/// ```
+/// use majordomus_cli::mesh::link::AttemptOutcome;
+///
+/// assert_eq!(serde_json::to_value(AttemptOutcome::Unreachable).unwrap(), "unreachable");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum AttemptOutcome {
@@ -1098,6 +1130,16 @@ pub enum AttemptOutcome {
 }
 
 /// One dial attempt: the endpoint, the outcome, how long it took and when.
+///
+/// ```
+/// use majordomus_cli::mesh::link::{AttemptOutcome, DialAttempt};
+///
+/// let attempt = DialAttempt { endpoint: "192.0.2.1:8791".into(), outcome: AttemptOutcome::Linked,
+///     latency_ms: 4, at: "2026-12-05T10:00:00Z".into(), detail: None };
+/// let json = serde_json::to_value(&attempt).unwrap();
+/// assert_eq!(json["outcome"], "linked");
+/// assert!(json.get("detail").is_none(), "no detail, no field");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DialAttempt {
     /// The endpoint dialed.
@@ -1114,6 +1156,13 @@ pub struct DialAttempt {
 }
 
 /// The rule that put an endpoint first, as `mesh peers` names it.
+///
+/// ```
+/// use majordomus_cli::mesh::link::PathRule;
+///
+/// assert_eq!(serde_json::to_value(PathRule::Kept).unwrap(), "kept");
+/// assert_eq!(serde_json::to_value(PathRule::Unreached).unwrap(), "unreached");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum PathRule {
@@ -1167,6 +1216,12 @@ pub struct Connectivity {
 
 impl Connectivity {
     /// The path record of a link the peer dialed: this runtime tried nothing.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::link::Connectivity;
+    ///
+    /// assert_eq!(Connectivity::inbound().reason, "the peer dials this runtime");
+    /// ```
     pub fn inbound() -> Self {
         Connectivity {
             candidates: Vec::new(),
@@ -1206,6 +1261,15 @@ impl Connectivity {
 }
 
 /// The order a dialer tries a link's candidates in, and the rule that set it.
+///
+/// ```
+/// use majordomus_cli::mesh::link::{plan_path, Candidate, PathRule};
+///
+/// let plan = plan_path(&[Candidate::declared("192.0.2.1:8791", "seed")], None, 0);
+/// assert_eq!(plan.rule, PathRule::Only);
+/// assert_eq!(plan.order.len(), 1);
+/// assert!(plan.expired.is_empty());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PathPlan {
     /// The live candidates, first to try first; one per endpoint.

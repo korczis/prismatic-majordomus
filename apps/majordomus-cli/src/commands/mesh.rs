@@ -1274,10 +1274,12 @@ fn render_path(link: &Value, indent: &str, attempts: bool, out: &mut String) {
     }
     for a in path["attempts"].as_array().into_iter().flatten() {
         out.push_str(&format!(
-            "{indent}  attempt   {} {} {}ms at {}{}\n",
+            "{indent}  attempt   {} {} {} at {}{}\n",
             s(a, "endpoint"),
             s(a, "outcome"),
-            a["latency_ms"].as_u64().unwrap_or(0),
+            a["latency_ms"]
+                .as_u64()
+                .map_or_else(|| "unknown latency".to_string(), |ms| format!("{ms}ms")),
             s(a, "at"),
             a["detail"]
                 .as_str()
@@ -2262,6 +2264,8 @@ mod tests {
             "attempts": [
                 { "endpoint": "192.0.2.1:8791", "outcome": "unreachable", "latency_ms": 5,
                   "at": "2026-12-05T10:00:01Z", "detail": "connection refused" },
+                { "endpoint": "192.0.2.3:8791", "outcome": "refused",
+                  "at": "2026-12-05T10:00:01Z", "detail": "untrusted: no" },
                 { "endpoint": "192.0.2.2:8791", "outcome": "linked", "latency_ms": 7,
                   "at": "2026-12-05T10:00:01Z" },
             ],
@@ -2332,6 +2336,10 @@ mod tests {
             "a linked attempt carries no detail, and the detail ends where the text does: {text}"
         );
         assert!(text.contains("path     192.0.2.2:8791 fallback"), "{text}");
+        assert!(
+            text.contains("attempt   192.0.2.3:8791 refused unknown latency at"),
+            "an attempt that says no latency is not printed as instant: {text}"
+        );
     }
 
     #[test]

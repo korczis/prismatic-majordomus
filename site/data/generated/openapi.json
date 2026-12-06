@@ -1494,7 +1494,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.0",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1503,7 +1503,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -4707,7 +4707,7 @@
       "variants": []
     },
     {
-      "description": "What one dial attempt at one endpoint came to.",
+      "description": "What one dial attempt at one endpoint came to.\n\n```\nuse majordomus_cli::mesh::link::AttemptOutcome;\n\nassert_eq!(serde_json::to_value(AttemptOutcome::Unreachable).unwrap(), \"unreachable\");\n```",
       "home": "mesh",
       "is_enum": true,
       "name": "AttemptOutcome",
@@ -17294,7 +17294,7 @@
       "variants": []
     },
     {
-      "description": "One dial attempt: the endpoint, the outcome, how long it took and when.",
+      "description": "One dial attempt: the endpoint, the outcome, how long it took and when.\n\n```\nuse majordomus_cli::mesh::link::{AttemptOutcome, DialAttempt};\n\nlet attempt = DialAttempt { endpoint: \"192.0.2.1:8791\".into(), outcome: AttemptOutcome::Linked,\n    latency_ms: 4, at: \"2026-12-05T10:00:00Z\".into(), detail: None };\nlet json = serde_json::to_value(&attempt).unwrap();\nassert_eq!(json[\"outcome\"], \"linked\");\nassert!(json.get(\"detail\").is_none(), \"no detail, no field\");\n```",
       "home": "mesh",
       "is_enum": false,
       "name": "DialAttempt",
@@ -43429,7 +43429,7 @@
       "variants": []
     },
     {
-      "description": "The rule that put an endpoint first, as `mesh peers` names it.",
+      "description": "The rule that put an endpoint first, as `mesh peers` names it.\n\n```\nuse majordomus_cli::mesh::link::PathRule;\n\nassert_eq!(serde_json::to_value(PathRule::Kept).unwrap(), \"kept\");\nassert_eq!(serde_json::to_value(PathRule::Unreached).unwrap(), \"unreached\");\n```",
       "home": "mesh",
       "is_enum": true,
       "name": "PathRule",
