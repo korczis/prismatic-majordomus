@@ -13,6 +13,8 @@
 #   refused          the same href in two groups; seven groups; a CTA pointing at no page;
 #                    a template that types a route nav.toml does not declare; a template
 #                    that renders navigation without reading nav.groups
+#   destinations     an item naming a destination the topology holds passes; one it does not
+#                    hold, or one with no topology to resolve it, is refused
 #   unusable         no nav.toml at all
 #
 # The allowed repeat is the one that looks like the defect and is not: a dropdown's first
@@ -213,6 +215,31 @@ P="$S/malformed"; fixture "$P"
 printf '[[groups\nlabel = "broken"\n' >> "$P/site/data/nav.toml"
 expect_exit 12 env MJ_ROOT="$P" "$GATE"
 expect_grep 'does not parse as TOML'
+
+# ------------------------------------------- a destination an item names is one the topology holds
+# An item relates its page to the screen that answers the same question live (ADR 0241). A name
+# the web topology holds passes; a name it does not, or a name with no topology to resolve it,
+# is refused, because it claims a relation that leads nowhere.
+dest_fixture() {  # dest_fixture <dir> <destination>
+  fixture "$1"
+  sed -i.bak "s|{ label = \"Use cases\", href = \"/use-cases/\" }|{ label = \"Use cases\", href = \"/use-cases/\", destination = \"$2\" }|" \
+    "$1/site/data/nav.toml" && rm -f "$1/site/data/nav.toml.bak"
+  mkdir -p "$1/docs/generated"
+  printf '{"surfaces":[],"destinations":[{"surface":"ui","id":"roadmap","route":"/ui/roadmap","label":"Roadmap"}]}\n' \
+    > "$1/docs/generated/web.json"
+}
+DH="$S/dest-held"; dest_fixture "$DH" ui/roadmap
+expect_exit 0 env MJ_ROOT="$DH" "$GATE"
+expect_grep 'every destination site/data/nav\.toml names is one the web topology holds \(1\)'
+
+DU="$S/dest-unknown"; dest_fixture "$DU" ui/nowhere
+expect_exit 10 env MJ_ROOT="$DU" "$GATE"
+expect_grep "names the destination ui/nowhere, which the web topology"
+
+DN="$S/dest-no-topology"; dest_fixture "$DN" ui/roadmap
+rm -f "$DN/docs/generated/web.json"
+expect_exit 10 env MJ_ROOT="$DN" "$GATE"
+expect_grep 'the topology they resolve against, is missing'
 
 # ------------------------------------------------ this repository's own navigation is declared once
 # The gate is run against the tree it ships in, so a route added to a template by hand, or a

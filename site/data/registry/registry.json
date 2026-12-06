@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969",
+    "fingerprint": "80e51927517392b03c67a3653b4302990bd300dd8a24424ee92b034d7b2548cd",
     "summary": {
-      "total": 4291,
+      "total": 4292,
       "builtin": 240,
-      "declarative": 4051,
+      "declarative": 4052,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4051
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4061
+        "implemented": 4062
       },
       "mcp_tools": 220,
-      "mcp_resources": 4109,
+      "mcp_resources": 4110,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 173,
+        "capabilities": 174,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "72ca2dc999e6e7a445a025a1b0aef5490569f08b4032a3275182a8345048561a",
+    "fingerprint": "74c9a30d765fcba7d09ff3df36c4f325c1bb161f3bd5bb12419f02856001e5b3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -105619,6 +105619,22 @@
           "release",
           "mesh",
           "runtime"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0241",
+        "kind": "adr",
+        "identity": "adr-0241",
+        "title": "The web topology owns every destination, and each menu is a projection of it",
+        "description": "The web topology owns every destination, and each menu is a projection of it",
+        "path": ".ai/repo/adrs/0241-the-web-topology-owns-every-destination-and-each-menu-projects-it.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 8530,
+        "tags": [
+          "navigation",
+          "web-topology",
+          "projection"
         ]
       },
       {
@@ -110535,7 +110551,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158188
+        "bytes": 158091
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -116019,7 +116035,7 @@
         "path": ".ai/repo/project/issues/I1009.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1947
+        "bytes": 2077
       },
       {
         "uri": "majordomus://issue/I1010",
@@ -142239,7 +142255,7 @@
         "identity": "test/cases/273_navigation_is_declared_once.sh",
         "path": "test/cases/273_navigation_is_declared_once.sh",
         "source_class": "case",
-        "bytes": 8890
+        "bytes": 10420
       },
       {
         "uri": "majordomus://test/test/cases/274_commit_policy.sh",
@@ -147388,7 +147404,7 @@
       "identity": [
         "id"
       ],
-      "objects": 173
+      "objects": 174
     },
     {
       "name": "application",

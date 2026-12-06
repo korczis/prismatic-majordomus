@@ -19,6 +19,7 @@
 //! ```
 
 pub(crate) mod compose;
+pub mod destination;
 pub mod discover;
 pub mod files;
 pub(crate) mod home;

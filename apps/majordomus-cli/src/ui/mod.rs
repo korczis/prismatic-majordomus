@@ -132,6 +132,10 @@ pub(crate) struct Screen {
     pub icon: &'static str,
     /// One line: the question the screen answers.
     pub answers: &'static str,
+    /// The operational area of the Why catalogue (`.ai/repo/why/areas/`) the screen serves:
+    /// the key that relates it to the destinations of other surfaces serving the same one
+    /// (ADR 0241). `None` relates it to nothing, which is reported and not refused.
+    pub question: Option<&'static str>,
 }
 
 /// The screens there are, in the order the navigation shows them. A screen of the owner's
@@ -143,114 +147,133 @@ pub(crate) const SCREENS: &[Screen] = &[
         title: "Dashboard",
         icon: "home",
         answers: "How the delivery stands: health, release, plan, mesh and the queue.",
+        question: Some("observability"),
     },
     Screen {
         route: command::ROUTE,
         title: "Command",
         icon: "terminal",
         answers: "Everything that can be run, what it changes, and what is running.",
+        question: Some("observability"),
     },
     Screen {
         route: idd::ROUTE,
         title: "Intent workspace",
         icon: "list-checks",
         answers: "One intent and what serves it: milestones, issues, waves, dependencies and the next move.",
+        question: Some("work-tracking"),
     },
     Screen {
         route: roadmap::ROUTE,
         title: "Roadmap",
         icon: "target",
         answers: "Which milestones are open, in what order, and which intents they serve.",
+        question: Some("work-tracking"),
     },
     Screen {
         route: work::ROUTE,
         title: "Issues & PRs",
         icon: "merge",
         answers: "Which issues are ready or blocked, and what the pull-request queue would do.",
+        question: Some("work-tracking"),
     },
     Screen {
         route: issues::ROUTE,
         title: "Issues",
         icon: "list",
         answers: "Every issue of the plan, by status, milestone, priority or text.",
+        question: Some("work-tracking"),
     },
     Screen {
         route: prs::ROUTE,
         title: "PR Drain",
         icon: "branch",
         answers: "Every open pull request, what the lane would do with it, and why.",
+        question: Some("work-tracking"),
     },
     Screen {
         route: capabilities::ROUTE,
         title: "Capabilities",
         icon: "puzzle",
         answers: "Everything the product can be asked, and on which surfaces.",
+        question: None,
     },
     Screen {
         route: skills::ROUTE,
         title: "Skills",
         icon: "sparkles",
         answers: "What an agent can be asked by name, and where each name comes from.",
+        question: Some("context"),
     },
     Screen {
         route: mesh::ROUTE,
         title: "Mesh",
         icon: "nodes",
         answers: "Which machines and runtimes are on the mesh, and what they recorded.",
+        question: Some("coordination"),
     },
     Screen {
         route: peers::ROUTE,
         title: "Peers",
         icon: "users",
         answers: "Who works on this repository, what each claims, and what waits for whom.",
+        question: Some("coordination"),
     },
     Screen {
         route: delivery::ROUTE,
         title: "CI/CD & Releases",
         icon: "layers",
         answers: "What was released, what the tree declares, and what the CI model runs.",
+        question: Some("verification"),
     },
     Screen {
         route: deployments::ROUTE,
         title: "Deployments",
         icon: "server",
         answers: "What is live, and whether it is what was built.",
+        question: Some("observability"),
     },
     Screen {
         route: trends::ROUTE,
         title: "Trends",
         icon: "chart",
         answers: "How coverage and CI time move from run to run, and which jobs are slowest.",
+        question: Some("verification"),
     },
     Screen {
         route: evidence::ROUTE,
         title: "Evidence",
         icon: "file-check",
         answers: "Which claims hold, which are stale or untested, and why.",
+        question: Some("verification"),
     },
     Screen {
         route: knowledge::ROUTE,
         title: "Knowledge",
         icon: "sparkles",
         answers: "What the work left for review, and whether the deriver is still writing.",
+        question: Some("context"),
     },
     Screen {
         route: docs::ROUTE,
         title: "Documentation",
         icon: "book",
         answers: "What the product does, and where it is written down.",
+        question: Some("documentation"),
     },
     Screen {
         route: governance::ROUTE,
         title: "Governance",
         icon: "shield-check",
         answers: "Which rules bind this repository and how each is proven.",
+        question: Some("governance"),
     },
     Screen {
         route: observatory::ROUTE,
         title: "Observatory",
         icon: "eye",
         answers: "What the repository and its mesh are doing, drawn as rotating scenes for a wall display.",
+        question: Some("observability"),
     },
 ];
 
