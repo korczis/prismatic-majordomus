@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 26/56 | 20 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 26/57 | 21 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -71,6 +71,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4866](https://majordomus.dev/plan/i4866/) | READY | 0 | — | The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches |
 | [I4976](https://majordomus.dev/plan/i4976/) | READY | 0 | — | 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs |
 | [I5052](https://majordomus.dev/plan/i5052/) | READY | 0 | — | The Pages deploy asks for the runs that yielded to it when its own run ends |
+| [I5103](https://majordomus.dev/plan/i5103/) | READY | 0 | — | self update hands the server over through the busy retry, so a launcher written a moment ago is waited for, not failed |
 
 ## Findings
 

@@ -1,0 +1,29 @@
+id: I5103
+milestone: ci-critical-path
+title: "self update hands the server over through the busy retry, so a launcher written a moment ago is waited for, not failed"
+slug: self-update-hands-over-through-the-busy-retry
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "hand_over in capability::builtin::self_update starts the new launcher's `serve ensure` through crate::process::retrying_busy, so a launcher that another thread's forked child still holds open for writing is waited for rather than reported as one that could not be run."
+why: "PR #3502's validate run 47635150849 (attempt 2, head 58226897a2f, 2026-12-06) failed its coverage job 146053635688 on one test of 4835: capability::builtin::self_update::tests::a_server_a_client_owns_is_handed_over_through_the_new_launcher panicked at self_update.rs:1411 with \"/tmp/.tmpdMVKkB/bin/majordomus could not be run: Text file busy (os error 26)\". scripts/rust-coverage then said the measurement could not be trusted (cargo llvm-cov exited 101 and wrote no export), so the coverage job went red on a flake. The test writes a stand-in launcher and hand_over runs it at once; on Linux a child forked by another test thread while the script was open for writing holds it busy until that child execs. process.rs names that window, and retrying_busy waits it out for the other just-written programs in the crate (I2827, I4245, I4373, I4565). hand_over started the launcher with a bare Command::output()."
+current_state: "Measured at origin/master 81f2771eba7 on 2026-12-06: hand_over (self_update.rs:524) calls std::process::Command::new(&launcher)...output() once, and an ETXTBSY from it is answered as \"could not be run\"."
+desired_state: "hand_over starts the launcher through crate::process::retrying_busy, which asks again for up to five seconds while the program's file is busy and answers any other failure at once. A Linux unit test holds the launcher open for writing for 300 ms while hand_over runs and sees it run; without the retry that test fails with ETXTBSY."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/self_update.rs"
+  - ".ai/repo/project/issues/I5103.yaml"
+non_scope:
+  - "The stand-in launchers the tests write, which stay as they are"
+  - "Other modules that start programs directly (I4486 makes one typed capability for that)"
+  - "The installer run of self update's apply, which install.sh owns"
+depends_on: []
+acceptance_criteria:
+  - "capability::builtin::self_update::tests::a_launcher_still_held_for_writing_is_waited_for passes on Linux: the launcher is busy while held, and hand_over runs it once the 300 ms hold ends"
+  - "capability::builtin::self_update::tests::a_server_a_client_owns_is_handed_over_through_the_new_launcher passes: a missing launcher is still answered at once as could not be run"
+validation:
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::self_update process::"
+evidence_required:
+  - rust
+serves: []
+created_at: 2026-12-06
+updated_at: 2026-12-06

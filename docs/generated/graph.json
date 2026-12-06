@@ -90449,6 +90449,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5103",
+        "kind": "issue",
+        "label": "I5103",
+        "summary": "self update hands the server over through the busy retry, so a launcher written a moment ago is waited for, not failed",
+        "route": "/cockpit/objects/issue/i5103",
+        "source": ".ai/repo/project/issues/I5103.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "capability::builtin::self_update::tests::a_launcher_still_held_for_writing_is_waited_for passes on Linux: the launcher is busy while held, and hand_over runs it once the 300 ms hold ends",
+            "capability::builtin::self_update::tests::a_server_a_client_owns_is_handed_over_through_the_new_launcher passes: a missing launcher is still answered at once as could not be run"
+          ],
+          "created_at": "2026-12-06",
+          "depends_on": [],
+          "evidence_required": [
+            "rust"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The stand-in launchers the tests write, which stay as they are",
+            "Other modules that start programs directly (I4486 makes one typed capability for that)",
+            "The installer run of self update's apply, which install.sh owns"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            ".ai/repo/project/issues/I5103.yaml"
+          ],
+          "serves": [],
+          "slug": "self-update-hands-over-through-the-busy-retry",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::self_update process::"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -164030,6 +164068,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5103",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5103",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177366,8 +177414,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4774,
-      "edges": 10781,
+      "nodes": 4775,
+      "edges": 10783,
       "acyclic": false,
       "truncated": false
     }
