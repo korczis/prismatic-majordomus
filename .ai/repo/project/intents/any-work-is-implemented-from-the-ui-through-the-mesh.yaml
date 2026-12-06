@@ -1,0 +1,70 @@
+id: any-work-is-implemented-from-the-ui-through-the-mesh
+title: "From /ui the owner opens any issue, milestone or intent, clicks Implement, and the run is placed on the mesh, streamed live to every screen watching it, kept, and survives what fails"
+statement: "The owner opens an issue, a milestone or an intent on /ui, reads its details and what its work has reached (pull request, train, landing, release), and clicks Implement. The click, admitted only on the owner's own machine, asks for a confirmation the server issues and checks, and it starts devtask.implement once, however often it is clicked. The run is placed on a node or a peer of the mesh that has room for it under the disk floors, the memory gate, the builder limit and the exclusive claims, and a worker adapter runs it there in the issue's own worktree. Its output streams to the browser over the executions WebSocket and is persisted, so a reload or a late viewer replays it and several computers watch the same run at once through their own trusted nodes. A dropped connection resumes from the last event it saw; a run whose node or server is lost is shown as interrupted with every kept event and is never re-run by itself, so nothing is lost silently. The same action and live panel appear on every entity page whose kind a capability implements, derived from the capability registry together with their HTTP, MCP and command-line projections. A project rule and a CI gate enforce all of this; real-browser tests and coverage of every new line prove it; and it is documented, told on the landing page, reachable from the app's navigation and dashboard, released and deployed. It extends the-owner-directs-work-from-the-ui, whose moves stop at plan.transition, and a-session-proceeds-through-the-mesh, whose devtask.implement (I4003) is the one take path; it takes over the unlanded intent an-issue-is-implemented-from-one-click (ADR 0225 and I3980-I3986, pull request 2520, closed as stale on 2026-11-28 with its head a8ff99d9694 kept on its branch), whose bytes its issues revive. Source: the owner's order of 2026-11-30, recorded with majordomus decision add, verbatim: 'z ui musi jit spustit implementaci jakehokoliv intent/milestone/issues a automaticky se pouzije mesh, nodes, peerws, vse se prubezne aktualizuje, vyuzije se vsech features majordomus' (from the UI it must be possible to start the implementation of any intent, milestone or issue; the mesh, nodes and peers are used automatically; everything updates continuously; every Majordomus feature is used); and its refinement of the same day, verbatim: 'chci v \"/ui\" route otevrit issue ci milestone, videt detaily, kliknout \"implement\" ci podobny button a pustit se implementace pres mesh, pres web socket se mi streamuje output, mam persistence, muzi videt na vice pc, pres websocket, je resilient, robust, deployed and documented, and enforecd + all derived/infered/dynamic/generic/pages/api stuff as well, covered with tests, documented, updated landing page, app integration' (on a /ui route I open an issue or a milestone, see its details, click Implement or a similar button, and the implementation runs through the mesh; the output streams to me over a WebSocket; it is persisted; I can watch it on several computers over the WebSocket; it is resilient, robust, deployed, documented and enforced, with every derived, inferred, dynamic and generic page and API, covered with tests, documented, with the landing page updated and the app integrated)."
+invariants:
+  - "A click starts devtask.implement as an execution of the shared executor; the UI never decides whether work may run, where it runs or whether it succeeded (ADR 0033)"
+  - "One take path and one execution model: devtask.implement, the execution store and its journal, the mesh journal; no second scheduler, queue, workflow database or stream"
+  - "Everything live reaches the browser through the executions WebSocket at /events; no screen of this intent follows a run by polling alone"
+  - "A start, a cancel and a confirmation are admitted only from loopback under the server's own origin; another computer reads and never writes (ADR 0126)"
+  - "The floors, the memory gate and the builder limit are read from the one machine-readable source I3825 and I4006 establish, never typed into the placement code; a node at its limit is named in the refusal"
+  - "A node runs work it did not ask for only when its owner-enrolled declaration consents under a decision the owner has accepted; until then a run is placed on this node or on a peer that asked for work"
+  - "A run is never re-run by itself: an interrupted run or one of unknown outcome is shown as such with its kept events, and implementing it again is a new attempt fenced against the old holder"
+  - "An execution carries no secret: provider and forge credentials stay in the environment of the node that runs the work, never in an input, an event or the journal"
+  - "Done is not delivered: a run ends with its validation recorded and its branch pushed, and the pull request is a separate delivery the page offers, which the landing seat lands; the version is allocated at landing, never bumped by the run"
+  - "Nothing runs from the published site"
+non_goals:
+  - "A placement optimiser over cost history"
+  - "Merging, landing or releasing from the UI outside the landing and release seats"
+  - "A second planning engine, readiness rule or status vocabulary in the UI"
+  - "Hand-written buttons as the end state: the first slice is written for one family of pages and then derived for every page"
+milestones:
+  - "the-ui-implements-through-the-mesh"
+satisfaction:
+  - id: a-work-page-offers-implement
+    criterion: "The issue, milestone and intent pages of /ui show the record's details, what its work has reached (pull request, train, landing, release) and one Implement action built from a Flowbite Pro block on the --mj-* tokens; the action needs a confirmation the server issues and checks, a caller from another machine or another origin is refused with the reason the router gives, and a double click or two tabs answer one execution (planned proof: apps/majordomus-cli/tests/ui_implement_action.rs (to be written by I4880))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: the-click-is-placed-on-the-mesh
+    criterion: "A confirmed Implement is placed on this node, on a peer that asked for work, or on a remote node that consents under the decision the owner accepted, whichever has room under the disk floors, the memory gate, the builder limit and the exclusive claims, or refused with the node at its limit named; a worker adapter runs it there in the issue's worktree within the token and cost bounds the policy sets and the confirmation showed, until its validation is recorded as evidence and its branch pushed (planned proof: apps/majordomus-cli/tests/dispatch_place.rs (to be written by I4881) and a mesh-lab scenario (to be written by I4891))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: the-output-streams-to-the-browser
+    criterion: "The worker's output and steps arrive in the browser as typed execution events over /events while the run lasts, with no secret in them, and Cancel on the live panel stops the worker and releases the issue's claim (planned proof: apps/majordomus-cli/tests/execution_output_stream.rs (to be written by I4882))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: the-output-is-persisted-and-replayed
+    criterion: "A run's events are read past the memory bound and across a server restart from the execution journal, and a reload or a viewer that joins late replays them from the first kept event before following live, a dropped range being said (planned proof: apps/majordomus-cli/tests/execution_event_journal.rs (to be written by I4883))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: several-computers-watch-one-run
+    criterion: "The same run is followed live from several computers at once: a person on another computer follows it through their own trusted node, which relays the run's /events from the node that started it (ADR 0220 decision 4), a caller that is neither local nor a trusted node is refused by name, and every viewer sees the same events in the same order (planned proof: apps/majordomus-cli/tests/execution_remote_viewers.rs (to be written by I4884))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: nothing-is-lost-silently
+    criterion: "A dropped connection resumes from the last event it saw; a run whose node stopped beating or whose server restarted is shown as interrupted or of unknown outcome with every kept event and its claim released at the lease's end, never re-run by itself; implementing it again starts a new attempt; every missing range of events is named (planned proof: apps/majordomus-cli/tests/execution_resilience.rs (to be written by I4885))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: every-work-surface-is-derived
+    criterion: "A capability declares the entity kind it implements, and every /ui and /cockpit page of that kind, the HTTP API, the MCP tool and the command line get its action and its live run panel from that one declaration through majordomus generate, with no page writing its own button (planned proof: apps/majordomus-cli/tests/entity_actions_are_derived.rs (to be written by I4886))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: the-order-is-enforced
+    criterion: "A project rule states this contract and a CI gate refuses a tree in which an implementable kind's page lacks its derived action or live panel, a run screen follows by polling alone, or an implementation starts outside devtask.implement, proved against a build it must refuse (planned proof: a case under test/cases numbered at build time (to be written by I4887))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: it-is-proved-in-a-real-browser
+    criterion: "A real browser clicks Implement on a fixture issue with a fixture worker and a fixture forge, watches the output stream in two browsers at once, loses and regains its connection, sees the server restart, and ends on the run's evidence, each issue of the milestone adding its step to one walk; every new line of Rust and of browser JavaScript is run by a test, and a coverage gate refuses one that is not (planned proof: a case under test/cases numbered at build time (to be written by I4888))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+  - id: it-is-documented-deployed-and-integrated
+    criterion: "The documentation and the claim pages say how a run is started, placed, streamed, kept and watched; the landing page tells it; the app's navigation and dashboard lead to it; and the released executable and the deployed pages serve it (planned proof: a case under test/cases numbered at build time (to be written by I4889))"
+    evidence: command
+    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+governance:
+  - "rule:project.work-serves-a-declared-intent"
+  - "rule:project.execution-events-are-typed"
+  - "rule:project.executions-carry-no-secret"
+  - "rule:project.mesh-is-observation-not-authority"
+  - "rule:project.new-code-is-covered"
+created_at: 2026-11-30
+updated_at: 2026-11-30

@@ -61,12 +61,40 @@ mkdir -p "$out/releases"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT INT TERM HUP
 
-targets="$("$mj" distribution --repo "$ROOT" targets 2>/dev/null | awk 'NR>1 && ($3=="supported" || $3=="experimental") {print $1}')"
+# What is packed is a stripped copy of the executable: the symbols are most of a debug build's
+# bytes, and a fixture packs, copies, digests and unpacks the executable several times over
+# (cases 85, 97, 1024, 2720, 2721, 2979, 4798). No case compares the packed bytes with the
+# executable; where strip is missing, fails, or its copy does not run, it is packed as it is.
+packed="$work/majordomus"
+if ! { command -v strip >/dev/null 2>&1 && strip -o "$packed" "$mj" >/dev/null 2>&1 \
+       && "$packed" --version >/dev/null 2>&1; }; then
+  packed="$mj"
+fi
+
+# The model is asked once for every target: each question is a full index build (seconds),
+# and one per target cost seven of them. One line per published target: its id, its rust
+# target and its artifact name with `{tag}` where the tag goes — the name `distribution
+# artifact` derives, from the same naming function.
+published="$("$mj" distribution --repo "$ROOT" targets --format json 2>/dev/null | awk '
+  function val(l) {
+    sub(/^[^:]*: */, "", l); sub(/,[[:space:]]*$/, "", l); gsub(/"/, "", l); return l
+  }
+  /^[[:space:]]*"id":/ { id = val($0) }
+  /^[[:space:]]*"rust_target":/ { rt = val($0) }
+  /^[[:space:]]*"status":/ { st = val($0) }
+  /^[[:space:]]*"artifact":/ { ar = val($0) }
+  /^[[:space:]]*}/ {
+    if (id != "" && (st == "supported" || st == "experimental")) print id, rt, ar
+    id = ""; rt = ""; st = ""; ar = ""
+  }')"
+targets="$(printf '%s\n' "$published" | awk 'NF == 3 { print $1 }')"
 [ -n "$targets" ] || die "the distribution model publishes no target" 10
 
-triple_of() {
-  "$mj" distribution --repo "$ROOT" targets --format json 2>/dev/null \
-    | sed -n "/\"id\": \"$1\"/,/}/p" | sed -n 's/.*"rust_target": "\([^"]*\)".*/\1/p' | head -n 1
+triple_of() { printf '%s\n' "$published" | awk -v id="$1" '$1 == id { print $2; exit }'; }
+artifact_of() {
+  printf '%s\n' "$published" | awk -v id="$1" -v tag="$tag" '
+    $1 == id { n = $3; i = index(n, "{tag}"); if (i) n = substr(n, 1, i - 1) tag substr(n, i + 5)
+               print n; exit }'
 }
 
 # This machine's target is packed for real. The others are copies of it under their own
@@ -81,10 +109,11 @@ for id in $targets; do
 done
 [ -n "$host_id" ] || die "the distribution model does not publish this machine's target ($host)" 10
 
-MAJORDOMUS_BIN="$mj" "$ROOT/scripts/release-package" \
+MAJORDOMUS_BIN="$packed" "$ROOT/scripts/release-package" \
   --target "$host" --tag "$tag" --out "$out" --no-build >/dev/null \
   || die "packing $host failed" 10
-host_archive="$out/$("$mj" distribution --repo "$ROOT" artifact --target "$host" --tag "$tag" --format text | sed -n 1p)"
+host_archive="$out/$(artifact_of "$host_id")"
+[ -f "$host_archive" ] || die "packing $host wrote no $host_archive" 10
 
 # A fixture that claims another version must be told by the tool it packs, or the
 # installer's own "does this executable report the version I resolved?" check would refuse
@@ -107,7 +136,8 @@ fi
 
 for id in $targets; do
   [ "$id" = "$host_id" ] && continue
-  name="$("$mj" distribution --repo "$ROOT" artifact --target "$id" --tag "$tag" --format text | sed -n 1p)"
+  name="$(artifact_of "$id")"
+  [ -n "$name" ] || die "the model names no artifact for $id" 10
   cp "$host_archive" "$out/$name"
 done
 

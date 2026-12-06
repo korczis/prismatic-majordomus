@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `mesh` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.0.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 # Module `mesh` — Mesh
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 31.
+Stability: experimental. Capabilities: 37.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -175,7 +175,7 @@ Output: `CooperationStatus`.
 
 ## `mesh.doctor` — The mesh self-check
 
-Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required.
+Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).
 
 | | |
 |---|---|
@@ -189,7 +189,13 @@ Every prerequisite proved on this machine alone — the declaration parses, the 
 | provenance | builtin majordomus_cli::capability::builtin::mesh |
 | tags | mesh, diagnostics |
 
-Input: none.
+| input | type | required | description |
+|---|---|---|---|
+| `build_host` | boolean | no | Also observe this build host's own guard (I4343): disk-guard.timer and
+build-host-observe.timer active, the ballast present, its state fresh, every
+declared critical-service drop-in present and every declared tenant at or under its
+bound. Observed against `/`, never a fixture: a test calls
+`crate::mesh::cache_provision::observe_build_host` directly. |
 
 Output: `MeshDoctorReport`.
 
@@ -346,6 +352,110 @@ directory is ever read by this command. |
 
 Output: `Written`.
 
+## `mesh.hub` — The hub as a service of this host
+
+Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_hub` |
+| HTTP | `GET /api/v1/mesh/hub` |
+| CLI | `majordomus mesh hub` |
+| cache | — |
+| benchmark | waived (external_dependency) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, diagnostics, hub, service |
+
+| input | type | required | description |
+|---|---|---|---|
+| `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
+| `root` | string or null | no | A staging directory that stands for the home: no service manager or hub is asked. |
+
+Output: `HubStatusReport`.
+
+## `mesh.hub.install` — Install the hub as a service of this host
+
+Render the hub's service from the mesh declaration and this checkout — on macOS the launch agent dev.majordomus.hub (RunAtLoad, KeepAlive) and the update agent dev.majordomus.hub-update (at load and every hour), on Linux the systemd user units majordomus-hub.service (Restart=always, no start limit) and majordomus-hub-update.service with its hourly timer — each running the installer's launcher, whose path does not move with the version, on this checkout with --host 0.0.0.0, the declared hub port and --idle 0. Refuses on a machine the declaration does not name as a hub and for a checkout on a branch, because a hub serves a dedicated checkout detached at a release tag. Without `apply` it plans: every file missing or drifted and every manager command owed. With `apply` it writes them and loads them; a second install finds everything current and does nothing. A `root` is a staging home: files only, no command. Offered on the command line only: it installs a service, which nothing reachable over HTTP or MCP may do.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| CLI | `majordomus mesh hub install` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, hub, service |
+
+| input | type | required | description |
+|---|---|---|---|
+| `apply` | boolean | no | Carry the plan out. Absent, install, uninstall and update only plan and change nothing. |
+| `root` | string or null | no | A staging directory that stands for the home: the units are written under it, no
+service manager is asked and no hub is reached. |
+| `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
+| `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
+| `release_base` | string or null | no | Where the published release and the installer are read; default
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
+| `retry` | boolean | no | Update: try again the versions that failed on this node. |
+
+Output: `HubServiceReport`.
+
+## `mesh.hub.uninstall` — Remove the hub's service from this host
+
+Stop the hub and its update through the service manager (launchctl bootout, systemctl --user disable --now) and remove every unit file mesh hub install writes. Without `apply` it plans; a host without the units owes nothing. Offered on the command line only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| CLI | `majordomus mesh hub uninstall` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, hub, service |
+
+| input | type | required | description |
+|---|---|---|---|
+| `apply` | boolean | no | Carry the plan out. Absent, install, uninstall and update only plan and change nothing. |
+| `root` | string or null | no | A staging directory that stands for the home: the units are written under it, no
+service manager is asked and no hub is reached. |
+| `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
+| `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
+| `release_base` | string or null | no | Where the published release and the installer are read; default
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
+| `retry` | boolean | no | Update: try again the versions that failed on this node. |
+
+Output: `HubServiceReport`.
+
+## `mesh.hub.update` — Bring the hub to the published release
+
+What the hub's update agent runs every hour. It asks the release origin for the latest release, the executable for its version and the hub for the version it serves and the sessions attached to it, and decides: current, install the newer release, restart the hub onto the installed one, defer while sessions are attached, or skip a version that failed here before until a newer one is published. With `apply` it carries the decision out: the verified installer (digest and attestation), the hub checkout detached at the release's tag (refused when the checkout has uncommitted changes), a restart through the service manager, and the hub's own answer within 90 seconds; a hub that does not answer with the new version gets the previous release and checkout back and the version is recorded as failed on this node. Every run is recorded under ~/.local/state/majordomus/hub-update.json, which mesh hub reads. Offered on the command line only: it installs a release and restarts a service.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| CLI | `majordomus mesh hub update` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, hub, release |
+
+| input | type | required | description |
+|---|---|---|---|
+| `apply` | boolean | no | Carry the plan out. Absent, install, uninstall and update only plan and change nothing. |
+| `root` | string or null | no | A staging directory that stands for the home: the units are written under it, no
+service manager is asked and no hub is reached. |
+| `port` | integer or null | no | The hub port; default the port the declaration gives this machine's address, else 8791. |
+| `executable` | string or null | no | The executable the units run; default the installer's launcher, else this executable. |
+| `release_base` | string or null | no | Where the published release and the installer are read; default
+`MAJORDOMUS_RELEASE_BASE_URL`, else `https://majordomus.dev`. |
+| `retry` | boolean | no | Update: try again the versions that failed on this node. |
+
+Output: `HubUpdateReport`.
+
 ## `mesh.identity` — This machine's node identity
 
 The node identity kept under the user's state directory, public half only: node id, public key, display name. The signing key appears in no projection. Absent is an answer, not an error — the identity is created when a mesh first activates.
@@ -481,6 +591,71 @@ answered and handovers nobody has taken. |
 request, a word of an intent or a subject. |
 
 Output: `PeerTree`.
+
+## `mesh.record.write` — Write a typed coordination record to the mesh
+
+Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_record_write` |
+| HTTP | `POST /api/v1/mesh/records` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, coordination, cooperation |
+
+| input | type | required | description |
+|---|---|---|---|
+| `session` | string or null | no | The writing session; the calling MCP session's own when omitted. Over MCP a session
+writes for itself alone; over the command line and HTTP it must be named. |
+| `record` | string or null | no | To revise: the record's key, `<stream>/<id>`, as the first write answered it.
+Absent: a new record. |
+| `revision` | integer or null | no | To revise: the revision the writer read. A revision that is no longer current is
+refused as `stale_revision` with the current one. |
+| `kind` | object | no | `observation`, `hypothesis`, `plan`, `decision`, `blocker`, `handoff` or `outcome`. |
+| `task` | string | no | The task, intent or issue it is about. |
+| `scope` | array | no | Repository-relative paths, each inside a live claim of the writing session. |
+| `status` | object | no | `open` (the default), `resolved` or `withdrawn`. |
+| `title` | string | no | One line. |
+| `body` | string or null | no | The text. |
+| `sources` | array | no | What it cites: `{"type":"file","path","commit","lines"}`,
+`{"type":"tool","command","result","observed_at"}` or `{"type":"record","record","revision"}`. |
+| `handoff` | object | no | A handoff's parts: objective, current_state, evidence, blockers, next_action. |
+| `supersedes` | string or null | no | A new record superseding another, `<stream>/<id>`: the old one is kept and linked. |
+| `expires_at` | string or null | no | When it stops holding, RFC 3339 UTC. |
+| `idempotency` | string or null | no | A retry key: the same key with the same content answers the first write. |
+
+Output: `MeshRecordWriteAnswer`.
+
+## `mesh.records` — The typed coordination records of the mesh
+
+Every typed coordination record the journal holds, folded: its author (`<stream>/<session>`), kind, task, scope, status, sources, derived evidence state (asserted unless a source is a file at a commit or a tool's observed result), current revision and every earlier one, the record it supersedes and the ones superseding it, its author's standing and why it is stale (an expired lease, a closed or silent author) — stale records are flagged, never removed. Also the conflicts between live plans or decisions of different authors for one task or over meeting scopes, and the writes the fold ignored (a revision not by the author, out of order, or after its author's session closed). `record`, `task`, `kind`, `author`, `path` and `live` narrow it; the digest is the whole fold's. Where this process runs no mesh it answers `active: false` with the reason.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_records` |
+| HTTP | `GET /api/v1/mesh/records` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, coordination, cooperation |
+
+| input | type | required | description |
+|---|---|---|---|
+| `record` | string or null | no | One record by its key, `<stream>/<id>`. |
+| `task` | string or null | no | Only records about this task, intent or issue. |
+| `kind` | object | no | Only records of this kind. |
+| `author` | string or null | no | Only records of this author, `<stream>/<session>`, or of a session of that name on
+any runtime. |
+| `path` | string or null | no | Only records whose scope meets this path. |
+| `live` | boolean or null | no | Only live records: open, not superseded, not stale. |
+
+Output: `MeshRecordList`.
 
 ## `mesh.register` — Register with this node's mesh
 

@@ -1,0 +1,39 @@
+id: I4866
+milestone: ci-critical-path
+title: "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches"
+slug: the-coverage-runner-frees-its-disk
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/rust-coverage runs `cargo llvm-cov --lib --tests --no-fail-fast --json` instead of `cargo llvm-cov --all-targets ...`, so the coverage job's one instrumented run measures the library's unit tests and every test target and never runs benches/*.rs; the coverage job of .github/workflows/validate.yml keeps its bounded step that prints `df -h /` before and after removing the preinstalled toolchains, as logging of the disk."
+why: "The coverage run instruments the benches and the hosted runner is shut down there. In run 46375838255 (job 141807335427) every tests/*.rs binary finished under cargo-llvm-cov; GitHub then shut the hosted runner down (\"The runner has received a shutdown signal\", exit 143) while benches/commands.rs, benches/projections.rs and benches/routes.rs ran instrumented, about 49 minutes into the job. Three earlier runs, among them 46249099786 and 46235800376, lost the runner at the same point (\"The hosted runner lost communication with the server\"). The first guess was a full root disk; the disk step's own `df -h /` refuted it on run 46375838255: 85G free before the removal and 110G after. The benches add nothing to the measurement: benches/ is test code scripts/rust-coverage drops whole, and the library calls they drive (capability registry, command graph and completion, openapi, MCP and HTTP routers, scope, glob, why catalogue, synthetic repositories) are each called by tests/*.rs or by the inline unit tests. That the benches still build is proved by scripts/rust-check's `cargo bench --no-run`."
+current_state: "Measured at train top 20261128c (3fe37fe1c61) on 2026-11-30: scripts/rust-coverage runs `cargo llvm-cov --all-targets --no-fail-fast --json --output-path <export>`, which builds and runs benches/*.rs (six criterion targets, harness = false) instrumented after the test binaries; the coverage job already logs `df -h /` around removing /usr/share/dotnet, /usr/local/lib/android, /opt/ghc, /usr/local/.ghcup and /opt/hostedtoolcache/CodeQL."
+desired_state: "The instrumented run is `cargo llvm-cov --lib --tests --no-fail-fast --json`: no benchmark target is built or run under instrumentation, case 132 holds the argv to that, the crate floor (scripts/rust-coverage-threshold), the session-domain floor and the differential read the same export as before minus nothing they count, and the disk step stays as cheap logging with its df evidence."
+scope:
+  - "scripts/rust-coverage"
+  - ".github/workflows/validate.yml"
+  - "test/cases/132_coverage_differential.sh"
+  - "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
+  - "docs/claims/rust-coverage-floor.md"
+  - "site/content/guarantees/rust-coverage-floor.md"
+  - ".ai/repo/project/issues/I4866.yaml"
+non_scope:
+  - "Moving the coverage job to a larger or self-hosted runner"
+  - "Changing the coverage thresholds or what scripts/rust-coverage drops as test code"
+  - "The bench job of validate.yml and the benchmark baselines"
+  - "Any other job of validate.yml"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "scripts/rust-coverage hands cargo `llvm-cov --lib --tests` and neither --all-targets, --benches nor --bench: case 132 (section 8b) reads the argv a cargo stand-in received on two measurements and refuses any other selection"
+  - "The coverage job logs `df -h /` before and after removing the preinstalled toolchains, in a step bounded by timeout-minutes, and its comment cites the refutation (85G free, run 46375838255)"
+  - "docs/claims/rust-coverage-floor.md and its site projection state the invocation the script runs"
+  - "The cases that read the coverage wiring and validate.yml (132, 536, 26, 94) pass"
+  - "The next coverage runs keep their runner through the measure step"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 132_coverage_differential 536_the_coverage_gate_names_the_failing_test 26_ci_wiring 94_ci_plan"
+  - "scripts/ci/english-only-check"
+evidence_required:
+  - "the_coverage_run_measures_the_library_and_the_tests_not_the_benches"
+created_at: 2026-11-29
+updated_at: 2026-11-30

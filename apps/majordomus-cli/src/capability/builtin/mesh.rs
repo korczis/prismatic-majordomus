@@ -17,6 +17,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::cache_provision::{provision, ProvisionInput, ProvisionReport};
+use super::hub_service::{
+    mesh_hub, mesh_hub_install, mesh_hub_uninstall, mesh_hub_update, HubInput, HubStatusInput,
+};
 use crate::capability::benchmark::{BenchmarkCases, CaseContext, NamedCase};
 use crate::capability::handler::{CapabilityError, Context};
 use crate::capability::model::{
@@ -29,12 +32,16 @@ use crate::mesh::cooperation::{
     Written,
 };
 use crate::mesh::firewall::{FirewallApplyReport, FirewallReport};
+use crate::mesh::hub_service::{HubServiceReport, HubStatusReport, HubUpdateReport};
 use crate::mesh::journal::{
     blocked_reason, ClaimMode, Cursor, CursorError, MeshEvent, SessionInfo, StreamId,
     StreamLiveness,
 };
 use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, SYNC_PATH};
 use crate::mesh::page::{self, ClaimBrief, Query, Summary, View};
+use crate::mesh::records::{
+    select as select_records, RecordKind, RecordList, RecordQuery, RecordWrite, RecordWriteAnswer,
+};
 use crate::mesh::rendezvous::REGISTER_PATH;
 use crate::mesh::state::{ClaimView, CooperationState, HandoverView, SessionState};
 use crate::mesh::{
@@ -229,9 +236,56 @@ fn cursor_refusal(e: CursorError) -> CapabilityError {
     }
 }
 
-// ---------------------------------------------------------------- mesh.doctor
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.doctor`.
+pub struct DoctorInput {
+    /// Also observe this build host's own guard (I4343): disk-guard.timer and
+    /// build-host-observe.timer active, the ballast present, its state fresh, every
+    /// declared critical-service drop-in present and every declared tenant at or under its
+    /// bound. Observed against `/`, never a fixture: a test calls
+    /// [`crate::mesh::cache_provision::observe_build_host`] directly.
+    #[serde(default)]
+    pub build_host: bool,
+}
 
-fn mesh_doctor(ctx: &Context, _: Empty) -> Result<MeshDoctorReport, CapabilityError> {
+impl BenchmarkCases for DoctorInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // `build_host` is never cased here: true shells to systemctl and writes host
+        // state, which a benchmark run must not do.
+        vec![NamedCase::new("default", DoctorInput { build_host: false })]
+    }
+}
+
+/// Where and how `mesh.doctor` observes a build host's own guard: the live host is `/`,
+/// read through systemctl and du; a test hands in a fixture root and closures.
+struct BuildHost<'a> {
+    root: &'a std::path::Path,
+    is_active: &'a dyn Fn(&str) -> bool,
+    size_gib: &'a dyn Fn(&std::path::Path) -> Option<u64>,
+}
+
+impl BuildHost<'static> {
+    /// This machine, as it is.
+    fn live() -> Self {
+        BuildHost {
+            root: std::path::Path::new("/"),
+            is_active: &crate::mesh::cache_provision::systemctl_is_active,
+            size_gib: &crate::mesh::cache_provision::du_gib,
+        }
+    }
+}
+
+fn mesh_doctor(ctx: &Context, input: DoctorInput) -> Result<MeshDoctorReport, CapabilityError> {
+    mesh_doctor_on(ctx, input, &BuildHost::live())
+}
+
+/// [`mesh_doctor`], with the build host it observes when `build_host` is asked named.
+fn mesh_doctor_on(
+    ctx: &Context,
+    input: DoctorInput,
+    host: &BuildHost<'_>,
+) -> Result<MeshDoctorReport, CapabilityError> {
     let root = std::path::Path::new(&ctx.index.repository.root);
     // The runtime's verdict is reported only where a shared server made one: in the
     // command line's process nothing activates the mesh, and that absence is not news.
@@ -252,10 +306,44 @@ fn mesh_doctor(ctx: &Context, _: Empty) -> Result<MeshDoctorReport, CapabilityEr
             &cooperation.session_beat_tally(),
         ));
     }
+    if input.build_host {
+        let policy = crate::mesh::cache_provision::Policy::declared();
+        let observed = crate::mesh::cache_provision::observe_build_host(
+            &policy,
+            host.root,
+            host.is_active,
+            host.size_gib,
+        );
+        let check = crate::mesh::doctor::build_host_check(
+            &observed,
+            crate::mesh::cache_provision::BUILD_HOST_STATE_MAX_AGE,
+        );
+        // the host's own file is written under the host observed (`/` live, never under a
+        // `--repo` pointed at a test fixture), and neither it nor the mesh event fails the
+        // check itself: an unwritable state file or no local journal to publish to is this
+        // run's own problem, not evidence the guard is down
+        let _ =
+            crate::mesh::cache_provision::write_build_host_state(host.root, &observed, check.ok);
+        if let Some(cooperation) = ctx.mesh.cooperation() {
+            let _ = cooperation.journal().append_own(
+                crate::mesh::journal::EventBody::BuildHostObserved {
+                    ok: check.ok,
+                    failing: observed
+                        .failing(crate::mesh::cache_provision::BUILD_HOST_STATE_MAX_AGE),
+                },
+            );
+        }
+        report.checks.push(check);
+    }
     // on the build host alone: what its provisioning still owes, a warning with the command
     report
         .checks
         .extend(crate::mesh::cache_provision::this_host_check());
+    // what this node's follow setting does, and how far the stable release has rolled out
+    // over the runtimes it knows (I2721, I2723)
+    report
+        .checks
+        .push(crate::capability::builtin::self_update::rollout_check(ctx));
     // one conjunction over every check, so neither added check's failure can be lost
     report.ok = report.checks.iter().all(|c| c.ok);
     Ok(report)
@@ -472,12 +560,91 @@ pub(crate) fn retrust(ctx: &Context) -> Vec<String> {
     cooperation.retrust(config.trust)
 }
 
+/// What a new generation of the repository did to this machine's own place in the mesh.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OwnTrust {
+    /// Nothing: the trust list says what it said, or this runtime is not the server's.
+    Unchanged,
+    /// The declaration in force now trusts the key a closed runtime was closed to: it opened.
+    Opened,
+    /// The declaration in force no longer trusts this runtime's own key: it closed.
+    Closed,
+}
+
+/// Put the declaration's trust in force on this machine's own key (I4571), the half of
+/// [`retrust`] that is about this node rather than its peers. The server calls it with each
+/// new generation of the repository it reads, so a machine whose key is enrolled on the
+/// trunk joins the mesh, and one whose key is withdrawn leaves it, without a restart. A
+/// closed runtime opens through the server's own activation
+/// ([`crate::mesh::manager::Reopen`]); an open one closes with [`closed_to`]'s reason. Only a
+/// runtime a server activated and has not stopped moves, only under an enabled declaration
+/// that parses, and nothing is logged here.
+pub(crate) fn retrust_own_key(ctx: &std::sync::Arc<Context>) -> OwnTrust {
+    use crate::mesh::manager::closed_to;
+    if !ctx.mesh.reopens() {
+        return OwnTrust::Unchanged;
+    }
+    let Some(Ok(config)) = declaration(ctx) else {
+        return OwnTrust::Unchanged;
+    };
+    if !config.enabled {
+        return OwnTrust::Unchanged;
+    }
+    if let (Some(key), Some(reopen)) = (ctx.mesh.closed_key(), ctx.mesh.reopener()) {
+        if closed_to(&config, &key).is_some() {
+            return OwnTrust::Unchanged;
+        }
+        reopen(ctx);
+        return if ctx.mesh.status().active {
+            OwnTrust::Opened
+        } else {
+            OwnTrust::Unchanged
+        };
+    }
+    let status = ctx.mesh.status();
+    let Some(own) = status.identity.filter(|_| status.active) else {
+        return OwnTrust::Unchanged;
+    };
+    match closed_to(&config, &own.public_key) {
+        Some(why) if ctx.mesh.close(&why) => OwnTrust::Closed,
+        _ => OwnTrust::Unchanged,
+    }
+}
+
 /// The repository's mesh declaration in force: `None` when no object of the kind exists,
 /// the parse verdict when one does — the working tree's copy with every widening of the
 /// trunk's copy removed ([`crate::mesh::root`]). Every reader of the declaration asks this,
 /// so the runtime, the doctor and every status agree on what is obeyed.
 pub fn declaration(ctx: &Context) -> Option<Result<MeshConfig, crate::mesh::MeshError>> {
     resolved_declaration(ctx).declaration
+}
+
+/// This machine's node id when the repository has enrolled it in its mesh: the trunk holds a
+/// committed copy of the declaration, the declaration in force is enabled, and its
+/// `trust.allow` lists this machine's public key literally. `None` otherwise — no
+/// declaration, a disabled one, one only a working tree holds, no identity file yet (none is
+/// created here), or a key nobody listed. It is what moves a server off loopback when nothing
+/// else names an interface ([`crate::cli::resolve_node_http_host`], ADR 0234): the tracked
+/// file says which machines the repository enrolled, and only the machine holding a listed
+/// key answers yes, so a clone elsewhere stays on loopback.
+pub fn enrolled_here(ctx: &Context) -> Option<String> {
+    let resolved = resolved_declaration(ctx);
+    if !resolved.committed {
+        return None;
+    }
+    let Some(Ok(config)) = resolved.declaration else {
+        return None;
+    };
+    if !config.enabled {
+        return None;
+    }
+    let path = default_identity_path().filter(|p| p.is_file())?;
+    let identity = NodeIdentity::load_or_create(&path).ok()?;
+    config
+        .trust
+        .allow
+        .contains(&identity.public.public_key)
+        .then(|| identity.public.node_id.as_str().to_string())
 }
 
 /// [`declaration`], with the trunk it was held against and what was narrowed.
@@ -542,6 +709,13 @@ pub(super) fn map_error(e: CooperationError) -> CapabilityError {
             CapabilityError::Refused(format!("{}: {m}", RefusalCode::FeatureUnsupported.as_str()))
         }
         CooperationError::Invalid(m) => CapabilityError::InvalidInput(m),
+        CooperationError::StaleRevision { .. } => {
+            CapabilityError::Refused(format!("stale_revision: {e}"))
+        }
+        CooperationError::OutOfScope(m) => CapabilityError::Refused(format!("out_of_scope: {m}")),
+        CooperationError::IdempotencyConflict(m) => {
+            CapabilityError::Refused(format!("idempotency_conflict: {m}"))
+        }
     }
 }
 
@@ -618,6 +792,14 @@ pub struct RuntimeNode {
     /// This runtime's link to it, when there is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<PeerView>,
+    /// The Majordomus version it runs: this process's own, or what its link's card says;
+    /// absent for a runtime known only from the journal (I2723).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    /// Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own
+    /// setting, or what its link's card says; absent when the card says nothing (I2723).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follow: Option<String>,
     /// Its newest live claim, told briefly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newest_claim: Option<ClaimBrief>,
@@ -708,6 +890,8 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
                 liveness,
                 last_beat_ms: age,
                 link: None,
+                version: None,
+                follow: None,
                 newest_claim: None,
                 sessions: Vec::new(),
             });
@@ -726,6 +910,22 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
     }
     for (key, node) in runtimes.iter_mut() {
         node.link = links.get(key).cloned();
+        node.version = if node.this_runtime {
+            Some(crate::VERSION.to_string())
+        } else {
+            node.link
+                .as_ref()
+                .map(|l| l.version.clone())
+                .filter(|v| !v.is_empty())
+        };
+        node.follow = if node.this_runtime {
+            crate::release::follow::follow_feature()
+                .and_then(|f| crate::release::follow::follow_of(&[f]))
+        } else {
+            node.link
+                .as_ref()
+                .and_then(|l| crate::release::follow::follow_of(&l.features))
+        };
     }
     for claim in state.claims.iter().filter(|cl| cl.state.is_live()) {
         // every claim's runtime is a node: each stream of the journal was touched above
@@ -1491,6 +1691,82 @@ fn mesh_beat(ctx: &Context, input: BeatInput) -> Result<Written, CapabilityError
     c.beat(&session, input.phase, input.pid).map_err(map_error)
 }
 
+// ---------------------------------------------------------------- mesh.record.write / mesh.records
+
+impl BenchmarkCases for RecordWrite {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "observation",
+            RecordWrite {
+                session: Some("bench".into()),
+                kind: Some(RecordKind::Observation),
+                task: "bench".into(),
+                scope: vec!["docs".into()],
+                title: "a benchmark observation".into(),
+                ..RecordWrite::default()
+            },
+        )]
+    }
+}
+
+impl BenchmarkCases for RecordQuery {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![
+            NamedCase::new("every-record", RecordQuery::default()),
+            NamedCase::new(
+                "live-decisions",
+                RecordQuery {
+                    kind: Some(RecordKind::Decision),
+                    live: Some(true),
+                    ..RecordQuery::default()
+                },
+            ),
+        ]
+    }
+}
+
+/// A session writes a typed coordination record or revises its own (I4665). Over MCP a
+/// session writes for itself alone, as it beats for itself alone: naming another session is
+/// refused, so one client never writes, revises or supersedes in another client's name. The
+/// command line and plain HTTP name the session they write for.
+fn mesh_record_write(
+    ctx: &Context,
+    mut input: RecordWrite,
+) -> Result<RecordWriteAnswer, CapabilityError> {
+    let c = cooperation(ctx)?;
+    if let (Some(peer), Some(named)) = (ctx.caller.as_ref(), input.session.as_deref()) {
+        let own = format!("board-{}", peer.as_str());
+        if !named.trim().is_empty() && named != own {
+            return Err(CapabilityError::Refused(format!(
+                "not_own: over MCP a session writes records only as itself ({own}), not as '{named}'"
+            )));
+        }
+    }
+    let session = session_of(ctx, input.session.take())?;
+    c.write_record(&session, input).map_err(map_error)
+}
+
+/// The records folded from the journal, narrowed by the query. Where this process runs no
+/// mesh the answer says so (`active: false` and the reason), as `mesh.state` does: a read is
+/// answered, never refused, for want of a mesh.
+fn mesh_records(ctx: &Context, query: RecordQuery) -> Result<RecordList, CapabilityError> {
+    let Some(c) = ctx.mesh.cooperation() else {
+        return Ok(RecordList {
+            active: false,
+            reason: ctx.mesh.cooperation_status().reason,
+            ..RecordList::default()
+        });
+    };
+    let state = c.state();
+    Ok(select_records(
+        &state.records,
+        &state.record_conflicts,
+        &state.records_ignored,
+        &state.digest,
+        &query,
+    ))
+}
+
 // ---------------------------------------------------------------- mesh.handover.*
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
@@ -1875,8 +2151,8 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "mesh.doctor",
                 title: "The mesh self-check",
-                description: "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required.",
-                input: Empty,
+                description: "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
+                input: DoctorInput,
                 output: MeshDoctorReport,
                 stability: Stability::Experimental,
                 exposure: Exposure {
@@ -1998,6 +2274,79 @@ pub fn module() -> ModuleDescriptor {
                 cache: CachePolicy::Disabled,
                 benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
                 handler: mesh_firewall_apply,
+            },
+            capability! {
+                id: "mesh.hub",
+                title: "The hub as a service of this host",
+                description: "Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.",
+                input: HubStatusInput,
+                output: HubStatusReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_mesh_hub"),
+                    http: get("/api/v1/mesh/hub"),
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into()] }),
+                },
+                tags: ["mesh", "diagnostics", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
+                handler: mesh_hub,
+            }
+            // the host's service manager and files, not the repository's: a loopback caller only
+            .reads_only_locally(),
+            capability! {
+                id: "mesh.hub.install",
+                kind: CapabilityKind::Command,
+                title: "Install the hub as a service of this host",
+                description: "Render the hub's service from the mesh declaration and this checkout — on macOS the launch agent dev.majordomus.hub (RunAtLoad, KeepAlive) and the update agent dev.majordomus.hub-update (at load and every hour), on Linux the systemd user units majordomus-hub.service (Restart=always, no start limit) and majordomus-hub-update.service with its hourly timer — each running the installer's launcher, whose path does not move with the version, on this checkout with --host 0.0.0.0, the declared hub port and --idle 0. Refuses on a machine the declaration does not name as a hub and for a checkout on a branch, because a hub serves a dedicated checkout detached at a release tag. Without `apply` it plans: every file missing or drifted and every manager command owed. With `apply` it writes them and loads them; a second install finds everything current and does nothing. A `root` is a staging home: files only, no command. Offered on the command line only: it installs a service, which nothing reachable over HTTP or MCP may do.",
+                input: HubInput,
+                output: HubServiceReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "install".into()] }),
+                },
+                tags: ["mesh", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_install,
+            },
+            capability! {
+                id: "mesh.hub.uninstall",
+                kind: CapabilityKind::Command,
+                title: "Remove the hub's service from this host",
+                description: "Stop the hub and its update through the service manager (launchctl bootout, systemctl --user disable --now) and remove every unit file mesh hub install writes. Without `apply` it plans; a host without the units owes nothing. Offered on the command line only.",
+                input: HubInput,
+                output: HubServiceReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "uninstall".into()] }),
+                },
+                tags: ["mesh", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_uninstall,
+            },
+            capability! {
+                id: "mesh.hub.update",
+                kind: CapabilityKind::Command,
+                title: "Bring the hub to the published release",
+                description: "What the hub's update agent runs every hour. It asks the release origin for the latest release, the executable for its version and the hub for the version it serves and the sessions attached to it, and decides: current, install the newer release, restart the hub onto the installed one, defer while sessions are attached, or skip a version that failed here before until a newer one is published. With `apply` it carries the decision out: the verified installer (digest and attestation), the hub checkout detached at the release's tag (refused when the checkout has uncommitted changes), a restart through the service manager, and the hub's own answer within 90 seconds; a hub that does not answer with the new version gets the previous release and checkout back and the version is recorded as failed on this node. Every run is recorded under ~/.local/state/majordomus/hub-update.json, which mesh hub reads. Offered on the command line only: it installs a release and restarts a service.",
+                input: HubInput,
+                output: HubUpdateReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "update".into()] }),
+                },
+                tags: ["mesh", "hub", "release"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_update,
             },
             capability! {
                 id: "mesh.build_cache.provision",
@@ -2163,6 +2512,32 @@ pub fn module() -> ModuleDescriptor {
                 handler: mesh_release,
             },
             capability! {
+                id: "mesh.record.write",
+                kind: CapabilityKind::Command,
+                title: "Write a typed coordination record to the mesh",
+                description: "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
+                input: RecordWrite,
+                output: RecordWriteAnswer,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_mesh_record_write"), http: post("/api/v1/mesh/records"), cli: None },
+                tags: ["mesh", "coordination", "cooperation"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: mesh_record_write,
+            },
+            capability! {
+                id: "mesh.records",
+                title: "The typed coordination records of the mesh",
+                description: "Every typed coordination record the journal holds, folded: its author (`<stream>/<session>`), kind, task, scope, status, sources, derived evidence state (asserted unless a source is a file at a commit or a tool's observed result), current revision and every earlier one, the record it supersedes and the ones superseding it, its author's standing and why it is stale (an expired lease, a closed or silent author) — stale records are flagged, never removed. Also the conflicts between live plans or decisions of different authors for one task or over meeting scopes, and the writes the fold ignored (a revision not by the author, out of order, or after its author's session closed). `record`, `task`, `kind`, `author`, `path` and `live` narrow it; the digest is the whole fold's. Where this process runs no mesh it answers `active: false` with the reason.",
+                input: RecordQuery,
+                output: RecordList,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_mesh_records"), http: get("/api/v1/mesh/records"), cli: None },
+                tags: ["mesh", "coordination", "cooperation"],
+                handler: mesh_records,
+            }
+            // the mesh's working state, not the repository's: a loopback caller only (ADR 0220)
+            .reads_only_locally(),
+            capability! {
                 id: "mesh.beat",
                 kind: CapabilityKind::Command,
                 title: "Say a session is making progress",
@@ -2324,6 +2699,11 @@ mod tests {
             ),
             // the one command served nowhere over HTTP: it runs a privileged host tool
             ("mesh.firewall.apply", None, ""),
+            ("mesh.hub", Some("majordomus_mesh_hub"), "/api/v1/mesh/hub"),
+            // the hub's service is installed, removed and updated on the command line alone
+            ("mesh.hub.install", None, ""),
+            ("mesh.hub.uninstall", None, ""),
+            ("mesh.hub.update", None, ""),
             ("mesh.build_cache.provision", None, ""),
             (
                 "mesh.register",
@@ -2379,6 +2759,16 @@ mod tests {
                 "mesh.release",
                 Some("majordomus_mesh_release"),
                 "/api/v1/mesh/claims/release",
+            ),
+            (
+                "mesh.record.write",
+                Some("majordomus_mesh_record_write"),
+                "/api/v1/mesh/records",
+            ),
+            (
+                "mesh.records",
+                Some("majordomus_mesh_records"),
+                "/api/v1/mesh/records",
             ),
             (
                 "mesh.beat",
@@ -2452,11 +2842,13 @@ mod tests {
             "mesh.build_cache.key",
             "mesh.who",
             "mesh.firewall",
+            "mesh.hub",
             "mesh.cooperation",
             "mesh.peers",
             "mesh.peer",
             "mesh.state",
             "mesh.events",
+            "mesh.records",
         ];
         for e in module().capabilities {
             let c = &e.capability;
@@ -2482,6 +2874,9 @@ mod tests {
                             "mesh.firewall.apply",
                             "mesh.build_cache.ensure",
                             "mesh.build_cache.provision",
+                            "mesh.hub.install",
+                            "mesh.hub.uninstall",
+                            "mesh.hub.update",
                         ]
                         .contains(&c.id.as_str()),
                         "{}: a command without an HTTP route must run a host or caller command",
@@ -2541,6 +2936,96 @@ mod tests {
             .expect("the registry builds");
         let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
         (repo, ctx)
+    }
+
+    /// `mesh.doctor` not asked for the build host observes none: the live host is named but
+    /// never read, and the report carries no `build_host` check.
+    #[test]
+    fn a_doctor_not_asked_for_the_build_host_observes_none() {
+        let (_repo, ctx) = context(false);
+        let report = mesh_doctor(&ctx, DoctorInput::default()).unwrap();
+        assert!(!report.checks.is_empty(), "{report:?}");
+        assert!(
+            report.checks.iter().all(|c| c.check != "build_host"),
+            "{report:?}"
+        );
+        assert_eq!(report.ok, report.checks.iter().all(|c| c.ok));
+    }
+
+    /// `mesh.doctor` asked for the build host observes the host it is handed: a held guard
+    /// passes, its verdict is written under that host and published to the runtime's
+    /// journal; a stopped one fails the report naming what is not active, and with no
+    /// runtime nothing is published (I4343).
+    #[test]
+    fn a_doctor_asked_for_the_build_host_observes_records_and_publishes_it() {
+        use crate::mesh::journal::EventBody;
+        let host = tempfile::tempdir().unwrap();
+        let state = host.path().join("var/lib/majordomus");
+        std::fs::create_dir_all(&state).unwrap();
+        std::fs::write(state.join("disk-guard.json"), b"{}").unwrap();
+        std::fs::write(state.join("ballast"), b"").unwrap();
+        for unit in &crate::mesh::cache_provision::Policy::declared().critical_services {
+            let dir = host
+                .path()
+                .join(format!("etc/systemd/system/{unit}.service.d"));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("50-build-host.conf"), b"").unwrap();
+        }
+        let active = |_: &str| true;
+        let small = |_: &std::path::Path| Some(0u64);
+        let held = BuildHost {
+            root: host.path(),
+            is_active: &active,
+            size_gib: &small,
+        };
+        let build_host = DoctorInput { build_host: true };
+        let verdict_of = |report: &MeshDoctorReport| {
+            report
+                .checks
+                .iter()
+                .find(|c| c.check == "build_host")
+                .cloned()
+                .expect("the build host is checked")
+        };
+        let written = || -> serde_json::Value {
+            serde_json::from_slice(&std::fs::read(state.join("build-host.json")).unwrap()).unwrap()
+        };
+
+        let (_repo, ctx) = context(false);
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        let report = mesh_doctor_on(&ctx, build_host, &held).unwrap();
+        assert!(verdict_of(&report).ok, "{report:?}");
+        assert_eq!(written()["ok"], serde_json::json!(true));
+        let published: Vec<(bool, Vec<String>)> = c
+            .journal()
+            .events()
+            .iter()
+            .filter_map(|e| match e.body() {
+                Some(EventBody::BuildHostObserved { ok, failing }) => Some((ok, failing)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(published, vec![(true, Vec::new())]);
+
+        let (_repo, alone) = context(false);
+        let inactive = |_: &str| false;
+        let stopped = BuildHost {
+            is_active: &inactive,
+            ..held
+        };
+        let report = mesh_doctor_on(&alone, DoctorInput { build_host: true }, &stopped).unwrap();
+        let check = verdict_of(&report);
+        assert!(!check.ok && !report.ok, "{report:?}");
+        assert!(
+            check.detail.contains("disk-guard.timer is not active")
+                && check
+                    .detail
+                    .contains("build-host-observe.timer is not active"),
+            "{}",
+            check.detail
+        );
+        assert_eq!(written()["ok"], serde_json::json!(false));
     }
 
     /// `mesh.who` refuses a subject of no form it reads, naming the forms, and answers one it
@@ -2694,6 +3179,39 @@ mod tests {
         );
     }
 
+    /// mesh_reports_versions_test, for the follow setting (I2723): this runtime's comes from
+    /// the setting it advertises, a linked one's from the feature its card carries.
+    #[test]
+    fn every_runtime_in_the_tree_names_its_version_and_follow_setting() {
+        crate::release::follow::advertise(crate::release::follow::Follow::Pinned);
+        let advertised = crate::release::follow::follow_feature()
+            .and_then(|f| crate::release::follow::follow_of(&[f]));
+        let net = std::sync::Arc::new(crate::mesh::testing::Net::default());
+        let here = crate::mesh::testing::runtime(&net, "here:1");
+        let there = crate::mesh::testing::runtime_at_version(&net, "there:1", "9.9.9");
+        there.journal().beat_own();
+        here.dial(&["there:1".into()]).expect("linked");
+        here.sync_with(there.runtime_key()).expect("synced");
+        let tree = peer_tree(&here, &Query::default());
+        let nodes: Vec<&RuntimeNode> = tree
+            .machines
+            .iter()
+            .flat_map(|m| m.runtimes.iter())
+            .collect();
+        let own = nodes.iter().find(|r| r.this_runtime).expect("this runtime");
+        assert_eq!(own.follow, advertised);
+        assert!(own.follow.is_some(), "a process that advertised says so");
+        let linked = nodes
+            .iter()
+            .find(|r| !r.this_runtime)
+            .expect("the linked runtime is in the tree");
+        assert_eq!(linked.version.as_deref(), Some("9.9.9"));
+        assert_eq!(
+            linked.follow, advertised,
+            "its card carries the same process's word"
+        );
+    }
+
     #[test]
     fn the_summary_tree_lists_active_sessions_counted_and_the_full_one_every_claim() {
         let c = cooperation();
@@ -2727,6 +3245,11 @@ mod tests {
         };
 
         let summary = own(&peer_tree(&c, &Query::default()));
+        assert_eq!(
+            summary.version.as_deref(),
+            Some(crate::VERSION),
+            "mesh_reports_versions_test: this runtime names the version it runs (I2723)"
+        );
         assert_eq!(
             summary
                 .newest_claim
@@ -2970,6 +3493,145 @@ mod tests {
                 "{session:?}"
             );
         }
+    }
+
+    /// Over MCP a session writes records as itself alone (I4665): naming another session is
+    /// refused before anything is admitted, so one client never writes, revises or
+    /// supersedes in another's name; the command line names its session, and a record's
+    /// scope must lie in that session's live claims. `mesh.records` reads what was written.
+    #[test]
+    fn a_record_over_mcp_is_written_by_its_own_session_alone() {
+        let (_repo, ctx) = context(false);
+        let write = |ctx: &Context, session: Option<&str>, scope: &str| {
+            mesh_record_write(
+                ctx,
+                RecordWrite {
+                    session: session.map(Into::into),
+                    kind: Some(RecordKind::Decision),
+                    task: "I4665".into(),
+                    scope: vec![scope.into()],
+                    title: "records live in the journal".into(),
+                    ..RecordWrite::default()
+                },
+            )
+        };
+        assert!(
+            matches!(write(&ctx, Some("lander"), "docs"), Err(CapabilityError::Refused(m))
+                if m.starts_with("not_active:")),
+            "no cooperation, nothing to write"
+        );
+        let off = mesh_records(&ctx, RecordQuery::default()).expect("a read is answered");
+        assert!(!off.active && off.records.is_empty());
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        c.claim(
+            &SessionInfo::named("lander", "cli"),
+            vec!["docs".into()],
+            None,
+            ClaimMode::Advisory,
+            None,
+        )
+        .unwrap();
+        assert!(
+            matches!(
+                write(&ctx, None, "docs"),
+                Err(CapabilityError::InvalidInput(_))
+            ),
+            "the command line names the session it writes for"
+        );
+        let refused = write(&ctx, Some("lander"), "apps").unwrap_err();
+        assert!(
+            matches!(&refused, CapabilityError::Refused(m) if m.starts_with("out_of_scope:")),
+            "{refused}"
+        );
+        let written = write(&ctx, Some("lander"), "docs/MESH.md").expect("inside its claim");
+        assert_eq!(written.revision, 1);
+        // the cooperation's refusals reach the caller with their codes
+        let again = |revision: u32, idempotency: Option<&str>, title: &str| {
+            mesh_record_write(
+                &ctx,
+                RecordWrite {
+                    session: Some("lander".into()),
+                    record: Some(written.key.clone()),
+                    revision: Some(revision),
+                    kind: Some(RecordKind::Decision),
+                    task: "I4665".into(),
+                    scope: vec!["docs".into()],
+                    title: title.into(),
+                    idempotency: idempotency.map(Into::into),
+                    ..RecordWrite::default()
+                },
+            )
+        };
+        again(1, Some("k-1"), "revised").expect("revision 1 is current");
+        let stale = again(1, None, "late").unwrap_err();
+        assert!(
+            matches!(&stale, CapabilityError::Refused(m) if m.starts_with("stale_revision:") && m.contains("is 2")),
+            "{stale}"
+        );
+        let reused = again(2, Some("k-1"), "other text").unwrap_err();
+        assert!(
+            matches!(&reused, CapabilityError::Refused(m) if m.starts_with("idempotency_conflict:")),
+            "{reused}"
+        );
+
+        let board = crate::peers::PeerBoard::new();
+        let peer = board.attach(crate::peers::Transport::Http);
+        let mcp = ctx.for_caller(peer.clone());
+        let forged = write(&mcp, Some("lander"), "docs").unwrap_err();
+        assert!(
+            matches!(&forged, CapabilityError::Refused(m)
+                if m.starts_with("not_own:") && m.contains("not as 'lander'")),
+            "{forged}"
+        );
+        // its own session, named or not, passes the guard and meets the scope check: it
+        // claimed nothing
+        let named_own = mesh_record_write(
+            &mcp,
+            RecordWrite {
+                session: Some(format!("board-{peer}")),
+                kind: Some(RecordKind::Observation),
+                task: "I4665".into(),
+                scope: vec!["docs".into()],
+                title: "seen".into(),
+                ..RecordWrite::default()
+            },
+        )
+        .unwrap_err();
+        assert!(
+            matches!(&named_own, CapabilityError::Refused(m) if m.starts_with("out_of_scope:")),
+            "{named_own}"
+        );
+        let own = mesh_record_write(
+            &mcp,
+            RecordWrite {
+                kind: Some(RecordKind::Observation),
+                task: "I4665".into(),
+                scope: vec!["docs".into()],
+                title: "seen".into(),
+                ..RecordWrite::default()
+            },
+        )
+        .unwrap_err();
+        assert!(
+            matches!(&own, CapabilityError::Refused(m) if m.starts_with("out_of_scope:")),
+            "{own}"
+        );
+
+        let listed = mesh_records(&ctx, RecordQuery::default()).unwrap();
+        assert!(listed.active);
+        assert_eq!(listed.records.len(), 1);
+        assert_eq!(listed.records[0].key, written.key);
+        assert!(listed.records[0].author.ends_with("/lander"));
+        let none = mesh_records(
+            &ctx,
+            RecordQuery {
+                kind: Some(RecordKind::Plan),
+                ..RecordQuery::default()
+            },
+        )
+        .unwrap();
+        assert!(none.records.is_empty());
     }
 
     /// Every walk of `mesh.events` leaves the session beats out unless asked for them, and

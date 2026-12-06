@@ -5,7 +5,7 @@ argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: module:mesh; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.0.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 
 # Majordomus `mesh`
 
@@ -26,10 +26,13 @@ $ARGUMENTS
 | `mesh.firewall` | The host firewall, as the mesh needs it | `majordomus_mesh_firewall` | `majordomus mesh firewall` | reads |
 | `mesh.handover.consume` | Consume a handover from the mesh | `majordomus_mesh_handover_consume` | — | changes |
 | `mesh.handover.publish` | Publish a handover to the mesh | `majordomus_mesh_handover_publish` | — | changes |
+| `mesh.hub` | The hub as a service of this host | `majordomus_mesh_hub` | `majordomus mesh hub` | reads |
 | `mesh.identity` | This machine's node identity | `majordomus_mesh_identity` | `majordomus mesh identity` | reads |
 | `mesh.nodes` | The discovered nodes | `majordomus_mesh_nodes` | — | reads |
 | `mesh.peer` | One runtime | `majordomus_mesh_peer` | — | reads |
 | `mesh.peers` | Who cooperates, machine by machine | `majordomus_mesh_peers` | — | reads |
+| `mesh.record.write` | Write a typed coordination record to the mesh | `majordomus_mesh_record_write` | — | changes |
+| `mesh.records` | The typed coordination records of the mesh | `majordomus_mesh_records` | — | reads |
 | `mesh.register` | Register with this node's mesh | `majordomus_mesh_register` | — | changes |
 | `mesh.release` | Release a claim | `majordomus_mesh_release` | — | changes |
 | `mesh.review.answer` | Answer a review request | `majordomus_mesh_review_answer` | — | changes |

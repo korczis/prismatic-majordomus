@@ -26,8 +26,8 @@ use crate::app::App;
 use crate::capability::CapabilityError;
 use crate::cli::{
     MeshArgs, MeshBuildCacheCommand, MeshBuildCacheEnsureArgs, MeshBuildCacheEnvArgs, MeshCommand,
-    MeshFirewallCommand, MeshHandoverCommand, MeshQueryArgs, MeshReviewCommand, MeshSessionCommand,
-    OutputFormat,
+    MeshDoctorArgs, MeshFirewallCommand, MeshHandoverCommand, MeshHubCommand, MeshQueryArgs,
+    MeshReviewCommand, MeshSessionCommand, OutputFormat,
 };
 use crate::error::{Error, Result};
 
@@ -89,6 +89,32 @@ pub fn run(args: MeshArgs) -> Result<u8> {
                 render_firewall_apply,
                 not_ok,
             ),
+        },
+        // The hub's service is a fact of this host: answered in this process, and changed
+        // on the command line alone.
+        MeshCommand::Hub(a) => match a.command {
+            None => in_process(
+                a.query,
+                &["mesh", "hub"],
+                json!({ "port": a.port, "root": a.root }),
+                crate::mesh::hub_service::render_text,
+                not_ok,
+            ),
+            Some(c) => {
+                let (words, x) = match c {
+                    MeshHubCommand::Install(x) => ("install", x),
+                    MeshHubCommand::Uninstall(x) => ("uninstall", x),
+                    MeshHubCommand::Update(x) => ("update", x),
+                };
+                in_process(
+                    x.query,
+                    &["mesh", "hub", words],
+                    json!({ "apply": x.apply, "port": x.port, "executable": x.executable,
+                            "release_base": x.release_base, "root": x.root, "retry": x.retry }),
+                    crate::mesh::hub_service::render_text,
+                    not_ok,
+                )
+            }
         },
         // A process is a fact of the machine it runs on, the board is gathered from every
         // checkout's server: answered in this process, like the identity.
@@ -294,25 +320,37 @@ fn not_ok(v: &Value) -> bool {
 
 /// `mesh doctor`: the running server's report when one answers for this checkout
 /// ([`choose`]), because its `runtime` check is that server's verdict on the declaration;
-/// this process's otherwise. Exit 10 when a check failed.
-fn doctor(args: MeshQueryArgs) -> Result<u8> {
-    let serving = server_url(&args)?;
+/// this process's otherwise. `--build-host` adds the build host's own guard (I4343). Exit
+/// 10 when a check failed.
+fn doctor(args: MeshDoctorArgs) -> Result<u8> {
+    let serving = server_url(&args.query)?;
     doctor_through(serving, args)
 }
 
 /// [`doctor`] once the server that answers, if any, is known.
-fn doctor_through(serving: Option<Serving>, args: MeshQueryArgs) -> Result<u8> {
+fn doctor_through(serving: Option<Serving>, args: MeshDoctorArgs) -> Result<u8> {
+    let build_host = args.build_host;
     match serving {
         Some(serving) => ask_at(
             &serving.url,
-            &args,
+            &args.query,
             "GET",
-            "/api/v1/mesh/doctor",
+            if build_host {
+                "/api/v1/mesh/doctor?build_host=true"
+            } else {
+                "/api/v1/mesh/doctor"
+            },
             None,
             render_doctor,
             not_ok,
         ),
-        None => in_process(args, &["mesh", "doctor"], json!({}), render_doctor, not_ok),
+        None => in_process(
+            args.query,
+            &["mesh", "doctor"],
+            json!({ "build_host": build_host }),
+            render_doctor,
+            not_ok,
+        ),
     }
 }
 
@@ -1182,6 +1220,19 @@ fn render_session(sess: &Value, indent: &str, out: &mut String) {
     }
 }
 
+/// A runtime's version and follow setting as `mesh peers` prints them: ` v1.3.0 follow
+/// stable`, each half only when the runtime said it (I2723).
+fn version_and_follow(r: &Value) -> String {
+    let mut out = String::new();
+    if let Some(v) = r["version"].as_str() {
+        out.push_str(&format!(" v{v}"));
+    }
+    if let Some(f) = r["follow"].as_str() {
+        out.push_str(&format!(" follow {f}"));
+    }
+    out
+}
+
 fn render_peers(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
@@ -1203,9 +1254,10 @@ fn render_peers(v: &Value) -> String {
         for r in m["runtimes"].as_array().into_iter().flatten() {
             let link = &r["link"];
             out.push_str(&format!(
-                "  runtime  {} {}{}{}{}\n",
+                "  runtime  {} {}{}{}{}{}\n",
                 short(s(r, "runtime")),
                 s(r, "liveness"),
+                version_and_follow(r),
                 if link.is_object() {
                     format!(" link {}", s(link, "state"))
                 } else {
@@ -1758,7 +1810,11 @@ mod tests {
     fn a_doctor_outside_any_repository_is_an_error_not_a_report() {
         let plain = tempfile::tempdir().unwrap();
         let args = query(Some(plain.path().to_path_buf()), OutputFormat::Json);
-        assert!(doctor(args).is_err());
+        assert!(doctor(MeshDoctorArgs {
+            query: args,
+            build_host: false
+        })
+        .is_err());
     }
 
     /// Through a borrowed server, a publish is refused by name on the text surface too.
@@ -1801,11 +1857,31 @@ mod tests {
         )
         .expect_err("nothing answers");
         assert!(asked.to_string().contains(&url), "{asked}");
-        let doctor = doctor_through(Some(serving()), query(None, OutputFormat::Json))
-            .expect_err("nothing answers");
+        let doctor = doctor_through(
+            Some(serving()),
+            MeshDoctorArgs {
+                query: query(None, OutputFormat::Json),
+                build_host: false,
+            },
+        )
+        .expect_err("nothing answers");
         assert!(
             doctor.to_string().contains("/api/v1/mesh/doctor"),
             "{doctor}"
+        );
+        let build_host = doctor_through(
+            Some(serving()),
+            MeshDoctorArgs {
+                query: query(None, OutputFormat::Json),
+                build_host: true,
+            },
+        )
+        .expect_err("nothing answers");
+        assert!(
+            build_host
+                .to_string()
+                .contains("/api/v1/mesh/doctor?build_host=true"),
+            "{build_host}"
         );
     }
 
@@ -2072,6 +2148,22 @@ mod tests {
                 "runtime  bbbbbbbb…-0000000000000002 live link linked beat 0.8s ago rtt 12ms"
             ),
             "a linked runtime shows the link state and the round trip:\n{text}"
+        );
+    }
+
+    #[test]
+    fn a_runtime_in_the_tree_names_its_version_and_its_follow_setting() {
+        let mut v = two_machines();
+        let runtime = v
+            .pointer_mut("/machines/0/runtimes/0")
+            .and_then(Value::as_object_mut)
+            .expect("the first machine has a runtime");
+        runtime.insert("version".into(), json!("1.3.0"));
+        runtime.insert("follow".into(), json!("pinned"));
+        let text = render_peers(&v);
+        assert!(
+            text.contains("v1.3.0 follow pinned"),
+            "mesh peers prints each runtime's version and follow setting (I2723):\n{text}"
         );
     }
 

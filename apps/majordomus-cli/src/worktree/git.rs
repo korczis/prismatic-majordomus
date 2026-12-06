@@ -193,14 +193,64 @@ pub enum FetchFailure {
 /// deadline is killed. The answer is whether the refs arrived and, when not, why; a git
 /// that cannot be run did not reach the remote either, and is said as `Unreachable` with
 /// the reason, so the caller falls back exactly as it does for a dead network.
+///
+/// The fetch runs in a process group of its own, which is not the terminal's foreground
+/// group: an ssh that asked the terminal for a key's passphrase would be stopped by
+/// `SIGTTIN`, not answered, and sit stopped until the deadline. So ssh is run in batch mode
+/// ([`BATCH_SSH`]) unless the person has chosen the ssh git runs (`GIT_SSH_COMMAND`,
+/// `GIT_SSH`, `core.sshCommand`), which is left exactly as chosen.
 pub fn fetch_bounded(
     cwd: &Path,
     remote: &str,
     refspecs: &[String],
     timeout: Duration,
 ) -> std::result::Result<(), FetchFailure> {
+    let ssh = batch_ssh(|name| std::env::var_os(name), || ssh_configured(cwd));
+    let mut cmd = fetch_command(cwd, remote, refspecs, ssh);
+    let finished = match wait_bounded(&mut cmd, timeout) {
+        Ok(finished) => finished,
+        Err(e) => {
+            return Err(FetchFailure::Unreachable(format!(
+                "git fetch could not be run in {}: {e}",
+                cwd.display()
+            )))
+        }
+    };
+    // A wait that failed is read as a fetch that failed, in whatever words git left.
+    let succeeded = finished.status.map(|s| s.unwrap_or(false));
+    classify_fetch(succeeded, finished.stderr.trim(), timeout)
+}
+
+/// The ssh a fetch runs when nobody has chosen one: it never asks for a passphrase or a
+/// password, and a key it cannot use without asking is a refusal, not a prompt.
+const BATCH_SSH: &str = "ssh -o BatchMode=yes";
+
+/// The ssh command a fetch is given: [`BATCH_SSH`], or `None` when `env` names a choice of
+/// the person's (`GIT_SSH_COMMAND`, `GIT_SSH`) or `configured` says git's configuration
+/// does (`core.sshCommand`). Git ranks the variables above the configuration, so the
+/// configuration is asked only when neither variable is there.
+fn batch_ssh(
+    env: impl Fn(&str) -> Option<std::ffi::OsString>,
+    configured: impl FnOnce() -> bool,
+) -> Option<&'static str> {
+    let chosen = ["GIT_SSH_COMMAND", "GIT_SSH"]
+        .iter()
+        .any(|name| env(name).is_some());
+    (!chosen && !configured()).then_some(BATCH_SSH)
+}
+
+/// Whether git's configuration, as it reads in `cwd`, names the ssh it runs.
+fn ssh_configured(cwd: &Path) -> bool {
+    try_run(cwd, &["config", "--get", "core.sshCommand"]).is_ok_and(|out| out.status == Some(0))
+}
+
+/// The `git fetch` [`fetch_bounded`] runs, with `ssh` as its ssh command when one is given.
+fn fetch_command(cwd: &Path, remote: &str, refspecs: &[String], ssh: Option<&str>) -> Command {
     let mut cmd = Command::new("git");
     cmd.env("GIT_TERMINAL_PROMPT", "0");
+    if let Some(ssh) = ssh {
+        cmd.env("GIT_SSH_COMMAND", ssh);
+    }
     cmd.env_remove("GIT_DIR");
     cmd.env_remove("GIT_WORK_TREE");
     cmd.arg("-C").arg(cwd);
@@ -214,18 +264,7 @@ pub fn fetch_bounded(
         remote,
     ]);
     cmd.args(refspecs);
-    let finished = match wait_bounded(&mut cmd, timeout) {
-        Ok(finished) => finished,
-        Err(e) => {
-            return Err(FetchFailure::Unreachable(format!(
-                "git fetch could not be run in {}: {e}",
-                cwd.display()
-            )))
-        }
-    };
-    // A wait that failed is read as a fetch that failed, in whatever words git left.
-    let succeeded = finished.status.map(|s| s.unwrap_or(false));
-    classify_fetch(succeeded, finished.stderr.trim(), timeout)
+    cmd
 }
 
 /// How long `git worktree add` may take before it is killed. A checkout of this size takes
@@ -244,14 +283,18 @@ struct Finished {
     stderr: String,
 }
 
-/// Run a prepared git command with no stdin, both outputs captured, and kill it at the
+/// Run a prepared git command with no stdin, both outputs captured, and end it at the
 /// deadline. The one wait-and-kill loop of this module: the bounded fetch and the bounded
 /// run are this, read two ways.
+///
+/// The command leads a process group of its own, and the deadline ends the group: a `git
+/// fetch` killed alone left its `git-remote-https` behind with no parent, holding the pipes
+/// the drains below read to their end, so the deadline did not end the call either.
 fn wait_bounded(cmd: &mut Command, timeout: Duration) -> std::io::Result<Finished> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let mut child = cmd.spawn()?;
+    let (mut child, _group) = crate::process::spawn_group(cmd)?;
     // Drained beside the wait, so a chatty process cannot fill a pipe and stall itself. Both
     // pipes were asked for above, so both are there to take.
     let drain = |mut pipe: Box<dyn Read + Send>| {
@@ -284,8 +327,9 @@ fn wait_bounded(cmd: &mut Command, timeout: Duration) -> std::io::Result<Finishe
 }
 
 /// Wait for `child` until `deadline`, asking `try_wait` (the child's own, but for a test that
-/// makes the wait itself fail): `None` when the deadline ended it, killed and reaped;
-/// `Some(None)` when the wait failed; otherwise its exit status.
+/// makes the wait itself fail): `None` when the deadline ended it; `Some(None)` when the wait
+/// failed; otherwise its exit status. A child not seen to exit is ended with its group and
+/// reaped either way, so that nothing it started outlives the answer.
 fn wait_until(
     child: &mut Child,
     deadline: Instant,
@@ -295,12 +339,14 @@ fn wait_until(
         match try_wait(child) {
             Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(25)),
             Ok(None) => {
-                let _ = child.kill();
-                let _ = child.wait();
+                crate::process::kill_group(child);
                 return None;
             }
             Ok(Some(status)) => return Some(Some(status)),
-            Err(_) => return Some(None),
+            Err(_) => {
+                crate::process::kill_group(child);
+                return Some(None);
+            }
         }
     }
 }
@@ -470,6 +516,54 @@ mod tests {
         );
     }
 
+    /// A fetch runs ssh in batch mode unless the person chose the ssh git runs, by either
+    /// variable or by configuration; the configuration is not asked when a variable answers.
+    #[test]
+    fn a_fetch_never_prompts_for_ssh_unless_the_person_chose_the_ssh() {
+        let none = |_: &str| None;
+        assert_eq!(batch_ssh(none, || false), Some(BATCH_SSH));
+        assert_eq!(batch_ssh(none, || true), None, "core.sshCommand is kept");
+        for chosen in ["GIT_SSH_COMMAND", "GIT_SSH"] {
+            let env = |name: &str| (name == chosen).then(|| "my-ssh".into());
+            let asked = std::cell::Cell::new(false);
+            assert_eq!(
+                batch_ssh(env, || asked.replace(true)),
+                None,
+                "{chosen} is kept"
+            );
+            assert!(
+                !asked.get(),
+                "the configuration was asked although {chosen} answered"
+            );
+        }
+
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ssh_of = |cmd: &Command| {
+            cmd.get_envs()
+                .find(|(name, _)| *name == "GIT_SSH_COMMAND")
+                .map(|(_, value)| value.map(|v| v.to_string_lossy().to_string()))
+        };
+        let batch = fetch_command(dir.path(), "origin", &[], Some(BATCH_SSH));
+        assert_eq!(
+            ssh_of(&batch),
+            Some(Some("ssh -o BatchMode=yes".to_string()))
+        );
+        let kept = fetch_command(dir.path(), "origin", &[], None);
+        assert_eq!(ssh_of(&kept), None, "the inherited choice is not touched");
+        assert_eq!(
+            kept.get_args().last().and_then(|a| a.to_str()),
+            Some("origin")
+        );
+
+        git_in(dir.path(), &["init", "-q"]);
+        git_in(dir.path(), &["config", "core.sshCommand", "my-ssh -i key"]);
+        assert!(ssh_configured(dir.path()), "a configured ssh is seen");
+        assert!(
+            !ssh_configured(Path::new("no\0where")),
+            "an unreadable one is not"
+        );
+    }
+
     #[test]
     fn a_git_that_cannot_be_run_is_an_unreachable_fetch_and_an_unknown_distance() {
         // A NUL byte cannot be handed to a process: the spawn itself fails.
@@ -591,15 +685,59 @@ mod tests {
         assert_eq!(f.stdout, b"ok");
     }
 
-    /// A wait that itself fails is said to have failed, never read as an exit or a deadline.
+    /// A wait that itself fails is said to have failed, never read as an exit or a deadline,
+    /// and the child it could not wait for is ended and reaped, not left running.
     #[test]
     fn a_wait_that_fails_is_neither_an_exit_nor_a_deadline() {
-        let mut child = Command::new("true").spawn().expect("true runs");
+        use std::os::unix::process::ExitStatusExt;
+        let mut sleep = Command::new("sleep");
+        sleep.arg("30");
+        let (mut child, _group) = crate::process::spawn_group(&mut sleep).expect("sleep runs");
         let waited = wait_until(&mut child, Instant::now() + Duration::from_secs(5), |_| {
             Err(std::io::Error::other("the wait broke"))
         });
         assert_eq!(waited, Some(None));
-        child.wait().expect("reaped");
+        let status = child.wait().expect("reaped");
+        assert_eq!(
+            status.signal(),
+            Some(libc::SIGKILL),
+            "ended, not waited out"
+        );
+    }
+
+    /// A command past its deadline is ended with everything it started: the call returns at
+    /// the deadline although a program the command started holds its output open for thirty
+    /// seconds, and that program does not outlive it.
+    #[test]
+    fn a_command_past_its_deadline_ends_with_what_it_started() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let pids = dir.path().join("pids");
+        let mut cmd = Command::new("sh");
+        cmd.arg("-c")
+            .arg("sleep 30 & echo $! > \"$1\"; wait")
+            .arg("sh")
+            .arg(&pids);
+        let started = Instant::now();
+        let f = wait_bounded(&mut cmd, Duration::from_millis(500)).unwrap();
+        assert_eq!(f.status, None, "ended by the deadline");
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "held past the deadline by an orphan: {:?}",
+            started.elapsed()
+        );
+        let grandchild: u32 = std::fs::read_to_string(&pids)
+            .expect("the sleeper started")
+            .trim()
+            .parse()
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while crate::lease::alive(grandchild) && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(
+            !crate::lease::alive(grandchild),
+            "the sleeper {grandchild} outlived git"
+        );
     }
 
     /// A bounded run that fails says what git said, or that it said nothing, and one that a

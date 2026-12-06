@@ -78,11 +78,24 @@ jq -e '.output.metadata.enabled == true' "$T/object.json" >/dev/null \
   || { echo "    the index does not read the committed declaration as enabled:"; jq '.output' "$T/object.json"; exit 1; }
 ttl="$(jq -r '.output.metadata.multicast.ttl // "absent"' "$T/object.json")"
 [ "$ttl" = 1 ] || { echo "    multicast.ttl is '$ttl', not 1: announcements would leave the local segment"; exit 1; }
-# Nothing is encrypted, so a hub is on the owner's private network or tailnet or it is not
-# declared: RFC 1918 or the 100.64.0.0/10 range an overlay hands out, never a public address.
+# A hub is reached over TLS, or it is on the owner's private network or tailnet (ADR 0220):
+# an `https://` endpoint may be public; a cleartext one is RFC 1918 or the 100.64.0.0/10
+# range an overlay hands out, never a public address.
 public_hubs="$(jq -r '.output.metadata.rendezvous.endpoints // [] | .[]
+  | select(test("^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$") | not)
   | select(test("^http://(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.)[0-9.]+:[0-9]+$") | not)' "$T/object.json")"
-[ -z "$public_hubs" ] || { echo "    a rendezvous hub is not on a private network or an overlay: $public_hubs"; exit 1; }
+[ -z "$public_hubs" ] || { echo "    a rendezvous hub is neither https nor on a private network or an overlay: $public_hubs"; exit 1; }
+# the hosted hub is declared over TLS and its key is trusted by the owner's decision (I3827)
+jq -e '.output.metadata.rendezvous.endpoints | index("https://prismatic-majordomus.gigalixirapp.com")' "$T/object.json" >/dev/null \
+  || { echo "    the hosted hub is not a declared rendezvous"; exit 1; }
+jq -e '.output.metadata.trust.allow | index("99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e")' "$T/object.json" >/dev/null \
+  || { echo "    the hosted hub's key is not in trust.allow"; exit 1; }
+# and the filter refuses what it must: a public cleartext hub, and an https URL with a path
+for bad in http://203.0.113.5:8791 'https://hub.example/x' 'https://user@hub.example'; do
+  printf '{"e":["%s"]}' "$bad" | jq -e '.e[] | select(test("^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$") | not)
+    | select(test("^http://(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.)[0-9.]+:[0-9]+$") | not)' >/dev/null \
+    || { echo "    the hub filter admits $bad"; exit 1; }
+done
 # every allowlisted entry is a public key: 64 hex characters, never anything longer
 bad_keys="$(jq -r '.output.metadata.trust.allow // [] | .[] | select(test("^[0-9a-f]{64}$") | not)' "$T/object.json")"
 [ -z "$bad_keys" ] || { echo "    trust.allow holds something other than a public key: $bad_keys"; exit 1; }

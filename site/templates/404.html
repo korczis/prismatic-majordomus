@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Not found — {{ project.name }}{% endblock title %}
 {% block ogtitle %}Not found — {{ project.name }}{% endblock ogtitle %}
+{#- An error page is not content: kept out of search, naming no page as its original and no
+    address as its own (rule project.every-page-carries-its-share-contract). -#}
+{% block robots %}<meta name="robots" content="noindex">{% endblock robots %}
+{% block description %}The route does not exist in this build of {{ project.name }}.{% endblock description %}
+{% block ogdescription %}The route does not exist in this build of {{ project.name }}.{% endblock ogdescription %}
+{% block identity %}{% endblock identity %}
+{% block ogurl %}{% endblock ogurl %}
 {% block content %}
 <div class="mx-auto max-w-screen-xl px-4 py-20 text-center sm:px-6 lg:px-8">
   <p class="font-mono text-sm text-body-subtle">404</p>

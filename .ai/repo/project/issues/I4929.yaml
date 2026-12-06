@@ -1,0 +1,32 @@
+id: I4929
+milestone: an-authorised-node-connects-from-anywhere
+title: "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own"
+slug: a-public-hub-keeps-a-handler-for-the-mesh
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "On a server bound beyond loopback, the number of connections tiny_http threads serve is bounded before a thread is spawned, request lines and headers have a length bound, the read deadline of a hosted deployment is a few seconds, and mesh.register, mesh.link.hello and mesh.link.sync keep handler slots that remote reads cannot take."
+why: "Read-only audit of 2026-12-01 (Mothership campaign, session 9c610518) of the executable the Gigalixir hub runs: tiny_http 0.12 spawns a thread per connection with no cap (task_pool.rs), reads header lines without a length bound, and the 30 s read deadline is the only bound; MAX_HANDLERS=64 (http/server.rs) is shared by every route, so 64 slow remote reads starve the signed mesh routes and stop the relay."
+current_state: "http/server.rs: MAX_HANDLERS 64 for every route; tiny_http TaskPool unbounded; read_deadline_seconds 30 from policy; no per-route body limit (1 MiB for all)."
+desired_state: "A test opens more connections than the bound and sees the excess refused while a signed hello still answers; a header line over the bound is refused; the hosted deadline is declared in the deployment object."
+scope:
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/http/deadline.rs"
+  - "apps/majordomus-cli/tests/http_bounds.rs"
+  - ".ai/repo/project/issues/I4929.yaml"
+acceptance_criteria:
+  - "Connections beyond the bound are refused before a thread is spawned"
+  - "Signed mesh routes answer while remote reads saturate their slots"
+  - "A header line over the bound is refused"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_bounds"
+evidence_required:
+  - "connections_bounded"
+  - "mesh_slots_reserved"
+depends_on:
+  - "I3826"
+  - "I2488"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-01
+updated_at: 2026-12-01

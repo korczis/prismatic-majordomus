@@ -360,9 +360,12 @@ fn names_file(path: &Path, file: &fs::File) -> bool {
 pub const KEEP_ALIVE_EVERY: Duration = Duration::from_secs(60);
 /// How promptly a keep-alive notices it was asked to stop.
 const KEEP_ALIVE_POLL: Duration = Duration::from_millis(200);
-/// How many times an observer reads a record that does not read as a holder, and how long
-/// it waits between: a renewal rewrites the record in two steps.
-const LEASE_READ_ATTEMPTS: u32 = 5;
+/// How long an observer keeps reading a record that does not read as a holder, and how long
+/// it waits between two reads. `write_record` leaves no state a reader can meet that is not
+/// a whole record, so this covers what it cannot: a record another program wrote, or one a
+/// reader met torn mid-copy. A bound in time and not in attempts: five reads 2 ms apart gave
+/// up within 10 ms, which a loaded machine spends between two steps of one write (I4576).
+const LEASE_READ_PATIENCE: Duration = Duration::from_millis(250);
 const LEASE_READ_RETRY: Duration = Duration::from_millis(2);
 
 /// Replace the holder record through the locked file, never the path: a path written to
@@ -373,8 +376,18 @@ fn write_record(file: &fs::File, token: &str) -> std::io::Result<()> {
     if let Some(why) = injected_failure() {
         return Err(std::io::Error::other(why));
     }
-    file.set_len(0)
-        .and_then(|()| file.write_all_at(token.as_bytes(), 0))
+    // Never empty and never a prefix of a record: the new record is written over the old one,
+    // padded with spaces to the old one's length, and only then are the spaces cut off. Every
+    // state a reader can meet is a whole record with trailing whitespace, which `read` trims.
+    // Emptying the file first, as this did, left a window in which a reader met no holder at
+    // all, and a loaded machine held it open for longer than the reader's patience (I4576).
+    // One fallible expression and no early return: a file whose length cannot be read is
+    // treated as empty (nothing to pad), and the cut runs only after the write succeeded.
+    let old = file.metadata().map_or(0, |m| m.len());
+    let mut bytes = token.as_bytes().to_vec();
+    bytes.resize(bytes.len().max(old as usize), b' ');
+    file.write_all_at(&bytes, 0)
+        .and_then(|()| file.set_len(token.len() as u64))
 }
 
 /// A lease's record kept fresh by a thread, until this is dropped.
@@ -605,19 +618,19 @@ impl IntegrationLease {
     /// `None` when nobody does.
     pub fn read(root: &Path, base: &str) -> Result<Option<IntegrationLeaseState>, String> {
         let path = Self::path_for(&common_dir(root)?, base);
-        // `write_record` empties the file before it writes, so a read can meet the record
-        // empty or half written while its holder renews it: such a read reads it again
-        let mut holder = None;
-        for attempt in 1..=LEASE_READ_ATTEMPTS {
+        // a record that does not read as a holder is read again, for up to the patience
+        // (`write_record` never leaves one, but another writer, or a torn copy, may)
+        let deadline = std::time::Instant::now() + LEASE_READ_PATIENCE;
+        let holder = loop {
             let Ok(text) = fs::read_to_string(&path) else {
                 return Ok(None);
             };
-            holder = serde_json::from_str(text.trim()).ok();
-            if holder.is_some() || attempt == LEASE_READ_ATTEMPTS {
-                break;
+            let holder: Option<LeaseHolder> = serde_json::from_str(text.trim()).ok();
+            if holder.is_some() || std::time::Instant::now() >= deadline {
+                break holder;
             }
             std::thread::sleep(LEASE_READ_RETRY);
-        }
+        };
         let age = fs::metadata(&path)
             .and_then(|m| m.modified())
             .ok()
@@ -2324,7 +2337,10 @@ pub fn continuous(
 
 /// Ask this process to stop at the next safe point on SIGINT or SIGTERM: the returned flag
 /// is set by the first signal, and a second one ends the process at once the way the signal
-/// would have. Installed once per process; the handler does only async-signal-safe work.
+/// would have, after ending every process group this process leads
+/// ([`crate::process::kill_registered_groups`]): the handler installed here takes the place
+/// of the one that would have ended them, so a `git` or `gh` the drain was running does not
+/// outlive it. Installed once per process; the handler does only async-signal-safe work.
 pub fn stop_on_signals() -> &'static std::sync::atomic::AtomicBool {
     signals::install()
 }
@@ -2351,12 +2367,100 @@ mod signals {
 
     extern "C" fn on_signal(signal: libc::c_int) {
         if STOP.swap(true, Ordering::SeqCst) {
-            // the second signal: the person means it
+            // the second signal: the person means it, and what this process started goes
+            // with it
+            crate::process::kill_registered_groups();
             // SAFETY: restoring the default disposition and re-raising are async-signal-safe
             unsafe {
                 libc::signal(signal, libc::SIG_DFL);
                 libc::raise(signal);
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::process::{Command, Stdio};
+        use std::time::{Duration, Instant};
+
+        /// The variable that makes a run of this test binary the handler's child below.
+        const CHILD: &str = "MAJORDOMUS_DRAIN_TEST_SIGNALS";
+
+        /// The pid `sh` wrote into `pids`, once it is there.
+        fn written(pids: &std::path::Path) -> u32 {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                if let Some(pid) = std::fs::read_to_string(pids)
+                    .ok()
+                    .and_then(|s| s.trim().parse().ok())
+                {
+                    return pid;
+                }
+                assert!(Instant::now() < deadline, "the sleeper never started");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+
+        /// Whether `pid` is gone within a few seconds.
+        fn gone_soon(pid: u32) -> bool {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while Instant::now() < deadline {
+                if !crate::lease::alive(pid) {
+                    return true;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            false
+        }
+
+        /// The first signal only asks the drain to stop, and what it runs runs on; the second
+        /// ends every group the process leads before the signal is raised again with its
+        /// default. Run for `SIGWINCH`, whose default is to be ignored, so the process lives
+        /// on to say what the handler did — in a process of its own, because the handler ends
+        /// every group the process holds.
+        #[test]
+        fn a_second_signal_ends_the_groups_before_it_ends_the_drain() {
+            if let Some(dir) = std::env::var_os(CHILD) {
+                let pids = std::path::Path::new(&dir).join("pids");
+                let mut cmd = Command::new("sh");
+                cmd.args(["-c", "sleep 30 & echo $! > \"$1\"; wait", "sh"])
+                    .arg(&pids)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null());
+                let (mut child, _group) = crate::process::spawn_group(&mut cmd).unwrap();
+                let sleeper = written(&pids);
+                on_signal(libc::SIGWINCH);
+                assert!(STOP.load(Ordering::SeqCst), "the first signal asks to stop");
+                std::thread::sleep(Duration::from_millis(100));
+                assert!(
+                    crate::lease::alive(sleeper),
+                    "the first signal ended {sleeper}"
+                );
+                on_signal(libc::SIGWINCH);
+                assert!(gone_soon(sleeper), "the second signal left {sleeper}");
+                let _ = child.wait();
+                return;
+            }
+            let dir = tempfile::tempdir().unwrap();
+            let out = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "integration::drain::signals::tests::\
+                     a_second_signal_ends_the_groups_before_it_ends_the_drain",
+                    "--nocapture",
+                    "--test-threads",
+                    "1",
+                ])
+                .env(CHILD, dir.path())
+                .output()
+                .expect("the child process runs");
+            assert!(out.status.success(), "{out:?}");
+            assert!(
+                String::from_utf8_lossy(&out.stdout).contains("1 passed"),
+                "the child ran the test: {out:?}"
+            );
         }
     }
 }
@@ -3240,6 +3344,41 @@ pub fn report_left_branches(root: &Path) -> Result<Option<LeftBranchReport>, Str
 pub fn recorded_left_branches(root: &Path) -> Option<LeftBranchReport> {
     let text = fs::read_to_string(super::state_path(root, LEFT_BRANCHES_FILE)).ok()?;
     serde_json::from_str(&text).ok()
+}
+
+#[cfg(test)]
+mod lease_record_tests {
+    //! The holder record is replaced in place without an empty or a partial state (I4576).
+
+    use super::*;
+
+    /// A shorter record written over a longer one is padded while it is written and cut to
+    /// itself after: the file ends exactly with the shorter record, and a longer one written
+    /// next replaces it whole.
+    #[test]
+    fn a_shorter_record_over_a_longer_one_ends_exactly_with_itself() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("lease");
+        let file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&path)
+            .unwrap();
+        let long = r#"{"holder":"a much longer record than the next"}"#;
+        let short = r#"{"holder":"short"}"#;
+        write_record(&file, long).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), long);
+        write_record(&file, short).unwrap();
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            short,
+            "no padding is left behind"
+        );
+        write_record(&file, long).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), long);
+    }
 }
 
 #[cfg(test)]

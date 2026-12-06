@@ -18,6 +18,7 @@ use serde_json::Value;
 
 use crate::cli::{OutputFormat, WorktreeArgs, WorktreeCommand};
 use crate::error::{Error, Result};
+use crate::worktree::liveness::DEFAULT_IDLE_SECONDS;
 use crate::worktree::{
     migrate, BranchState, CreateRequest, Detail, DirtyState, HooksPath, MigrationAction,
     MigrationOptions, MigrationPlan, RepositoryTopology, Severity, Standing, StatusReport,
@@ -97,6 +98,10 @@ pub fn run(args: WorktreeArgs) -> Result<u8> {
             uncommitted(svc()?.uncommitted(&threshold), &threshold, format, &mut out)
         }
         Some(WorktreeCommand::Trunk) => trunk(&svc()?, format, &mut out),
+        // asked about paths, not about this repository: no service, and no repository needed
+        Some(WorktreeCommand::Liveness { paths, idle }) => {
+            liveness(&start, &paths, idle.as_deref(), format, &mut out)
+        }
         Some(WorktreeCommand::Branches { without_worktree }) => {
             branches(&svc()?, without_worktree, &mut out)
         }
@@ -586,16 +591,28 @@ fn cleanup(
         OutputFormat::Json => json(out, &eligible)?,
         OutputFormat::Text => {
             if eligible.is_empty() {
-                w(out, "nothing is cleanup-eligible: no branch is both merged into the trunk and clean or unchecked-out")?;
+                w(out, "nothing is cleanup-eligible: no branch has both landed in the trunk and a clean, trunk-held or absent worktree")?;
             } else {
-                w(out, "merged into the trunk, and clean or not checked out — nothing is deleted here:")?;
+                w(out, "landed in the trunk (merged, or its content is there), and clean, trunk-held or not checked out — nothing is deleted here:")?;
                 for b in &eligible {
+                    let by_content = b.landed_by_content == Some(true);
+                    let held = b.uncommitted_in_trunk == Some(true);
                     w(
                         out,
                         format!(
                             "  {:<44} {}",
                             b.name,
                             match &b.worktree {
+                                // `git branch -d` refuses a branch landed only by content, and a
+                                // plain remove refuses uncommitted files: the reclaim reads both
+                                Some(p) if by_content || held => format!(
+                                    "majordomus worktree cleanup --remove   ({p}; {})",
+                                    match (by_content, held) {
+                                        (true, true) => "landed by content, its uncommitted changes are in the trunk",
+                                        (true, false) => "landed by content; the branch is kept",
+                                        _ => "its uncommitted changes are already in the trunk",
+                                    }
+                                ),
                                 Some(p) => format!(
                                     "majordomus worktree remove {}; then git branch -d {}   ({p})",
                                     b.name, b.name
@@ -671,12 +688,71 @@ fn uncommitted(
     Ok(0)
 }
 
-/// Is anything working inside this directory right now? The service's one reading of it
-/// ([`crate::worktree::state::processes_inside`]); a missing `lsof` is not "nothing is
-/// running" — it is not knowing, and the caller refuses on `None` rather than removing.
-fn occupied(path: &str) -> Option<bool> {
-    crate::worktree::state::processes_inside(&[std::path::Path::new(path)])
-        .and_then(|inside| inside.first().copied())
+/// `worktree liveness`: the one liveness predicate's answer for each path, one line each.
+/// Exit 10 when a source could not be read, which a sweep reads as "remove nothing".
+fn liveness(
+    start: &std::path::Path,
+    paths: &[String],
+    idle: Option<&str>,
+    format: OutputFormat,
+    out: &mut Out<'_>,
+) -> Result<u8> {
+    let idle = crate::worktree::liveness::idle_seconds(idle).map_err(|reason| Error::Refused {
+        code: crate::cli::EXIT_USAGE,
+        reason: format!("worktree liveness: {reason}"),
+    })?;
+    let paths = crate::worktree::liveness::absolute(paths, start);
+    let r = crate::worktree::liveness::answer(&paths, idle);
+    render_liveness(&r, format, out)
+}
+
+fn render_liveness(
+    r: &crate::worktree::liveness::LivenessReport,
+    format: OutputFormat,
+    out: &mut Out<'_>,
+) -> Result<u8> {
+    let code = if r.complete { 0 } else { EXIT_REFUSED };
+    if format == OutputFormat::Json {
+        json(out, r)?;
+        return Ok(code);
+    }
+    // one field per tab, so that a shell sweep reads it with `cut` or `read`
+    let flat = |s: &str| s.replace(['\t', '\n'], " ");
+    for p in &r.paths {
+        let why = if p.reasons.is_empty() {
+            "-".to_string()
+        } else {
+            p.reasons
+                .iter()
+                .map(|x| format!("{}: {}", x.signal.as_str(), flat(&x.detail)))
+                .collect::<Vec<_>>()
+                .join("; ")
+        };
+        w(out, format!("{}\t{}\t{why}", p.verdict.as_str(), p.path))?;
+    }
+    for b in &r.blind {
+        w(out, format!("blind\t{}", flat(b)))?;
+    }
+    let keep = r
+        .paths
+        .iter()
+        .filter(|p| p.verdict == crate::worktree::liveness::LivenessVerdict::Keep)
+        .count();
+    w(
+        out,
+        format!(
+            "liveness: {} path(s), {keep} keep, {} reclaim, idle window {}s; {}",
+            r.paths.len(),
+            r.paths.len() - keep,
+            r.idle_seconds,
+            if r.complete {
+                "every source was read"
+            } else {
+                "INCOMPLETE: a source could not be read, so nothing may be removed"
+            }
+        ),
+    )?;
+    Ok(code)
 }
 
 /// Remove the worktrees the listing offers, each re-measured immediately before it goes.
@@ -686,6 +762,9 @@ fn occupied(path: &str) -> Option<bool> {
 /// its remote, whether anything is running inside and the working tree's cleanliness are all
 /// read again by [`refusal`], one worktree at a time, and a candidate that fails any of them is
 /// named and skipped rather than removed.
+///
+/// Whether anybody uses it is the one liveness predicate's answer (I4346), with its default
+/// idle window: a worktree whose git state moved in the last thirty minutes is somebody's.
 ///
 /// Branches are never deleted. `git branch -d` refuses an unmerged branch on its own, but a
 /// branch is the only durable name a piece of work has, and the disk is what was scarce.
@@ -702,11 +781,16 @@ fn reclaim(
         let Some(path) = b.worktree.clone() else {
             continue; // no worktree to reclaim; the branch alone costs nothing
         };
-        if let Some(why) = refusal(svc, &b.name, &path) {
-            refused.push((b.name.clone(), why));
-            continue;
-        }
-        match svc.remove(&b.name, false) {
+        let force = match refusal(svc, &b.name, &path, DEFAULT_IDLE_SECONDS) {
+            Ok(force) => force,
+            Err(why) => {
+                refused.push((b.name.clone(), why));
+                continue;
+            }
+        };
+        // `force` only when every uncommitted change was just read as already in the trunk;
+        // a lock was refused above, so it is never what `force` passes over
+        match svc.remove(&b.name, force) {
             Ok(_) => removed.push(b.name.clone()),
             Err(e) => refused.push((b.name.clone(), format!("{e}"))),
         }
@@ -743,43 +827,101 @@ fn reclaim(
     Ok(0)
 }
 
-/// Why this worktree must not be removed now, or `None` when every reading says it is spare.
+/// Why this worktree must not be removed now (`Err`), or whether it is spare (`Ok`): `Ok(false)`
+/// for a clean work tree, `Ok(true)` when its every uncommitted change already holds what the
+/// trunk's remote-tracking branch holds, so the removal may pass `--force` over files the
+/// trunk already has.
 ///
 /// Each reading is taken here, at the moment of removal, and none comes from the listing that
 /// nominated the branch: a commit made, a push deleted or a file written after the listing is
 /// seen.
-fn refusal(svc: &WorktreeService, branch: &str, path: &str) -> Option<String> {
+fn refusal(
+    svc: &WorktreeService,
+    branch: &str,
+    path: &str,
+    idle: u64,
+) -> std::result::Result<bool, String> {
     let primary = &svc.identity().primary_worktree().path;
+    let worktree = std::path::Path::new(path);
+    let trunk_ref = svc
+        .identity()
+        .trunk()
+        .branch
+        .as_deref()
+        .map(|t| crate::worktree::landed::trunk_reference(primary, t));
     // Commits that exist on one disk. `merged into the trunk` is about the branch's remote
     // history and says nothing about a local head that ran ahead of it.
     let now = match crate::worktree::state::branch(primary, branch) {
         Ok(Some(now)) => now,
-        Ok(None) => return Some("the branch no longer exists".into()),
-        Err(e) => return Some(format!("could not read the branch: {e}")),
+        Ok(None) => return Err("the branch no longer exists".into()),
+        Err(e) => return Err(format!("could not read the branch: {e}")),
     };
     match &now.upstream {
-        None => return Some("no upstream: its commits are on this disk only".into()),
-        Some(u) if u.gone => return Some(format!("its upstream {} is gone", u.name)),
+        None => return Err("no upstream: its commits are on this disk only".into()),
+        // A branch merged on the forge and deleted there: every commit it holds is on the
+        // remote when the trunk's remote-tracking branch contains its head, or holds all of
+        // its content (a squash merge). The branch itself is kept either way.
+        Some(u) if u.gone => {
+            let held = trunk_ref.as_deref().is_some_and(|tr| {
+                ancestor(primary, &now.head, tr)
+                    || crate::worktree::landed::content_in(worktree, "HEAD", tr) == Some(true)
+            });
+            if !held {
+                return Err(format!(
+                    "its upstream {} is gone, and the trunk's remote does not hold its head",
+                    u.name
+                ));
+            }
+        }
         // `ahead` is unknown rather than zero when git could not compare the two, and an
         // unknown count is not a reason to remove anything: it is refused with the others.
         Some(u) if u.ahead.unwrap_or(1) > 0 => {
-            return Some(match u.ahead {
+            return Err(match u.ahead {
                 Some(n) => format!("{n} commit(s) ahead of {}: they reach no remote", u.name),
                 None => format!("cannot tell how far it is ahead of {}", u.name),
             })
         }
         Some(_) => {}
     }
-    match occupied(path) {
-        None => return Some("cannot tell whether anything is working inside it (no lsof)".into()),
-        Some(true) => return Some("a process has its working directory inside it".into()),
-        Some(false) => {}
+    // The one liveness predicate (I4346), asked now: a process inside, a claim, a task, git
+    // written within the window, or a reading that could not be taken.
+    let live = crate::worktree::liveness::answer(&[path.to_string()], idle);
+    if let Some(p) = live.paths.first().filter(|p| !p.reasons.is_empty()) {
+        let why: Vec<String> = p.reasons.iter().map(|r| r.detail.clone()).collect();
+        return Err(format!("in use: {}", why.join("; ")));
     }
-    match crate::worktree::state::dirty_state(std::path::Path::new(path)) {
-        Ok(d) if d.clean => None,
-        Ok(d) => Some(format!("uncommitted work: {}", d.summary())),
-        Err(e) => Some(format!("could not read its working tree: {e}")),
+    if let Some(r) = svc
+        .identity()
+        .registered_worktrees()
+        .iter()
+        .find(|r| r.path == worktree)
+    {
+        if let Some(reason) = &r.locked {
+            return Err(format!("it is locked ({reason})"));
+        }
     }
+    match crate::worktree::state::dirty_state(worktree) {
+        Ok(d) if d.clean => Ok(false),
+        Ok(d) => {
+            let in_trunk = d.in_progress.is_none()
+                && trunk_ref
+                    .as_deref()
+                    .and_then(|tr| crate::worktree::landed::uncommitted_in(worktree, tr))
+                    == Some(true);
+            if in_trunk {
+                Ok(true)
+            } else {
+                Err(format!("uncommitted work: {}", d.summary()))
+            }
+        }
+        Err(e) => Err(format!("could not read its working tree: {e}")),
+    }
+}
+
+/// Is `commit` an ancestor of `of`? A git that cannot say is a "no".
+fn ancestor(cwd: &std::path::Path, commit: &str, of: &str) -> bool {
+    crate::worktree::git::try_run(cwd, &["merge-base", "--is-ancestor", commit, of])
+        .is_ok_and(|o| o.status == Some(0))
 }
 
 fn branches(svc: &WorktreeService, without_worktree: bool, out: &mut Out<'_>) -> Result<u8> {
@@ -1191,6 +1333,7 @@ mod tests {
         let at = svc.expected_path_of("spare").expect("the path of spare");
         let at = at.to_string_lossy().to_string();
         git(&repo, &["worktree", "add", "-q", at.as_str(), "spare"]);
+        age_git(Path::new(&at));
         let t = svc.topology(Detail::Full).expect("topology");
         let b = t
             .branches
@@ -1198,6 +1341,114 @@ mod tests {
             .find(|b| b.name == "spare" && b.cleanup_eligible)
             .expect("the listing nominates spare");
         (tmp, svc, b)
+    }
+
+    /// Age a worktree's index, `HEAD` and `HEAD` reflog past any idle window: a fixture made
+    /// a second ago is, to the liveness predicate, somebody's work in progress.
+    fn age_git(worktree: &Path) {
+        let gitdir = crate::worktree::state::git_dir_of(worktree).expect("a git directory");
+        let then =
+            std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_577_836_800);
+        for f in ["HEAD", "index", "logs/HEAD"] {
+            if let Ok(file) = std::fs::File::options().write(true).open(gitdir.join(f)) {
+                file.set_modified(then).expect("set the time");
+            }
+        }
+    }
+
+    /// The reclaim asks the liveness predicate: a worktree whose `HEAD` moved within the
+    /// window is somebody's, and is refused with the predicate's reason.
+    #[test]
+    fn a_worktree_written_within_the_idle_window_is_refused_as_in_use() {
+        let (_tmp, svc, b) = nominated();
+        let path = b.worktree.clone().expect("a worktree");
+        let gitdir = crate::worktree::state::git_dir_of(Path::new(&path)).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(gitdir.join("HEAD"))
+            .unwrap()
+            .set_modified(std::time::SystemTime::now())
+            .unwrap();
+        let why = refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(why.starts_with("in use:") && why.contains("HEAD"), "{why}");
+        // and the list it comes from refuses it by name, removing nothing
+        let mut buf = Vec::new();
+        let code = reclaim(&svc, &[&b], OutputFormat::Json, &mut buf).unwrap();
+        assert_eq!(code, 0);
+        let v: Value = serde_json::from_slice(&buf).unwrap();
+        assert_eq!(v["removed"], serde_json::json!([]));
+        assert_eq!(v["refused"][0]["branch"], "spare");
+        assert!(Path::new(&path).is_dir());
+    }
+
+    #[test]
+    fn a_liveness_answer_renders_one_line_per_path_and_exits_ten_when_blind() {
+        use crate::worktree::liveness::{
+            LivenessReason, LivenessReport, LivenessSignal, LivenessVerdict, PathLiveness, SCHEMA,
+        };
+        let mut r = LivenessReport {
+            schema: SCHEMA.into(),
+            idle_seconds: 1200,
+            complete: true,
+            blind: Vec::new(),
+            paths: vec![
+                PathLiveness {
+                    path: "/a".into(),
+                    verdict: LivenessVerdict::Keep,
+                    tree: None,
+                    reasons: vec![LivenessReason {
+                        signal: LivenessSignal::ProcessDirectory,
+                        detail: "pid 1 (zsh)\thas its working directory inside it".into(),
+                    }],
+                },
+                PathLiveness {
+                    path: "/b".into(),
+                    verdict: LivenessVerdict::Reclaim,
+                    tree: None,
+                    reasons: Vec::new(),
+                },
+            ],
+        };
+        let (code, text) = at_every_write(|out| render_liveness(&r, OutputFormat::Text, out));
+        assert_eq!(code, 0);
+        assert!(
+            text.contains("keep\t/a\tprocess_directory: pid 1 (zsh) has its"),
+            "{text}"
+        );
+        assert!(text.contains("reclaim\t/b\t-\n"), "{text}");
+        assert!(text.contains("1 keep, 1 reclaim, idle window 1200s; every source was read"));
+        r.complete = false;
+        r.blind = vec!["the process table: ps listed no process".into()];
+        let (code, text) = at_every_write(|out| render_liveness(&r, OutputFormat::Text, out));
+        assert_eq!(code, EXIT_REFUSED);
+        assert!(
+            text.contains("blind\tthe process table: ps listed no process"),
+            "{text}"
+        );
+        assert!(text.contains("INCOMPLETE"), "{text}");
+        let (code, text) = at_every_write(|out| render_liveness(&r, OutputFormat::Json, out));
+        assert_eq!(code, EXIT_REFUSED);
+        assert!(text.contains("\"complete\": false"), "{text}");
+        // the command: a relative path against the start, a bad window refused as usage
+        let mut buf = Vec::new();
+        let code = liveness(
+            Path::new("/"),
+            &["no/such".into()],
+            Some("1m"),
+            OutputFormat::Text,
+            &mut buf,
+        )
+        .unwrap();
+        assert_eq!(code, 0);
+        assert!(String::from_utf8_lossy(&buf).starts_with("keep\t/no/such\t"));
+        assert!(liveness(
+            Path::new("/"),
+            &["x".into()],
+            Some("soon"),
+            OutputFormat::Text,
+            &mut buf
+        )
+        .is_err());
     }
 
     #[test]
@@ -1210,7 +1461,7 @@ mod tests {
         );
         // the listing still says zero ahead; the reading taken now does not
         assert_eq!(b.upstream.as_ref().and_then(|u| u.ahead), Some(0));
-        let why = refusal(&svc, &b.name, &path).expect("refused");
+        let why = refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
         assert!(why.contains("1 commit(s) ahead"), "{why}");
     }
 
@@ -1218,26 +1469,84 @@ mod tests {
     fn an_upstream_deleted_after_the_listing_is_seen_by_the_reclaim() {
         let (_tmp, svc, b) = nominated();
         let path = b.worktree.clone().expect("a worktree");
+        // a commit the trunk lacks, pushed before the upstream is deleted: nothing but this
+        // disk holds it once the remote branch is gone. It carries content, because an empty
+        // commit holds nothing the trunk lacks and is rightly read as landed by content.
+        std::fs::write(Path::new(&path).join("never-merged.txt"), "never merged\n").expect("write");
+        git(Path::new(&path), &["add", "-A"]);
+        git(Path::new(&path), &["commit", "-q", "-m", "never merged"]);
+        git(Path::new(&path), &["push", "-q", "origin", "spare"]);
         git(
             Path::new(&path),
             &["push", "-q", "origin", "--delete", "spare"],
         );
         git(Path::new(&path), &["fetch", "-q", "--prune", "origin"]);
-        let why = refusal(&svc, &b.name, &path).expect("refused");
+        let why = refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
         assert!(why.contains("is gone"), "{why}");
+    }
+
+    #[test]
+    fn a_gone_upstream_whose_head_the_trunk_holds_is_not_refused() {
+        let (_tmp, svc, b) = nominated();
+        let path = b.worktree.clone().expect("a worktree");
+        if !crate::worktree::liveness::answer(std::slice::from_ref(&path), DEFAULT_IDLE_SECONDS)
+            .complete
+        {
+            eprintln!("this machine cannot be read: the liveness reading refuses first, which is its own test");
+            return;
+        }
+        // merged on the forge, then deleted there: every commit is on the remote's trunk
+        git(
+            Path::new(&path),
+            &["push", "-q", "origin", "--delete", "spare"],
+        );
+        git(Path::new(&path), &["fetch", "-q", "--prune", "origin"]);
+        assert_eq!(
+            refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS),
+            Ok(false)
+        );
+    }
+
+    #[test]
+    fn uncommitted_changes_the_trunk_already_holds_are_removed_with_force() {
+        let (tmp, svc, b) = nominated();
+        let path = b.worktree.clone().expect("a worktree");
+        if !crate::worktree::liveness::answer(std::slice::from_ref(&path), DEFAULT_IDLE_SECONDS)
+            .complete
+        {
+            eprintln!("this machine cannot be read: the liveness reading refuses first, which is its own test");
+            return;
+        }
+        let repo = tmp.path().canonicalize().expect("canonical").join("repo");
+        // the same record lands on the trunk through another branch
+        std::fs::write(repo.join("late.txt"), "late\n").expect("write");
+        git(&repo, &["add", "-A"]);
+        git(&repo, &["commit", "-qm", "late"]);
+        git(&repo, &["push", "-q", "origin", "master"]);
+        std::fs::write(Path::new(&path).join("late.txt"), "late\n").expect("write");
+        assert_eq!(
+            refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS),
+            Ok(true),
+            "everything uncommitted is already on the trunk"
+        );
+        std::fs::write(Path::new(&path).join("late.txt"), "late, and edited\n").expect("write");
+        let why = refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(why.contains("uncommitted work"), "{why}");
     }
 
     #[test]
     fn work_written_after_the_listing_is_seen_by_the_reclaim() {
         let (_tmp, svc, b) = nominated();
         let path = b.worktree.clone().expect("a worktree");
-        if occupied(&path).is_none() {
-            eprintln!("no lsof: the occupancy reading refuses first, which is its own test");
+        if !crate::worktree::liveness::answer(std::slice::from_ref(&path), DEFAULT_IDLE_SECONDS)
+            .complete
+        {
+            eprintln!("this machine cannot be read: the liveness reading refuses first, which is its own test");
             return;
         }
         assert_eq!(
-            refusal(&svc, &b.name, &path),
-            None,
+            refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS),
+            Ok(false),
             "nothing refuses a spare worktree"
         );
         std::fs::write(
@@ -1245,8 +1554,175 @@ mod tests {
             "written after the listing\n",
         )
         .expect("write");
-        let why = refusal(&svc, &b.name, &path).expect("refused");
+        let why = refusal(&svc, &b.name, &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
         assert!(why.contains("uncommitted work"), "{why}");
+    }
+
+    /// Commit `path` with `text` on the trunk of `repo` and push it.
+    fn land_on_trunk(repo: &Path, path: &str, text: &str) {
+        std::fs::write(repo.join(path), text).expect("write");
+        git(repo, &["add", "-A"]);
+        git(repo, &["commit", "-qm", path]);
+        git(repo, &["push", "-q", "origin", "master"]);
+    }
+
+    /// A branch with one file, pushed, squash-merged into the trunk and checked out in its
+    /// own worktree: landed by content, never by ancestry.
+    fn squashed(repo: &Path, svc: &WorktreeService, name: &str) -> String {
+        git(repo, &["switch", "-q", "-c", name, "master"]);
+        std::fs::write(repo.join(format!("{name}.txt")), "squashed\n").expect("write");
+        git(repo, &["add", "-A"]);
+        git(repo, &["commit", "-qm", name]);
+        git(repo, &["push", "-q", "-u", "origin", name]);
+        git(repo, &["switch", "-q", "master"]);
+        git(repo, &["merge", "-q", "--squash", name]);
+        git(repo, &["commit", "-qm", "squash"]);
+        git(repo, &["push", "-q", "origin", "master"]);
+        let at = svc.expected_path_of(name).expect("a path");
+        let at = at.to_string_lossy().to_string();
+        git(repo, &["worktree", "add", "-q", at.as_str(), name]);
+        age_git(Path::new(&at));
+        at
+    }
+
+    #[test]
+    fn the_listing_says_how_each_finished_worktree_goes_and_the_reclaim_takes_them() {
+        let (tmp, svc, b) = nominated();
+        let repo = tmp.path().canonicalize().expect("canonical").join("repo");
+        let spare = b.worktree.clone().expect("a worktree");
+        let landed = squashed(&repo, &svc, "landed");
+        let both = squashed(&repo, &svc, "both");
+        // a record that reached the trunk through another branch, uncommitted in two of them
+        land_on_trunk(&repo, "late.txt", "late\n");
+        for at in [&spare, &both] {
+            std::fs::write(Path::new(at).join("late.txt"), "late\n").expect("write");
+        }
+        // the service reads the registered worktrees when it opens, as each command run does
+        let svc = WorktreeService::open(&repo).expect("open the service");
+
+        let text = at_every_line(|out| cleanup(&svc, OutputFormat::Text, false, out));
+        assert!(
+            text.starts_with("landed in the trunk (merged, or its content is there)"),
+            "{text}"
+        );
+        for (branch, how) in [
+            ("spare", "its uncommitted changes are already in the trunk)"),
+            ("landed", "landed by content; the branch is kept)"),
+            (
+                "both",
+                "landed by content, its uncommitted changes are in the trunk)",
+            ),
+        ] {
+            assert!(
+                text.lines().any(|l| l.trim_start().starts_with(branch)
+                    && l.contains("majordomus worktree cleanup --remove")
+                    && l.ends_with(how)),
+                "{branch}: {text}"
+            );
+        }
+        if !crate::worktree::liveness::answer(std::slice::from_ref(&spare), DEFAULT_IDLE_SECONDS)
+            .complete
+        {
+            eprintln!("this machine cannot be read: the liveness reading refuses first, which is its own test");
+            return;
+        }
+        git(
+            &repo,
+            &[
+                "worktree",
+                "lock",
+                "--reason",
+                "held by a test",
+                both.as_str(),
+            ],
+        );
+        // the listing above read each tree; what is asked here is the lock, not the window
+        for at in [&spare, &landed, &both] {
+            age_git(Path::new(at));
+        }
+        let svc = WorktreeService::open(&repo).expect("open the service");
+        let why =
+            refusal(&svc, "both", &both, DEFAULT_IDLE_SECONDS).expect_err("a lock is refused");
+        assert!(why.contains("it is locked (held by a test)"), "{why}");
+
+        // removing is done once: a writer refused midway would leave nothing to remove after
+        let mut out: Vec<u8> = Vec::new();
+        assert_eq!(
+            cleanup(&svc, OutputFormat::Text, true, &mut out).expect("reclaimed"),
+            0
+        );
+        let text = String::from_utf8(out).expect("utf-8");
+        assert!(text.contains("removed   spare\n"), "{text}");
+        assert!(text.contains("removed   landed\n"), "{text}");
+        assert!(text.contains("refused   both"), "{text}");
+        assert!(text.contains("1 refused; no branch was deleted"), "{text}");
+        assert!(!Path::new(&spare).exists() && !Path::new(&landed).exists());
+        assert!(Path::new(&both).exists(), "the locked worktree stays");
+    }
+
+    #[test]
+    fn nothing_finished_is_said_so() {
+        let (tmp, svc, b) = nominated();
+        let path = b.worktree.clone().expect("a worktree");
+        let repo = tmp.path().canonicalize().expect("canonical").join("repo");
+        git(&repo, &["worktree", "remove", path.as_str()]);
+        git(&repo, &["branch", "-q", "-D", "spare"]);
+        let text = at_every_line(|out| cleanup(&svc, OutputFormat::Text, false, out));
+        assert!(text.starts_with("nothing is cleanup-eligible"), "{text}");
+    }
+
+    #[test]
+    fn the_reclaim_refuses_what_it_cannot_read() {
+        let (tmp, svc, b) = nominated();
+        let root = tmp.path().canonicalize().expect("canonical");
+        let repo = root.join("repo");
+        let path = b.worktree.clone().expect("a worktree");
+
+        let why = refusal(&svc, "nosuch", &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(why.contains("the branch no longer exists"), "{why}");
+        git(&repo, &["branch", "-q", "local"]);
+        let why = refusal(&svc, "local", &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(why.contains("no upstream"), "{why}");
+        let gone = root.join("gone").to_string_lossy().to_string();
+        let why = refusal(&svc, "spare", &gone, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(
+            why.starts_with("in use:") && why.contains("it does not exist, or cannot be stat'ed"),
+            "{why}"
+        );
+
+        if crate::worktree::liveness::answer(std::slice::from_ref(&path), DEFAULT_IDLE_SECONDS)
+            .complete
+        {
+            let plain = root.join("plain");
+            std::fs::create_dir(&plain).expect("mkdir");
+            let why = refusal(
+                &svc,
+                "spare",
+                &plain.to_string_lossy(),
+                DEFAULT_IDLE_SECONDS,
+            )
+            .expect_err("refused");
+            assert!(why.contains("could not read its working tree"), "{why}");
+
+            let mut inside = std::process::Command::new("sleep")
+                .arg("60")
+                .current_dir(&path)
+                .spawn()
+                .expect("a process inside");
+            let why = refusal(&svc, "spare", &path, DEFAULT_IDLE_SECONDS);
+            inside.kill().expect("kill");
+            inside.wait().expect("wait");
+            let why = why.expect_err("refused");
+            assert!(
+                why.starts_with("in use:") && why.contains("has its working directory inside it"),
+                "{why}"
+            );
+        }
+
+        // the repository moved away after the listing: the branch cannot be read
+        std::fs::rename(&repo, root.join("moved")).expect("move");
+        let why = refusal(&svc, "spare", &path, DEFAULT_IDLE_SECONDS).expect_err("refused");
+        assert!(why.contains("could not read the branch"), "{why}");
     }
 
     /// A writer that takes `lines` whole lines and refuses every write after them: a closed

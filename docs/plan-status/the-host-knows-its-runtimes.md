@@ -9,13 +9,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-host-knows-its-runtimes](https://majordomus.dev/plan/the-host-knows-its-runtimes/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | A read-only host inventory first, derived from the leases every checkout already writes; a routing answer second. A hub's service is the declared deployment target of the-hub-is-reached-from-any-device, and no host-level resident is built. |
+| [the-host-knows-its-runtimes](https://majordomus.dev/plan/the-host-knows-its-runtimes/) | ACTIVE | 1/2 | 0 | 1 | 0 | 0 | 0 | A read-only host inventory first, derived from the leases every checkout already writes; a routing answer second. A hub's service is the declared deployment target of the-hub-is-reached-from-any-device, and this milestone builds no resident: Fabric's opt-in host agent is fabric-local-pilot's, and this inventory needs no process of its own. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3184](https://majordomus.dev/plan/i3184/) | BLOCKED | 0 | — | One command lists every Majordomus runtime of this user on this host, with no checkout open |
+| [I3184](https://majordomus.dev/plan/i3184/) | DONE | 0 | — | One command lists every Majordomus runtime of this user on this host, with no checkout open |
 | [I3185](https://majordomus.dev/plan/i3185/) | BLOCKED | 2 | I3184, I3177 | A request on a host with two Majordomus versions reaches the one whose protocol satisfies it, or is refused with a reason |
 
 ## Findings

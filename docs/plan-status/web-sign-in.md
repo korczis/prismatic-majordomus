@@ -9,13 +9,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [web-sign-in](https://majordomus.dev/plan/web-sign-in/) | PLANNED | 0/8 | 1 | 7 | 0 | 0 | 0 | One canonical identity-provider kind under .ai/repo/identity/providers/ describes each provider as data: its issuer, its endpoints or its discovery document, the scopes requested, the claim that carries a stable subject and the environment variable names its credentials arrive in. A single OpenID-Connect-shaped flow in the executable serves every provider in that directory; Google and Facebook are two objects, not two code paths. Sessions are cookie-borne, signed, short and revocable; identity is attached to a request once, in the router, and every surface — HTTP, Cockpit, OpenAPI, MCP — reads it from the same place. The capability registry's effect classification, not a per-route list, decides what an anonymous reader may do, and the OpenAPI document and the Cockpit both state that decision because both project it from the registry. Striking a provider is deleting one file and regenerating. |
+| [web-sign-in](https://majordomus.dev/plan/web-sign-in/) | ACTIVE | 0/8 | 0 | 7 | 1 | 0 | 0 | One canonical identity-provider kind under .ai/repo/identity/providers/ describes each provider as data: its issuer, its endpoints or its discovery document, the scopes requested, the claim that carries a stable subject and the environment variable names its credentials arrive in. A single OpenID-Connect-shaped flow in the executable serves every provider in that directory; Google and Facebook are two objects, not two code paths. Sessions are cookie-borne, signed, short and revocable; identity is attached to a request once, in the router, and every surface — HTTP, Cockpit, OpenAPI, MCP — reads it from the same place. The capability registry's effect classification, not a per-route list, decides what an anonymous reader may do, and the OpenAPI document and the Cockpit both state that decision because both project it from the registry. Striking a provider is deleting one file and regenerating. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I1201](https://majordomus.dev/plan/i1201/) | READY | 0 | — | An identity provider is a declarative object, and Google and Facebook are two of them |
+| [I1201](https://majordomus.dev/plan/i1201/) | ACTIVE | 0 | — | An identity provider is a declarative object, and Google and Facebook are two of them |
 | [I1202](https://majordomus.dev/plan/i1202/) | BLOCKED | 1 | I1201 | One typed provider model reads the objects, and no code names a provider |
 | [I1203](https://majordomus.dev/plan/i1203/) | BLOCKED | 2 | I1202 | One flow serves every provider, and it refuses everything it did not start |
 | [I1204](https://majordomus.dev/plan/i1204/) | BLOCKED | 3 | I1203 | The session is signed, short, and revocable from the server |
@@ -28,33 +28,58 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I1201` | shares share/schemas with I1900; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I1980; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I1990; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I1997; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I1999; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2059; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2114; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I2148; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I2670; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2714; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2720; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2723; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I2901; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2902; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2903; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2904; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2908; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2909; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2910; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2911; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2912; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2913; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2914; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2918; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I3003; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I3004; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3123; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3162; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3166; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/kinds.yaml with I3167; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I3258; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3280; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3312; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I3318; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares test/cases/4564_an_identity_provider_is_a_declarative_object.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I3763; they may not run concurrently |
-| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4252; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4256; they may not run concurrently |
-| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4257; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4259; they may not run concurrently |
-| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4261; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4262; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4267; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4309; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/kinds.yaml with I4336; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares .ai/repo/knowledge/sources.yaml with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4416; they may not run concurrently |
@@ -63,3 +88,29 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4463; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4464; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4585; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4597; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4610; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4668; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4669; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4671; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4706; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4780; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4781; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4788; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4789; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/kinds.yaml with I4791; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4793; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4806; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4848; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I4864; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares site/data/publication.toml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I5022; they may not run concurrently |

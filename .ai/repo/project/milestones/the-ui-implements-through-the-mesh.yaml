@@ -1,0 +1,48 @@
+id: the-ui-implements-through-the-mesh
+title: "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
+slug: the-ui-implements-through-the-mesh
+order: 570
+priority: p1
+problem: "The owner's order of 2026-11-30, verbatim: 'z ui musi jit spustit implementaci jakehokoliv intent/milestone/issues a automaticky se pouzije mesh, nodes, peerws, vse se prubezne aktualizuje, vyuzije se vsech features majordomus', refined the same day, verbatim: 'chci v \"/ui\" route otevrit issue ci milestone, videt detaily, kliknout \"implement\" ci podobny button a pustit se implementace pres mesh, pres web socket se mi streamuje output, mam persistence, muzi videt na vice pc, pres websocket, je resilient, robust, deployed and documented, and enforecd + all derived/infered/dynamic/generic/pages/api stuff as well, covered with tests, documented, updated landing page, app integration' (the English is in the intent's statement). Verified on master ce920ad21fc: every /ui screen but /ui/idd is read-only, and /ui refuses any method but GET (ui/mod.rs:352-357); the only write from /ui is the plan.transition move form of /ui/idd (cockpit/plan.rs:717-808, share/cockpit/moves.js:23-70), guarded by loopback, same origin and a window.confirm. devtask.implement exists (capability/builtin/devtask.rs:984-1003, POST /api/v1/devtask/implement) but spawns no worker: over HTTP it answers pending (devtask.rs:774-791), and devtask.run only watches the attached peer that asked (devtask.rs:865-938). Nothing places work on a node (docs/MESH.md:26-28, execution/engine.rs:18-21); the only host choice is offload's derive (offload/host.rs:55-109). The execution store lives in memory only (execution/store.rs:1-11). The /events WebSocket refuses every non-loopback caller (http/router.rs:575-581), so no second computer can watch a run. Browser JavaScript coverage is not measured (I3122 non-scope). The local one-click slice (ADR 0225, I3980-I3986: execution journal, worker adapter, Implement move, restart case) was built on feature/the-loop-is-walked-across-a-restart and closed unlanded as stale on 2026-11-28 (pull request 2520, head a8ff99d9694)."
+outcome: "I4880 to I4889 and I4891 make the intent any-work-is-implemented-from-the-ui-through-the-mesh true, in the owner's order: the coverage gate and the walk harness first (I4888, no dependency), then a thin end-to-end slice (the button I4880, the run on this node or an asking peer I4881, the stream and Cancel I4882), then persistence (I4883, on I4480's journal) and viewers on other computers through their nodes (I4884), then resilience (I4885), then the derived pages and API (I4886, with I3225), the rule and gate (I4887), and the documentation, landing page and deployment (I4889); placement on a consenting remote node (I4891) follows the owner's decision and I3198 and I3174."
+current_state: "devtask.implement, executions.start with an idempotency key (I4000), the issue's exclusive claim on an execution, the typed execution events, the /events WebSocket with its resume cursor, the /ui/idd move form, the issue, milestone and intent inspectors of /ui (ui/prs.rs, ui/milestone.rs, ui/intent.rs) and offload's host choice exist on master; a UI Implement action, placement on the mesh, a worker adapter, persisted events, remote viewers, the derived entity actions, the rule, the browser proof with JavaScript coverage and the documentation do not."
+desired_state: "Every criterion of the intent any-work-is-implemented-from-the-ui-through-the-mesh holds with its evidence recorded."
+scope:
+  - "apps/majordomus-cli/src/ui"
+  - "apps/majordomus-cli/src/cockpit"
+  - "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+  - "apps/majordomus-cli/src/capability/builtin/executions.rs"
+  - "apps/majordomus-cli/src/execution"
+  - "apps/majordomus-cli/src/worker"
+  - "apps/majordomus-cli/src/http"
+  - "apps/majordomus-cli/src/mesh"
+  - "share/ui"
+  - "share/cockpit"
+  - "share/providers.yaml"
+  - "docs/EXECUTIONS.md"
+  - "docs/MESH.md"
+  - "test/cases"
+  - "test/mesh-lab"
+non_scope:
+  - "Landing, merging or releasing from the UI: a run ends at its pull request, which the landing seat lands"
+  - "A placement optimiser over cost history"
+  - "Building the assignment protocol (I3198) and the fencing epoch (I3174); I4891 uses them"
+  - "Browser sign-in (I1205); another computer follows through its own trusted node"
+  - "Running anything from the published site"
+acceptance_criteria:
+  - "Each issue's evidence_required is recorded and its validation passes"
+  - "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh reads every criterion satisfied"
+validation:
+  - "majordomus plan validate"
+  - "majordomus intent validate"
+evidence_required: []
+risks:
+  - "Running work on a node that did not ask for it is the largest trust widening the mesh can make (ADR 0126, ADR 0202, ADR 0205): I4881 places on this node and on peers that asked; I4891 widens to consenting remote nodes only after the owner accepts its decision record, and waits on I3198 and I3174"
+  - "The persistence criterion waits on I4480, which waits on I4001 (READY) in the-runtime-supervises-itself; whoever takes I4883 should take I4001 and I4480 first, in that milestone, rather than write a second journal"
+  - "The placement floors wait on I3825 and I4006, the one machine-readable source of the disk floor and the builder limit; the rule says enforcing 35 GiB in code waits on the owner's answer"
+  - "A worker run spends real tokens: every test uses a fixture worker adapter and a fixture forge, and every real run is bounded by the policy's token and cost limits shown before it starts"
+  - "I4878 (pull request 3248, records only) plans the race between ExecutionStore::keyed and create_once; I4880's one-execution-id acceptance needs it, and I4880 names it in depends_on once it is on master"
+  - "I4876 (a capacity refusal names the node), I4829 (the offload memory gate, pull request 3224) and I4816 and I4817 (the hub and its outcome records) are built on other branches; I4881 reads them rather than adding a channel of its own"
+  - "/ui/idd and the cockpit move form are worked by the idd-reads-at-a-glance lane; I4880 adds to the inspectors and leaves /ui/idd's move panel to that lane"
+created_at: 2026-11-30
+updated_at: 2026-11-30

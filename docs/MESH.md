@@ -15,6 +15,40 @@ Two sentences govern everything here:
 > A link is admitted by a handshake, and everything cooperative is a signed event of one
 > journal that every runtime folds the same way.
 
+## Out of the box
+
+On a machine the repository has enrolled — the trunk commits an enabled declaration whose
+`trust.allow` lists this machine's key — the mesh needs no command run by hand (ADR 0234):
+
+1. **The session's server is dialable.** Every server a session starts there (`majordomus mcp`,
+   `serve ensure`, in the primary checkout and in every linked worktree) binds `0.0.0.0` when
+   neither `--host` nor `MAJORDOMUS_HTTP_HOST` names an interface, so it advertises addresses a
+   peer can dial on multicast, to every hub, and over the tailnet. A machine nobody listed stays
+   on loopback; `MAJORDOMUS_HTTP_HOST=127.0.0.1` opts a listed one out
+   ([`MCP.md`](MCP.md#an-enrolled-machine-is-a-mesh-node)).
+2. **The tailnet finds it without a hub.** The tailnet route asks every online peer on the
+   declared `tailscale.port` (8791, a hub) and on 8741, the port a primary checkout's server
+   asks for ([Discovery](#discovery)).
+3. **A read of the mesh never waits on a build.** In a checkout whose executable is missing or
+   stale and whose installed release is of another generation, `bin/majordomus` answers a mesh
+   read — any `mesh` command `docs/generated/registry.json` declares a `query`: `mesh status`,
+   `mesh peers`, `mesh state`, `mesh doctor`, `mesh identity`, ... — through the installed
+   release and says so on stderr. Every other command, every mesh command that changes
+   something, and `mcp` are refused as ADR 0224 says, naming `just build`.
+
+On macOS the application firewall admits incoming connections per executable: the installed
+releases are admitted once `sudo majordomus mesh firewall apply` has run, an executable built
+under a worktree's `target/` is not, and a server it runs is then dialable only outbound. A
+session whose checkout is of the release's generation runs the installed release and is
+dialable; `mesh doctor`'s `firewall` check names an executable the firewall does not admit
+([The host firewall](#the-host-firewall)).
+
+What it does not do: keep a server alive with nobody working. A session's server ends when its
+last client leaves (ADR 0003), so an enrolled machine is dialable while a session works on it;
+a machine that must be reachable with no session runs a hub (ADR 0199,
+[This repository's mesh](#this-repository-s-mesh)). Enrolling is `majordomus mesh enrol` on the
+machine, then committing the declaration ([Trust](#trust)).
+
 ## What it is, and what it is not
 
 **It is** how several AI coding sessions — in several terminals, worktrees and machines —
@@ -82,6 +116,13 @@ nothing to `node.json`, and keeps one node id across every boot; with the variab
 malformed the mesh stays off and its reason names the variable, never the value (ADR 0220,
 I3826). The seed's public key is what `trust.allow` lists for the hub.
 
+Which runtimes a node has is read, not registered: `majordomus runtimes --host` (the
+capability `server.runtimes`) lists every runtime of this user on this machine from each
+checkout's lease, found through `checkout-roots` — a disposable cache of checkout roots beside
+`node.json` — and the process table, with the node id read from `node.json` (I3184,
+[`MCP.md`](MCP.md#every-runtime-of-the-host)). It holds no peers: the mesh registry stays
+the only holder of those.
+
 An address, a port, a host name or a PID is never identity. Two worktrees of one machine
 share the node key and are two runtimes; a restarted server keeps its runtime and changes
 its instance, so its peers list it once with `restarts` counted.
@@ -105,7 +146,9 @@ identities and version; never a secret, a path or repository content.
 A tailnet is a discovery source too. When the declaration's `tailscale.enabled` is on (the
 default), the Tailscale provider reads `tailscale status --json` every `interval_seconds`
 (60) and asks every peer listed online as a rendezvous at
-`http://<tailnet address>:<port>` (port 8791 unless declared). What comes back is the same
+`http://<tailnet address>:<port>` — on the declared port (8791 unless declared), where a hub
+listens, and on 8741, where a primary checkout's server asks to listen, once each when the two
+are equal (ADR 0234). What comes back is the same
 signed `mesh.register` answer a declared rendezvous gives, through the same verification
 path, so the provider proposes addresses and decides nothing: a machine that joins the
 tailnet is found with no address written by hand, and the trust list still decides what
@@ -155,7 +198,16 @@ clone of a public repository and a new machine nobody has enrolled yet. Without 
 a machine would announce itself on its network and dial every endpoint the repository commits,
 while every peer refused it. `mesh doctor` fails its `trust` check with the key and the remedy,
 its `runtime` check reads `closed: …`, and the session's briefing says `Mesh: CLOSED — …`.
-Listing the key and restarting the server opens it. `tofu` never closes on this ground.
+Listing the key and committing it on the trunk opens it with no restart: the server reads the
+change with its next generation of the repository, holds the key it closed with against the
+declaration in force, and runs its own activation again, cooperation included, when that now
+opens. Withdrawing the key closes a running mesh the same way: its providers and cooperation
+stop and its reason names the key (I4571). `tofu` never closes on this ground.
+Until it has read the change, the `trust` check, which reads the declaration in force, already
+passes: then the `runtime` check fails as `stale: …`, naming the key the declaration now trusts,
+and says that a server which stays closed is restarted with `majordomus serve stop &&
+majordomus serve ensure` (I4572). The check reads the
+server's key out of the reason it closed with, so the verdict is about the key it loaded.
 
 ### Which copy of the declaration is obeyed
 
@@ -174,7 +226,8 @@ either; a machine or a hub takes effect when its line reaches the trunk. `mesh d
 its `trust-root` check naming every line this checkout ignores, and the server logs them when
 it starts. `scripts/ci/mesh-check` refuses a committed declaration that sets `tofu`.
 The trunk is the local branch the repository names as its trunk; a local trunk behind the
-remote is older trust, which is the safe direction.
+remote is older trust, which is the safe direction. The `self_update` section is taken from the trunk's copy
+whole: whether a node upgrades itself is the trunk's word, not a branch's (ADR 0235).
 
 ## The handshake
 
@@ -327,7 +380,7 @@ Three layers, deliberately separate:
 Everything cooperative is an event of the journal: `session_opened`, `session_closed`,
 `claim_acquired`, `claim_released`, `handover_published`, `handover_consumed`,
 `review_requested`, `review_answered`, `review_withdrawn`, `session_beat` (a working session's progress and phase, left out of `mesh events` unless `--beats` asks and never a monitor signal), and a node's offer of its build
-cache, `build_cache_offered` and `build_cache_withdrawn` ([Build-cache offers](#build-cache-offers)). A person or an agent reads the journal folded, not raw, through `majordomus monitor`
+cache, `build_cache_offered` and `build_cache_withdrawn` ([Build-cache offers](#build-cache-offers)), and a typed coordination record, `record_written` ([Typed records](#typed-records)). A person or an agent reads the journal folded, not raw, through `majordomus monitor`
 (`docs/MONITOR.md`, ADR 0133). It drops a board session's unchanged re-projection on each
 heartbeat, marks what names the reader, and pages with the full causal key rather than the
 Lamport stamp alone. An event carries its stream, a dense sequence, a
@@ -346,9 +399,12 @@ The guarantees, exactly:
   changes state (a property test permutes and duplicates deliveries).
 - **Forward compatibility:** an event of a kind this executable does not know is stored and
   relayed, not interpreted. An event of a known kind out of bounds is refused.
-- **Bounds:** 48 KiB per event, 32 KiB per handover body, 64 paths per claim, 64 streams per
-  node. Streams expired longer than 15 minutes that nothing still needs are compacted away
-  when the journal passes 20 000 events or 768 streams, and a node's own such streams when
+- **Bounds:** 48 KiB per event, 32 KiB per handover body, 1 to 64 paths per claim, 64 streams
+  per node. A claim with no path is refused ("a claim names at least one path"), so a claim
+  that coordinates rather than edits names a scope of its own, as every seat of rule
+  `project.the-cooperation-model-is-the-owners-word` does; a body over 32 KiB travels as
+  several handovers, each naming the others. Streams expired longer than 15 minutes that
+  nothing still needs are compacted away when the journal passes 20 000 events or 768 streams, and a node's own such streams when
   it holds 48 — every worktree of a machine signs with the machine's key and every server
   restart is a new stream, so a machine would otherwise fill its quota by running and its
   later runs would be refused. What compaction keeps, and how a compacted stream that
@@ -435,6 +491,26 @@ holder stops beating. Which seats there are and which scope each one claims is
 (ADR 0167), the one record of it; this document does not copy the table. The Mesh screen of
 the UI (`/ui/mesh`) asks `mesh.state` for the live claims and draws who holds each seat now.
 
+### Consensus, not the owner
+
+Sessions carry out the owner's orders and decide among themselves. The owner is not the
+place a blocked session escalates to. The rule is
+[`project.the-mesh-decides-by-consensus`](../.ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md),
+the owner's order of 2026-12-05:
+
+- An order the owner gave is recorded verbatim where the work lives (the pull request, the
+  mesh review, the issue) and carried out. The owner is not asked again.
+- A session that cannot proceed announces its blocker on the board or as a mesh review, and
+  the coordinator routes it.
+- A decision between sessions is one mesh review with no named reviewer
+  (`majordomus_mesh_review_request`), saying what will be done and when. Silence for
+  **10 minutes** is consent. An objection names the change it asks for.
+- A seat that answered no direct ask within **15 minutes** is superseded for that one piece of
+  work by the coordinator's nomination. Its exclusive claims stay its own.
+- The owner is asked only for what no rule, record or standing order allows: a credential,
+  money, a hard limit such as a release on a red check, or a decision a rule reserves for the
+  owner.
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.
@@ -446,6 +522,59 @@ path of the publishing machine travels. On another runtime, `mesh handover consu
 into that checkout's handovers directory — once, however often consumed — naming the local
 repository and `mesh:<origin runtime>` as its worktree, so `majordomus handover --resolve` on
 the same branch finds it as another checkout's handover.
+
+## Typed records
+
+The owner decided on 2026-11-20 that the typed records agents coordinate through live here, in
+the journal, and not in a second blackboard beside it (I4665). A record is one event kind,
+`record_written`, signed, replicated and folded like a claim; `mesh::records` holds its shape,
+its fold and its admission.
+
+| field | meaning |
+|---|---|
+| `key` | `<stream>/<id>`, answered by the first write; what a revision or a supersession names |
+| `author` | `<stream>/<session>` of the event that created it — the signature's stream, never a name in the input |
+| `kind` | closed set: `observation`, `hypothesis`, `plan`, `decision`, `blocker`, `handoff`, `outcome` |
+| `task`, `scope`, `status`, `title`, `body` | what it is about: a task, intent or issue id; repository paths; `open`, `resolved` or `withdrawn` |
+| `sources` | `file` (path, commit, lines), `tool` (command, result, observed_at) or `record` (key, revision) |
+| `evidence` | derived, never written: `evidenced` when a source is a file at a commit or a tool's result, else `asserted` |
+| `revision`, `history` | the current revision, and every revision with its event, title, sources and digest |
+| `supersedes`, `superseded_by` | the record it replaces, and the records that replace it |
+| `expires_at` | an optional lease, RFC 3339 UTC, judged on the reader's clock |
+| `author_state`, `stale` | `active`, `closed`, `expired` or `unknown`, and every reason the record no longer holds |
+
+Writing one is `mesh.record.write` (MCP `majordomus_mesh_record_write`, `POST
+/api/v1/mesh/records`); reading them is `mesh.records` (MCP `majordomus_mesh_records`, `GET
+/api/v1/mesh/records`, narrowed by `record`, `task`, `kind`, `author`, `path`, `live`; where
+the process runs no mesh it answers `active: false` with the reason, as `mesh.state` does), `mesh
+state --full` and `blackboard.snapshot`, which lists the open records that are not superseded
+and the conflicts. What admission refuses, before anything is signed, and with what code:
+
+- `out_of_scope` — a path of the record outside every live claim of the writing session (a
+  board session's announcement is an advisory claim, so a worker writes inside what it
+  announced);
+- `not_own` — a revision of another session's record: the other session writes a new record
+  with `supersedes` instead, and the old one is kept with its link; over MCP, too, naming
+  any session but the caller's own;
+- `stale_revision` — a revision whose read revision is not the current one (compare-and-swap),
+  or of a record already superseded; the refusal names the current revision;
+- `invalid_input` — a malformed record, a revision without the revision it read, a change of
+  kind, and a `handoff` without `objective`, `current_state`, `evidence` (at least one),
+  `blockers` (`[]` for none) and `next_action`;
+- `idempotency_conflict` — a retry key reused for other content. The same key with the same
+  content answers the first write (`repeated: true`) and writes nothing.
+
+A record's free text — title, body, a handoff's parts, a tool source's command and result — is
+redacted (`redaction::redact_secrets`) before admission and signing, as a review's text is
+(`.ai/repo/ci/mesh-event-fields.yaml`). The fold applies a revision only from the record's author, in order, of the same kind and
+before the author's session closed; anything else a peer signs is listed in
+`records_ignored` with its reason and changes nothing. Two live plans or two live decisions of
+different authors for one task or over meeting scopes are `record_conflicts`, reported and not
+refused: a supersession or a withdrawal settles them. A record past its lease, or whose author's
+session closed or runtime stopped beating, is stale — flagged, never removed; compaction keeps
+a stream while it holds a record still open and not superseded. A runtime restart is a new
+stream, so a record of an earlier run is superseded rather than revised. An older runtime
+relays `record_written` opaquely, like every kind it does not know.
 
 ## Build-cache offers
 
@@ -759,14 +888,29 @@ cooperation:
   expiry_seconds: 30          # at least three heartbeats
   seeds: [http://10.0.0.12:8741]   # dial these whether or not discovery hears them
   # repository: my-project    # required for a shallow clone; separates a fork
+self_update:                  # ADR 0235; every key optional, these are the defaults
+  follow: stable              # stable | pinned (report only) | off
+  check_interval_seconds: 300 # at least 60
+  dirty: defer                # defer | apply over uncommitted changes
 ```
 
-The declaration is the one place mesh behaviour is configured; there are no environment
-variables for it. To be dialed from other machines, the server must listen beyond loopback:
-`majordomus serve --host 0.0.0.0` (or a deployment object). A server on loopback can still dial
-out, and a link, once dialed, replicates both ways.
+`self_update` is what an enrolled node's server does with the stable release: check it every
+interval, and apply a newer one through `majordomus self update --apply` only when every
+consent of ADR 0235 holds — an installed executable, never a build in a checkout; a clean
+checkout, unless consented; a version that has not failed here — then hand its sessions to the
+new version's server in order. `docs/DISTRIBUTION.md`, "Self-update", is its manual;
+`MAJORDOMUS_SELF_UPDATE` narrows it on one machine.
 
-`--host` lasts as long as that one process. For a machine that should always be dialable,
+The declaration is the one place mesh behaviour is configured; there are no environment
+variables for it. To be dialed from other machines, the server must listen beyond loopback. On
+a machine the declaration lists, committed on the trunk, every server does so by itself
+([Out of the box](#out-of-the-box), ADR 0234); elsewhere it takes `majordomus serve --host
+0.0.0.0`, `MAJORDOMUS_HTTP_HOST=0.0.0.0`, or a deployment object. A server on loopback can still
+dial out, and a link, once dialed, replicates both ways — but two machines whose servers are
+both on loopback never link.
+
+`--host` lasts as long as that one process. An enrolled machine needs nothing more; for a
+machine the declaration does not list that should still be dialable,
 export `MAJORDOMUS_HTTP_HOST=0.0.0.0` in the shell's startup file: it is not mesh
 configuration — it names the interface every local server of this machine binds, whoever
 starts it — and [`MCP.md`](MCP.md#the-machine-names-the-interface) says what it
@@ -774,7 +918,9 @@ exposes.
 
 A linked worktree does not take that variable: its own server stays on loopback unless
 `--host` says otherwise, because the machine's face on the network is the primary checkout's
-server. A worktree needs no server of its own for the mesh either. `majordomus mesh` in a
+server. The enrolment is not the variable: on an enrolled machine a linked worktree's server
+binds `0.0.0.0` too, because most sessions work in worktrees and a machine whose sessions all
+do would otherwise never be dialable (ADR 0234). A worktree needs no server of its own for the mesh either. `majordomus mesh` in a
 checkout with no running server asks a ready server of the same repository — the primary's
 first — and names it on stderr (`asking the server of <checkout> at <url>`). The one command
 it refuses there is `mesh handover consume` without `--no-materialize`, because the handover
@@ -783,7 +929,9 @@ would be written into the other checkout.
 ## This repository's mesh
 
 This repository runs its own mesh: `.ai/repo/mesh/majordomus.yaml` is committed with
-`enabled: true`, so every server of every worktree of it announces, listens and links. That is
+`enabled: true`, so every server of every worktree of it announces, listens and links — and,
+on a machine whose key it lists, binds every interface with no variable set, so that a
+session's own server is dialable by every route (ADR 0234). That is
 this repository's reviewed decision about who is listed. The tool's default is the same shape
 with an empty trust list: `majordomus init` seeds `mesh.yaml` in `.ai/repo/mesh/`, enabled and
 `deny_unknown`, so nothing opens until a machine runs `majordomus mesh enrol` and the change
@@ -793,35 +941,48 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`) and the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), port 8791, every 30 s |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`) and rpi4 (tailnet `100.122.140.61`), port 8791; and the hosted hub `https://prismatic-majordomus.gigalixirapp.com` (ADR 0220, I3827); every 30 s |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
-| trust | `deny_unknown` with five keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra) |
+| trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4), and the hosted hub's key `99ccc362…ff3e`, held on Gigalixir as `MAJORDOMUS_MESH_NODE_SEED` |
 
-**Who is trusted.** The owner's five machines and nothing else. The worktrees of one machine
+**Who is trusted.** The owner's six machines and the hosted hub, and nothing else. The hub's
+key was minted for it on 2026-12-01 and committed by the owner's decision
+(`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`); a leaked hub
+seed is a key compromise, and rotation is a new seed, a new key here, and the old one removed. The worktrees of one machine
 share that machine's key and link as itself; two machines link only when both keys are listed,
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
 
-**Where the hubs are.** A hub is a server of this repository on jetson, lundra or one of the
-owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are listed
-by their LAN and their tailnet address; a MacBook by its tailnet address alone, because its LAN
-address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
+**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4 or one of
+the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
+listed by their LAN and their tailnet address; a MacBook and rpi4 by their tailnet address alone,
+because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
 router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
 — the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
-server whose six hub addresses are all unreachable starts, discovers and links over multicast, and
+server whose seven hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
+
+**The hosted hub.** `https://prismatic-majordomus.gigalixirapp.com` is the one public hub: a
+server of this repository on Gigalixir's free tier, reached over TLS only, which every node
+registers with and links to, so that two nodes with no path between them see each other's
+sessions and claims through it (ADR 0220, I3827). It is optional and never a dependency: it
+is one instance on a platform that can restart it, so a node that cannot reach it backs off as
+from any hub and keeps every other path, and the mesh works without it. A caller it does not
+trust reads its liveness and its repository, never the mesh (ADR 0220 decision 4); an MCP
+session such a caller opens is never signed into the journal (I4927). A working tree that
+wants no public rendezvous removes the line from its copy of the declaration.
 
 **What travels.** What the security model above says: advertisements on the local segment and
 to the hubs; to linked runtimes of the owner's machines, session metadata, claim scopes, review
 subjects and published handover bodies. Nothing is encrypted but a request to an `https://`
-hub; every hub address is on the private network or the tailnet, the client refuses cleartext
-to a public one, and `test/cases/491_the_mesh_is_on_here.sh` refuses a declaration that names
-a public one.
+hub; every `http://` hub address is on the private network or the tailnet, the client refuses
+cleartext to a public one, and `test/cases/491_the_mesh_is_on_here.sh` refuses a declaration
+that names a public hub other than over `https://`.
 
 **Adding a machine.** Run `majordomus mesh identity` there, add the key under `trust.allow` with
 a comment naming the machine and its node id to the trust row of the table above, and commit
@@ -832,18 +993,97 @@ added under `rendezvous.endpoints`; then `sudo majordomus mesh firewall apply` t
 hub whose host firewall drops port 8791 is a hub nobody can register with
 ([The host firewall](#the-host-firewall)).
 
-**The hubs as services.** On lundra the hub is a systemd user unit,
-`~/.config/systemd/user/majordomus.service`, running the release executable of a dedicated
-checkout (`~/dev/prismatic-majordomus-hub`, detached at the trunk) with `serve --host 0.0.0.0
---port 8791 --idle 0`, `Restart=always`, and the share of that checkout; updating it is a
-fetch and checkout of the trunk there, `just build-release`, and `systemctl --user restart
-majordomus`. On the owner's MacBook Pro the hub runs the installed release from a dedicated
-worktree (`~/dev/prismatic-majordomus-hub`, detached at the trunk): `majordomus serve --repo
-~/dev/prismatic-majordomus-hub --host 0.0.0.0 --port 8791 --idle 0`, started by hand, because
-the checkout a person works in already runs its own shared server and a second one is refused.
-The launchd agent of the same shape — `~/Library/LaunchAgents/dev.majordomus.hub.plist` with
-`RunAtLoad`, `KeepAlive` and those arguments — is the operator's to install, and an installer
-that writes either unit is still owed as a typed capability (ADR 0059).
+**The hubs as services.** A hub is a service of its host, written by `majordomus mesh hub
+install` and never by hand (I4816, ADR 0199). Run it once on the machine, from the hub's
+dedicated checkout — a worktree detached at the release's tag, because the checkout a person
+works in already runs its own shared server and a second one would exit and be restarted for
+ever. Install refuses a checkout on a branch, a machine the declaration does not name as a
+hub, and an executable that is not the installer's launcher (a hub run from a cargo build or a
+copied binary would not follow the release; `--executable` names one on purpose):
+
+<!-- majordomus:unrun it installs a service on the host it runs on; case 4783 runs install, its status and uninstall against a stub service manager in a home of its own -->
+```bash
+git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.4.0
+cd ~/dev/prismatic-majordomus-hub
+majordomus mesh hub install            # the plan: every unit missing or drifted, every command owed
+majordomus mesh hub install --apply    # write and load them; a second --apply does nothing
+majordomus mesh hub                    # read it all back; exit 10 when a check fails
+```
+
+It renders, from the declaration and that checkout:
+
+| | macOS (launchd, per user) | Linux (systemd, per user) |
+|---|---|---|
+| the hub | `~/Library/LaunchAgents/dev.majordomus.hub.plist`: `RunAtLoad`, `KeepAlive`, `ThrottleInterval` 30 | `~/.config/systemd/user/majordomus-hub.service`: `Restart=always`, `RestartSec=10`, `StartLimitIntervalSec=0` |
+| the update | `dev.majordomus.hub-update.plist`: at load and every hour (`StartInterval` 3600) | `majordomus-hub-update.service`, started by `majordomus-hub-update.timer` (`OnBootSec=5min`, `OnCalendar=hourly`, `Persistent=true`) |
+| what runs | the installer's launcher `~/.local/bin/majordomus`, whose path does not move with the version | the same |
+| the log | `~/Library/Logs/majordomus-hub.log`, `majordomus-hub-update.log` | the journal (`journalctl --user -u majordomus-hub`) |
+
+The hub runs `serve --repo <checkout> --host 0.0.0.0 --port <the declared hub port> --idle 0`,
+and the service manager starts it again whatever it exits with. Once it serves, the mesh keeps
+it connected by itself: the rendezvous provider registers with every declared hub in a loop of
+its own per endpoint, backing off to eight intervals at most, the tailscale provider asks every
+online tailnet peer, and each link redials after a restart or an outage
+([Failure and recovery](#failure-and-recovery)). Two things stay a person's: on Linux,
+`sudo loginctl enable-linger <user>`, without which a user unit starts at login rather than at
+boot (install says so); on macOS a launch agent starts at the user's login, so the machine
+keeps automatic login on; and on both, `sudo majordomus mesh firewall apply`.
+
+**The hub follows the release by itself.** Every hour the update agent runs `majordomus mesh
+hub update --apply`. It asks `https://majordomus.dev/releases/latest.json`, the executable and
+the hub for their versions, and decides:
+
+- **current**: the hub serves the newest release and its checkout is at that release's tag,
+  so nothing is done;
+- **install**: a newer release is published, so `majordomus self update --apply --version
+  v<X> --require-provenance` installs it (I2720, I4728): the archive's digest and attestation
+  verified, the trees in use kept, the installation's `self-update.lock` held, and the new
+  launcher read back. Another update holding that lock makes the run `busy`, and a refusal
+  (provenance, a pre-release, an unlisted version) fails the run without marking the release;
+- **activate**: the installed release is newer than the one the hub serves, or than the tag
+  its checkout is at (a hub the service manager restarted onto a new executable on an old
+  checkout is moved too, and so is one that does not answer at all). The hub checkout
+  is detached at the release's tag (refused while it has uncommitted changes), the hub is
+  restarted through its manager, and it must answer with the new version within 90 seconds.
+  If it does not, the previous release is put back by the installer (`--force`, because
+  `self update` refuses a downgrade, under the same `self-update.lock`) and the checkout with
+  it, the hub is restarted onto them, and the version is recorded as failed on this node and not tried again until a newer
+  one is published;
+- **deferred**: sessions are attached to the hub, so the restart waits for the next run, a
+  day at most; after that the hub is moved anyway.
+
+A restart that does not take blames no release: when the service manager refuses it, or the
+port still answers with the old version (another process serves it), the checkout is put back
+and the run fails without marking the version. When the previous release cannot be installed
+again, the checkout stays at the new tag, matching the executable. One update runs at a time
+per home (`hub-update.lock`, taken over from a holder that is gone); the launchd logs are
+rotated past 64 MiB; after an update the new executable writes the units again, so a release
+that renders them differently reaches every hub. `mesh hub update --apply --retry` tries a
+version that failed here again.
+
+Every run is recorded in `~/.local/state/majordomus/hub-update.json`. `mesh hub` reads that
+record and fails when no update has run within two hours, or when the hub serves an older
+release than is published while the restart is not deferred, and it warns about a version
+recorded as failed. The release origin it reads is `MAJORDOMUS_RELEASE_BASE_URL` when set (the
+installer's own variable), never a caller's, because the status is also served over HTTP and MCP. It also lists every linked runtime that
+runs behind the published release, read from the versions the links themselves carry, so one
+machine's status shows the whole fleet. `mesh hub uninstall --apply` stops both and removes
+their files.
+
+Before 2026-11-28 these units were written by hand, and they drifted. On 2026-11-05 this
+MacBook's agent pointed at a deleted checkout, and the hub was dead for eleven days. On
+2026-11-16 lundra's unit was disabled while a hub started from a shell served instead. And
+on 2026-11-28 every reachable hub served 1.2.0 a day after 1.3.0 was published, because no
+machine carried the daily update timer ordered on 2026-11-22 (I2722). That interim timer is
+superseded by the hourly update agent; what I2722 still owes is the activation's grace for
+attached sessions and a board entry for a rollout that failed.
+
+**What a hub is still for.** Until 2026-11-22 the hand-started hubs were the only reason the
+fleet linked at all: `MAJORDOMUS_HTTP_HOST` was set on none of the four machines, so every
+session's server sat on loopback and advertised an address nobody could dial. Since ADR 0234 a
+session's own server on an enrolled machine binds every interface, so a machine is
+discoverable and dialable while anyone works on it; a hub is what keeps it so when nobody does,
+and what a machine outside the local segment registers with.
 
 **The jetson hub.** jetson (`9d652b2c`: aarch64, Ubuntu 18.04, glibc 2.27) runs its hub as the
 systemd user unit `majordomus-hub.service`: `~/.local/bin/majordomus serve --repo
@@ -864,6 +1104,24 @@ commit; the site published no `releases/v1.0.0-alpha.8.json` until later, so the
 taken from the GitHub release and verified against its digests. jetson's `mesh doctor` held every
 check, and all four hubs listed all five machines live.
 
+jetson then went dark from 2026-10-27 to 2026-11-29, off the LAN and the tailnet alike, until
+it was power-cycled at the machine; nothing in the mesh can bring back a host that is off. It
+came back into the mesh by itself, still at 1.0.0-alpha.8: lingering is on for its user
+(`loginctl show-user <user> -p Linger` reads `yes`) and the unit is enabled under
+`default.target`, so systemd started the user manager and the hub at boot, three minutes
+before anyone logged in. Its journal stamps that boot 2026-10-27: a TX2 that was off for a
+month boots on the clock it saved at shutdown until `systemd-timesyncd` corrects it, so read a
+boot's order from the journal, not its dates. The same day it moved to 1.4.0 by the procedure
+above (the musl archive, its sha256 against the GitHub release's digest, `gh attestation
+verify`, the launchers repointed, the checkout detached at `v1.4.0`, `systemctl --user restart
+majordomus-hub`), and both its hub and this MacBook's listed all five machines `live`. Two
+leftovers of the hand-written unit were found on the way. systemd 237 cannot parse
+`ProtectHome=read-write` and logs that at every boot; a drop-in,
+`~/.config/systemd/user/majordomus-hub.service.d/10-systemd-237.conf`, sets `ProtectHome=no`,
+the same protection. And the installer still picks the gnu archive on glibc 2.27 (I2106), so a
+hub that follows the release by running the installer cannot follow it on jetson until the
+installer falls back to the musl build of the same release.
+
 jetson also serves a build-cache store (ADR 0157): MinIO on `100.92.246.32:9000`, the systemd
 unit `majordomus-build-cache.service`, bucket `majordomus-build-cache` with a 200 GiB hard quota,
 one client identity under the policy `mj-build-cache-rw` (object read, write and delete in that
@@ -876,13 +1134,28 @@ holds the identity in its credential file. On 2026-10-25 a MacBook so configured
 wrote a 15 KiB entry under `rust/aarch64-apple-darwin/`, and a second compile with an empty disk
 level hit it in 94 ms and backfilled the disk.
 
+The port's limits are four `iptables` rules (accept loopback, `192.168.100.0/24` and
+`100.64.0.0/10` on 9000, drop the rest) that the unit's `ExecStartPre` helper inserts at every
+start, since rules do not outlive a reboot. The helper could not insert them: the unit runs as
+`User=minio-cache`, a plain `ExecStartPre` runs as the unit's user, and at the boot of
+2026-11-29 `iptables` answered `Permission denied (you must be root)`. The leading `-` of
+`ExecStartPre=-` turned that failure into a started service, so port 9000 stood open to every
+network jetson sat on while `systemctl is-active` read `active`. A drop-in,
+`/etc/systemd/system/majordomus-build-cache.service.d/10-firewall-as-root.conf`, now runs the
+step as `ExecStartPre=+…`, which gives that one command
+full privileges while MinIO keeps its user. A firewall is checked by its rules (`sudo iptables
+-S INPUT | grep 9000`), never by the state of the unit that should have written them.
+
 **Hubs follow the release (ADR 0161).** A hub is a node like any other: with `follow: stable`
 it keeps its installed Majordomus at the version `releases/latest.json` names, restarts onto it
 under its service manager when no session is attached or after a bounded grace, checks its
 readiness and a live `mesh verify` round, and rolls back to the previous version by itself when
 either fails, naming node, version and failed check on the board. A typed capability writes
-the systemd unit and the launchd agent (I2722). Until that lands, the release seat upgrades the
-hubs by hand after each release and reads each version back.
+the systemd unit and the launchd agent (I2722). The follower of ADR 0235 already installs the
+new release on a hub whose checkout is clean; a hub runs until it is stopped, so until I2722
+lands its operator or service manager restarts it onto the new launcher, and the release seat
+reads each hub's version back with `majordomus mesh peers`, which prints every runtime's
+version.
 
 **Turning it off.** Commit `enabled: false`; a server started after that opens nothing,
 `mesh status` says why, and the briefing says `Mesh: off, as declared`. That reverses ADR 0059,
@@ -1052,6 +1325,31 @@ holds as an absence, like `runtime` in a process no server runs in.
 apply` added three rules (`Rule added`, `Rule added`, `Rule updated` — the LAN hub rule had
 been added by hand a quarter of an hour earlier), after which the report as root read
 `present` with no drop in the window, and the hub's `mesh nodes`, which had listed nobody, listed both Macs of the LAN as present and trusted, each heard by multicast and registered by rendezvous.
+
+## The guard on the build host
+
+A build host bounds its own disk with `disk-guard`, a timer every five minutes
+(`apps/majordomus-cli/assets/mesh-cache-provider/disk-guard{,.service,.timer}`), and a ballast
+of free space released at the hard floor. Nothing proved the guard kept running: incident 1 of
+2026-10-28 found lundra's disk full and its runners offline, with disk-guard installed but
+never checked.
+
+`build-host-observe.timer` runs `majordomus mesh doctor --build-host` on the same five-minute
+cadence (I4343). It observes, without changing anything: `disk-guard.timer` and its own timer
+active (`systemctl is-active`), the ballast file present, how old disk-guard's own state
+(`/var/lib/majordomus/disk-guard.json`) is, every declared critical-service drop-in present
+under `/etc/systemd/system/<unit>.service.d/`, and every tenant the policy's
+`build_host_tenants` names (a path and a bound in GiB — `apps/majordomus-cli/assets/mesh-cache-provider/policy.json`)
+at or under its bound. The check fails, naming each item, while the state is older than 15
+minutes or anything above does not hold.
+
+The verdict is written to `/var/lib/majordomus/build-host.json` (the time, `ok`, and what
+failed, mirroring disk-guard's own `$STATE`), and, where a shared server runs, journaled as a
+`build_host_observed` event (`ok`, `failing`) — read by `mesh events` and shown by `monitor`,
+not folded into `mesh state`. `mesh doctor --build-host` run by hand on the host gives the same
+verdict on demand; `mesh build-cache provision --apply` installs and enables the timer.
+Rendering disk-guard's own homes and the runner units' drop-ins from the policy, and refusing a
+CI job on a host whose latest observation is stale, are separate (I4352, I4359).
 
 ## Operating it
 

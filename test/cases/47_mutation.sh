@@ -7,6 +7,17 @@
 # The tool's own trees, then every canonical input the generator names that is not under
 # .ai/ (this case writes its own layer with init, and a copied manifest would block it),
 # read from --inputs so that a new input reaches this copy without this line changing.
+# The copy has bin/ and lib/ but no target/, so a command that runs the executable (`plan
+# done`, plan.transition) finds none in it: the copy is handed this tree's, as 275 and 277
+# hand theirs. The case used to pass only where its caller exported MAJORDOMUS_BIN, and the
+# rust job's plan-record-cases gate kept none (scripts/ci/run-plan drops an executable of
+# unknown generation), so every plan-record pull request failed here (run 42393755816).
+# An installed release answers through its launcher, a script, which the copy cannot be
+# handed: MAJORDOMUS_BIN naming a launcher is refused, since it would run itself (exit 12).
+MJB="$(rust_bin)" || rust_bin_exit $?
+[ "$(head -c 2 "$MJB")" != '#!' ] \
+  || skip "only the installed release's launcher answers here, and a copy of the tool can be handed only the executable (just build)"
+export MAJORDOMUS_BIN="$MJB"
 mkdir -p "$T/tool"
 cp -R "$ROOT/bin" "$ROOT/lib" "$ROOT/share" "$ROOT/docs" "$ROOT/scripts" "$ROOT/site" "$T/tool/"
 for p in $("$ROOT/scripts/generate-site-data" --inputs | grep -v '^\.ai/'); do
@@ -14,6 +25,7 @@ for p in $("$ROOT/scripts/generate-site-data" --inputs | grep -v '^\.ai/'); do
   mkdir -p "$T/tool/$(dirname "$p")"; cp "$ROOT/$p" "$T/tool/$p"
 done
 rm -rf "$T/tool/site/public"
+export MJ_SITE_DATA_PARTIAL_TREE=1   # a partial copy: its documents link to files it does not carry
 cd "$T/tool" || exit 1
 git init -q .; git config user.email t@example.com; git config user.name t; git commit -q --allow-empty -m init
 MJ="$T/tool/bin/majordomus"

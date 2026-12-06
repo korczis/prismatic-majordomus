@@ -1,0 +1,35 @@
+id: I4879
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The share gate refuses what a review of I4869 found it let through"
+slug: the-share-gate-has-no-holes
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/lib/share-check.mjs refuses: a canonical whose target is in another language than the page, names any language's homepage from another page, or is noindex for an indexable page; one meta key spelt by both name and property; a self-canonical page of a multilingual build with no hreflang alternate, two hrefs for one hreflang, an x-default that is not a content page, an alternate or a sitemap loc off the site's origin; a share image whose extension serves another type than its bytes; a redirect (classed by its head's title, not by text anywhere) that leads to an error or redirect page; single-asterisk and double-underscore emphasis, an unresolved translation placeholder (<tN>) and a credential-shaped token in any preview value. test/cases/4864 also holds validate.yml's site job to running scripts/site-check."
+why: "A read-only review of #3246 (I4869) at 51214e13cef by the session that took I4873 (2026-11-30) found these as holes of the validator, each with a failure scenario: e.g. a regression of the i18n pass pointing every /cs/x/ at /x/ would pass every gate once the sitemap no longer lists the copies. None is a defect of the published tree, which share-check passed on CI's full build (6432 content pages), so I4869 lands as it is and this closes the gate behind it."
+current_state: "At 51214e13cef: share-check.mjs:310-315 checks the canonical target's class and own canonical only; :218 counts meta singletons per attribute spelling; :346 skips hreflang for a page with no alternates and skips x-default and off-origin alternates; :367 skips off-origin sitemap locs; the image type is the bytes' only; redirects are classed by a text match; the Markdown check knows ** and backticks only; case 4864 does not name validate.yml."
+desired_state: "Each case above is refused with its own finding in scripts/lib/share-check.test.mjs, and the valid fixtures (escaped placeholders, '2 * 3', snake_case, a quoted title through shareTags) still pass."
+scope:
+  - "scripts/lib/share-check.mjs"
+  - "scripts/lib/share-check.test.mjs"
+  - "scripts/site-check"
+  - "test/cases/4864_every_page_carries_its_share_contract.sh"
+  - ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - ".ai/repo/project/issues/I4879.yaml"
+non_scope:
+  - "The emitters (base.html, site-i18n.mjs), unchanged: the review found no defect in what they write"
+depends_on:
+  - "I4869"
+acceptance_criteria:
+  - "Every finding of the review has a fixture that is refused, and the clean fixture tree still passes"
+  - "case 4864 fails when validate.yml's site job stops running scripts/site-check"
+validation:
+  - "node --test scripts/lib/share-check.test.mjs"
+  - "bash test/run.sh 4864_every_page_carries_its_share_contract"
+evidence_required:
+  - "share_gate_refuses_the_review_findings"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+created_at: 2026-11-30
+updated_at: 2026-11-30

@@ -61,6 +61,29 @@
     </table>
   </div>
 
+  {#- The issue pairs behind every arrow of /plan/dag/ that ends at this milestone, one row per
+      milestone it waits on, addressed #waits-on-<that milestone> so the arrow's count lands
+      here. Listed on this page rather than on /plan/dag/, which grows with milestone edges only
+      (case 3860); every crossing dependency is still named once, and site-check reads it here. -#}
+  {%- set waits = [e for e in plan.milestone_edges if e.to == ms.id] -%}
+  {%- if waits | length > 0 %}
+  <h2 id="waits-on" class="mt-10 text-xl font-semibold tracking-tight text-heading">Waits on</h2>
+  <p class="mt-2 max-w-3xl text-sm text-body">Issues of this milestone that depend on issues of another, grouped by that milestone. They are the arrows into <a href="{{ get_url(path="/plan/" ~ (ms.id | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ ms.id }}</a> on <a href="{{ get_url(path="/plan/dag/", trailing_slash=true) }}" class="text-fg-brand underline">the milestone graph</a>.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[30rem] text-left text-sm">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">must finish</th><th scope="col" class="px-4 py-2">issue dependencies</th></tr></thead>
+      <tbody>
+        {%- for e in waits %}{%- set f = [m for m in plan.milestones if m.id == e.from][0] -%}
+        <tr id="waits-on-{{ e.from | lower }}" class="border-t border-default align-top">
+          <td class="px-4 py-2"><a href="{{ get_url(path="/plan/" ~ (e.from | lower) ~ "/", trailing_slash=true) }}" class="font-mono text-xs text-fg-brand underline">{{ e.from }}</a> <span class="text-heading">{{ f.title }}</span></td>
+          <td class="px-4 py-2 font-mono text-xs text-body"><data value="{{ e.count }}">{{ e.count }}</data>:{%- for i in e.issues %} <span class="whitespace-nowrap"><a href="{{ get_url(path="/plan/" ~ (i.from | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.from }}</a> → <a href="{{ get_url(path="/plan/" ~ (i.to | lower) ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ i.to }}</a></span>{%- endfor %}</td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- endif %}
+
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">The graph</h2>
   {{ <plan_graph mermaid={ms.mermaid} caption={ms.id ~ " dependency graph"} name={ms.id} /> }}
 

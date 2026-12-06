@@ -1,7 +1,7 @@
 +++
 title = "Continuous integration"
 description = "how a change is validated: the validation workflow over repository-owned gates, the planner and its model of what can affect what, the gates and how to run each locally, the caches and artifacts, the executable as a build output, the parallel suite and probe, the platform policy, and where the measurements live"
-weight = 80
+weight = 81
 [extra]
 source = "docs/CI.md"
 +++
@@ -216,6 +216,14 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
+hand-written document names, and every relative link and fragment it carries, resolves
+(`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
+[`project.hand-written-links-resolve`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/rules/project/hand-written-links-resolve.v1.md)).
+`scripts/generate-site-data` refuses the same broken link in a projected document rather than
+showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
+handed a link that was silently dropped.
+
 ## The suite in parallel
 
 `test/run.sh` runs the cases through a bounded pool when `MJ_TEST_JOBS` is set: that many
@@ -272,9 +280,31 @@ $ gh run download <run-id> -n ci-metrics-suite -D /tmp/s
 $ awk -F'\t' -v OFS='\t' '{print $1, $3}' /tmp/s/suite.tsv | LC_ALL=C sort > .ai/repo/ci/suite-durations.tsv
 ```
 
-The jobs that run the suite check out the whole history: a case that clones the checkout
-into a fixture and pushes cannot push a shallow clone. So does the `rust` job, for the
-other reason: `generate --check` runs there, and the changelog it checks is composed from
+A checkout fetches what its job's gates read, and nothing more (I3241). The default is HEAD's
+ancestry as commits and trees (`filter: blob:none`): a blob a gate reads is fetched when it is
+read. A gate that reads more declares it in `.ai/repo/ci/gates.yaml` as `history_reads`:
+`heads` (other branches, origin/master among them: collision-check, adr-collision, plan-drift,
+the GitHub projection, site-build's gh-pages, the pages walk), `tags` (the release tags:
+version-matches-surface, release-check, the release cases) and `blobs` (blobs in bulk, which a
+lazy fetch cannot serve). `scripts/ci/step-bound-check` holds `validate.yml` to the model: a
+`fetch-depth: 0` checkout, which fetches every head and every tag, only in a job one of whose
+gates reads heads or tags; one without `filter: blob:none` only where a gate reads blobs; a
+`git fetch` of `refs/heads/*` only where a gate reads heads, and one of the tags only where a
+gate reads tags. A job named `<job>-shard` runs the gates of `<job>`; a job with no
+history-reading gate (`evidence`) checks out one blobless commit and then
+`git fetch --no-tags --unshallow origin "$GITHUB_SHA"`. Case 3749 holds the rule. On
+2026-10-28 the seven `fetch-depth: 0` checkouts fetched 2.85 GiB each (549 heads, every tag,
+every blob; the registry alone is 1.76 GB packed) and hit their bound six times (runs
+40708407384, 40733537887); in run 42367964807 structure's blobless checkout took 18 s while the
+full ones took 159 to 347 s.
+
+The jobs that run the suite (`suite-shard`, `macos`) keep the blobs, and `shell-suite` and
+`macos` declare them: cases 51, 56 and 3048 clone the checkout with `--no-local`, which reads
+every blob its refs reach, and 489 pushes HEAD's history into a fixture, and a partial clone
+can serve neither. 96_site_deploy no longer pushes: its bare remote borrows the checkout's
+objects and takes HEAD as its master, so it passes from a partial clone. The `rust` job keeps
+them too, for `plan-record-cases` (51 and 3048), and fetches every tag for version-surface and
+the release cases: `generate --check` runs there, and the changelog it checks is composed from
 the release records, the decisions and `git log <previous>..<this>`. A checkout one commit
 deep has none of that history, so every release record names a commit the clone does not
 have, the composer writes the degraded document
@@ -414,14 +444,27 @@ A pull request's run ends at its first red. Once one job has failed the run cann
 and the jobs still going hold runners the trunk's run and the deployments wait for: on
 2026-10-13 a run with two failed jobs kept nine more running for twenty minutes. So the last
 step of every gate job of `validate.yml`, on `failure()` of a `pull_request` event alone,
-cancels the run by its own id with the job's token (`actions: write`); `ci` and `evidence`
-still run, because they run `always()`, and report the run red. A combined top, a pull request
+cancels the run by its own id with the job's token (`actions: write`); `ci` still runs,
+because it runs `always()`, and reports the run red. The fan-ins (the suite's and the audit's
+unions, `site-probe`, `interactions`) run `!cancelled()`, and the probe shards only on the
+`site` job's success: after a cancel the shards left nothing to join and the site no artifact
+to probe, and on 2026-11-07 each cancelled run added twelve "Artifact not found" shards and a
+"no row for" union beside its one real red. They still run, and report red, after a shard or
+the site failed in a run that was not cancelled. A combined top, a pull request
 whose head is an `integration/*` branch, is never cancelled this way: it carries many heads and
 is judged once for all of them, so one run of it shows every red (on 2026-10-15 the grand top
 took three full cycles to show three reds). A push to master, the schedule
 and a dispatch are never cancelled this way: the trunk's remaining jobs are the only reading of
 its other lanes. Read a failed job's log through the jobs API (`gh run view --job <id> --log`)
 rather than waiting for the run. Case 3019 holds every job to it (I2664).
+
+A run that reaches its plan for a head its pull request no longer has gives its runners back:
+the plan job's first step after the held-member yield reads the pull request's head and, when
+it moved, cancels its own run before any gate asks for a runner. That is not a newer commit
+cancelling a started run — no gate of it has started, and its verdict would judge a head nobody
+can merge. On 2026-11-07 three such runs held 19 queued jobs under the account's shared hosted
+cap. A head that cannot be read lets the run proceed. Case 26 holds the step, its place before
+the checkout, and the conditions above.
 
 A cancel GitHub accepted is a request, not an end. On 2026-10-19 a cancelled run's `suite` job
 went on running and held its slot in the pool; only
@@ -430,6 +473,16 @@ read the run again (`gh run view <id> --json status,jobs`): one that has not com
 later, a job of it still `in_progress`, is force-cancelled. `scripts/ci/release-path preempt`
 does this by itself for the runs it cancels, after the model's `cancel_wait_seconds`; case 3027
 holds it.
+
+A job that hangs is evidence only until it is cancelled: the log of a job that never
+completed can be gone the next day. Run 42271470301 (master, 2026-11-06) held lane 2 of `rust` in
+`Post Run ./.github/actions/setup-rust` from 18:54:49Z, after its tests had passed, until the
+run was cancelled at 20:08:23Z; the next morning
+`gh api repos/<owner>/<repo>/actions/jobs/128077533596/logs` answered 404 `BlobNotFound`, and
+the cause could not be named (54 of the 55 `rust` jobs of the 30 newest completed `validate`
+runs finished that post-step in 0-1 s). Before cancelling a run whose job stands still, save
+what can be read while it runs: the job's steps (`gh run view <id> --json jobs`), the live log
+the run page streams, and the runner's name.
 
 The release path goes first (I2710). Every workflow of this repository draws on one pool of
 job slots, first come, first served, and on 2026-10-14 v0.26.0 was published while its record's
@@ -629,10 +682,24 @@ written here would be stale the day after.
 ## Telemetry
 
 When the repository configures an OTLP endpoint, `.github/workflows/telemetry.yml` exports every
-completed `validate` run as one OpenTelemetry trace: a span per job and per step, with its
-queued time, its run time and its conclusion (service name `majordomus-ci`). It exists because
-queueing across overlapping runs cost up to 774 summed job-minutes on master run 39784979979
-and nothing measured it continuously.
+completed `validate` run that was not cancelled as one OpenTelemetry trace: a span per job and
+per step, with its queued time, its run time and its conclusion (service name `majordomus-ci`).
+It exists because queueing across overlapping runs cost up to 774 summed job-minutes on master
+run 39784979979 and nothing measured it continuously.
+
+A cancelled `validate` run is not exported, and a cancel costs no runner. The export job's
+`if: github.event.workflow_run.conclusion != 'cancelled'` is decided before a runner is
+requested, so the telemetry run of a cancelled validate run concludes skipped with no runner
+assigned; a run that concluded success, failure or timed out is exported as before. Without
+it, every cancel started an export job on a hosted runner: on 2026-10-30, from 13:30Z to
+15:00Z, the landing seat cancelled superseded and hold-member runs so that train 12c's validate
+could take the runners, 33 of the 34 validate runs that completed in that window were
+cancelled, and 35 telemetry runs were created in it, each taking a runner back to trace a run
+whose jobs mostly never started. The traces of the runs that completed still show the queue
+those runs waited in. The model, `.ai/repo/ci/telemetry.yaml`, names the skipped conclusions
+in `trigger.skip_conclusions`, and
+`test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh` refuses a workflow
+whose job condition excludes anything else, or nothing (I4524).
 
 The owner sets two repository secrets: `OTEL_EXPORTER_OTLP_ENDPOINT` (the OTLP/HTTP base URL)
 and `OTEL_EXPORTER_OTLP_HEADERS` (the authentication headers, for example `Authorization=Bearer
@@ -712,6 +779,19 @@ jq '[.runs[] | select(.event == "pull_request")] | group_by(.conclusion) | map({
 jq '[.runs[] | select(.conclusion != "success") | .jobs[].seconds // 0] | add / 60 | floor' .ai/repo/ci/baseline-2026-10-10.json
 ```
 
+### Read again on 2026-11-07
+
+One change's way to the published site is now its pull request's `validate`, master's
+`validate` on the landed commit, `release`, the release record's pull request and `pages`. The
+75th percentile of the last 20 green first attempts of each, read with
+`gh api repos/<owner>/<repo>/actions/workflows/<id>/runs?status=success` from `created_at` to
+`updated_at`: a pull request's `validate` 15134 s, master's 12410 s, `release` 3042 s, `pages`
+4743 s, so about 14 hours end to end with the record's own `validate`. One job sets that clock:
+a `suite-shard` (four shards) ran 5497 s in run 42331200044 and 7331 s in run 42357908072,
+longer than every other job of the run including its queue time. A plan that promises a
+delivery in less (a prompt pack timed at 30 minutes was, that day) is measured against these
+runs first; the shard count and the suite's own cost are where the time is.
+
 ## Reproducing CI locally
 
 ```bash
@@ -729,5 +809,9 @@ scripts/ci-baseline --runs 10                       # record what GitHub observe
 
 `scripts/ci/verdict --plan plan.json --needs needs.json` renders the same verdict CI
 renders, from a plan and a `needs` context; `test/cases/94_ci_plan.sh` drives it with
-fixtures.
+fixtures. A job GitHub never created reads `abandoned` in `needs`: on 2026-11-09 attempt 2
+of the approved record run 42668789214 had no `site` job and `ci` was red for it alone. The
+verdict stays red for it, as for every result but `success`, and its row says what recovers
+it: re-running the failed jobs of the run, which created the job on attempt 3
+(`test/cases/4574_the_record_dispatch_approves_the_record_pull_request_run.sh`).
 {% endraw %}

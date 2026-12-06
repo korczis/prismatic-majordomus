@@ -119,12 +119,15 @@
     "op-mesh-firewall": "docs/api/mesh/",
     "op-mesh-handover-consume": "docs/api/mesh/",
     "op-mesh-handover-publish": "docs/api/mesh/",
+    "op-mesh-hub": "docs/api/mesh/",
     "op-mesh-identity": "docs/api/mesh/",
     "op-mesh-link-hello": "docs/api/mesh/",
     "op-mesh-link-sync": "docs/api/mesh/",
     "op-mesh-nodes": "docs/api/mesh/",
     "op-mesh-peer": "docs/api/mesh/",
     "op-mesh-peers": "docs/api/mesh/",
+    "op-mesh-record-write": "docs/api/mesh/",
+    "op-mesh-records": "docs/api/mesh/",
     "op-mesh-register": "docs/api/mesh/",
     "op-mesh-release": "docs/api/mesh/",
     "op-mesh-review-answer": "docs/api/mesh/",
@@ -195,6 +198,7 @@
     "op-rules-report": "docs/api/rules/",
     "op-rules-show": "docs/api/rules/",
     "op-served-show": "docs/api/served/",
+    "op-server-runtimes": "docs/api/server/",
     "op-server-status": "docs/api/server/",
     "op-session_domain-identity": "docs/api/session-domain/",
     "op-session_domain-machine": "docs/api/session-domain/",
@@ -214,6 +218,7 @@
     "op-why-validate": "docs/api/why/",
     "op-worktree-create": "docs/api/worktree/",
     "op-worktree-inspect": "docs/api/worktree/",
+    "op-worktree-liveness": "docs/api/worktree/",
     "op-worktree-migration_plan": "docs/api/worktree/",
     "op-worktree-status": "docs/api/worktree/",
     "op-worktree-topology": "docs/api/worktree/",
@@ -280,6 +285,7 @@
     "schema-BlackboardHandover": "docs/api/blackboard/",
     "schema-BlackboardOrigin": "docs/api/blackboard/",
     "schema-BlackboardPresence": "docs/api/blackboard/",
+    "schema-BlackboardRecord": "docs/api/blackboard/",
     "schema-BlackboardRelation": "docs/api/blackboard/",
     "schema-BlackboardRelationKind": "docs/api/blackboard/",
     "schema-BlackboardReview": "docs/api/blackboard/",
@@ -622,6 +628,7 @@
     "schema-FeatureSummary": "docs/api/product/",
     "schema-FieldProvenance": "docs/api/devtask/",
     "schema-FieldSource": "docs/api/environment/",
+    "schema-FileState": "docs/api/mesh/",
     "schema-Finding": "docs/api/why/",
     "schema-FirewallObservation": "docs/api/mesh/",
     "schema-FirewallObservationState": "docs/api/mesh/",
@@ -633,6 +640,7 @@
     "schema-FlightMilestone": "docs/api/plan/",
     "schema-FlightRelease": "docs/api/plan/",
     "schema-Fonts": "docs/api/design/",
+    "schema-FoundBy": "docs/api/server/",
     "schema-Freshness": "docs/api/shared/",
     "schema-FundingEvidence": "docs/api/models/",
     "schema-FundingKind": "docs/api/models/",
@@ -675,8 +683,15 @@
     "schema-Holding": "docs/api/convergence/",
     "schema-HoldingKind": "docs/api/convergence/",
     "schema-HooksPath": "docs/api/worktree/",
+    "schema-HostIndexView": "docs/api/server/",
+    "schema-HostProcessView": "docs/api/server/",
+    "schema-HostRuntime": "docs/api/server/",
+    "schema-HostRuntimes": "docs/api/server/",
     "schema-HttpExposure": "docs/api/capabilities/",
     "schema-HttpMethod": "docs/api/capabilities/",
+    "schema-HubAnswer": "docs/api/mesh/",
+    "schema-HubCheck": "docs/api/mesh/",
+    "schema-HubStatusReport": "docs/api/mesh/",
     "schema-IdKind": "docs/api/plan/",
     "schema-IdSkip": "docs/api/plan/",
     "schema-IdSource": "docs/api/plan/",
@@ -781,6 +796,7 @@
     "schema-LedgerMark": "docs/api/knowledge-base/",
     "schema-LeftBranch": "docs/api/integration/",
     "schema-LeftBranchReport": "docs/api/integration/",
+    "schema-Level": "docs/api/mesh/",
     "schema-Libc": "docs/api/distribution/",
     "schema-LifecycleStage": "docs/api/gates/",
     "schema-LimitsView": "docs/api/executions/",
@@ -792,13 +808,20 @@
     "schema-LinkRefusal": "docs/api/mesh/",
     "schema-LinkReply": "docs/api/mesh/",
     "schema-LinkState": "docs/api/mesh/",
+    "schema-LinkedRuntime": "docs/api/mesh/",
     "schema-Listen": "docs/api/deploy/",
     "schema-Liveness": "docs/api/health/",
+    "schema-LivenessInput": "docs/api/worktree/",
+    "schema-LivenessReason": "docs/api/worktree/",
+    "schema-LivenessReport": "docs/api/worktree/",
+    "schema-LivenessSignal": "docs/api/worktree/",
+    "schema-LivenessVerdict": "docs/api/worktree/",
     "schema-LocalOverrides": "docs/api/worktree/",
     "schema-LogStream": "docs/api/executions/",
     "schema-MachineNode": "docs/api/mesh/",
     "schema-MachineReport": "docs/api/session-domain/",
     "schema-Machines": "docs/api/deploy/",
+    "schema-Manager": "docs/api/mesh/",
     "schema-Match": "docs/api/continuity/",
     "schema-Materiality": "docs/api/reasoning/",
     "schema-Matrix": "docs/api/product/",
@@ -816,17 +839,31 @@
     "schema-McpToolEntry": "docs/api/mcp/",
     "schema-McpTransportEntry": "docs/api/mcp/",
     "schema-Measured": "docs/api/design/",
+    "schema-MeshAuthorState": "docs/api/mesh/",
     "schema-MeshClaimBrief": "docs/api/mesh/",
     "schema-MeshClaimCounts": "docs/api/mesh/",
     "schema-MeshClaimFilter": "docs/api/mesh/",
+    "schema-MeshConflictReason": "docs/api/shared/",
     "schema-MeshDoctorReport": "docs/api/mesh/",
     "schema-MeshEnrolment": "docs/api/mesh/",
     "schema-MeshEvent": "docs/api/mesh/",
+    "schema-MeshEvidenceState": "docs/api/shared/",
+    "schema-MeshHandoff": "docs/api/mesh/",
     "schema-MeshHandoverBrief": "docs/api/mesh/",
     "schema-MeshIdentityReport": "docs/api/mesh/",
+    "schema-MeshIgnoredRecordWrite": "docs/api/mesh/",
     "schema-MeshKind": "docs/api/mesh/",
     "schema-MeshProviderState": "docs/api/mesh/",
     "schema-MeshReadiness": "docs/api/health/",
+    "schema-MeshRecordConflict": "docs/api/shared/",
+    "schema-MeshRecordKind": "docs/api/shared/",
+    "schema-MeshRecordList": "docs/api/mesh/",
+    "schema-MeshRecordRevision": "docs/api/mesh/",
+    "schema-MeshRecordSource": "docs/api/mesh/",
+    "schema-MeshRecordStatus": "docs/api/mesh/",
+    "schema-MeshRecordView": "docs/api/mesh/",
+    "schema-MeshRecordWrite": "docs/api/mesh/",
+    "schema-MeshRecordWriteAnswer": "docs/api/mesh/",
     "schema-MeshRepositoryBasis": "docs/api/mesh/",
     "schema-MeshRepositoryIdentity": "docs/api/mesh/",
     "schema-MeshReviewBrief": "docs/api/mesh/",
@@ -904,6 +941,7 @@
     "schema-ParameterView": "docs/api/executions/",
     "schema-PassedOver": "docs/api/integration/",
     "schema-PathChange": "docs/api/commit/",
+    "schema-PathLiveness": "docs/api/worktree/",
     "schema-PathOverlap": "docs/api/integration/",
     "schema-Peer": "docs/api/peers/",
     "schema-PeerAddress": "docs/api/shared/",
@@ -964,6 +1002,7 @@
     "schema-ProceedSourceState": "docs/api/proceed/",
     "schema-ProceedTerms": "docs/api/proceed/",
     "schema-ProcessFact": "docs/api/mesh/",
+    "schema-ProcessTableView": "docs/api/server/",
     "schema-ProductCounts": "docs/api/product/",
     "schema-ProductCoverage": "docs/api/product/",
     "schema-ProductFinding": "docs/api/product/",
@@ -1237,6 +1276,7 @@
     "schema-StreamId": "docs/api/mesh/",
     "schema-StreamLiveness": "docs/api/mesh/",
     "schema-StreamView": "docs/api/mesh/",
+    "schema-Subcommand": "docs/api/server/",
     "schema-Summary": "docs/api/shared/",
     "schema-Surface": "docs/api/web/",
     "schema-SurfaceAvailability": "docs/api/web/",
@@ -1312,7 +1352,11 @@
     "schema-UncommittedReport": "docs/api/worktree/",
     "schema-UncommittedTallies": "docs/api/worktree/",
     "schema-UncommittedWorktree": "docs/api/worktree/",
+    "schema-UnitRole": "docs/api/mesh/",
+    "schema-UnitView": "docs/api/mesh/",
     "schema-UnreadSource": "docs/api/devcontext/",
+    "schema-UpdateRun": "docs/api/mesh/",
+    "schema-UpdateState": "docs/api/mesh/",
     "schema-UpstreamState": "docs/api/worktree/",
     "schema-UsageSource": "docs/api/shared/",
     "schema-UseCaseRef": "docs/api/product/",
@@ -1322,6 +1366,7 @@
     "schema-VendorView": "docs/api/models/",
     "schema-Verdict": "docs/api/repository/",
     "schema-VerifyReport": "docs/api/objects/",
+    "schema-VersionSource": "docs/api/server/",
     "schema-Via": "docs/api/continuity/",
     "schema-Violation": "docs/api/quality/",
     "schema-ViolationCode": "docs/api/quality/",
@@ -1408,8 +1453,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 219,
-    "schemas": 1124,
+    "operations": 224,
+    "schemas": 1164,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1444,7 +1489,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.0.0",
+  "generated_by": "majordomus-cli 1.5.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1453,7 +1498,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.0.0"
+    "version": "1.5.0"
   },
   "infrastructure": [
     {
@@ -1625,12 +1670,15 @@
     "mesh.firewall": "mesh",
     "mesh.handover.consume": "mesh",
     "mesh.handover.publish": "mesh",
+    "mesh.hub": "mesh",
     "mesh.identity": "mesh",
     "mesh.link.hello": "mesh",
     "mesh.link.sync": "mesh",
     "mesh.nodes": "mesh",
     "mesh.peer": "mesh",
     "mesh.peers": "mesh",
+    "mesh.record.write": "mesh",
+    "mesh.records": "mesh",
     "mesh.register": "mesh",
     "mesh.release": "mesh",
     "mesh.review.answer": "mesh",
@@ -1701,6 +1749,7 @@
     "rules.report": "rules",
     "rules.show": "rules",
     "served.show": "served",
+    "server.runtimes": "server",
     "server.status": "server",
     "session_domain.identity": "session-domain",
     "session_domain.machine": "session-domain",
@@ -1720,6 +1769,7 @@
     "why.validate": "why",
     "worktree.create": "worktree",
     "worktree.inspect": "worktree",
+    "worktree.liveness": "worktree",
     "worktree.migration_plan": "worktree",
     "worktree.status": "worktree",
     "worktree.topology": "worktree",
@@ -1790,6 +1840,7 @@
     "BlackboardHandover": "blackboard",
     "BlackboardOrigin": "blackboard",
     "BlackboardPresence": "blackboard",
+    "BlackboardRecord": "blackboard",
     "BlackboardRelation": "blackboard",
     "BlackboardRelationKind": "blackboard",
     "BlackboardReview": "blackboard",
@@ -2132,6 +2183,7 @@
     "FeatureSummary": "product",
     "FieldProvenance": "devtask",
     "FieldSource": "environment",
+    "FileState": "mesh",
     "Finding": "why",
     "FirewallObservation": "mesh",
     "FirewallObservationState": "mesh",
@@ -2143,6 +2195,7 @@
     "FlightMilestone": "plan",
     "FlightRelease": "plan",
     "Fonts": "design",
+    "FoundBy": "server",
     "Freshness": "shared",
     "FundingEvidence": "models",
     "FundingKind": "models",
@@ -2185,8 +2238,15 @@
     "Holding": "convergence",
     "HoldingKind": "convergence",
     "HooksPath": "worktree",
+    "HostIndexView": "server",
+    "HostProcessView": "server",
+    "HostRuntime": "server",
+    "HostRuntimes": "server",
     "HttpExposure": "capabilities",
     "HttpMethod": "capabilities",
+    "HubAnswer": "mesh",
+    "HubCheck": "mesh",
+    "HubStatusReport": "mesh",
     "IdKind": "plan",
     "IdSkip": "plan",
     "IdSource": "plan",
@@ -2291,6 +2351,7 @@
     "LedgerMark": "knowledge-base",
     "LeftBranch": "integration",
     "LeftBranchReport": "integration",
+    "Level": "mesh",
     "Libc": "distribution",
     "LifecycleStage": "gates",
     "LimitsView": "executions",
@@ -2302,13 +2363,20 @@
     "LinkRefusal": "mesh",
     "LinkReply": "mesh",
     "LinkState": "mesh",
+    "LinkedRuntime": "mesh",
     "Listen": "deploy",
     "Liveness": "health",
+    "LivenessInput": "worktree",
+    "LivenessReason": "worktree",
+    "LivenessReport": "worktree",
+    "LivenessSignal": "worktree",
+    "LivenessVerdict": "worktree",
     "LocalOverrides": "worktree",
     "LogStream": "executions",
     "MachineNode": "mesh",
     "MachineReport": "session-domain",
     "Machines": "deploy",
+    "Manager": "mesh",
     "Match": "continuity",
     "Materiality": "reasoning",
     "Matrix": "product",
@@ -2326,17 +2394,31 @@
     "McpToolEntry": "mcp",
     "McpTransportEntry": "mcp",
     "Measured": "design",
+    "MeshAuthorState": "mesh",
     "MeshClaimBrief": "mesh",
     "MeshClaimCounts": "mesh",
     "MeshClaimFilter": "mesh",
+    "MeshConflictReason": "shared",
     "MeshDoctorReport": "mesh",
     "MeshEnrolment": "mesh",
     "MeshEvent": "mesh",
+    "MeshEvidenceState": "shared",
+    "MeshHandoff": "mesh",
     "MeshHandoverBrief": "mesh",
     "MeshIdentityReport": "mesh",
+    "MeshIgnoredRecordWrite": "mesh",
     "MeshKind": "mesh",
     "MeshProviderState": "mesh",
     "MeshReadiness": "health",
+    "MeshRecordConflict": "shared",
+    "MeshRecordKind": "shared",
+    "MeshRecordList": "mesh",
+    "MeshRecordRevision": "mesh",
+    "MeshRecordSource": "mesh",
+    "MeshRecordStatus": "mesh",
+    "MeshRecordView": "mesh",
+    "MeshRecordWrite": "mesh",
+    "MeshRecordWriteAnswer": "mesh",
     "MeshRepositoryBasis": "mesh",
     "MeshRepositoryIdentity": "mesh",
     "MeshReviewBrief": "mesh",
@@ -2414,6 +2496,7 @@
     "ParameterView": "executions",
     "PassedOver": "integration",
     "PathChange": "commit",
+    "PathLiveness": "worktree",
     "PathOverlap": "integration",
     "Peer": "peers",
     "PeerAddress": "shared",
@@ -2474,6 +2557,7 @@
     "ProceedSourceState": "proceed",
     "ProceedTerms": "proceed",
     "ProcessFact": "mesh",
+    "ProcessTableView": "server",
     "ProductCounts": "product",
     "ProductCoverage": "product",
     "ProductFinding": "product",
@@ -2747,6 +2831,7 @@
     "StreamId": "mesh",
     "StreamLiveness": "mesh",
     "StreamView": "mesh",
+    "Subcommand": "server",
     "Summary": "shared",
     "Surface": "web",
     "SurfaceAvailability": "web",
@@ -2822,7 +2907,11 @@
     "UncommittedReport": "worktree",
     "UncommittedTallies": "worktree",
     "UncommittedWorktree": "worktree",
+    "UnitRole": "mesh",
+    "UnitView": "mesh",
     "UnreadSource": "devcontext",
+    "UpdateRun": "mesh",
+    "UpdateState": "mesh",
     "UpstreamState": "worktree",
     "UsageSource": "shared",
     "UseCaseRef": "product",
@@ -2832,6 +2921,7 @@
     "VendorView": "models",
     "Verdict": "repository",
     "VerifyReport": "objects",
+    "VersionSource": "server",
     "Via": "continuity",
     "Violation": "quality",
     "ViolationCode": "quality",
@@ -5563,6 +5653,31 @@
           "type": "array of BlackboardHandover"
         },
         {
+          "description": "The typed coordination records still open and not superseded, at most fifty, stale\nones flagged (I4665).",
+          "name": "records",
+          "refs": [
+            "BlackboardRecord"
+          ],
+          "required": false,
+          "type": "array of BlackboardRecord"
+        },
+        {
+          "description": "How many such records there are in all.",
+          "name": "records_total",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Live plans or decisions of different authors that contend, for one task or over\nmeeting scopes.",
+          "name": "record_conflicts",
+          "refs": [
+            "MeshRecordConflict"
+          ],
+          "required": false,
+          "type": "array of MeshRecordConflict"
+        },
+        {
           "description": "The typed relations between workers.",
           "name": "relations",
           "refs": [
@@ -5914,6 +6029,81 @@
           "value": "active"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "A typed coordination record of the mesh journal that is still open and not superseded\n(I4665), told briefly: its body, sources and history stay in `mesh.records`.",
+      "home": "blackboard",
+      "is_enum": false,
+      "name": "BlackboardRecord",
+      "properties": [
+        {
+          "description": "The record's key, `<stream>/<id>`: what a revision or a supersession names.",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The authoring worker's key, or its session key when no worker holds it.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Observation, hypothesis, plan, decision, blocker, handoff or outcome.",
+          "name": "kind",
+          "refs": [
+            "MeshRecordKind"
+          ],
+          "required": true,
+          "type": "MeshRecordKind"
+        },
+        {
+          "description": "The task, intent or issue it is about.",
+          "name": "task",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The current revision.",
+          "name": "revision",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "Asserted, or evidenced by a retrievable source.",
+          "name": "evidence",
+          "refs": [
+            "MeshEvidenceState"
+          ],
+          "required": true,
+          "type": "MeshEvidenceState"
+        },
+        {
+          "description": "Why it is stale; empty while it holds. A stale record is flagged, not removed.",
+          "name": "stale",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Blackboard"
+      ],
+      "values": [],
       "variants": []
     },
     {
@@ -6556,7 +6746,21 @@
           "type": "boolean | null"
         },
         {
-          "description": "Merged into the trunk, not the trunk, and either not checked out or checked out in a\nwork tree known to be clean. Derived state, never acted on automatically.",
+          "description": "Not reachable from the trunk, and merging it into the trunk's remote-tracking branch\nwould change nothing (`git merge-tree --write-tree`): squash-merged, carried in a\ntrain or cherry-picked. Read for a checked-out branch in the full topology only.",
+          "name": "landed_by_content",
+          "refs": [],
+          "required": false,
+          "type": "boolean | null"
+        },
+        {
+          "description": "Its work tree has uncommitted changes, and every one already holds what the trunk's\nremote-tracking branch holds at that path. Absent for a clean or unmeasured tree.",
+          "name": "uncommitted_in_trunk",
+          "refs": [],
+          "required": false,
+          "type": "boolean | null"
+        },
+        {
+          "description": "Landed in the trunk (merged into it, or landed by content), not the trunk, and either\nnot checked out (merged only) or checked out in a work tree that is clean or whose every\nuncommitted change is already in the trunk. Derived state, never acted on automatically.",
           "name": "cleanup_eligible",
           "refs": [],
           "required": true,
@@ -13541,6 +13745,33 @@
           "type": "integer (uint)"
         },
         {
+          "description": "Every typed coordination record (I4665), with its history, links and standing.\nAbsent from the JSON while there are none, so a fold without records digests as it\ndid before the kind existed.",
+          "name": "records",
+          "refs": [
+            "MeshRecordView"
+          ],
+          "required": false,
+          "type": "array of MeshRecordView"
+        },
+        {
+          "description": "Live plans or decisions of different authors for one task or over meeting scopes.",
+          "name": "record_conflicts",
+          "refs": [
+            "MeshRecordConflict"
+          ],
+          "required": false,
+          "type": "array of MeshRecordConflict"
+        },
+        {
+          "description": "Record writes the fold did not apply, with why: a revision not by the record's\nauthor, out of order, or after its author's session closed.",
+          "name": "records_ignored",
+          "refs": [
+            "MeshIgnoredRecordWrite"
+          ],
+          "required": false,
+          "type": "array of MeshIgnoredRecordWrite"
+        },
+        {
           "description": "32 hex of the SHA-256 of the canonical JSON of everything above.",
           "name": "digest",
           "refs": [],
@@ -18691,6 +18922,7 @@
       "type": "\"synced\" | \"memory\" | \"not_durable\" | \"unknown\"",
       "used_by": [],
       "used_by_schemas": [
+        "MeshRecordWriteAnswer",
         "Written"
       ],
       "values": [
@@ -22336,12 +22568,15 @@
         "mesh.firewall",
         "mesh.handover.publish",
         "mesh.handover.consume",
+        "mesh.hub",
         "mesh.identity",
         "mesh.link.hello",
         "mesh.link.sync",
         "mesh.nodes",
         "mesh.peer",
         "mesh.peers",
+        "mesh.records",
+        "mesh.record.write",
         "mesh.register",
         "mesh.review.request",
         "mesh.review.answer",
@@ -22413,6 +22648,7 @@
         "rules.report",
         "rules.proves",
         "rules.show",
+        "server.runtimes",
         "repository.scope",
         "repository.scope_classify",
         "objects.search",
@@ -22437,6 +22673,7 @@
         "worktree.topology",
         "worktree.create",
         "worktree.inspect",
+        "worktree.liveness",
         "worktree.migration_plan",
         "worktree.status",
         "worktree.trunk",
@@ -25736,6 +25973,33 @@
       "variants": []
     },
     {
+      "description": "A file against what is rendered for it.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "FileState",
+      "properties": [],
+      "type": "\"missing\" | \"drifted\" | \"current\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "UnitView"
+      ],
+      "values": [
+        {
+          "description": "Not there.",
+          "value": "missing"
+        },
+        {
+          "description": "There, with other content: a hand-made unit, or one an older release rendered.",
+          "value": "drifted"
+        },
+        {
+          "description": "There, as rendered.",
+          "value": "current"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One thing wrong with the catalogue, named where it is, with the nearest candidate when\nthere is one. A finding always carries enough to fix it without searching.",
       "home": "why",
       "is_enum": false,
@@ -26317,6 +26581,29 @@
         "DesignReport"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "Where a checkout of the host inventory was found. Neither source is believed: each only\nsays which lease to read.\n\n```\nuse majordomus_cli::capability::builtin::server::FoundBy;\nassert_eq!(serde_json::to_value(FoundBy::ProcessTable).unwrap(), \"process_table\");\n```",
+      "home": "server",
+      "is_enum": true,
+      "name": "FoundBy",
+      "properties": [],
+      "type": "\"index\" | \"process_table\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntime"
+      ],
+      "values": [
+        {
+          "description": "The host index of checkout roots: its server published a lease and added its root.",
+          "value": "index"
+        },
+        {
+          "description": "The process table: a `majordomus serve` or `majordomus mcp` works on this checkout.",
+          "value": "process_table"
+        }
+      ],
       "variants": []
     },
     {
@@ -27382,6 +27669,7 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "HostRuntime",
         "ServerStatus"
       ],
       "values": [],
@@ -28660,6 +28948,271 @@
       ]
     },
     {
+      "description": "The host index as one reading found it.\n\n```\nuse majordomus_cli::capability::builtin::server::HostIndexView;\nlet v = serde_json::to_value(HostIndexView { path: None, entries: 0, problem: None }).unwrap();\nassert_eq!(v[\"entries\"], 0);\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "HostIndexView",
+      "properties": [
+        {
+          "description": "Where it is: `checkout-roots` beside `node.json`; absent when this user has no state\ndirectory.",
+          "name": "path",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How many checkout roots it lists.",
+          "name": "entries",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Why it could not be read, when it could not.",
+          "name": "problem",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntimes"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A `majordomus serve` or `majordomus mcp` process of a checkout, as the process table\nshows it.\n\n```\nuse majordomus_cli::capability::builtin::server::HostProcessView;\nuse majordomus_cli::lease::host::Subcommand;\nlet p = HostProcessView { pid: 7, subcommand: Subcommand::Mcp, executable: \"/bin/majordomus\".into(), holds_lease: false };\nassert_eq!(serde_json::to_value(&p).unwrap()[\"subcommand\"], \"mcp\");\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "HostProcessView",
+      "properties": [
+        {
+          "description": "The process id.",
+          "name": "pid",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "`serve` or `mcp`.",
+          "name": "subcommand",
+          "refs": [
+            "Subcommand"
+          ],
+          "required": true,
+          "type": "Subcommand"
+        },
+        {
+          "description": "The executable, as the process table names it.",
+          "name": "executable",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the checkout's lease names this process: the server, rather than a client\nattached to it or a server superseded by another.",
+          "name": "holds_lease",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntime",
+        "HostRuntimes"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One checkout of the host, and the runtime its lease names.\n\n```\nuse majordomus_cli::capability::builtin::server::{FoundBy, HostRuntime, ServerStanding};\nlet r = HostRuntime { checkout: \"/r\".into(), checkout_id: \"c\".into(), git: None,\n    found_by: vec![FoundBy::Index], standing: ServerStanding::Stale, live: false,\n    reason: Some(\"gone\".into()), lease: None, port: None, version: None, version_source: None,\n    processes: Vec::new() };\nlet v = serde_json::to_value(&r).unwrap();\nassert_eq!(v[\"standing\"], \"stale\");\nassert_eq!(v[\"live\"], false);\nassert!(v.get(\"port\").is_none() && v.get(\"version\").is_none(), \"what there is not is not written\");\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "HostRuntime",
+      "properties": [
+        {
+          "description": "The checkout, absolute and canonical where it still exists.",
+          "name": "checkout",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The checkout's identity: what its server answers as `repository_id`.",
+          "name": "checkout_id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The git repository the checkout belongs to: one id for every worktree of it, so two\nruntimes of one repository are told from runtimes of two. Absent where git cannot be\nasked.",
+          "name": "git",
+          "refs": [
+            "GitIdentity"
+          ],
+          "required": false,
+          "type": "GitIdentity | null"
+        },
+        {
+          "description": "Where the checkout was found: the index, the process table, or both.",
+          "name": "found_by",
+          "refs": [
+            "FoundBy"
+          ],
+          "required": true,
+          "type": "array of FoundBy"
+        },
+        {
+          "description": "Where its server stands, as `server.status` would say it: measured against this\nexecutable, from the lease and one probe of the address it names.",
+          "name": "standing",
+          "refs": [
+            "ServerStanding"
+          ],
+          "required": true,
+          "type": "ServerStanding"
+        },
+        {
+          "description": "Whether a server answers for the checkout: `ready` or `outdated`. A lease whose\nprocess is gone is `stale` and never live.",
+          "name": "live",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why, when the standing is not `ready`.",
+          "name": "reason",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The lease, when the file holds one.",
+          "name": "lease",
+          "refs": [
+            "LeaseView"
+          ],
+          "required": false,
+          "type": "LeaseView | null"
+        },
+        {
+          "description": "The port of the address the lease names.",
+          "name": "port",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The version the runtime runs: the lease's, else what its executable reports.",
+          "name": "version",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Where `version` was read.",
+          "name": "version_source",
+          "refs": [
+            "VersionSource"
+          ],
+          "required": false,
+          "type": "VersionSource | null"
+        },
+        {
+          "description": "The `serve` and `mcp` processes the process table shows working on the checkout.",
+          "name": "processes",
+          "refs": [
+            "HostProcessView"
+          ],
+          "required": true,
+          "type": "array of HostProcessView"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntimes"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Every Majordomus runtime of this user on this host.\n\n```\nuse majordomus_cli::capability::builtin::server::{HostIndexView, HostRuntimes, ProcessTableView};\nlet r = HostRuntimes { version: \"1.0.0\".into(), node: None,\n    index: HostIndexView { path: None, entries: 0, problem: None },\n    process_table: ProcessTableView { read: true, processes: 0, problem: None },\n    runtimes: Vec::new(), not_running: 0, unplaced: Vec::new() };\nlet text = serde_json::to_string(&r).unwrap();\nassert_eq!(serde_json::from_str::<HostRuntimes>(&text).unwrap(), r);\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "HostRuntimes",
+      "properties": [
+        {
+          "description": "The version of the executable that answered, which every `standing` is measured\nagainst.",
+          "name": "version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "This host's node id, read from this user's `node.json` and never created by asking.\nEvery runtime of the user on the host shares it unless it was started with another\nstate directory.",
+          "name": "node",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The host index this reading started from.",
+          "name": "index",
+          "refs": [
+            "HostIndexView"
+          ],
+          "required": true,
+          "type": "HostIndexView"
+        },
+        {
+          "description": "The process table this reading started from.",
+          "name": "process_table",
+          "refs": [
+            "ProcessTableView"
+          ],
+          "required": true,
+          "type": "ProcessTableView"
+        },
+        {
+          "description": "Every checkout with a lease or a Majordomus process, in path order.",
+          "name": "runtimes",
+          "refs": [
+            "HostRuntime"
+          ],
+          "required": true,
+          "type": "array of HostRuntime"
+        },
+        {
+          "description": "How many checkouts the index lists that have neither a lease nor a process: their\nservers stopped cleanly, and they are not listed.",
+          "name": "not_running",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The `serve` and `mcp` processes whose checkout could not be found: no working\ndirectory the system would say, or one inside no repository of the layer.",
+          "name": "unplaced",
+          "refs": [
+            "HostProcessView"
+          ],
+          "required": true,
+          "type": "array of HostProcessView"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "server.runtimes"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "How a capability appears over HTTP. `GET` binds every top-level input property as a\nquery parameter; `POST` binds the input as the JSON request body. Paths are absolute\nand live under `HttpExposure::PREFIX`.",
       "home": "capabilities",
       "is_enum": false,
@@ -28711,6 +29264,191 @@
           "value": "POST"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "What the hub answers on its port: its version, how many sessions are attached to it, and\nthe runtimes it is linked with.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "HubAnswer",
+      "properties": [
+        {
+          "description": "Whether it answered at all.",
+          "name": "answering",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The version it serves.",
+          "name": "version",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The sessions attached to the hub's own board.",
+          "name": "attached",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Every runtime it is linked with, and the version each speaks: what the mesh\nbroadcasts about its members.",
+          "name": "linked",
+          "refs": [
+            "LinkedRuntime"
+          ],
+          "required": true,
+          "type": "array of LinkedRuntime"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubStatusReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One check of `mesh hub status`.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "HubCheck",
+      "properties": [
+        {
+          "description": "Which.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How it came out.",
+          "name": "level",
+          "refs": [
+            "Level"
+          ],
+          "required": true,
+          "type": "Level"
+        },
+        {
+          "description": "What was found.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What to run when it does not hold.",
+          "name": "remedy",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubStatusReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The report of `mesh hub status`.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "HubStatusReport",
+      "properties": [
+        {
+          "description": "The service manager.",
+          "name": "manager",
+          "refs": [
+            "Manager"
+          ],
+          "required": true,
+          "type": "Manager"
+        },
+        {
+          "description": "The hub's checkout.",
+          "name": "repo",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The hub port.",
+          "name": "port",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint16)"
+        },
+        {
+          "description": "The unit files.",
+          "name": "units",
+          "refs": [
+            "UnitView"
+          ],
+          "required": true,
+          "type": "array of UnitView"
+        },
+        {
+          "description": "What the hub answered.",
+          "name": "hub",
+          "refs": [
+            "HubAnswer"
+          ],
+          "required": true,
+          "type": "HubAnswer"
+        },
+        {
+          "description": "The published release.",
+          "name": "published",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The release the executable is.",
+          "name": "installed",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What the update remembers.",
+          "name": "update",
+          "refs": [
+            "UpdateState"
+          ],
+          "required": true,
+          "type": "UpdateState"
+        },
+        {
+          "description": "Every check.",
+          "name": "checks",
+          "refs": [
+            "HubCheck"
+          ],
+          "required": true,
+          "type": "array of HubCheck"
+        },
+        {
+          "description": "No check failed.",
+          "name": "ok",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.hub"
+      ],
+      "used_by_schemas": [],
+      "values": [],
       "variants": []
     },
     {
@@ -30896,7 +31634,7 @@
           "value": "not_run"
         },
         {
-          "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself.",
+          "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this.",
           "value": "not_derivable"
         },
         {
@@ -34358,6 +35096,7 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "HostRuntime",
         "ServerStatus",
         "ServerView"
       ],
@@ -34500,6 +35239,33 @@
         "IntegrationCleanup"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "How one check of `mesh hub status` came out.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "Level",
+      "properties": [],
+      "type": "\"pass\" | \"warn\" | \"fail\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubCheck"
+      ],
+      "values": [
+        {
+          "description": "Holds.",
+          "value": "pass"
+        },
+        {
+          "description": "Holds, with something a person should know.",
+          "value": "warn"
+        },
+        {
+          "description": "Does not hold.",
+          "value": "fail"
+        }
+      ],
       "variants": []
     },
     {
@@ -34932,6 +35698,42 @@
       "variants": []
     },
     {
+      "description": "A runtime the hub is linked with.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "LinkedRuntime",
+      "properties": [
+        {
+          "description": "The machine's short name.",
+          "name": "machine",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The runtime.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The version it runs.",
+          "name": "version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The address the process listens on.",
       "home": "deploy",
       "is_enum": false,
@@ -35005,6 +35807,200 @@
       ],
       "used_by_schemas": [],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "The paths a sweep is about to delete.",
+      "home": "worktree",
+      "is_enum": false,
+      "name": "LivenessInput",
+      "properties": [
+        {
+          "description": "The trees or build directories, absolute or relative to the primary checkout.",
+          "name": "paths",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The idle window git activity is judged against, as a person writes it (`20m`, `2h`).\nDefault: thirty minutes.",
+          "name": "idle",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "worktree.liveness"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One reason a path is kept.",
+      "home": "worktree",
+      "is_enum": false,
+      "name": "LivenessReason",
+      "properties": [
+        {
+          "description": "What kind of evidence.",
+          "name": "signal",
+          "refs": [
+            "LivenessSignal"
+          ],
+          "required": true,
+          "type": "LivenessSignal"
+        },
+        {
+          "description": "The evidence, in words.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PathLiveness"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `worktree.liveness`.",
+      "home": "worktree",
+      "is_enum": false,
+      "name": "LivenessReport",
+      "properties": [
+        {
+          "description": "`SCHEMA`.",
+          "name": "schema",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The idle window git activity is judged against, in seconds.",
+          "name": "idle_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Whether every source was read. A sweep that gets `false` removes nothing.",
+          "name": "complete",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Every source that could not be read at all, with why.",
+          "name": "blind",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "One answer per path, in the order asked.",
+          "name": "paths",
+          "refs": [
+            "PathLiveness"
+          ],
+          "required": true,
+          "type": "array of PathLiveness"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "worktree.liveness"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What made a path live.",
+      "home": "worktree",
+      "is_enum": true,
+      "name": "LivenessSignal",
+      "properties": [],
+      "type": "\"task\" | \"mesh_claim\" | \"board_claim\" | \"derive_lock\" | \"queue_pid_file\" | \"runner_job\" | \"process_environment\" | \"process_directory\" | \"process_arguments\" | \"git_activity\" | \"unreadable\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "LivenessReason"
+      ],
+      "values": [
+        {
+          "description": "An open majordomus task in the tree.",
+          "value": "task"
+        },
+        {
+          "description": "A live mesh claim or session names it.",
+          "value": "mesh_claim"
+        },
+        {
+          "description": "A peer of the tree's own server is attached or announced.",
+          "value": "board_claim"
+        },
+        {
+          "description": "The derive lock's live owner names it.",
+          "value": "derive_lock"
+        },
+        {
+          "description": "An offload run record or a pid file of the offload lock names it.",
+          "value": "queue_pid_file"
+        },
+        {
+          "description": "A CI runner job is running under the home that holds it.",
+          "value": "runner_job"
+        },
+        {
+          "description": "Another process's `CARGO_*_DIR` or `MAJORDOMUS_BIN` points into it.",
+          "value": "process_environment"
+        },
+        {
+          "description": "Another process's working directory is inside it.",
+          "value": "process_directory"
+        },
+        {
+          "description": "Another process names it on its command line.",
+          "value": "process_arguments"
+        },
+        {
+          "description": "Its index, `HEAD` or `HEAD` reflog changed within the idle window.",
+          "value": "git_activity"
+        },
+        {
+          "description": "A reading that could not be taken: not knowing keeps it.",
+          "value": "unreadable"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "Keep or reclaim.",
+      "home": "worktree",
+      "is_enum": true,
+      "name": "LivenessVerdict",
+      "properties": [],
+      "type": "\"keep\" | \"reclaim\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "PathLiveness"
+      ],
+      "values": [
+        {
+          "description": "Something uses it, or that could not be ruled out.",
+          "value": "keep"
+        },
+        {
+          "description": "Every source was read and none of them names it.",
+          "value": "reclaim"
+        }
+      ],
       "variants": []
     },
     {
@@ -35256,6 +36252,33 @@
         "DeploymentView"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "The service manager of a host.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "Manager",
+      "properties": [],
+      "type": "\"launchd\" | \"systemd_user\" | \"unsupported\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubStatusReport"
+      ],
+      "values": [
+        {
+          "description": "launchd, per user (macOS): `~/Library/LaunchAgents`.",
+          "value": "launchd"
+        },
+        {
+          "description": "systemd, per user (Linux): `~/.config/systemd/user`.",
+          "value": "systemd_user"
+        },
+        {
+          "description": "Neither: no hub service can be written here.",
+          "value": "unsupported"
+        }
+      ],
       "variants": []
     },
     {
@@ -36103,6 +37126,37 @@
       "variants": []
     },
     {
+      "description": "Where a record's author stands, as this runtime reads it now: a reading of the session's\nclose and its runtime's beat, so a record whose author is gone is flagged on every reader.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, StreamLiveness};\nuse majordomus_cli::mesh::records::{RecordBody, RecordKind};\nuse majordomus_cli::mesh::state::fold;\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::RecordWritten { record:\n    RecordBody::new(\"r-1\", \"s1\", RecordKind::Plan, \"I1\", &[\"docs\"], \"p\") }).unwrap();\nuse majordomus_cli::mesh::records::AuthorState;\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nassert_eq!(state.records[0].author_state, AuthorState::Unknown, \"s1 never opened here\");\nassert!(!state.records[0].stale.is_empty(), \"and the record says so\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "MeshAuthorState",
+      "properties": [],
+      "type": "\"active\" | \"closed\" | \"expired\" | \"unknown\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordView"
+      ],
+      "values": [
+        {
+          "description": "Its session is open and its runtime beats.",
+          "value": "active"
+        },
+        {
+          "description": "Its session closed.",
+          "value": "closed"
+        },
+        {
+          "description": "Its runtime stopped beating.",
+          "value": "expired"
+        },
+        {
+          "description": "This runtime never heard the session open.",
+          "value": "unknown"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One live claim, told briefly: whose it is, what it is for and how many paths it holds,\nwith its intent cut to `SUMMARY_TEXT` characters — enough to know whom to ask.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{ClaimMode, EventBody, Journal, SessionInfo, StreamLiveness};\nuse majordomus_cli::mesh::state::fold;\n\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::SessionOpened { info: SessionInfo::named(\"s1\", \"claude-code\") })\n    .unwrap();\nfor (claim, path) in [(\"c1\", \"apps/a\"), (\"c2\", \"apps/b\")] {\n    j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: \"s1\".into(),\n        scope: vec![path.into()], intent: Some(\"work\".into()), mode: ClaimMode::Exclusive,\n        issue: Some(\"#1\".into()) }).unwrap();\n}\nj.append_own(EventBody::ClaimReleased { claim: \"c1\".into(), reason: None }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::page::{summarize, ClaimBrief};\n\nlet summary = summarize(&state, &[]);\nlet newest: &ClaimBrief = summary.runtimes[0].newest_claim.as_ref().unwrap();\nassert_eq!((newest.issue.as_deref(), newest.paths), (Some(\"#1\"), 1));\n```",
       "home": "mesh",
       "is_enum": false,
@@ -36240,6 +37294,29 @@
         {
           "description": "Only claims that are still live: held, or conflicted and still held.",
           "value": "live"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "Why two live plans or decisions of different authors contend: the same task, which is\nchecked first, or scopes that meet, when the tasks differ.\n\n```\nuse majordomus_cli::mesh::records::ConflictReason;\nassert_eq!(serde_json::to_value(ConflictReason::SameTask).unwrap(), \"same_task\");\n```",
+      "home": "shared",
+      "is_enum": true,
+      "name": "MeshConflictReason",
+      "properties": [],
+      "type": "\"same_task\" | \"overlapping_scope\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordConflict"
+      ],
+      "values": [
+        {
+          "description": "Both are about the same task.",
+          "value": "same_task"
+        },
+        {
+          "description": "Their scopes meet.",
+          "value": "overlapping_scope"
         }
       ],
       "variants": []
@@ -36399,6 +37476,83 @@
       "variants": []
     },
     {
+      "description": "Whether a record rests on something another worker can retrieve. Derived from the\nsources by `RecordBody::evidence`; a record carries no field that says it.\n\n```\nuse majordomus_cli::mesh::records::EvidenceState;\nassert_eq!(serde_json::to_value(EvidenceState::Asserted).unwrap(), \"asserted\");\n```",
+      "home": "shared",
+      "is_enum": true,
+      "name": "MeshEvidenceState",
+      "properties": [],
+      "type": "\"asserted\" | \"evidenced\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "BlackboardRecord",
+        "MeshRecordRevision",
+        "MeshRecordView",
+        "MeshRecordWriteAnswer"
+      ],
+      "values": [
+        {
+          "description": "No retrievable source: what its author says.",
+          "value": "asserted"
+        },
+        {
+          "description": "At least one retrievable source: a file at a commit, or a tool's observed result.",
+          "value": "evidenced"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "What a handoff must carry. Every field is required: a handoff that leaves one out is\nrefused, because the next worker cannot ask the one who wrote it.\n\n```\nuse majordomus_cli::mesh::records::Handoff;\nlet mut h = Handoff { objective: \"ship\".into(), current_state: \"built\".into(),\n    evidence: vec![\"cargo test: ok\".into()], blockers: Some(vec![]),\n    next_action: \"open the PR\".into() };\nassert!(h.validate().is_ok());\nh.evidence.clear();\nassert!(h.validate().unwrap_err().contains(\"evidence\"));\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshHandoff",
+      "properties": [
+        {
+          "description": "What the work is for.",
+          "name": "objective",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it stands now.",
+          "name": "current_state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What shows it: commands run with their results, commits, records. At least one.",
+          "name": "evidence",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "What blocks it; `[]` says nothing does. Required: silence is not \"no blockers\".",
+          "name": "blockers",
+          "refs": [],
+          "required": false,
+          "type": "array | null"
+        },
+        {
+          "description": "What the next worker does first.",
+          "name": "next_action",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordView",
+        "MeshRecordWrite"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "A handover nobody has taken, told briefly: the id `mesh.handover.consume` takes, who\npublished it and what it continues. Its body stays in the full view.\n\n```\nuse majordomus_cli::mesh::page::HandoverBrief;\n\nlet brief = HandoverBrief { id: \"ab12\".into(), runtime: \"n-r\".into(),\n    branch: Some(\"feature/x\".into()), issue: None, published_lamport: 7 };\nassert_eq!(serde_json::to_value(&brief).unwrap()[\"branch\"], \"feature/x\");\n```",
       "home": "mesh",
       "is_enum": false,
@@ -36494,12 +37648,49 @@
       "variants": []
     },
     {
+      "description": "A record write the fold did not apply, and why: a revision by a session other than the\nauthor, out of order, after the author's session closed, or of another kind. A peer can\nsign whatever its own stream says; it cannot make another session's record say it.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, StreamLiveness};\nuse majordomus_cli::mesh::records::{RecordBody, RecordKind};\nuse majordomus_cli::mesh::state::fold;\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nlet mine = RecordBody::new(\"r-1\", \"s1\", RecordKind::Plan, \"I1\", &[\"docs\"], \"mine\");\nj.append_own(EventBody::RecordWritten { record: mine.clone() }).unwrap();\nj.append_own(EventBody::RecordWritten { record:\n    RecordBody { session: \"s2\".into(), revision: 2, title: \"theirs\".into(), ..mine } })\n    .unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nassert_eq!(state.records[0].title, \"mine\");\nuse majordomus_cli::mesh::records::IgnoredRecordWrite;\nlet ignored: &IgnoredRecordWrite = &state.records_ignored[0];\nassert!(ignored.reason.contains(\"only its author\"));\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshIgnoredRecordWrite",
+      "properties": [
+        {
+          "description": "`<stream>/<seq>` of the event.",
+          "name": "event",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The record it named.",
+          "name": "record",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why it was not applied.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "CooperationState",
+        "MeshRecordList"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One collection of the folded state, as `kind` names it: a reader that wants only the\nreviews is not sent the claims.\n\n```\nuse majordomus_cli::mesh::page::Kind;\n\nassert_eq!(serde_json::from_str::<Kind>(r#\"\"reviews\"\"#).unwrap(), Kind::Reviews);\nassert!(serde_json::from_str::<Kind>(r#\"\"everything\"\"#).is_err());\n```",
       "home": "mesh",
       "is_enum": true,
       "name": "MeshKind",
       "properties": [],
-      "type": "\"sessions\" | \"claims\" | \"overlaps\" | \"handovers\" | \"reviews\"",
+      "type": "\"sessions\" | \"claims\" | \"overlaps\" | \"handovers\" | \"reviews\" | \"records\"",
       "used_by": [
         "mesh.peers",
         "mesh.state"
@@ -36525,6 +37716,10 @@
         {
           "description": "The review requests.",
           "value": "reviews"
+        },
+        {
+          "description": "The typed coordination records, their conflicts and the writes the fold ignored.",
+          "value": "records"
         }
       ],
       "variants": []
@@ -36596,6 +37791,774 @@
       "used_by_schemas": [
         "Readiness"
       ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Two live plans or two live decisions of different authors for one task or over meeting\nscopes: reported, not refused — a supersession settles it.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, StreamLiveness};\nuse majordomus_cli::mesh::records::{RecordBody, RecordKind};\nuse majordomus_cli::mesh::state::fold;\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nuse majordomus_cli::mesh::records::ConflictReason;\nuse majordomus_cli::mesh::journal::SessionInfo;\nfor s in [\"s1\", \"s2\"] {\n    j.append_own(EventBody::SessionOpened { info: SessionInfo::named(s, \"cli\") }).unwrap();\n}\nfor (id, s) in [(\"r-1\", \"s1\"), (\"r-2\", \"s2\")] {\n    j.append_own(EventBody::RecordWritten { record:\n        RecordBody::new(id, s, RecordKind::Decision, \"I1\", &[\"docs\"], id) }).unwrap();\n}\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::records::RecordConflict;\nlet conflicts: &[RecordConflict] = &state.record_conflicts;\nassert_eq!(conflicts.len(), 1);\nassert_eq!(conflicts[0].reason, ConflictReason::SameTask);\n```",
+      "home": "shared",
+      "is_enum": false,
+      "name": "MeshRecordConflict",
+      "properties": [
+        {
+          "description": "The kind both are.",
+          "name": "kind",
+          "refs": [
+            "MeshRecordKind"
+          ],
+          "required": true,
+          "type": "MeshRecordKind"
+        },
+        {
+          "description": "The earlier record's key.",
+          "name": "first",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The later record's key.",
+          "name": "second",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why they contend.",
+          "name": "reason",
+          "refs": [
+            "MeshConflictReason"
+          ],
+          "required": true,
+          "type": "MeshConflictReason"
+        },
+        {
+          "description": "The paths that meet, the first's and the second's.",
+          "name": "paths",
+          "refs": [],
+          "required": false,
+          "type": "array of array of any"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Blackboard",
+        "CooperationState",
+        "MeshRecordList",
+        "MeshRecordWriteAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a record is about. The set is closed: a peer that writes another word is refused\nat ingest, never guessed at.\n\n```\nuse majordomus_cli::mesh::records::RecordKind;\nassert_eq!(serde_json::to_value(RecordKind::Decision).unwrap(), \"decision\");\nassert!(serde_json::from_str::<RecordKind>(\"\\\"rumour\\\"\").is_err());\nassert!(RecordKind::Plan.contends() && !RecordKind::Observation.contends());\n```",
+      "home": "shared",
+      "is_enum": true,
+      "name": "MeshRecordKind",
+      "properties": [],
+      "type": "\"observation\" | \"hypothesis\" | \"plan\" | \"decision\" | \"blocker\" | \"handoff\" | \"outcome\"",
+      "used_by": [
+        "mesh.records"
+      ],
+      "used_by_schemas": [
+        "BlackboardRecord",
+        "MeshRecordConflict",
+        "MeshRecordView",
+        "MeshRecordWrite"
+      ],
+      "values": [
+        {
+          "description": "Something seen.",
+          "value": "observation"
+        },
+        {
+          "description": "Something believed and not yet shown.",
+          "value": "hypothesis"
+        },
+        {
+          "description": "What a session intends to do.",
+          "value": "plan"
+        },
+        {
+          "description": "What a session decided.",
+          "value": "decision"
+        },
+        {
+          "description": "What stops the work.",
+          "value": "blocker"
+        },
+        {
+          "description": "The work handed on: objective, current state, evidence, blockers, next action.",
+          "value": "handoff"
+        },
+        {
+          "description": "What the work ended with.",
+          "value": "outcome"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "The answer of `mesh.records`, built by `select`: the records the query admits, the\nconflicts among them, the writes the fold ignored, and the whole fold's digest.\n\n```\nuse majordomus_cli::mesh::records::RecordList;\nlet off = RecordList { reason: Some(\"no shared server activated the mesh\".into()),\n    ..RecordList::default() };\nlet wire = serde_json::to_value(&off).unwrap();\nassert_eq!(wire[\"active\"], false, \"an inactive mesh is an answer, not an error\");\nassert!(wire.get(\"conflicts\").is_none() && wire[\"records\"].as_array().unwrap().is_empty());\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordList",
+      "properties": [
+        {
+          "description": "Whether this process runs the mesh. `false` is an answer, not an error: the records\nare then empty and `reason` says why, as `mesh.state` says it.",
+          "name": "active",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why the mesh is not active here, when it is not.",
+          "name": "reason",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The whole fold's digest: equal digests, equal records on two runtimes.",
+          "name": "digest",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The records, in key order.",
+          "name": "records",
+          "refs": [
+            "MeshRecordView"
+          ],
+          "required": true,
+          "type": "array of MeshRecordView"
+        },
+        {
+          "description": "The conflicts that name a listed record.",
+          "name": "conflicts",
+          "refs": [
+            "MeshRecordConflict"
+          ],
+          "required": false,
+          "type": "array of MeshRecordConflict"
+        },
+        {
+          "description": "The ignored writes that name a listed record, or every one when nothing narrows.",
+          "name": "ignored",
+          "refs": [
+            "MeshIgnoredRecordWrite"
+          ],
+          "required": false,
+          "type": "array of MeshIgnoredRecordWrite"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.records"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One revision in a record's history: what it said and where it was written. Every\nrevision is kept, which is the record's provenance.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, StreamLiveness};\nuse majordomus_cli::mesh::records::{RecordBody, RecordKind};\nuse majordomus_cli::mesh::state::fold;\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nlet plan = RecordBody::new(\"r-1\", \"s1\", RecordKind::Plan, \"I1\", &[\"docs\"], \"first\");\nj.append_own(EventBody::RecordWritten { record: plan.clone() }).unwrap();\nj.append_own(EventBody::RecordWritten { record:\n    RecordBody { revision: 2, title: \"second\".into(), ..plan } }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::records::RecordRevision;\nlet history: &[RecordRevision] = &state.records[0].history;\nlet titles: Vec<&str> = history.iter().map(|h| h.title.as_str()).collect();\nassert_eq!(titles, [\"first\", \"second\"]);\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordRevision",
+      "properties": [
+        {
+          "description": "The revision.",
+          "name": "revision",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "`<stream>/<seq>` of the event.",
+          "name": "event",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The event's Lamport stamp.",
+          "name": "lamport",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The status it set.",
+          "name": "status",
+          "refs": [
+            "MeshRecordStatus"
+          ],
+          "required": true,
+          "type": "MeshRecordStatus"
+        },
+        {
+          "description": "The title it set.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The sources it cited.",
+          "name": "sources",
+          "refs": [
+            "MeshRecordSource"
+          ],
+          "required": false,
+          "type": "array of MeshRecordSource"
+        },
+        {
+          "description": "Its evidence state.",
+          "name": "evidence",
+          "refs": [
+            "MeshEvidenceState"
+          ],
+          "required": true,
+          "type": "MeshEvidenceState"
+        },
+        {
+          "description": "The digest of what it said (`RecordBody::content_digest`).",
+          "name": "digest",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its retry key.",
+          "name": "idempotency",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "When its author wrote it.",
+          "name": "written_at",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a record cites, with its version: a file at a commit, a tool's observed result, or\nanother record at a revision.\n\n```\nuse majordomus_cli::mesh::records::RecordSource;\nlet file = RecordSource::File { path: \"src/a.rs\".into(), commit: \"8df53bc26e9\".into(),\n    lines: Some(\"10-20\".into()) };\nassert!(file.validate().is_ok() && file.is_retrievable());\nlet link = RecordSource::Record { record: \"x/r-1\".into(), revision: 2 };\nassert!(!link.is_retrievable(), \"a link to a record is provenance, not evidence\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordSource",
+      "properties": [],
+      "type": "one of 3 variants",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordRevision",
+        "MeshRecordView",
+        "MeshRecordWrite"
+      ],
+      "values": [],
+      "variants": [
+        {
+          "description": "A repository file at a commit, optionally a line range (`12` or `12-40`).",
+          "properties": [
+            {
+              "description": "Repository-relative path.",
+              "name": "path",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "The commit it was read at: 7 to 64 lowercase hex.",
+              "name": "commit",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "The lines: `N` or `N-M`.",
+              "name": "lines",
+              "refs": [],
+              "required": false,
+              "type": "string | null"
+            },
+            {
+              "description": "",
+              "name": "type",
+              "refs": [],
+              "required": true,
+              "type": "\"file\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A tool run and what it observed.",
+          "properties": [
+            {
+              "description": "The command or tool call, one line.",
+              "name": "command",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "What it answered: an exit code, a digest, a short excerpt.",
+              "name": "result",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "When it was observed, RFC 3339 UTC.",
+              "name": "observed_at",
+              "refs": [],
+              "required": false,
+              "type": "string | null"
+            },
+            {
+              "description": "",
+              "name": "type",
+              "refs": [],
+              "required": true,
+              "type": "\"tool\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Another record at a revision.",
+          "properties": [
+            {
+              "description": "The record's key, `<stream>/<id>`.",
+              "name": "record",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "The revision cited.",
+              "name": "revision",
+              "refs": [],
+              "required": true,
+              "type": "integer (uint32)"
+            },
+            {
+              "description": "",
+              "name": "type",
+              "refs": [],
+              "required": true,
+              "type": "\"record\""
+            }
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "description": "Where a record stands, as its author says. Only an open record is in force: a resolved or\nwithdrawn one contends with nothing and keeps no stream from compaction.\n\n```\nuse majordomus_cli::mesh::records::RecordStatus;\nassert_eq!(RecordStatus::default(), RecordStatus::Open);\nassert_eq!(serde_json::to_value(RecordStatus::Withdrawn).unwrap(), \"withdrawn\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "MeshRecordStatus",
+      "properties": [],
+      "type": "\"open\" | \"resolved\" | \"withdrawn\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshRecordRevision",
+        "MeshRecordView",
+        "MeshRecordWrite"
+      ],
+      "values": [
+        {
+          "description": "In force.",
+          "value": "open"
+        },
+        {
+          "description": "Done with: answered, carried out, no longer blocking.",
+          "value": "resolved"
+        },
+        {
+          "description": "Taken back by its author.",
+          "value": "withdrawn"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "A record as every runtime folds it: its current revision, its author, its links, its\nstanding, and every revision before.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, StreamLiveness};\nuse majordomus_cli::mesh::records::{RecordBody, RecordKind};\nuse majordomus_cli::mesh::state::fold;\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nj.append_own(EventBody::RecordWritten { record:\n    RecordBody::new(\"r-1\", \"s1\", RecordKind::Decision, \"I1\", &[\"docs\"], \"d\") }).unwrap();\nlet state = fold(&j.events(), &|_| StreamLiveness::Own);\nuse majordomus_cli::mesh::records::RecordView;\nlet view: &RecordView = &state.records[0];\nassert_eq!(view.key, format!(\"{}/r-1\", j.own_stream()));\nassert_eq!(view.author, format!(\"{}/s1\", j.own_stream()), \"the stream's, not a name\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordView",
+      "properties": [
+        {
+          "description": "`<stream>/<id>`.",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`<stream>/<session>` of the session that created it: the only one that revises it.",
+          "name": "author",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`<node>-<runtime>` of its stream.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The repository identity the event was signed for.",
+          "name": "repository",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it is.",
+          "name": "kind",
+          "refs": [
+            "MeshRecordKind"
+          ],
+          "required": true,
+          "type": "MeshRecordKind"
+        },
+        {
+          "description": "The task, intent or issue.",
+          "name": "task",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its paths.",
+          "name": "scope",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Its status.",
+          "name": "status",
+          "refs": [
+            "MeshRecordStatus"
+          ],
+          "required": true,
+          "type": "MeshRecordStatus"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its text.",
+          "name": "body",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Its sources.",
+          "name": "sources",
+          "refs": [
+            "MeshRecordSource"
+          ],
+          "required": false,
+          "type": "array of MeshRecordSource"
+        },
+        {
+          "description": "A handoff's parts.",
+          "name": "handoff",
+          "refs": [
+            "MeshHandoff"
+          ],
+          "required": false,
+          "type": "MeshHandoff | null"
+        },
+        {
+          "description": "Derived from its sources.",
+          "name": "evidence",
+          "refs": [
+            "MeshEvidenceState"
+          ],
+          "required": true,
+          "type": "MeshEvidenceState"
+        },
+        {
+          "description": "The current revision: what a revision must name to replace it.",
+          "name": "revision",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "When it stops holding.",
+          "name": "expires_at",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The record it supersedes.",
+          "name": "supersedes",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The records that supersede it.",
+          "name": "superseded_by",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "Where its author stands.",
+          "name": "author_state",
+          "refs": [
+            "MeshAuthorState"
+          ],
+          "required": true,
+          "type": "MeshAuthorState"
+        },
+        {
+          "description": "Why it is stale; empty while it holds. Stale records are flagged, never removed.",
+          "name": "stale",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "Every revision, oldest first.",
+          "name": "history",
+          "refs": [
+            "MeshRecordRevision"
+          ],
+          "required": true,
+          "type": "array of MeshRecordRevision"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "CooperationState",
+        "MeshRecordList"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a session asks to write: a new record, or a revision of its own. The author is\nnever in it — the session is named apart and the stream is the runtime's own.\n\n```\nuse majordomus_cli::mesh::records::{RecordKind, RecordWrite};\nlet w: RecordWrite = serde_json::from_value(serde_json::json!({\n    \"kind\": \"decision\", \"task\": \"I1\", \"scope\": [\"docs\"], \"title\": \"one kind\"\n})).unwrap();\nassert_eq!(w.kind, Some(RecordKind::Decision));\nassert!(w.record.is_none(), \"a new record, not a revision\");\nassert!(serde_json::from_value::<RecordWrite>(serde_json::json!({\"author\": \"x\"})).is_err(),\n    \"an author is never an input\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordWrite",
+      "properties": [
+        {
+          "description": "The writing session; the calling MCP session's own when omitted. Over MCP a session\nwrites for itself alone; over the command line and HTTP it must be named.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "To revise: the record's key, `<stream>/<id>`, as the first write answered it.\nAbsent: a new record.",
+          "name": "record",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "To revise: the revision the writer read. A revision that is no longer current is\nrefused as `stale_revision` with the current one.",
+          "name": "revision",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "`observation`, `hypothesis`, `plan`, `decision`, `blocker`, `handoff` or `outcome`.",
+          "name": "kind",
+          "refs": [
+            "MeshRecordKind"
+          ],
+          "required": false,
+          "type": "MeshRecordKind | null"
+        },
+        {
+          "description": "The task, intent or issue it is about.",
+          "name": "task",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Repository-relative paths, each inside a live claim of the writing session.",
+          "name": "scope",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "`open` (the default), `resolved` or `withdrawn`.",
+          "name": "status",
+          "refs": [
+            "MeshRecordStatus"
+          ],
+          "required": false,
+          "type": "MeshRecordStatus | null"
+        },
+        {
+          "description": "One line.",
+          "name": "title",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The text.",
+          "name": "body",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What it cites: `{\"type\":\"file\",\"path\",\"commit\",\"lines\"}`,\n`{\"type\":\"tool\",\"command\",\"result\",\"observed_at\"}` or `{\"type\":\"record\",\"record\",\"revision\"}`.",
+          "name": "sources",
+          "refs": [
+            "MeshRecordSource"
+          ],
+          "required": false,
+          "type": "array of MeshRecordSource"
+        },
+        {
+          "description": "A handoff's parts: objective, current_state, evidence, blockers, next_action.",
+          "name": "handoff",
+          "refs": [
+            "MeshHandoff"
+          ],
+          "required": false,
+          "type": "MeshHandoff | null"
+        },
+        {
+          "description": "A new record superseding another, `<stream>/<id>`: the old one is kept and linked.",
+          "name": "supersedes",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "When it stops holding, RFC 3339 UTC.",
+          "name": "expires_at",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "A retry key: the same key with the same content answers the first write.",
+          "name": "idempotency",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.record.write"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of a record write: the record's key, the revision now current, the event that\nsays so, and the live records it contends with — reported, not refused.\n\n```\nuse majordomus_cli::mesh::records::{EvidenceState, RecordWriteAnswer};\nlet a = RecordWriteAnswer { key: \"s/r-1\".into(), revision: 1, event: \"s/7\".into(),\n    lamport: 7, durability: Default::default(), evidence: EvidenceState::Asserted,\n    repeated: false, conflicts: vec![] };\nlet wire = serde_json::to_value(&a).unwrap();\nassert!(wire.get(\"repeated\").is_none(), \"said only when it answers a retry\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshRecordWriteAnswer",
+      "properties": [
+        {
+          "description": "`<stream>/<id>`: how the record is addressed from here on.",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The revision this write made; the next revision names it.",
+          "name": "revision",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "`<stream>/<seq>` of the event.",
+          "name": "event",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The event's Lamport stamp.",
+          "name": "lamport",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Whether the event reached this machine's disk; `unknown` for a repeated answer.",
+          "name": "durability",
+          "refs": [
+            "Durability"
+          ],
+          "required": false,
+          "type": "Durability"
+        },
+        {
+          "description": "Derived from its sources.",
+          "name": "evidence",
+          "refs": [
+            "MeshEvidenceState"
+          ],
+          "required": true,
+          "type": "MeshEvidenceState"
+        },
+        {
+          "description": "True when this answers a retry with the first write, and nothing was written now.",
+          "name": "repeated",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "The live plans or decisions of other authors it contends with.",
+          "name": "conflicts",
+          "refs": [
+            "MeshRecordConflict"
+          ],
+          "required": false,
+          "type": "array of MeshRecordConflict"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.record.write"
+      ],
+      "used_by_schemas": [],
       "values": [],
       "variants": []
     },
@@ -37084,6 +39047,27 @@
           "name": "untaken_handovers_not_listed",
           "refs": [],
           "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Typed coordination records (I4665), every one; `mesh records` lists them.",
+          "name": "records",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Of them, the ones in force: open, not superseded, not stale.",
+          "name": "live_records",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Live plans or decisions of different authors that contend.",
+          "name": "record_conflicts",
+          "refs": [],
+          "required": false,
           "type": "integer (uint)"
         }
       ],
@@ -41149,6 +43133,53 @@
       "variants": []
     },
     {
+      "description": "The answer for one path.",
+      "home": "worktree",
+      "is_enum": false,
+      "name": "PathLiveness",
+      "properties": [
+        {
+          "description": "The path as it was asked about (made absolute when it was relative).",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Keep or reclaim.",
+          "name": "verdict",
+          "refs": [
+            "LivenessVerdict"
+          ],
+          "required": true,
+          "type": "LivenessVerdict"
+        },
+        {
+          "description": "The work tree that holds it, when one does.",
+          "name": "tree",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Every reason it is kept; empty exactly when the verdict is `reclaim`.",
+          "name": "reasons",
+          "refs": [
+            "LivenessReason"
+          ],
+          "required": true,
+          "type": "array of LivenessReason"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "LivenessReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Shared authored paths with one other open pull request.",
       "home": "integration",
       "is_enum": false,
@@ -44182,6 +46213,42 @@
       "used_by": [],
       "used_by_schemas": [
         "WhoReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The process table as one reading found it.\n\n```\nuse majordomus_cli::capability::builtin::server::ProcessTableView;\nlet v = serde_json::to_value(ProcessTableView { read: true, processes: 2, problem: None }).unwrap();\nassert_eq!(v[\"processes\"], 2);\n```",
+      "home": "server",
+      "is_enum": false,
+      "name": "ProcessTableView",
+      "properties": [
+        {
+          "description": "Whether it was read. A table that could not be read lists nothing, and the\ninventory then holds only what the index found.",
+          "name": "read",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "How many `serve` and `mcp` processes it holds.",
+          "name": "processes",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Why it could not be read, when it could not.",
+          "name": "problem",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntimes"
       ],
       "values": [],
       "variants": []
@@ -54953,6 +57020,20 @@
           "type": "PeerView | null"
         },
         {
+          "description": "The Majordomus version it runs: this process's own, or what its link's card says;\nabsent for a runtime known only from the journal (I2723).",
+          "name": "version",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own\nsetting, or what its link's card says; absent when the card says nothing (I2723).",
+          "name": "follow",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
           "description": "Its newest live claim, told briefly.",
           "name": "newest_claim",
           "refs": [
@@ -56267,6 +58348,7 @@
       "used_by": [],
       "used_by_schemas": [
         "BoardView",
+        "HostRuntime",
         "RuntimeState",
         "RuntimeTransition",
         "ServerStatus",
@@ -60251,6 +62333,29 @@
         "MeshStateAnswer"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "Which Majordomus process a row of the process table is.\n\n```\nuse majordomus_cli::lease::host::Subcommand;\nassert_eq!(serde_json::to_value(Subcommand::Serve).unwrap(), \"serve\");\n```",
+      "home": "server",
+      "is_enum": true,
+      "name": "Subcommand",
+      "properties": [],
+      "type": "\"serve\" | \"mcp\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostProcessView"
+      ],
+      "values": [
+        {
+          "description": "`majordomus serve`: a server and nothing else.",
+          "value": "serve"
+        },
+        {
+          "description": "`majordomus mcp`: a client's session, which serves its checkout when it won the\nelection and attaches to the server that did otherwise.",
+          "value": "mcp"
+        }
+      ],
       "variants": []
     },
     {
@@ -64367,6 +66472,101 @@
       "variants": []
     },
     {
+      "description": "What one file is for.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "UnitRole",
+      "properties": [],
+      "type": "\"hub\" | \"update\" | \"update_timer\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "UnitView"
+      ],
+      "values": [
+        {
+          "description": "The hub itself, kept running.",
+          "value": "hub"
+        },
+        {
+          "description": "The update, run by its schedule.",
+          "value": "update"
+        },
+        {
+          "description": "The schedule of the update (systemd only: launchd keeps it in the update's agent).",
+          "value": "update_timer"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "One unit file, as found.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "UnitView",
+      "properties": [
+        {
+          "description": "What it is for.",
+          "name": "role",
+          "refs": [
+            "UnitRole"
+          ],
+          "required": true,
+          "type": "UnitRole"
+        },
+        {
+          "description": "The service manager's name of it.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it is.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Against what is rendered.",
+          "name": "state",
+          "refs": [
+            "FileState"
+          ],
+          "required": true,
+          "type": "FileState"
+        },
+        {
+          "description": "Whether the manager has it: loaded (launchd), or enabled or static (systemd).",
+          "name": "loaded",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether the manager may start it: not disabled (launchd), enabled or static (systemd).",
+          "name": "enabled",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether it runs now (the hub) or is scheduled (the timer).",
+          "name": "active",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubStatusReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "A source file reached and not outlined.\n\n```\nuse majordomus_cli::devcontext::UnreadSource;\n\nlet u = UnreadSource { path: \"src/link.rs\".into(), reason: \"a symbolic link; not followed\".into() };\nassert_eq!(serde_json::to_value(&u).unwrap()[\"reason\"], \"a symbolic link; not followed\");\n```",
       "home": "devcontext",
       "is_enum": false,
@@ -64391,6 +66591,80 @@
       "used_by": [],
       "used_by_schemas": [
         "SourceCoverage"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One run of the update.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "UpdateRun",
+      "properties": [
+        {
+          "description": "When it ran, in seconds since the epoch.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "`current`, `updated`, `deferred`, `rolled_back`, `failed`, `skipped` or `unknown`.",
+          "name": "result",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it said.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "UpdateState"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the update remembers between runs.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "UpdateState",
+      "properties": [
+        {
+          "description": "The last run.",
+          "name": "last",
+          "refs": [
+            "UpdateRun"
+          ],
+          "required": false,
+          "type": "UpdateRun | null"
+        },
+        {
+          "description": "Versions that failed on this node and are not tried again.",
+          "name": "failed",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "Since when the restart has been deferred, while it is.",
+          "name": "deferred_since",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "HubStatusReport"
       ],
       "values": [],
       "variants": []
@@ -64789,6 +67063,29 @@
       ],
       "used_by_schemas": [],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "Where a runtime's version was read.\n\n```\nuse majordomus_cli::capability::builtin::server::VersionSource;\nassert_eq!(serde_json::to_value(VersionSource::Executable).unwrap(), \"executable\");\n```",
+      "home": "server",
+      "is_enum": true,
+      "name": "VersionSource",
+      "properties": [],
+      "type": "\"lease\" | \"executable\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "HostRuntime"
+      ],
+      "values": [
+        {
+          "description": "The lease: what the server wrote about itself when it started.",
+          "value": "lease"
+        },
+        {
+          "description": "`<executable> --version`: a lease too old to carry a version, or no lease at all.",
+          "value": "executable"
+        }
+      ],
       "variants": []
     },
     {
@@ -66145,7 +68442,7 @@
           "cache_detail": "",
           "cli": "blackboard",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/blackboard?checkouts=this&for=1b&signals=10&sources=mesh\"",
-          "description": "Every worker of this repository — attached to a checkout's board or in an active mesh session on any linked machine — with the client it is, what it announced, its checkout, branch, machine and claims (advisory or exclusive); the claims that meet (potential, or confirmed when both are exclusive or the mesh marked one conflicted); the open reviews and untaken handovers; typed relations between workers, verified only when an explicit identifier joins them; the newest signals with the monitor's cursor a follower resumes from; each source with how it was read, and whether the answer is complete. Reads only.",
+          "description": "Every worker of this repository — attached to a checkout's board or in an active mesh session on any linked machine — with the client it is, what it announced, its checkout, branch, machine and claims (advisory or exclusive); the claims that meet (potential, or confirmed when both are exclusive or the mesh marked one conflicted); the open reviews and untaken handovers; the typed coordination records still open (observations, hypotheses, plans, decisions, blockers, handoffs, outcomes), stale ones flagged, and the plans or decisions that contend; typed relations between workers, verified only when an explicit identifier joins them; the newest signals with the monitor's cursor a follower resumes from; each source with how it was read, and whether the answer is complete. Reads only.",
           "home": "blackboard",
           "id": "blackboard.snapshot",
           "kind": "query",
@@ -74110,15 +76407,28 @@
           "cache": "disabled",
           "cache_detail": "",
           "cli": "mesh doctor",
-          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/doctor\"",
-          "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required.",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/doctor?build_host=false\"",
+          "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
           "home": "mesh",
           "id": "mesh.doctor",
           "kind": "query",
           "mcp_resource": "",
           "mcp_tool": "majordomus_mesh_doctor",
           "method": "GET",
-          "parameters": [],
+          "parameters": [
+            {
+              "description": "Also observe this build host's own guard (I4343): disk-guard.timer and\nbuild-host-observe.timer active, the ballast present, its state fresh, every\ndeclared critical-service drop-in present and every declared tenant at or under its\nbound. Observed against `/`, never a fixture: a test calls\n`crate::mesh::cache_provision::observe_build_host` directly.",
+              "examples": [
+                {
+                  "case": "default",
+                  "value": "false"
+                }
+              ],
+              "name": "build_host",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
           "path": "/api/v1/mesh/doctor",
           "primary": true,
           "provenance": {
@@ -74519,6 +76829,75 @@
           "result_schema": "ConsumeAnswer",
           "stability": "experimental",
           "summary": "Consume a handover from the mesh"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "external_dependency",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "mesh hub",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/hub\"",
+          "description": "Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.",
+          "home": "mesh",
+          "id": "mesh.hub",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_hub",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "The hub port; default the port the declaration gives this machine's address, else 8791.",
+              "examples": [],
+              "name": "port",
+              "required": false,
+              "type": "integer (uint16)"
+            },
+            {
+              "description": "A staging directory that stands for the home: no service manager or hub is asked.",
+              "examples": [],
+              "name": "root",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "path": "/api/v1/mesh/hub",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The hub as a service of this host: the result.",
+              "schema": "HubStatusReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "HubStatusReport",
+          "stability": "experimental",
+          "summary": "The hub as a service of this host"
         },
         {
           "benchmark": "required",
@@ -74955,6 +77334,182 @@
           "result_schema": "PeerTree",
           "stability": "experimental",
           "summary": "Who cooperates, machine by machine"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/records?kind=decision&live=true\"",
+          "description": "Every typed coordination record the journal holds, folded: its author (`<stream>/<session>`), kind, task, scope, status, sources, derived evidence state (asserted unless a source is a file at a commit or a tool's observed result), current revision and every earlier one, the record it supersedes and the ones superseding it, its author's standing and why it is stale (an expired lease, a closed or silent author) — stale records are flagged, never removed. Also the conflicts between live plans or decisions of different authors for one task or over meeting scopes, and the writes the fold ignored (a revision not by the author, out of order, or after its author's session closed). `record`, `task`, `kind`, `author`, `path` and `live` narrow it; the digest is the whole fold's. Where this process runs no mesh it answers `active: false` with the reason.",
+          "home": "mesh",
+          "id": "mesh.records",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_records",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "One record by its key, `<stream>/<id>`.",
+              "examples": [],
+              "name": "record",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Only records about this task, intent or issue.",
+              "examples": [],
+              "name": "task",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Only records of this kind.",
+              "examples": [
+                {
+                  "case": "live-decisions",
+                  "value": "\"decision\""
+                }
+              ],
+              "name": "kind",
+              "required": false,
+              "type": "MeshRecordKind | null"
+            },
+            {
+              "description": "Only records of this author, `<stream>/<session>`, or of a session of that name on\nany runtime.",
+              "examples": [],
+              "name": "author",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Only records whose scope meets this path.",
+              "examples": [],
+              "name": "path",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Only live records: open, not superseded, not stale.",
+              "examples": [
+                {
+                  "case": "live-decisions",
+                  "value": "true"
+                }
+              ],
+              "name": "live",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "path": "/api/v1/mesh/records",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The typed coordination records of the mesh: the result.",
+              "schema": "MeshRecordList",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "MeshRecordList",
+          "stability": "experimental",
+          "summary": "The typed coordination records of the mesh"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [
+            {
+              "case": "observation",
+              "json": "{\"session\":\"bench\",\"kind\":\"observation\",\"task\":\"bench\",\"scope\":[\"docs\"],\"title\":\"a benchmark observation\"}"
+            }
+          ],
+          "body_schema": "MeshRecordWrite",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/records\" -H \"content-type: application/json\" -d '{\"session\":\"bench\",\"kind\":\"observation\",\"task\":\"bench\",\"scope\":[\"docs\"],\"title\":\"a benchmark observation\"}'",
+          "description": "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
+          "home": "mesh",
+          "id": "mesh.record.write",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_record_write",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/records",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Write a typed coordination record to the mesh: the result.",
+              "schema": "MeshRecordWriteAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "MeshRecordWriteAnswer",
+          "stability": "experimental",
+          "summary": "Write a typed coordination record to the mesh"
         },
         {
           "benchmark": "required",
@@ -77093,7 +79648,7 @@
           "cache_detail": "",
           "cli": "plan delivery",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/plan/delivery?issue=I0001&at=HEAD\"",
-          "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
+          "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
           "home": "plan",
           "id": "plan.delivery",
           "kind": "query",
@@ -77124,6 +79679,27 @@
               "name": "at",
               "required": false,
               "type": "string"
+            },
+            {
+              "description": "With `at`: read that commit as the merge into the trunk of a pull request with this\ntitle (I4634), named as the forge's merge commit will name it, so a pull request is\njudged by what its merge will prove before it lands. Refused without `at`.",
+              "examples": [],
+              "name": "merge_title",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "With `at`: the anticipated merge's head branch, without its owner, as `merge_title`.",
+              "examples": [],
+              "name": "merge_branch",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "With `at`: the anticipated merge's pull request number, as `merge_title`.",
+              "examples": [],
+              "name": "merge_number",
+              "required": false,
+              "type": "integer (uint64)"
             }
           ],
           "path": "/api/v1/plan/delivery",
@@ -80058,9 +82634,66 @@
       "slug": "served"
     },
     {
-      "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+      "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
       "name": "server",
       "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "runtimes",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/runtimes\"",
+          "description": "Every Majordomus runtime of this user on this host, whatever repository it serves, with no checkout open: each checkout with its root and identity, the git repository it belongs to, where its server stands (the same five words as `server.status`, measured against the answering executable, and `live` only when a server answers — a lease whose process is gone is `stale`), the port its lease names, the version it runs (the lease's, else what its executable reports to `--version`), the `serve` and `mcp` processes working on it and whether each holds the lease, and this host's node id. The checkouts come from two places and neither is believed: the disposable index of checkout roots each server adds itself to beside `node.json` (`checkout-roots` in `$XDG_STATE_HOME/majordomus`, else `~/.local/state/majordomus`), and the process table, where every `majordomus serve` and `majordomus mcp` is found by executable path — which is how a runtime older than the index, or one with another state directory, is listed. Every row is re-read from its checkout's lease, so deleting the index loses nothing but speed. Read-only: no process of its own, no registry, nothing started or stopped; peers stay the mesh registry's. The command line answers it without a server (`majordomus runtimes --host`, from any directory), and any running server answers the same reading here.",
+          "home": "server",
+          "id": "server.runtimes",
+          "kind": "query",
+          "mcp_resource": {
+            "name": "runtimes",
+            "uri": "majordomus://runtimes"
+          },
+          "mcp_tool": "majordomus_runtimes",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/runtimes",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::server",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Every Majordomus runtime of this user on this host: the result.",
+              "schema": "HostRuntimes",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "HostRuntimes",
+          "stability": "behaviorally_verified",
+          "summary": "Every Majordomus runtime of this user on this host"
+        },
         {
           "benchmark": "required",
           "benchmark_reason": "",
@@ -81430,6 +84063,65 @@
           "result_schema": "InspectReport",
           "stability": "behaviorally_verified",
           "summary": "One branch: where its worktree belongs and what is there"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [
+            {
+              "case": "absent-path",
+              "json": "{\"paths\":[\"does/not/exist\"]}"
+            }
+          ],
+          "body_schema": "LivenessInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "worktree liveness",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/worktrees/liveness\" -H \"content-type: application/json\" -d '{\"paths\":[\"does/not/exist\"]}'",
+          "description": "The one liveness predicate every deleting sweep asks (I4346): `worktree cleanup --remove` in process, `scripts/reap-orphans --targets` and the build host's `disk-guard` through `majordomus worktree liveness <path>...`. Each path is judged with the work tree holding it, and is `keep` when an open task is recorded in the tree, a live mesh claim or active session names its issue, branch or path, a peer is attached to or announced on the tree's own server, the derive lock's live owner names its branch, an offload run record or offload lock pid file names a process working in it, a CI runner job runs under the home holding it, another process's `CARGO_*_DIR` or `MAJORDOMUS_BIN` points into it, another process works inside it or names it on its command line, or the tree's index, `HEAD` or `HEAD` reflog changed within the idle window (thirty minutes unless `idle` says otherwise). Every reason is reported. A reading that could not be taken keeps the path (`unreadable`); a source that could not be read at all — the process table, the working directories, this user's process environments, the claims of a repository that declares a mesh, the offload run records — is named in `blind`, and the answer is then `complete: false`, on which the command line exits 10 and a sweep removes nothing. Writes nothing and refreshes no index.",
+          "home": "worktree",
+          "id": "worktree.liveness",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_worktree_liveness",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/worktrees/liveness",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::worktree",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Whether anybody uses a tree or build directory: keep or reclaim: the result.",
+              "schema": "LivenessReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "LivenessReport",
+          "stability": "behaviorally_verified",
+          "summary": "Whether anybody uses a tree or build directory: keep or reclaim"
         },
         {
           "benchmark": "required",

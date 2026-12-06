@@ -284,6 +284,146 @@ fn an_mcp_session_is_judged_by_where_each_message_comes_from() {
     );
 }
 
+/// On a server bound beyond loopback — the public hub of ADR 0220 above all — whoever sends
+/// `initialize` gets a session, a board row and an MCP server held for ninety seconds. A
+/// caller on another host still reads (ADR 0126), but the sessions such callers hold are
+/// bounded, the session a stranger opened is marked as one so that the journal this node
+/// signs never carries it, and what it says about itself is clipped to a row (I4927).
+#[test]
+fn sessions_from_other_hosts_are_bounded_marked_and_clipped() {
+    use majordomus_cli::http::mcp::MAX_REMOTE_SESSIONS;
+    use majordomus_cli::peers::{CLIENT_NAME_MAX, CLIENT_TITLE_MAX};
+
+    let f = Fixture::new();
+    let (app, _, endpoint) = router(&f);
+    let strangers = || {
+        let board = &app.context.peers;
+        board
+            .list()
+            .iter()
+            .filter(|p| board.is_remote(&p.id))
+            .count()
+    };
+    let init = |name: &str| {
+        json!({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": { "protocolVersion": "2025-06-18", "capabilities": {},
+                        "clientInfo": { "name": name, "version": "0",
+                                        "title": "t".repeat(10_000) } }
+        })
+    };
+
+    let long = "n".repeat(10_000);
+    let (status, opened, first) = mcp(&endpoint, LAN, None, init(&long));
+    assert_eq!(status, 200);
+    let told = opened["result"]["instructions"]
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    assert!(!told.is_empty(), "{opened}");
+    assert!(
+        !told.contains("Attached here") && !told.contains("on this checkout's board"),
+        "a stranger is told nothing of who works here: {told}"
+    );
+    assert!(
+        first.is_some(),
+        "a remote caller still opens a session and reads"
+    );
+    let row = app
+        .context
+        .peers
+        .list()
+        .pop()
+        .expect("the session is on the board");
+    assert!(
+        app.context.peers.is_remote(&row.id),
+        "and it is marked as a stranger's"
+    );
+    assert!(
+        row.client.name.len() <= CLIENT_NAME_MAX,
+        "{}",
+        row.client.name.len()
+    );
+    assert!(row.client.title.as_deref().unwrap_or("").len() <= CLIENT_TITLE_MAX);
+
+    for i in 1..MAX_REMOTE_SESSIONS {
+        let (status, _, _) = mcp(&endpoint, TAILNET, None, init(&format!("c{i}")));
+        assert_eq!(status, 200, "session {i} is inside the bound");
+    }
+    assert_eq!(strangers(), MAX_REMOTE_SESSIONS);
+
+    let (status, refused, none) = mcp(&endpoint, LAN, None, init("one too many"));
+    assert_eq!(status, 503, "{refused}");
+    assert_eq!(
+        refused["error"]["code"],
+        json!("too_many_sessions"),
+        "{refused}"
+    );
+    assert!(none.is_none(), "a refused initialize opens nothing");
+    assert_eq!(strangers(), MAX_REMOTE_SESSIONS);
+
+    // this machine is never refused for what strangers hold, and is not one of them
+    let (status, local_opened, local) = mcp(&endpoint, "127.0.0.1", None, init("local"));
+    assert_eq!(status, 200);
+    assert!(local.is_some());
+    let board_line = local_opened["result"]["instructions"]
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    assert!(board_line.contains("Attached here"), "{board_line}");
+    assert!(
+        !board_line.contains(" c1 (") && !board_line.contains(" nnn"),
+        "a stranger's chosen name never reaches this machine's agents: {board_line}"
+    );
+    let mine = app
+        .context
+        .peers
+        .list()
+        .into_iter()
+        .find(|p| p.client.name == "local")
+        .expect("the local session's row");
+    assert!(!app.context.peers.is_remote(&mine.id));
+    assert_eq!(strangers(), MAX_REMOTE_SESSIONS);
+
+    // a stranger's sessions are forgotten like any other, and the bound frees with them
+    endpoint.reap_idle(
+        std::time::Duration::ZERO,
+        std::time::Duration::from_secs(900),
+    );
+    assert_eq!(strangers(), 0);
+    let (status, _, _) = mcp(&endpoint, LAN, None, init("after the reap"));
+    assert_eq!(status, 200);
+}
+
+/// What a stranger says about itself is cut to text a row can show: every control character
+/// and every invisible formatting character a caller could use to reorder or hide what a
+/// local reader sees is dropped, one of each kind here, and a name of nothing visible is no
+/// name at all (I4927).
+#[test]
+fn a_strangers_client_info_keeps_only_what_a_row_can_show() {
+    use majordomus_cli::peers::ClientInfo;
+
+    let hidden = [
+        '\u{7}', '\u{200b}', '\u{200f}', '\u{202a}', '\u{202e}', '\u{2060}', '\u{2064}',
+        '\u{2066}', '\u{2069}', '\u{feff}',
+    ];
+    let mut name = String::from("a");
+    for c in hidden {
+        name.push(c);
+        name.push('b');
+    }
+    let info = ClientInfo::from_initialize(&json!({
+        "clientInfo": { "name": name, "version": "1\u{202e}2", "title": "t\u{feff}u" }
+    }));
+    assert_eq!(info.name, format!("a{}", "b".repeat(hidden.len())));
+    assert_eq!(info.version, "12");
+    assert_eq!(info.title.as_deref(), Some("tu"));
+
+    let blank: String = hidden.iter().collect();
+    let none = ClientInfo::from_initialize(&json!({ "clientInfo": { "name": blank } }));
+    assert_eq!(none, ClientInfo::unknown());
+}
+
 /// An address of this machine that is not loopback: the source address the kernel would use
 /// to reach a documentation-only address. Connecting a UDP socket sends nothing.
 fn own_non_loopback_address() -> IpAddr {

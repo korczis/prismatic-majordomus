@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. |
+| [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. |
 
 ## Issues
 
@@ -17,6 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3285](https://majordomus.dev/plan/i3285/) | BLOCKED | 1 | I2123 | A vendor workspace reads the plan through the authenticated remote MCP surface, and a tunnel never makes it look local |
 | [I3286](https://majordomus.dev/plan/i3286/) | BLOCKED | 2 | I3285, I3281 | A proposal from a workspace arrives as intent.propose carrying the workspace reference it came from |
+| [I4847](https://majordomus.dev/plan/i4847/) | BLOCKED | 0 | — | ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own |
 
 ## Findings
 

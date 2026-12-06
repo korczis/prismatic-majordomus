@@ -1,0 +1,39 @@
+id: I4882
+milestone: the-ui-implements-through-the-mesh
+title: "A run's output and steps stream to the browser as typed execution events over /events, and Cancel on the live panel stops it"
+slug: the-output-streams-to-the-browser
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
+objective: "Turn the worker adapter's output and steps into the existing typed execution events (log, progress, step.started, step.completed; execution/event.rs), bounded per line and redacted of secrets (rule project.executions-carry-no-secret). The pages of I4880 follow the run on the one /events WebSocket (http/events.rs:67, ADR 0033) through the existing client (share/ui/socket.js, data-follows-executions) and render its output in a live panel adapted from a Flowbite Pro block on the --mj-* tokens; nothing polls while the socket is open. The panel's Cancel calls executions.cancel from loopback; the adapter stops the worker's process group (stop by exact pid, never a pattern), and the issue's claim is released."
+why: "The owner's order asks that the output streams over a WebSocket. Today devtask.run emits no output (capability/builtin/devtask.rs:865-938), the UI follows executions only to re-read a screen when one ends (share/ui/ui.js:1030-1067), and nothing on /ui stops a run."
+current_state: "Verified on ce920ad21fc: the event types, the /events WebSocket with its after cursor, and executions.cancel with devtask.run honouring it (devtask.rs:913-916) exist; nothing produces output events for an implement run and no page shows a run's output."
+desired_state: "While a run lasts, its output lines and steps appear on its page within a second of the worker writing them, with no secret in them, and Cancel ends it with its claim released."
+scope:
+  - "apps/majordomus-cli/src/worker"
+  - "apps/majordomus-cli/src/execution/event.rs"
+  - "apps/majordomus-cli/src/ui/prs.rs"
+  - "share/ui"
+  - "apps/majordomus-cli/tests/execution_output_stream.rs"
+  - ".ai/repo/project/issues/I4882.yaml"
+non_scope:
+  - "Reading events past the memory bound or a restart (I4883)"
+  - "Viewers on other computers (I4884)"
+  - "Output from a remote node (I4891)"
+  - "A second stream, SSE or a polling fallback as the follow path"
+depends_on:
+  - "I4881"
+acceptance_criteria:
+  - "A fixture worker's lines arrive as log events in order on /events, each bounded, and a planted secret is redacted"
+  - "The page renders the output live from the WebSocket, and its network log shows no polling of the execution while the socket is open"
+  - "Cancel on the panel ends the run as cancelled, the worker's process group is gone and the issue's claim is released; Cancel from another origin is refused"
+  - "Every new line of Rust and browser JavaScript is run by a test, and the step this issue adds to I4888's walk passes"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_output_stream"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/execution_output_stream.rs"
+created_at: 2026-11-30
+updated_at: 2026-11-30

@@ -1,0 +1,40 @@
+id: I4884
+milestone: the-ui-implements-through-the-mesh
+title: "Several computers follow one run live, each through its own trusted node relaying the run's /events; any other remote caller is refused by name"
+slug: several-computers-watch-one-run
+priority: p1
+profile: deep-work
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
+objective: "Let a person on another computer follow a run through their own node, the path ADR 0220 decision 4 names until browser sign-in (I1205) lands: the viewer's node, a trusted mesh node, subscribes to the run's executions on the node that started it over the mesh's authenticated node-to-node channel and serves the same events on its own loopback /events and run panel. The starting node admits that subscription only from a trusted node identity, read-only, and refuses every other remote caller by the router's named reason (http/router.rs:575-581 stays the default). The relay starts, cancels and confirms nothing (ADR 0126). One run's events fan out to the local page and every relay in the same order from the same store, under a bounded number of subscribers. The decision admitting a trusted node's read of executions is recorded, as an amendment of ADR 0220 decision 4 or a decision record allocated with plan.allocate, before the code admits it."
+why: "The owner's order asks to watch the run on several computers over the WebSocket. Today /events refuses every non-loopback caller (http/router.rs:575-581) and the executions reads are local-only (capability/builtin/executions.rs, the reads_only_locally calls near :828-860); a browser on another computer holds no credential the server can check (ADR 0126 has no accounts or tokens)."
+current_state: "Verified on ce920ad21fc: mesh nodes authenticate each other for claims, handovers and reviews (docs/MESH.md); no node relays another node's executions; I1205 (web sign-in) is planned and not built."
+desired_state: "Two browsers on two machines, each on its own node, and the local page watch one run and see the same events in the same order; a caller that is neither local nor a trusted node is refused with the reason."
+scope:
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http/events.rs"
+  - "apps/majordomus-cli/src/capability/builtin/executions.rs"
+  - "apps/majordomus-cli/src/mesh"
+  - ".ai/repo/adrs"
+  - "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+  - ".ai/repo/project/issues/I4884.yaml"
+non_scope:
+  - "Browser sign-in without a node (I1205, web-sign-in)"
+  - "Starting, cancelling or confirming from another computer"
+depends_on:
+  - "I4882"
+  - "I4883"
+acceptance_criteria:
+  - "A trusted node relays a run started on another node and its local page shows the same events in the same order as the starting node's page"
+  - "A caller that is neither loopback nor a trusted node identity is refused on /events and on the executions reads with the router's named reason"
+  - "A start, cancel or confirmation sent through a relay is refused"
+  - "The number of subscribers per run is bounded and a refused subscriber is told why"
+  - "The decision admitting trusted nodes' reads is recorded before the code admits them"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+created_at: 2026-11-30
+updated_at: 2026-11-30

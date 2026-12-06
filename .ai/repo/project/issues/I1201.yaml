@@ -15,6 +15,9 @@ scope:
   - share/schemas
   - share/allow
   - share/skeleton
+  - .ai/repo/knowledge/sources.yaml
+  - site/data/publication.toml
+  - test/cases/4564_an_identity_provider_is_a_declarative_object.sh
 non_scope:
   - Any Rust code that reads the objects, which is I1202
   - A client secret, a client id or any credential value in any file of the repository
@@ -35,4 +38,6 @@ evidence_required:
   - allow_list_generated
 risk: "A schema shaped around Google will need an escape hatch for Facebook the same day. The schema is written against the OpenID Connect flow, and any field only one provider can fill is evidence the shape is wrong."
 created_at: 2026-09-08
-updated_at: 2026-09-08
+updated_at: 2026-12-05T22:52:21Z
+started_at: 2026-12-05T22:52:21Z
+started_event: sha256:242a2e69266afa6cd3a785f51bcf69461eec3439378362a668249363ccba63ec

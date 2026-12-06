@@ -39,7 +39,7 @@ MD
 # project <awk file>: the fixture document as the projection writes it
 project() {
   awk -v src=docs/X.md -v repo="$REPO" -v tracked=tracked.txt -v docs=docs.tsv -v mode=zola \
-      -v base=https://fixture.test -f "$1" < in.md
+      -v base=https://fixture.test -f "$ROOT/scripts/lib/markdown-scan.awk" -f "$1" < in.md
 }
 # projected <awk file>: 0 when every forge link carries the placeholder and none names master
 projected() {

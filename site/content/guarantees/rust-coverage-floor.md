@@ -1,7 +1,7 @@
 +++
 title = "Coverage of the Rust crate is measured with test code out of the denominator, on every change that can affect the crate and on every push to master, and the build fails under the floor in scripts/rust-coverage-threshold or under the session/continuity domain's own floor in scripts/session-coverage-threshold"
 description = "The crate's coverage is a number with a committed floor, and a push that drops under the floor does not go green. Two floors, each one integer in a file of its own: scripts/rust-coverage-threshold over the whole executable, and scripts/session-coverage-threshold over the canonical session/continuity domain declared in scripts/session-coverage-domain. Both are read by every place that measures — the coverage job in CI, scripts/rust-check when cargo-llvm-cov is installed, and just coverage — so there is no second copy of either number to drift."
-weight = 141
+weight = 142
 [extra]
 claim_id = "rust-coverage-floor"
 status = "guaranteed"
@@ -17,7 +17,7 @@ The measurement excludes test code. That is the part worth stating out loud, bec
 
 ## How it works
 
-`scripts/rust-coverage` runs `cargo llvm-cov --all-targets --no-fail-fast --json` once and post-processes the export. A file under `tests/`, `benches/` or `examples/`, and `build.rs`, is dropped whole; inside a `src/` file, every `#[cfg(test)]` item is dropped by line range, brace-matched from its opening line to the brace that closes it, and so is every `#[test]` and `#[bench]` function. What remains is the code under test, and the fraction is computed over that on both sides.
+`scripts/rust-coverage` runs `cargo llvm-cov --lib --tests --no-fail-fast --json` once (the library and every test target, never the benchmarks) and post-processes the export. A file under `tests/`, `benches/` or `examples/`, and `build.rs`, is dropped whole; inside a `src/` file, every `#[cfg(test)]` item is dropped by line range, brace-matched from its opening line to the brace that closes it, and so is every `#[test]` and `#[bench]` function. What remains is the code under test, and the fraction is computed over that on both sides.
 
 The previous gate was `cargo llvm-cov --all-targets --summary-only --fail-under-lines "$(cat scripts/rust-coverage-threshold)"`, with no `--ignore-filename-regex`. `--all-targets` instruments the integration suites and the benchmarks as source files of their own, and this crate keeps its unit tests inline as `#[cfg(test)] mod tests` inside `src/*.rs`, where no filename regex can reach them. Test code is nearly always fully executed by the run that measures it, so every test written raised the percentage whether or not it covered anything and every test deleted lowered it. A threshold over that mixture cannot be reasoned about, and the obvious way to hold it is to write tests of the tests.
 

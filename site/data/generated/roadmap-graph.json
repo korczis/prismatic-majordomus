@@ -81,7 +81,7 @@
       "id": "web-sign-in",
       "kind": "milestone",
       "label": "web-sign-in",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/web-sign-in/",
       "external": false,
       "summary": "The deployed surfaces know who is asking, and the identity providers are data"
@@ -135,10 +135,19 @@
       "id": "intent-lifecycle",
       "kind": "milestone",
       "label": "intent-lifecycle",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/intent-lifecycle/",
       "external": false,
       "summary": "Work is traceable to the intent it serves, and an intent is satisfied only by evidence"
+    },
+    {
+      "id": "intent-planning",
+      "kind": "milestone",
+      "label": "intent-planning",
+      "status": "ACTIVE",
+      "route": "/plan/intent-planning/",
+      "external": false,
+      "summary": "The plan of an intent is held to it before execution"
     },
     {
       "id": "development-runtime",
@@ -184,6 +193,15 @@
       "route": "/plan/a-second-adopter-is-served/",
       "external": false,
       "summary": "A second adopter is served: what a foreign repository met on its first day is fixed in the tool"
+    },
+    {
+      "id": "intent-bound-work",
+      "kind": "milestone",
+      "label": "intent-bound-work",
+      "status": "ACTIVE",
+      "route": "/plan/intent-bound-work/",
+      "external": false,
+      "summary": "A task is bound to the intent it serves"
     },
     {
       "id": "ci-critical-path",
@@ -333,7 +351,7 @@
       "id": "a-session-proceeds",
       "kind": "milestone",
       "label": "a-session-proceeds",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-session-proceeds/",
       "external": false,
       "summary": "A session proceeds: one entrypoint resolves, reconciles, chooses, claims, executes, proves and hands on"
@@ -411,6 +429,15 @@
       "summary": "Repository automation is typed capabilities that Rhai orchestrates, and domain-logic shell only shrinks"
     },
     {
+      "id": "the-host-knows-its-runtimes",
+      "kind": "milestone",
+      "label": "the-host-knows-its-runtimes",
+      "status": "ACTIVE",
+      "route": "/plan/the-host-knows-its-runtimes/",
+      "external": false,
+      "summary": "A host knows every Majordomus runtime it runs, with no project open"
+    },
+    {
       "id": "an-authorised-node-connects-from-anywhere",
       "kind": "milestone",
       "label": "an-authorised-node-connects-from-anywhere",
@@ -420,10 +447,19 @@
       "summary": "An authorised node reaches another across LAN, tailnet or NAT, and says how"
     },
     {
+      "id": "fabric-is-decided-and-the-legacy-is-measured",
+      "kind": "milestone",
+      "label": "fabric-is-decided-and-the-legacy-is-measured",
+      "status": "ACTIVE",
+      "route": "/plan/fabric-is-decided-and-the-legacy-is-measured/",
+      "external": false,
+      "summary": "Majordomus Fabric is decided and the legacy runtime is measured before anything changes it (gates G0 and G1)"
+    },
+    {
       "id": "the-mesh-is-operated-from-any-device",
       "kind": "milestone",
       "label": "the-mesh-is-operated-from-any-device",
-      "status": "BLOCKED",
+      "status": "PLANNED",
       "route": "/plan/the-mesh-is-operated-from-any-device/",
       "external": false,
       "summary": "The owner understands and operates the whole mesh from one page, on any device"
@@ -440,8 +476,8 @@
     {
       "id": "ordinary-commands-never-build",
       "kind": "milestone",
-      "label": "v1.0.0  ordinary-commands-never-build",
-      "status": "DONE",
+      "label": "ordinary-commands-never-build",
+      "status": "ACTIVE",
       "route": "/plan/ordinary-commands-never-build/",
       "external": false,
       "summary": "No ordinary command builds: every entry path fails fast or answers through a release of the same generation"
@@ -612,7 +648,7 @@
       "id": "a-newcomer-reaches-a-first-verified-intent",
       "kind": "milestone",
       "label": "a-newcomer-reaches-a-first-verified-intent",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-newcomer-reaches-a-first-verified-intent/",
       "external": false,
       "summary": "A newcomer reaches an intent whose verdict is satisfied, in a repository of their own, using only what the getting-started page shows"
@@ -720,7 +756,7 @@
       "id": "one-kit-on-every-surface",
       "kind": "milestone",
       "label": "one-kit-on-every-surface",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/one-kit-on-every-surface/",
       "external": false,
       "summary": "Code, charts, controls, embeds and shell blocks are one kit on every surface, declared in the design book and held there by a gate"
@@ -729,7 +765,7 @@
       "id": "landing-survives-any-session",
       "kind": "milestone",
       "label": "landing-survives-any-session",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/landing-survives-any-session/",
       "external": false,
       "summary": "Landing green work survives any session, any restart and any machine"
@@ -756,7 +792,7 @@
       "id": "a-session-proceeds-through-the-mesh",
       "kind": "milestone",
       "label": "a-session-proceeds-through-the-mesh",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-session-proceeds-through-the-mesh/",
       "external": false,
       "summary": "A session proceeds through the mesh: it finds the work, claims it once, runs it watched and stops when the intent is met"
@@ -801,10 +837,37 @@
       "id": "a-profile-is-resolved-once-and-enforced",
       "kind": "milestone",
       "label": "a-profile-is-resolved-once-and-enforced",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-profile-is-resolved-once-and-enforced/",
       "external": false,
       "summary": "A profile is resolved once, explains every field, and refuses at the executor what it does not grant"
+    },
+    {
+      "id": "one-frame-one-kit-one-library-per-job",
+      "kind": "milestone",
+      "label": "one-frame-one-kit-one-library-per-job",
+      "status": "PLANNED",
+      "route": "/plan/one-frame-one-kit-one-library-per-job/",
+      "external": false,
+      "summary": "/ui, /cockpit and the site are one page frame, one component kit, one client core and one library per job, every visual a driven model, every entity linked and every page readable by a model"
+    },
+    {
+      "id": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+      "kind": "milestone",
+      "label": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+      "status": "PLANNED",
+      "route": "/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/",
+      "external": false,
+      "summary": "What a downstream adopter met on 1.2.0 is fixed in the tool: truthful advisors, registered proofs, versioned hooks, an honest plan and doctor"
+    },
+    {
+      "id": "the-ui-implements-through-the-mesh",
+      "kind": "milestone",
+      "label": "the-ui-implements-through-the-mesh",
+      "status": "PLANNED",
+      "route": "/plan/the-ui-implements-through-the-mesh/",
+      "external": false,
+      "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
     },
     {
       "id": "runtime-adapters",
@@ -823,15 +886,6 @@
       "route": "/plan/cost-per-accepted-outcome/",
       "external": false,
       "summary": "Cost per accepted outcome, only on measured data"
-    },
-    {
-      "id": "intent-planning",
-      "kind": "milestone",
-      "label": "intent-planning",
-      "status": "BLOCKED",
-      "route": "/plan/intent-planning/",
-      "external": false,
-      "summary": "The plan of an intent is held to it before execution"
     },
     {
       "id": "idd-reads-at-a-glance",
@@ -870,15 +924,6 @@
       "summary": "The runtime says what is progressing, waiting or stalled, and repairs only what is safe"
     },
     {
-      "id": "the-host-knows-its-runtimes",
-      "kind": "milestone",
-      "label": "the-host-knows-its-runtimes",
-      "status": "BLOCKED",
-      "route": "/plan/the-host-knows-its-runtimes/",
-      "external": false,
-      "summary": "A host knows every Majordomus runtime it runs, with no project open"
-    },
-    {
       "id": "mesh-connectivity",
       "kind": "milestone",
       "label": "mesh-connectivity",
@@ -904,6 +949,15 @@
       "route": "/plan/the-hub-is-reached-from-any-device/",
       "external": false,
       "summary": "The hub is reached privately from any of the owner's devices, and a public ingress is configuration"
+    },
+    {
+      "id": "fabric-local-pilot",
+      "kind": "milestone",
+      "label": "fabric-local-pilot",
+      "status": "BLOCKED",
+      "route": "/plan/fabric-local-pilot/",
+      "external": false,
+      "summary": "One opt-in host agent serves 2 repositories, 10 worktrees and 20 MCP sessions on one host, with standalone fallback (gates G2-G5)"
     },
     {
       "id": "delivery-flow-is-measured",
@@ -969,6 +1023,15 @@
       "summary": "A vendor workspace reads the repository, and proposes to it only where the owner has decided it may"
     },
     {
+      "id": "a-finish-reads-the-criteria-its-work-serves",
+      "kind": "milestone",
+      "label": "a-finish-reads-the-criteria-its-work-serves",
+      "status": "BLOCKED",
+      "route": "/plan/a-finish-reads-the-criteria-its-work-serves/",
+      "external": false,
+      "summary": "A finish reads what its work serves"
+    },
+    {
       "id": "an-entity-says-how-it-is-known-and-what-it-affects",
       "kind": "milestone",
       "label": "an-entity-says-how-it-is-known-and-what-it-affects",
@@ -994,15 +1057,6 @@
       "route": "/plan/routing-recommendations/",
       "external": false,
       "summary": "Routing recommendations derived from measured cost"
-    },
-    {
-      "id": "intent-bound-work",
-      "kind": "milestone",
-      "label": "intent-bound-work",
-      "status": "BLOCKED",
-      "route": "/plan/intent-bound-work/",
-      "external": false,
-      "summary": "A task is bound to the intent it serves"
     },
     {
       "id": "mesh-peers-execute-assigned-work",
@@ -1048,15 +1102,6 @@
       "route": "/plan/shared-policy/",
       "external": false,
       "summary": "Shared policy across repositories and workers"
-    },
-    {
-      "id": "a-finish-reads-the-criteria-its-work-serves",
-      "kind": "milestone",
-      "label": "a-finish-reads-the-criteria-its-work-serves",
-      "status": "BLOCKED",
-      "route": "/plan/a-finish-reads-the-criteria-its-work-serves/",
-      "external": false,
-      "summary": "A finish reads what its work serves"
     }
   ],
   "edges": [
@@ -1068,11 +1113,6 @@
     {
       "source": "execution-telemetry",
       "target": "cost-per-accepted-outcome",
-      "kind": "unblocks"
-    },
-    {
-      "source": "intent-lifecycle",
-      "target": "intent-planning",
       "kind": "unblocks"
     },
     {
@@ -1101,16 +1141,6 @@
       "kind": "unblocks"
     },
     {
-      "source": "runtime-lifecycle",
-      "target": "the-host-knows-its-runtimes",
-      "kind": "unblocks"
-    },
-    {
-      "source": "safe-self-update",
-      "target": "the-host-knows-its-runtimes",
-      "kind": "unblocks"
-    },
-    {
       "source": "runtime-trust",
       "target": "mesh-connectivity",
       "kind": "unblocks"
@@ -1133,6 +1163,11 @@
     {
       "source": "safe-self-update",
       "target": "the-hub-is-reached-from-any-device",
+      "kind": "unblocks"
+    },
+    {
+      "source": "fabric-is-decided-and-the-legacy-is-measured",
+      "target": "fabric-local-pilot",
       "kind": "unblocks"
     },
     {
@@ -1181,6 +1216,11 @@
       "kind": "unblocks"
     },
     {
+      "source": "intent-bound-work",
+      "target": "a-finish-reads-the-criteria-its-work-serves",
+      "kind": "unblocks"
+    },
+    {
       "source": "capability-graph",
       "target": "an-entity-says-how-it-is-known-and-what-it-affects",
       "kind": "unblocks"
@@ -1193,11 +1233,6 @@
     {
       "source": "cost-per-accepted-outcome",
       "target": "routing-recommendations",
-      "kind": "unblocks"
-    },
-    {
-      "source": "intent-planning",
-      "target": "intent-bound-work",
       "kind": "unblocks"
     },
     {
@@ -1248,11 +1283,6 @@
     {
       "source": "routing-recommendations",
       "target": "shared-policy",
-      "kind": "unblocks"
-    },
-    {
-      "source": "intent-bound-work",
-      "target": "a-finish-reads-the-criteria-its-work-serves",
       "kind": "unblocks"
     }
   ]

@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.0.0"
+    "version": "1.5.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -689,6 +689,26 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.hub.install",
+      "path": "/evidence/capabilities/mesh-hub-install/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub.uninstall",
+      "path": "/evidence/capabilities/mesh-hub-uninstall/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub.update",
+      "path": "/evidence/capabilities/mesh-hub-update/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.hub",
+      "path": "/evidence/capabilities/mesh-hub/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.identity",
       "path": "/evidence/capabilities/mesh-identity/"
     },
@@ -716,6 +736,16 @@
       "kind": "capability",
       "subject": "capability:mesh.peers",
       "path": "/evidence/capabilities/mesh-peers/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.record.write",
+      "path": "/evidence/capabilities/mesh-record-write/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.records",
+      "path": "/evidence/capabilities/mesh-records/"
     },
     {
       "kind": "capability",
@@ -1064,6 +1094,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:self.update",
+      "path": "/evidence/capabilities/self-update/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:served.forge",
       "path": "/evidence/capabilities/served-forge/"
     },
@@ -1076,6 +1111,11 @@
       "kind": "capability",
       "subject": "capability:served.show",
       "path": "/evidence/capabilities/served-show/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:server.runtimes",
+      "path": "/evidence/capabilities/server-runtimes/"
     },
     {
       "kind": "capability",
@@ -1171,6 +1211,11 @@
       "kind": "capability",
       "subject": "capability:worktree.inspect",
       "path": "/evidence/capabilities/worktree-inspect/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:worktree.liveness",
+      "path": "/evidence/capabilities/worktree-liveness/"
     },
     {
       "kind": "capability",
@@ -2121,6 +2166,11 @@
       "kind": "claim",
       "subject": "claim:reasoning-works-with-no-advisor",
       "path": "/evidence/claims/reasoning-works-with-no-advisor/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:record-attribution",
+      "path": "/evidence/claims/record-attribution/"
     },
     {
       "kind": "claim",
@@ -3094,6 +3144,26 @@
     },
     {
       "kind": "command",
+      "subject": "command:mesh hub install",
+      "path": "/evidence/commands/mesh-hub-install/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub uninstall",
+      "path": "/evidence/commands/mesh-hub-uninstall/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub update",
+      "path": "/evidence/commands/mesh-hub-update/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh hub",
+      "path": "/evidence/commands/mesh-hub/"
+    },
+    {
+      "kind": "command",
       "subject": "command:mesh identity",
       "path": "/evidence/commands/mesh-identity/"
     },
@@ -3449,6 +3519,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:runtimes",
+      "path": "/evidence/commands/runtimes/"
+    },
+    {
+      "kind": "command",
       "subject": "command:scope",
       "path": "/evidence/commands/scope/"
     },
@@ -3456,6 +3531,11 @@
       "kind": "command",
       "subject": "command:search",
       "path": "/evidence/commands/search/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:self update",
+      "path": "/evidence/commands/self-update/"
     },
     {
       "kind": "command",
@@ -3681,6 +3761,11 @@
       "kind": "command",
       "subject": "command:worktree list",
       "path": "/evidence/commands/worktree-list/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:worktree liveness",
+      "path": "/evidence/commands/worktree-liveness/"
     },
     {
       "kind": "command",
@@ -4121,6 +4206,11 @@
       "kind": "use_case",
       "subject": "use_case:use-the-tool-as-your-own-in-a-shared-repository",
       "path": "/evidence/use-cases/use-the-tool-as-your-own-in-a-shared-repository/"
+    },
+    {
+      "kind": "use_case",
+      "subject": "use_case:widen-a-scope-the-work-outgrew",
+      "path": "/evidence/use-cases/widen-a-scope-the-work-outgrew/"
     },
     {
       "kind": "use_case",
@@ -5698,6 +5788,54 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:mesh.hub": {
+      "kind": "capability",
+      "id": "mesh.hub",
+      "page": "/evidence/capabilities/mesh-hub/",
+      "programs": [],
+      "members": [
+        "command:mesh hub"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.install": {
+      "kind": "capability",
+      "id": "mesh.hub.install",
+      "page": "/evidence/capabilities/mesh-hub-install/",
+      "programs": [],
+      "members": [
+        "command:mesh hub install"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.uninstall": {
+      "kind": "capability",
+      "id": "mesh.hub.uninstall",
+      "page": "/evidence/capabilities/mesh-hub-uninstall/",
+      "programs": [],
+      "members": [
+        "command:mesh hub uninstall"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.hub.update": {
+      "kind": "capability",
+      "id": "mesh.hub.update",
+      "page": "/evidence/capabilities/mesh-hub-update/",
+      "programs": [],
+      "members": [
+        "command:mesh hub update"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:mesh.identity": {
       "kind": "capability",
       "id": "mesh.identity",
@@ -5754,6 +5892,26 @@
       "kind": "capability",
       "id": "mesh.peers",
       "page": "/evidence/capabilities/mesh-peers/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.record.write": {
+      "kind": "capability",
+      "id": "mesh.record.write",
+      "page": "/evidence/capabilities/mesh-record-write/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.records": {
+      "kind": "capability",
+      "id": "mesh.records",
+      "page": "/evidence/capabilities/mesh-records/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -6566,6 +6724,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:self.update": {
+      "kind": "capability",
+      "id": "self.update",
+      "page": "/evidence/capabilities/self-update/",
+      "programs": [],
+      "members": [
+        "command:self update"
+      ],
+      "routes": [
+        {
+          "via": "behaviour",
+          "test": "suite:2721_a_node_follows_the_stable_release",
+          "path": "test/cases/2721_a_node_follows_the_stable_release.sh",
+          "category": "e2e"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:served.forge": {
       "kind": "capability",
       "id": "served.forge",
@@ -6613,6 +6790,18 @@
           "category": "e2e"
         }
       ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:server.runtimes": {
+      "kind": "capability",
+      "id": "server.runtimes",
+      "page": "/evidence/capabilities/server-runtimes/",
+      "programs": [],
+      "members": [
+        "command:runtimes"
+      ],
+      "routes": [],
       "mechanisms": [],
       "findings": []
     },
@@ -6827,6 +7016,18 @@
       "programs": [],
       "members": [
         "command:worktree inspect"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:worktree.liveness": {
+      "kind": "capability",
+      "id": "worktree.liveness",
+      "page": "/evidence/capabilities/worktree-liveness/",
+      "programs": [],
+      "members": [
+        "command:worktree liveness"
       ],
       "routes": [],
       "mechanisms": [],
@@ -11127,6 +11328,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:record-attribution": {
+      "kind": "claim",
+      "id": "record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "lib/common.sh",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:record-resolution": {
       "kind": "claim",
       "id": "record-resolution",
@@ -13227,6 +13451,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:25_continuity_lifecycle",
           "path": "test/cases/25_continuity_lifecycle.sh",
           "category": "e2e"
@@ -13271,6 +13501,12 @@
           "via": "behaviour",
           "test": "suite:3995_a_task_started_before_the_first_commit_finishes",
           "path": "test/cases/3995_a_task_started_before_the_first_commit_finishes.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4598_the_scope_refusal_names_its_remedies",
+          "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
           "category": "e2e"
         },
         {
@@ -14602,6 +14838,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4595_doctor_names_an_install_behind_its_lockfile",
+          "path": "test/cases/4595_doctor_names_an_install_behind_its_lockfile.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15268,6 +15510,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4600_evidence_record_names_its_suite_coverage",
+          "path": "test/cases/4600_evidence_record_names_its_suite_coverage.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:103_obligations",
           "path": "test/cases/103_obligations.sh",
@@ -15545,6 +15793,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:25_continuity_lifecycle",
           "path": "test/cases/25_continuity_lifecycle.sh",
           "category": "e2e"
@@ -15587,6 +15841,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:3123_a_verification_keeps_its_output",
+          "path": "test/cases/3123_a_verification_keeps_its_output.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:3151_a_task_is_claimed_when_it_starts",
           "path": "test/cases/3151_a_task_is_claimed_when_it_starts.sh",
           "category": "e2e"
@@ -15607,6 +15867,24 @@
           "via": "behaviour",
           "test": "suite:3995_a_task_started_before_the_first_commit_finishes",
           "path": "test/cases/3995_a_task_started_before_the_first_commit_finishes.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4598_the_scope_refusal_names_its_remedies",
+          "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
           "category": "e2e"
         },
         {
@@ -15683,8 +15961,26 @@
         },
         {
           "via": "negative",
+          "test": "suite:3123_a_verification_keeps_its_output",
+          "path": "test/cases/3123_a_verification_keeps_its_output.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4520_a_verify_command_runs_in_the_callers_environment",
+          "path": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
           "category": "e2e"
         },
         {
@@ -16793,6 +17089,82 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh hub": {
+      "kind": "command",
+      "id": "mesh hub",
+      "page": "/evidence/commands/mesh-hub/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub install": {
+      "kind": "command",
+      "id": "mesh hub install",
+      "page": "/evidence/commands/mesh-hub-install/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub uninstall": {
+      "kind": "command",
+      "id": "mesh hub uninstall",
+      "page": "/evidence/commands/mesh-hub-uninstall/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh hub update": {
+      "kind": "command",
+      "id": "mesh hub update",
+      "page": "/evidence/commands/mesh-hub-update/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh identity": {
       "kind": "command",
       "id": "mesh identity",
@@ -17339,6 +17711,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4266_a_milestone_block_is_named",
+          "path": "test/cases/4266_a_milestone_block_is_named.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:42_dag_waves",
           "path": "test/cases/42_dag_waves.sh",
           "category": "e2e"
@@ -17365,6 +17743,18 @@
           "via": "behaviour",
           "test": "suite:45_github_projection",
           "path": "test/cases/45_github_projection.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4634_a_merge_does_not_move_the_committed_delivery",
+          "path": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
           "category": "e2e"
         },
         {
@@ -17437,6 +17827,12 @@
           "via": "negative",
           "test": "suite:43_plan_command",
           "path": "test/cases/43_plan_command.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
+          "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
           "category": "e2e"
         },
         {
@@ -18496,10 +18892,10 @@
       "mechanisms": [],
       "findings": []
     },
-    "command:scope": {
+    "command:runtimes": {
       "kind": "command",
-      "id": "scope",
-      "page": "/evidence/commands/scope/",
+      "id": "runtimes",
+      "page": "/evidence/commands/runtimes/",
       "programs": [
         "native"
       ],
@@ -18514,6 +18910,45 @@
       ],
       "mechanisms": [],
       "findings": []
+    },
+    "command:scope": {
+      "kind": "command",
+      "id": "scope",
+      "page": "/evidence/commands/scope/",
+      "programs": [
+        "native",
+        "shell"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "behaviour",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:2114_a_task_scope_is_widened_in_place",
+          "path": "test/cases/2114_a_task_scope_is_widened_in_place.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": [
+        {
+          "code": "command_in_two_programs",
+          "severity": "warning",
+          "subject": "command:scope",
+          "message": "the word `scope` is a public command of the shell tool and a command path of the executable: its behaviour and negative routes come from the shell tool's case headers, its example route from the executable's documented examples, and one page shows both"
+        }
+      ]
     },
     "command:search": {
       "kind": "command",
@@ -18547,6 +18982,25 @@
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
           "category": "e2e"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:self update": {
+      "kind": "command",
+      "id": "self update",
+      "page": "/evidence/commands/self-update/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
         }
       ],
       "mechanisms": [],
@@ -18794,6 +19248,12 @@
           "via": "behaviour",
           "test": "suite:3063_a_branch_episode_drains_the_outbox",
           "path": "test/cases/3063_a_branch_episode_drains_the_outbox.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
           "category": "e2e"
         },
         {
@@ -19152,6 +19612,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -19190,6 +19656,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4652_start_refusal_names_the_active_task_owner",
+          "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
           "category": "e2e"
         }
       ],
@@ -20014,6 +20486,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:worktree liveness": {
+      "kind": "command",
+      "id": "worktree liveness",
+      "page": "/evidence/commands/worktree-liveness/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:worktree migrate": {
       "kind": "command",
       "id": "worktree migrate",
@@ -20548,6 +21039,7 @@
         "command:check",
         "command:finish",
         "command:question",
+        "command:scope",
         "command:start",
         "rule:majordomus.blocker-resolution",
         "rule:majordomus.define-done-first",
@@ -20562,7 +21054,8 @@
         "use_case:catch-an-agent-that-says-it-is-done",
         "use_case:know-whether-this-work-is-finished",
         "use_case:prove-what-a-task-owed-before-calling-it-done",
-        "use_case:say-what-reached-the-remote-and-what-did-not"
+        "use_case:say-what-reached-the-remote-and-what-did-not",
+        "use_case:widen-a-scope-the-work-outgrew"
       ],
       "routes": [],
       "mechanisms": [],
@@ -22305,6 +22798,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_mesh_hub": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_hub",
+      "alias_of": "capability:mesh.hub",
+      "programs": [],
+      "members": [
+        "capability:mesh.hub"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_mesh_identity": {
       "kind": "mcp",
       "id": "majordomus_mesh_identity",
@@ -22348,6 +22853,30 @@
       "programs": [],
       "members": [
         "capability:mesh.peers"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_record_write": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_record_write",
+      "alias_of": "capability:mesh.record.write",
+      "programs": [],
+      "members": [
+        "capability:mesh.record.write"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_records": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_records",
+      "alias_of": "capability:mesh.records",
+      "programs": [],
+      "members": [
+        "capability:mesh.records"
       ],
       "routes": [],
       "mechanisms": [],
@@ -23145,6 +23674,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_runtimes": {
+      "kind": "mcp",
+      "id": "majordomus_runtimes",
+      "alias_of": "capability:server.runtimes",
+      "programs": [],
+      "members": [
+        "capability:server.runtimes"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_scope": {
       "kind": "mcp",
       "id": "majordomus_scope",
@@ -23452,6 +23993,18 @@
       "programs": [],
       "members": [
         "capability:worktree.inspect"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_worktree_liveness": {
+      "kind": "mcp",
+      "id": "majordomus_worktree_liveness",
+      "alias_of": "capability:worktree.liveness",
+      "programs": [],
+      "members": [
+        "capability:worktree.liveness"
       ],
       "routes": [],
       "mechanisms": [],
@@ -26292,6 +26845,29 @@
       ],
       "findings": []
     },
+    "rule:project.every-page-carries-its-share-contract": {
+      "kind": "rule",
+      "id": "project.every-page-carries-its-share-contract",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4864_every_page_carries_its_share_contract",
+          "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/share-check.test.mjs"
+      ],
+      "findings": []
+    },
     "rule:project.every-wait-is-bounded": {
       "kind": "rule",
       "id": "project.every-wait-is-bounded",
@@ -26470,6 +27046,39 @@
         }
       ],
       "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.hand-written-links-resolve": {
+      "kind": "rule",
+      "id": "project.hand-written-links-resolve",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4832_hand_written_links_resolve",
+          "path": "test/cases/4832_hand_written_links_resolve.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4832_hand_written_links_resolve.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:59_reference_integrity",
+          "path": "test/cases/59_reference_integrity.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/59_reference_integrity.sh",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/reference-check"
+      ],
       "findings": []
     },
     "rule:project.homepage-tells-a-declared-story": {
@@ -27552,7 +28161,28 @@
       "status": "active",
       "programs": [],
       "members": [],
-      "routes": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:276_disk_is_bounded",
+          "path": "test/cases/276_disk_is_bounded.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/276_disk_is_bounded.sh",
+            ".ai/repo/rules/project/reclaim-only-what-you-own.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:611_the_reclaim_refuses_what_it_cannot_prove",
+          "path": "test/cases/611_the_reclaim_refuses_what_it_cannot_prove.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/611_the_reclaim_refuses_what_it_cannot_prove.sh",
+            ".ai/repo/rules/project/reclaim-only-what-you-own.v2.md"
+          ]
+        }
+      ],
       "mechanisms": [],
       "findings": []
     },
@@ -28239,6 +28869,27 @@
           "inputs": [
             "test/cases/110_lease_reader.sh",
             ".ai/repo/rules/project/the-lease-is-read-once.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.the-mesh-decides-by-consensus": {
+      "kind": "rule",
+      "id": "project.the-mesh-decides-by-consensus",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5055_the_mesh_decides_by_consensus",
+          "path": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5055_the_mesh_decides_by_consensus.sh",
+            ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md"
           ]
         }
       ],
@@ -30176,6 +30827,30 @@
       "mechanisms": [],
       "findings": []
     },
+    "use_case:widen-a-scope-the-work-outgrew": {
+      "kind": "use_case",
+      "id": "widen-a-scope-the-work-outgrew",
+      "status": "active",
+      "page": "/evidence/use-cases/widen-a-scope-the-work-outgrew/",
+      "programs": [],
+      "members": [
+        "claim:scope-enforcement",
+        "claim:scoped-task",
+        "command:check",
+        "command:scope",
+        "rule:majordomus.scope-integrity",
+        "rule:majordomus.state-consistency"
+      ],
+      "routes": [
+        {
+          "via": "scenario",
+          "path": ".ai/repo/use-cases/widen-a-scope-the-work-outgrew.md",
+          "category": "scenario"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "use_case:work-on-a-branch-in-its-canonical-worktree": {
       "kind": "use_case",
       "id": "work-on-a-branch-in-its-canonical-worktree",
@@ -30223,6 +30898,7 @@
     "crate:cov_runtime_b_http_channel",
     "crate:cov_runtime_b_http_stop",
     "crate:cov_runtime_b_lease_handed_on",
+    "crate:cov_self_update_environment",
     "crate:cov_worktree_hooks_git_refuses",
     "crate:dashboard",
     "crate:directories",
@@ -30236,6 +30912,7 @@
     "crate:generated_documents",
     "crate:guard_hook",
     "crate:health_server",
+    "crate:host_runtimes",
     "crate:hot_path",
     "crate:http_busy_probe",
     "crate:http_host",
@@ -30287,6 +30964,7 @@
     "crate:response_schema",
     "crate:rules",
     "crate:scope",
+    "crate:self_update_follower",
     "crate:serve_in_use",
     "crate:serve_lifecycle",
     "crate:server_status",
@@ -30303,6 +30981,7 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
+    "suite:1017_the_installer_installs_what_the_libc_can_load",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -30357,6 +31036,7 @@
     "suite:240_the_session_domain_is_typed",
     "suite:241_merge_policy_claims_only_generator_output",
     "suite:2484_majordomus_ui_opens_the_dashboard",
+    "suite:2720_self_update_wraps_the_installer",
     "suite:278_the_gate_runner_clears_the_share",
     "suite:279_the_publication_age_is_the_oldest_debt",
     "suite:280_capture_status_states_its_denominator",
@@ -30478,6 +31158,7 @@
     "suite:3749_a_full_history_checkout_is_bounded",
     "suite:374_delivery_unknown_is_not_delivered",
     "suite:37_responsibility_surface",
+    "suite:3825_a_build_is_bounded_by_the_machine",
     "suite:3831_a_hook_never_starts_a_cold_build",
     "suite:3834_a_case_run_removes_its_own_dir",
     "suite:3837_a_derive_does_not_run_mid_merge",
@@ -30516,6 +31197,7 @@
     "suite:4224_a_licensed_source_never_reaches_a_public_tree",
     "suite:4232_a_core_build_keeps_its_own_rlib",
     "suite:4318_the_homepage_rule_figure_agrees_with_its_link",
+    "suite:4324_a_worktree_whose_work_is_in_trunk_is_finished",
     "suite:4334_the_ui_kit_is_checked_by_one_capability",
     "suite:4380_an_optional_step_is_bounded_inside_its_own_bound",
     "suite:4381_the_structure_job_fits_in_half_its_bound",
@@ -30524,10 +31206,24 @@
     "suite:4561_an_empty_cargo_dir_variable_is_read_as_unset",
     "suite:4563_the_live_site_is_probed_in_a_real_browser",
     "suite:4564_an_identity_provider_is_a_declarative_object",
+    "suite:4570_a_push_owes_the_crates_formatter_and_version_gate",
+    "suite:4574_the_record_dispatch_approves_the_record_pull_request_run",
+    "suite:4577_mj_ms_reads_any_decimal_separator",
+    "suite:4592_the_projection_apply_checkout_is_blobless_and_bounded",
+    "suite:4618_the_resolver_borrows_a_sibling_executable",
+    "suite:4627_a_merge_does_not_borrow_a_foreign_executable",
+    "suite:4653_telemetry_does_not_run_for_a_cancelled_validate_run",
+    "suite:4654_an_enrolled_machine_binds_the_mesh_facing_interface",
+    "suite:4655_a_mesh_read_does_not_wait_on_a_build",
+    "suite:4665_a_host_lists_its_runtimes",
     "suite:46_cross_surface",
+    "suite:4779_homepage_check_compares_the_delivery_the_page_renders",
+    "suite:4783_the_hub_service_is_written_by_a_capability",
+    "suite:4798_an_interrupted_update_recovers",
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:4942_a_heading_is_named_by_its_text",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",
@@ -30548,8 +31244,6 @@
     "suite:575_nothing_runs_perl",
     "suite:593_generation_states_its_subject",
     "suite:599_a_silent_check_is_not_a_pass",
-    "suite:59_reference_integrity",
-    "suite:611_the_reclaim_refuses_what_it_cannot_prove",
     "suite:617_a_case_can_name_what_it_covers",
     "suite:620_mcp_tools_are_invoked_and_answer",
     "suite:623_a_ref_verdict_needs_the_refs",

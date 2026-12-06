@@ -307,7 +307,12 @@ the directory of the file they came from:
   template-made links. A placeholder left in a built page refuses the build, and `scripts/ci/link-check`
   refuses a link that carries one. The pin runs on built files only, so a plain `zola serve` shows the
   placeholder; the local preview, `scripts/site-serve`, serves the pinned build instead.
-- A path git does not track, such as checkout-local state under `.ai/local`, keeps its text and loses its link.
+- A path git does not track is a broken link, and the generation refuses it (exit 10), naming the document
+  and the target: projected as plain text it would be a broken link `scripts/ci/link-check` can no longer
+  see. A record (a session, an ADR, an issue or milestone, a curated note, a campaign brief) keeps its text
+  instead, since it is true of the day it was written, and a link inside a code span is an example.
+  `scripts/ci/reference-check` refuses the same link at its line, before any generation
+  ([project.hand-written-links-resolve](../.ai/repo/rules/project/hand-written-links-resolve.v1.md)).
 
 **Controls.** A control is anything a reader can operate:
 - a button, a field, a summary

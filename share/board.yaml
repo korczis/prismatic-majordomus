@@ -51,6 +51,8 @@ lanes:
       - failure-is-visible
       - the-runtime-supervises-itself
       - the-host-knows-its-runtimes
+      - fabric-is-decided-and-the-legacy-is-measured
+      - fabric-local-pilot
       - runtime-adapters
       - everything-is-followed-in-one-stream
       - every-surface-follows-what-changed
@@ -115,7 +117,9 @@ lanes:
       - idd-reads-at-a-glance
       - public-proof
       - the-ui-runs-and-explains
+      - the-ui-implements-through-the-mesh
       - one-kit-on-every-surface
+      - one-frame-one-kit-one-library-per-job
       - the-ui-works-on-a-phone
       - a-visitor-understands-and-checks-majordomus
       - browser-compute
@@ -129,6 +133,7 @@ lanes:
       - a-stranger-adopts-it-unaided
       - a-newcomer-reaches-a-first-verified-intent
       - a-foreign-repository-is-adopted-and-measured
+      - a-downstream-adopters-findings-are-fixed-in-the-tool
   - key: proof
     title: "Proof, economics and models"
     milestones:

@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 4
+version: 6
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -176,6 +176,20 @@ written; `majordomus adr next` and `scripts/case-numbers next` survey refs and o
 words, not every machine's claims, so their answer is a candidate to announce and never a
 number to take on its own.
 
+A lesson whose remedy is a step a person must remember on every machine — export a
+variable, start a server by hand, build before a read — is not delivered by writing the step
+down; ask what default would make the step unnecessary, and make that the change. On
+2026-11-22 the owner's four machines were linked only because someone had started a hub by
+hand on each: the mesh documentation said to export `MAJORDOMUS_HTTP_HOST=0.0.0.0`, nobody
+had on any machine, every session's server sat on loopback, and a checkout with no build
+could not even run `mesh status`. The remedy was a default, not a fifth paragraph: a machine
+the committed declaration enrols binds every interface by itself, and a mesh read is
+answered by the installed release (ADR 0234). When such a default changes a stated rule,
+the decision that supersedes it is written in the same change and named in the pull request.
+And a lesson about the mesh is checked on the fleet, not on one machine: `majordomus mesh
+peers` and `mesh doctor` on each, because a mesh that links only while a hand-made process
+runs looks healthy from every single machine.
+
 Follow `majordomus://skill/implement` for the change. Refused here: a new directory,
 registry or database for lessons; a rule with no way to be decided; a number, a list or a
 link typed into a page that a generator owns.
@@ -199,6 +213,19 @@ by a case that breaks the thing and watches the gate refuse it. On a machine und
 derive of record: it runs on a build host and stages what it derived, and a local build
 there takes the disk from every other worker of the machine.
 
+Nor does such a run need a local build of the executable when the installed release is of
+the tree's generation; a version string never shows that, because a version is not a build.
+Run the worktree's own `bin/majordomus`: when its crate is the release's, it says it is
+answering through the installed release, and every step of this skill goes through it
+unchanged. Set `MAJORDOMUS_BIN` by hand only in a checkout whose own executable is stale,
+and only after `git diff --quiet <the release's commit> -- apps/majordomus-cli
+rust-toolchain.toml lib bin share` holds; name the release's executable
+(`libexec/majordomus-cli` under the installed version), never a launcher, which
+`MAJORDOMUS_BIN` refuses to name, and set `MAJORDOMUS_BIN_COMMIT` to that commit. The
+derive of record under the floor stays `majordomus offload derive .`. On 2026-11-10 an
+evolve run under the floor did steps 1 to 4 this way, after the primary checkout's
+executable was found a generation behind and `worktree create` refused for it (step 1).
+
 Before step 5 the change goes to an adversarial review whose lenses differ from the
 author's: correctness of what the change claims, whether its tests fail when it is reverted,
 and what it leaves out. The author's passing cases are not that review. On 2026-10-28 such a
@@ -215,6 +242,19 @@ the MCP resources and every provider's instruction file are projections of the f
 changed; none of them is edited, and one that did not move is a finding about its
 generator. Where a chapter of the handbook says what changed, change it in the same pull
 request.
+
+A lesson that changes the tool is delivered when the nodes run it, not when it merges. Every
+enrolled node's server follows the stable release by itself (ADR 0161, ADR 0235): it checks
+every five minutes and installs a newer release through the one installer, but only on an
+installed executable, never on a build in a checkout, and never over a checkout with
+uncommitted changes unless that is consented to. So the lesson reaches a machine only after a
+release names it and that machine's checkout is clean. Read `majordomus mesh peers`, which
+prints the version every runtime runs, before telling a peer that the behaviour has changed
+for it, and read `majordomus self update --check` on a node that has not moved: its last round
+says why it held. Equally, before deciding a candidate that describes the tool's behaviour,
+name the version that answered (`majordomus version`); a node that upgraded itself since the
+observation may answer differently now. On 2026-11-22 the follower landed after one session
+had been upgrading each node by hand since 2026-10-14.
 
 ## 6. Tell everyone who works here
 

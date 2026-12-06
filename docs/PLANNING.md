@@ -134,6 +134,24 @@ declare. It also refuses without a command or an artifact — narrative is not e
 is set but whose evidence is incomplete derives `VERIFY`, never `DONE`. The evidence lives in
 the issue's own file, beside the contract it satisfies, with the commit it was recorded at.
 
+That commit is HEAD unless the worker names one with `--commit <rev>` (I4410). Evidence
+recorded on a branch would otherwise name a branch commit the trunk may never reach; naming
+the trunk commit that landed the work lets any number of records for landed work travel in
+one branch and one pull request:
+
+```bash
+majordomus plan evidence <id> --covers <token> --type test --command "<cmd>" --commit origin/main~1
+```
+
+The revision is resolved to its full 40-hex name and recorded only when the trunk's
+remote-tracking branch (`refs/remotes/<remote>/HEAD`, as clone or `git remote set-head`
+wrote it) reaches it. A commit the trunk does not reach is refused with exit 15, naming the
+commit and the trunk ref. A clone that cannot judge — it is shallow, or no
+`refs/remotes/<remote>/HEAD` names a trunk — is refused too (15), with the reason, and
+nothing is written; a revision that names no commit is a usage error (2). The
+`plan_evidence` ledger event carries the recorded `commit` and its `commit_source`: `named`
+or `head`. Without `--commit` the entry is exactly what it was before.
+
 What this does not do: rerun the command. The tool records what a worker says a command
 produced. The commit hash stored beside it is what makes a false record checkable later.
 
@@ -528,7 +546,35 @@ in the deployment observation, and the live answer counts a merged pull request'
 its merge commit or head is in the history read (`via: forge_title`). That is how #1097 is
 seen to have realised I2653, which its commits name only in a body. The source is
 `merged_titles`; at a commit it is unread, so the committed data stays a function of the
-commit's history.
+commit's history. The landing seat's own merge of a member into a combined top,
+`Merge #<n> (<branch>) into the combined top on <sha>`, names that pull request and its
+branch, so a top's head proves its members before the top merges (I4634). The merge it
+records is the member's, so its `merged_at` is when the top was built, not when the top
+reached the trunk: a lead time read from it is short by the top's dwell. Whether it is
+merged at all still follows the trunk, since only a top that landed makes it reachable.
+
+### A merge that has not happened yet
+
+The trunk's site infers delivery at its own commit (I3769), and the committed projection is
+observed before the merge exists. A merge that proves more than its head did therefore turns
+the trunk red after it lands: on 2026-11-17 the title of #3077 named issues its head did not
+prove, its merge ae13be1bd13 counted two more, and #3084 repaired master. `--merge-title <t>`,
+`--merge-branch <b>` and `--merge-number <n>`, with `--at`, read that commit as the merge into
+the trunk of that pull request, as the forge's merge commit will name it, and the source
+`anticipated_merge` says so. At a pull request's test merge (`refs/pull/<n>/merge`), that is
+the delivery the trunk will infer; the merge's change is judged against its first parent, the
+trunk. At a head it is judged against where the branch leaves the trunk, never against the
+head's own last commit, which is often one that only re-derives.
+
+The gate `merge-delivery` (`scripts/ci/merge-delivery-check`, every plan) asks for it with
+the pull request's title, head branch, base and number, read live from the forge (the event
+file only when that read fails, because a re-run replays the original event), and compares the
+`merged` and `released` tallies with `site/data/generated/delivery.json`, the comparison
+`homepage-check` makes on the trunk. It refuses (exit 10) and names each issue that would
+move, with its cause: the title or branch (retitle the pull request, then re-run the run,
+since a retitle starts no validate run) or a trunk or head that moved since the projection
+was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
+into the trunk, or a tree with no projection, has nothing to judge.
 
 ### Where the work is now
 

@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 6
+version = 8
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -97,8 +97,14 @@ when its own pre-push judgement passed, not when it is committed:
   --manifest-path apps/majordomus-cli/Cargo.toml` in the worktree), then for each member
   `git merge --no-ff --no-commit <member>`, `scripts/derive` while the merge is staged,
   `git add -A`, `git commit`: the pre-commit pages gate refuses a merge commit whose derived
-  data is stale (candidate s-20261028115702-2cb6-c77d6b5c9317, met again the same day), and a
-  derive after the commit only adds a second commit. Rebuild between members only when a
+  data is stale (candidate s-20261028115702-2cb6-c77d6b5c9317, met again the same day). Then,
+  once after the last member's merge commit, derive again and commit what it changes on its
+  own. `site/data/generated/delivery.json` observes HEAD by design (I3836), and a staged merge
+  has not moved it, so the derive before the commit observed the pre-merge head and missed
+  what the merges brought in (curated note s-20261106212411-be2e-16bd427c8946); the site check
+  then refuses a homepage that counts more merged issues than the committed projection. This
+  holds for `majordomus offload derive .` as for `scripts/derive`, and on 2026-11-10 it cost
+  two pull requests (#2994, #2998) a full validate each. Rebuild between members only when a
   member changes the crate.
 - **A build host is not a judging host.** The host that builds, derives and commits a top may
   not carry CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
@@ -133,6 +139,17 @@ when its own pre-push judgement passed, not when it is committed:
   run the failing cases on the base on the same host (`bash test/run.sh <cases>` in a
   detached worktree of master); identical failures are the host's, and the top is judged
   on a host whose pinned tools match (the macOS differences of `docs/INTEGRATION.md` aside).
+- **A case red on every top is a finding until its cause is named.** Calling a failure the
+  host's names what the host lacks that CI's job has, and then asks whether every place the
+  changed code runs has it. Case 10 failed on the judging host of trains 29 to 32 the same
+  way ("plan delivery --at exits 12 in the fixture") and was read as a host quirk; it was
+  #2946 (I3769) calling an executable that `pages.yml`'s deploy job does not have, so CI's
+  job, which had one, was green, and master's first Pages run after train 32 (42339976144)
+  died at build. Fixed by #2959 and #2960; the same failure on four tops was the evidence.
+- **Read the red job, not the fan-ins.** A pull request's run that is not an
+  `integration/*` branch cancels itself at its first red ("a failed branch run ends here"),
+  so every other shard then reads `cancelled`. The job to read is the one with a failed step:
+  `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length > 0) | .name'`.
 - **Run what the budget leaves out when a record is renamed.** `run-plan --before-push`
   runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
   120 s (`.ai/repo/ci/structure-durations.tsv`), so core-check and knowledge-nodes are
