@@ -974,3 +974,30 @@ jobs:
             "$GATE_RC" "${REMEDY:-none}" "$DEPLOY" >> "$GITHUB_STEP_SUMMARY"
           echo "publication was owed (pages-check exit $GATE_RC); remedy $REMEDY, deploy $DEPLOY; reporting the intervention" >&2
           exit 1
+
+  # I5052: the deploy is part of the release path (.ai/repo/ci/release-path.yaml), so the pull
+  # requests whose validate yielded to it wait for it, and nothing but this job asked for them
+  # back when it ended. On 2026-12-05 ten pull requests yielded to the Pages run 47463727581;
+  # it completed at about 03:23Z, GitHub fired none of release-path.yml's ticks between 00:27Z
+  # and 03:25Z, and master's own validate was still running, which is the other run that asks
+  # (I2710) — so they sat yielded for an hour until a person dispatched the resume. The run
+  # that held the path now asks as it lets go, whatever became of it. `resume` touches nothing
+  # while any other run of the path is queued or running, so asking early is harmless, and
+  # the schedule stays the net for a run that never gets to ask. The job-level permissions
+  # are the ones `resume` needs (rerun a validate, remove the label) and the workflow's own
+  # stay as small as the deploy needs.
+  resume:
+    needs: [owed, deploy, intervention]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: the runs that yielded to the release path run again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"
