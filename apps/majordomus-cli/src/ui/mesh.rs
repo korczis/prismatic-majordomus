@@ -1192,7 +1192,10 @@ mod tests {
             html.contains("unreachable in an unknown time"),
             "an attempt that says no latency is not drawn as instant: {html}"
         );
-        assert!(html.contains("not tried"), "the expired candidate was never tried: {html}");
+        assert!(
+            html.contains("not tried"),
+            "the expired candidate was never tried: {html}"
+        );
         assert!(
             html.contains("192.0.2.7:8791 (expired, not dialed)"),
             "{html}"

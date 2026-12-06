@@ -1263,9 +1263,9 @@ impl Connectivity {
 /// The order a dialer tries a link's candidates in, and the rule that set it.
 ///
 /// ```
-/// use majordomus_cli::mesh::link::{plan_path, Candidate, PathRule};
+/// use majordomus_cli::mesh::link::{plan_path, Candidate, PathPlan, PathRule};
 ///
-/// let plan = plan_path(&[Candidate::declared("192.0.2.1:8791", "seed")], None, 0);
+/// let plan: PathPlan = plan_path(&[Candidate::declared("192.0.2.1:8791", "seed")], None, 0);
 /// assert_eq!(plan.rule, PathRule::Only);
 /// assert_eq!(plan.order.len(), 1);
 /// assert!(plan.expired.is_empty());
