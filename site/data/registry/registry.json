@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969",
+    "fingerprint": "88310f7f645c8621a51fb750039b28e997d3ed21bdfd99760698e9c20459a155",
     "summary": {
-      "total": 4291,
+      "total": 4292,
       "builtin": 240,
-      "declarative": 4051,
+      "declarative": 4052,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4051
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4061
+        "implemented": 4062
       },
       "mcp_tools": 220,
-      "mcp_resources": 4109,
+      "mcp_resources": 4110,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 242,
+        "capabilities": 243,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "72ca2dc999e6e7a445a025a1b0aef5490569f08b4032a3275182a8345048561a",
+    "fingerprint": "6529ca6c6aa2be278de24d4380d07463616b4e9e6745b9dae2855c4f2fe55353",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102810,7 +102810,7 @@
       "implementation": 55,
       "intent": 48,
       "issue": 1426,
-      "knowledge": 242,
+      "knowledge": 243,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -130915,6 +130915,23 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-standing-consent-2026-12-05",
+        "kind": "knowledge",
+        "identity": "owner-standing-consent-2026-12-05",
+        "title": "Owner decision 2026-12-05 (18:20Z): a standing consent to the confirmations the NCM benchmark and landing-proof missions ask for, read narrowly",
+        "description": "When a session working the Majordomus x BioCortex NCM benchmark (PR #3491) or the landing-proof mission (I5085) is about to ask the owner to confirm a paid run, an NCM inventory or a gate",
+        "path": ".ai/repo/knowledge/curated/owner-standing-consent-2026-12-05.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 4647,
+        "tags": [
+          "decision",
+          "owner-answer",
+          "permissions",
+          "memory-benchmark"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "identity": "positioning-leads-with-the-outcome",
@@ -147561,7 +147578,7 @@
       "identity": [
         "id"
       ],
-      "objects": 242
+      "objects": 243
     },
     {
       "name": "mesh-declaration",
