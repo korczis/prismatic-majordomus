@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "bbda6ca56d3e1958bff2847e988f1502bbb59fe7b261d1a11a38e516363ad946",
+    "fingerprint": "5d437b96e46e5859cb2f08b67d9340c24dda69eb894e703c7c0fd742f383341d",
     "summary": {
-      "total": 4296,
+      "total": 4297,
       "builtin": 240,
-      "declarative": 4056,
+      "declarative": 4057,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4056
+        "resource": 4057
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4066
+        "implemented": 4067
       },
       "mcp_tools": 220,
-      "mcp_resources": 4114,
+      "mcp_resources": 4115,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101738,7 +101738,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 365,
+        "capabilities": 366,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b7add0a381628d4209a1d2bbc93da5d81e15ad560d8b66a55f9f57285002a213",
+    "fingerprint": "3e981bf505a1f48706c97d1c4f3b52da1370e0bf964792975d9a1f628fa117cd",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102803,7 +102803,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 365,
+      "document": 366,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -110477,6 +110477,15 @@
         "bytes": 17199
       },
       {
+        "uri": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "kind": "document",
+        "identity": "docs/MEMORY-PAIRED-REPLAY.md",
+        "title": "Compare BioCortex NCM and Majordomus on the same questions",
+        "path": "docs/MEMORY-PAIRED-REPLAY.md",
+        "source_class": "document",
+        "bytes": 5450
+      },
+      {
         "uri": "majordomus://document/docs/MESH.md",
         "kind": "document",
         "identity": "docs/MESH.md",
@@ -110618,7 +110627,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27928
+        "bytes": 28215
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -145133,7 +145142,7 @@
         "identity": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "path": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
         "source_class": "case",
-        "bytes": 6573
+        "bytes": 6804
       },
       {
         "uri": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -147540,7 +147549,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 365
+      "objects": 366
     },
     {
       "name": "domain",
