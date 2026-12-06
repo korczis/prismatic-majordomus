@@ -90395,6 +90395,60 @@
         }
       },
       {
+        "id": "majordomus://issue/I5079",
+        "kind": "issue",
+        "label": "I5079",
+        "summary": "A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
+        "route": "/cockpit/objects/issue/i5079",
+        "source": ".ai/repo/project/issues/I5079.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The English and the Czech homepage's mesh section each link the mesh feature page's #which-situation-is-yours anchor, the Czech one under /cs/",
+            "/features/mesh/ carries the three situation anchors, each with a check command, a link to a docs/mesh anchor the build wrote, and a GitHub blob link at a 40-hex commit labelled as a test",
+            "/cs/features/mesh/ links /cs/ routes for the situations and the procedure, never the English ones",
+            "Both homepages stay within html_bytes, and scripts/site-check, scripts/ci/homepage-check and scripts/ci/link-check pass"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "a_visitor_reaches_the_mesh_situations"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "A new homepage section, a new page, a demo engine or scripted controls",
+            "Raising the homepage's html_bytes budget or any copy budget",
+            "The hosted hub's https advertisement (I5017, pull request 3455) and the hub hardening (pull requests 3423 and 3424)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5079.yaml",
+            ".ai/repo/features/mesh.md",
+            "site/content/features/mesh.md",
+            "site/templates/index.html",
+            "site/i18n/cs/memory",
+            "docs/MESH.md",
+            "test/cases/5060_a_visitor_checks_another_machine.sh",
+            "site/data/generated",
+            "site/content/docs",
+            "docs/generated"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#every-node-leads-to-evidence"
+          ],
+          "slug": "a-visitor-checks-another-machine",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bash test/run.sh 5060_a_visitor_checks_another_machine",
+            "scripts/site-check",
+            "scripts/ci/homepage-check",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5100",
         "kind": "issue",
         "label": "I5100",
@@ -119504,6 +119558,13 @@
         "label": "test/cases/505_a_recording_carries_what_its_run_measured.sh",
         "route": "/cockpit/objects/test/test-cases-505-a-recording-carries-what-its-run-measured-sh",
         "source": "test/cases/505_a_recording_carries_what_its_run_measured.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5060_a_visitor_checks_another_machine.sh",
+        "kind": "test",
+        "label": "test/cases/5060_a_visitor_checks_another_machine.sh",
+        "route": "/cockpit/objects/test/test-cases-5060-a-visitor-checks-another-machine-sh",
+        "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -164003,6 +164064,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5079",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5079",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5100",
         "target": "kind:issue",
         "kind": "is_a"
@@ -172248,6 +172319,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5060_a_visitor_checks_another_machine.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177344,8 +177420,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4773,
-      "edges": 10780,
+      "nodes": 4775,
+      "edges": 10783,
       "acyclic": false,
       "truncated": false
     }
