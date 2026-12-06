@@ -4,6 +4,7 @@ This experimental workflow extends [the memory benchmark](MEMORY-BENCHMARK.md). 
 
 ## Offline: replay already recorded evidence
 
+<!-- majordomus:unrun the replay needs two recorded runs the reader chooses; case 4939 runs the two test files -->
 ```sh
 node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs
 node scripts/memory-pair.mjs html "$RUN_A" "$RUN_B" > /tmp/paired.html
@@ -22,6 +23,7 @@ Local config shape (placeholders, not vendor flags or tool names; do not commit 
 {"command":"/absolute/trusted-vendor-launcher","command_sha256":"<64 hex>","args":["<documented-profile-option>","{dir}"],"isolated_profile_verified":true,"sdk_root":"/absolute/locked-sdk-project","expected":{"name":"<from probe>","version":"<from probe>"},"mapping":{"writeTool":"<observed>","writeField":"<observed>","readTool":"<observed>","readField":"<observed>"}}
 ```
 
+<!-- majordomus:unrun it starts a licensed local NCM installation, which a test machine does not have -->
 ```sh
 node scripts/memory-external-run.mjs probe "$NCM_CFG"
 ```
@@ -32,6 +34,7 @@ Probe starts the pinned process, discovers actual advertised schemas and makes n
 
 Prerequisites: native Majordomus binary supporting `knowledge recall`; clean pinned xmemory dataset; validated NCM config; working, authorised synthesis and judge transport; external/private result directory. Use an externally capped model account: application limits count transport calls, not internal retries or the provider's final bill. Model calls can transmit synthetic questions and recalled content to the configured model provider. Do not use private user data.
 
+<!-- majordomus:unrun it makes paid model calls against a local NCM installation -->
 ```sh
 export MAJORDOMUS_BIN="$(command -v majordomus)"
 node scripts/memory-bench.mjs fetch --dir "$DATASET"
