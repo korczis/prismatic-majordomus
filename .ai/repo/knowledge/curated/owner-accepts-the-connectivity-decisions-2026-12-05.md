@@ -16,7 +16,6 @@ tags:
 provenance:
   origin: authored
   derived_from:
-    - session:4e9a5457-0663-4212-a3b2-02c0b1187ea2
     - file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md
     - file:.ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md
     - file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md
