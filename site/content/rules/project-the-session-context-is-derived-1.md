@@ -1,7 +1,7 @@
 +++
 title = "A working context is derived, not stored"
 description = "A working context is derived, not stored"
-weight = 179
+weight = 180
 [extra]
 kind = "rule"
 slug = "project-the-session-context-is-derived-1"

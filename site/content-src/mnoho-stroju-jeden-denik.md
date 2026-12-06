@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "many-machines-one-journal/"
-source_digest = "560a4c75475d925f32cefd98071a0575cb255bce5ffb9b571cfd8879b743a42e"
+source_digest = "638e5bccb13d4d74e43da2d139100429ec9b00141938d45c90b8c9cac7c405fa"
 related = ["kresla-ne-jmena/", "zabrano-driv-nez-se-stavi/", "session-skonci-prace-ne/", "pochybnost-rozhodne-experiment/"]
 [extra.translations]
 en = "many-machines-one-journal/"
@@ -53,7 +53,7 @@ Review vyžádané na jednom stroji se zodpoví na jiném. Žádost skončí jed
 
 ## Co mesh nedělá
 
-Není to služba zámků se silnou konzistencí: rozdělení sítě (partition) dovolí claimovat oběma stranám a konflikt se pojmenuje až po zacelení. Není to synchronizace souborů, protože zdrojový kód patří gitu. Nic se nešifruje, takže pozorovatel v síti vidí záměry sessions, rozsahy claimů, předměty review a těla publikovaných handoverů propojených peerů, a průchod přes NAT neexistuje. Kompromitovaný důvěryhodný peer může pod vlastní identitou publikovat zavádějící claimy a handovery a věří se jim, dokud s ním nevyprší.
+Není to služba zámků se silnou konzistencí: rozdělení sítě (partition) dovolí claimovat oběma stranám a konflikt se pojmenuje až po zacelení. Není to synchronizace souborů, protože zdrojový kód patří gitu. Nic se nešifruje, takže pozorovatel v síti vidí záměry sessions, rozsahy claimů, předměty review a těla publikovaných handoverů propojených peerů, a průchod přes NAT neexistuje: dva stroje bez cesty k sobě se propojí přes relay `https://` hubu, kterému oba důvěřují; ten nese jejich podepsané rámce a žádný z nich nedokáže zfalšovat. Kompromitovaný důvěryhodný peer může pod vlastní identitou publikovat zavádějící claimy a handovery a věří se jim, dokud s ním nevyprší.
 
 Nic z toho není zapnuté ve výchozím stavu: kostra, ze které nový repozitář začíná, žádnou deklaraci meshe nenese a tenhle repozitář commitnul vlastní ([ADR 0059](@/adrs/adr-0059.md), navržené). ADR 0067 je pořád navržené; pravidlo, které ho nese, je aktivní a blokující a drží ho `scripts/ci/mesh-check`, testy, které propojují samostatné serverové procesy přes TCP, a laboratoř linuxových kontejnerů, která síť dělí a uzly zabíjí.
 

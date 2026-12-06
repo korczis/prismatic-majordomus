@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
+| direct | 243 | 192 | 0 | 51 |
+| http | 227 | 190 | 0 | 37 |
 | mcp | 220 | 184 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 704 | 580 | 0 | 124 |
 
 ## Capabilities
 
@@ -161,6 +161,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.record.write` | mesh | command | — | waived | waived | waived | — |
 | `mesh.records` | mesh | query | — | covered | covered | covered | `every-record`, `live-decisions` |
 | `mesh.register` | mesh | command | — | covered | covered | covered | `refused` |
+| `mesh.relay.answer` | mesh | command | — | covered | — | covered | `malformed` |
+| `mesh.relay.poll` | mesh | command | — | covered | — | covered | `malformed` |
+| `mesh.relay.send` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.release` | mesh | command | — | waived | waived | waived | — |
 | `mesh.review.answer` | mesh | command | — | waived | waived | waived | — |
 | `mesh.review.request` | mesh | command | — | waived | waived | waived | — |

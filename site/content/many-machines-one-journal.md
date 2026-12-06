@@ -57,7 +57,7 @@ A review asked on one machine is answered on another. A request ends in one of t
 
 ## What the mesh does not do
 
-It is not a lock service with strong consistency: a partition lets both sides claim, and the conflict is named after healing. It is not a file synchroniser, because git owns the source. Nothing is encrypted, so an observer on the network sees the session intents, claim scopes, review subjects and published handover bodies of linked peers, and there is no NAT traversal. A compromised trusted peer can publish misleading claims and handovers under its own identity, believed until they expire with it.
+It is not a lock service with strong consistency: a partition lets both sides claim, and the conflict is named after healing. It is not a file synchroniser, because git owns the source. Nothing is encrypted, so an observer on the network sees the session intents, claim scopes, review subjects and published handover bodies of linked peers, and there is no NAT traversal: two machines with no path to each other link through the relay of an `https://` hub both trust, which carries their signed frames and can forge none of them. A compromised trusted peer can publish misleading claims and handovers under its own identity, believed until they expire with it.
 
 None of it is on by default: the skeleton a new repository starts from ships no mesh declaration, and this repository committed its own ([ADR 0059](@/adrs/adr-0059.md), proposed). ADR 0067 is still proposed; the rule that carries it is active and blocking, held by `scripts/ci/mesh-check`, by tests that link separate server processes over TCP, and by a lab of Linux containers that partitions and kills nodes.
 

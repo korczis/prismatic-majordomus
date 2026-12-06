@@ -222,6 +222,15 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
             return;
         }
     };
+    // the relays this runtime polls and dials through, by the paths it may take (I3189)
+    let relay = crate::mesh::hub_relay::relay_for(
+        &config,
+        &identity,
+        &runtime,
+        &endpoints,
+        environment_variable(crate::mesh::hub_relay::PATHS_VARIABLE).as_deref(),
+        Arc::clone(&ctx.mesh),
+    );
     let setup = crate::mesh::cooperation::CooperationSetup {
         identity,
         runtime,
@@ -244,6 +253,9 @@ fn activate_mesh(ctx: &Arc<Context>, version: &str, url: &str, hosting: &MeshHos
             // the store this node serves, if its own file outside the repository declares one,
             // is offered on the journal from the first heartbeat (I2671)
             cooperation.serve_build_cache_from(crate::mesh::build_cache::offer::node_file());
+            if let Some((client, direct)) = relay {
+                cooperation.use_relay(client, direct);
+            }
             cooperation.start();
             ctx.mesh.attach_cooperation(cooperation);
         }

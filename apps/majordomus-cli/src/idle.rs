@@ -60,10 +60,13 @@ pub const PROBE_HEADER: &str = "X-Majordomus-Probe";
 
 /// The paths of the mesh's runtime-to-runtime transport: a link's hello and sync, and a
 /// registration with a rendezvous hub. Only other runtimes send these.
-const MESH_TRANSPORT: [&str; 3] = [
+const MESH_TRANSPORT: [&str; 6] = [
     crate::mesh::link::HELLO_PATH,
     crate::mesh::link::SYNC_PATH,
     crate::mesh::rendezvous::REGISTER_PATH,
+    crate::mesh::hub_relay::RELAY_SEND_PATH,
+    crate::mesh::hub_relay::RELAY_POLL_PATH,
+    crate::mesh::hub_relay::RELAY_ANSWER_PATH,
 ];
 
 /// Whether an HTTP request is a client using this server, or another Majordomus process
@@ -71,7 +74,8 @@ const MESH_TRANSPORT: [&str; 3] = [
 ///
 /// Machine traffic, and nothing else, is:
 ///
-/// - the mesh transport: `POST /api/v1/mesh/link/hello`, `.../link/sync`, `/api/v1/mesh/register`;
+/// - the mesh transport: `POST /api/v1/mesh/link/hello`, `.../link/sync`, `/api/v1/mesh/register`,
+///   and a relay's `.../relay/send`, `.../relay/poll` and `.../relay/answer`;
 /// - a probe: `GET` or `HEAD /` carrying [`PROBE_HEADER`];
 /// - a sibling's board gather: `GET /api/v1/peers?checkouts=this`, the one question a server
 ///   asks another checkout's server for its own board.

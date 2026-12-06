@@ -1259,7 +1259,7 @@ fn render_peers(v: &Value) -> String {
                 s(r, "liveness"),
                 version_and_follow(r),
                 if link.is_object() {
-                    format!(" link {}", s(link, "state"))
+                    format!(" link {}{}", s(link, "state"), via_relay(link))
                 } else {
                     String::new()
                 },
@@ -1290,6 +1290,15 @@ fn render_peers(v: &Value) -> String {
     out
 }
 
+/// ` via relay <hub>` for a link a relay carries, nothing for a direct one: every surface says
+/// which path a link took (I3189).
+fn via_relay(link: &Value) -> String {
+    match link["relay"].as_str() {
+        Some(hub) if link["path"] == json!("relay") => format!(" via relay {hub}"),
+        _ => String::new(),
+    }
+}
+
 fn render_peer(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
@@ -1307,8 +1316,9 @@ fn render_peer(v: &Value) -> String {
     let link = &r["link"];
     if link.is_object() {
         out.push_str(&format!(
-            "link       {} (out {}, in {}) protocol {} handshakes {} reconnects {} restarts {} failures {}\n",
+            "link       {}{} (out {}, in {}) protocol {} handshakes {} reconnects {} restarts {} failures {}\n",
             s(link, "state"),
+            via_relay(link),
             link["outbound"],
             link["inbound"],
             link["protocol"],
@@ -2246,6 +2256,42 @@ mod tests {
         assert!(
             text.ends_with("session  codex closed [s-9]"),
             "a session with no intent prints no dash:\n{text}"
+        );
+    }
+
+    /// A link a relay carries says so, and through which hub, on both renderings (I3189);
+    /// a direct one, or one whose path is not relay, says nothing more.
+    #[test]
+    fn a_relayed_link_says_via_which_relay() {
+        let relayed =
+            json!({"state": "connected", "path": "relay", "relay": "https://hub.example"});
+        assert_eq!(via_relay(&relayed), " via relay https://hub.example");
+        assert_eq!(
+            via_relay(&json!({"state": "connected", "path": "direct"})),
+            ""
+        );
+        assert_eq!(
+            via_relay(&json!({"path": "direct", "relay": "https://hub.example"})),
+            ""
+        );
+        let text = render_peer(&json!({
+            "found": true,
+            "machine": "builder",
+            "runtime": {
+                "runtime": runtime_key(NODE_B, "0000000000000002"),
+                "liveness": "live",
+                "link": {
+                    "state": "connected", "outbound": true, "inbound": false, "protocol": 1,
+                    "handshakes": 1, "reconnects": 0, "restarts": 0, "failures": 0,
+                    "path": "relay", "relay": "https://hub.example",
+                },
+                "sessions": [],
+            },
+            "refused": [],
+        }));
+        assert!(
+            text.contains("link       connected via relay https://hub.example (out true"),
+            "{text}"
         );
     }
 

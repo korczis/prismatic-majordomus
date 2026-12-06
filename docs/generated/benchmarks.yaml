@@ -6,14 +6,14 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.5.0
 coverage:
   - scope: direct
-    required: 240
-    covered: 189
+    required: 243
+    covered: 192
     missing: 0
     waived: 51
     inapplicable: 0
   - scope: http
-    required: 224
-    covered: 187
+    required: 227
+    covered: 190
     missing: 0
     waived: 37
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 698
-    covered: 574
+    required: 704
+    covered: 580
     missing: 0
     waived: 124
     inapplicable: 0
@@ -1320,6 +1320,33 @@ capabilities:
     http: covered
     cases:
       - refused
+  - id: mesh.relay.answer
+    module: mesh
+    kind: command
+    cache: "—"
+    direct: covered
+    mcp: none
+    http: covered
+    cases:
+      - malformed
+  - id: mesh.relay.poll
+    module: mesh
+    kind: command
+    cache: "—"
+    direct: covered
+    mcp: none
+    http: covered
+    cases:
+      - malformed
+  - id: mesh.relay.send
+    module: mesh
+    kind: command
+    cache: "—"
+    direct: covered
+    mcp: none
+    http: covered
+    cases:
+      - malformed
   - id: mesh.release
     module: mesh
     kind: command

@@ -68,6 +68,9 @@ RS
     > "$C/mesh/journal.rs"
   printf 'version: 1\nfields:\n  EventBody.SessionClosed.session: clear\n' \
     > "$F/.ai/repo/ci/mesh-event-fields.yaml"
+  # and the relay signs with a node key once, under its own domains (I3189; case 3051 drives it)
+  printf 'pub fn sign_relay(id: &Id, body: &[u8]) -> Sig {\n    id.sign(body)\n}\n' \
+    > "$C/mesh/hub_relay.rs"
   printf '%s' "$F"
 }
 

@@ -1348,6 +1348,33 @@
         "status": "command"
       },
       {
+        "id": "capability:mesh.relay.answer",
+        "kind": "capability",
+        "label": "mesh.relay.answer",
+        "summary": "Reply to a frame this relay carried",
+        "route": "/cockpit/capabilities/mesh.relay.answer",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.relay.poll",
+        "kind": "capability",
+        "label": "mesh.relay.poll",
+        "summary": "Poll a runtime's mailbox at this relay",
+        "route": "/cockpit/capabilities/mesh.relay.poll",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.relay.send",
+        "kind": "capability",
+        "label": "mesh.relay.send",
+        "summary": "Carry a link frame to a runtime through this relay",
+        "route": "/cockpit/capabilities/mesh.relay.send",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:mesh.release",
         "kind": "capability",
         "label": "mesh.release",
@@ -23201,7 +23228,7 @@
             "A DHT, custom consensus or coordinator election before a two-node NAT test passes",
             "Browser-to-browser gossip"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-12-06"
         }
       },
       {
@@ -55226,7 +55253,6 @@
         "source": ".ai/repo/project/issues/I3189.yaml",
         "facts": {
           "created_at": "2026-10-18",
-          "current_state": "Verified: rendezvous hubs register and answer lookups; nothing relays.",
           "depends_on": [
             "I3187"
           ],
@@ -55257,7 +55283,7 @@
             "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
           ],
           "slug": "a-hub-relays-a-link",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-06",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib mesh::rendezvous",
@@ -106590,6 +106616,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-relay-carries-what-it-cannot-forge@1",
+        "kind": "rule",
+        "label": "project.a-relay-carries-what-it-cannot-forge@1",
+        "summary": "A relay carries link frames it cannot forge, for trusted keys only, within declared bounds, and every surface says a link took it",
+        "route": "/cockpit/objects/rule/project-a-relay-carries-what-it-cannot-forge-1",
+        "source": ".ai/repo/rules/project/a-relay-carries-what-it-cannot-forge.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.mesh-cooperation-is-authenticated@2"
+          ],
+          "tags": [
+            "mesh",
+            "security",
+            "cooperation",
+            "relay"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-session-joins-the-cluster-before-it-works@1",
         "kind": "rule",
         "label": "project.a-session-joins-the-cluster-before-it-works@1",
@@ -125857,6 +125904,36 @@
       {
         "source": "capability:mesh.register",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.answer",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.answer",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.poll",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.poll",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.send",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.relay.send",
+        "target": "projection:http",
         "kind": "projects"
       },
       {
@@ -167325,6 +167402,16 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.a-relay-carries-what-it-cannot-forge@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-relay-carries-what-it-cannot-forge@1",
+        "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.a-session-joins-the-cluster-before-it-works@1",
         "target": "kind:rule",
         "kind": "is_a"
@@ -176876,6 +176963,21 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.relay.answer",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.relay.poll",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.relay.send",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.release",
         "kind": "composes"
       },
@@ -177366,8 +177468,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4774,
-      "edges": 10781,
+      "nodes": 4778,
+      "edges": 10792,
       "acyclic": false,
       "truncated": false
     }

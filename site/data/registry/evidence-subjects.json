@@ -754,6 +754,21 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.relay.answer",
+      "path": "/evidence/capabilities/mesh-relay-answer/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.relay.poll",
+      "path": "/evidence/capabilities/mesh-relay-poll/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.relay.send",
+      "path": "/evidence/capabilities/mesh-relay-send/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.release",
       "path": "/evidence/capabilities/mesh-release/"
     },
@@ -5922,6 +5937,36 @@
       "kind": "capability",
       "id": "mesh.register",
       "page": "/evidence/capabilities/mesh-register/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.relay.answer": {
+      "kind": "capability",
+      "id": "mesh.relay.answer",
+      "page": "/evidence/capabilities/mesh-relay-answer/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.relay.poll": {
+      "kind": "capability",
+      "id": "mesh.relay.poll",
+      "page": "/evidence/capabilities/mesh-relay-poll/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.relay.send": {
+      "kind": "capability",
+      "id": "mesh.relay.send",
+      "page": "/evidence/capabilities/mesh-relay-send/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -25779,6 +25824,29 @@
         }
       ],
       "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.a-relay-carries-what-it-cannot-forge": {
+      "kind": "rule",
+      "id": "project.a-relay-carries-what-it-cannot-forge",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "crate:mesh_relay",
+          "path": "apps/majordomus-cli/tests/mesh_relay.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/mesh_relay.rs",
+            ".ai/repo/rules/project/a-relay-carries-what-it-cannot-forge.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/ci/mesh-check"
+      ],
       "findings": []
     },
     "rule:project.a-session-joins-the-cluster-before-it-works": {

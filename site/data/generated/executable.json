@@ -2545,6 +2545,57 @@
       "tool": "majordomus_mesh_register"
     },
     {
+      "api_anchor": "/docs/api/mesh/#op-mesh-relay-answer",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.relay.answer",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-relay-answer/",
+      "slug": "mesh-relay-answer",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Reply to a frame this relay carried",
+      "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/mesh/#op-mesh-relay-poll",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.relay.poll",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-relay-poll/",
+      "slug": "mesh-relay-poll",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Poll a runtime's mailbox at this relay",
+      "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/mesh/#op-mesh-relay-send",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.relay.send",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-relay-send/",
+      "slug": "mesh-relay-send",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Carry a link frame to a runtime through this relay",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/mesh/#op-mesh-release",
       "claims": [],
       "cli": null,
@@ -4887,7 +4938,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 243,
     "claims": 93,
     "modules": 63
   },
@@ -6013,6 +6064,21 @@
           "id": "mesh.register",
           "route": "/registry/capabilities/mesh-register/",
           "slug": "mesh-register"
+        },
+        {
+          "id": "mesh.relay.answer",
+          "route": "/registry/capabilities/mesh-relay-answer/",
+          "slug": "mesh-relay-answer"
+        },
+        {
+          "id": "mesh.relay.poll",
+          "route": "/registry/capabilities/mesh-relay-poll/",
+          "slug": "mesh-relay-poll"
+        },
+        {
+          "id": "mesh.relay.send",
+          "route": "/registry/capabilities/mesh-relay-send/",
+          "slug": "mesh-relay-send"
         },
         {
           "id": "mesh.release",
