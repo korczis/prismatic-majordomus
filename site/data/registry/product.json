@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "47728648fb8decc9c49c229bd58c89aa912f61b92d5b9dd3471ad775a380be37",
+  "fingerprint": "810271717cf18bb4e49ad1241f592d8cf34c18aa628bb8f1331cbc8b04a6b45e",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7633,7 +7633,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 173
+          "objects": 174
         },
         {
           "name": "knowledge",
@@ -7914,11 +7914,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 783,
+        "mcp_resources": 784,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 780,
+        "objects": 781,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8153,7 +8153,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 194
+          "objects": 195
         }
       ],
       "rule_refs": [
@@ -8529,11 +8529,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 196,
+        "mcp_resources": 197,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 194,
+        "objects": 195,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -13821,7 +13821,7 @@
         },
         {
           "name": "issue",
-          "objects": 1425
+          "objects": 1433
         },
         {
           "name": "intent",
@@ -14031,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1649,
+        "mcp_resources": 1657,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1646,
+        "objects": 1654,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17888,7 +17888,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (173)",
+        "title": "adr (174)",
         "features": [
           "knowledge"
         ]
@@ -17993,7 +17993,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1425)",
+        "title": "issue (1433)",
         "features": [
           "planning"
         ]
@@ -18056,7 +18056,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (194)",
+        "title": "rule (195)",
         "features": [
           "doctrine"
         ]
@@ -19053,19 +19053,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4293,
+    "capabilities": 4304,
     "builtin": 241,
-    "declarative": 4052,
+    "declarative": 4063,
     "modules": 63,
     "mcp_tools": 221,
-    "mcp_resources": 4110,
+    "mcp_resources": 4121,
     "http_routes": 225,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4052,
+    "objects": 4063,
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -19082,7 +19082,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 49,
-      "issue": 1425,
+      "issue": 1433,
       "knowledge": 243,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -19091,12 +19091,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 194,
+      "rule": 195,
       "scope": 1,
       "session": 95,
       "skill": 12,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
