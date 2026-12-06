@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "47440f74595214ae61dbe60cecf1842803e197432f4c1bfbfbee8e791b901c9b",
+  "fingerprint": "6f0169257f995a1c7c6cded0150cc4585330affe77ac49d51ce98c156530ea73",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7632,7 +7632,7 @@
         },
         {
           "name": "document",
-          "objects": 365
+          "objects": 366
         }
       ],
       "rule_refs": [
@@ -7905,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 782,
+        "mcp_resources": 783,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 779,
+        "objects": 780,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13794,7 +13794,7 @@
         },
         {
           "name": "issue",
-          "objects": 1413
+          "objects": 1414
         },
         {
           "name": "intent",
@@ -14004,11 +14004,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1636,
+        "mcp_resources": 1637,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1633,
+        "objects": 1634,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17966,7 +17966,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1413)",
+        "title": "issue (1414)",
         "features": [
           "planning"
         ]
@@ -19026,17 +19026,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4277,
+    "capabilities": 4279,
     "builtin": 240,
-    "declarative": 4037,
+    "declarative": 4039,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4095,
+    "mcp_resources": 4097,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4037,
+    "objects": 4039,
     "by_kind": {
       "adr": 172,
       "application": 5,
@@ -19049,13 +19049,13 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 365,
+      "document": 366,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1413,
+      "issue": 1414,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,

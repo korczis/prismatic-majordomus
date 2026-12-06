@@ -17998,6 +17998,14 @@
         "source": "docs/MEMORY-BENCHMARK.md"
       },
       {
+        "id": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "kind": "document",
+        "label": "docs/MEMORY-PAIRED-REPLAY.md",
+        "summary": "Compare BioCortex NCM and Majordomus on the same questions",
+        "route": "/cockpit/objects/document/docs-memory-paired-replay-md",
+        "source": "docs/MEMORY-PAIRED-REPLAY.md"
+      },
+      {
         "id": "majordomus://document/docs/MESH.md",
         "kind": "document",
         "label": "docs/MESH.md",
@@ -89929,6 +89937,55 @@
         }
       },
       {
+        "id": "majordomus://issue/I5086",
+        "kind": "issue",
+        "label": "I5086",
+        "summary": "A paired memory job is verified from its own files, and its launch is capped in calls and dollars",
+        "route": "/cockpit/objects/issue/i5086",
+        "source": ".ai/repo/project/issues/I5086.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "4939_the_memory_benchmark_reports_only_recorded_runs"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "The first live pair with NCM and any paid model call (blocked on the NCM installation and on a native build with knowledge recall)",
+            "The independent, pre-frozen holdout set and the predeclared multi-run analysis with uncertainty (the methodology slice)",
+            "The local Cockpit, the CLI, API and MCP projections of plan, status, compare and replay, and the browser drilldown (the UX/DX slice)",
+            "Changing the recorded format of raw runs, including usage.cost_usd, which still records 0 when the CLI reports no cost"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5086.yaml",
+            "scripts/memory-external-run.mjs",
+            "scripts/lib/memory-bench/paired-job.mjs",
+            "scripts/lib/memory-bench/paired-verify.mjs",
+            "scripts/lib/memory-bench/paired-verify.test.mjs",
+            "scripts/lib/memory-bench/budget.mjs",
+            "scripts/lib/memory-bench/llm.mjs",
+            "scripts/lib/memory-bench/run.mjs",
+            "scripts/lib/memory-bench/external-mcp.mjs",
+            "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+            "docs/MEMORY-PAIRED-REPLAY.md",
+            "docs/README.md"
+          ],
+          "serves": [
+            "a-claim-stands-only-on-its-evidence#public-text-true"
+          ],
+          "slug": "a-paired-memory-job-is-verified",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs scripts/lib/memory-bench/paired-verify.test.mjs",
+            "bash test/run.sh 4939_the_memory_benchmark_reports_only_recorded_runs",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -141338,6 +141395,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/MESH.md",
         "target": "kind:document",
         "kind": "is_a"
@@ -163318,6 +163380,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5086",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5086",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176584,8 +176656,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4762,
-      "edges": 10742,
+      "nodes": 4764,
+      "edges": 10745,
       "acyclic": false,
       "truncated": false
     }

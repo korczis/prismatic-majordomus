@@ -12,6 +12,14 @@ import { readCounts, strictMatch } from './metrics.mjs';
 
 export const RUN_SCHEMA = 'memory-bench-run/v1';
 
+// A run's id: when it started, which adapter, and a digest of both with the suite and the
+// number of reads, so a verifier can derive it again from the record it names.
+export function runIdOf(suite, adapterName, startedAt, readCount) {
+  const digest = createHash('sha256')
+    .update(`${suite}|${adapterName}|${startedAt}|${readCount}`).digest('hex').slice(0, 8);
+  return `${startedAt.slice(0, 19).replace(/[-:T]/g, '')}-${adapterName}-${digest}`;
+}
+
 async function replay(scenario, adapter, log) {
   const session = await adapter.open(scenario);
   const writes = [];
@@ -113,11 +121,9 @@ export async function runSuite({
 
   for (const r of reads) delete r.memory_texts;
   const finishedAt = new Date().toISOString();
-  const digest = createHash('sha256')
-    .update(`${suite}|${adapter.name}|${startedAt}|${reads.length}`).digest('hex').slice(0, 8);
   return {
     schema: RUN_SCHEMA,
-    run_id: `${startedAt.slice(0, 19).replace(/[-:T]/g, '')}-${adapter.name}-${digest}`,
+    run_id: runIdOf(suite, adapter.name, startedAt, reads.length),
     started_at: startedAt,
     finished_at: finishedAt,
     suite,

@@ -11,8 +11,12 @@ mj_runs node || {
   [ -z "${CI:-}" ] || { echo "    node is required on CI: the memory benchmark suite cannot run"; exit 1; }
   skip "$(mj_runs_why node)"; }
 
-# The external-provider contract never needs a vendor installation or a billed model.
-(cd "$ROOT" && node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs) || exit 1
+# The external-provider contract never needs a vendor installation or a billed model, and
+# neither do the paired job's negative tests: `verify` refuses forged, incomplete or mixed
+# evidence and private data, and the budget refuses an unauthorised or unpriced launch
+# (docs/MEMORY-PAIRED-REPLAY.md).
+(cd "$ROOT" && node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs \
+  scripts/lib/memory-bench/paired-verify.test.mjs) || exit 1
 
 out="$(cd "$ROOT" && node --test --test-reporter=tap scripts/lib/memory-bench/memory-bench.test.mjs 2>&1)" \
   || { printf '%s\n' "$out" | grep -E '^not ok|# (pass|fail|skip)|Error|expected|actual' | head -40; exit 1; }
@@ -53,6 +57,12 @@ if git ls-remote --exit-code https://github.com/xmemory-ai/datasets HEAD >/dev/n
   node "$bench" fetch --dir "$ds" >"$work/fetch.out" 2>&1 || { cat "$work/fetch.out"; exit 1; }
   grep -q '^end_to_end: 4 scenario(s), 52 write(s), 109 read(s)$' "$work/fetch.out" \
     || { cat "$work/fetch.out"; echo "    the pinned dataset does not hold the published counts"; exit 1; }
+  # verify recomputes a paired job's questions, scenarios and prompts from the clone's bytes
+  out="$(cd "$ROOT" && MEMORY_BENCH_DATASET="$ds" node --test --test-reporter=tap \
+    --test-name-pattern='pinned dataset' scripts/lib/memory-bench/paired-verify.test.mjs 2>&1)" \
+    || { printf '%s\n' "$out" | tail -20; exit 1; }
+  printf '%s\n' "$out" | grep -qE '^# pass 1$' && printf '%s\n' "$out" | grep -qE '^# skipped 0$' \
+    || { printf '%s\n' "$out" | tail -20; echo "    verify did not recompute a job from the pinned dataset"; exit 1; }
   node "$bench" run --suite end_to_end --adapter bm25 --llm fake --only corporate \
     --dataset "$ds" --out "$work/fake/runs" >"$work/run.out" 2>&1 || { cat "$work/run.out"; exit 1; }
   ls "$work/fake/runs/end_to_end/"*.json >/dev/null 2>&1 || { echo "    the run wrote no record"; exit 1; }

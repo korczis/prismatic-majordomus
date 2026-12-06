@@ -1,0 +1,46 @@
+id: I5086
+milestone: a-claim-stands-only-on-its-evidence
+title: "A paired memory job is verified from its own files, and its launch is capped in calls and dollars"
+slug: a-paired-memory-job-is-verified
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/memory-external-run.mjs gains `verify JOB_DIR...`. It recomputes every hash a paired Majordomus x BioCortex NCM job records: code from the runner's commit, the scenarios, questions and prompts, the price table, the plan, the raw files and the receipt. It binds each raw run to the frozen plan question by question, renders the pair views again byte for byte, and recomputes counts and pooled micro-F1 from per-question records. It exits 0 only when everything holds, else 4 with one finding per line. A dollar cap (MEMORY_BENCH_MAX_USD) stands beside the call cap. Both are frozen in the plan with a per-call price table derived from committed runs, checked before every attempt (retries included), and an unknown price is `unknown`, never 0."
+why: "The mission brief for the first live Majordomus x NCM comparison (sections 3 and 5) asks for a verify that recomputes hashes and aggregates, binds results to the plan, and detects missing repeats, forged source data and incomplete or reused runs. It also asks for negative CI tests: fake run, missing provider, mixed units, datasets or methodology years, other questions or references, a swapped prompt, incomplete counts, future-data leakage, a removed failure, an altered file or receipt, swapped players, XSS in an answer, publication of private data, and an unauthorised launch. The preflight of 2026-12-05 on pull request 3491 (head 33d661d268f0) found no verify command. It found that the call cap ignored the transport's internal retries (up to three CLI runs per counted call), that there was no dollar ceiling, that an unknown cost was recorded as 0, that a launch read the launcher configuration before checking MEMORY_BENCH_ALLOW_MODEL_CALLS, and that a planned question deleted from both raw runs went undetected."
+current_state: "Pull request 3491 writes plan.json, raw runs, pair-N.json, pair-N.html and receipt.json, and its 13 contract tests cover the pair comparison and the shared byte cap. NCM is not installed on this Mac (BLOCKED_EXTERNAL), and the installed majordomus 1.5.0 has no `knowledge recall`, so no live pair exists to verify."
+desired_state: "The plan also freezes the question inventory (chronology plus hashes of each question and reference), the players, the scenarios, the code digest, the context unit and the budget. scripts/lib/memory-bench/paired-job.mjs owns the job's files for the runner and the verifier; paired-verify.mjs verifies them; budget.mjs derives prices and enforces both caps through claudeTransport. scripts/lib/memory-bench/paired-verify.test.mjs holds the negative tests on synthetic jobs built from a committed run, with no network, model or key; case 4939 runs them, and runs the dataset recomputation when the pinned dataset is reachable. docs/MEMORY-PAIRED-REPLAY.md documents verify and the dollar cap."
+scope:
+  - ".ai/repo/project/issues/I5086.yaml"
+  - "scripts/memory-external-run.mjs"
+  - "scripts/lib/memory-bench/paired-job.mjs"
+  - "scripts/lib/memory-bench/paired-verify.mjs"
+  - "scripts/lib/memory-bench/paired-verify.test.mjs"
+  - "scripts/lib/memory-bench/budget.mjs"
+  - "scripts/lib/memory-bench/llm.mjs"
+  - "scripts/lib/memory-bench/run.mjs"
+  - "scripts/lib/memory-bench/external-mcp.mjs"
+  - "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+  - "docs/MEMORY-PAIRED-REPLAY.md"
+  - "docs/README.md"
+non_scope:
+  - "The first live pair with NCM and any paid model call (blocked on the NCM installation and on a native build with knowledge recall)"
+  - "The independent, pre-frozen holdout set and the predeclared multi-run analysis with uncertainty (the methodology slice)"
+  - "The local Cockpit, the CLI, API and MCP projections of plan, status, compare and replay, and the browser drilldown (the UX/DX slice)"
+  - "Changing the recorded format of raw runs, including usage.cost_usd, which still records 0 when the CLI reports no cost"
+depends_on: []
+acceptance_criteria:
+  - "verify exits 0 on an untouched job and prints micro precision, recall and F1 pooled from per-question counts, with exact answers counted against every planned question"
+  - "verify exits 4 with one finding per line for each of: a fake run, a missing provider or repeat, mixed units, datasets or methodology versions, a changed question or reference, a swapped prompt, an incomplete job or counts that do not derive from the verdict, future-data leakage, a removed failure, an altered raw file, receipt or pair view, swapped players, a reused or duplicated run id, and private data in a projection"
+  - "A launch without MEMORY_BENCH_ALLOW_MODEL_CALLS=1, or with an invalid call or dollar cap, is refused before any configuration is read or any directory is written"
+  - "Every transport attempt, retries included, counts against the call cap and the dollar cap before it starts; with a dollar cap set an unpriced model is refused; an unreported cost is recorded as unknown in the receipt's ledger"
+  - "Case 4939 runs the new tests next to the 13 existing ones, without keys"
+validation:
+  - "node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs scripts/lib/memory-bench/paired-verify.test.mjs"
+  - "bash test/run.sh 4939_the_memory_benchmark_reports_only_recorded_runs"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "4939_the_memory_benchmark_reports_only_recorded_runs"
+serves:
+  - "a-claim-stands-only-on-its-evidence#public-text-true"
+created_at: 2026-12-05
+updated_at: 2026-12-05
