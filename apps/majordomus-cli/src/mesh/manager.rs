@@ -794,7 +794,7 @@ impl MeshRuntime {
 
     /// Advertise `cap`, or stop, from this node's next envelope on ([`Beacon::set_cap`]). Does
     /// nothing while the mesh is not active.
-    pub fn set_capability(&self, cap: &str, on: bool) {
+    pub(crate) fn set_capability(&self, cap: &str, on: bool) {
         if let Some(active) = self.state.lock().expect("mesh state").as_ref() {
             active.beacon.set_cap(cap, on);
         }
@@ -818,7 +818,7 @@ impl MeshRuntime {
     }
 
     /// Carry a frame to the runtime it names, through this node's relay (`mesh.relay.send`).
-    pub fn relay_send(&self, request: &RelaySend) -> RelaySendAnswer {
+    pub(crate) fn relay_send(&self, request: &RelaySend) -> RelaySendAnswer {
         match self.relay_allow() {
             Some(allow) => self.relay.send(request, &allow),
             None => RelaySendAnswer {
@@ -829,7 +829,7 @@ impl MeshRuntime {
     }
 
     /// Answer a runtime's poll of its mailbox at this node's relay (`mesh.relay.poll`).
-    pub fn relay_poll(&self, poll: &Signed) -> RelayPollAnswer {
+    pub(crate) fn relay_poll(&self, poll: &Signed) -> RelayPollAnswer {
         match self.relay_allow() {
             Some(allow) => self.relay.poll(poll, &allow),
             None => RelayPollAnswer {
@@ -840,7 +840,7 @@ impl MeshRuntime {
     }
 
     /// Hand a runtime's reply to the sender waiting on it (`mesh.relay.answer`).
-    pub fn relay_answer(&self, answer: &Signed) -> RelayAck {
+    pub(crate) fn relay_answer(&self, answer: &Signed) -> RelayAck {
         match self.relay_allow() {
             Some(allow) => self.relay.answer(answer, &allow),
             None => RelayAck {

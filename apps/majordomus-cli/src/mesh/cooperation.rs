@@ -3169,6 +3169,38 @@ impl Cooperation {
     /// [`Cooperation::start`] on, answers what it is handed through the link's own handlers,
     /// and dials a runtime that advertises [`RELAY_CAPABILITY`] through them when no direct
     /// path does. `direct: false` keeps it off other machines' own addresses altogether.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::*;
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::{LinkReply, LinkTransport, Signed};
+    /// # use majordomus_cli::mesh::registry::MeshRegistry;
+    /// # use majordomus_cli::mesh::repository::{of_root_commits, runtime_id};
+    /// # use majordomus_cli::mesh::trust::TrustPolicy;
+    /// # struct Nowhere;
+    /// # impl LinkTransport for Nowhere {
+    /// #   fn post(&self, e: &str, _: &str, _: &Signed) -> Result<LinkReply, String> {
+    /// #     Err(format!("{e}: nobody there")) } }
+    /// # let identity = Arc::new(NodeIdentity::ephemeral().unwrap());
+    /// # let c = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::clone(&identity), runtime: runtime_id("b:1"),
+    /// #     repository: of_root_commits(&["root".into()]), endpoints: vec!["b:1".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] }, journal_path: None,
+    /// #     registry: Arc::new(MeshRegistry::new()), transport: Arc::new(Nowhere), board: None,
+    /// #     checkout: CheckoutFacts::default() }).unwrap();
+    /// use majordomus_cli::mesh::hub_relay::{HttpRelayNet, RelayClient, RelayClientState};
+    ///
+    /// assert!(c.relay_status().is_empty(), "no relay until one is given");
+    /// let client = RelayClient::new(Arc::clone(&identity), &runtime_id("b:1"),
+    ///     vec!["https://hub.example".into()], Arc::new(HttpRelayNet), None);
+    /// c.use_relay(Arc::new(client), true);
+    /// let relays = c.relay_status();
+    /// assert_eq!(relays[0].hub, "https://hub.example");
+    /// assert_eq!(relays[0].state, RelayClientState::Connecting, "it has not polled yet");
+    /// ```
     pub fn use_relay(&self, client: Arc<RelayClient>, direct: bool) {
         client.set_dialable(direct && !super::address::loopback_only(&self.card.endpoints));
         *self.relay.lock().expect("cooperation relay") = Some(Relaying { client, direct });
@@ -3179,6 +3211,38 @@ impl Cooperation {
     }
 
     /// Every relay this runtime uses, as it stands with each: what `mesh doctor` reports.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::*;
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::{LinkReply, LinkTransport, Signed};
+    /// # use majordomus_cli::mesh::registry::MeshRegistry;
+    /// # use majordomus_cli::mesh::repository::{of_root_commits, runtime_id};
+    /// # use majordomus_cli::mesh::trust::TrustPolicy;
+    /// # struct Nowhere;
+    /// # impl LinkTransport for Nowhere {
+    /// #   fn post(&self, e: &str, _: &str, _: &Signed) -> Result<LinkReply, String> {
+    /// #     Err(format!("{e}: nobody there")) } }
+    /// # let identity = Arc::new(NodeIdentity::ephemeral().unwrap());
+    /// # let c = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::clone(&identity), runtime: runtime_id("b:1"),
+    /// #     repository: of_root_commits(&["root".into()]), endpoints: vec!["b:1".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] }, journal_path: None,
+    /// #     registry: Arc::new(MeshRegistry::new()), transport: Arc::new(Nowhere), board: None,
+    /// #     checkout: CheckoutFacts::default() }).unwrap();
+    /// use majordomus_cli::mesh::hub_relay::{HttpRelayNet, RelayClient, RelayClientState};
+    ///
+    /// assert!(c.relay_status().is_empty(), "no relay until one is given");
+    /// let client = RelayClient::new(Arc::clone(&identity), &runtime_id("b:1"),
+    ///     vec!["https://hub.example".into()], Arc::new(HttpRelayNet), None);
+    /// c.use_relay(Arc::new(client), true);
+    /// let relays = c.relay_status();
+    /// assert_eq!(relays[0].hub, "https://hub.example");
+    /// assert_eq!(relays[0].state, RelayClientState::Connecting, "it has not polled yet");
+    /// ```
     pub fn relay_status(&self) -> Vec<RelayHubLink> {
         self.relaying()
             .map(|r| r.client.status())
@@ -3199,6 +3263,41 @@ impl Cooperation {
     /// Answer a frame a relay handed this runtime: a hello or a sync round, through the same
     /// handlers and checks as one that arrived on this runtime's own socket, the link it
     /// touches marked as reached through `hub`.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::*;
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::{LinkReply, LinkTransport, Signed};
+    /// # use majordomus_cli::mesh::registry::MeshRegistry;
+    /// # use majordomus_cli::mesh::repository::{of_root_commits, runtime_id};
+    /// # use majordomus_cli::mesh::trust::TrustPolicy;
+    /// # struct Nowhere;
+    /// # impl LinkTransport for Nowhere {
+    /// #   fn post(&self, e: &str, _: &str, _: &Signed) -> Result<LinkReply, String> {
+    /// #     Err(format!("{e}: nobody there")) } }
+    /// # let identity = Arc::new(NodeIdentity::ephemeral().unwrap());
+    /// # let c = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::clone(&identity), runtime: runtime_id("b:1"),
+    /// #     repository: of_root_commits(&["root".into()]), endpoints: vec!["b:1".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] }, journal_path: None,
+    /// #     registry: Arc::new(MeshRegistry::new()), transport: Arc::new(Nowhere), board: None,
+    /// #     checkout: CheckoutFacts::default() }).unwrap();
+    /// use majordomus_cli::mesh::hub_relay::RelayFrame;
+    /// use majordomus_cli::mesh::link::{RefusalCode, SYNC_PATH};
+    ///
+    /// let frame = |path: &str| RelayFrame {
+    ///     id: "f".into(), from: String::new(), path: path.into(),
+    ///     message: Signed { body: serde_json::json!({"link": "nope"}), sig: String::new() },
+    /// };
+    /// let stray = c.accept_relayed("https://hub.example", &frame("/api/v1/journal"));
+    /// assert_eq!(stray.refusal.unwrap().code, RefusalCode::Malformed, "not a link route");
+    /// // a sync round of a link nobody opened: refused exactly as on this runtime's own socket
+    /// assert!(c.accept_relayed("https://hub.example", &frame(SYNC_PATH)).refusal.is_some());
+    /// assert!(c.peers().is_empty());
+    /// ```
     pub fn accept_relayed(&self, hub: &str, frame: &RelayFrame) -> LinkReply {
         match frame.path.as_str() {
             HELLO_PATH => self.accept_hello_via(&frame.message, Some(hub)),

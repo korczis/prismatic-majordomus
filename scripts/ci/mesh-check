@@ -252,10 +252,10 @@ if [ ! -f "$root/$relay" ]; then
   finding "$relay is missing — the relay this check holds to signing nothing it carries is gone, so the rule project.a-relay-carries-what-it-cannot-forge names nothing"
 else
   relay_code="$(awk '/^#\[cfg\(test\)\]/ { exit } { print }' "$root/$relay" | grep -vE '^[[:space:]]*//' || true)"
-  if printf '%s\n' "$relay_code" | grep -qE '(^|[^a-z_.])sign\('; then
+  if grep -qE '(^|[^a-z_.])sign\(' <<<"$relay_code"; then
     finding "$relay calls the link module's sign — a relay carries frames its senders signed and signs none of them"
   fi
-  relay_signs="$(printf '%s\n' "$relay_code" | grep -cE '\.sign\(' || true)"
+  relay_signs="$(grep -cE '\.sign\(' <<<"$relay_code" || true)"
   if [ "$relay_signs" != "1" ]; then
     finding "$relay signs with a node key $relay_signs time(s) outside its tests — exactly once, inside sign_relay, under the relay's own domains"
   fi

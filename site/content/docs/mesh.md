@@ -324,14 +324,19 @@ polls it, and a dialer that cannot reach that runtime posts its link frames to t
 hands them to the next poll and carries the reply back. Everything travels as an HTTPS request
 the client opens, so it passes an HTTP-only ingress such as Gigalixir's.
 
-```text
- dialer A                       hub (https)                      answerer B (undialable)
-    |                               |  <-- POST relay/poll (signed) --  |  mailbox opens
-    | -- POST relay/send {hello} -->|                                   |
-    |        (waits ≤ 15 s)         | --- frames: [hello] ------------> |  accept_hello
-    |                               | <-- POST relay/answer {welcome} - |  (signed by B)
-    | <-- reply: welcome -----------|                                   |
-```
+<pre class="mermaid">
+sequenceDiagram
+  participant A as dialer A
+  participant H as hub (https)
+  participant B as answerer B (undialable)
+  B-&gt;&gt;H: POST relay/poll (signed): the mailbox opens
+  A-&gt;&gt;H: POST relay/send {hello}, waits at most 15 s
+  H-&gt;&gt;B: frames: [hello]
+  Note over B: accept_hello, the same checks as a direct link
+  B-&gt;&gt;H: POST relay/answer {welcome}, signed by B
+  H-&gt;&gt;A: reply: welcome, unopened
+</pre>
+
 
 **The hub cannot forge.** A frame is the link message itself, `Hello` or a sync round, signed
 by its sender's node key under the link's own domain; the reply is the answerer's signed

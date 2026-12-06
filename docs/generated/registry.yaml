@@ -38700,7 +38700,7 @@ capabilities:
               - polls
               - frames
               - sent
-            description: "One relay as this runtime sees it: whether it holds a mailbox here, and what it carried."
+            description: "One relay as this runtime sees it: whether it holds a mailbox here, and what it carried.\n\n```\n# use std::sync::Arc;\n# use std::time::Duration;\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::{sign, Domain, LinkReply, RefusalCode, Signed, SYNC_PATH};\n# struct Local(Arc<RelayHub>, Vec<String>);\n# impl RelayNet for Local {\n#     fn send(&self, _: &str, r: &RelaySend) -> Result<RelaySendAnswer, String> {\n#         Ok(self.0.send(r, &self.1)) }\n#     fn poll(&self, _: &str, p: &Signed) -> Result<RelayPollAnswer, String> {\n#         Ok(self.0.poll(p, &self.1)) }\n#     fn answer(&self, _: &str, a: &Signed) -> Result<RelayAck, String> {\n#         Ok(self.0.answer(a, &self.1)) }\n# }\n# let b = Arc::new(NodeIdentity::ephemeral().unwrap());\n# let hub = Arc::new(RelayHub::new());\n# let net = |allow: Vec<String>| -> Arc<dyn RelayNet> {\n#     Arc::new(Local(Arc::clone(&hub), allow)) };\n# let listed = vec![b.public.public_key.clone()];\n# let nobody = |_: &RelayFrame| LinkReply::refused(RefusalCode::UnknownLink, \"say hello\");\nlet client = RelayClient::new(Arc::clone(&b), \"00000000000000bb\",\n    vec![\"https://hub.example\".into()], net(listed), None);\nassert_eq!(client.poll_once(\"https://hub.example\", Duration::ZERO, &nobody), Ok(0));\nlet link: RelayHubLink = client.status().remove(0);\nassert_eq!(link.hub, \"https://hub.example\");\nassert_eq!(link.state, RelayClientState::Polling);\nassert_eq!((link.polls, link.frames, link.sent), (1, 0, 0));\n```"
           RelayClientState:
             oneOf:
               - type: string
@@ -38715,7 +38715,7 @@ capabilities:
               - type: string
                 const: unreachable
                 description: The last poll did not reach the relay.
-            description: Where a runtime stands with one relay.
+            description: "Where a runtime stands with one relay.\n\n```\n# use std::sync::Arc;\n# use std::time::Duration;\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::{sign, Domain, LinkReply, RefusalCode, Signed, SYNC_PATH};\n# struct Local(Arc<RelayHub>, Vec<String>);\n# impl RelayNet for Local {\n#     fn send(&self, _: &str, r: &RelaySend) -> Result<RelaySendAnswer, String> {\n#         Ok(self.0.send(r, &self.1)) }\n#     fn poll(&self, _: &str, p: &Signed) -> Result<RelayPollAnswer, String> {\n#         Ok(self.0.poll(p, &self.1)) }\n#     fn answer(&self, _: &str, a: &Signed) -> Result<RelayAck, String> {\n#         Ok(self.0.answer(a, &self.1)) }\n# }\n# let b = Arc::new(NodeIdentity::ephemeral().unwrap());\n# let hub = Arc::new(RelayHub::new());\n# let net = |allow: Vec<String>| -> Arc<dyn RelayNet> {\n#     Arc::new(Local(Arc::clone(&hub), allow)) };\n# let listed = vec![b.public.public_key.clone()];\n# let nobody = |_: &RelayFrame| LinkReply::refused(RefusalCode::UnknownLink, \"say hello\");\nlet client = RelayClient::new(Arc::clone(&b), \"00000000000000bb\",\n    vec![\"https://hub.example\".into()], net(vec![]), None);\nassert_eq!(client.status()[0].state, RelayClientState::Connecting);\nassert!(client.poll_once(\"https://hub.example\", Duration::ZERO, &nobody).is_err());\nassert_eq!(client.status()[0].state, RelayClientState::Refused, \"an unlisted key\");\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::mesh
@@ -44132,7 +44132,7 @@ capabilities:
             description: "The relay's refusal, when not."
         required:
           - accepted
-        description: "What an answer is told: delivered to the waiting sender, or refused."
+        description: "What an answer is told: delivered to the waiting sender, or refused.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::fresh_token;\n# let b = NodeIdentity::ephemeral().unwrap();\n# let allow = vec![b.public.public_key.clone()];\n# let poll = |dialable: bool| sign_relay(&b, RelayDomain::Poll,\n#     serde_json::to_value(RelayPoll {\n#     pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(),\n#     ts: majordomus_cli::mesh::protocol::now(), nonce: fresh_token(), dialable, wait_ms: 0,\n# }).unwrap());\n# use majordomus_cli::mesh::link::{LinkReply, RefusalCode};\nlet answer = sign_relay(&b, RelayDomain::Answer, serde_json::to_value(RelayAnswer {\n    pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(), id: fresh_token(),\n    reply: LinkReply::refused(RefusalCode::UnknownLink, \"say hello\"),\n    ts: majordomus_cli::mesh::protocol::now() }).unwrap());\nlet ack: RelayAck = RelayHub::new().answer(&answer, &[]);\nassert!(!ack.accepted);\nassert_eq!(ack.refusal.unwrap().code, RelayRefusalCode::Untrusted, \"an unlisted answerer\");\n```"
         title: RelayAck
         "$defs":
           RelayRefusal:
@@ -44248,7 +44248,7 @@ capabilities:
               - "$ref": "#/$defs/RelayRefusal"
               - type: "null"
             description: "The relay's refusal, when it did not admit the poll."
-        description: "What a poll answers: the frames waiting, or the relay's refusal."
+        description: "What a poll answers: the frames waiting, or the relay's refusal.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::fresh_token;\n# let b = NodeIdentity::ephemeral().unwrap();\n# let allow = vec![b.public.public_key.clone()];\n# let poll = |dialable: bool| sign_relay(&b, RelayDomain::Poll,\n#     serde_json::to_value(RelayPoll {\n#     pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(),\n#     ts: majordomus_cli::mesh::protocol::now(), nonce: fresh_token(), dialable, wait_ms: 0,\n# }).unwrap());\nlet answer: RelayPollAnswer = RelayHub::new().poll(&poll(false), &allow);\nassert!(answer.refusal.is_none() && answer.frames.is_empty(), \"admitted, nothing waits yet\");\nlet stranger = RelayHub::new().poll(&poll(false), &[]);\nassert_eq!(stranger.refusal.unwrap().code, RelayRefusalCode::Untrusted);\n```"
         title: RelayPollAnswer
         "$defs":
           RelayFrame:
@@ -44271,7 +44271,7 @@ capabilities:
               - from
               - path
               - message
-            description: One frame handed to the runtime it is for.
+            description: "One frame handed to the runtime it is for.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::fresh_token;\n# let b = NodeIdentity::ephemeral().unwrap();\n# let allow = vec![b.public.public_key.clone()];\n# let poll = |dialable: bool| sign_relay(&b, RelayDomain::Poll,\n#     serde_json::to_value(RelayPoll {\n#     pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(),\n#     ts: majordomus_cli::mesh::protocol::now(), nonce: fresh_token(), dialable, wait_ms: 0,\n# }).unwrap());\n# use majordomus_cli::mesh::link::{sign, Domain, SYNC_PATH};\n# use std::sync::Arc;\nlet a = NodeIdentity::ephemeral().unwrap();\nlet allow = vec![a.public.public_key.clone(), b.public.public_key.clone()];\nlet hub = Arc::new(RelayHub::new());\nassert!(hub.poll(&poll(false), &allow).frames.is_empty());\nlet message = sign(&a, Domain::SyncRequest, serde_json::json!({\"link\": \"l\", \"counter\": 1}));\nlet send = RelaySend { from: a.public.public_key.clone(),\n    to: format!(\"{}-00000000000000bb\", b.public.node_id), path: SYNC_PATH.into(), message };\nlet sender = { let (hub, allow) = (Arc::clone(&hub), allow.clone());\n    std::thread::spawn(move || hub.send(&send, &allow)) };\nlet mut frames: Vec<RelayFrame> = vec![];\nwhile frames.is_empty() { frames = hub.poll(&poll(false), &allow).frames; }\nassert_eq!(frames[0].path, SYNC_PATH);\nassert_eq!(frames[0].message.body[\"link\"], \"l\", \"the message, exactly as its sender signed it\");\n# drop(sender);\n```"
           Signed:
             type: object
             properties:
@@ -44388,7 +44388,7 @@ capabilities:
           - to
           - path
           - message
-        description: "A frame a dialer asks the hub to carry: the link message, its path, who wrote it and the\nruntime it is for. `from` is checked against the message's own signature, so the hub\nadmits the sender on the strength of the link's end-to-end authentication alone."
+        description: "A frame a dialer asks the hub to carry: the link message, its path, who wrote it and the\nruntime it is for. `from` is checked against the message's own signature, so the hub\nadmits the sender on the strength of the link's end-to-end authentication alone.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::{sign, Domain, SYNC_PATH};\n# let (a, b) = (NodeIdentity::ephemeral().unwrap(), NodeIdentity::ephemeral().unwrap());\n# let b_key = format!(\"{}-00000000000000bb\", b.public.node_id);\n# let message = sign(&a, Domain::SyncRequest,\n#     serde_json::json!({\"link\": \"l\", \"counter\": 1}));\n// a frame from a key the hub does not list is refused before it is queued\nlet send = RelaySend {\n    from: a.public.public_key.clone(), to: b_key, path: SYNC_PATH.into(), message,\n};\nlet refusal = RelayHub::new().send(&send, &[b.public.public_key.clone()]).refusal.unwrap();\nassert_eq!(refusal.code, RelayRefusalCode::Untrusted);\n```"
         title: RelaySend
         "$defs":
           Signed:
@@ -44418,7 +44418,7 @@ capabilities:
               - "$ref": "#/$defs/RelayRefusal"
               - type: "null"
             description: "The relay's refusal, when it did not carry the frame."
-        description: "What a send answers: the answerer's reply, carried unopened, or the relay's refusal."
+        description: "What a send answers: the answerer's reply, carried unopened, or the relay's refusal.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::{sign, Domain, SYNC_PATH};\n# let (a, b) = (NodeIdentity::ephemeral().unwrap(), NodeIdentity::ephemeral().unwrap());\n# let b_key = format!(\"{}-00000000000000bb\", b.public.node_id);\n# let message = sign(&a, Domain::SyncRequest,\n#     serde_json::json!({\"link\": \"l\", \"counter\": 1}));\n// a listed sender, and nobody polls for the runtime it names: no reply, and the reason\nlet allow = vec![a.public.public_key.clone()];\nlet send = RelaySend {\n    from: a.public.public_key.clone(), to: b_key, path: SYNC_PATH.into(), message,\n};\nlet answer: RelaySendAnswer = RelayHub::new().send(&send, &allow);\nassert!(answer.reply.is_none());\nassert_eq!(answer.refusal.unwrap().code, RelayRefusalCode::NoMailbox);\n```"
         title: RelaySendAnswer
         "$defs":
           LinkReply:
@@ -46935,7 +46935,7 @@ capabilities:
               - byte_budget
               - waiting_sends
               - counters
-            description: "A hub's relay, as `mesh status` shows it: who holds a mailbox, what is held against the\nbudget, and what has been carried and refused."
+            description: "A hub's relay, as `mesh status` shows it: who holds a mailbox, what is held against the\nbudget, and what has been carried and refused.\n\n```\nuse majordomus_cli::mesh::hub_relay::{Limits, RelayHub, RelayHubStatus};\nlet status: RelayHubStatus = RelayHub::new().status();\nassert!(status.mailboxes.is_empty());\nassert_eq!((status.held_bytes, status.waiting_sends), (0, 0));\nassert_eq!(status.byte_budget, Limits::default().byte_budget, \"the budget it holds against\");\n```"
           MailboxView:
             type: object
             properties:
@@ -46960,7 +46960,7 @@ capabilities:
               - dialable
               - queued
               - idle_ms
-            description: "One mailbox, as `mesh status` shows it."
+            description: "One mailbox, as `mesh status` shows it.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::fresh_token;\n# let b = NodeIdentity::ephemeral().unwrap();\n# let allow = vec![b.public.public_key.clone()];\n# let poll = |dialable: bool| sign_relay(&b, RelayDomain::Poll,\n#     serde_json::to_value(RelayPoll {\n#     pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(),\n#     ts: majordomus_cli::mesh::protocol::now(), nonce: fresh_token(), dialable, wait_ms: 0,\n# }).unwrap());\nlet hub = RelayHub::new();\nassert!(hub.poll(&poll(false), &allow).refusal.is_none());\nlet mailbox: MailboxView = hub.status().mailboxes.remove(0);\nassert_eq!(mailbox.runtime, format!(\"{}-00000000000000bb\", b.public.node_id));\nassert!(!mailbox.dialable, \"as the poll said\");\nassert_eq!(mailbox.queued, 0);\n```"
           HubCounters:
             type: object
             properties:
@@ -46991,7 +46991,7 @@ capabilities:
               - relayed_bytes
               - polls
               - refused
-            description: What a hub has carried and refused since it started.
+            description: "What a hub has carried and refused since it started.\n\n```\n# use majordomus_cli::mesh::hub_relay::*;\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::fresh_token;\n# let b = NodeIdentity::ephemeral().unwrap();\n# let allow = vec![b.public.public_key.clone()];\n# let poll = |dialable: bool| sign_relay(&b, RelayDomain::Poll,\n#     serde_json::to_value(RelayPoll {\n#     pk: b.public.public_key.clone(), runtime: \"00000000000000bb\".into(),\n#     ts: majordomus_cli::mesh::protocol::now(), nonce: fresh_token(), dialable, wait_ms: 0,\n# }).unwrap());\nlet hub = RelayHub::new();\nassert!(hub.poll(&poll(false), &allow).refusal.is_none());\nassert!(hub.poll(&poll(false), &[]).refusal.is_some());\nlet counters: HubCounters = hub.status().counters;\nassert_eq!(counters.polls, 1, \"only the admitted poll\");\nassert_eq!(counters.refused[\"untrusted\"], 1);\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::mesh
