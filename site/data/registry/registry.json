@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "04da9faaf7f79992ea32249d07fbf90e1c0b9ba1f5dfcd76020c6d8e342d8d2b",
+    "fingerprint": "7dcf3d716daff6b445cf57ac7ee7c84004fe188087c8fa71057381d71cd5677f",
     "summary": {
-      "total": 4286,
+      "total": 4290,
       "builtin": 240,
-      "declarative": 4046,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4046
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4056
+        "implemented": 4060
       },
       "mcp_tools": 220,
-      "mcp_resources": 4104,
+      "mcp_resources": 4108,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102170,7 +102170,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1422,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -102901,7 +102901,7 @@
     ]
   },
   "index": {
-    "fingerprint": "96ab1acc114f4665e086db9fc9a50636cb1e7e87675ddf67b96e18a1f52ebbb3",
+    "fingerprint": "a80693f99fba5081dab9bb4933d26bd5b7e8611ed3ab93637768219941f9e2b8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102941,7 +102941,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1422,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110667,7 +110667,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157327
+        "bytes": 158130
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128790,7 +128790,7 @@
         "path": ".ai/repo/project/issues/I4616.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2213
+        "bytes": 2810
       },
       {
         "uri": "majordomus://issue/I4618",
@@ -130298,6 +130298,50 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2731
+      },
+      {
+        "uri": "majordomus://issue/I5019",
+        "kind": "issue",
+        "identity": "I5019",
+        "title": "knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant",
+        "description": "The transcript test of the knowledge store matches what marks a turn of a conversation, a speaker label (`messages:`, `assistant:`, `response:` at the start of a line) or a transcript structure (a role/content pair), and no longer a bare trigger word followed by a space, so a wrapped paragraph of a curated note passes `knowledge check` and `knowledge promote`, while a real transcript is still refused by both.",
+        "path": ".ai/repo/project/issues/I5019.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3596
+      },
+      {
+        "uri": "majordomus://issue/I5020",
+        "kind": "issue",
+        "identity": "I5020",
+        "title": "skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking `mesh allocate`",
+        "description": "`majordomus skills verify` reports a finding, naming the skill, the file and the line, when an active skill instructs a worker to derive a new issue, case or ADR number from the files or refs it can see (the highest id plus one, the last file of a sorted listing, the next free number) and does not route the number through `majordomus mesh allocate` or `plan.allocate`; so the prevention reaches the instruction that produces the collision, where I4616 refuses the collision after it is written.",
+        "path": ".ai/repo/project/issues/I5020.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3863
+      },
+      {
+        "uri": "majordomus://issue/I5021",
+        "kind": "issue",
+        "identity": "I5021",
+        "title": "worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record",
+        "description": "`majordomus worktree migrate` run inside a linked worktree moves that worktree alone; the other misplaced worktrees are listed with the command that would move them (`--all`, or `--only <branch>`) and left where they are. Under `--all`, a worktree with a live mesh session, a live claim or a peer attached to its server is blocked with the holder named. A worktree that does move takes its working state with it: its active task record, its open session record and its mesh session and claims name the new path, so every lifecycle command works there at once.",
+        "path": ".ai/repo/project/issues/I5021.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5318
+      },
+      {
+        "uri": "majordomus://issue/I5022",
+        "kind": "issue",
+        "identity": "I5022",
+        "title": "worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit",
+        "description": "A repository can declare the shape of its branch names in its policy, and `majordomus worktree create` (command and the worktree.create capability) checks a new branch against that declaration before it creates anything, refusing with the pattern and the part that failed; so a name the repository's own commit-msg or pre-push hook will refuse is refused where it is chosen, not after work has been done in the worktree.",
+        "path": ".ai/repo/project/issues/I5022.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3742
       },
       {
         "uri": "majordomus://issue/I5052",
@@ -147631,7 +147675,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1422
+      "objects": 1426
     },
     {
       "name": "knowledge",
