@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 173,
+      "count": 174,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 173
+      "count": 174
     },
     {
       "kind": "application",
@@ -12855,7 +12855,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0250",
+          "kind": "adr",
+          "route": "/adrs/adr-0250/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12928,7 +12936,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0250",
+          "kind": "adr",
+          "route": "/adrs/adr-0250/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -14687,7 +14703,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0250",
+          "kind": "adr",
+          "route": "/adrs/adr-0250/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15390,6 +15414,71 @@
           "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
           "kind": "test",
           "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0250",
+      "identity": "adr-0250",
+      "slug": "adr-0250",
+      "cockpit": "/cockpit/objects/adr/adr-0250",
+      "title": "The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count",
+      "status": "proposed",
+      "tags": [
+        "mesh-runtime"
+      ],
+      "source": ".ai/repo/adrs/0250-the-bootstrap-manifest-is-signed-by-a-key-the-declaration-names.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": ".github/workflows/pages.yml",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "scripts/pages",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0202",
+          "kind": "adr",
+          "route": "/adrs/adr-0202/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0203",
+          "kind": "adr",
+          "route": "/adrs/adr-0203/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3176",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3188",
+          "kind": "issue",
+          "route": "/plan/",
           "external": false
         }
       ],

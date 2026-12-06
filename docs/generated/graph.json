@@ -10102,6 +10102,30 @@
         }
       },
       {
+        "id": "majordomus://adr/adr-0250",
+        "kind": "adr",
+        "label": "adr-0250",
+        "summary": "The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count",
+        "route": "/cockpit/objects/adr/adr-0250",
+        "source": ".ai/repo/adrs/0250-the-bootstrap-manifest-is-signed-by-a-key-the-declaration-names.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-05",
+          "related": [
+            "file:.ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md",
+            "file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/project/issues/I3188.yaml",
+            "file:.ai/repo/project/issues/I3176.yaml",
+            "file:.github/workflows/pages.yml",
+            "file:scripts/pages"
+          ],
+          "tags": [
+            "mesh-runtime"
+          ]
+        }
+      },
+      {
         "id": "majordomus://application/ci-gated-project",
         "kind": "application",
         "label": "ci-gated-project",
@@ -135560,6 +135584,46 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0250",
+        "target": "file:.github/workflows/pages.yml",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "file:scripts/pages",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "majordomus://adr/adr-0202",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "majordomus://adr/adr-0203",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "majordomus://issue/I3176",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0250",
+        "target": "majordomus://issue/I3188",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -177366,8 +177430,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4774,
-      "edges": 10781,
+      "nodes": 4775,
+      "edges": 10789,
       "acyclic": false,
       "truncated": false
     }

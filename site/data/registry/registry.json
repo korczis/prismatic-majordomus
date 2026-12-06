@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969",
+    "fingerprint": "2759a41dec6f3af4b34e8601698583b5a249fe0d3a0ee9045d477e539842d0ae",
     "summary": {
-      "total": 4291,
+      "total": 4292,
       "builtin": 240,
-      "declarative": 4051,
+      "declarative": 4052,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4051
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4061
+        "implemented": 4062
       },
       "mcp_tools": 220,
-      "mcp_resources": 4109,
+      "mcp_resources": 4110,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 173,
+        "capabilities": 174,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "72ca2dc999e6e7a445a025a1b0aef5490569f08b4032a3275182a8345048561a",
+    "fingerprint": "17e3ebf9486c0a130ff34f49b0ff6f693165e8657ab1a9b06672ca2f2b99e02d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -105635,6 +105635,20 @@
           "mesh",
           "governance",
           "coordination"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0250",
+        "kind": "adr",
+        "identity": "adr-0250",
+        "title": "The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count",
+        "description": "The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count",
+        "path": ".ai/repo/adrs/0250-the-bootstrap-manifest-is-signed-by-a-key-the-declaration-names.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 4391,
+        "tags": [
+          "mesh-runtime"
         ]
       },
       {
@@ -147388,7 +147402,7 @@
       "identity": [
         "id"
       ],
-      "objects": 173
+      "objects": 174
     },
     {
       "name": "application",
