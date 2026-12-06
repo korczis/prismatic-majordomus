@@ -19,6 +19,44 @@
 //! The identity an edge asserts (`Tailscale-User-Login`, `Cf-Access-Jwt-Assertion`) admits
 //! nothing yet: a request through an ingress is an unauthenticated remote caller, which
 //! [`crate::capability::ExecutionPolicy::admits_remote`] lets read and nothing more.
+//!
+//! The lifecycle of one request, from the socket to the verdict:
+//!
+//! ```
+//! use std::net::{IpAddr, Ipv4Addr};
+//! use std::sync::Arc;
+//! use majordomus_cli::deploy::Ingress;
+//! use majordomus_cli::http::{ingress, Request};
+//! let tailnet: Arc<Ingress> = Arc::new(serde_json::from_value(serde_json::json!({
+//!     "name": "tailnet", "provider": "tailscale_serve",
+//!     "external_url": "https://hub.example.invalid", "visibility": "tailnet",
+//!     "auth": "tailnet_identity", "origin_port": 8792,
+//! })).unwrap());
+//! let loopback = Some(IpAddr::V4(Ipv4Addr::LOCALHOST));
+//! let host = |h: &str| vec![("Host".to_string(), h.to_string())];
+//!
+//! // a local caller on the listen port: loopback, no proxy headers, local
+//! let local = Request::parse_target("POST", "/x", vec![]).with_remote(loopback);
+//! assert!(!local.is_remote());
+//!
+//! // the same caller relayed by a proxy pointed at the listen port: remote by its headers
+//! let relayed = Request::parse_target("POST", "/x", vec![])
+//!     .with_headers(vec![("X-Forwarded-For".into(), "100.64.0.7".into())])
+//!     .with_remote(loopback);
+//! assert!(ingress::forwarded(&relayed) && relayed.is_remote());
+//!
+//! // through the ingress door: remote with no header at all, answered under its host only
+//! let through = Request::parse_target("GET", "/", vec![])
+//!     .with_headers(host("hub.example.invalid"))
+//!     .with_remote(loopback)
+//!     .through(Some(tailnet.clone()));
+//! assert!(!ingress::forwarded(&through) && through.is_remote());
+//! assert!(ingress::outside(&through, &tailnet).is_none());
+//! let elsewhere = Request::parse_target("GET", "/", vec![])
+//!     .with_headers(host("other.example.invalid"))
+//!     .through(Some(tailnet.clone()));
+//! assert_eq!(ingress::outside(&elsewhere, &tailnet).unwrap().status, 403);
+//! ```
 
 use super::router::Response;
 use super::Request;

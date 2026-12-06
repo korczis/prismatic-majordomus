@@ -11,6 +11,37 @@
 //! header a proxy could forget to send.
 //!
 //! The external URL is data in the deployment object; no host name is written in source.
+//!
+//! The lifecycle of one ingress, from the object to the door the server binds:
+//!
+//! ```
+//! use majordomus_cli::deploy::{ingress::refusals, Ingress, IngressVisibility, Port};
+//! // read from the listen block of a deployment object
+//! let edge: Ingress = serde_json::from_value(serde_json::json!({
+//!     "name": "edge", "provider": "cloudflare_tunnel",
+//!     "external_url": "https://Hub.Example.invalid/", "visibility": "public",
+//!     "auth": "cloudflare_access", "origin_port": 9443,
+//! }))
+//! .unwrap();
+//! assert_eq!(edge.external_url.origin(), "https://hub.example.invalid");
+//!
+//! // checked against the listen port it must not share
+//! let listen = Port::new(8791).unwrap();
+//! assert!(refusals("hub.yaml", listen, &[edge.clone()]).is_empty());
+//!
+//! // an anonymous public ingress is refused before anything is bound
+//! let open: Ingress = serde_json::from_value(serde_json::json!({
+//!     "name": "open", "provider": "cloudflare_tunnel",
+//!     "external_url": "https://open.example.invalid", "visibility": "public",
+//!     "auth": "none", "origin_port": 9444,
+//! }))
+//! .unwrap();
+//! assert_eq!(open.visibility, IngressVisibility::Public);
+//! assert!(!refusals("hub.yaml", listen, &[open]).is_empty());
+//!
+//! // what the server binds for it: a loopback door of its own
+//! assert_eq!(edge.origin_address(), "127.0.0.1:9443");
+//! ```
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -39,6 +70,15 @@ pub struct ExternalUrl(String);
 
 impl ExternalUrl {
     /// The URL, or why this string is not one an ingress can answer on.
+    ///
+    /// ```
+    /// use majordomus_cli::deploy::ExternalUrl;
+    /// assert_eq!(ExternalUrl::new("https://Hub.Example.invalid/").unwrap().to_string(), "https://hub.example.invalid");
+    /// let why = ExternalUrl::new("http://hub.example.invalid").unwrap_err();
+    /// assert!(why.contains("is not an https URL"), "{why}");
+    /// assert!(ExternalUrl::new("https://hub.example.invalid:70000").is_err(), "a port fits in 16 bits");
+    /// assert!(ExternalUrl::new("https://[not-v6]").is_err(), "brackets hold an IPv6 address");
+    /// ```
     pub fn new(s: &str) -> Result<Self, String> {
         let refuse = |why: &str| {
             Err(format!(
@@ -85,6 +125,12 @@ impl ExternalUrl {
     }
 
     /// `host[:port]`, as a request through the ingress names it in `Host`.
+    ///
+    /// ```
+    /// use majordomus_cli::deploy::ExternalUrl;
+    /// assert_eq!(ExternalUrl::new("https://hub.example.invalid").unwrap().authority(), "hub.example.invalid");
+    /// assert_eq!(ExternalUrl::new("https://hub.example.invalid:8443").unwrap().authority(), "hub.example.invalid:8443");
+    /// ```
     pub fn authority(&self) -> &str {
         &self.0["https://".len()..]
     }
@@ -104,6 +150,13 @@ impl<'de> Deserialize<'de> for ExternalUrl {
 
 /// The proxy that carries callers to the origin. Only a proxy the contract knows is
 /// accepted; both run on the deployment's machine and connect from loopback.
+///
+/// ```
+/// use majordomus_cli::deploy::IngressProvider;
+/// let p: IngressProvider = serde_json::from_value(serde_json::json!("cloudflare_tunnel")).unwrap();
+/// assert_eq!(p, IngressProvider::CloudflareTunnel);
+/// assert!(serde_json::from_value::<IngressProvider>(serde_json::json!("ngrok")).is_err(), "only a known proxy");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum IngressProvider {
@@ -130,6 +183,13 @@ impl IngressProvider {
 }
 
 /// Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).
+///
+/// ```
+/// use majordomus_cli::deploy::IngressVisibility;
+/// let v: IngressVisibility = serde_json::from_value(serde_json::json!("public")).unwrap();
+/// assert_eq!(v, IngressVisibility::Public);
+/// assert!(serde_json::from_value::<IngressVisibility>(serde_json::json!("lan")).is_err());
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum IngressVisibility {
@@ -158,6 +218,13 @@ impl IngressVisibility {
 /// What the edge proves about a caller before the request reaches the origin. The origin
 /// admits no write on it: until a decision amending ADR 0126 admits an edge identity, a
 /// request through any ingress is an unauthenticated remote caller (ADR 0249).
+///
+/// ```
+/// use majordomus_cli::deploy::IngressAuth;
+/// let a: IngressAuth = serde_json::from_value(serde_json::json!("cloudflare_access")).unwrap();
+/// assert_eq!(a, IngressAuth::CloudflareAccess);
+/// assert!(serde_json::from_value::<IngressAuth>(serde_json::json!("password")).is_err());
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum IngressAuth {
@@ -226,6 +293,17 @@ pub struct Ingress {
 
 impl Ingress {
     /// The address the server binds for this ingress: loopback, on its origin port.
+    ///
+    /// ```
+    /// use majordomus_cli::deploy::Ingress;
+    /// let i: Ingress = serde_json::from_value(serde_json::json!({
+    ///     "name": "edge", "provider": "cloudflare_tunnel",
+    ///     "external_url": "https://hub.example.invalid", "visibility": "public",
+    ///     "auth": "cloudflare_access", "origin_port": 9443,
+    /// }))
+    /// .unwrap();
+    /// assert_eq!(i.origin_address(), "127.0.0.1:9443");
+    /// ```
     pub fn origin_address(&self) -> String {
         format!("127.0.0.1:{}", self.origin_port)
     }

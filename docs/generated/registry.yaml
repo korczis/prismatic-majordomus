@@ -9460,7 +9460,7 @@ capabilities:
               - type: string
                 const: cloudflare_tunnel
                 description: "`cloudflared`: a Cloudflare Tunnel, a public hostname in front of the origin."
-            description: "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback."
+            description: "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback.\n\n```\nuse majordomus_cli::deploy::IngressProvider;\nlet p: IngressProvider = serde_json::from_value(serde_json::json!(\"cloudflare_tunnel\")).unwrap();\nassert_eq!(p, IngressProvider::CloudflareTunnel);\nassert!(serde_json::from_value::<IngressProvider>(serde_json::json!(\"ngrok\")).is_err(), \"only a known proxy\");\n```"
           ExternalUrl:
             type: string
             description: "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash, so that it is also the browser origin of every page served through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
@@ -9472,7 +9472,7 @@ capabilities:
               - type: string
                 const: public
                 description: "Anyone who can resolve the name; the edge's authentication is what stands in front."
-            description: Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).
+            description: "Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).\n\n```\nuse majordomus_cli::deploy::IngressVisibility;\nlet v: IngressVisibility = serde_json::from_value(serde_json::json!(\"public\")).unwrap();\nassert_eq!(v, IngressVisibility::Public);\nassert!(serde_json::from_value::<IngressVisibility>(serde_json::json!(\"lan\")).is_err());\n```"
           IngressAuth:
             oneOf:
               - type: string
@@ -9484,7 +9484,7 @@ capabilities:
               - type: string
                 const: cloudflare_access
                 description: "Cloudflare Access signs in the caller and asserts it (`Cf-Access-Jwt-Assertion`)."
-            description: "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249)."
+            description: "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249).\n\n```\nuse majordomus_cli::deploy::IngressAuth;\nlet a: IngressAuth = serde_json::from_value(serde_json::json!(\"cloudflare_access\")).unwrap();\nassert_eq!(a, IngressAuth::CloudflareAccess);\nassert!(serde_json::from_value::<IngressAuth>(serde_json::json!(\"password\")).is_err());\n```"
           HealthRoutes:
             type: object
             additionalProperties: false
@@ -9928,7 +9928,7 @@ capabilities:
               - type: string
                 const: cloudflare_tunnel
                 description: "`cloudflared`: a Cloudflare Tunnel, a public hostname in front of the origin."
-            description: "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback."
+            description: "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback.\n\n```\nuse majordomus_cli::deploy::IngressProvider;\nlet p: IngressProvider = serde_json::from_value(serde_json::json!(\"cloudflare_tunnel\")).unwrap();\nassert_eq!(p, IngressProvider::CloudflareTunnel);\nassert!(serde_json::from_value::<IngressProvider>(serde_json::json!(\"ngrok\")).is_err(), \"only a known proxy\");\n```"
           ExternalUrl:
             type: string
             description: "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash, so that it is also the browser origin of every page served through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
@@ -9940,7 +9940,7 @@ capabilities:
               - type: string
                 const: public
                 description: "Anyone who can resolve the name; the edge's authentication is what stands in front."
-            description: Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).
+            description: "Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).\n\n```\nuse majordomus_cli::deploy::IngressVisibility;\nlet v: IngressVisibility = serde_json::from_value(serde_json::json!(\"public\")).unwrap();\nassert_eq!(v, IngressVisibility::Public);\nassert!(serde_json::from_value::<IngressVisibility>(serde_json::json!(\"lan\")).is_err());\n```"
           IngressAuth:
             oneOf:
               - type: string
@@ -9952,7 +9952,7 @@ capabilities:
               - type: string
                 const: cloudflare_access
                 description: "Cloudflare Access signs in the caller and asserts it (`Cf-Access-Jwt-Assertion`)."
-            description: "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249)."
+            description: "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249).\n\n```\nuse majordomus_cli::deploy::IngressAuth;\nlet a: IngressAuth = serde_json::from_value(serde_json::json!(\"cloudflare_access\")).unwrap();\nassert_eq!(a, IngressAuth::CloudflareAccess);\nassert!(serde_json::from_value::<IngressAuth>(serde_json::json!(\"password\")).is_err());\n```"
           HealthRoutes:
             type: object
             additionalProperties: false

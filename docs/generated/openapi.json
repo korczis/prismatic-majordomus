@@ -44316,7 +44316,7 @@
             "description": "Cloudflare Access signs in the caller and asserts it (`Cf-Access-Jwt-Assertion`)."
           }
         ],
-        "description": "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249)."
+        "description": "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249).\n\n```\nuse majordomus_cli::deploy::IngressAuth;\nlet a: IngressAuth = serde_json::from_value(serde_json::json!(\"cloudflare_access\")).unwrap();\nassert_eq!(a, IngressAuth::CloudflareAccess);\nassert!(serde_json::from_value::<IngressAuth>(serde_json::json!(\"password\")).is_err());\n```"
       },
       "IngressProvider": {
         "oneOf": [
@@ -44331,7 +44331,7 @@
             "description": "`cloudflared`: a Cloudflare Tunnel, a public hostname in front of the origin."
           }
         ],
-        "description": "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback."
+        "description": "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback.\n\n```\nuse majordomus_cli::deploy::IngressProvider;\nlet p: IngressProvider = serde_json::from_value(serde_json::json!(\"cloudflare_tunnel\")).unwrap();\nassert_eq!(p, IngressProvider::CloudflareTunnel);\nassert!(serde_json::from_value::<IngressProvider>(serde_json::json!(\"ngrok\")).is_err(), \"only a known proxy\");\n```"
       },
       "IngressVisibility": {
         "oneOf": [
@@ -44346,7 +44346,7 @@
             "description": "Anyone who can resolve the name; the edge's authentication is what stands in front."
           }
         ],
-        "description": "Who can reach the external URL at all. Network reach is never authorisation (ADR 0204)."
+        "description": "Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).\n\n```\nuse majordomus_cli::deploy::IngressVisibility;\nlet v: IngressVisibility = serde_json::from_value(serde_json::json!(\"public\")).unwrap();\nassert_eq!(v, IngressVisibility::Public);\nassert!(serde_json::from_value::<IngressVisibility>(serde_json::json!(\"lan\")).is_err());\n```"
       },
       "InspectReport": {
         "type": "object",

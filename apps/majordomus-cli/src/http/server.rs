@@ -154,6 +154,23 @@ pub fn bind_declared(host: &str, port: u16, source: &str) -> Result<Bound> {
 /// where its proxy connects. Every request accepted on it is stamped with the ingress and
 /// judged a remote caller, whatever its peer address and headers say; only what a remote
 /// caller may run answers it, and only under the ingress's external host.
+///
+/// ```
+/// use majordomus_cli::deploy::Ingress;
+/// use majordomus_cli::http::server::bind_ingress;
+/// // a loopback port nobody holds, as the proxy's origin port
+/// let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+/// let ingress: Ingress = serde_json::from_value(serde_json::json!({
+///     "name": "tailnet", "provider": "tailscale_serve",
+///     "external_url": "https://hub.example.invalid", "visibility": "tailnet",
+///     "auth": "tailnet_identity", "origin_port": port,
+/// }))
+/// .unwrap();
+/// let door = bind_ingress(&ingress).unwrap();
+/// assert_eq!(door.address(), ingress.origin_address());
+/// // the port is now this door's: a second bind of the same ingress is refused
+/// assert!(bind_ingress(&ingress).is_err());
+/// ```
 pub fn bind_ingress(ingress: &crate::deploy::Ingress) -> Result<Bound> {
     let mut bound = bind("127.0.0.1", ingress.origin_port.get())?;
     tracing::info!(
