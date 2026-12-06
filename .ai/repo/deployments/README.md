@@ -22,7 +22,10 @@ readiness, the resources and the machine count it is granted, the region it runs
 paths its image is built from, and the budgets it is held to. It may name the hosting
 provider that runs it, and only one the contract knows (ADR 0219): this repository's object
 names Gigalixir, the application `prismatic-majordomus` on stack `gigalixir-24`, answering
-at its `https://` URL. The same object builds the container image published to GHCR. Fly.io
+at its `https://` URL. The same object builds the container image published to GHCR.
+A deployment reached through a proxy on its own machine (`tailscale serve`, `cloudflared`)
+declares it under `listen.ingress`, with the external URL and a loopback door of its own;
+every request through that door is a remote caller (ADR 0249). Fly.io
 was named here once, never ran, and stays no target (2026-10-12).
 
 ## What is authoritative and what is generated

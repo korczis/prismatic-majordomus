@@ -526,3 +526,303 @@ fn the_api_page_runs_only_the_scripts_it_ships() {
         "both CDN files are pinned by hash"
     );
 }
+
+// ---------------------------------------------------------------- through an ingress (ADR 0249)
+//
+// `tailscale serve` and `cloudflared` run on the deployment's machine and connect to the
+// origin from 127.0.0.1. Judged by its peer address alone, every caller they carry would be
+// this machine and could reach every writer above (critique the-mesh-is-operated-from-any-
+// device, finding a-proxied-caller-is-judged-loopback). These tests put a real loopback proxy
+// in front of the server and send writes through it.
+
+const EXTERNAL: &str = "https://hub.example.invalid";
+const EXTERNAL_HOST: &str = "hub.example.invalid";
+
+/// A declared ingress whose loopback door is a port that was free a moment ago.
+fn tailnet_ingress() -> majordomus_cli::deploy::Ingress {
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|l| l.local_addr())
+        .expect("a free loopback port")
+        .port();
+    serde_json::from_value(json!({
+        "name": "tailnet",
+        "provider": "tailscale_serve",
+        "external_url": EXTERNAL,
+        "visibility": "tailnet",
+        "auth": "tailnet_identity",
+        "origin_port": port.max(1024),
+    }))
+    .expect("an ingress")
+}
+
+/// A proxy as tailscale serve and cloudflared are: it accepts on a loopback port of its own
+/// and relays every connection, byte for byte, to `origin` from 127.0.0.1. Its port.
+fn loopback_proxy(origin: std::net::SocketAddr) -> u16 {
+    use std::net::{TcpListener, TcpStream};
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a proxy port");
+    let port = listener.local_addr().expect("its address").port();
+    std::thread::spawn(move || {
+        for client in listener.incoming().flatten() {
+            let Ok(upstream) = TcpStream::connect(origin) else {
+                continue;
+            };
+            let (mut c_read, mut u_write) =
+                (client.try_clone().unwrap(), upstream.try_clone().unwrap());
+            std::thread::spawn(move || {
+                let _ = std::io::copy(&mut c_read, &mut u_write);
+                let _ = u_write.shutdown(std::net::Shutdown::Write);
+            });
+            let (mut u_read, mut c_write) = (upstream, client);
+            std::thread::spawn(move || {
+                let _ = std::io::copy(&mut u_read, &mut c_write);
+                let _ = c_write.shutdown(std::net::Shutdown::Write);
+            });
+        }
+    });
+    port
+}
+
+/// One HTTP/1.1 request written by hand to `127.0.0.1:port`, so that every header — `Host`
+/// above all — is the one a proxy would relay. The status and the body.
+fn raw(port: u16, method: &str, path: &str, headers: &[(&str, &str)], body: &str) -> (u16, String) {
+    use std::io::{Read, Write};
+    let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).expect("the proxy accepts");
+    s.set_read_timeout(Some(std::time::Duration::from_secs(60)))
+        .unwrap();
+    let mut req = format!(
+        "{method} {path} HTTP/1.1\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: {}\r\n",
+        body.len()
+    );
+    for (k, v) in headers {
+        req.push_str(&format!("{k}: {v}\r\n"));
+    }
+    req.push_str("\r\n");
+    req.push_str(body);
+    s.write_all(req.as_bytes()).expect("the request is written");
+    let mut out = String::new();
+    let _ = s.read_to_string(&mut out);
+    let status = out
+        .split(' ')
+        .nth(1)
+        .and_then(|c| c.parse().ok())
+        .unwrap_or_else(|| panic!("no status line in {out:?}"));
+    let body = out
+        .split_once("\r\n\r\n")
+        .map(|(_, b)| b.to_string())
+        .unwrap_or_default();
+    (status, body)
+}
+
+fn address_of(bound: &server::Running) -> std::net::SocketAddr {
+    bound.address().parse().expect("a socket address")
+}
+
+/// The acceptance of I3196 on the wire: a write sent through a loopback proxy to the
+/// ingress door is refused like any other remote write, with the proxy's forwarded headers
+/// and the edge's asserted identity or without either (fail closed); a read still answers; a
+/// host outside the ingress is refused before any surface; and a proxy pointed at the listen
+/// port instead is judged remote by the headers it adds.
+#[test]
+fn a_write_through_a_loopback_proxy_is_refused() {
+    let f = Fixture::new();
+    let (_, router, _) = router(&f);
+    let ingress = tailnet_ingress();
+    let door = server::bind_ingress(&ingress)
+        .expect("the ingress door binds")
+        .start(router.clone());
+    assert_eq!(door.address(), ingress.origin_address());
+    let main = server::bind("127.0.0.1", 0)
+        .expect("a listen port")
+        .start(router);
+    let through_door = loopback_proxy(address_of(&door));
+    let through_main = loopback_proxy(address_of(&main));
+
+    // what tailscale serve adds, the owner's tailnet identity included
+    let tailscale = [
+        ("Host", EXTERNAL_HOST),
+        ("X-Forwarded-For", "100.92.246.32"),
+        ("X-Forwarded-Proto", "https"),
+        ("X-Forwarded-Host", EXTERNAL_HOST),
+        ("Tailscale-User-Login", "owner@example.invalid"),
+    ];
+    let bare = [("Host", EXTERNAL_HOST)];
+    let access = [
+        ("Host", EXTERNAL_HOST),
+        ("Cf-Access-Jwt-Assertion", "eyJ.signed.by-the-edge"),
+    ];
+    let mut outcomes = Vec::new();
+    for route in [
+        "plan/transition",
+        "executions/start",
+        "mesh/claims",
+        "peers/announce",
+    ] {
+        for headers in [&tailscale[..], &bare[..], &access[..]] {
+            let (status, text) = raw(
+                through_door,
+                "POST",
+                &format!("/api/v1/{route}"),
+                headers,
+                "{}",
+            );
+            outcomes.push((route, headers.len(), status, text));
+        }
+    }
+    // a read through the door answers: the ingress makes a caller remote, not a stranger
+    let read = raw(through_door, "GET", "/api/v1/repository", &bare, "");
+    // a host outside the ingress is refused before any surface, reads included
+    let foreign = raw(
+        through_door,
+        "GET",
+        "/api/v1/repository",
+        &[("Host", "evil.example.invalid")],
+        "",
+    );
+    // a browser page served through the ingress keeps its own origin, and only that one
+    let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"phone","version":"0"}}}"#;
+    let own_origin = raw(
+        through_door,
+        "POST",
+        "/mcp",
+        &[("Host", EXTERNAL_HOST), ("Origin", EXTERNAL)],
+        init,
+    );
+    let other_origin = raw(
+        through_door,
+        "POST",
+        "/mcp",
+        &[
+            ("Host", EXTERNAL_HOST),
+            ("Origin", "https://evil.example.invalid"),
+        ],
+        init,
+    );
+    // a proxy pointed at the listen port, as a misconfiguration would: its headers say so
+    let misdirected = raw(
+        through_main,
+        "POST",
+        "/api/v1/plan/transition",
+        &[("Host", "127.0.0.1"), ("X-Forwarded-For", "100.92.246.32")],
+        "{}",
+    );
+    let local = raw(
+        through_main,
+        "POST",
+        "/api/v1/plan/transition",
+        &[("Host", "127.0.0.1")],
+        "{}",
+    );
+    door.stop();
+    main.stop();
+
+    for (route, n, status, text) in &outcomes {
+        assert_eq!(
+            *status, 403,
+            "POST {route} through the ingress ({n} headers) ran: {text}"
+        );
+        let v: Value = serde_json::from_str(text).unwrap_or(Value::Null);
+        assert_eq!(v["error"]["code"], json!("forbidden"), "{route}: {text}");
+    }
+    assert_eq!(read.0, 200, "{}", read.1);
+    assert_eq!(foreign.0, 403, "{}", foreign.1);
+    assert!(foreign.1.contains("ingress 'tailnet'"), "{}", foreign.1);
+    assert_eq!(own_origin.0, 200, "{}", own_origin.1);
+    assert_eq!(other_origin.0, 403, "{}", other_origin.1);
+    assert!(other_origin.1.contains("from origin"), "{}", other_origin.1);
+    assert_eq!(misdirected.0, 403, "{}", misdirected.1);
+    assert_ne!(
+        local.0, 403,
+        "a loopback caller with no proxy is this machine: {}",
+        local.1
+    );
+}
+
+/// MCP decides per message (ADR 0126), and a message through the ingress is a remote one:
+/// the session it opens reads and is refused a writer, even when the same session id was
+/// opened from loopback.
+#[test]
+fn an_mcp_message_through_an_ingress_is_a_remote_one() {
+    let f = Fixture::new();
+    let (_, _, endpoint) = router(&f);
+    let ingress = Arc::new(tailnet_ingress());
+    let send = |session: Option<&str>, message: Value, through: bool| {
+        let mut headers = vec![("Host".to_string(), EXTERNAL_HOST.to_string())];
+        if let Some(id) = session {
+            headers.push(("Mcp-Session-Id".into(), id.into()));
+        }
+        let req = Request::parse_target("POST", "/mcp", message.to_string().into_bytes())
+            .with_headers(headers)
+            .with_remote(Some("127.0.0.1".parse().unwrap()))
+            .through(through.then(|| Arc::clone(&ingress)));
+        let response = endpoint.handle(&req);
+        let id = response
+            .headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("mcp-session-id"))
+            .map(|(_, v)| v.clone());
+        (body(&response), id)
+    };
+    let init = json!({
+        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": { "protocolVersion": "2025-06-18", "capabilities": {},
+                    "clientInfo": { "name": "local", "version": "0" } }
+    });
+    let (_, session) = send(None, init, false);
+    let session = session.expect("a session from loopback");
+    let (write, _) = send(
+        Some(&session),
+        call(2, "majordomus_announce", json!({ "intent": "x" })),
+        true,
+    );
+    assert_eq!(
+        write["result"]["_meta"]["majordomus"]["error"]["code"],
+        json!("forbidden"),
+        "{write}"
+    );
+    let (read, _) = send(
+        Some(&session),
+        call(3, "majordomus_repository", json!({})),
+        true,
+    );
+    assert_eq!(read["result"]["isError"], json!(false), "{read}");
+}
+
+/// A forwarded header from a proxy nobody declared is ignored: it cannot make a caller on
+/// another host this machine, and on the listen address it decides no host and no origin.
+#[test]
+fn a_forwarded_header_from_an_undeclared_proxy_is_ignored() {
+    let f = Fixture::new();
+    let (_, router, _) = router(&f);
+    let post = |headers: Vec<(String, String)>| {
+        router.handle(&from(
+            LAN,
+            Request::bind(
+                majordomus_cli::capability::HttpMethod::Post,
+                "/api/v1/peers/announce",
+                &json!({ "intent": "x" }),
+            )
+            .with_headers(headers),
+        ))
+    };
+    let claimed_local = post(vec![
+        ("X-Forwarded-For".into(), "127.0.0.1".into()),
+        ("X-Real-IP".into(), "127.0.0.1".into()),
+        ("Forwarded".into(), "for=127.0.0.1".into()),
+    ]);
+    assert_eq!(claimed_local.status, 403, "{}", claimed_local.body.text());
+    // on the listen address a forwarded host is no host of this server's: a loopback page
+    // naming a rebinding domain stays refused whatever the forwarded host claims
+    let rebound = router.handle(&from(
+        "127.0.0.1",
+        Request::bind(
+            majordomus_cli::capability::HttpMethod::Get,
+            "/api/v1/repository",
+            &json!({}),
+        )
+        .with_headers(vec![
+            ("Host".into(), "attacker.example".into()),
+            ("X-Forwarded-Host".into(), "127.0.0.1".into()),
+        ]),
+    ));
+    assert_eq!(rebound.status, 403, "{}", rebound.body.text());
+}

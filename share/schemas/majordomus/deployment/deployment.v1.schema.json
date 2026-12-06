@@ -139,7 +139,7 @@
       }
     },
     "listen": {
-      "description": "The address the process listens on. The port is stated here once; the process and the image both read this one.",
+      "description": "The address the process listens on, and every way in from outside its machine. The port is stated here once; the process and the image both read this one.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -159,6 +159,66 @@
             "loopback",
             "all"
           ]
+        },
+        "ingress": {
+          "description": "The ingresses a proxy on the deployment's own machine carries callers through (ADR 0204, ADR 0249). Each names a loopback port of its own, which the server binds as a door apart from `port`: every request through it is a remote caller whatever its peer address and headers say, and answers only under the external URL's host. Absent, the deployment is reached at its listen address alone. An ingress lets a deployment that names no provider listen on loopback.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ingress"
+          }
+        }
+      }
+    },
+    "ingress": {
+      "description": "One way in from outside the machine. The external URL is data here and never a constant in source.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "provider",
+        "external_url",
+        "visibility",
+        "auth",
+        "origin_port"
+      ],
+      "properties": {
+        "name": {
+          "description": "What the ingress is called in a listing, a log line and a refusal.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "provider": {
+          "description": "The proxy that carries callers to the origin; both connect from loopback on the deployment's machine. tailscale_serve: HTTPS on the tailnet name. cloudflare_tunnel: a public hostname through cloudflared.",
+          "enum": [
+            "tailscale_serve",
+            "cloudflare_tunnel"
+          ]
+        },
+        "external_url": {
+          "description": "The address a caller outside the machine types: https://, a host and an optional port, nothing after them. A request through the ingress that names another host is refused.",
+          "type": "string",
+          "pattern": "^https://[^/?#@\\s]+/?$"
+        },
+        "visibility": {
+          "description": "Who can reach the external URL: tailnet (tailscale_serve only; Funnel is not a default, ADR 0204) or public (cloudflare_tunnel only, never with auth none).",
+          "enum": [
+            "tailnet",
+            "public"
+          ]
+        },
+        "auth": {
+          "description": "What the edge proves about a caller: none, tailnet_identity (tailscale_serve) or cloudflare_access (cloudflare_tunnel). No edge identity admits a write: a request through any ingress is an unauthenticated remote caller (ADR 0249).",
+          "enum": [
+            "none",
+            "tailnet_identity",
+            "cloudflare_access"
+          ]
+        },
+        "origin_port": {
+          "description": "The port on 127.0.0.1 the proxy connects to; never `listen.port`, and never another ingress's.",
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
         }
       }
     },

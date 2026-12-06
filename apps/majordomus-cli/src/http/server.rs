@@ -90,7 +90,13 @@ pub fn used_within(window: std::time::Duration) -> bool {
 pub struct Bound {
     server: Arc<Server>,
     address: String,
+    /// The ingress this socket is the door of, when it is one: every request accepted here is
+    /// stamped with it and judged a remote caller (ADR 0249).
+    door: Door,
 }
+
+/// The ingress a socket is the door of, or none for the server's own listen address.
+type Door = Option<Arc<crate::deploy::Ingress>>;
 
 /// Bind `host:port`; `0` picks a free port. The error names the address when it fails.
 pub fn bind(host: &str, port: u16) -> Result<Bound> {
@@ -111,7 +117,11 @@ pub fn bind(host: &str, port: u16) -> Result<Bound> {
             "bound to {address}, which is not a loopback address: every host that can reach this interface can read this repository's AI layer, its diagnostics and its peers, unencrypted; it can change nothing but through a signed mesh message (ADR 0126); bind 127.0.0.1 unless that is intended"
         );
     }
-    Ok(Bound { server, address })
+    Ok(Bound {
+        server,
+        address,
+        door: None,
+    })
 }
 
 /// Bind the address a deployment object declared. The accidental-bind warning does not
@@ -133,7 +143,32 @@ pub fn bind_declared(host: &str, port: u16, source: &str) -> Result<Bound> {
         source = %source,
         "bound {address}, the address {source} declares; this repository's AI layer is readable by every host that can reach this interface, which is what a deployment means"
     );
-    Ok(Bound { server, address })
+    Ok(Bound {
+        server,
+        address,
+        door: None,
+    })
+}
+
+/// Bind the loopback door of a declared ingress (ADR 0249): `127.0.0.1` on its origin port,
+/// where its proxy connects. Every request accepted on it is stamped with the ingress and
+/// judged a remote caller, whatever its peer address and headers say; only what a remote
+/// caller may run answers it, and only under the ingress's external host.
+pub fn bind_ingress(ingress: &crate::deploy::Ingress) -> Result<Bound> {
+    let mut bound = bind("127.0.0.1", ingress.origin_port.get())?;
+    tracing::info!(
+        address = %bound.address,
+        ingress = %ingress.name,
+        external_url = %ingress.external_url,
+        "bound {}, the door of the ingress '{}' ({} via {}, auth {}): every request through it is a remote caller",
+        bound.address,
+        ingress.name,
+        ingress.visibility.as_str(),
+        ingress.provider.as_str(),
+        ingress.auth.as_str()
+    );
+    bound.door = Some(Arc::new(ingress.clone()));
+    Ok(bound)
 }
 
 /// Bind `host:port`, and when that port is taken bind a free one instead, saying so on
@@ -175,9 +210,10 @@ impl Bound {
                 let router = router.clone();
                 let stopping = Arc::clone(&stopping);
                 let watch = Arc::clone(&watch);
+                let door = self.door.clone();
                 std::thread::Builder::new()
                     .name(format!("http-{n}"))
-                    .spawn(move || worker(&server, &router, &watch, &stopping))
+                    .spawn(move || worker(&server, &router, &watch, &stopping, &door))
                     .expect("spawn an http worker")
             })
             .collect();
@@ -267,10 +303,16 @@ fn closed(address: &str) {
     tracing::warn!(%address, "the listening socket still accepts after the server stopped");
 }
 
-fn worker(server: &Server, router: &Router, watch: &Arc<Watch>, stopping: &AtomicBool) {
+fn worker(
+    server: &Server,
+    router: &Router,
+    watch: &Arc<Watch>,
+    stopping: &AtomicBool,
+    door: &Door,
+) {
     loop {
         match server.recv() {
-            Ok(request) => hand_off(router, watch, request),
+            Ok(request) => hand_off(router, watch, request, door),
             Err(_) if stopping.load(Ordering::SeqCst) => break,
             Err(e) => tracing::warn!("accepting a connection failed: {e}"),
         }
@@ -280,7 +322,7 @@ fn worker(server: &Server, router: &Router, watch: &Arc<Watch>, stopping: &Atomi
 /// Answer `request` on a thread of its own while fewer than [`MAX_HANDLERS`] are, so that the
 /// worker accepts the next request at once. Past the bound the probe is answered here and
 /// anything else is refused 503: a worker that read a slow body itself would be held by it.
-fn hand_off(router: &Router, watch: &Arc<Watch>, request: tiny_http::Request) {
+fn hand_off(router: &Router, watch: &Arc<Watch>, request: tiny_http::Request, door: &Door) {
     if HANDLERS.fetch_add(1, Ordering::SeqCst) >= MAX_HANDLERS {
         HANDLERS.fetch_sub(1, Ordering::SeqCst);
         let probe = matches!(
@@ -288,7 +330,7 @@ fn hand_off(router: &Router, watch: &Arc<Watch>, request: tiny_http::Request) {
             tiny_http::Method::Get | tiny_http::Method::Head
         ) && request.url() == "/";
         if probe {
-            answer(router, watch, request);
+            answer(router, watch, request, door);
         } else {
             super::deadline::refused();
             watch.stop_reading(request.remote_addr());
@@ -304,10 +346,11 @@ fn hand_off(router: &Router, watch: &Arc<Watch>, request: tiny_http::Request) {
     }
     let router = router.clone();
     let watch = Arc::clone(watch);
+    let door = door.clone();
     let spawned = std::thread::Builder::new()
         .name("http-request".into())
         .spawn(move || {
-            answer(&router, &watch, request);
+            answer(&router, &watch, request, &door);
             HANDLERS.fetch_sub(1, Ordering::SeqCst);
         });
     released_unless_spawned(spawned, &HANDLERS);
@@ -322,7 +365,7 @@ fn released_unless_spawned(spawned: std::io::Result<JoinHandle<()>>, handlers: &
     }
 }
 
-fn answer(router: &Router, watch: &Watch, request: tiny_http::Request) {
+fn answer(router: &Router, watch: &Watch, request: tiny_http::Request, door: &Door) {
     // another Majordomus process keeping the machine's servers in touch — a mesh link, a
     // probe, a sibling's board gather — is not somebody using this one (I4007)
     let probe = request
@@ -334,8 +377,8 @@ fn answer(router: &Router, watch: &Watch, request: tiny_http::Request) {
     }
     let peer = request.remote_addr().copied();
     watch.reading(peer.as_ref());
-    if let Some(request) = upgrade(router, watch, request) {
-        answer_http(router, watch, request);
+    if let Some(request) = upgrade(router, watch, request, door) {
+        answer_http(router, watch, request, door);
     }
     watch.answered(peer.as_ref());
 }
@@ -350,6 +393,7 @@ fn upgrade(
     router: &Router,
     watch: &Watch,
     request: tiny_http::Request,
+    door: &Door,
 ) -> Option<tiny_http::Request> {
     let headers: Vec<(String, String)> = request
         .headers()
@@ -359,7 +403,8 @@ fn upgrade(
     let probe =
         super::Request::parse_target(&request.method().to_string(), request.url(), Vec::new())
             .with_headers(headers)
-            .with_remote(request.remote_addr().map(|a| a.ip()));
+            .with_remote(request.remote_addr().map(|a| a.ip()))
+            .through(door.clone());
     let accepted = match router.websocket(&probe) {
         None => return Some(request),
         Some(Ok(accepted)) => accepted,
@@ -394,7 +439,7 @@ fn upgrade(
     None
 }
 
-fn answer_http(router: &Router, watch: &Watch, mut request: tiny_http::Request) {
+fn answer_http(router: &Router, watch: &Watch, mut request: tiny_http::Request, door: &Door) {
     let method = request.method().to_string();
     let head = method == "HEAD";
     let method = if head { "GET".to_string() } else { method };
@@ -430,7 +475,8 @@ fn answer_http(router: &Router, watch: &Watch, mut request: tiny_http::Request) 
         router.handle(
             &super::Request::parse_target(&method, &target, body)
                 .with_headers(headers)
-                .with_remote(remote),
+                .with_remote(remote)
+                .through(door.clone()),
         )
     };
     // the target carries the query string, where a careless client puts a token

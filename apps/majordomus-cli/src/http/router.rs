@@ -43,6 +43,9 @@ pub struct Request {
     /// The address the request came from, when it came over a socket. A request built in
     /// this process (a test, the Cockpit composing a call) has none, and is this machine's.
     pub remote: Option<std::net::IpAddr>,
+    /// The deployment's ingress whose door the request came through, when it came through
+    /// one: a remote caller whatever its peer address says (ADR 0249).
+    pub ingress: Option<Arc<crate::deploy::Ingress>>,
 }
 
 impl Request {
@@ -74,6 +77,7 @@ impl Request {
             headers: Vec::new(),
             body,
             remote: None,
+            ingress: None,
         }
     }
 
@@ -116,6 +120,7 @@ impl Request {
                 headers: Vec::new(),
                 body: Vec::new(),
                 remote: None,
+                ingress: None,
             },
             HttpMethod::Post => Request {
                 method: "POST".into(),
@@ -124,6 +129,7 @@ impl Request {
                 headers: Vec::new(),
                 body: input.to_string().into_bytes(),
                 remote: None,
+                ingress: None,
             },
         }
     }
@@ -167,10 +173,24 @@ impl Request {
         self
     }
 
+    /// The same request, as having come through the door of `ingress` (ADR 0249).
+    ///
+    /// ```
+    /// use majordomus_cli::http::Request;
+    /// let r = Request::parse_target("GET", "/", vec![]).through(None);
+    /// assert!(r.ingress.is_none());
+    /// ```
+    pub fn through(mut self, ingress: Option<Arc<crate::deploy::Ingress>>) -> Self {
+        self.ingress = ingress;
+        self
+    }
+
     /// Did this request come from another host?
     ///
     /// Loopback is this machine, in either family and in the IPv4-mapped IPv6 form a
     /// dual-stack socket reports. A request with no address was built in this process.
+    /// A request through an ingress door is another host's although its proxy connects from
+    /// loopback, and so is a loopback request carrying a header a proxy adds (ADR 0249).
     ///
     /// ```
     /// use majordomus_cli::http::Request;
@@ -182,10 +202,14 @@ impl Request {
     /// assert!(r("100.92.246.32").is_remote());
     /// assert!(r("::ffff:10.0.0.2").is_remote());
     /// assert!(!Request::parse_target("POST", "/", vec![]).is_remote());
+    /// // a proxy relaying to the loopback listener says so, and its caller is remote
+    /// assert!(r("127.0.0.1").with_headers(vec![("X-Forwarded-For".into(), "100.64.0.9".into())]).is_remote());
     /// ```
     pub fn is_remote(&self) -> bool {
-        self.remote
-            .is_some_and(|ip| !ip.to_canonical().is_loopback())
+        self.ingress.is_some()
+            || self.remote.is_some_and(|ip| {
+                !ip.to_canonical().is_loopback() || super::ingress::forwarded(self)
+            })
     }
 
     /// A header value, by case-insensitive name.
@@ -903,7 +927,13 @@ impl Router {
         // cannot be chosen by a page: a DNS-rebinding page names its own domain in both and
         // matches. So the request must also be addressed by an IP literal or `localhost`,
         // which no rebinding domain is.
-        if allowed.iter().any(|a| a == origin) && Self::host_is_literal(host) {
+        // Through an ingress the page's origin is the declared external URL, which the host
+        // check already held the request to; nothing a page chooses can stand in for it.
+        let own = match &req.ingress {
+            Some(ingress) => origin == ingress.external_url.origin(),
+            None => allowed.iter().any(|a| a == origin) && Self::host_is_literal(host),
+        };
+        if own {
             return None;
         }
         tracing::warn!(
@@ -983,6 +1013,10 @@ impl Router {
     /// request is refused before any surface answers it, reads included. A request from
     /// another host is judged by ADR 0126, and one that names no host is a program's.
     fn rebound(req: &Request) -> Option<Response> {
+        // through an ingress the host is the declared external one, or nothing answers
+        if let Some(ingress) = &req.ingress {
+            return super::ingress::outside(req, ingress);
+        }
         let from_loopback = req.remote.is_some_and(|ip| ip.to_canonical().is_loopback());
         let host = req.header("host")?;
         if !from_loopback || Self::host_is_literal(host) {

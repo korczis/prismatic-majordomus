@@ -489,6 +489,20 @@ session id is a name, not a proof. Reads are still served to the whole network, 
 to write from another machine, reach the loopback server through an SSH tunnel
 (`ssh -L 8741:127.0.0.1:8741 <machine>`), whose requests arrive from loopback.
 
+A proxy on the same machine is not such a tunnel (ADR 0249). `tailscale serve` and
+`cloudflared` connect to the origin from `127.0.0.1`, so a deployment reached through one
+declares it as `listen.ingress` (`docs/SCHEMAS.md`, "Deployments"): the external URL, who
+can reach it, what the edge proves, and `origin_port`, a loopback port of its own that the
+proxy is pointed at. `serve --deployment <id>` binds that port beside its listen address, and
+every request through it is a remote caller whatever its headers say: it reads, runs the
+signed mesh routes, and is refused every writer, `executions.start` and each MCP tool that
+changes something included. It answers only under the external URL's host (`X-Forwarded-Host`
+honoured there, and only there) and accepts a browser's state-changing request only from that
+origin. A loopback request on any other port that carries a header a proxy adds
+(`Forwarded`, `X-Forwarded-*`, `X-Real-IP`, `Cf-Connecting-Ip`, `Cf-Access-Jwt-Assertion`,
+`True-Client-Ip`, `Tailscale-User-*`) is judged remote too; such a header never makes a
+request local. The identity an edge asserts admits no write yet.
+
 A request from loopback must name this server by an address or `localhost`: one that names any
 other host is refused `forbidden` before any surface answers, reads included, because that is
 what a page whose domain was made to resolve to this machine (DNS rebinding) sends. A request

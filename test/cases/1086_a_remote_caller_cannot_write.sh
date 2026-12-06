@@ -15,6 +15,18 @@
 #   POST plan/transition, executions/start, mesh/claims, peers/announce  -> 403 forbidden
 #   GET  repository                                                     -> 200
 #   POST plan/transition from 127.0.0.1                                 -> not 403
+#
+# The ingress variant (I3196, ADR 0249). `tailscale serve` and `cloudflared` connect to the
+# origin from 127.0.0.1, so a deployment that declares an ingress gets a loopback door of its
+# own, and every request through it is a remote caller. The same server is started again
+# from a deployment object with one ingress, and requests are sent to that door from
+# 127.0.0.1, exactly as the proxy sends them:
+#
+#   POST writers through the door, with tailscale's headers or none     -> 403 forbidden
+#   GET  repository through the door under the external host            -> 200
+#   GET  repository through the door under another host                 -> 403
+#   POST plan/transition to the listen port with X-Forwarded-For         -> 403
+#   POST plan/transition to the listen port from 127.0.0.1               -> not 403
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "no jq"
 command -v curl >/dev/null 2>&1 || skip "no curl"
@@ -74,4 +86,84 @@ status="$(call GET "$LAN" /api/v1/repository)"
 
 status="$(call POST 127.0.0.1 /api/v1/plan/transition '{}')"
 [ "$status" != 403 ] || { echo "    the same write from loopback was refused as remote"; exit 1; }
+
+# ---------------------------------------------------------------- through a declared ingress
+kill "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; PID=""
+# two ports nothing here chose before; a collision fails the bind and the case says so
+LISTEN=$((20000 + $$ % 20000)); DOOR=$((LISTEN + 1))
+EXT_HOST=hub.example.invalid
+mkdir -p .ai/repo/deployments
+cat > .ai/repo/deployments/hub.yaml <<MD
+schema: deployment/v1
+kind: deployment
+id: hub
+title: The hub, reached through its tailnet ingress
+application: hub
+build:
+  package: majordomus-cli
+  binary: majordomus
+  profile: release
+  inputs:
+    - .ai
+listen:
+  port: $LISTEN
+  interface: loopback
+  ingress:
+    - name: tailnet
+      provider: tailscale_serve
+      external_url: https://$EXT_HOST
+      visibility: tailnet
+      auth: tailnet_identity
+      origin_port: $DOOR
+health:
+  liveness: /api/v1/live
+  readiness: /api/v1/ready
+resources:
+  cpu_kind: shared
+  cpus: 1
+  memory_mb: 256
+machines:
+  count: 1
+  min_running: 0
+  autostart: true
+  autostop: true
+region: fra
+MD
+git add -A >/dev/null && git commit -qm "the hub's deployment"
+
+( MAJORDOMUS_LOG=info exec "$S/majordomus" serve --deployment hub --idle 0 --discovery filesystem </dev/null >"$S/hub.log" 2>&1 ) &
+PID=$!
+for _ in $(seq 1 150); do
+  grep -q 'shared server listening' "$S/hub.log" 2>/dev/null && break
+  kill -0 "$PID" 2>/dev/null || break
+  sleep 0.2
+done
+grep -q "bound 127.0.0.1:$DOOR, the door of the ingress 'tailnet'" "$S/hub.log" \
+  || { echo "    the server did not bind the ingress door 127.0.0.1:$DOOR:"; sed 's/^/      /' "$S/hub.log"; exit 1; }
+
+# one request to 127.0.0.1:<port>, as the proxy sends it: the headers are the proxy's
+door() { # method port path body header...
+  m="$1"; p="$2"; path="$3"; b="$4"; shift 4
+  curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' -X "$m" \
+    -H 'content-type: application/json' "$@" ${b:+--data "$b"} "http://127.0.0.1:$p$path"
+}
+TS_HEADERS="-H Host:$EXT_HOST -H X-Forwarded-For:100.92.246.32 -H X-Forwarded-Proto:https -H Tailscale-User-Login:owner@example.invalid"
+for route in plan/transition executions/start mesh/claims peers/announce; do
+  for headers in "$TS_HEADERS" "-H Host:$EXT_HOST"; do
+    # shellcheck disable=SC2086
+    status="$(door POST "$DOOR" "/api/v1/$route" '{}' $headers)"
+    if [ "$status" != 403 ] || ! jq -e '.error.code == "forbidden"' "$S/body.json" >/dev/null 2>&1; then
+      echo "    POST /api/v1/$route through the ingress door ($headers) answered $status, not 403:"
+      sed 's/^/      /' "$S/body.json"; exit 1
+    fi
+  done
+done
+status="$(door GET "$DOOR" /api/v1/repository '' -H "Host: $EXT_HOST")"
+[ "$status" = 200 ] || { echo "    a read through the ingress answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
+status="$(door GET "$DOOR" /api/v1/repository '' -H "Host: evil.example.invalid")"
+[ "$status" = 403 ] || { echo "    a host outside the ingress answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
+status="$(door POST "$LISTEN" /api/v1/plan/transition '{}' -H 'X-Forwarded-For: 100.92.246.32')"
+[ "$status" = 403 ] || { echo "    a proxied write to the listen port answered $status, not 403"; exit 1; }
+status="$(door POST "$LISTEN" /api/v1/plan/transition '{}')"
+[ "$status" != 403 ] || { echo "    a loopback write to the listen port was refused as remote"; exit 1; }
 exit 0

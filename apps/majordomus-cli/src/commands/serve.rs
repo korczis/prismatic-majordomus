@@ -157,7 +157,12 @@ fn serve(args: &ServeArgs, repo: &Repository) -> Result<u8> {
         &host,
         port,
         args.fallback && declared.is_none(),
-        declared.as_ref().map(|(file, _)| file.as_str()),
+        declared
+            .as_ref()
+            .map(|(file, listen)| crate::shared::Declared {
+                source: file.as_str(),
+                ingress: &listen.ingress,
+            }),
         lease,
         Some(app.share.dir()),
         &crate::shared::MeshHosting {

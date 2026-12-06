@@ -29,6 +29,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::Object;
 
+pub use ingress::{ExternalUrl, Ingress, IngressAuth, IngressProvider, IngressVisibility};
+
+pub mod ingress;
 pub(crate) mod observed;
 pub mod render;
 pub mod slug;
@@ -297,14 +300,19 @@ pub struct Build {
     pub site: Option<String>,
 }
 
-/// The address the process listens on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// The address the process listens on, and every way in from outside its machine.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Listen {
     /// The port, stated once for the process and the image.
     pub port: Port,
     /// Which interface.
     pub interface: Interface,
+    /// The ingresses a proxy on this machine carries callers through (I3196, ADR 0249).
+    /// Each is a loopback door of its own, and a request through it is a remote caller.
+    /// Absent, the deployment is reached at its listen address alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ingress: Vec<Ingress>,
 }
 
 impl Listen {
@@ -312,7 +320,7 @@ impl Listen {
     ///
     /// ```
     /// use majordomus_cli::deploy::{Interface, Listen, Port};
-    /// let l = Listen { port: Port::new(8080).unwrap(), interface: Interface::All };
+    /// let l = Listen { port: Port::new(8080).unwrap(), interface: Interface::All, ingress: vec![] };
     /// assert_eq!(l.address(), "0.0.0.0:8080");
     /// ```
     pub fn address(&self) -> String {
@@ -751,7 +759,15 @@ impl Deployment {
         // --- a hosted deployment that binds loopback is unreachable inside its machine; one
         // that names its provider is hosted by its own statement, so the refusal says which
         // provider could not reach it
-        if self.listen.interface == Interface::Loopback {
+        // an ingress is how a loopback deployment is reached from outside its machine, unless
+        // a provider routes to the machine's interfaces itself
+        out.extend(ingress::refusals(
+            file,
+            self.listen.port,
+            &self.listen.ingress,
+        ));
+        let reached_through_ingress = !self.listen.ingress.is_empty() && self.provider.is_none();
+        if self.listen.interface == Interface::Loopback && !reached_through_ingress {
             let problem = match &self.provider {
                 Some(p) => format!(
                     "unreachable from outside the machine it runs in, and {} routes to every interface of it",
@@ -1096,6 +1112,44 @@ mod tests {
             assert!(out[0].correction.contains("interface: all"));
         }
 
+        /// The ingress is one more key of the listen block, not a second address fact: a
+        /// loopback origin reached through a declared ingress passes, its refusals are the
+        /// deployment's, and a provider routing to the interfaces keeps the loopback refusal.
+        #[test]
+        fn test_the_external_url_is_one_fact() {
+            let d = tree();
+            let tailnet = serde_json::json!({
+                "name": "tailnet", "provider": "tailscale_serve",
+                "external_url": "https://hub.example.invalid", "visibility": "tailnet",
+                "auth": "tailnet_identity", "origin_port": 8081,
+            });
+            let mut v = super::object_text();
+            v["listen"]["interface"] = serde_json::json!("loopback");
+            v["listen"]["ingress"] = serde_json::json!([tailnet]);
+            let dep = deployment(v.clone());
+            assert_eq!(dep.check("x.yaml", &workspace(d.path())), Vec::new());
+            assert_eq!(
+                dep.listen.ingress[0].external_url.origin(),
+                "https://hub.example.invalid"
+            );
+            // it serialises back under listen, where it was read, and nowhere else
+            let back = serde_json::to_value(&dep).unwrap();
+            assert_eq!(back["listen"]["ingress"][0]["origin_port"], 8081);
+            assert!(back.get("ingress").is_none());
+            // an ingress on the listen port is the deployment's refusal
+            v["listen"]["ingress"][0]["origin_port"] = serde_json::json!(8080);
+            let out = deployment(v).check("x.yaml", &workspace(d.path()));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0].key, "listen.ingress.0.origin_port");
+            // a provider routes to the machine's interfaces, so loopback stays refused
+            let mut hosted = super::with_provider();
+            hosted["listen"]["interface"] = serde_json::json!("loopback");
+            hosted["listen"]["ingress"] = serde_json::json!([tailnet]);
+            let out = deployment(hosted).check("x.yaml", &workspace(d.path()));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0].key, "listen.interface");
+        }
+
         #[test]
         fn a_deployment_with_a_known_provider_earns_no_refusal() {
             let d = tree();
@@ -1261,6 +1315,7 @@ mod tests {
                 let listen = Listen {
                     port: Port::new(port).unwrap(),
                     interface: if all { Interface::All } else { Interface::Loopback },
+                    ingress: Vec::new(),
                 };
                 prop_assert_eq!(
                     listen.address(),

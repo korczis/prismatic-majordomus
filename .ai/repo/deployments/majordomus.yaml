@@ -55,6 +55,9 @@ listen:
   # A hosted process is reachable or it is nothing; `all` is the intent, not a suppressed
   # warning. Local invocation keeps its loopback default and never reads this object.
   interface: all
+  # No `ingress:`. Gigalixir's router reaches the process from its own network, never from
+  # loopback, so its callers are already remote (ADR 0126); an ingress is declared only for a
+  # proxy on the machine itself, such as the hub's tailnet or tunnel (ADR 0204, ADR 0249).
 
 health:
   # Registered capabilities, not router entries: every capability route lives under
