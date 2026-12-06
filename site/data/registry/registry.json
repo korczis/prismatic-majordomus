@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49",
+    "fingerprint": "27508e14176b2add4b6c7c4bb61b4b40636472d58f7b555eb4876b76f94c0999",
     "summary": {
-      "total": 4289,
+      "total": 4290,
       "builtin": 240,
-      "declarative": 4049,
+      "declarative": 4050,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4049
+        "resource": 4050
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4059
+        "implemented": 4060
       },
       "mcp_tools": 220,
-      "mcp_resources": 4107,
+      "mcp_resources": 4108,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3a339391e5d3d43aec663de94d8d4d727a2877929152e2969e8b69a00cd6a4c7",
+    "fingerprint": "ee77bd631b4025118b6b475d7f25d2edc166892c68dc92610766a50c2febb402",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 157991
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130143,7 +130143,7 @@
         "path": ".ai/repo/project/issues/I4966.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2296
+        "bytes": 3243
       },
       {
         "uri": "majordomus://issue/I4976",
@@ -130166,6 +130166,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2731
+      },
+      {
+        "uri": "majordomus://issue/I5017",
+        "kind": "issue",
+        "identity": "I5017",
+        "title": "A node accepts the hosted hub's advertisement, whose endpoint is an https URL",
+        "description": "Make every receiver accept an advertisement whose endpoint is a URL the mesh declaration accepts (https://host[:port] or http://host:port), so nodes can link to the hosted hub, which advertises https://prismatic-majordomus.gigalixirapp.com.",
+        "path": ".ai/repo/project/issues/I5017.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3061
       },
       {
         "uri": "majordomus://issue/I5019",
@@ -147532,7 +147543,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1426
     },
     {
       "name": "knowledge",

@@ -1,0 +1,33 @@
+id: I5017
+milestone: an-authorised-node-connects-from-anywhere
+title: "A node accepts the hosted hub's advertisement, whose endpoint is an https URL"
+slug: a-hub-advertises-its-https-address
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Make every receiver accept an advertisement whose endpoint is a URL the mesh declaration accepts (https://host[:port] or http://host:port), so nodes can link to the hosted hub, which advertises https://prismatic-majordomus.gigalixirapp.com."
+why: "Observed on 2026-12-04 by the Mothership session. Production served c18a071e44b and then ee6581a1e02 (v1.5.0) with its mesh active. A local server whose hub list named the hosted hub listed no node of the hub and nothing learned from it. Its bounds refusals rose by about one each rendezvous round (6, 7, 8, 9 between 02:19Z and 02:21Z), while the primary server, which does not ask the hub, had none. In the code: deploy/gigalixir/Procfile starts the hub with --advertise https://prismatic-majordomus.gigalixirapp.com; shared.rs puts that value into the advertisement as it is; protocol.rs plausible_authority accepted only host:port, so parse_at refused the whole envelope with Refusal::Bounds. The link transport (link.rs HttpTransport) already dials an https:// endpoint as written, and config.rs endpoint_shape already accepts it in the declaration, so only the advertisement parser disagreed. The refused envelope itself was not captured; the cause is read from code and matches the counts."
+current_state: "protocol.rs plausible_authority accepts host:port only. Every receiver up to and including 1.5.0 refuses the hosted hub's advertisement, so I3827's hub_relays_a_claim cannot be observed."
+desired_state: "plausible_authority accepts a bare host:port and every URL form config::endpoint_shape accepts, within the same 64-byte bound. A test parses the hosted hub's own advertisement, read from the Procfile. A node running the fixed release links to the hosted hub. Releases up to and including 1.5.0 still refuse it, and the release notes say so."
+scope:
+  - ".ai/repo/project/issues/I5017.yaml"
+  - "apps/majordomus-cli/src/mesh/protocol.rs"
+non_scope:
+  - "Changing what the hosted hub advertises"
+  - "Weakening the 64-byte bound or the signature check"
+  - "Surfacing the rendezvous loop's dropped registration errors (a separate issue)"
+acceptance_criteria:
+  - "A unit test parses an advertisement carrying the Procfile's --advertise value and accepts it"
+  - "A unit test refuses ws://, a URL with a path, an http URL without a port and a bare host without a port"
+  - "A node on the fixed release lists the hosted hub's node after a rendezvous round, observed live"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::protocol"
+  - "majordomus plan validate"
+evidence_required:
+  - "hosted_hub_advertisement_accepted"
+  - "a_node_links_to_the_hosted_hub"
+depends_on: []
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-04
+updated_at: 2026-12-04
