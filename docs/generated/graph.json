@@ -18023,6 +18023,14 @@
         "source": "docs/MEMORY-BENCHMARK.md"
       },
       {
+        "id": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "kind": "document",
+        "label": "docs/MEMORY-PAIRED-REPLAY.md",
+        "summary": "Compare BioCortex NCM and Majordomus on the same questions",
+        "route": "/cockpit/objects/document/docs-memory-paired-replay-md",
+        "source": "docs/MEMORY-PAIRED-REPLAY.md"
+      },
+      {
         "id": "majordomus://document/docs/MESH.md",
         "kind": "document",
         "label": "docs/MESH.md",
@@ -142040,6 +142048,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/MEMORY-PAIRED-REPLAY.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/MESH.md",
         "target": "kind:document",
         "kind": "is_a"
@@ -177496,8 +177509,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4781,
-      "edges": 10791,
+      "nodes": 4782,
+      "edges": 10792,
       "acyclic": false,
       "truncated": false
     }
