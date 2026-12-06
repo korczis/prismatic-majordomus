@@ -61,6 +61,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares test/cases/365_new_shell_is_refused.sh with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4322; they may not run concurrently |

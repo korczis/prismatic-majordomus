@@ -190,6 +190,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4466` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares test/cases/4466_a_review_verdict_names_its_head_and_base.sh with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares lib/handover.sh with I4468; they may not run concurrently |

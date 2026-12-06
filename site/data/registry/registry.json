@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c3783ac40d4cd85851a9e415ede6e67d5696a4219095cb00d3421cc16f7cd066",
+    "fingerprint": "dfcbd307b7ded0b57182620181785ed20c0d62f99655cb4101637312c1149e37",
     "summary": {
-      "total": 4298,
+      "total": 4304,
       "builtin": 240,
-      "declarative": 4058,
+      "declarative": 4064,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4058
+        "resource": 4064
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4068
+        "implemented": 4074
       },
       "mcp_tools": 220,
-      "mcp_resources": 4116,
+      "mcp_resources": 4122,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 173,
+        "capabilities": 174,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1427,
+        "capabilities": 1430,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 248,
+        "capabilities": 249,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d78b9d9caf5a816287aea6335022ec5c745d4eb952b0a35f2d135654b9aaabe7",
+    "fingerprint": "b354fb35000dbf7267c1eecc2862230da2a0a4de3e6005bfa7ca8a654d3a8408",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 173,
+      "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1427,
-      "knowledge": 248,
+      "issue": 1430,
+      "knowledge": 249,
       "mesh-declaration": 1,
       "milestone": 122,
       "moment": 38,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -105197,7 +105197,7 @@
         "path": ".ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3536,
+        "bytes": 4239,
         "tags": [
           "mesh-runtime",
           "chatgpt-project"
@@ -105212,7 +105212,7 @@
         "path": ".ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 2536,
+        "bytes": 3251,
         "tags": [
           "mesh-runtime",
           "chatgpt-project"
@@ -105227,7 +105227,7 @@
         "path": ".ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 2493,
+        "bytes": 3784,
         "tags": [
           "mesh-runtime",
           "chatgpt-project"
@@ -105635,6 +105635,22 @@
           "mesh",
           "governance",
           "coordination"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0251",
+        "kind": "adr",
+        "identity": "adr-0251",
+        "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+        "description": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+        "path": ".ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 4703,
+        "tags": [
+          "mesh",
+          "mesh-runtime",
+          "browser"
         ]
       },
       {
@@ -110454,7 +110470,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 117976
+        "bytes": 118035
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110535,7 +110551,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158420
+        "bytes": 158633
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113366,7 +113382,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 5358,
+        "bytes": 11412,
         "tags": [
           "mesh",
           "discovery",
@@ -121783,7 +121799,7 @@
         "path": ".ai/repo/project/issues/I3176.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4697
+        "bytes": 4671
       },
       {
         "uri": "majordomus://issue/I3177",
@@ -121893,7 +121909,7 @@
         "path": ".ai/repo/project/issues/I3187.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3060
+        "bytes": 3034
       },
       {
         "uri": "majordomus://issue/I3188",
@@ -121904,7 +121920,7 @@
         "path": ".ai/repo/project/issues/I3188.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3212
+        "bytes": 3186
       },
       {
         "uri": "majordomus://issue/I3189",
@@ -121915,7 +121931,7 @@
         "path": ".ai/repo/project/issues/I3189.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3683
+        "bytes": 3657
       },
       {
         "uri": "majordomus://issue/I3190",
@@ -121926,7 +121942,7 @@
         "path": ".ai/repo/project/issues/I3190.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2025
+        "bytes": 1999
       },
       {
         "uri": "majordomus://issue/I3191",
@@ -121959,7 +121975,7 @@
         "path": ".ai/repo/project/issues/I3195.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4930
+        "bytes": 4904
       },
       {
         "uri": "majordomus://issue/I3196",
@@ -121970,7 +121986,7 @@
         "path": ".ai/repo/project/issues/I3196.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3667
+        "bytes": 3641
       },
       {
         "uri": "majordomus://issue/I3198",
@@ -130256,6 +130272,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5079",
+        "kind": "issue",
+        "identity": "I5079",
+        "title": "A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
+        "description": "A first-time visitor who asks \\\"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\\\" follows the homepage's existing `mesh` section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \\\"Which situation is yours?\\\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run.",
+        "path": ".ai/repo/project/issues/I5079.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4289
+      },
+      {
         "uri": "majordomus://issue/I5089",
         "kind": "issue",
         "identity": "I5089",
@@ -130276,6 +130303,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3104
+      },
+      {
+        "uri": "majordomus://issue/I5097",
+        "kind": "issue",
+        "identity": "I5097",
+        "title": "A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub",
+        "description": "Serve a static browser client from Pages that reads the signed bootstrap manifest, signals through a trusted hub's https WebSocket (the Gigalixir hub first), and opens a WebRTC data channel to an authenticated node behind NAT, with STUN and short-lived TURN credentials from Cloudflare Realtime; the link names its path (direct or relayed through TURN), and web sign-in decides what the browser may read or do.",
+        "path": ".ai/repo/project/issues/I5097.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3156
+      },
+      {
+        "uri": "majordomus://issue/I5098",
+        "kind": "issue",
+        "identity": "I5098",
+        "title": "A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL",
+        "description": "Add a cloudflare-tunnel provider to the deployment model: a deployment object names the host, the local origin (address and port), the public hostname under a Cloudflare zone, the Access policy reference and the health URL; `majordomus` plans and, with --apply, ensures by name and idempotently the remote-managed tunnel, its ingress, the proxied CNAME and the Access application through the Cloudflare API (token from the environment, never a file), installs or checks cloudflared as a service of the host, and `deployments observed` reads the public URL and judges the served commit.",
+        "path": ".ai/repo/project/issues/I5098.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3822
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -130907,6 +130956,23 @@
         "tags": [
           "ui-surfaces",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
+        "kind": "knowledge",
+        "identity": "owner-accepts-the-connectivity-decisions-2026-12-05",
+        "title": "Owner decisions 2026-12-05: ADRs 0202, 0203 and 0204 are accepted; a NAT'd service is published through a Cloudflare Tunnel with Access; the browser WebRTC path is proposed",
+        "description": "When a session asks who accepted the connectivity ADRs (0202-0204), why the public ingress is a Cloudflare Tunnel with Access, where the Cloudflare token lives, or why mesh-connectivity is no longer deferred",
+        "path": ".ai/repo/knowledge/curated/owner-accepts-the-connectivity-decisions-2026-12-05.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 8722,
+        "tags": [
+          "decision",
+          "mesh",
+          "deployment",
+          "owner-answer"
         ]
       },
       {
@@ -134426,7 +134492,7 @@
         "path": ".ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 1725
+        "bytes": 1775
       },
       {
         "uri": "majordomus://milestone/an-entity-says-how-it-is-known-and-what-it-affects",
@@ -134921,7 +134987,7 @@
         "path": ".ai/repo/project/milestones/mesh-connectivity.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 2696
+        "bytes": 2833
       },
       {
         "uri": "majordomus://milestone/mesh-journal-converges",
@@ -135163,7 +135229,7 @@
         "path": ".ai/repo/project/milestones/the-hub-is-reached-from-any-device.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 2030
+        "bytes": 2168
       },
       {
         "uri": "majordomus://milestone/the-intent-loop-is-proved-end-to-end",
@@ -145298,6 +145364,14 @@
         "bytes": 18773
       },
       {
+        "uri": "majordomus://test/test/cases/5060_a_visitor_checks_another_machine.sh",
+        "kind": "test",
+        "identity": "test/cases/5060_a_visitor_checks_another_machine.sh",
+        "path": "test/cases/5060_a_visitor_checks_another_machine.sh",
+        "source_class": "case",
+        "bytes": 8601
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -147492,7 +147566,7 @@
       "identity": [
         "id"
       ],
-      "objects": 173
+      "objects": 174
     },
     {
       "name": "application",
@@ -147655,7 +147729,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1427
+      "objects": 1430
     },
     {
       "name": "knowledge",
@@ -147665,7 +147739,7 @@
       "identity": [
         "id"
       ],
-      "objects": 248
+      "objects": 249
     },
     {
       "name": "mesh-declaration",
@@ -147817,7 +147891,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
