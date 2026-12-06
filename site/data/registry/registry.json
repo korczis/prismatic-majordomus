@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d210d19d54e18699cb11bd97c7c6979bcc5663346b47c1a56af12e4f1fc80437",
+    "fingerprint": "d4964b506e32c4ab3ec288ae3e24d739e8934054f7bd3b1f39f2c59534ffd8c8",
     "summary": {
-      "total": 4293,
+      "total": 4295,
       "builtin": 243,
-      "declarative": 4050,
+      "declarative": 4052,
       "by_kind": {
         "command": 49,
         "query": 194,
-        "resource": 4050
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 77,
-        "implemented": 4060
+        "implemented": 4062
       },
       "mcp_tools": 220,
-      "mcp_resources": 4108,
+      "mcp_resources": 4110,
       "http_routes": 227,
       "cli_commands": 135,
       "modules": 97,
@@ -103073,7 +103073,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1425,
+        "capabilities": 1426,
         "capability_ids": []
       },
       {
@@ -103713,7 +103713,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 730,
+        "capabilities": 731,
         "capability_ids": []
       },
       {
@@ -103807,7 +103807,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8a2255c04163fe813557626b2bce4ca677adb239a74e9fa39c59aa19bee33fe3",
+    "fingerprint": "ed7af37f138dd82cdadd51ed373791560fc21006142fc1e29d86c43e59c21874",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103847,7 +103847,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1425,
+      "issue": 1426,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -103861,7 +103861,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 730,
+      "test": 731,
       "use-case": 50,
       "workspace": 1
     },
@@ -111492,7 +111492,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 122791
+        "bytes": 122850
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -111573,7 +111573,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157990
+        "bytes": 158188
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114404,7 +114404,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 5358,
+        "bytes": 11412,
         "tags": [
           "mesh",
           "discovery",
@@ -131294,6 +131294,17 @@
         "bytes": 3892
       },
       {
+        "uri": "majordomus://issue/I5079",
+        "kind": "issue",
+        "identity": "I5079",
+        "title": "A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
+        "description": "A first-time visitor who asks \\\"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\\\" follows the homepage's existing `mesh` section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \\\"Which situation is yours?\\\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run.",
+        "path": ".ai/repo/project/issues/I5079.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4289
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146230,6 +146241,14 @@
         "bytes": 18773
       },
       {
+        "uri": "majordomus://test/test/cases/5060_a_visitor_checks_another_machine.sh",
+        "kind": "test",
+        "identity": "test/cases/5060_a_visitor_checks_another_machine.sh",
+        "path": "test/cases/5060_a_visitor_checks_another_machine.sh",
+        "source_class": "case",
+        "bytes": 8601
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -148587,7 +148606,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1425
+      "objects": 1426
     },
     {
       "name": "knowledge",
@@ -148749,7 +148768,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 730
+      "objects": 731
     },
     {
       "name": "use-case",
