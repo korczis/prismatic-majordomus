@@ -474,6 +474,16 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer) ->
             session_rows,
             "No session is open on it.",
         ))
+        .child(
+            el("h3")
+                .class("mj-ui-panel-title")
+                .text("How it is reached"),
+        )
+        .child(table(
+            &["Runtime", "Endpoint", "Source", "Expires", "Last attempt"],
+            path_rows(&runtimes),
+            "This runtime has no link to it, so it chose no path.",
+        ))
         .child(el("h3").class("mj-ui-panel-title").text("Its events"))
         .child(journal(events, Some(&node)));
     panel(
@@ -483,6 +493,102 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer) ->
         &[peers, events],
     )
     .attr("id", "node")
+}
+
+/// The path of every link to a machine's runtimes (I3187), as `mesh.peers` carries it in each
+/// link's `connectivity`: one row per candidate, the chosen one marked with the rule that
+/// chose it and why, an expired one marked as never dialed, and the newest attempt at each.
+/// A link the peer dials is one row that says so.
+fn path_rows(runtimes: &[Value]) -> Vec<El> {
+    let mut rows = Vec::new();
+    for r in runtimes {
+        let Some(path) = r.pointer("/link/connectivity") else {
+            continue;
+        };
+        let runtime = short(&text(r, "runtime"));
+        let chosen = path.get("chosen").and_then(Value::as_str);
+        let rule = text(path, "rule");
+        let reason = text(path, "reason");
+        let attempts = path
+            .get("attempts")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let live = path
+            .get("candidates")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|c| (c, true));
+        let expired = path
+            .get("expired")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|c| (c, false));
+        let mut any = false;
+        for (c, alive) in live.chain(expired) {
+            any = true;
+            let endpoint = text(c, "endpoint");
+            let mark = if !alive {
+                "expired, not dialed".to_string()
+            } else if chosen == Some(endpoint.as_str()) {
+                format!("chosen: {rule}")
+            } else {
+                "candidate".to_string()
+            };
+            let last = attempts
+                .iter()
+                .rev()
+                .find(|a| text(a, "endpoint") == endpoint)
+                .map_or_else(
+                    || "not tried".to_string(),
+                    |a| {
+                        format!(
+                            "{} in {} ms",
+                            text(a, "outcome"),
+                            a.get("latency_ms").and_then(Value::as_u64).unwrap_or(0)
+                        )
+                    },
+                );
+            rows.push(
+                el("tr")
+                    .attr("data-path-rule", &rule)
+                    .child(el("td").class("mj-ui-mono").text(runtime.clone()))
+                    .child(
+                        el("td")
+                            .class("mj-ui-mono")
+                            .attr_if(
+                                "title",
+                                (chosen == Some(endpoint.as_str())).then(|| reason.clone()),
+                            )
+                            .text(format!("{endpoint} ({mark})")),
+                    )
+                    .child(el("td").text(text(c, "source")))
+                    .child(
+                        el("td").class("mj-ui-mono mj-ui-dim").text(
+                            c.get("expires_at")
+                                .and_then(Value::as_str)
+                                .unwrap_or("declared")
+                                .to_string(),
+                        ),
+                    )
+                    .child(el("td").class("mj-ui-dim").text(last)),
+            );
+        }
+        if !any {
+            rows.push(
+                el("tr")
+                    .attr("data-path-rule", &rule)
+                    .child(el("td").class("mj-ui-mono").text(runtime))
+                    .child(el("td").text(format!("{rule}: {reason}")))
+                    .child(el("td").text("none"))
+                    .child(el("td").class("mj-ui-dim").text("never"))
+                    .child(el("td").class("mj-ui-dim").text("not tried")),
+            );
+        }
+    }
+    rows
 }
 
 /// The journal's latest events, newest first; with `node`, only the streams of that node.
@@ -1012,6 +1118,92 @@ mod tests {
         assert!(
             !inspector.contains("r9"),
             "another machine's event is not this machine's: {inspector}"
+        );
+    }
+
+    /// A machine's inspector says how each of its runtimes is reached (I3187): the chosen
+    /// endpoint with the rule that chose it, a candidate not tried, an expired one never
+    /// dialed, and a link the peer dials; a machine with no link says it chose no path.
+    #[test]
+    fn a_machine_says_how_it_is_reached() {
+        let all = answer(
+            PEERS,
+            Ok(serde_json::json!({
+                "active": true,
+                "machines": [{
+                    "node": "77aa",
+                    "name": "lundra",
+                    "local": false,
+                    "runtimes": [
+                        {
+                            "runtime": "77aa-r9",
+                            "liveness": "live",
+                            "sessions": [],
+                            "link": { "state": "connected", "connectivity": {
+                                "candidates": [
+                                    { "endpoint": "192.0.2.5:8791", "source": "udp_multicast",
+                                      "observed_at": "2026-12-05T10:00:00Z",
+                                      "expires_at": "2026-12-05T10:15:00Z" },
+                                    { "endpoint": "192.0.2.6:8791", "source": "rendezvous",
+                                      "observed_at": "2026-12-05T10:00:00Z",
+                                      "expires_at": "2026-12-05T10:15:00Z" }
+                                ],
+                                "expired": [
+                                    { "endpoint": "192.0.2.7:8791", "source": "seed",
+                                      "observed_at": "2026-12-05T09:00:00Z",
+                                      "expires_at": "2026-12-05T09:15:00Z" }
+                                ],
+                                "attempts": [
+                                    { "endpoint": "192.0.2.5:8791", "outcome": "linked",
+                                      "latency_ms": 4, "at": "2026-12-05T10:00:01Z" }
+                                ],
+                                "chosen": "192.0.2.5:8791",
+                                "rule": "ranked",
+                                "reason": "192.0.2.5:8791 comes from the most direct source",
+                                "decided_at": "2026-12-05T10:00:01Z"
+                            }}
+                        },
+                        {
+                            "runtime": "77aa-r8",
+                            "liveness": "live",
+                            "sessions": [],
+                            "link": { "state": "connected", "connectivity": {
+                                "candidates": [], "attempts": [], "rule": "inbound",
+                                "reason": "the peer dials this runtime",
+                                "decided_at": "2026-12-05T10:00:01Z"
+                            }}
+                        }
+                    ]
+                }, { "node": "88bb", "name": "attic", "local": false,
+                     "runtimes": [{ "runtime": "88bb-r3", "liveness": "live", "sessions": [] }] }]
+            })),
+        );
+        let html = render(&all, &events(), &claims(), Some("lundra"))
+            .main
+            .render();
+        assert!(html.contains("How it is reached"), "{html}");
+        assert!(html.contains("192.0.2.5:8791 (chosen: ranked)"), "{html}");
+        assert!(
+            html.contains("title=\"192.0.2.5:8791 comes from the most direct source\""),
+            "the reason is the chosen endpoint's title: {html}"
+        );
+        assert!(html.contains("linked in 4 ms"), "{html}");
+        assert!(html.contains("192.0.2.6:8791 (candidate)"), "{html}");
+        assert!(html.contains("not tried"), "{html}");
+        assert!(
+            html.contains("192.0.2.7:8791 (expired, not dialed)"),
+            "{html}"
+        );
+        assert!(
+            html.contains("inbound: the peer dials this runtime"),
+            "{html}"
+        );
+        let attic = render(&all, &events(), &claims(), Some("attic"))
+            .main
+            .render();
+        assert!(
+            attic.contains("This runtime has no link to it, so it chose no path."),
+            "{attic}"
         );
     }
 

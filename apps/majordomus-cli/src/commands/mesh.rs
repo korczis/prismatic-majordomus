@@ -1233,6 +1233,60 @@ fn version_and_follow(r: &Value) -> String {
     out
 }
 
+/// The path a link takes, as `mesh peers` and `mesh peer` print it (I3187): the endpoint it
+/// stands on and the rule that chose it, then every candidate with its source and expiry, and
+/// — with `attempts` — the dial attempts with their outcome and latency.
+fn render_path(link: &Value, indent: &str, attempts: bool, out: &mut String) {
+    let path = &link["connectivity"];
+    if !path.is_object() {
+        return;
+    }
+    out.push_str(&format!(
+        "{indent}path     {} {}: {}\n",
+        path["chosen"].as_str().unwrap_or("none"),
+        s(path, "rule"),
+        s(path, "reason"),
+    ));
+    let candidates = path["candidates"].as_array().into_iter().flatten();
+    let expired = path["expired"].as_array().into_iter().flatten();
+    for (c, live) in candidates
+        .map(|c| (c, true))
+        .chain(expired.map(|c| (c, false)))
+    {
+        out.push_str(&format!(
+            "{indent}  candidate {} {}{} observed {} {}\n",
+            s(c, "endpoint"),
+            s(c, "source"),
+            c["via"]
+                .as_str()
+                .map(|v| format!(" via {v}"))
+                .unwrap_or_default(),
+            s(c, "observed_at"),
+            match (live, c["expires_at"].as_str()) {
+                (false, Some(at)) => format!("expired {at}, not dialed"),
+                (_, Some(at)) => format!("expires {at}"),
+                (_, None) => "declared".to_string(),
+            },
+        ));
+    }
+    if !attempts {
+        return;
+    }
+    for a in path["attempts"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "{indent}  attempt   {} {} {}ms at {}{}\n",
+            s(a, "endpoint"),
+            s(a, "outcome"),
+            a["latency_ms"].as_u64().unwrap_or(0),
+            s(a, "at"),
+            a["detail"]
+                .as_str()
+                .map(|d| format!(" — {d}"))
+                .unwrap_or_default(),
+        ));
+    }
+}
+
 fn render_peers(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
@@ -1272,6 +1326,7 @@ fn render_peers(v: &Value) -> String {
                     .map(|ms| format!(" rtt {ms}ms"))
                     .unwrap_or_default(),
             ));
+            render_path(link, "    ", false, &mut out);
             for sess in r["sessions"].as_array().into_iter().flatten() {
                 render_session(sess, "    ", &mut out);
             }
@@ -1317,6 +1372,7 @@ fn render_peer(v: &Value) -> String {
             link["restarts"],
             link["failures"]
         ));
+        render_path(link, "", true, &mut out);
     }
     for sess in r["sessions"].as_array().into_iter().flatten() {
         render_session(sess, "", &mut out);
@@ -2186,6 +2242,116 @@ mod tests {
         assert!(
             text.contains("refused    127.0.0.1:9 inbound untrusted: no key allows this node"),
             "a link that never formed is the commonest failure and must be visible:\n{text}"
+        );
+    }
+
+    /// A link's path record as `mesh.peers` carries it (I3187): one live candidate that
+    /// linked after another failed, and one expired candidate that was never dialed.
+    fn a_path() -> Value {
+        json!({
+            "candidates": [
+                { "endpoint": "192.0.2.1:8791", "source": "udp_multicast", "via": "192.0.2.1",
+                  "observed_at": "2026-12-05T10:00:00Z", "expires_at": "2026-12-05T10:15:00Z" },
+                { "endpoint": "192.0.2.2:8791", "source": "seed",
+                  "observed_at": "2026-12-05T10:00:00Z" },
+            ],
+            "expired": [
+                { "endpoint": "192.0.2.3:8791", "source": "rendezvous",
+                  "observed_at": "2026-12-05T09:00:00Z", "expires_at": "2026-12-05T09:15:00Z" },
+            ],
+            "attempts": [
+                { "endpoint": "192.0.2.1:8791", "outcome": "unreachable", "latency_ms": 5,
+                  "at": "2026-12-05T10:00:01Z", "detail": "connection refused" },
+                { "endpoint": "192.0.2.2:8791", "outcome": "linked", "latency_ms": 7,
+                  "at": "2026-12-05T10:00:01Z" },
+            ],
+            "chosen": "192.0.2.2:8791",
+            "rule": "fallback",
+            "reason": "192.0.2.2:8791 answered after 192.0.2.1:8791 did not",
+            "decided_at": "2026-12-05T10:00:01Z",
+        })
+    }
+
+    #[test]
+    fn a_link_in_the_tree_names_its_candidates_its_choice_and_why() {
+        let mut v = two_machines();
+        v.pointer_mut("/machines/1/runtimes/0/link")
+            .and_then(Value::as_object_mut)
+            .expect("the remote runtime has a link")
+            .insert("connectivity".into(), a_path());
+        let text = render_peers(&v);
+        assert!(
+            text.contains(
+                "    path     192.0.2.2:8791 fallback: 192.0.2.2:8791 answered after 192.0.2.1:8791 did not"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "candidate 192.0.2.1:8791 udp_multicast via 192.0.2.1 observed 2026-12-05T10:00:00Z expires 2026-12-05T10:15:00Z"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("candidate 192.0.2.2:8791 seed observed 2026-12-05T10:00:00Z declared"),
+            "{text}"
+        );
+        assert!(
+            text.contains("candidate 192.0.2.3:8791 rendezvous observed 2026-12-05T09:00:00Z expired 2026-12-05T09:15:00Z, not dialed"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("attempt"),
+            "the tree leaves the attempts to `mesh peer`:\n{text}"
+        );
+    }
+
+    #[test]
+    fn a_peer_detail_lists_the_dial_attempts_of_its_path() {
+        let text = render_peer(&json!({
+            "active": true,
+            "found": true,
+            "machine": "builder",
+            "runtime": {
+                "runtime": "r-2",
+                "liveness": "live",
+                "link": {
+                    "state": "connected", "outbound": true, "inbound": false, "protocol": 1,
+                    "handshakes": 1, "reconnects": 0, "restarts": 0, "failures": 0,
+                    "connectivity": a_path(),
+                },
+                "sessions": [],
+            },
+        }));
+        assert!(
+            text.contains("attempt   192.0.2.1:8791 unreachable 5ms at 2026-12-05T10:00:01Z — connection refused"),
+            "{text}"
+        );
+        assert!(
+            text.ends_with("attempt   192.0.2.2:8791 linked 7ms at 2026-12-05T10:00:01Z"),
+            "a linked attempt carries no detail, and the detail ends where the text does: {text}"
+        );
+        assert!(text.contains("path     192.0.2.2:8791 fallback"), "{text}");
+    }
+
+    #[test]
+    fn a_link_the_peer_dials_says_this_runtime_chose_no_path() {
+        let mut out = String::new();
+        render_path(
+            &json!({ "connectivity": {
+                "candidates": [], "attempts": [], "rule": "inbound",
+                "reason": "the peer dials this runtime", "decided_at": "2026-12-05T10:00:00Z",
+            }}),
+            "",
+            true,
+            &mut out,
+        );
+        assert_eq!(out, "path     none inbound: the peer dials this runtime\n");
+        let mut none = String::new();
+        render_path(&json!({}), "", true, &mut none);
+        assert!(
+            none.is_empty(),
+            "a link with no path record prints no path line"
         );
     }
 

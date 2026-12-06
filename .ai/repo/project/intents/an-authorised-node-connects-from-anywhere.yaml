@@ -16,9 +16,9 @@ milestones:
   - "an-authorised-node-connects-from-anywhere"
 satisfaction:
   - id: path-is-explained
-    criterion: "mesh peers names, per link, the candidates tried, the one chosen and why (planned proof: apps/majordomus-cli/tests/mesh_connectivity.rs (I3187))"
-    evidence: command
-    ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
+    criterion: "mesh peers names, per link, the candidates tried, the one chosen and why (I3187)"
+    evidence: test
+    ref: apps/majordomus-cli/tests/mesh_connectivity.rs
   - id: relay-when-no-direct-path
     criterion: "Two nodes with no direct path cooperate through a trusted hub relaying authenticated frames, in the mesh lab (planned proof: apps/majordomus-cli/tests/mesh_relay.rs (I3189), with the mesh lab scenario relayed_link (I3190))"
     evidence: command

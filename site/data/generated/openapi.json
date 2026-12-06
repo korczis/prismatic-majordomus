@@ -258,6 +258,7 @@
     "schema-AssessmentView": "docs/api/reasoning/",
     "schema-AttachInput": "docs/api/episodes/",
     "schema-Attached": "docs/api/episodes/",
+    "schema-AttemptOutcome": "docs/api/mesh/",
     "schema-AttestationTally": "docs/api/devtask/",
     "schema-AttestedCount": "docs/api/devtask/",
     "schema-AttestedList": "docs/api/devtask/",
@@ -326,6 +327,7 @@
     "schema-CachePolicy": "docs/api/capabilities/",
     "schema-CancelInput": "docs/api/executions/",
     "schema-CancelReport": "docs/api/executions/",
+    "schema-Candidate": "docs/api/mesh/",
     "schema-CanonicalSchema": "docs/api/capabilities/",
     "schema-Capability": "docs/api/capabilities/",
     "schema-CapabilityAvailability": "docs/api/capabilities/",
@@ -411,6 +413,7 @@
     "schema-ConnectionCounts": "docs/api/server/",
     "schema-ConnectionEpisode": "docs/api/episodes/",
     "schema-ConnectionEpisodeState": "docs/api/episodes/",
+    "schema-Connectivity": "docs/api/mesh/",
     "schema-ConsultationStatus": "docs/api/reasoning/",
     "schema-ConsultationView": "docs/api/reasoning/",
     "schema-ConsumeAnswer": "docs/api/mesh/",
@@ -480,6 +483,7 @@
     "schema-Diagnosis": "docs/api/why/",
     "schema-Diagnostic": "docs/api/shared/",
     "schema-DiagnosticCode": "docs/api/worktree/",
+    "schema-DialAttempt": "docs/api/mesh/",
     "schema-Dimension": "docs/api/delivery/",
     "schema-DimensionId": "docs/api/delivery/",
     "schema-DirectoryNode": "docs/api/directories/",
@@ -943,6 +947,7 @@
     "schema-PathChange": "docs/api/commit/",
     "schema-PathLiveness": "docs/api/worktree/",
     "schema-PathOverlap": "docs/api/integration/",
+    "schema-PathRule": "docs/api/mesh/",
     "schema-Peer": "docs/api/peers/",
     "schema-PeerAddress": "docs/api/shared/",
     "schema-PeerCheckout": "docs/api/peers/",
@@ -1454,7 +1459,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1169,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1813,6 +1818,7 @@
     "AssessmentView": "reasoning",
     "AttachInput": "episodes",
     "Attached": "episodes",
+    "AttemptOutcome": "mesh",
     "AttestationTally": "devtask",
     "AttestedCount": "devtask",
     "AttestedList": "devtask",
@@ -1881,6 +1887,7 @@
     "CachePolicy": "capabilities",
     "CancelInput": "executions",
     "CancelReport": "executions",
+    "Candidate": "mesh",
     "CanonicalSchema": "capabilities",
     "Capability": "capabilities",
     "CapabilityAvailability": "capabilities",
@@ -1966,6 +1973,7 @@
     "ConnectionCounts": "server",
     "ConnectionEpisode": "episodes",
     "ConnectionEpisodeState": "episodes",
+    "Connectivity": "mesh",
     "ConsultationStatus": "reasoning",
     "ConsultationView": "reasoning",
     "ConsumeAnswer": "mesh",
@@ -2035,6 +2043,7 @@
     "Diagnosis": "why",
     "Diagnostic": "shared",
     "DiagnosticCode": "worktree",
+    "DialAttempt": "mesh",
     "Dimension": "delivery",
     "DimensionId": "delivery",
     "DirectoryNode": "directories",
@@ -2498,6 +2507,7 @@
     "PathChange": "commit",
     "PathLiveness": "worktree",
     "PathOverlap": "integration",
+    "PathRule": "mesh",
     "Peer": "peers",
     "PeerAddress": "shared",
     "PeerCheckout": "peers",
@@ -4694,6 +4704,33 @@
       ],
       "used_by_schemas": [],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "What one dial attempt at one endpoint came to.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "AttemptOutcome",
+      "properties": [],
+      "type": "\"linked\" | \"unreachable\" | \"refused\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "DialAttempt"
+      ],
+      "values": [
+        {
+          "description": "The peer welcomed the hello: the link stands on this endpoint.",
+          "value": "linked"
+        },
+        {
+          "description": "Nothing answered, or the transport failed.",
+          "value": "unreachable"
+        },
+        {
+          "description": "Something answered and the link was refused (the detail names the code).",
+          "value": "refused"
+        }
+      ],
       "variants": []
     },
     {
@@ -8308,6 +8345,56 @@
         "executions.cancel"
       ],
       "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One endpoint a link may be dialed at: an expiring observation with the source that\nproduced it, never a property of the peer (ADR 0202). A declared seed or an endpoint the\ncaller named has no expiry; a discovered one expires with the observation that carried it,\nand an expired candidate is never dialed.\n\n```\nuse majordomus_cli::mesh::link::Candidate;\n\nlet seen = Candidate::observed(\"192.0.2.7:8791\", \"udp_multicast\", \"192.0.2.7\", 1_000, Some(60));\nassert_eq!(seen.observed_at, \"1970-01-01T00:16:40Z\");\nassert_eq!(seen.expires_at.as_deref(), Some(\"1970-01-01T00:17:40Z\"));\nassert!(seen.live(1_059) && !seen.live(1_060), \"it expires on the second it says\");\nassert!(Candidate::declared(\"192.0.2.8:8791\", \"seed\").live(u64::MAX), \"a seed does not expire\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "Candidate",
+      "properties": [
+        {
+          "description": "The endpoint, `host:port` or a URL.",
+          "name": "endpoint",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What produced it: `seed`, `given`, or the discovery source (`udp_multicast`,\n`rendezvous`, `tailscale`, ...).",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The network path the observation came through — a sender address, a hub — when one\nwas recorded.",
+          "name": "via",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "When it was observed, RFC 3339.",
+          "name": "observed_at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When it stops being dialed, RFC 3339; absent for a declared endpoint.",
+          "name": "expires_at",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Connectivity"
+      ],
       "values": [],
       "variants": []
     },
@@ -12853,6 +12940,78 @@
       "variants": []
     },
     {
+      "description": "Per link, the endpoint candidates the discovery providers produced, the dial attempts\nwith their outcome and latency, the endpoint chosen and the rule that chose it. A local\nobservation of this runtime: it is never a journal event and never part of the folded\nstate, so the state digest does not move with it.\n\n```\nuse majordomus_cli::mesh::link::{Connectivity, PathRule};\n\nlet inbound = Connectivity::inbound();\nassert_eq!(inbound.rule, PathRule::Inbound);\nassert!(inbound.chosen.is_none() && inbound.candidates.is_empty());\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "Connectivity",
+      "properties": [
+        {
+          "description": "The live candidates, in the order they were tried in.",
+          "name": "candidates",
+          "refs": [
+            "Candidate"
+          ],
+          "required": true,
+          "type": "array of Candidate"
+        },
+        {
+          "description": "Candidates offered and not dialed because they had expired.",
+          "name": "expired",
+          "refs": [
+            "Candidate"
+          ],
+          "required": false,
+          "type": "array of Candidate"
+        },
+        {
+          "description": "The newest dial attempts, at most `PATH_ATTEMPTS`, oldest first.",
+          "name": "attempts",
+          "refs": [
+            "DialAttempt"
+          ],
+          "required": true,
+          "type": "array of DialAttempt"
+        },
+        {
+          "description": "The endpoint the link stands on, when one answered.",
+          "name": "chosen",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The rule that chose it.",
+          "name": "rule",
+          "refs": [
+            "PathRule"
+          ],
+          "required": true,
+          "type": "PathRule"
+        },
+        {
+          "description": "Why, in words.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When the path was last decided, RFC 3339.",
+          "name": "decided_at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PeerView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "How a consultation ended, as the adapter classified it.\n\nOnly a completed consultation carries advice and counts as review; every other status\nis a degradation that is recorded so the state can report it, never hidden. The wire\nform is the snake_case word that `ConsultationStatus::as_str` returns.\n\n```\nuse majordomus_cli::reasoning::record::ConsultationStatus;\n\nlet s: ConsultationStatus = serde_json::from_str(\"\\\"rate_limited\\\"\").unwrap();\nassert_eq!(s, ConsultationStatus::RateLimited);\nassert!(!s.is_transient());\nassert!(ConsultationStatus::Timeout.is_transient());\n```",
       "home": "reasoning",
       "is_enum": true,
@@ -17132,6 +17291,58 @@
           "value": "worktree.cross_device"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "One dial attempt: the endpoint, the outcome, how long it took and when.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "DialAttempt",
+      "properties": [
+        {
+          "description": "The endpoint dialed.",
+          "name": "endpoint",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it came to.",
+          "name": "outcome",
+          "refs": [
+            "AttemptOutcome"
+          ],
+          "required": true,
+          "type": "AttemptOutcome"
+        },
+        {
+          "description": "Milliseconds from the hello sent to the answer or the failure.",
+          "name": "latency_ms",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "When, RFC 3339.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The failure or the refusal, in words.",
+          "name": "detail",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Connectivity"
+      ],
+      "values": [],
       "variants": []
     },
     {
@@ -43218,6 +43429,49 @@
       "variants": []
     },
     {
+      "description": "The rule that put an endpoint first, as `mesh peers` names it.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "PathRule",
+      "properties": [],
+      "type": "\"inbound\" | \"only\" | \"kept\" | \"measured\" | \"ranked\" | \"fallback\" | \"unreached\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "Connectivity"
+      ],
+      "values": [
+        {
+          "description": "The peer dials this runtime; this runtime chose no path.",
+          "value": "inbound"
+        },
+        {
+          "description": "One live candidate: there was nothing to choose between.",
+          "value": "only"
+        },
+        {
+          "description": "The endpoint chosen before still answers: kept, whatever else got faster (hysteresis).",
+          "value": "kept"
+        },
+        {
+          "description": "The endpoint with the fastest successful attempt.",
+          "value": "measured"
+        },
+        {
+          "description": "Nothing measured: the most direct source first (`source_rank`).",
+          "value": "ranked"
+        },
+        {
+          "description": "The first choice failed and a later candidate answered.",
+          "value": "fallback"
+        },
+        {
+          "description": "No candidate answered, or none was live.",
+          "value": "unreached"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One peer as the board lists it.",
       "home": "peers",
       "is_enum": false,
@@ -43907,6 +44161,15 @@
           "refs": [],
           "required": true,
           "type": "string"
+        },
+        {
+          "description": "The path the link takes (I3187): the endpoint candidates and their sources, the dial\nattempts, the endpoint chosen and the rule that chose it — or, for a link the peer\ndials, that this runtime chose none. Absent before this runtime dialed or was dialed.",
+          "name": "connectivity",
+          "refs": [
+            "Connectivity"
+          ],
+          "required": false,
+          "type": "Connectivity | null"
         }
       ],
       "type": "object",

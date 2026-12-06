@@ -314,6 +314,46 @@ reports the same verdict for every declared hub and seed as its `transport` chec
 dialing. Authenticity is the protocol's; confidentiality is TLS's for an `https://` endpoint and
 the network's otherwise — run links on a private network or an overlay (a tailnet, WireGuard).
 
+### The path a link takes
+
+A peer is an identity, and an address is only an observation of where it answered (ADR 0202).
+Every link this runtime dials keeps a path record (I3187), and `mesh peers` prints it under the
+runtime it reaches:
+
+```text
+  runtime  9d652b2c…-7f1e… live link connected beat 0.4s ago rtt 3ms
+    path     192.0.2.30:8791 ranked: 192.0.2.30:8791 comes from the most direct source (udp_multicast)
+      candidate 192.0.2.30:8791 udp_multicast via 192.0.2.30 observed 2026-12-05T10:00:00Z expires 2026-12-05T10:15:00Z
+      candidate 198.51.100.4:8791 rendezvous via http://… observed 2026-12-05T10:00:00Z expires 2026-12-05T10:15:00Z
+```
+
+- **Candidates** are the endpoints a link may be dialed at, each with the source that produced
+  it — `seed` for a declared seed, or the discovery source whose advertisement carried it
+  (`udp_multicast`, `tailscale`, `rendezvous`, `udp_broadcast`), with the network path it came
+  through (`via`) — and when it was observed. A discovered candidate expires with the registry
+  record that carried it (`RETENTION`, 15 minutes after the newest sighting); a declared seed
+  does not. **An expired candidate is never dialed**: it is listed as `expired …, not dialed`,
+  and a worker dialing a node reads its candidates from the registry again on every dial, so an
+  endpoint the node stopped advertising is not dialed by a worker that started before.
+- **Attempts** are the newest eight dial attempts, each with its endpoint, outcome (`linked`,
+  `unreachable`, `refused` with the code), latency in milliseconds and time. `mesh peer
+  <runtime>` prints them.
+- **The choice and its rule.** Candidates are tried in one order, and the rule that put the
+  first one first is named: `only` (one live candidate), `kept` (the endpoint chosen before
+  still answers — it stays first, whatever else got faster, until its newest two attempts both
+  failed: the hysteresis against flapping), `measured` (the fastest endpoint that has
+  answered), `ranked` (nothing measured: the most direct source first, seed before multicast
+  before the tailnet before a hub), `fallback` (the first choice failed and a later candidate
+  answered) and `unreached` (no candidate answered, or none was live). A link the peer dials
+  says `inbound`: this runtime chose no path.
+
+The record is a local observation, like a link's round trip: it is never a journal event and
+never part of the folded state, so two runtimes that reach each other differently still hold
+one state digest. It travels in the `connectivity` block of each link in `mesh.peers` — the
+command line, HTTP, MCP and the inspector of `/ui/mesh` ("How it is reached") all read it from
+that one declaration. The evidence is `apps/majordomus-cli/tests/mesh_connectivity.rs`, the
+test of the criterion `path-is-explained`, and case 3187 shows it in a real browser.
+
 ## Presence, heartbeats and expiry
 
 Three layers, deliberately separate:

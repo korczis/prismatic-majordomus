@@ -54277,6 +54277,17 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "connectivity": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Connectivity"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The path the link takes (I3187): the endpoint candidates and their sources, the dial\nattempts, the endpoint chosen and the rule that chose it — or, for a link the peer\ndials, that this runtime chose none. Absent before this runtime dialed or was dialed."
                 }
               },
               "required": [
@@ -54399,6 +54410,193 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "Connectivity": {
+              "type": "object",
+              "properties": {
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "The live candidates, in the order they were tried in."
+                },
+                "expired": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "Candidates offered and not dialed because they had expired."
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/DialAttempt"
+                  },
+                  "description": "The newest dial attempts, at most `PATH_ATTEMPTS`, oldest first."
+                },
+                "chosen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The endpoint the link stands on, when one answered."
+                },
+                "rule": {
+                  "$ref": "#/$defs/PathRule",
+                  "description": "The rule that chose it."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "decided_at": {
+                  "type": "string",
+                  "description": "When the path was last decided, RFC 3339."
+                }
+              },
+              "required": [
+                "candidates",
+                "attempts",
+                "rule",
+                "reason",
+                "decided_at"
+              ],
+              "description": "Per link, the endpoint candidates the discovery providers produced, the dial attempts\nwith their outcome and latency, the endpoint chosen and the rule that chose it. A local\nobservation of this runtime: it is never a journal event and never part of the folded\nstate, so the state digest does not move with it.\n\n```\nuse majordomus_cli::mesh::link::{Connectivity, PathRule};\n\nlet inbound = Connectivity::inbound();\nassert_eq!(inbound.rule, PathRule::Inbound);\nassert!(inbound.chosen.is_none() && inbound.candidates.is_empty());\n```"
+            },
+            "Candidate": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint, `host:port` or a URL."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "What produced it: `seed`, `given`, or the discovery source (`udp_multicast`,\n`rendezvous`, `tailscale`, ...)."
+                },
+                "via": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The network path the observation came through — a sender address, a hub — when one\nwas recorded."
+                },
+                "observed_at": {
+                  "type": "string",
+                  "description": "When it was observed, RFC 3339."
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When it stops being dialed, RFC 3339; absent for a declared endpoint."
+                }
+              },
+              "required": [
+                "endpoint",
+                "source",
+                "observed_at"
+              ],
+              "description": "One endpoint a link may be dialed at: an expiring observation with the source that\nproduced it, never a property of the peer (ADR 0202). A declared seed or an endpoint the\ncaller named has no expiry; a discovered one expires with the observation that carried it,\nand an expired candidate is never dialed.\n\n```\nuse majordomus_cli::mesh::link::Candidate;\n\nlet seen = Candidate::observed(\"192.0.2.7:8791\", \"udp_multicast\", \"192.0.2.7\", 1_000, Some(60));\nassert_eq!(seen.observed_at, \"1970-01-01T00:16:40Z\");\nassert_eq!(seen.expires_at.as_deref(), Some(\"1970-01-01T00:17:40Z\"));\nassert!(seen.live(1_059) && !seen.live(1_060), \"it expires on the second it says\");\nassert!(Candidate::declared(\"192.0.2.8:8791\", \"seed\").live(u64::MAX), \"a seed does not expire\");\n```"
+            },
+            "DialAttempt": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint dialed."
+                },
+                "outcome": {
+                  "$ref": "#/$defs/AttemptOutcome",
+                  "description": "What it came to."
+                },
+                "latency_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Milliseconds from the hello sent to the answer or the failure."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When, RFC 3339."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The failure or the refusal, in words."
+                }
+              },
+              "required": [
+                "endpoint",
+                "outcome",
+                "latency_ms",
+                "at"
+              ],
+              "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+            },
+            "AttemptOutcome": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "linked",
+                  "description": "The peer welcomed the hello: the link stands on this endpoint."
+                },
+                {
+                  "type": "string",
+                  "const": "unreachable",
+                  "description": "Nothing answered, or the transport failed."
+                },
+                {
+                  "type": "string",
+                  "const": "refused",
+                  "description": "Something answered and the link was refused (the detail names the code)."
+                }
+              ],
+              "description": "What one dial attempt at one endpoint came to."
+            },
+            "PathRule": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "inbound",
+                  "description": "The peer dials this runtime; this runtime chose no path."
+                },
+                {
+                  "type": "string",
+                  "const": "only",
+                  "description": "One live candidate: there was nothing to choose between."
+                },
+                {
+                  "type": "string",
+                  "const": "kept",
+                  "description": "The endpoint chosen before still answers: kept, whatever else got faster (hysteresis)."
+                },
+                {
+                  "type": "string",
+                  "const": "measured",
+                  "description": "The endpoint with the fastest successful attempt."
+                },
+                {
+                  "type": "string",
+                  "const": "ranked",
+                  "description": "Nothing measured: the most direct source first (`source_rank`)."
+                },
+                {
+                  "type": "string",
+                  "const": "fallback",
+                  "description": "The first choice failed and a later candidate answered."
+                },
+                {
+                  "type": "string",
+                  "const": "unreached",
+                  "description": "No candidate answered, or none was live."
+                }
+              ],
+              "description": "The rule that put an endpoint first, as `mesh peers` names it."
             },
             "RefusedView": {
               "type": "object",
@@ -58961,6 +59159,17 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "connectivity": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Connectivity"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The path the link takes (I3187): the endpoint candidates and their sources, the dial\nattempts, the endpoint chosen and the rule that chose it — or, for a link the peer\ndials, that this runtime chose none. Absent before this runtime dialed or was dialed."
                 }
               },
               "required": [
@@ -59083,6 +59292,193 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "Connectivity": {
+              "type": "object",
+              "properties": {
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "The live candidates, in the order they were tried in."
+                },
+                "expired": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "Candidates offered and not dialed because they had expired."
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/DialAttempt"
+                  },
+                  "description": "The newest dial attempts, at most `PATH_ATTEMPTS`, oldest first."
+                },
+                "chosen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The endpoint the link stands on, when one answered."
+                },
+                "rule": {
+                  "$ref": "#/$defs/PathRule",
+                  "description": "The rule that chose it."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "decided_at": {
+                  "type": "string",
+                  "description": "When the path was last decided, RFC 3339."
+                }
+              },
+              "required": [
+                "candidates",
+                "attempts",
+                "rule",
+                "reason",
+                "decided_at"
+              ],
+              "description": "Per link, the endpoint candidates the discovery providers produced, the dial attempts\nwith their outcome and latency, the endpoint chosen and the rule that chose it. A local\nobservation of this runtime: it is never a journal event and never part of the folded\nstate, so the state digest does not move with it.\n\n```\nuse majordomus_cli::mesh::link::{Connectivity, PathRule};\n\nlet inbound = Connectivity::inbound();\nassert_eq!(inbound.rule, PathRule::Inbound);\nassert!(inbound.chosen.is_none() && inbound.candidates.is_empty());\n```"
+            },
+            "Candidate": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint, `host:port` or a URL."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "What produced it: `seed`, `given`, or the discovery source (`udp_multicast`,\n`rendezvous`, `tailscale`, ...)."
+                },
+                "via": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The network path the observation came through — a sender address, a hub — when one\nwas recorded."
+                },
+                "observed_at": {
+                  "type": "string",
+                  "description": "When it was observed, RFC 3339."
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When it stops being dialed, RFC 3339; absent for a declared endpoint."
+                }
+              },
+              "required": [
+                "endpoint",
+                "source",
+                "observed_at"
+              ],
+              "description": "One endpoint a link may be dialed at: an expiring observation with the source that\nproduced it, never a property of the peer (ADR 0202). A declared seed or an endpoint the\ncaller named has no expiry; a discovered one expires with the observation that carried it,\nand an expired candidate is never dialed.\n\n```\nuse majordomus_cli::mesh::link::Candidate;\n\nlet seen = Candidate::observed(\"192.0.2.7:8791\", \"udp_multicast\", \"192.0.2.7\", 1_000, Some(60));\nassert_eq!(seen.observed_at, \"1970-01-01T00:16:40Z\");\nassert_eq!(seen.expires_at.as_deref(), Some(\"1970-01-01T00:17:40Z\"));\nassert!(seen.live(1_059) && !seen.live(1_060), \"it expires on the second it says\");\nassert!(Candidate::declared(\"192.0.2.8:8791\", \"seed\").live(u64::MAX), \"a seed does not expire\");\n```"
+            },
+            "DialAttempt": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint dialed."
+                },
+                "outcome": {
+                  "$ref": "#/$defs/AttemptOutcome",
+                  "description": "What it came to."
+                },
+                "latency_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Milliseconds from the hello sent to the answer or the failure."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When, RFC 3339."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The failure or the refusal, in words."
+                }
+              },
+              "required": [
+                "endpoint",
+                "outcome",
+                "latency_ms",
+                "at"
+              ],
+              "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+            },
+            "AttemptOutcome": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "linked",
+                  "description": "The peer welcomed the hello: the link stands on this endpoint."
+                },
+                {
+                  "type": "string",
+                  "const": "unreachable",
+                  "description": "Nothing answered, or the transport failed."
+                },
+                {
+                  "type": "string",
+                  "const": "refused",
+                  "description": "Something answered and the link was refused (the detail names the code)."
+                }
+              ],
+              "description": "What one dial attempt at one endpoint came to."
+            },
+            "PathRule": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "inbound",
+                  "description": "The peer dials this runtime; this runtime chose no path."
+                },
+                {
+                  "type": "string",
+                  "const": "only",
+                  "description": "One live candidate: there was nothing to choose between."
+                },
+                {
+                  "type": "string",
+                  "const": "kept",
+                  "description": "The endpoint chosen before still answers: kept, whatever else got faster (hysteresis)."
+                },
+                {
+                  "type": "string",
+                  "const": "measured",
+                  "description": "The endpoint with the fastest successful attempt."
+                },
+                {
+                  "type": "string",
+                  "const": "ranked",
+                  "description": "Nothing measured: the most direct source first (`source_rank`)."
+                },
+                {
+                  "type": "string",
+                  "const": "fallback",
+                  "description": "The first choice failed and a later candidate answered."
+                },
+                {
+                  "type": "string",
+                  "const": "unreached",
+                  "description": "No candidate answered, or none was live."
+                }
+              ],
+              "description": "The rule that put an endpoint first, as `mesh peers` names it."
             },
             "MeshClaimBrief": {
               "type": "object",
@@ -60175,6 +60571,17 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "connectivity": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Connectivity"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The path the link takes (I3187): the endpoint candidates and their sources, the dial\nattempts, the endpoint chosen and the rule that chose it — or, for a link the peer\ndials, that this runtime chose none. Absent before this runtime dialed or was dialed."
                 }
               },
               "required": [
@@ -60297,6 +60704,193 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "Connectivity": {
+              "type": "object",
+              "properties": {
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "The live candidates, in the order they were tried in."
+                },
+                "expired": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Candidate"
+                  },
+                  "description": "Candidates offered and not dialed because they had expired."
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/DialAttempt"
+                  },
+                  "description": "The newest dial attempts, at most `PATH_ATTEMPTS`, oldest first."
+                },
+                "chosen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The endpoint the link stands on, when one answered."
+                },
+                "rule": {
+                  "$ref": "#/$defs/PathRule",
+                  "description": "The rule that chose it."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "decided_at": {
+                  "type": "string",
+                  "description": "When the path was last decided, RFC 3339."
+                }
+              },
+              "required": [
+                "candidates",
+                "attempts",
+                "rule",
+                "reason",
+                "decided_at"
+              ],
+              "description": "Per link, the endpoint candidates the discovery providers produced, the dial attempts\nwith their outcome and latency, the endpoint chosen and the rule that chose it. A local\nobservation of this runtime: it is never a journal event and never part of the folded\nstate, so the state digest does not move with it.\n\n```\nuse majordomus_cli::mesh::link::{Connectivity, PathRule};\n\nlet inbound = Connectivity::inbound();\nassert_eq!(inbound.rule, PathRule::Inbound);\nassert!(inbound.chosen.is_none() && inbound.candidates.is_empty());\n```"
+            },
+            "Candidate": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint, `host:port` or a URL."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "What produced it: `seed`, `given`, or the discovery source (`udp_multicast`,\n`rendezvous`, `tailscale`, ...)."
+                },
+                "via": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The network path the observation came through — a sender address, a hub — when one\nwas recorded."
+                },
+                "observed_at": {
+                  "type": "string",
+                  "description": "When it was observed, RFC 3339."
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When it stops being dialed, RFC 3339; absent for a declared endpoint."
+                }
+              },
+              "required": [
+                "endpoint",
+                "source",
+                "observed_at"
+              ],
+              "description": "One endpoint a link may be dialed at: an expiring observation with the source that\nproduced it, never a property of the peer (ADR 0202). A declared seed or an endpoint the\ncaller named has no expiry; a discovered one expires with the observation that carried it,\nand an expired candidate is never dialed.\n\n```\nuse majordomus_cli::mesh::link::Candidate;\n\nlet seen = Candidate::observed(\"192.0.2.7:8791\", \"udp_multicast\", \"192.0.2.7\", 1_000, Some(60));\nassert_eq!(seen.observed_at, \"1970-01-01T00:16:40Z\");\nassert_eq!(seen.expires_at.as_deref(), Some(\"1970-01-01T00:17:40Z\"));\nassert!(seen.live(1_059) && !seen.live(1_060), \"it expires on the second it says\");\nassert!(Candidate::declared(\"192.0.2.8:8791\", \"seed\").live(u64::MAX), \"a seed does not expire\");\n```"
+            },
+            "DialAttempt": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint dialed."
+                },
+                "outcome": {
+                  "$ref": "#/$defs/AttemptOutcome",
+                  "description": "What it came to."
+                },
+                "latency_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Milliseconds from the hello sent to the answer or the failure."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When, RFC 3339."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The failure or the refusal, in words."
+                }
+              },
+              "required": [
+                "endpoint",
+                "outcome",
+                "latency_ms",
+                "at"
+              ],
+              "description": "One dial attempt: the endpoint, the outcome, how long it took and when."
+            },
+            "AttemptOutcome": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "linked",
+                  "description": "The peer welcomed the hello: the link stands on this endpoint."
+                },
+                {
+                  "type": "string",
+                  "const": "unreachable",
+                  "description": "Nothing answered, or the transport failed."
+                },
+                {
+                  "type": "string",
+                  "const": "refused",
+                  "description": "Something answered and the link was refused (the detail names the code)."
+                }
+              ],
+              "description": "What one dial attempt at one endpoint came to."
+            },
+            "PathRule": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "inbound",
+                  "description": "The peer dials this runtime; this runtime chose no path."
+                },
+                {
+                  "type": "string",
+                  "const": "only",
+                  "description": "One live candidate: there was nothing to choose between."
+                },
+                {
+                  "type": "string",
+                  "const": "kept",
+                  "description": "The endpoint chosen before still answers: kept, whatever else got faster (hysteresis)."
+                },
+                {
+                  "type": "string",
+                  "const": "measured",
+                  "description": "The endpoint with the fastest successful attempt."
+                },
+                {
+                  "type": "string",
+                  "const": "ranked",
+                  "description": "Nothing measured: the most direct source first (`source_rank`)."
+                },
+                {
+                  "type": "string",
+                  "const": "fallback",
+                  "description": "The first choice failed and a later candidate answered."
+                },
+                {
+                  "type": "string",
+                  "const": "unreached",
+                  "description": "No candidate answered, or none was live."
+                }
+              ],
+              "description": "The rule that put an endpoint first, as `mesh peers` names it."
             },
             "MeshClaimBrief": {
               "type": "object",

@@ -977,6 +977,427 @@ pub fn fresh_token() -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+// ---------------------------------------------------------------- the path a link takes (I3187)
+
+/// How many dial attempts one link's path record keeps, newest last.
+pub const PATH_ATTEMPTS: usize = 8;
+
+/// How many failed attempts in a row move a link off the endpoint it chose: the hysteresis
+/// that keeps a path from flapping between two endpoints that both answer most of the time.
+pub const PATH_HYSTERESIS: usize = 2;
+
+/// Where an endpoint candidate came from, in the order of confidence a dialer gives it when
+/// nothing has been measured: a declared seed or an endpoint the caller named, then the
+/// discovery providers by how directly they saw the node (`super::registry::MeshSource`).
+///
+/// ```
+/// use majordomus_cli::mesh::link::source_rank;
+///
+/// assert!(source_rank("seed") < source_rank("udp_multicast"));
+/// assert!(source_rank("udp_multicast") < source_rank("rendezvous"));
+/// assert_eq!(source_rank("anything else"), source_rank("synthetic"));
+/// ```
+pub fn source_rank(source: &str) -> i64 {
+    match source {
+        "seed" | "given" => 0,
+        "udp_multicast" => 1,
+        "tailscale" => 2,
+        "rendezvous" => 3,
+        "udp_broadcast" => 4,
+        _ => 5,
+    }
+}
+
+/// One endpoint a link may be dialed at: an expiring observation with the source that
+/// produced it, never a property of the peer (ADR 0202). A declared seed or an endpoint the
+/// caller named has no expiry; a discovered one expires with the observation that carried it,
+/// and an expired candidate is never dialed.
+///
+/// ```
+/// use majordomus_cli::mesh::link::Candidate;
+///
+/// let seen = Candidate::observed("192.0.2.7:8791", "udp_multicast", "192.0.2.7", 1_000, Some(60));
+/// assert_eq!(seen.observed_at, "1970-01-01T00:16:40Z");
+/// assert_eq!(seen.expires_at.as_deref(), Some("1970-01-01T00:17:40Z"));
+/// assert!(seen.live(1_059) && !seen.live(1_060), "it expires on the second it says");
+/// assert!(Candidate::declared("192.0.2.8:8791", "seed").live(u64::MAX), "a seed does not expire");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Candidate {
+    /// The endpoint, `host:port` or a URL.
+    pub endpoint: String,
+    /// What produced it: `seed`, `given`, or the discovery source (`udp_multicast`,
+    /// `rendezvous`, `tailscale`, ...).
+    pub source: String,
+    /// The network path the observation came through — a sender address, a hub — when one
+    /// was recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub via: Option<String>,
+    /// When it was observed, RFC 3339.
+    pub observed_at: String,
+    /// When it stops being dialed, RFC 3339; absent for a declared endpoint.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<String>,
+}
+
+impl Candidate {
+    /// A candidate a person declared (`seed`) or a caller named (`given`): observed now,
+    /// never expiring.
+    pub fn declared(endpoint: &str, source: &str) -> Self {
+        Candidate {
+            endpoint: endpoint.to_string(),
+            source: source.to_string(),
+            via: None,
+            observed_at: unix_rfc3339(super::protocol::now()),
+            expires_at: None,
+        }
+    }
+
+    /// A candidate a discovery source observed at `observed` (unix seconds) through `via`,
+    /// dialed for `ttl` seconds from then.
+    pub fn observed(
+        endpoint: &str,
+        source: &str,
+        via: &str,
+        observed: u64,
+        ttl: Option<u64>,
+    ) -> Self {
+        Candidate {
+            endpoint: endpoint.to_string(),
+            source: source.to_string(),
+            via: (!via.is_empty()).then(|| via.to_string()),
+            observed_at: unix_rfc3339(observed),
+            expires_at: ttl.map(|t| unix_rfc3339(observed.saturating_add(t))),
+        }
+    }
+
+    /// Whether it may still be dialed at `now` (unix seconds). An expiry that does not parse
+    /// is expired: a candidate whose age cannot be told is not trusted to be current.
+    pub fn live(&self, now: u64) -> bool {
+        match &self.expires_at {
+            None => true,
+            Some(at) => crate::peers::parse_rfc3339(at).is_some_and(|e| now < e),
+        }
+    }
+}
+
+fn unix_rfc3339(secs: u64) -> String {
+    crate::peers::rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(secs))
+}
+
+/// What one dial attempt at one endpoint came to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AttemptOutcome {
+    /// The peer welcomed the hello: the link stands on this endpoint.
+    Linked,
+    /// Nothing answered, or the transport failed.
+    Unreachable,
+    /// Something answered and the link was refused (the detail names the code).
+    Refused,
+}
+
+/// One dial attempt: the endpoint, the outcome, how long it took and when.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct DialAttempt {
+    /// The endpoint dialed.
+    pub endpoint: String,
+    /// What it came to.
+    pub outcome: AttemptOutcome,
+    /// Milliseconds from the hello sent to the answer or the failure.
+    pub latency_ms: u64,
+    /// When, RFC 3339.
+    pub at: String,
+    /// The failure or the refusal, in words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+/// The rule that put an endpoint first, as `mesh peers` names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PathRule {
+    /// The peer dials this runtime; this runtime chose no path.
+    Inbound,
+    /// One live candidate: there was nothing to choose between.
+    Only,
+    /// The endpoint chosen before still answers: kept, whatever else got faster (hysteresis).
+    Kept,
+    /// The endpoint with the fastest successful attempt.
+    Measured,
+    /// Nothing measured: the most direct source first ([`source_rank`]).
+    Ranked,
+    /// The first choice failed and a later candidate answered.
+    Fallback,
+    /// No candidate answered, or none was live.
+    Unreached,
+}
+
+/// Per link, the endpoint candidates the discovery providers produced, the dial attempts
+/// with their outcome and latency, the endpoint chosen and the rule that chose it. A local
+/// observation of this runtime: it is never a journal event and never part of the folded
+/// state, so the state digest does not move with it.
+///
+/// ```
+/// use majordomus_cli::mesh::link::{Connectivity, PathRule};
+///
+/// let inbound = Connectivity::inbound();
+/// assert_eq!(inbound.rule, PathRule::Inbound);
+/// assert!(inbound.chosen.is_none() && inbound.candidates.is_empty());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Connectivity {
+    /// The live candidates, in the order they were tried in.
+    pub candidates: Vec<Candidate>,
+    /// Candidates offered and not dialed because they had expired.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub expired: Vec<Candidate>,
+    /// The newest dial attempts, at most [`PATH_ATTEMPTS`], oldest first.
+    pub attempts: Vec<DialAttempt>,
+    /// The endpoint the link stands on, when one answered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen: Option<String>,
+    /// The rule that chose it.
+    pub rule: PathRule,
+    /// Why, in words.
+    pub reason: String,
+    /// When the path was last decided, RFC 3339.
+    pub decided_at: String,
+}
+
+impl Connectivity {
+    /// The path record of a link the peer dialed: this runtime tried nothing.
+    pub fn inbound() -> Self {
+        Connectivity {
+            candidates: Vec::new(),
+            expired: Vec::new(),
+            attempts: Vec::new(),
+            chosen: None,
+            rule: PathRule::Inbound,
+            reason: "the peer dials this runtime".into(),
+            decided_at: unix_rfc3339(super::protocol::now()),
+        }
+    }
+
+    /// Whether `endpoint`'s newest [`PATH_HYSTERESIS`] attempts all failed.
+    fn failing(&self, endpoint: &str) -> bool {
+        let mut newest = self
+            .attempts
+            .iter()
+            .rev()
+            .filter(|a| a.endpoint == endpoint)
+            .take(PATH_HYSTERESIS)
+            .peekable();
+        newest.peek().is_some()
+            && newest
+                .filter(|a| a.outcome != AttemptOutcome::Linked)
+                .count()
+                == PATH_HYSTERESIS
+    }
+
+    /// The latency of `endpoint`'s newest successful attempt, when it has one.
+    fn measured(&self, endpoint: &str) -> Option<u64> {
+        self.attempts
+            .iter()
+            .rev()
+            .find(|a| a.endpoint == endpoint && a.outcome == AttemptOutcome::Linked)
+            .map(|a| a.latency_ms)
+    }
+}
+
+/// The order a dialer tries a link's candidates in, and the rule that set it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PathPlan {
+    /// The live candidates, first to try first; one per endpoint.
+    pub order: Vec<Candidate>,
+    /// The candidates left out because they had expired.
+    pub expired: Vec<Candidate>,
+    /// The rule that put the first one first.
+    pub rule: PathRule,
+    /// Why, in words.
+    pub reason: String,
+}
+
+struct Placed {
+    candidate: Candidate,
+    rank: i64,
+    position: String,
+}
+
+impl crate::order::Ordered for Placed {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain("", &self.position).ranked(self.rank)
+    }
+}
+
+/// Order a link's candidates for a dial at `now` (unix seconds), given the path record of
+/// its previous dial. Expired candidates are left out and never dialed. Of the live ones,
+/// one per endpoint (the most direct source wins):
+///
+/// - the endpoint chosen before goes first while its newest [`PATH_HYSTERESIS`] attempts
+///   have not all failed (`kept`);
+/// - otherwise endpoints with a successful attempt go first, fastest first (`measured`);
+/// - otherwise by source, the most direct first, in the order offered (`ranked`);
+/// - an endpoint whose newest attempts all failed goes last, whatever its rank.
+///
+/// ```
+/// use majordomus_cli::mesh::link::{plan_path, Candidate, PathRule};
+///
+/// let stale = Candidate::observed("192.0.2.1:8791", "udp_multicast", "", 0, Some(10));
+/// let hub = Candidate::observed("192.0.2.2:8791", "rendezvous", "", 100, Some(900));
+/// let lan = Candidate::observed("192.0.2.3:8791", "udp_multicast", "", 100, Some(900));
+/// let plan = plan_path(&[stale, hub, lan], None, 200);
+/// assert_eq!(plan.expired.len(), 1, "the expired candidate is left out");
+/// assert_eq!(plan.order[0].endpoint, "192.0.2.3:8791", "the most direct source first");
+/// assert_eq!(plan.rule, PathRule::Ranked);
+/// ```
+pub fn plan_path(candidates: &[Candidate], previous: Option<&Connectivity>, now: u64) -> PathPlan {
+    let mut expired = Vec::new();
+    let mut live: Vec<Candidate> = Vec::new();
+    for candidate in candidates {
+        if !candidate.live(now) {
+            expired.push(candidate.clone());
+            continue;
+        }
+        match live.iter_mut().find(|c| c.endpoint == candidate.endpoint) {
+            Some(held) if source_rank(&candidate.source) < source_rank(&held.source) => {
+                *held = candidate.clone();
+            }
+            Some(_) => {}
+            None => live.push(candidate.clone()),
+        }
+    }
+    let kept = previous
+        .and_then(|p| p.chosen.as_deref())
+        .filter(|chosen| live.iter().any(|c| c.endpoint == *chosen))
+        .filter(|chosen| !previous.is_some_and(|p| p.failing(chosen)))
+        .map(str::to_string);
+    let mut placed: Vec<Placed> = live
+        .into_iter()
+        .enumerate()
+        .map(|(i, candidate)| {
+            let failing = previous.is_some_and(|p| p.failing(&candidate.endpoint));
+            let measured = previous.and_then(|p| p.measured(&candidate.endpoint));
+            let rank = if kept.as_deref() == Some(candidate.endpoint.as_str()) {
+                -1
+            } else if failing {
+                3_000_000_000 + source_rank(&candidate.source)
+            } else if let Some(ms) = measured {
+                i64::try_from(ms.min(999_999_999)).unwrap_or(999_999_999)
+            } else {
+                1_000_000_000 + source_rank(&candidate.source)
+            };
+            Placed {
+                candidate,
+                rank,
+                position: format!("{i:06}"),
+            }
+        })
+        .collect();
+    crate::order::canonical(&mut placed);
+    let first = placed.first().map(|p| (p.candidate.clone(), p.rank));
+    let (rule, reason) = match first {
+        None if expired.is_empty() => (PathRule::Unreached, "no candidate was offered".into()),
+        None => (
+            PathRule::Unreached,
+            format!("every candidate had expired ({})", expired.len()),
+        ),
+        Some((c, _)) if placed.len() == 1 => (
+            PathRule::Only,
+            format!("{} is the one live candidate ({})", c.endpoint, c.source),
+        ),
+        Some((c, -1)) => (
+            PathRule::Kept,
+            format!(
+                "{} was chosen before and has not failed {PATH_HYSTERESIS} times in a row",
+                c.endpoint
+            ),
+        ),
+        Some((c, rank)) if rank < 1_000_000_000 => (
+            PathRule::Measured,
+            format!("{} answered fastest before ({rank} ms)", c.endpoint),
+        ),
+        Some((c, _)) => (
+            PathRule::Ranked,
+            format!(
+                "{} comes from the most direct source ({})",
+                c.endpoint, c.source
+            ),
+        ),
+    };
+    PathPlan {
+        order: placed.into_iter().map(|p| p.candidate).collect(),
+        expired,
+        rule,
+        reason,
+    }
+}
+
+/// The path record a dial leaves: the plan it followed, the attempts it made added to the
+/// previous ones (the newest [`PATH_ATTEMPTS`] kept), and the endpoint that answered. When a
+/// later candidate answered after the first failed, the rule is `fallback`; when none
+/// answered, `unreached`.
+///
+/// ```
+/// use majordomus_cli::mesh::link::*;
+///
+/// let a = Candidate::declared("192.0.2.1:8791", "seed");
+/// let b = Candidate::declared("192.0.2.2:8791", "seed");
+/// let plan = plan_path(&[a, b], None, 100);
+/// let attempt = |endpoint: &str, outcome| DialAttempt {
+///     endpoint: endpoint.into(), outcome, latency_ms: 3, at: "1970-01-01T00:01:40Z".into(), detail: None };
+/// let record = conclude_path(&plan, None, vec![
+///     attempt("192.0.2.1:8791", AttemptOutcome::Unreachable),
+///     attempt("192.0.2.2:8791", AttemptOutcome::Linked),
+/// ]);
+/// assert_eq!(record.chosen.as_deref(), Some("192.0.2.2:8791"));
+/// assert_eq!(record.rule, PathRule::Fallback);
+/// ```
+pub fn conclude_path(
+    plan: &PathPlan,
+    previous: Option<&Connectivity>,
+    attempts: Vec<DialAttempt>,
+) -> Connectivity {
+    let chosen = attempts
+        .iter()
+        .find(|a| a.outcome == AttemptOutcome::Linked)
+        .map(|a| a.endpoint.clone());
+    let (rule, reason) = match (&chosen, plan.order.first()) {
+        (Some(c), Some(first)) if *c != first.endpoint => {
+            let failed: Vec<&str> = attempts
+                .iter()
+                .filter(|a| a.outcome != AttemptOutcome::Linked)
+                .map(|a| a.endpoint.as_str())
+                .collect();
+            (
+                PathRule::Fallback,
+                format!("{c} answered after {} did not", failed.join(", ")),
+            )
+        }
+        (Some(_), _) => (plan.rule, plan.reason.clone()),
+        (None, _) if plan.order.is_empty() => (PathRule::Unreached, plan.reason.clone()),
+        (None, _) => (
+            PathRule::Unreached,
+            format!("none of {} candidate(s) answered", plan.order.len()),
+        ),
+    };
+    let mut kept: Vec<DialAttempt> = previous.map(|p| p.attempts.clone()).unwrap_or_default();
+    kept.extend(attempts);
+    let drop = kept.len().saturating_sub(PATH_ATTEMPTS);
+    kept.drain(..drop);
+    Connectivity {
+        candidates: plan.order.clone(),
+        expired: plan.expired.clone(),
+        attempts: kept,
+        // a dial that reached nobody chose nothing; the attempts kept above still rank the
+        // endpoint that answered before ahead of the others next time
+        chosen,
+        rule,
+        reason,
+        decided_at: unix_rfc3339(super::protocol::now()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1098,5 +1519,177 @@ mod tests {
             .unwrap_err();
         assert!(error.contains("203.0.113.5 is a public address"), "{error}");
         assert!(error.contains("use https://203.0.113.5:8742"), "{error}");
+    }
+
+    fn attempt(endpoint: &str, outcome: AttemptOutcome, latency_ms: u64) -> DialAttempt {
+        DialAttempt {
+            endpoint: endpoint.into(),
+            outcome,
+            latency_ms,
+            at: "2026-12-05T10:00:00Z".into(),
+            detail: None,
+        }
+    }
+
+    fn seen(endpoint: &str, source: &str, at: u64) -> Candidate {
+        Candidate::observed(endpoint, source, "", at, Some(900))
+    }
+
+    /// The evidence of I3187 (`test_a_link_names_its_path`): over three dials a link names
+    /// its candidates, the attempts, the endpoint chosen and the rule — ranked first, kept
+    /// while it answers although another was faster, and moved only after it failed
+    /// [`PATH_HYSTERESIS`] times in a row.
+    #[test]
+    fn test_a_link_names_its_path() {
+        let (lan, hub) = ("192.0.2.1:8791", "192.0.2.2:8791");
+        let offered = [
+            seen(hub, "rendezvous", 100),
+            seen(lan, "udp_multicast", 100),
+        ];
+
+        // first dial: nothing measured, the most direct source first, and it answers
+        let plan = plan_path(&offered, None, 200);
+        assert_eq!(plan.rule, PathRule::Ranked);
+        assert_eq!(plan.order[0].endpoint, lan);
+        let first = conclude_path(&plan, None, vec![attempt(lan, AttemptOutcome::Linked, 40)]);
+        assert_eq!(first.chosen.as_deref(), Some(lan));
+        assert_eq!(first.rule, PathRule::Ranked);
+        assert_eq!(first.candidates.len(), 2);
+
+        // the hub once answered faster; the chosen endpoint is still kept (hysteresis)
+        let mut faster = first.clone();
+        faster
+            .attempts
+            .insert(0, attempt(hub, AttemptOutcome::Linked, 2));
+        let plan = plan_path(&offered, Some(&faster), 300);
+        assert_eq!(plan.rule, PathRule::Kept);
+        assert_eq!(plan.order[0].endpoint, lan);
+        assert!(plan.reason.contains("chosen before"), "{}", plan.reason);
+
+        // one failure does not move it either
+        let once = conclude_path(
+            &plan,
+            Some(&faster),
+            vec![
+                attempt(lan, AttemptOutcome::Unreachable, 5000),
+                attempt(hub, AttemptOutcome::Linked, 3),
+            ],
+        );
+        assert_eq!(
+            once.rule,
+            PathRule::Fallback,
+            "this dial linked through the hub"
+        );
+        assert_eq!(once.chosen.as_deref(), Some(hub));
+        assert!(
+            once.reason.contains(&format!("after {lan} did not")),
+            "{}",
+            once.reason
+        );
+
+        // the LAN endpoint failed twice in a row: it goes last, and the hub, measured, first
+        let mut twice = once.clone();
+        twice.chosen = Some(lan.into());
+        twice
+            .attempts
+            .push(attempt(lan, AttemptOutcome::Refused, 9));
+        let plan = plan_path(&offered, Some(&twice), 400);
+        assert_eq!(plan.rule, PathRule::Measured);
+        assert_eq!(plan.order[0].endpoint, hub);
+        assert_eq!(
+            plan.order[1].endpoint, lan,
+            "the failing endpoint is still tried, last"
+        );
+        assert!(plan.reason.contains("3 ms"), "{}", plan.reason);
+    }
+
+    #[test]
+    fn an_expired_candidate_is_never_dialed() {
+        let old = Candidate::observed("192.0.2.9:8791", "udp_multicast", "192.0.2.9", 0, Some(60));
+        let plan = plan_path(&[old.clone()], None, 60);
+        assert!(plan.order.is_empty(), "nothing live is ordered");
+        assert_eq!(plan.expired, vec![old]);
+        assert_eq!(plan.rule, PathRule::Unreached);
+        assert_eq!(plan.reason, "every candidate had expired (1)");
+        let record = conclude_path(&plan, None, Vec::new());
+        assert_eq!(record.rule, PathRule::Unreached);
+        assert_eq!(record.expired.len(), 1);
+        assert!(record.chosen.is_none() && record.attempts.is_empty());
+
+        let empty = plan_path(&[], None, 60);
+        assert_eq!(empty.reason, "no candidate was offered");
+        let unparsable = Candidate {
+            expires_at: Some("tomorrow".into()),
+            ..Candidate::declared("192.0.2.9:8791", "seed")
+        };
+        assert!(
+            !unparsable.live(0),
+            "an expiry that does not parse is expired"
+        );
+    }
+
+    #[test]
+    fn one_endpoint_offered_twice_is_one_candidate_from_the_most_direct_source() {
+        let e = "192.0.2.4:8791";
+        let plan = plan_path(
+            &[
+                seen(e, "rendezvous", 10),
+                seen(e, "udp_multicast", 10),
+                seen(e, "tailscale", 10),
+            ],
+            None,
+            20,
+        );
+        assert_eq!(plan.order.len(), 1);
+        assert_eq!(plan.order[0].source, "udp_multicast");
+        assert_eq!(plan.rule, PathRule::Only);
+        assert!(
+            plan.reason
+                .contains("the one live candidate (udp_multicast)"),
+            "{}",
+            plan.reason
+        );
+    }
+
+    #[test]
+    fn a_dial_that_reaches_nobody_chooses_nothing_and_keeps_the_newest_attempts() {
+        let (a, b) = ("192.0.2.1:1", "192.0.2.2:1");
+        let plan = plan_path(
+            &[
+                Candidate::declared(a, "seed"),
+                Candidate::declared(b, "seed"),
+            ],
+            None,
+            1,
+        );
+        assert_eq!(
+            plan.order[0].endpoint, a,
+            "equal sources keep the order offered"
+        );
+        let mut previous = conclude_path(&plan, None, vec![attempt(a, AttemptOutcome::Linked, 1)]);
+        for _ in 0..PATH_ATTEMPTS {
+            previous
+                .attempts
+                .push(attempt(b, AttemptOutcome::Unreachable, 1));
+        }
+        let record = conclude_path(
+            &plan,
+            Some(&previous),
+            vec![
+                attempt(a, AttemptOutcome::Unreachable, 1),
+                attempt(b, AttemptOutcome::Unreachable, 1),
+            ],
+        );
+        assert_eq!(record.rule, PathRule::Unreached);
+        assert_eq!(record.reason, "none of 2 candidate(s) answered");
+        assert!(record.chosen.is_none());
+        assert_eq!(record.attempts.len(), PATH_ATTEMPTS, "bounded");
+        assert_eq!(record.attempts.last().map(|x| x.endpoint.as_str()), Some(b));
+        let json = serde_json::to_value(&record).unwrap();
+        assert!(
+            json.get("chosen").is_none() && json.get("expired").is_none(),
+            "{json}"
+        );
+        assert_eq!(json["rule"], "unreached");
     }
 }

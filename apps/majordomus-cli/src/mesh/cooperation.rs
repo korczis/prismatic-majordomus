@@ -104,9 +104,10 @@ use super::journal::{
     MeshEvent, Rejection, SessionInfo, StreamId, StreamLiveness, HANDOVER_RETENTION,
 };
 use super::link::{
-    fresh_token, negotiate, sign, verify_signed, Domain, Hello, LinkRefusal, LinkReply,
-    LinkTransport, RefusalCode, RuntimeCard, Signed, SyncAnswer, SyncRequest, Welcome, FEATURES,
-    HELLO_PATH, LINK_PROTOCOL_MAX, LINK_PROTOCOL_MIN, MAX_LINK_MESSAGE, MAX_LINK_SKEW_SECONDS,
+    conclude_path, fresh_token, negotiate, plan_path, sign, verify_signed, AttemptOutcome,
+    Candidate, Connectivity, DialAttempt, Domain, Hello, LinkRefusal, LinkReply, LinkTransport,
+    RefusalCode, RuntimeCard, Signed, SyncAnswer, SyncRequest, Welcome, FEATURES, HELLO_PATH,
+    LINK_PROTOCOL_MAX, LINK_PROTOCOL_MIN, MAX_LINK_MESSAGE, MAX_LINK_SKEW_SECONDS,
     SYNC_EVENT_BUDGET, SYNC_PATH,
 };
 use super::records::{Admission, RecordConflict, RecordRefusal, RecordWrite, RecordWriteAnswer};
@@ -359,6 +360,9 @@ struct Table {
     nonces: BTreeMap<(String, String), u64>,
     refused: BTreeMap<String, Refused>,
     workers: BTreeMap<String, Arc<AtomicBool>>,
+    /// The path record of each link this runtime dials (I3187), under the peer's runtime key
+    /// once known and the target's id before: local observations, never journal events.
+    paths: BTreeMap<String, Connectivity>,
 }
 
 #[derive(Default)]
@@ -471,6 +475,11 @@ pub struct PeerView {
     pub restarts: u64,
     /// When the current link was established, RFC 3339.
     pub linked_at: String,
+    /// The path the link takes (I3187): the endpoint candidates and their sources, the dial
+    /// attempts, the endpoint chosen and the rule that chose it — or, for a link the peer
+    /// dials, that this runtime chose none. Absent before this runtime dialed or was dialed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connectivity: Option<Connectivity>,
 }
 
 /// A candidate that was refused, with the rule that refused it. A refusal is kept and
@@ -1115,7 +1124,32 @@ impl std::fmt::Display for RoundError {
 struct Target {
     id: String,
     key: Option<String>,
-    endpoints: Vec<String>,
+    candidates: Vec<Candidate>,
+}
+
+/// The endpoint candidates a registry record offers: each advertised endpoint, attributed to
+/// the newest sighting — the source whose advertisement carried the endpoints the record
+/// holds now — and expiring with the record's retention from that sighting (I3187).
+fn candidates_of_record(record: &NodeRecord) -> Vec<Candidate> {
+    let newest = record
+        .sources
+        .iter()
+        .filter_map(|s| crate::peers::parse_rfc3339(&s.at).map(|at| (at, s)))
+        .max_by_key(|(at, _)| *at);
+    let (observed, source, via) = match newest {
+        Some((at, s)) => (at, s.source.as_str(), s.path.as_str()),
+        None => (
+            crate::peers::parse_rfc3339(&record.last_seen).unwrap_or(0),
+            "unknown",
+            "",
+        ),
+    };
+    let ttl = super::registry::RETENTION.as_secs();
+    record
+        .endpoints
+        .iter()
+        .map(|endpoint| Candidate::observed(endpoint, source, via, observed, Some(ttl)))
+        .collect()
 }
 
 /// A registry record this runtime may dial, under the runtime key it would be dialed by.
@@ -1195,7 +1229,7 @@ fn dial_targets(
         targets.push(Target {
             id: candidate.key.clone(),
             key: Some(candidate.key),
-            endpoints: candidate.record.endpoints.clone(),
+            candidates: candidates_of_record(candidate.record),
         });
     }
     targets
@@ -3003,6 +3037,64 @@ impl Cooperation {
         to: Option<&str>,
         endpoints: &[String],
     ) -> Result<String, RoundError> {
+        let candidates: Vec<Candidate> = endpoints
+            .iter()
+            .map(|e| Candidate::declared(e, "given"))
+            .collect();
+        self.dial_path(to, to.unwrap_or("given"), &candidates)
+    }
+
+    /// Dial a link along its path (I3187): order the candidates by [`plan_path`] against the
+    /// link's previous path record, say hello at each in turn, and keep what happened — the
+    /// candidates, every attempt with its outcome and latency, the endpoint that answered and
+    /// the rule that chose it — under the peer's runtime key, or under `path_key` when no
+    /// peer answered.
+    fn dial_path(
+        &self,
+        to: Option<&str>,
+        path_key: &str,
+        candidates: &[Candidate],
+    ) -> Result<String, RoundError> {
+        let previous = {
+            let table = self.table.lock().expect("cooperation table");
+            to.and_then(|k| table.paths.get(k))
+                .or_else(|| table.paths.get(path_key))
+                .cloned()
+        };
+        let plan = plan_path(candidates, previous.as_ref(), super::protocol::now());
+        let endpoints: Vec<String> = plan.order.iter().map(|c| c.endpoint.clone()).collect();
+        let mut attempts = Vec::new();
+        let result = self.dial_endpoints(to, &endpoints, &mut attempts);
+        let record = conclude_path(&plan, previous.as_ref(), attempts);
+        let mut table = self.table.lock().expect("cooperation table");
+        match &result {
+            Ok(key) => {
+                table.paths.remove(path_key);
+                table.paths.insert(key.clone(), record);
+            }
+            Err(_) => {
+                table
+                    .paths
+                    .insert(to.unwrap_or(path_key).to_string(), record);
+            }
+        }
+        result
+    }
+
+    fn dial_endpoints(
+        &self,
+        to: Option<&str>,
+        endpoints: &[String],
+        attempts: &mut Vec<DialAttempt>,
+    ) -> Result<String, RoundError> {
+        let attempt =
+            |endpoint: &str, outcome, started: Instant, detail: Option<String>| DialAttempt {
+                endpoint: endpoint.to_string(),
+                outcome,
+                latency_ms: started.elapsed().as_millis() as u64,
+                at: rfc3339_now(),
+                detail,
+            };
         let hello = Hello {
             proto_min: LINK_PROTOCOL_MIN,
             proto_max: LINK_PROTOCOL_MAX,
@@ -3020,36 +3112,47 @@ impl Cooperation {
             let reply = match self.transport.post(endpoint, HELLO_PATH, &message) {
                 Ok(reply) => reply,
                 Err(e) => {
+                    attempts.push(attempt(
+                        endpoint,
+                        AttemptOutcome::Unreachable,
+                        started,
+                        Some(e.clone()),
+                    ));
                     last = e;
                     continue;
                 }
             };
+            // every way out of this iteration but the welcome below is a refusal
+            let refused = |attempts: &mut Vec<DialAttempt>, refusal: &LinkRefusal| {
+                attempts.push(attempt(
+                    endpoint,
+                    AttemptOutcome::Refused,
+                    started,
+                    Some(format!("{}: {}", refusal.code.as_str(), refusal.detail)),
+                ));
+            };
             if let Some(refusal) = reply.refusal {
+                refused(attempts, &refusal);
                 return Err(self.refuse_out(endpoint, refusal, None));
             }
             let Some(signed) = reply.signed else {
-                return Err(self.refuse_out(
-                    endpoint,
-                    LinkRefusal::new(RefusalCode::Malformed, "an empty reply"),
-                    None,
-                ));
+                let refusal = LinkRefusal::new(RefusalCode::Malformed, "an empty reply");
+                refused(attempts, &refusal);
+                return Err(self.refuse_out(endpoint, refusal, None));
             };
             let welcome: Welcome = match serde_json::from_value(signed.body.clone()) {
                 Ok(w) => w,
                 Err(e) => {
-                    return Err(self.refuse_out(
-                        endpoint,
-                        LinkRefusal::new(RefusalCode::Malformed, format!("not a welcome: {e}")),
-                        None,
-                    ))
+                    let refusal =
+                        LinkRefusal::new(RefusalCode::Malformed, format!("not a welcome: {e}"));
+                    refused(attempts, &refusal);
+                    return Err(self.refuse_out(endpoint, refusal, None));
                 }
             };
             if let Err(e) = welcome.card.check() {
-                return Err(self.refuse_out(
-                    endpoint,
-                    LinkRefusal::new(RefusalCode::Malformed, e),
-                    None,
-                ));
+                let refusal = LinkRefusal::new(RefusalCode::Malformed, e);
+                refused(attempts, &refusal);
+                return Err(self.refuse_out(endpoint, refusal, None));
             }
             let runtime = welcome.card.runtime_key();
             let check = if !verify_signed(&welcome.card.pk, Domain::Welcome, &signed) {
@@ -3091,18 +3194,18 @@ impl Cooperation {
                 None
             };
             if let Some((code, detail)) = check {
-                return Err(self.refuse_out(endpoint, LinkRefusal::new(code, detail), runtime));
+                let refusal = LinkRefusal::new(code, detail);
+                refused(attempts, &refusal);
+                return Err(self.refuse_out(endpoint, refusal, runtime));
             }
             let key = runtime.expect("a checked card has a runtime key");
             let verdict = self.trust_of_key(&welcome.card.pk);
             let mut table = self.table.lock().expect("cooperation table");
             if !table.peers.contains_key(&key) && table.peers.len() >= MAX_PEERS {
                 drop(table);
-                return Err(self.refuse_out(
-                    endpoint,
-                    LinkRefusal::new(RefusalCode::Capacity, "the peer table is full"),
-                    Some(key),
-                ));
+                let refusal = LinkRefusal::new(RefusalCode::Capacity, "the peer table is full");
+                refused(attempts, &refusal);
+                return Err(self.refuse_out(endpoint, refusal, Some(key)));
             }
             let peer = table.peers.entry(key.clone()).or_insert_with(|| PeerLink {
                 card: welcome.card.clone(),
@@ -3146,6 +3249,7 @@ impl Cooperation {
             peer.expired = false;
             table.refused.remove(endpoint);
             drop(table);
+            attempts.push(attempt(endpoint, AttemptOutcome::Linked, started, None));
             self.journal.merge_marks(
                 &welcome.marks,
                 &|pk| self.trust_of_key(pk).is_trusted(),
@@ -3335,7 +3439,10 @@ impl Cooperation {
             .map(|seed| Target {
                 id: format!("seed:{seed}"),
                 key: None,
-                endpoints: vec![seed.trim_start_matches("http://").to_string()],
+                candidates: vec![Candidate::declared(
+                    seed.trim_start_matches("http://"),
+                    "seed",
+                )],
             })
             .collect();
         targets.extend(dial_targets(
@@ -3358,6 +3465,9 @@ impl Cooperation {
             }
             keep
         });
+        // a path record lives while its target or its peer does
+        let Table { paths, peers, .. } = &mut *table;
+        paths.retain(|key, _| wanted.contains(key) || peers.contains_key(key));
         for target in targets {
             if table.workers.contains_key(&target.id) {
                 continue;
@@ -3389,6 +3499,21 @@ impl Cooperation {
         })
     }
 
+    /// The candidates a target is dialed at now: a registry target's are read from its record
+    /// again on every dial, so an endpoint the node stopped advertising or an observation that
+    /// expired is not dialed by a worker that started before (I3187); a seed's are declared.
+    fn candidates_of(&self, target: &Target) -> Vec<Candidate> {
+        let Some(key) = target.key.as_deref() else {
+            return target.candidates.clone();
+        };
+        self.registry
+            .list()
+            .iter()
+            .find(|r| !r.runtime.is_empty() && format!("{}-{}", r.node_id, r.runtime) == key)
+            .map(candidates_of_record)
+            .unwrap_or_else(|| target.candidates.clone())
+    }
+
     fn outbound_key(&self, key: &str) -> bool {
         let table = self.table.lock().expect("cooperation table");
         table.peers.get(key).is_some_and(|p| p.outbound.is_some())
@@ -3416,7 +3541,8 @@ impl Cooperation {
                     }
                     // addressed whenever the runtime behind the endpoints is known
                     let to = learned.as_deref().or(target.key.as_deref());
-                    match self.dial_to(to, &target.endpoints) {
+                    let candidates = self.candidates_of(&target);
+                    match self.dial_path(to, &target.id, &candidates) {
                         Ok(key) => {
                             learned = Some(key.clone());
                             // A fresh link syncs at once: the peer should see this
@@ -3589,6 +3715,10 @@ impl Cooperation {
                 reconnects: peer.reconnects,
                 restarts: peer.restarts,
                 linked_at: peer.linked_at.clone(),
+                connectivity: match (&peer.outbound, &peer.inbound) {
+                    (None, Some(_)) => Some(Connectivity::inbound()),
+                    _ => table.paths.get(key).cloned(),
+                },
             })
             .collect()
     }
