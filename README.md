@@ -497,6 +497,27 @@ The same stream is `majordomus_monitor` over MCP, `GET /api/v1/monitor`, and the
 `/cockpit/monitor`. Every session-start briefing prints a line of it. `docs/MONITOR.md` is
 the manual, and ADR 0133 is the decision.
 
+To see all of it at once, [`majordomus mesh top`](docs/MONITOR.md#one-page-of-the-whole-mesh)
+draws the whole mesh on one page: every machine with its load, memory and disk, every
+runtime, session and claim, the blackboard, open reviews and handovers, pull requests and CI
+runs, what changed minute by minute, and a health verdict over them. `--watch` makes it a
+full-screen view with keys, `just mesh-monitor` runs the same command, its model is the
+capability `mesh.overview` (MCP and HTTP too), and the skill
+[`mesh-monitor`](.ai/repo/skills/mesh-monitor/SKILL.md) keeps the page in a chat every
+minute. Its manual is the section "One page of the whole mesh" in `docs/MONITOR.md`, and its
+flags are in [the CLI reference](docs/generated/cli.md).
+
+The page is drawn by the terminal surface ([`docs/TUI.md`](docs/TUI.md), ADR 0245): ratatui
+on crossterm, coloured from the design tokens with Oklab gradients at whatever depth the
+terminal shows (truecolor, 256, 16 by meaning, or none under `NO_COLOR`), composed of
+components declared in one registry of panels, screens and keys from which the tabs, the
+footer and the help are derived. `--watch` has tabs (Overview, Machines, Work, GitHub,
+Signals) with live badges, `Tab`/`F1`–`F5`/a click to change screen, the panel keys to zoom,
+and it is realtime: the mesh's event stream asks for a new collection within seconds of an
+event, a frame is drawn only when something changed and inside a synchronized update, and a
+changed value lights up and fades. Screens and panels declared in Rhai (I5043, I5044) and an
+interactive replay on the site (I5046) are the next slices.
+
 Beside it, `share/models.yaml` declares the AI models this tool's world can name —
 vendors, canonical ids, capabilities, context windows, provenance stated and pricing
 deliberately absent — and `majordomus models route` answers which model a stated need

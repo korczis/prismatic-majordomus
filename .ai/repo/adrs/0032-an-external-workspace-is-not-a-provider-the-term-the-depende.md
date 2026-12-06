@@ -209,3 +209,21 @@ release targets do not carry) and the async adaptors over rustls stay refused.
 `scripts/ci/crate-boundary` carries the move — rustls and webpki-roots argued for in its
 allow-list, rcgen as a test-only dependency, the forbidden TLS set narrowed to what is still
 refused — and `test/cases/360_the_crate_boundary_is_measured.sh` holds it.
+
+## Amendment, 2026-12-05: async runtimes, HTTP server stacks and serde are admitted (ADR 0245)
+
+The owner decided, on 2026-12-05 at about 04:40Z (verbatim): "povoluji mio, tokio a pokrocile web servers, serde, etc, si uloz" and "projekt pokrocil". The crate had grown
+past the posture this record set for one subsystem in September, and the boundary now admits:
+
+- **async runtimes**: mio and tokio (with the `tokio-*` crates of the runtime itself);
+- **HTTP server stacks**, beside the synchronous tiny_http the crate already serves with;
+- **serde**, which the crate already took for its own data.
+
+What was not lifted by name stays refused: HTTP clients, CDP and browser clients, and every
+TLS stack but rustls over ring (ADR 0220); `tokio-rustls` and `tokio-tungstenite` are refused
+by those categories, not by the runtime's. A new dependency is still argued for in
+`scripts/ci/crate-boundary`'s allow-list, in the commit that adds it.
+`test/cases/360_the_crate_boundary_is_measured.sh` holds both halves: a lock carrying tokio
+and mio passes, and one carrying another runtime is refused. The first user is the terminal
+surface of ADR 0245, whose crossterm backend reads terminal events through mio; it uses no
+async runtime of its own.

@@ -1,0 +1,56 @@
+[
+ {
+  "status": "completed",
+  "conclusion": "failure",
+  "name": "ci",
+  "headBranch": "master",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 0
+ },
+ {
+  "status": "completed",
+  "conclusion": "success",
+  "name": "pages",
+  "headBranch": "master",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 1
+ },
+ {
+  "status": "completed",
+  "conclusion": "cancelled",
+  "name": "bench",
+  "headBranch": "master",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 2
+ },
+ {
+  "status": "completed",
+  "conclusion": "success",
+  "name": "telemetry",
+  "headBranch": "master",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 3
+ },
+ {
+  "status": "completed",
+  "conclusion": "success",
+  "name": "ci",
+  "headBranch": "feature/x",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 4
+ },
+ {
+  "status": "in_progress",
+  "conclusion": null,
+  "name": "ci",
+  "headBranch": "feature/y",
+  "event": "push",
+  "createdAt": "2026-12-03T19:00:00Z",
+  "databaseId": 99
+ }
+]

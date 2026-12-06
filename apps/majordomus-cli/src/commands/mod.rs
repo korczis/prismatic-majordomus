@@ -59,6 +59,7 @@ pub(crate) mod knowledge;
 mod layout;
 pub(crate) mod mcp;
 pub(crate) mod mesh;
+pub(crate) mod mesh_top;
 pub(crate) mod models;
 pub(crate) mod monitor;
 pub(crate) mod offload;

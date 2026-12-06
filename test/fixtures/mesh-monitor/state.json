@@ -1,0 +1,58 @@
+{
+ "active": true,
+ "summary": {
+  "sessions": {
+   "active": 6,
+   "closed": 4,
+   "expired": 1
+  },
+  "claims": {
+   "held": 8,
+   "conflicted": 1,
+   "released": 20,
+   "expired": 2,
+   "suspended": 3
+  },
+  "overlaps": 2,
+  "records": 10,
+  "runtimes": [
+   {
+    "runtime": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1-0000000000000001",
+    "liveness": "own",
+    "claims": {
+     "held": 3
+    }
+   },
+   {
+    "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+    "liveness": "live",
+    "claims": {
+     "held": 3
+    }
+   },
+   {
+    "runtime": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5-0000000000000001",
+    "liveness": "live",
+    "claims": {
+     "held": 2
+    }
+   }
+  ],
+  "open_reviews": [
+   {
+    "key": "r1",
+    "subject": "feature/example",
+    "reviewer": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2-0000000000000001"
+   }
+  ],
+  "untaken_handovers": [
+   {
+    "id": "h1",
+    "runtime": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3-0000000000000001",
+    "branch": "feature/handed",
+    "issue": "I0001",
+    "published_lamport": 5
+   }
+  ]
+ }
+}

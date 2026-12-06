@@ -450,6 +450,8 @@
     {%- endif %}
     <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
       <a href="{{ get_url(path=bb_docs[0].route, trailing_slash=true) }}" class="text-fg-brand hover:underline" data-blackboard-doc="{{ bb.doc }}">How the blackboard works, and what it reads &rarr;</a>
+      {#- I4995: the whole mesh on one terminal page, the command beside the board it draws #}
+      <a href="{{ get_url(path="/docs/monitor/", trailing_slash=true) }}#one-page-of-the-whole-mesh" class="text-fg-brand hover:underline" data-mesh-top>The whole mesh on one page: <code class="font-mono">majordomus mesh top</code> &rarr;</a>
     </p>
   </div>
 </section>

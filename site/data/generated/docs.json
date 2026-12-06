@@ -358,8 +358,14 @@
     {
       "path": "MONITOR.md",
       "audience": "everyone, operators, agents",
-      "summary": "the monitor: everything that happens around a repository in one stream — mesh sessions, claims, handovers and reviews, the executor's outcomes, GitHub's pull requests and runs — with the noise folded away, what names you first, one cursor across every source, and the command, MCP, HTTP and Cockpit surfaces",
+      "summary": "the monitor: everything that happens around a repository in one stream — mesh sessions, claims, handovers and reviews, the executor's outcomes, GitHub's pull requests and runs — with the noise folded away, what names you first, one cursor across every source, the command, MCP, HTTP and Cockpit surfaces, and `majordomus mesh top`, the whole mesh on one page",
       "route": "/docs/monitor/"
+    },
+    {
+      "path": "TUI.md",
+      "audience": "everyone, operators, contributors",
+      "summary": "the terminal surface (ADR 0245): `majordomus mesh top` drawn with ratatui on crossterm, coloured from the design tokens, composed of components declared in one registry, its keys and screens, and the transcript format a chat or the site prints",
+      "route": "/docs/tui/"
     },
     {
       "path": "BLACKBOARD.md",

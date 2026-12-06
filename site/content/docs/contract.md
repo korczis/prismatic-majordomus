@@ -109,9 +109,9 @@ Do not invent another coordination channel between sessions; the rule is
 
 Follow what happens around you in one stream rather than polling each surface: `majordomus
 monitor --follow --for <your names>` (MCP `majordomus_monitor`, Cockpit `/cockpit/monitor`)
-shows sessions, claims, handovers and reviews on every machine, the executor's merges and
-GitHub's runs, with what names you first and the heartbeat noise folded away; `--until
-merged --match '#<pr>'` waits for one event and exits. The manual is `docs/MONITOR.md`.
+shows sessions, claims, handovers, reviews, merges and GitHub runs everywhere, naming you first;
+`--until merged --match '#<pr>'` waits for one event. `majordomus mesh top` draws the whole mesh
+on one page (`--watch`: full screen; skill `mesh-monitor`). The manual is `docs/MONITOR.md`.
 
 Work moves through seats, and a seat is an exclusive mesh claim, never a name: one landing
 seat lands every green head, alone, in combined tops merged pinned to the head CI judged; one
