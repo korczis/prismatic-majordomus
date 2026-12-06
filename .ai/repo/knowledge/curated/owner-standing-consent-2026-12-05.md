@@ -50,11 +50,11 @@ The consent is standing and in the owner's own words (clause 1 of
 `project.a-standing-approval-is-written-where-permissions-are-read` requires. It covers the
 confirmations those two missions ask the owner for, and nothing wider:
 
-1. **Paid model calls, by the benchmark's own runners only.** These are
-   `scripts/memory-pair.mjs` and `scripts/memory-external-run.mjs` (PR #3491). Each run needs a
-   budget that the runner enforces and that the frozen plan records before the first call. The
-   cap is USD 25 per run unless the owner names another figure. A run with no recorded and
-   enforced budget is not covered.
+1. **Paid model calls, by the benchmark's own runners only.** These are `memory-pair.mjs` and
+   `memory-external-run.mjs`, which PR #3491 adds under `scripts/` and master does not carry
+   yet. Each run needs a budget that the runner enforces and that the frozen plan records
+   before the first call. The cap is USD 25 per run unless the owner names another figure. A
+   run with no recorded and enforced budget is not covered.
 2. **A locally installed NCM.** A session may take an inventory of the installation (origin,
    hash of the distribution and core, `tools/list`). It may call the NCM's MCP tools only
    against a fresh, empty, non-public profile, never the owner's running personal memory.
