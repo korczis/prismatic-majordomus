@@ -3,7 +3,7 @@ schema: adr/v1
 id: adr-0203
 kind: adr
 title: "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel"
-status: proposed
+status: accepted
 date: 2026-10-18
 tags:
   - mesh-runtime
@@ -18,8 +18,10 @@ related:
   - file:.ai/repo/project/milestones/an-authorised-node-connects-from-anywhere.yaml
   - file:.ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml
 provenance:
-  origin: extracted
+  origin: authored
   derived_from:
+    - session:4e9a5457-0663-4212-a3b2-02c0b1187ea2
+    - file:.ai/repo/knowledge/curated/owner-accepts-the-connectivity-decisions-2026-12-05.md
     - issue:I3100
     - file:.ai/repo/adrs/0050-mesh-peer-discovery-is-provider-based-observation-with-authe.md
     - file:.ai/repo/adrs/0141-the-ui-is-published-as-a-snapshot-read-at-one-commit.md
@@ -53,6 +55,10 @@ I3188; private addresses never enter the manifest (I3176).
 
 ## Sources
 
-Promoted on 2026-10-18 from the owner's ChatGPT project (workspace `chatgpt-majordomus`, issue I3100). The owner has not accepted it; it is proposed for the owner's decision.
+Promoted on 2026-10-18 from the owner's ChatGPT project (workspace `chatgpt-majordomus`, issue I3100). Accepted by the owner on 2026-12-05, answering "Přijímáte v prismatic-majordomus ADR 0202, 0203 a 0204 ...?" with "Přijmout všechny tři (Recommended)" (session 4e9a5457-0663-4212-a3b2-02c0b1187ea2; question and answer recorded verbatim in the knowledge record `owner-accepts-the-connectivity-decisions-2026-12-05`). The deferral of milestone mesh-connectivity by Operation Convergence ends with it.
 
 - `chatgpt-majordomus:c282#2`
+
+## Acceptance
+
+Accepted on 2026-12-05. A browser page on Pages that signals is still refused here. The browser WebRTC path the owner asked to have recorded signals over an authenticated hub, not over Pages, and is a separate proposed decision.
