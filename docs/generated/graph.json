@@ -90528,33 +90528,32 @@
         "id": "majordomus://issue/I5090",
         "kind": "issue",
         "label": "I5090",
-        "summary": "The mesh's self-checks lead to the cause: verify names the runtime that refused, and doctor names a hub that does not follow the release",
+        "summary": "mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host",
         "route": "/cockpit/objects/issue/i5090",
         "source": ".ai/repo/project/issues/I5090.yaml",
         "facts": {
           "acceptance_criteria": [
-            "A capacity refusal from another runtime of the same node yields a remediation naming that runtime and its version and saying it is this node's",
-            "A capacity refusal from another node keeps naming the journal count and compaction",
-            "mesh doctor on a host whose hub update timer is absent reports a failing hub-service check with the capability that installs it"
+            "mesh doctor on a host whose hub update timer or launchd agent is absent reports a failing hub-service check that names the capability that installs it",
+            "mesh doctor on a host whose hub service and timer are present reports the check as passing",
+            "A host that runs no hub reports the check as not applicable, never as failing"
           ],
           "created_at": "2026-12-05",
-          "current_state": "The capacity remediation is one fixed sentence that counts journal events per node. mesh::hub_service can tell loaded, running, answering, linked and current, and mesh doctor does not ask it.",
+          "current_state": "mesh::hub_service can tell whether a hub is loaded, running, answering, linked and current, but apps/majordomus-cli/src/mesh/doctor.rs does not ask it.",
           "depends_on": [],
+          "desired_state": "mesh doctor includes a hub-service check with its own remediation, and docs/MESH.md's mesh doctor section names it.",
           "evidence_required": [
-            "test_capacity_remediation_names_the_refusing_runtime",
             "test_doctor_reports_the_hub_service"
           ],
           "milestone": "the-host-knows-its-runtimes",
           "non_scope": [
             "Installing the hub service on the fleet's nodes; that is the operator's act through the existing capability",
-            "Changing the event quota or compaction (I2825)"
+            "mesh verify's capacity remediation (I5080, pull request 3481)"
           ],
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
           "scope": [
             ".ai/repo/project/issues/I5090.yaml",
-            "apps/majordomus-cli/src/mesh/cooperation.rs",
             "apps/majordomus-cli/src/mesh/doctor.rs",
             "apps/majordomus-cli/src/mesh/hub_service.rs",
             "apps/majordomus-cli/tests",
@@ -90563,10 +90562,9 @@
           "serves": [
             "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
           ],
-          "slug": "the-mesh-self-checks-lead-to-the-cause",
+          "slug": "mesh-doctor-checks-the-hub-service",
           "updated_at": "2026-12-05",
           "validation": [
-            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::cooperation",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::doctor",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
@@ -95119,12 +95117,12 @@
         "label": "s-20261129095652-996e-63532f2292a4",
         "summary": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "route": "/cockpit/objects/knowledge/s-20261129095652-996e-63532f2292a4",
-        "source": ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
-        "status": "verified",
+        "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
+        "status": "candidate",
         "facts": {
           "about": "command:mesh.verify",
           "class": "lesson",
-          "date": "2026-12-05",
+          "date": "2026-11-29",
           "epistemics": "observed",
           "route": "platform",
           "tags": [

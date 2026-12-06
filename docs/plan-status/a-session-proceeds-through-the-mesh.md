@@ -233,7 +233,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4740` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4740` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4740` | shares docs/MESH.md with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I4740` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4740` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I4865; they may not run concurrently |
@@ -254,4 +254,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4753` | shares test/cases/4753_starting_an_issue_claims_it_exclusively.sh with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares test/cases/4754_overlapping_pull_requests_get_a_landing_order.sh with I5089; they may not run concurrently |
-| WARN | `scope_conflict` | `I4754` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5090; they may not run concurrently |

@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `6c310035d4de`.
+Generated from canonical inputs `d0db1512fe5f`.
 
 ## Milestones
 
@@ -596,12 +596,12 @@ Generated from canonical inputs `6c310035d4de`.
 - `I5058` (landing-survives-any-session, wave 0) — The mesh carries out the owner's order and decides by consensus, never by asking the owner again
 - `I5079` (a-visitor-understands-and-checks-majordomus, wave 0) — A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations
 - `I5089` (peer-blackboard, wave 0) — An announcement meets the repository's live mesh claims and id reservations, not only the boards
-- `I5090` (the-host-knows-its-runtimes, wave 0) — The mesh's self-checks lead to the cause: verify names the runtime that refused, and doctor names a hub that does not follow the release
+- `I5090` (the-host-knows-its-runtimes, wave 0) — mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host
 
 
 ## Findings
 
-13860 finding(s), each on the page of the milestone its subject is or belongs to:
+13859 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -624,7 +624,7 @@ Generated from canonical inputs `6c310035d4de`.
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 9 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 555 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 92 |
-| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 215 |
+| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 214 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 64 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 35 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 14 |

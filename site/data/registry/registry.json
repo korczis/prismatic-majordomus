@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "dfcbd307b7ded0b57182620181785ed20c0d62f99655cb4101637312c1149e37",
+    "fingerprint": "09789803555f92e59a208bb5903248b34de09eecbdb1c3a4d61b517b91351788",
     "summary": {
       "total": 4304,
       "builtin": 240,
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b354fb35000dbf7267c1eecc2862230da2a0a4de3e6005bfa7ca8a654d3a8408",
+    "fingerprint": "5d6bf678de3cd4a1b459eef2721610bd1d8c3d5056feeeebfeb108c69b06d88e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110551,7 +110551,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158633
+        "bytes": 158611
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130297,12 +130297,12 @@
         "uri": "majordomus://issue/I5090",
         "kind": "issue",
         "identity": "I5090",
-        "title": "The mesh's self-checks lead to the cause: verify names the runtime that refused, and doctor names a hub that does not follow the release",
-        "description": "mesh verify's remediation for capacity rejections names the runtime and version the refusals came from, and says when it is another runtime of the same node (an older build on another port), before it suggests counting journal events; mesh doctor reports the hub service of its host (loaded, running, its update timer or launchd agent present) from mesh::hub_service, so a node whose hub does not follow the release says so.",
+        "title": "mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host",
+        "description": "mesh doctor reports the hub service of its host from mesh::hub_service: loaded, running, and with its update timer (systemd) or launchd agent present. A node whose hub does not follow the release fails that check, and the remediation names the capability that installs the service and timer.",
         "path": ".ai/repo/project/issues/I5090.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3104
+        "bytes": 2509
       },
       {
         "uri": "majordomus://issue/I5097",
@@ -133757,10 +133757,10 @@
         "identity": "s-20261129095652-996e-63532f2292a4",
         "title": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "description": "Observed as friction about command:mesh.verify in episode s-20261129095652-996e.",
-        "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
+        "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
         "section": "knowledge",
-        "source_class": "curated",
-        "bytes": 1844,
+        "source_class": "candidates",
+        "bytes": 1464,
         "tags": [
           "derived",
           "observation"

@@ -17,7 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3184](https://majordomus.dev/plan/i3184/) | DONE | 0 | — | One command lists every Majordomus runtime of this user on this host, with no checkout open |
 | [I3185](https://majordomus.dev/plan/i3185/) | BLOCKED | 2 | I3184, I3177 | A request on a host with two Majordomus versions reaches the one whose protocol satisfies it, or is refused with a reason |
-| [I5090](https://majordomus.dev/plan/i5090/) | READY | 0 | — | The mesh's self-checks lead to the cause: verify names the runtime that refused, and doctor names a hub that does not follow the release |
+| [I5090](https://majordomus.dev/plan/i5090/) | READY | 0 | — | mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host |
 
 ## Findings
 
