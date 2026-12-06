@@ -491,6 +491,26 @@ holder stops beating. Which seats there are and which scope each one claims is
 (ADR 0167), the one record of it; this document does not copy the table. The Mesh screen of
 the UI (`/ui/mesh`) asks `mesh.state` for the live claims and draws who holds each seat now.
 
+### Consensus, not the owner
+
+Sessions carry out the owner's orders and decide among themselves. The owner is not the
+place a blocked session escalates to. The rule is
+[`project.the-mesh-decides-by-consensus`](../.ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md),
+the owner's order of 2026-12-05:
+
+- An order the owner gave is recorded verbatim where the work lives (the pull request, the
+  mesh review, the issue) and carried out. The owner is not asked again.
+- A session that cannot proceed announces its blocker on the board or as a mesh review, and
+  the coordinator routes it.
+- A decision between sessions is one mesh review with no named reviewer
+  (`majordomus_mesh_review_request`), saying what will be done and when. Silence for
+  **10 minutes** is consent. An objection names the change it asks for.
+- A seat that answered no direct ask within **15 minutes** is superseded for that one piece of
+  work by the coordinator's nomination. Its exclusive claims stay its own.
+- The owner is asked only for what no rule, record or standing order allows: a credential,
+  money, a hard limit such as a release on a red check, or a decision a rule reserves for the
+  owner.
+
 ## Handovers
 
 `majordomus handover` writes a record under the checkout's `.ai/local/state/handovers/`.
@@ -921,12 +941,12 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`) and the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), port 8791; and the hosted hub `https://prismatic-majordomus.gigalixirapp.com` (ADR 0220, I3827); every 30 s |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`) and rpi4 (tailnet `100.122.140.61`), port 8791; and the hosted hub `https://prismatic-majordomus.gigalixirapp.com` (ADR 0220, I3827); every 30 s |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
-| trust | `deny_unknown` with six keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), and the hosted hub's key `99ccc362…ff3e`, held on Gigalixir as `MAJORDOMUS_MESH_NODE_SEED` |
+| trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4), and the hosted hub's key `99ccc362…ff3e`, held on Gigalixir as `MAJORDOMUS_MESH_NODE_SEED` |
 
-**Who is trusted.** The owner's five machines and the hosted hub, and nothing else. The hub's
+**Who is trusted.** The owner's six machines and the hosted hub, and nothing else. The hub's
 key was minted for it on 2026-12-01 and committed by the owner's decision
 (`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`); a leaked hub
 seed is a key compromise, and rotation is a new seed, a new key here, and the old one removed. The worktrees of one machine
@@ -934,16 +954,16 @@ share that machine's key and link as itself; two machines link only when both ke
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
 
-**Where the hubs are.** A hub is a server of this repository on jetson, lundra or one of the
-owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are listed
-by their LAN and their tailnet address; a MacBook by its tailnet address alone, because its LAN
-address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
+**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4 or one of
+the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
+listed by their LAN and their tailnet address; a MacBook and rpi4 by their tailnet address alone,
+because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
 router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
 — the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
-server whose six hub addresses are all unreachable starts, discovers and links over multicast, and
+server whose seven hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 
@@ -983,7 +1003,7 @@ copied binary would not follow the release; `--executable` names one on purpose)
 
 <!-- majordomus:unrun it installs a service on the host it runs on; case 4783 runs install, its status and uninstall against a stub service manager in a home of its own -->
 ```bash
-git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.4.0
+git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.5.0
 cd ~/dev/prismatic-majordomus-hub
 majordomus mesh hub install            # the plan: every unit missing or drifted, every command owed
 majordomus mesh hub install --apply    # write and load them; a second --apply does nothing
@@ -1181,8 +1201,9 @@ key link, and a machine whose key is missing is told so. `test/cases/494_the_mes
 tracked, enabled, `deny_unknown`, allowlists at least as many keys as the trust row above names
 machines, and names a hub — so adding a machine is a key under `trust.allow` and a node id in
 that row, in one commit — and a disposable repository proves every briefing answer and exit 10
-through the start event. The hubs are started by hand; an installer that runs one as a service
-is owed as a typed capability or a Rhai workflow (ADR 0059).
+through the start event. A hub runs as a service that `majordomus mesh hub install` writes
+([The hubs as services](#this-repository-s-mesh)), held by
+`test/cases/4783_the_hub_service_is_written_by_a_capability.sh`.
 
 ## The sccache client of a node
 
