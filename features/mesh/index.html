@@ -219,6 +219,79 @@ declared expiry, its claims stop excluding, and when it comes back it reconnects
 runtime. <code>majordomus mesh peers</code>, <code>mesh state</code>, <code>mesh verify</code>, <code>/api/v1/mesh/*</code>, the MCP
 tools and the Cockpit's Mesh page show machines, runtimes, sessions, claims, links and why
 anything was refused.</p>
+<h2 id="which-situation-is-yours"><a class="zola-anchor" href="#which-situation-is-yours">Which situation is yours?</a></h2>
+<p>You open Claude Code on another machine. What connects by itself, and how do you know it
+reached the right node? Pick the case that is yours. Each one says what happens without you,
+what it needs, one command that checks it, how a failure reads, where the procedure is, and
+which test holds it. A test link points at the file at a fixed commit; it shows what is
+tested, not that a run passed.</p>
+<ul>
+<li><a href="https://majordomus.dev/features/mesh/#an-enrolled-machine-with-a-session-open">An enrolled machine with a session open</a>: the
+machine's key is listed and you are working on it now.</li>
+<li><a href="https://majordomus.dev/features/mesh/#a-machine-nobody-has-enrolled-yet">A machine nobody has enrolled yet</a>: a new machine, or
+a clone whose key is not listed.</li>
+<li><a href="https://majordomus.dev/features/mesh/#a-machine-that-must-answer-with-no-session-open">A machine that must answer with no session open</a>:
+others must reach it while nobody works on it.</li>
+</ul>
+<h3 id="an-enrolled-machine-with-a-session-open"><a class="zola-anchor" href="#an-enrolled-machine-with-a-session-open">An enrolled machine with a session open</a></h3>
+<p><strong>What happens by itself.</strong> The session's server binds every interface without a flag
+(ADR 0234), announces itself over multicast, to every hub and over the tailnet, and links
+through a signed handshake to every runtime of the same repository whose key it trusts.
+Sessions, claims, handovers and reviews then replicate both ways.</p>
+<p><strong>What it needs.</strong> The machine's key is in <code>trust.allow</code> of <code>.ai/repo/mesh/majordomus.yaml</code>
+on the local trunk. A line on a branch you checked out, or an uncommitted edit, does not count.</p>
+<p><strong>The check.</strong> <code>majordomus mesh verify</code> exits 0 and its last line reads
+<code>verdict    cooperation verified</code>. Each peer line reads <code>ok  peer &lt;8 hex&gt;…-&lt;runtime&gt; connected …</code>.
+The peer is the right node when those eight hex digits match the comment above its key in
+<code>trust.allow</code> and the start of the <code>node</code> that <code>majordomus mesh identity</code> prints on that
+machine. An address or a port is never the identity, and <code>majordomus mesh status</code> shows only
+what was discovered, not a link.</p>
+<p><strong>When it fails.</strong> A peer line that reads <code>expired</code> or <code>NOT converged</code> is a link that stopped
+beating or has not caught up; <code>connecting … refused</code> is a peer whose server listens on
+loopback only; <code>untrusted</code> or <code>repository_mismatch</code> is a key that is not listed or a server
+of another repository.</p>
+<p>Procedure: <a href="https://majordomus.dev/docs/mesh/#out-of-the-box">Out of the box</a>.
+Tests (not a passing run):
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh">case 4654</a>,
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/tests/mesh_cooperation.rs#L178">two runtimes link and share sessions, claims, reviews and a handover</a>.</p>
+<h3 id="a-machine-nobody-has-enrolled-yet"><a class="zola-anchor" href="#a-machine-nobody-has-enrolled-yet">A machine nobody has enrolled yet</a></h3>
+<p><strong>What happens by itself.</strong> Nothing. The mesh stays closed: no multicast, no hub, no dial,
+and the server stays on loopback. Being discovered by others authorises nothing.</p>
+<p><strong>What it needs.</strong> Run <code>majordomus mesh enrol</code> on that machine, then commit the line it adds
+to the trunk. The mesh opens with the server's next read of the declaration, with no restart.</p>
+<p><strong>The check.</strong> <code>majordomus mesh doctor</code> exits 10, its <code>trust</code> check fails naming the key to
+list, and the session's briefing says <code>Mesh: CLOSED</code>. Once the line is on the trunk, the
+same command passes its <code>trust</code> check.</p>
+<p><strong>When it fails.</strong> <code>trust</code> passes but <code>runtime</code> reads <code>stale</code>: the server has not read the
+change yet, and <code>majordomus serve stop &amp;&amp; majordomus serve ensure</code> restarts it. <code>trust-root</code>
+fails: the local trunk is behind the remote one, and a fast-forward brings the line in.</p>
+<p>Procedure: <a href="https://majordomus.dev/docs/mesh/#trust">Trust</a>.
+Tests (not a passing run):
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/tests/mesh_cooperation.rs#L476">a reachable but untrusted key is refused</a>,
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/src/mesh/manager.rs#L1318">an unlisted machine keeps the mesh closed and starts no provider</a>.</p>
+<h3 id="a-machine-that-must-answer-with-no-session-open"><a class="zola-anchor" href="#a-machine-that-must-answer-with-no-session-open">A machine that must answer with no session open</a></h3>
+<p><strong>What happens by itself.</strong> Only a hub run as a service keeps answering; a session's server
+ends with its last client. <code>majordomus mesh hub install --apply</code> writes a launchd agent
+(<code>KeepAlive</code>) or a systemd unit (<code>Restart=always</code>) that runs
+<code>serve --host 0.0.0.0 --port 8791 --idle 0</code>, and an hourly <code>mesh hub update --apply</code> that
+follows the release.</p>
+<p><strong>What it needs.</strong> A dedicated checkout detached at a release tag, the machine named as a hub
+in the declaration, and a host that starts it unattended: <code>loginctl enable-linger</code> on Linux,
+automatic login on macOS, and <code>sudo majordomus mesh firewall apply</code> so that others can
+register with it.</p>
+<p><strong>The check.</strong> <code>majordomus mesh hub</code> exits 0 with every check passing, among them <code>manager</code>,
+<code>answering</code>, <code>current</code> and <code>update</code>.</p>
+<p><strong>When it fails.</strong> Exit 10 names the check: a unit missing or drifted, a hub that does not
+answer, an older release, or no update in two hours. A hub others register with that lists
+nobody is a firewall that drops port 8791.</p>
+<p>Procedure: <a href="https://majordomus.dev/docs/mesh/#this-repository-s-mesh">This repository's mesh</a>.
+Tests (not a passing run):
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/src/mesh/hub_service/tests.rs#L269">install on launchd writes, loads, and a second install does nothing</a>,
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/src/mesh/hub_service/tests.rs#L948">status checks units, hub versions, update and fleet</a>,
+<a rel="external" href="https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/test/cases/4783_the_hub_service_is_written_by_a_capability.sh">case 4783</a>.</p>
+<p><strong>Known limits at v1.5.0.</strong> Releases up to v1.5.0 refuse the hosted hub's <code>https</code>
+advertisement (the fix, I5017, is open as pull request 3455), and the hub hardening of
+I4935 and I4933 (pull requests 3423 and 3424) is not merged.</p>
 <h2 id="what-it-does-not-do"><a class="zola-anchor" href="#what-it-does-not-do">What it does not do</a></h2>
 <p>It does not trust the network: discovery finds candidates and grants nothing, a link needs
 the same repository, a compatible protocol and a trusted key, and nothing a peer sends
@@ -887,7 +960,7 @@ byte budget) are tracked work, not guarantees.</p>
   </div><aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
     <nav aria-label="On this page" class="hidden lg:block">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-body-subtle">On this page</h2>
-      <ul class="mt-3 space-y-1 border-s border-default text-sm"><li><a href="#what-it-does" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">What it does</a></li><li><a href="#what-it-does-not-do" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">What it does not do</a></li><li><a href="#the-hosted-hub" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">The hosted hub</a></li><li><a href="#how" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">How it works</a></li>
+      <ul class="mt-3 space-y-1 border-s border-default text-sm"><li><a href="#what-it-does" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">What it does</a></li><li><a href="#which-situation-is-yours" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Which situation is yours?</a></li><li><a href="#what-it-does-not-do" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">What it does not do</a></li><li><a href="#the-hosted-hub" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">The hosted hub</a></li><li><a href="#how" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">How it works</a></li>
         <li><a href="#relationships" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Where it sits</a></li><li><a href="#interfaces" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Interfaces</a></li>
         <li><a href="#evidence" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Evidence</a></li><li><a href="#usage" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Using it</a></li>
         <li><a href="#provenance" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Where this page comes from</a></li><li><a href="#related" class="-ms-px block border-s border-transparent ps-3 text-body hover:border-brand hover:text-heading">Related features</a></li>
@@ -952,16 +1025,16 @@ byte budget) are tracked work, not guarantees.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/23c5d3176836281ba30383bb088eec19adb3a635/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/23c5d3176836281ba30383bb088eec19adb3a635/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/23c5d3176836281ba30383bb088eec19adb3a635/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/81f2771eba776d65fd1aa0adfc05dcb6397cce9c/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/23c5d3176836281ba30383bb088eec19adb3a635" class="font-mono underline">23c5d31</a> · inputs <span class="font-mono">35ea3601dec8</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/81f2771eba776d65fd1aa0adfc05dcb6397cce9c" class="font-mono underline">81f2771</a> · inputs <span class="font-mono">a55f3527b26f</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

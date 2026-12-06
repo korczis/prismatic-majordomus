@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "23c5d3176836281ba30383bb088eec19adb3a635",
+  "commit": "81f2771eba776d65fd1aa0adfc05dcb6397cce9c",
   "source_version": "1.5.0",
-  "registry_fingerprint": "c9ca5ef4623f8cfa4ff13ac317f0ceb4492763ddea6643cd0382a60b95d38a49"
+  "registry_fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969"
  },
  "counts": {
-  "pages": 6942,
-  "capabilities": 4289,
+  "pages": 6944,
+  "capabilities": 4291,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4107,
+  "mcp_resources": 4109,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1425
+   "count": 1426
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 730
+   "count": 731
   },
   {
    "kind": "use-case",
@@ -4730,19 +4730,19 @@
   {
    "route": "/cs/docs/cli/mesh/build-cache/env/",
    "title": "majordomus mesh build-cache env",
-   "description": "The sccache client configuration for the store this node selected, as a script eval reads: local disk first, the store second only when it is healthy now, the credential by file path only",
+   "description": "Konfigurace klienta sccache pro úložiště, které tento uzel vybral, jako skript, který čte eval: nejprve lokální disk, úložiště jako druhé jen tehdy, když je právě teď zdravé, přihlašovací údaj pouze cestou k souboru",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
    "route": "/cs/docs/cli/mesh/build-cache/key/",
    "title": "majordomus mesh build-cache key",
-   "description": "Every lockfile the repository tracks, with the key its install or build directory is cached under: schema version, platform, toolchain and input digest",
+   "description": "Každý lockfile, který repozitář sleduje, s klíčem, pod nímž je jeho instalace nebo adresář buildu v cache: verze schématu, platforma, toolchain a otisk vstupů",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
    "route": "/cs/docs/cli/mesh/build-cache/provision/",
    "title": "majordomus mesh build-cache provision",
-   "description": "Plan what this host still owes as a cache provider, or with --apply bring it there as root; idempotent, no secret reported",
+   "description": "Naplánuje, co tento hostitel ještě dluží jako poskytovatel cache, nebo ho s --apply do tohoto stavu přivede jako root; idempotentní, žádné tajemství se nehlásí",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -4802,7 +4802,7 @@
   {
    "route": "/cs/docs/cli/mesh/hub/",
    "title": "majordomus mesh hub",
-   "description": "The hub as a service of this host: its units, its manager, its answer, its versions and its update; install, uninstall and update change it",
+   "description": "Hub jako služba tohoto hostitele: jeho jednotky, jeho správce, jeho odpověď, jeho verze a jeho aktualizace; mění ho install, uninstall a update",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -4814,13 +4814,13 @@
   {
    "route": "/cs/docs/cli/mesh/hub/uninstall/",
    "title": "majordomus mesh hub uninstall",
-   "description": "Stop the hub and its update and remove their units",
+   "description": "Zastaví hub a jeho aktualizaci a odstraní jejich jednotky",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
    "route": "/cs/docs/cli/mesh/hub/update/",
    "title": "majordomus mesh hub update",
-   "description": "Bring the hub to the published release: install it, move the hub checkout to its tag, restart, and roll back when the hub does not answer",
+   "description": "Přivede hub na publikovaný release: nainstaluje ho, přesune checkout hubu na jeho tag, restartuje a vrátí změnu, když hub neodpovídá",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -4916,7 +4916,7 @@
   {
    "route": "/cs/docs/cli/mesh/who/",
    "title": "majordomus mesh who",
-   "description": "Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one",
+   "description": "Kdo to spouští: relace, peer z nástěnky, úkol a adresa za pid, host:pid, značkou běhu, úkolem nebo cestou; skončí kódem 10, když žádný důkaz nikoho nejmenuje",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17199,6 +17199,12 @@
    "route": "/cs/plan/i5058/",
    "title": "I5058 — The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
    "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5079/",
+   "title": "I5079 — A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
+   "description": "A first-time visitor who asks \\\"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\\\" follows the homepage's existing mesh section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \\\"Which situation is yours?\\\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -35850,6 +35856,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5079/",
+   "title": "I5079 — A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations",
+   "description": "A first-time visitor who asks \\\"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\\\" follows the homepage's existing mesh section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \\\"Which situation is yours?\\\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -39905,7 +39917,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 23c5d3176836281ba30383bb088eec19adb3a635: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 81f2771eba776d65fd1aa0adfc05dcb6397cce9c: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
