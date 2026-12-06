@@ -9,6 +9,11 @@ Current version: **1.5.0**
 
 ## v1.5.0 — 2026-12-04
 
+### Decisions
+
+- **ADR-0235** A node follows the release only by consent, and hands its server over in order _(proposed)_
+- **ADR-0234** An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build _(proposed)_
+
 ### Added
 
 - **mesh**: the hosted hub is this repository's default rendezvous (I3827) (`4c5d8fb41`)
@@ -316,6 +321,10 @@ Current version: **1.5.0**
 
 
 ## v1.2.0 — 2026-11-22
+
+### Decisions
+
+- **ADR-0232** One resolver in the profile module owns the effective profile; constraints intersect, preferences take precedence, and a profile's word ends where a named adapter or gate begins _(proposed)_
 
 ### Added
 

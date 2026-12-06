@@ -13,7 +13,24 @@
       "notes_url": "https://github.com/korczis/prismatic-majordomus/releases/tag/v1.5.0",
       "compare_url": "https://github.com/korczis/prismatic-majordomus/compare/v1.4.0...v1.5.0",
       "tree_url": "https://github.com/korczis/prismatic-majordomus/tree/v1.5.0",
-      "decisions": [],
+      "decisions": [
+        {
+          "id": "adr-0235",
+          "title": "A node follows the release only by consent, and hands its server over in order",
+          "status": "proposed",
+          "date": "2026-11-22",
+          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0235-a-node-follows-the-release-by-consent-and-hands-over-in-order.md",
+          "added": "30cd8576f9dd706fb629056ea57a121664b6bc63"
+        },
+        {
+          "id": "adr-0234",
+          "title": "An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build",
+          "status": "proposed",
+          "date": "2026-11-22",
+          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
+          "added": "653b1b9c4a31a58faf6297ee69a61af56e4441f2"
+        }
+      ],
       "groups": [
         {
           "kind": "feat",
@@ -5051,7 +5068,16 @@
       "notes_url": "https://github.com/korczis/prismatic-majordomus/releases/tag/v1.2.0",
       "compare_url": "https://github.com/korczis/prismatic-majordomus/compare/v1.1.0...v1.2.0",
       "tree_url": "https://github.com/korczis/prismatic-majordomus/tree/v1.2.0",
-      "decisions": [],
+      "decisions": [
+        {
+          "id": "adr-0232",
+          "title": "One resolver in the profile module owns the effective profile; constraints intersect, preferences take precedence, and a profile's word ends where a named adapter or gate begins",
+          "status": "proposed",
+          "date": "2026-11-07",
+          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0232-one-resolver-in-the-profile-module-owns-the-effective-profile.md",
+          "added": "0f734da4f944594901dfdb172be682aea7f59e1a"
+        }
+      ],
       "groups": [
         {
           "kind": "feat",
