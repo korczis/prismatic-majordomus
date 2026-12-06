@@ -268,9 +268,8 @@ fn zoom_keys() -> String {
         .filter(|k| !k.is_ascii_digit())
         .map(String::from)
         .collect();
-    let mut nonzero: Vec<char> = digits.iter().copied().filter(|d| *d != '0').collect();
-    nonzero.sort_unstable();
-    let mut out = match (nonzero.first(), nonzero.last()) {
+    let nonzero = || digits.iter().copied().filter(|d| *d != '0');
+    let mut out = match (nonzero().min(), nonzero().max()) {
         (Some(a), Some(b)) => format!("{a}-{b}"),
         _ => String::new(),
     };

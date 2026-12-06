@@ -67,15 +67,16 @@ disagree for long.
 
 ## How it is built
 
-```
-collect.rs  ─▶ model.rs (Overview = mesh.overview) ─▶ panels.rs (lines per panel)
-                                                        │
-spec.rs (PANELS, SCREENS, KEYMAP) ─▶ render.rs (Components, layout, Buffer) ◀─ style.rs
-                                         │                                     ◀─ theme.rs
-                     ┌───────────────────┴──────────────────┐
-             watching screen                           transcript
-   (crossterm, synchronized update,          (plain, --colour SGR runs,
-    tachyonfx effects, app.rs keys)           --diff-colour marks)
+```mermaid
+flowchart LR
+  collect["collect.rs"] --> model["model.rs<br/>Overview = mesh.overview"]
+  model --> panels["panels.rs<br/>lines per panel"]
+  spec["spec.rs<br/>PANELS, SCREENS, KEYMAP"] --> render["render.rs<br/>Components, layout, Buffer"]
+  panels --> render
+  style["style.rs"] --> render
+  theme["theme.rs"] --> render
+  render --> watch["watching screen<br/>crossterm, synchronized update,<br/>tachyonfx effects, app.rs keys"]
+  render --> transcript["transcript<br/>plain, --colour SGR runs,<br/>--diff-colour marks"]
 ```
 
 - **One renderer.** A page is a ratatui `Buffer`. The watching screen hands it to the

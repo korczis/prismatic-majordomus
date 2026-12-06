@@ -85,16 +85,18 @@ disagree for long.
 
 ## How it is built
 
-```
-collect.rs  ─▶ model.rs (Overview = mesh.overview) ─▶ panels.rs (lines per panel)
-                                                        │
-spec.rs (PANELS, SCREENS, KEYMAP) ─▶ render.rs (Components, layout, Buffer) ◀─ style.rs
-                                         │                                     ◀─ theme.rs
-                     ┌───────────────────┴──────────────────┐
-             watching screen                           transcript
-   (crossterm, synchronized update,          (plain, --colour SGR runs,
-    tachyonfx effects, app.rs keys)           --diff-colour marks)
-```
+<pre class="mermaid">
+flowchart LR
+  collect["collect.rs"] --&gt; model["model.rs&lt;br/&gt;Overview = mesh.overview"]
+  model --&gt; panels["panels.rs&lt;br/&gt;lines per panel"]
+  spec["spec.rs&lt;br/&gt;PANELS, SCREENS, KEYMAP"] --&gt; render["render.rs&lt;br/&gt;Components, layout, Buffer"]
+  panels --&gt; render
+  style["style.rs"] --&gt; render
+  theme["theme.rs"] --&gt; render
+  render --&gt; watch["watching screen&lt;br/&gt;crossterm, synchronized update,&lt;br/&gt;tachyonfx effects, app.rs keys"]
+  render --&gt; transcript["transcript&lt;br/&gt;plain, --colour SGR runs,&lt;br/&gt;--diff-colour marks"]
+</pre>
+
 
 - **One renderer.** A page is a ratatui `Buffer`. The watching screen hands it to the
   terminal backend, which flushes only the cells that changed; a transcript prints the same
