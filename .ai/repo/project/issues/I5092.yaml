@@ -31,6 +31,8 @@ non_scope:
   - "Changing the recorded format of raw runs or of the published memory benchmark"
 depends_on:
   - "I5086"
+serves:
+  - "a-claim-stands-only-on-its-evidence#public-text-true"
 acceptance_criteria:
   - "The pre-registration declares cohorts, record volume and budgets in UTF-8 bytes, scenario count, domains, repeats, tracks, players, baselines, metrics, uncertainty, primary comparison, decision rule, drilldown and stopping rule, and every number in it that data can give is checked against the holdout, the committed runs or the pinned dataset"
   - "The holdout is synthetic, versioned and pinned by sha256 in the pre-registration; each question carries question, gold answer, gold source ids and kind; its six kinds hold 6 questions each"
