@@ -85,3 +85,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3606` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3606` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3606` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I3606` | shares apps/majordomus-cli/tests/mesh_cooperation.rs with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I3606` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5090; they may not run concurrently |

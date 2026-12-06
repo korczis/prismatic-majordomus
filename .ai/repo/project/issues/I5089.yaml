@@ -1,0 +1,40 @@
+id: I5089
+milestone: peer-blackboard
+title: "An announcement meets the repository's live mesh claims and id reservations, not only the boards"
+slug: an-announcement-meets-the-mesh-claims
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "peers.announce reports as overlaps every live claim of the repository's mesh journal that meets the announced scope, an exclusive id reservation (id:issue/<n>, id:case/<n>, id:adr/<n>) named in the intent included, beside the board overlaps it reports today; and blackboard.snapshot has a summary view whose default answer fits one MCP tool result, so the read the bootstrap asks for before a fan-out can be read whole."
+why: "On 2026-12-05 a coordinator read majordomus_peers before fanning out, as the bootstrap said, and launched a landing worker and an NCM worker. Another session already held that work: exclusive reservations of issue I5085, issue I5086 and case 5062, and advisory path claims over site/templates and site/data, all of them only in the mesh journal. The board did not list them and announce reported no overlap, because PeerBoard::announce computes overlaps against board slots only (overlaps_against in apps/majordomus-cli/src/peers.rs). majordomus_blackboard did list both mesh sessions with their claims, but its default answer was 151 kB and the peers answer 53 kB, both past what an MCP client shows. Both workers stood down having committed nothing (knowledge candidate s-20261205192831-2e72-4fb578125d3a)."
+current_state: "The board projects its announcements into the mesh as advisory claims; nothing projects the mesh's claims back into announce. blackboard.snapshot joins boards and mesh sessions (ADR 0176) with no summary view. The provider bootstraps now name majordomus_blackboard as the read before a fan-out (this issue's evolve change)."
+desired_state: "An announce whose scope or intent meets a live mesh claim of another session answers that claim in overlaps, with its session, mode and key; a meeting exclusive claim is marked so. blackboard.snapshot takes view=summary (the default for MCP) and view=full, the way mesh.peers does."
+scope:
+  - ".ai/repo/project/issues/I5089.yaml"
+  - "apps/majordomus-cli/src/peers.rs"
+  - "apps/majordomus-cli/src/capability/builtin/peers.rs"
+  - "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
+  - "apps/majordomus-cli/tests"
+  - "test/cases"
+  - "docs/BLACKBOARD.md"
+  - "docs/MCP.md"
+non_scope:
+  - "Making a board announcement a lock; an advisory claim still refuses nothing"
+  - "Changing how the mesh admits or folds claims (mesh-journal-converges)"
+depends_on: []
+acceptance_criteria:
+  - "An announce whose scope contains a path a live advisory mesh claim of another session holds lists that claim in overlaps"
+  - "An announce whose intent names an id another session holds an exclusive reservation of lists that reservation in overlaps, marked exclusive"
+  - "An ended mesh claim and the announcing session's own claims are never reported"
+  - "blackboard.snapshot with view=summary answers under 60 kB for the 2026-12-05 fixture of 36 workers, and view=full answers everything"
+  - "A case fails when the mesh fold is removed from announce"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test peers"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "case_an_announcement_meets_the_mesh_claims"
+serves:
+  - "the-peer-blackboard-is-one-reality#every-surface-reads-it"
+created_at: 2026-12-05
+updated_at: 2026-12-05

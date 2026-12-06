@@ -39,7 +39,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4869` | shares .ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4869` | shares site/templates/base.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I4869` | shares test/cases/4864_every_page_carries_its_share_contract.sh with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/homepage.toml with I5053; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5053; they may not run concurrently |
+| WARN | `scope_conflict` | `I4966` | shares test/cases/4942_a_heading_is_named_by_its_text.sh with I5089; they may not run concurrently |
