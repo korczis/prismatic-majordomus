@@ -80,7 +80,7 @@ expect_exit 0 "$MJ" plan show I0001
 grep -qxF "| proof | ci | \`$V\` | $V |" <<<"$LAST_OUT" \
   || { echo "    plan show does not give the value back:"
        printf '%s\n' "$LAST_OUT" | grep -F '| proof'; exit 1; }
-RB_OUT="$("$RB" run objects.get --input '{"uri":"majordomus://issue/I0001"}' --format json \
+RB_OUT="$(MAJORDOMUS_SHARE="$ROOT/share" "$RB" run objects.get --input '{"uri":"majordomus://issue/I0001"}' --format json \
   --repo "$T" 2>/dev/null)" || { echo "    objects.get failed"; exit 1; }
 jq -e --arg v "$V" '.output.metadata.evidence[0] | .command == $v and .result == $v
     and .covers == "proof"' <<<"$RB_OUT" >/dev/null \
@@ -94,7 +94,7 @@ grep -qxF "    artifact: \"it's out/a.json\"" "$F" \
   || { echo "    a value without \" or \\ lost its double quotes:"; cat "$F"; exit 1; }
 Q="'\"''\"'"
 expect_exit 0 "$MJ" plan evidence I0001 --covers proof --type ci --command "$Q"
-RB_OUT="$("$RB" run objects.get --input '{"uri":"majordomus://issue/I0001"}' --format json \
+RB_OUT="$(MAJORDOMUS_SHARE="$ROOT/share" "$RB" run objects.get --input '{"uri":"majordomus://issue/I0001"}' --format json \
   --repo "$T" 2>/dev/null)" || { echo "    objects.get failed"; exit 1; }
 jq -e --arg a "it's out/a.json" --arg q "$Q" '.output.metadata.evidence
     | (.[1].artifact == $a) and (.[2].command == $q)' <<<"$RB_OUT" >/dev/null \

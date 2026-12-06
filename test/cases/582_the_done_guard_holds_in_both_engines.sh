@@ -162,9 +162,13 @@ expect_exit 0 "$MJ" plan "done" I0005 || fail=1
 # reason and writes nothing. The release is a stand-in that hands its words to $RB.
 mkdir -p "$S/empty-target" "$S/versions/9.9.9/bin"
 REL="$S/versions/9.9.9/bin/majordomus"
-# shellcheck disable=SC2016 # the words are the script's, expanded where it runs
-{ printf '#!/bin/sh\n'; printf '[ "$1" = --version ] && { echo "majordomus 9.9.9"; exit 0; }\n'
-  printf '"%s" "$@"\n' "$RB"; } > "$REL"; chmod +x "$REL"
+# a heredoc, so that the stub's own `exit 0` is not read as this case leaving early (case 413)
+cat > "$REL" <<STUB
+#!/bin/sh
+[ "\$1" = --version ] && { echo "majordomus 9.9.9"; exit 0; }
+"$RB" "\$@"
+STUB
+chmod +x "$REL"
 stamp() { printf '{\n  "schema": "majordomus/build/v1",\n  "version": "9.9.9",\n  "commit": "%s"\n}\n' "$1" > "$S/versions/9.9.9/RELEASE.json"; }
 released() { env -u MAJORDOMUS_BIN -u MAJORDOMUS_BIN_COMMIT -u CARGO_BUILD_TARGET_DIR \
   CARGO_TARGET_DIR="$S/empty-target" MAJORDOMUS_INSTALLED_BIN="$REL" "$@"; }
