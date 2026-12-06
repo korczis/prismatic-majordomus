@@ -764,6 +764,21 @@ all day is not a museum, and an attached peer is never evicted to make room for 
 left. `peers.list`'s `count` is the peers actually attached; the `peers` array is longer
 when the board is holding what somebody said before they went.
 
+### Busy is not stalled
+
+`progress_seconds_ago` counts only a peer's MCP calls and announcements. A client that works
+through shell loops, a `git push` with a long pre-push hook or subagents makes none for half
+an hour. Each board row therefore carries a second, independent signal (I5055):
+`activity_seconds_ago`, the age of the last time the client's process tree (its pid from the
+peer address and every descendant, on this host only) used more CPU time or started a
+descendant. It is sampled when the board is read, at most every 15 s per peer, from one `ps`
+snapshot, and is absent (not observed, never 0) for a peer on another host, without a pid or
+whose process is gone. `standing` combines the two against the one stale bound the mesh
+already has, `cooperation.session_ttl_seconds` (600 s): `working` (progress recent),
+`busy_silent` (progress stale, activity recent), `idle` (both stale) and `unobserved`. Only
+`idle` is stalled; an escalation or a "stalled" wording keys off nothing else. The blackboard's
+workers carry the same three fields.
+
 ## Episodes
 
 A peer is a connection. An **episode** is a sitting of work, and for a client with no
