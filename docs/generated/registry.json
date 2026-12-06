@@ -289,7 +289,7 @@
       "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
       "stability": "experimental",
       "source": "builtin",
-      "capabilities": 37
+      "capabilities": 40
     },
     {
       "id": "models",
@@ -54095,6 +54095,13 @@
                 "null"
               ],
               "description": "When cooperation started, RFC 3339."
+            },
+            "relay": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RelayHubLink"
+              },
+              "description": "The relays this runtime polls and dials through, as it stands with each (I3189)."
             }
           },
           "required": [
@@ -54224,6 +54231,18 @@
                     "null"
                   ],
                   "description": "The endpoint this runtime dials, when it does."
+                },
+                "path": {
+                  "$ref": "#/$defs/LinkPath",
+                  "description": "How the link travels: `direct`, or `relay` when either direction is carried by a\nrelay (I3189).",
+                  "default": "direct"
+                },
+                "relay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The relay that carries it, when one does."
                 },
                 "last_exchange_ms": {
                   "type": [
@@ -54399,6 +54418,21 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "LinkPath": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "direct",
+                  "description": "Dialed, or dialing in, on the peer's own address."
+                },
+                {
+                  "type": "string",
+                  "const": "relay",
+                  "description": "Carried by a relay: the frames still signed end to end by the two runtimes."
+                }
+              ],
+              "description": "How a link travels: on the peer's own address, or through a relay both trust (I3189).\n\n```\nuse majordomus_cli::mesh::cooperation::LinkPath;\nassert_eq!(serde_json::to_value(LinkPath::Relay).unwrap(), \"relay\");\nassert_eq!(LinkPath::default(), LinkPath::Direct);\n```"
             },
             "RefusedView": {
               "type": "object",
@@ -54759,6 +54793,77 @@
                 "lamport"
               ],
               "description": "The journal's counters since start: how much it holds, how much it has written,\nreceived, absorbed, refused, held back and compacted away. They are what makes a\nreplication problem diagnosable from one machine — a runtime whose `received` never\nrises is not linked, one whose `rejected` rises is being sent something it will not\ntake, and one whose `pending` stays high is missing an event ahead of what it has.\n\n```\nuse std::sync::Arc;\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::journal::{EventBody, Journal, JournalTallies};\n\nlet j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), \"0000000000000001\",\n    \"repo\".into(), None).unwrap();\nlet before: JournalTallies = j.tallies();\nassert_eq!((before.written, before.events), (0, 0));\n\nj.append_own(EventBody::SessionClosed { session: \"s1\".into() }).unwrap();\nlet after = j.tallies();\nassert_eq!((after.written, after.events, after.streams), (1, 1, 1));\nassert!(after.lamport > before.lamport);\n```"
+            },
+            "RelayHubLink": {
+              "type": "object",
+              "properties": {
+                "hub": {
+                  "type": "string",
+                  "description": "The relay's URL."
+                },
+                "state": {
+                  "$ref": "#/$defs/RelayClientState",
+                  "description": "Where this runtime stands with it."
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The last refusal or failure, in words."
+                },
+                "polls": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Polls answered."
+                },
+                "frames": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Frames received through it and answered."
+                },
+                "sent": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Frames sent through it whose reply came back."
+                }
+              },
+              "required": [
+                "hub",
+                "state",
+                "polls",
+                "frames",
+                "sent"
+              ],
+              "description": "One relay as this runtime sees it: whether it holds a mailbox here, and what it carried."
+            },
+            "RelayClientState": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "connecting",
+                  "description": "Not polled yet."
+                },
+                {
+                  "type": "string",
+                  "const": "polling",
+                  "description": "The relay holds a mailbox for this runtime, and its last poll was answered."
+                },
+                {
+                  "type": "string",
+                  "const": "refused",
+                  "description": "The relay refused the last poll; `detail` says why."
+                },
+                {
+                  "type": "string",
+                  "const": "unreachable",
+                  "description": "The last poll did not reach the relay."
+                }
+              ],
+              "description": "Where a runtime stands with one relay."
             }
           }
         }
@@ -58909,6 +59014,18 @@
                   ],
                   "description": "The endpoint this runtime dials, when it does."
                 },
+                "path": {
+                  "$ref": "#/$defs/LinkPath",
+                  "description": "How the link travels: `direct`, or `relay` when either direction is carried by a\nrelay (I3189).",
+                  "default": "direct"
+                },
+                "relay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The relay that carries it, when one does."
+                },
                 "last_exchange_ms": {
                   "type": [
                     "integer",
@@ -59083,6 +59200,21 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "LinkPath": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "direct",
+                  "description": "Dialed, or dialing in, on the peer's own address."
+                },
+                {
+                  "type": "string",
+                  "const": "relay",
+                  "description": "Carried by a relay: the frames still signed end to end by the two runtimes."
+                }
+              ],
+              "description": "How a link travels: on the peer's own address, or through a relay both trust (I3189).\n\n```\nuse majordomus_cli::mesh::cooperation::LinkPath;\nassert_eq!(serde_json::to_value(LinkPath::Relay).unwrap(), \"relay\");\nassert_eq!(LinkPath::default(), LinkPath::Direct);\n```"
             },
             "MeshClaimBrief": {
               "type": "object",
@@ -60123,6 +60255,18 @@
                   ],
                   "description": "The endpoint this runtime dials, when it does."
                 },
+                "path": {
+                  "$ref": "#/$defs/LinkPath",
+                  "description": "How the link travels: `direct`, or `relay` when either direction is carried by a\nrelay (I3189).",
+                  "default": "direct"
+                },
+                "relay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The relay that carries it, when one does."
+                },
                 "last_exchange_ms": {
                   "type": [
                     "integer",
@@ -60297,6 +60441,21 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "LinkPath": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "direct",
+                  "description": "Dialed, or dialing in, on the peer's own address."
+                },
+                {
+                  "type": "string",
+                  "const": "relay",
+                  "description": "Carried by a relay: the frames still signed end to end by the two runtimes."
+                }
+              ],
+              "description": "How a link travels: on the peer's own address, or through a relay both trust (I3189).\n\n```\nuse majordomus_cli::mesh::cooperation::LinkPath;\nassert_eq!(serde_json::to_value(LinkPath::Relay).unwrap(), \"relay\");\nassert_eq!(LinkPath::default(), LinkPath::Direct);\n```"
             },
             "MeshClaimBrief": {
               "type": "object",
@@ -62322,6 +62481,751 @@
         "mesh",
         "coordination",
         "discovery"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial",
+        "signed_input": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.relay.answer",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Reply to a frame this relay carried",
+      "description": "The polling runtime's reply to a relayed frame — its signed welcome or sync answer, or its refusal — signed under the relay's answer domain and handed to the sender waiting on it (I3189). Refused when the key is unlisted, the signature or clock does not hold, the reply exceeds the link bound or the relay's budget, or the relay waits on no such frame for that runtime. Changes this process's relay only.",
+      "input": {
+        "name": "Signed",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "description": "The message."
+            },
+            "sig": {
+              "type": "string",
+              "description": "Hex Ed25519 over the domain and the canonical JSON of `body`."
+            }
+          },
+          "required": [
+            "body",
+            "sig"
+          ],
+          "description": "A signed message: a JSON body and the Ed25519 signature over its canonical bytes under\nthe message's domain. The body stays JSON so that fields a newer peer adds survive\nverification here unchanged.\n\nKeeping the body as JSON rather than as the bytes that were signed is what makes the\nprotocol extensible: a field a newer peer added is carried through verification\nuntouched, because the signature is checked over the canonical form of whatever is\nthere rather than over a shape this version knows.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, verify_signed, Domain, Signed};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet signed: Signed = sign(&node, Domain::SyncRequest, serde_json::json!({ \"b\": 2, \"a\": 1 }));\nassert_eq!(signed.sig.len(), 128, \"hex Ed25519\");\n\n// key order is not content, so a round trip through JSON still verifies\nlet wire = serde_json::to_string(&signed).unwrap();\nlet back: Signed = serde_json::from_str(&wire).unwrap();\nassert!(verify_signed(&node.public.public_key, Domain::SyncRequest, &back));\n```",
+          "title": "Signed"
+        }
+      },
+      "output": {
+        "name": "RelayAck",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "accepted": {
+              "type": "boolean",
+              "description": "Whether the reply was handed to the sender."
+            },
+            "refusal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RelayRefusal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The relay's refusal, when not."
+            }
+          },
+          "required": [
+            "accepted"
+          ],
+          "description": "What an answer is told: delivered to the waiting sender, or refused.",
+          "title": "RelayAck",
+          "$defs": {
+            "RelayRefusal": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/RelayRefusalCode",
+                  "description": "The rule that refused."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "retry_after_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When a capacity refusal may be retried, in milliseconds."
+                }
+              },
+              "required": [
+                "code",
+                "detail"
+              ],
+              "description": "A relay refusal: the code, the reason in words, and when a capacity refusal may be retried.\n\n```\nuse majordomus_cli::mesh::hub_relay::{RelayRefusal, RelayRefusalCode};\nlet r = RelayRefusal::new(RelayRefusalCode::Untrusted, \"not listed\");\nassert_eq!(r.to_string(), \"untrusted: not listed\");\nassert_eq!(r.retry_after_ms, None);\n```"
+            },
+            "RelayRefusalCode": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "malformed",
+                  "description": "Not the shape of the request."
+                },
+                {
+                  "type": "string",
+                  "const": "signature",
+                  "description": "The signature does not verify against the key the request names."
+                },
+                {
+                  "type": "string",
+                  "const": "untrusted",
+                  "description": "The key is not in the hub's `trust.allow`."
+                },
+                {
+                  "type": "string",
+                  "const": "stale",
+                  "description": "The timestamp is outside the skew window."
+                },
+                {
+                  "type": "string",
+                  "const": "replay",
+                  "description": "A poll nonce already seen."
+                },
+                {
+                  "type": "string",
+                  "const": "bound",
+                  "description": "A bound of the relay is full; the detail names which and the refusal says when to retry."
+                },
+                {
+                  "type": "string",
+                  "const": "no_mailbox",
+                  "description": "No runtime of that key polls this relay."
+                },
+                {
+                  "type": "string",
+                  "const": "timeout",
+                  "description": "The answerer did not reply within the sender's wait."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown_frame",
+                  "description": "An answer for a frame the relay is not waiting on for that runtime."
+                },
+                {
+                  "type": "string",
+                  "const": "not_active",
+                  "description": "The relay is not running here."
+                }
+              ],
+              "description": "Why the relay turned a frame, a poll or an answer down. Distinct from the link's\n`super::link::RefusalCode`: a relay refusal is the hub's decision about carrying a\nframe, never the answerer's about linking, and a dialer tries its next endpoint on it.\n\n```\nuse majordomus_cli::mesh::hub_relay::RelayRefusalCode;\nassert_eq!(serde_json::to_value(RelayRefusalCode::NoMailbox).unwrap(), \"no_mailbox\");\nassert_eq!(RelayRefusalCode::Bound.as_str(), \"bound\");\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "http": {
+          "method": "POST",
+          "path": "/api/v1/mesh/relay/answer"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "cooperation",
+        "relay"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial",
+        "signed_input": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.relay.poll",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Poll a runtime's mailbox at this relay",
+      "description": "A runtime nobody can dial asks this node's relay for the frames waiting for it, signed under the relay's poll domain with a fresh timestamp and a single-use nonce, and is answered with them or after a bounded wait with none (I3189). Opens the runtime's mailbox on its first poll within the relay's bounds — a runtime that says it cannot be dialed is served before one that can — and refuses an unlisted key, a bad signature, a stale clock or a replayed nonce. Changes this process's relay only.",
+      "input": {
+        "name": "Signed",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "description": "The message."
+            },
+            "sig": {
+              "type": "string",
+              "description": "Hex Ed25519 over the domain and the canonical JSON of `body`."
+            }
+          },
+          "required": [
+            "body",
+            "sig"
+          ],
+          "description": "A signed message: a JSON body and the Ed25519 signature over its canonical bytes under\nthe message's domain. The body stays JSON so that fields a newer peer adds survive\nverification here unchanged.\n\nKeeping the body as JSON rather than as the bytes that were signed is what makes the\nprotocol extensible: a field a newer peer added is carried through verification\nuntouched, because the signature is checked over the canonical form of whatever is\nthere rather than over a shape this version knows.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, verify_signed, Domain, Signed};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet signed: Signed = sign(&node, Domain::SyncRequest, serde_json::json!({ \"b\": 2, \"a\": 1 }));\nassert_eq!(signed.sig.len(), 128, \"hex Ed25519\");\n\n// key order is not content, so a round trip through JSON still verifies\nlet wire = serde_json::to_string(&signed).unwrap();\nlet back: Signed = serde_json::from_str(&wire).unwrap();\nassert!(verify_signed(&node.public.public_key, Domain::SyncRequest, &back));\n```",
+          "title": "Signed"
+        }
+      },
+      "output": {
+        "name": "RelayPollAnswer",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "frames": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RelayFrame"
+              },
+              "description": "The frames for the polling runtime, oldest first.",
+              "default": []
+            },
+            "refusal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RelayRefusal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The relay's refusal, when it did not admit the poll."
+            }
+          },
+          "description": "What a poll answers: the frames waiting, or the relay's refusal.",
+          "title": "RelayPollAnswer",
+          "$defs": {
+            "RelayFrame": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The relay's id of the frame, which the answer names."
+                },
+                "from": {
+                  "type": "string",
+                  "description": "The sender's public key, as the relay verified it."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "The link route the message belongs to."
+                },
+                "message": {
+                  "$ref": "#/$defs/Signed",
+                  "description": "The link message, exactly as the sender signed it."
+                }
+              },
+              "required": [
+                "id",
+                "from",
+                "path",
+                "message"
+              ],
+              "description": "One frame handed to the runtime it is for."
+            },
+            "Signed": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "description": "The message."
+                },
+                "sig": {
+                  "type": "string",
+                  "description": "Hex Ed25519 over the domain and the canonical JSON of `body`."
+                }
+              },
+              "required": [
+                "body",
+                "sig"
+              ],
+              "description": "A signed message: a JSON body and the Ed25519 signature over its canonical bytes under\nthe message's domain. The body stays JSON so that fields a newer peer adds survive\nverification here unchanged.\n\nKeeping the body as JSON rather than as the bytes that were signed is what makes the\nprotocol extensible: a field a newer peer added is carried through verification\nuntouched, because the signature is checked over the canonical form of whatever is\nthere rather than over a shape this version knows.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, verify_signed, Domain, Signed};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet signed: Signed = sign(&node, Domain::SyncRequest, serde_json::json!({ \"b\": 2, \"a\": 1 }));\nassert_eq!(signed.sig.len(), 128, \"hex Ed25519\");\n\n// key order is not content, so a round trip through JSON still verifies\nlet wire = serde_json::to_string(&signed).unwrap();\nlet back: Signed = serde_json::from_str(&wire).unwrap();\nassert!(verify_signed(&node.public.public_key, Domain::SyncRequest, &back));\n```"
+            },
+            "RelayRefusal": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/RelayRefusalCode",
+                  "description": "The rule that refused."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "retry_after_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When a capacity refusal may be retried, in milliseconds."
+                }
+              },
+              "required": [
+                "code",
+                "detail"
+              ],
+              "description": "A relay refusal: the code, the reason in words, and when a capacity refusal may be retried.\n\n```\nuse majordomus_cli::mesh::hub_relay::{RelayRefusal, RelayRefusalCode};\nlet r = RelayRefusal::new(RelayRefusalCode::Untrusted, \"not listed\");\nassert_eq!(r.to_string(), \"untrusted: not listed\");\nassert_eq!(r.retry_after_ms, None);\n```"
+            },
+            "RelayRefusalCode": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "malformed",
+                  "description": "Not the shape of the request."
+                },
+                {
+                  "type": "string",
+                  "const": "signature",
+                  "description": "The signature does not verify against the key the request names."
+                },
+                {
+                  "type": "string",
+                  "const": "untrusted",
+                  "description": "The key is not in the hub's `trust.allow`."
+                },
+                {
+                  "type": "string",
+                  "const": "stale",
+                  "description": "The timestamp is outside the skew window."
+                },
+                {
+                  "type": "string",
+                  "const": "replay",
+                  "description": "A poll nonce already seen."
+                },
+                {
+                  "type": "string",
+                  "const": "bound",
+                  "description": "A bound of the relay is full; the detail names which and the refusal says when to retry."
+                },
+                {
+                  "type": "string",
+                  "const": "no_mailbox",
+                  "description": "No runtime of that key polls this relay."
+                },
+                {
+                  "type": "string",
+                  "const": "timeout",
+                  "description": "The answerer did not reply within the sender's wait."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown_frame",
+                  "description": "An answer for a frame the relay is not waiting on for that runtime."
+                },
+                {
+                  "type": "string",
+                  "const": "not_active",
+                  "description": "The relay is not running here."
+                }
+              ],
+              "description": "Why the relay turned a frame, a poll or an answer down. Distinct from the link's\n`super::link::RefusalCode`: a relay refusal is the hub's decision about carrying a\nframe, never the answerer's about linking, and a dialer tries its next endpoint on it.\n\n```\nuse majordomus_cli::mesh::hub_relay::RelayRefusalCode;\nassert_eq!(serde_json::to_value(RelayRefusalCode::NoMailbox).unwrap(), \"no_mailbox\");\nassert_eq!(RelayRefusalCode::Bound.as_str(), \"bound\");\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "http": {
+          "method": "POST",
+          "path": "/api/v1/mesh/relay/poll"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "cooperation",
+        "relay"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial",
+        "signed_input": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
+      "id": "mesh.relay.send",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Carry a link frame to a runtime through this relay",
+      "description": "A dialer's link message — a hello or a sync round — for a runtime that polls this node's relay, waited on until that runtime replies (I3189). Admitted only from a key the declaration's trust.allow lists, proved by the message's own end-to-end signature; refused, typed, when malformed, mis-signed, from an unlisted key, for a runtime with no mailbox here, past a bound (the bound named, with a time to retry), or unanswered within the wait. The reply is the answerer's, carried unopened: the relay signs nothing and can forge nothing. Changes this process's relay only.",
+      "input": {
+        "name": "RelaySend",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "The sender's public key (hex): the key that signed `message`."
+            },
+            "to": {
+              "type": "string",
+              "description": "The runtime key (`<node>-<runtime>`) of the runtime the frame is for."
+            },
+            "path": {
+              "type": "string",
+              "description": "The link route the message belongs to: the hello's or the sync's."
+            },
+            "message": {
+              "$ref": "#/$defs/Signed",
+              "description": "The link message, signed by `from`."
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "path",
+            "message"
+          ],
+          "description": "A frame a dialer asks the hub to carry: the link message, its path, who wrote it and the\nruntime it is for. `from` is checked against the message's own signature, so the hub\nadmits the sender on the strength of the link's end-to-end authentication alone.",
+          "title": "RelaySend",
+          "$defs": {
+            "Signed": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "description": "The message."
+                },
+                "sig": {
+                  "type": "string",
+                  "description": "Hex Ed25519 over the domain and the canonical JSON of `body`."
+                }
+              },
+              "required": [
+                "body",
+                "sig"
+              ],
+              "description": "A signed message: a JSON body and the Ed25519 signature over its canonical bytes under\nthe message's domain. The body stays JSON so that fields a newer peer adds survive\nverification here unchanged.\n\nKeeping the body as JSON rather than as the bytes that were signed is what makes the\nprotocol extensible: a field a newer peer added is carried through verification\nuntouched, because the signature is checked over the canonical form of whatever is\nthere rather than over a shape this version knows.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, verify_signed, Domain, Signed};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet signed: Signed = sign(&node, Domain::SyncRequest, serde_json::json!({ \"b\": 2, \"a\": 1 }));\nassert_eq!(signed.sig.len(), 128, \"hex Ed25519\");\n\n// key order is not content, so a round trip through JSON still verifies\nlet wire = serde_json::to_string(&signed).unwrap();\nlet back: Signed = serde_json::from_str(&wire).unwrap();\nassert!(verify_signed(&node.public.public_key, Domain::SyncRequest, &back));\n```"
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "RelaySendAnswer",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "reply": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinkReply"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The answerer's reply, as it wrote it: its signed welcome or sync answer, or its refusal."
+            },
+            "refusal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RelayRefusal"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The relay's refusal, when it did not carry the frame."
+            }
+          },
+          "description": "What a send answers: the answerer's reply, carried unopened, or the relay's refusal.",
+          "title": "RelaySendAnswer",
+          "$defs": {
+            "LinkReply": {
+              "type": "object",
+              "properties": {
+                "signed": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Signed"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The signed welcome or sync answer, when accepted."
+                },
+                "refusal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/LinkRefusal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The refusal, when not."
+                }
+              },
+              "description": "What a hello or a sync answers over the wire: a signed message or a refusal. Both are\nsuccessful replies — the transport carries them the same way and neither is an error —\nbecause a refusal is a decision this protocol wants recorded and shown, and an answer\nthat arrived as an HTTP failure would be indistinguishable from a peer that is down.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, Domain, LinkReply, RefusalCode};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet accepted = LinkReply::accepted(sign(&node, Domain::Welcome, serde_json::json!({})));\nassert!(accepted.signed.is_some() && accepted.refusal.is_none());\n\nlet refused = LinkReply::refused(RefusalCode::SelfLink, \"this runtime dialled itself\");\nassert!(refused.signed.is_none());\nassert_eq!(refused.refusal.unwrap().code, RefusalCode::SelfLink);\n```"
+            },
+            "Signed": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "description": "The message."
+                },
+                "sig": {
+                  "type": "string",
+                  "description": "Hex Ed25519 over the domain and the canonical JSON of `body`."
+                }
+              },
+              "required": [
+                "body",
+                "sig"
+              ],
+              "description": "A signed message: a JSON body and the Ed25519 signature over its canonical bytes under\nthe message's domain. The body stays JSON so that fields a newer peer adds survive\nverification here unchanged.\n\nKeeping the body as JSON rather than as the bytes that were signed is what makes the\nprotocol extensible: a field a newer peer added is carried through verification\nuntouched, because the signature is checked over the canonical form of whatever is\nthere rather than over a shape this version knows.\n\n```\nuse majordomus_cli::mesh::identity::NodeIdentity;\nuse majordomus_cli::mesh::link::{sign, verify_signed, Domain, Signed};\n\nlet node = NodeIdentity::ephemeral().unwrap();\nlet signed: Signed = sign(&node, Domain::SyncRequest, serde_json::json!({ \"b\": 2, \"a\": 1 }));\nassert_eq!(signed.sig.len(), 128, \"hex Ed25519\");\n\n// key order is not content, so a round trip through JSON still verifies\nlet wire = serde_json::to_string(&signed).unwrap();\nlet back: Signed = serde_json::from_str(&wire).unwrap();\nassert!(verify_signed(&node.public.public_key, Domain::SyncRequest, &back));\n```"
+            },
+            "LinkRefusal": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/RefusalCode",
+                  "description": "The rule that refused."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "proto_min": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "description": "The refuser's oldest protocol."
+                },
+                "proto_max": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "description": "The refuser's newest protocol."
+                }
+              },
+              "required": [
+                "code",
+                "detail",
+                "proto_min",
+                "proto_max"
+              ],
+              "description": "A refusal: the code, the reason in words, and the protocol range of the refuser so a\nversion mismatch is diagnosable from either end.\n\nCarrying the refuser's protocol range in every refusal, not only in the one about\nprotocols, is what makes a version problem visible from the side that has the log: the\ndialer sees what the answerer speaks without anyone having to read the other machine.\n\n```\nuse majordomus_cli::mesh::link::{LinkRefusal, RefusalCode, LINK_PROTOCOL_MAX};\n\nlet refusal = LinkRefusal::new(RefusalCode::Untrusted, \"the key is not in the allowlist\");\nassert_eq!(refusal.code, RefusalCode::Untrusted);\nassert_eq!(refusal.proto_max, LINK_PROTOCOL_MAX);\nassert_eq!(refusal.to_string(), \"untrusted: the key is not in the allowlist\");\n```"
+            },
+            "RefusalCode": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "malformed",
+                  "description": "Not the shape of the message."
+                },
+                {
+                  "type": "string",
+                  "const": "oversized",
+                  "description": "Over `MAX_LINK_MESSAGE`."
+                },
+                {
+                  "type": "string",
+                  "const": "protocol_unsupported",
+                  "description": "The protocol ranges do not meet."
+                },
+                {
+                  "type": "string",
+                  "const": "signature",
+                  "description": "The signature does not verify."
+                },
+                {
+                  "type": "string",
+                  "const": "stale",
+                  "description": "The timestamp is outside the skew window."
+                },
+                {
+                  "type": "string",
+                  "const": "replay",
+                  "description": "A nonce or a counter already seen."
+                },
+                {
+                  "type": "string",
+                  "const": "repository_mismatch",
+                  "description": "The peer serves another repository: the isolation rule."
+                },
+                {
+                  "type": "string",
+                  "const": "untrusted",
+                  "description": "The peer's key is not trusted by this runtime's policy: discovery is not trust."
+                },
+                {
+                  "type": "string",
+                  "const": "self_link",
+                  "description": "The peer is this very runtime."
+                },
+                {
+                  "type": "string",
+                  "const": "not_active",
+                  "description": "This runtime's cooperation is not active."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown_link",
+                  "description": "The link id is unknown here: the answerer restarted or expired the link; say hello."
+                },
+                {
+                  "type": "string",
+                  "const": "capacity",
+                  "description": "A bound of this runtime is full."
+                },
+                {
+                  "type": "string",
+                  "const": "feature_unsupported",
+                  "description": "The peer lacks a feature the operation needs."
+                },
+                {
+                  "type": "string",
+                  "const": "misaddressed",
+                  "description": "A hello addressed to another runtime: captured on its way there and replayed here."
+                }
+              ],
+              "description": "Why a link message was turned down. Every refusal is typed, counted and shown: a mesh\nthat refuses a peer says which rule did, instead of dropping a socket.\n\nThe codes are the diagnosis a person needs when two runtimes will not link, and they\nare deliberately distinct where the remedies differ: `Untrusted` is a key to add,\n`RepositoryMismatch` is two different repositories, `SelfLink` is a configuration that\ndials its own endpoint, and `UnknownLink` is not a failure at all but an instruction to\nsay hello again.\n\n```\nuse majordomus_cli::mesh::link::RefusalCode;\n\n// the wire word is the code's identity across surfaces, and it is stable\nassert_eq!(RefusalCode::RepositoryMismatch.as_str(), \"repository_mismatch\");\nassert_eq!(\n    serde_json::to_value(RefusalCode::Untrusted).unwrap(),\n    serde_json::json!(\"untrusted\"),\n);\nassert_ne!(RefusalCode::Untrusted, RefusalCode::RepositoryMismatch);\n```"
+            },
+            "RelayRefusal": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/RelayRefusalCode",
+                  "description": "The rule that refused."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Why, in words."
+                },
+                "retry_after_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "When a capacity refusal may be retried, in milliseconds."
+                }
+              },
+              "required": [
+                "code",
+                "detail"
+              ],
+              "description": "A relay refusal: the code, the reason in words, and when a capacity refusal may be retried.\n\n```\nuse majordomus_cli::mesh::hub_relay::{RelayRefusal, RelayRefusalCode};\nlet r = RelayRefusal::new(RelayRefusalCode::Untrusted, \"not listed\");\nassert_eq!(r.to_string(), \"untrusted: not listed\");\nassert_eq!(r.retry_after_ms, None);\n```"
+            },
+            "RelayRefusalCode": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "malformed",
+                  "description": "Not the shape of the request."
+                },
+                {
+                  "type": "string",
+                  "const": "signature",
+                  "description": "The signature does not verify against the key the request names."
+                },
+                {
+                  "type": "string",
+                  "const": "untrusted",
+                  "description": "The key is not in the hub's `trust.allow`."
+                },
+                {
+                  "type": "string",
+                  "const": "stale",
+                  "description": "The timestamp is outside the skew window."
+                },
+                {
+                  "type": "string",
+                  "const": "replay",
+                  "description": "A poll nonce already seen."
+                },
+                {
+                  "type": "string",
+                  "const": "bound",
+                  "description": "A bound of the relay is full; the detail names which and the refusal says when to retry."
+                },
+                {
+                  "type": "string",
+                  "const": "no_mailbox",
+                  "description": "No runtime of that key polls this relay."
+                },
+                {
+                  "type": "string",
+                  "const": "timeout",
+                  "description": "The answerer did not reply within the sender's wait."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown_frame",
+                  "description": "An answer for a frame the relay is not waiting on for that runtime."
+                },
+                {
+                  "type": "string",
+                  "const": "not_active",
+                  "description": "The relay is not running here."
+                }
+              ],
+              "description": "Why the relay turned a frame, a poll or an answer down. Distinct from the link's\n`super::link::RefusalCode`: a relay refusal is the hub's decision about carrying a\nframe, never the answerer's about linking, and a dialer tries its next endpoint on it.\n\n```\nuse majordomus_cli::mesh::hub_relay::RelayRefusalCode;\nassert_eq!(serde_json::to_value(RelayRefusalCode::NoMailbox).unwrap(), \"no_mailbox\");\nassert_eq!(RelayRefusalCode::Bound.as_str(), \"bound\");\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "http": {
+          "method": "POST",
+          "path": "/api/v1/mesh/relay/send"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "cooperation",
+        "relay"
       ],
       "benchmark": {
         "policy": "required"
@@ -65326,6 +66230,17 @@
                 "null"
               ],
               "description": "When the mesh started, RFC 3339."
+            },
+            "relay": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RelayHubStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The relay this node holds for the runtimes that poll it, while the mesh is active\n(I3189)."
             }
           },
           "required": [
@@ -65552,6 +66467,126 @@
                 "self_heard"
               ],
               "description": "Refused datagrams, by reason. The diagnosis of a hostile or misconfigured network:\na mesh that hears garbage says so, with numbers, instead of being quietly empty."
+            },
+            "RelayHubStatus": {
+              "type": "object",
+              "properties": {
+                "mailboxes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/MailboxView"
+                  },
+                  "description": "The mailboxes, by runtime key."
+                },
+                "links": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Relayed links metered in the current window."
+                },
+                "held_bytes": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Bytes held now: frames queued and replies not yet collected."
+                },
+                "byte_budget": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "The most bytes it holds."
+                },
+                "waiting_sends": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Senders waiting now."
+                },
+                "counters": {
+                  "$ref": "#/$defs/HubCounters",
+                  "description": "What it has carried and refused."
+                }
+              },
+              "required": [
+                "mailboxes",
+                "links",
+                "held_bytes",
+                "byte_budget",
+                "waiting_sends",
+                "counters"
+              ],
+              "description": "A hub's relay, as `mesh status` shows it: who holds a mailbox, what is held against the\nbudget, and what has been carried and refused."
+            },
+            "MailboxView": {
+              "type": "object",
+              "properties": {
+                "runtime": {
+                  "type": "string",
+                  "description": "The runtime key the mailbox is for."
+                },
+                "dialable": {
+                  "type": "boolean",
+                  "description": "Whether that runtime said another machine can dial it."
+                },
+                "queued": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Frames waiting for it."
+                },
+                "idle_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Milliseconds since it last polled."
+                }
+              },
+              "required": [
+                "runtime",
+                "dialable",
+                "queued",
+                "idle_ms"
+              ],
+              "description": "One mailbox, as `mesh status` shows it."
+            },
+            "HubCounters": {
+              "type": "object",
+              "properties": {
+                "relayed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Frames delivered and answered."
+                },
+                "relayed_bytes": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Bytes of those frames and their replies."
+                },
+                "polls": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Polls admitted."
+                },
+                "refused": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0
+                  },
+                  "description": "Refusals, by code."
+                }
+              },
+              "required": [
+                "relayed",
+                "relayed_bytes",
+                "polls",
+                "refused"
+              ],
+              "description": "What a hub has carried and refused since it started."
             }
           }
         }

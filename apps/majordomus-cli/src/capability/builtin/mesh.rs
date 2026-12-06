@@ -32,6 +32,10 @@ use crate::mesh::cooperation::{
     Written,
 };
 use crate::mesh::firewall::{FirewallApplyReport, FirewallReport};
+use crate::mesh::hub_relay::{
+    RelayAck, RelayPollAnswer, RelaySend, RelaySendAnswer, RELAY_ANSWER_PATH, RELAY_POLL_PATH,
+    RELAY_SEND_PATH,
+};
 use crate::mesh::hub_service::{HubServiceReport, HubStatusReport, HubUpdateReport};
 use crate::mesh::journal::{
     blocked_reason, ClaimMode, Cursor, CursorError, MeshEvent, SessionInfo, StreamId,
@@ -304,6 +308,10 @@ fn mesh_doctor_on(
         ));
         report.checks.push(crate::mesh::doctor::session_beats_check(
             &cooperation.session_beat_tally(),
+        ));
+        report.checks.push(crate::mesh::doctor::relay_check(
+            &cooperation.relay_status(),
+            &cooperation.peers(),
         ));
     }
     if input.build_host {
@@ -2071,6 +2079,38 @@ fn mesh_link_sync(ctx: &Context, input: Signed) -> Result<LinkReply, CapabilityE
     })
 }
 
+// ---------------------------------------------------------------- mesh.relay.*
+
+impl BenchmarkCases for RelaySend {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // Malformed: refused before any signature is checked or any state is touched.
+        vec![NamedCase::new(
+            "malformed",
+            RelaySend {
+                from: String::new(),
+                to: String::new(),
+                path: String::new(),
+                message: Signed {
+                    body: serde_json::json!({}),
+                    sig: String::new(),
+                },
+            },
+        )]
+    }
+}
+
+fn mesh_relay_send(ctx: &Context, input: RelaySend) -> Result<RelaySendAnswer, CapabilityError> {
+    Ok(ctx.mesh.relay_send(&input))
+}
+
+fn mesh_relay_poll(ctx: &Context, input: Signed) -> Result<RelayPollAnswer, CapabilityError> {
+    Ok(ctx.mesh.relay_poll(&input))
+}
+
+fn mesh_relay_answer(ctx: &Context, input: Signed) -> Result<RelayAck, CapabilityError> {
+    Ok(ctx.mesh.relay_answer(&input))
+}
+
 /// The module.
 pub fn module() -> ModuleDescriptor {
     module! {
@@ -2643,6 +2683,48 @@ pub fn module() -> ModuleDescriptor {
             }
             // a sync round is signed under the link's key and verified before anything is ingested
             .authenticates_its_input(),
+            capability! {
+                id: "mesh.relay.send",
+                kind: CapabilityKind::Command,
+                title: "Carry a link frame to a runtime through this relay",
+                description: "A dialer's link message — a hello or a sync round — for a runtime that polls this node's relay, waited on until that runtime replies (I3189). Admitted only from a key the declaration's trust.allow lists, proved by the message's own end-to-end signature; refused, typed, when malformed, mis-signed, from an unlisted key, for a runtime with no mailbox here, past a bound (the bound named, with a time to retry), or unanswered within the wait. The reply is the answerer's, carried unopened: the relay signs nothing and can forge nothing. Changes this process's relay only.",
+                input: RelaySend,
+                output: RelaySendAnswer,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: post(RELAY_SEND_PATH), cli: None },
+                tags: ["mesh", "cooperation", "relay"],
+                handler: mesh_relay_send,
+            }
+            // a frame is signed end to end by its sender's key and verified against trust.allow
+            .authenticates_its_input(),
+            capability! {
+                id: "mesh.relay.poll",
+                kind: CapabilityKind::Command,
+                title: "Poll a runtime's mailbox at this relay",
+                description: "A runtime nobody can dial asks this node's relay for the frames waiting for it, signed under the relay's poll domain with a fresh timestamp and a single-use nonce, and is answered with them or after a bounded wait with none (I3189). Opens the runtime's mailbox on its first poll within the relay's bounds — a runtime that says it cannot be dialed is served before one that can — and refuses an unlisted key, a bad signature, a stale clock or a replayed nonce. Changes this process's relay only.",
+                input: Signed,
+                output: RelayPollAnswer,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: post(RELAY_POLL_PATH), cli: None },
+                tags: ["mesh", "cooperation", "relay"],
+                handler: mesh_relay_poll,
+            }
+            // a poll is signed by the polling runtime's key and verified against trust.allow
+            .authenticates_its_input(),
+            capability! {
+                id: "mesh.relay.answer",
+                kind: CapabilityKind::Command,
+                title: "Reply to a frame this relay carried",
+                description: "The polling runtime's reply to a relayed frame — its signed welcome or sync answer, or its refusal — signed under the relay's answer domain and handed to the sender waiting on it (I3189). Refused when the key is unlisted, the signature or clock does not hold, the reply exceeds the link bound or the relay's budget, or the relay waits on no such frame for that runtime. Changes this process's relay only.",
+                input: Signed,
+                output: RelayAck,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: post(RELAY_ANSWER_PATH), cli: None },
+                tags: ["mesh", "cooperation", "relay"],
+                handler: mesh_relay_answer,
+            }
+            // an answer is signed by the answering runtime's key and verified against trust.allow
+            .authenticates_its_input(),
         ],
     }
 }
@@ -2802,6 +2884,9 @@ mod tests {
             ),
             ("mesh.link.hello", None, HELLO_PATH),
             ("mesh.link.sync", None, SYNC_PATH),
+            ("mesh.relay.send", None, RELAY_SEND_PATH),
+            ("mesh.relay.poll", None, RELAY_POLL_PATH),
+            ("mesh.relay.answer", None, RELAY_ANSWER_PATH),
         ];
         let ids: Vec<&str> = m
             .capabilities

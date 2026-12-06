@@ -70,7 +70,8 @@ conflict is named after healing), a file synchroniser (git owns source), a remot
 facility (nothing a peer sends runs anything), an encrypted transport (only an `https://` hub
 or seed is reached over TLS; discovery and links to advertised addresses are cleartext, kept off
 public networks), or a WAN federation (no NAT traversal; rendezvous and seeds need reachable
-addresses).
+addresses — two runtimes with no path to each other link through a trusted `https://` hub's
+relay instead, [The relay](#the-relay)).
 
 ## The shape
 
@@ -313,6 +314,77 @@ is refused before the connection, with the correction `use https://` (ADR 0220).
 reports the same verdict for every declared hub and seed as its `transport` check, without
 dialing. Authenticity is the protocol's; confidentiality is TLS's for an `https://` endpoint and
 the network's otherwise — run links on a private network or an overlay (a tailnet, WireGuard).
+
+## The relay
+
+Two runtimes with no direct path between them — each behind a NAT, a firewall, or a platform
+ingress that admits only HTTPS — still cooperate, through a hub both trust (I3189, ADR 0202).
+Every declared `https://` rendezvous endpoint is a relay: a runtime that holds a mailbox there
+polls it, and a dialer that cannot reach that runtime posts its link frames to the hub, which
+hands them to the next poll and carries the reply back. Everything travels as an HTTPS request
+the client opens, so it passes an HTTP-only ingress such as Gigalixir's.
+
+```text
+ dialer A                       hub (https)                      answerer B (undialable)
+    |                               |  <-- POST relay/poll (signed) --  |  mailbox opens
+    | -- POST relay/send {hello} -->|                                   |
+    |        (waits ≤ 15 s)         | --- frames: [hello] ------------> |  accept_hello
+    |                               | <-- POST relay/answer {welcome} - |  (signed by B)
+    | <-- reply: welcome -----------|                                   |
+```
+
+**The hub cannot forge.** A frame is the link message itself, `Hello` or a sync round, signed
+by its sender's node key under the link's own domain; the reply is the answerer's signed
+`Welcome` or sync answer. The hub carries both unopened and signs nothing, so the end-to-end
+verification is the same one a direct link makes: a frame the hub altered fails the answerer's
+signature check, a reply it altered fails the dialer's, a replayed hello fails the answerer's
+nonce and timestamp. Polls and answers are signed under the relay's own domains
+(`majordomus-mesh-relay-poll/v1`, `majordomus-mesh-relay-answer/v1`), with a fresh timestamp
+inside the skew window and a single-use nonce, so a captured poll cannot be replayed to steal
+another runtime's frames.
+
+**Only trusted keys use it.** The hub admits a sender, a poller and an answerer only when its
+key is listed in the hub's own `trust.allow`; anything else is refused `untrusted`, before any
+mailbox opens or any frame is queued. A runtime's `mesh doctor` fails its `relay` check while a
+relay refuses it for a reason a person fixes (an unlisted key, a signature, a clock).
+
+**It fits a free 0.4 instance.** Every relay holds bounded state and refuses beyond it, typed
+`bound`, naming the bound and the time to retry (`retry_after_ms`), which the client honours
+before asking again:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| bound | default |
+|---|---|
+| mailboxes, per node | 24, 4 |
+| frames, bytes queued per mailbox | 8, 2 MiB |
+| bytes held in all (frames and replies) | 8 MiB |
+| senders waiting at once | 16 (a long poll and a waiting send each hold one of the server's 64 handlers) |
+| links metered, frames and bytes per link per 60 s | 32, 30, 4 MiB |
+| poll nonces remembered | 4096 |
+| a send waits, a poll waits | 15 s, 20 s |
+
+</div>
+
+
+A mailbox idle for 60 s is dropped with its frames, and a runtime that says it cannot be dialed
+is given a mailbox before one that can (it displaces the oldest dialable one). Nothing the relay
+holds is journalled: its memory is all it costs.
+
+**Every surface says which path a link took.** A peer's `link` on `mesh peers`, `mesh peer`
+and `GET /api/v1/mesh/cooperation` carries `path` (`direct` or `relay`) and, for a relayed link,
+`relay` (the hub); the text reads `link connected via relay https://…`. `mesh doctor`'s
+`relay` check lists each relay this runtime polls (connecting, polling, refused or unreachable)
+and the links a relay carries; `GET /api/v1/mesh` carries the hub side (`relay`: mailboxes,
+links, bytes held, refusals by code). A runtime advertises the capability `relay` while it holds
+a mailbox, and a dialer adds `relay:<runtime>@<hub>` after the runtime's direct endpoints only
+for a runtime it is not already linked to directly; a relayed link tries its direct endpoints
+again every 12 rounds and moves there when one answers.
+
+`MAJORDOMUS_MESH_PATHS` chooses the paths: unset or `direct,relay` both, `direct` no relay,
+`relay` relay alone (the runtime advertises no direct endpoint to anyone and dials only through
+relays, which is what a machine nobody can reach is, and how the path is demonstrated between
+two machines that could otherwise reach each other).
 
 ## Presence, heartbeats and expiry
 
@@ -1511,6 +1583,7 @@ the same capabilities from their Capabilities pages.
 | unit & property | journal dedup, gaps, hostile events, beats; compaction changes nothing live, bounds a handover's hold and hears a returning stream again; fold order/duplicate independence and exclusivity; handshake refusals; three-runtime relay; partition reconciliation; board projection; handover materialisation; repository identity; the firewall plan from a declaration, its rendering per backend, and the judgement of a firewall's own output | `cargo test --lib mesh` | CI `rust` |
 | the host firewall | the committed declaration derives the group's port; the doctor carries `firewall`; no declaration needs nothing; a declaration naming this machine as a hub derives the hub rule from its private range alone; `apply` refuses without root, running nothing; the MCP tool answers | `test/run.sh 495_the_firewall_admits_the_mesh` | CI `suite` |
 | two runtimes in process | the real link protocol over an in-process transport: a runtime compacted while it slept is heard again whole; takers and answers outlive their runs; a taken handover keeps its stopped publisher nowhere | `cargo test --test mesh_compaction`, `test/run.sh 493_mesh_compaction_keeps_what_is_live` | CI `rust`, `suite` |
+| the relay | two runtimes whose transports reach nobody link through a relay hub (Hello, Sync, claims and handovers both ways, a release propagates, both ends report `path: relay`); a hub refuses an unlisted key as sender and poller; a bound refuses, named, with a retry the client honours; skew and nonce hold under a polling delay; a real server's relay routes carry a link over HTTP | `cargo test --test mesh_relay`, `cargo test --lib hub_relay` | CI `rust` |
 | multi-process integration | separate `majordomus serve` processes with separate keys over TCP: two-runtime cooperation (sessions, claims, conflicts, reviews, handover, CLI parity, verify), repository isolation, untrusted key, SIGKILL expiry and restart, three runtimes in a line, hostile messages over HTTP, two worktrees under one key | `cargo test --test mesh_cooperation` | CI `rust`, `macos` |
 | network lab | four Linux containers on one docker bridge: multicast discovery with no seeds, full-mesh handshake, repository isolation, cross-node claim and conflict, cross-node handover, three-node convergence, network partition and healing, process crash and restart, `mesh verify` in a node | `test/mesh-lab/run` → `target/mesh-lab/evidence.json` | CI `mesh-lab` |
 | physical machines | the procedure below | manual | recorded when run |

@@ -129,6 +129,9 @@
     "op-mesh-record-write": "docs/api/mesh/",
     "op-mesh-records": "docs/api/mesh/",
     "op-mesh-register": "docs/api/mesh/",
+    "op-mesh-relay-answer": "docs/api/mesh/",
+    "op-mesh-relay-poll": "docs/api/mesh/",
+    "op-mesh-relay-send": "docs/api/mesh/",
     "op-mesh-release": "docs/api/mesh/",
     "op-mesh-review-answer": "docs/api/mesh/",
     "op-mesh-review-request": "docs/api/mesh/",
@@ -691,6 +694,7 @@
     "schema-HttpMethod": "docs/api/capabilities/",
     "schema-HubAnswer": "docs/api/mesh/",
     "schema-HubCheck": "docs/api/mesh/",
+    "schema-HubCounters": "docs/api/mesh/",
     "schema-HubStatusReport": "docs/api/mesh/",
     "schema-IdKind": "docs/api/plan/",
     "schema-IdSkip": "docs/api/plan/",
@@ -805,6 +809,7 @@
     "schema-LineSyncView": "docs/api/continuity/",
     "schema-LineView": "docs/api/continuity/",
     "schema-LinkCheck": "docs/api/integration/",
+    "schema-LinkPath": "docs/api/mesh/",
     "schema-LinkRefusal": "docs/api/mesh/",
     "schema-LinkReply": "docs/api/mesh/",
     "schema-LinkState": "docs/api/mesh/",
@@ -821,6 +826,7 @@
     "schema-MachineNode": "docs/api/mesh/",
     "schema-MachineReport": "docs/api/session-domain/",
     "schema-Machines": "docs/api/deploy/",
+    "schema-MailboxView": "docs/api/mesh/",
     "schema-Manager": "docs/api/mesh/",
     "schema-Match": "docs/api/continuity/",
     "schema-Materiality": "docs/api/reasoning/",
@@ -1087,6 +1093,16 @@
     "schema-Relation": "docs/api/continuity/",
     "schema-RelationDirection": "docs/api/entity/",
     "schema-RelationToMaster": "docs/api/integration/",
+    "schema-RelayAck": "docs/api/mesh/",
+    "schema-RelayClientState": "docs/api/mesh/",
+    "schema-RelayFrame": "docs/api/mesh/",
+    "schema-RelayHubLink": "docs/api/mesh/",
+    "schema-RelayHubStatus": "docs/api/mesh/",
+    "schema-RelayPollAnswer": "docs/api/mesh/",
+    "schema-RelayRefusal": "docs/api/mesh/",
+    "schema-RelayRefusalCode": "docs/api/mesh/",
+    "schema-RelaySend": "docs/api/mesh/",
+    "schema-RelaySendAnswer": "docs/api/mesh/",
     "schema-ReleaseAllocation": "docs/api/release/",
     "schema-ReleaseArtifactView": "docs/api/distribution/",
     "schema-ReleaseBaseline": "docs/api/release/",
@@ -1453,8 +1469,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
+    "operations": 227,
+    "schemas": 1177,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1680,6 +1696,9 @@
     "mesh.record.write": "mesh",
     "mesh.records": "mesh",
     "mesh.register": "mesh",
+    "mesh.relay.answer": "mesh",
+    "mesh.relay.poll": "mesh",
+    "mesh.relay.send": "mesh",
     "mesh.release": "mesh",
     "mesh.review.answer": "mesh",
     "mesh.review.request": "mesh",
@@ -2246,6 +2265,7 @@
     "HttpMethod": "capabilities",
     "HubAnswer": "mesh",
     "HubCheck": "mesh",
+    "HubCounters": "mesh",
     "HubStatusReport": "mesh",
     "IdKind": "plan",
     "IdSkip": "plan",
@@ -2360,6 +2380,7 @@
     "LineSyncView": "continuity",
     "LineView": "continuity",
     "LinkCheck": "integration",
+    "LinkPath": "mesh",
     "LinkRefusal": "mesh",
     "LinkReply": "mesh",
     "LinkState": "mesh",
@@ -2376,6 +2397,7 @@
     "MachineNode": "mesh",
     "MachineReport": "session-domain",
     "Machines": "deploy",
+    "MailboxView": "mesh",
     "Manager": "mesh",
     "Match": "continuity",
     "Materiality": "reasoning",
@@ -2642,6 +2664,16 @@
     "Relation": "continuity",
     "RelationDirection": "entity",
     "RelationToMaster": "integration",
+    "RelayAck": "mesh",
+    "RelayClientState": "mesh",
+    "RelayFrame": "mesh",
+    "RelayHubLink": "mesh",
+    "RelayHubStatus": "mesh",
+    "RelayPollAnswer": "mesh",
+    "RelayRefusal": "mesh",
+    "RelayRefusalCode": "mesh",
+    "RelaySend": "mesh",
+    "RelaySendAnswer": "mesh",
     "ReleaseAllocation": "release",
     "ReleaseArtifactView": "distribution",
     "ReleaseBaseline": "release",
@@ -13916,6 +13948,15 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "The relays this runtime polls and dials through, as it stands with each (I3189).",
+          "name": "relay",
+          "refs": [
+            "RelayHubLink"
+          ],
+          "required": false,
+          "type": "array of RelayHubLink"
         }
       ],
       "type": "object",
@@ -22578,6 +22619,9 @@
         "mesh.records",
         "mesh.record.write",
         "mesh.register",
+        "mesh.relay.answer",
+        "mesh.relay.poll",
+        "mesh.relay.send",
         "mesh.review.request",
         "mesh.review.answer",
         "mesh.review.withdraw",
@@ -29357,6 +29401,49 @@
       "variants": []
     },
     {
+      "description": "What a hub has carried and refused since it started.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "HubCounters",
+      "properties": [
+        {
+          "description": "Frames delivered and answered.",
+          "name": "relayed",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Bytes of those frames and their replies.",
+          "name": "relayed_bytes",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Polls admitted.",
+          "name": "polls",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Refusals, by code.",
+          "name": "refused",
+          "refs": [],
+          "required": true,
+          "type": "map of integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayHubStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The report of `mesh hub status`.",
       "home": "mesh",
       "is_enum": false,
@@ -35582,6 +35669,29 @@
       "variants": []
     },
     {
+      "description": "How a link travels: on the peer's own address, or through a relay both trust (I3189).\n\n```\nuse majordomus_cli::mesh::cooperation::LinkPath;\nassert_eq!(serde_json::to_value(LinkPath::Relay).unwrap(), \"relay\");\nassert_eq!(LinkPath::default(), LinkPath::Direct);\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "LinkPath",
+      "properties": [],
+      "type": "\"direct\" | \"relay\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "PeerView"
+      ],
+      "values": [
+        {
+          "description": "Dialed, or dialing in, on the peer's own address.",
+          "value": "direct"
+        },
+        {
+          "description": "Carried by a relay: the frames still signed end to end by the two runtimes.",
+          "value": "relay"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "A refusal: the code, the reason in words, and the protocol range of the refuser so a\nversion mismatch is diagnosable from either end.\n\nCarrying the refuser's protocol range in every refusal, not only in the one about\nprotocols, is what makes a version problem visible from the side that has the log: the\ndialer sees what the answerer speaks without anyone having to read the other machine.\n\n```\nuse majordomus_cli::mesh::link::{LinkRefusal, RefusalCode, LINK_PROTOCOL_MAX};\n\nlet refusal = LinkRefusal::new(RefusalCode::Untrusted, \"the key is not in the allowlist\");\nassert_eq!(refusal.code, RefusalCode::Untrusted);\nassert_eq!(refusal.proto_max, LINK_PROTOCOL_MAX);\nassert_eq!(refusal.to_string(), \"untrusted: the key is not in the allowlist\");\n```",
       "home": "mesh",
       "is_enum": false,
@@ -35657,7 +35767,9 @@
         "mesh.link.hello",
         "mesh.link.sync"
       ],
-      "used_by_schemas": [],
+      "used_by_schemas": [
+        "RelaySendAnswer"
+      ],
       "values": [],
       "variants": []
     },
@@ -36250,6 +36362,49 @@
       "used_by": [],
       "used_by_schemas": [
         "DeploymentView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One mailbox, as `mesh status` shows it.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MailboxView",
+      "properties": [
+        {
+          "description": "The runtime key the mailbox is for.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether that runtime said another machine can dial it.",
+          "name": "dialable",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Frames waiting for it.",
+          "name": "queued",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Milliseconds since it last polled.",
+          "name": "idle_ms",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayHubStatus"
       ],
       "values": [],
       "variants": []
@@ -38953,6 +39108,15 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "The relay this node holds for the runtimes that poll it, while the mesh is active\n(I3189).",
+          "name": "relay",
+          "refs": [
+            "RelayHubStatus"
+          ],
+          "required": false,
+          "type": "RelayHubStatus | null"
         }
       ],
       "type": "object",
@@ -43848,6 +44012,22 @@
         {
           "description": "The endpoint this runtime dials, when it does.",
           "name": "endpoint",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How the link travels: `direct`, or `relay` when either direction is carried by a\nrelay (I3189).",
+          "name": "path",
+          "refs": [
+            "LinkPath"
+          ],
+          "required": false,
+          "type": "LinkPath"
+        },
+        {
+          "description": "The relay that carries it, when one does.",
+          "name": "relay",
           "refs": [],
           "required": false,
           "type": "string | null"
@@ -51833,6 +52013,439 @@
       ]
     },
     {
+      "description": "What an answer is told: delivered to the waiting sender, or refused.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayAck",
+      "properties": [
+        {
+          "description": "Whether the reply was handed to the sender.",
+          "name": "accepted",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The relay's refusal, when not.",
+          "name": "refusal",
+          "refs": [
+            "RelayRefusal"
+          ],
+          "required": false,
+          "type": "RelayRefusal | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.relay.answer"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Where a runtime stands with one relay.",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "RelayClientState",
+      "properties": [],
+      "type": "\"connecting\" | \"polling\" | \"refused\" | \"unreachable\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayHubLink"
+      ],
+      "values": [
+        {
+          "description": "Not polled yet.",
+          "value": "connecting"
+        },
+        {
+          "description": "The relay holds a mailbox for this runtime, and its last poll was answered.",
+          "value": "polling"
+        },
+        {
+          "description": "The relay refused the last poll; `detail` says why.",
+          "value": "refused"
+        },
+        {
+          "description": "The last poll did not reach the relay.",
+          "value": "unreachable"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "One frame handed to the runtime it is for.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayFrame",
+      "properties": [
+        {
+          "description": "The relay's id of the frame, which the answer names.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The sender's public key, as the relay verified it.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The link route the message belongs to.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The link message, exactly as the sender signed it.",
+          "name": "message",
+          "refs": [
+            "Signed"
+          ],
+          "required": true,
+          "type": "Signed"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayPollAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One relay as this runtime sees it: whether it holds a mailbox here, and what it carried.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayHubLink",
+      "properties": [
+        {
+          "description": "The relay's URL.",
+          "name": "hub",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where this runtime stands with it.",
+          "name": "state",
+          "refs": [
+            "RelayClientState"
+          ],
+          "required": true,
+          "type": "RelayClientState"
+        },
+        {
+          "description": "The last refusal or failure, in words.",
+          "name": "detail",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Polls answered.",
+          "name": "polls",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Frames received through it and answered.",
+          "name": "frames",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "Frames sent through it whose reply came back.",
+          "name": "sent",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "CooperationStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A hub's relay, as `mesh status` shows it: who holds a mailbox, what is held against the\nbudget, and what has been carried and refused.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayHubStatus",
+      "properties": [
+        {
+          "description": "The mailboxes, by runtime key.",
+          "name": "mailboxes",
+          "refs": [
+            "MailboxView"
+          ],
+          "required": true,
+          "type": "array of MailboxView"
+        },
+        {
+          "description": "Relayed links metered in the current window.",
+          "name": "links",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Bytes held now: frames queued and replies not yet collected.",
+          "name": "held_bytes",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The most bytes it holds.",
+          "name": "byte_budget",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Senders waiting now.",
+          "name": "waiting_sends",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "What it has carried and refused.",
+          "name": "counters",
+          "refs": [
+            "HubCounters"
+          ],
+          "required": true,
+          "type": "HubCounters"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshStatus"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a poll answers: the frames waiting, or the relay's refusal.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayPollAnswer",
+      "properties": [
+        {
+          "description": "The frames for the polling runtime, oldest first.",
+          "name": "frames",
+          "refs": [
+            "RelayFrame"
+          ],
+          "required": false,
+          "type": "array of RelayFrame"
+        },
+        {
+          "description": "The relay's refusal, when it did not admit the poll.",
+          "name": "refusal",
+          "refs": [
+            "RelayRefusal"
+          ],
+          "required": false,
+          "type": "RelayRefusal | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.relay.poll"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A relay refusal: the code, the reason in words, and when a capacity refusal may be retried.\n\n```\nuse majordomus_cli::mesh::hub_relay::{RelayRefusal, RelayRefusalCode};\nlet r = RelayRefusal::new(RelayRefusalCode::Untrusted, \"not listed\");\nassert_eq!(r.to_string(), \"untrusted: not listed\");\nassert_eq!(r.retry_after_ms, None);\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelayRefusal",
+      "properties": [
+        {
+          "description": "The rule that refused.",
+          "name": "code",
+          "refs": [
+            "RelayRefusalCode"
+          ],
+          "required": true,
+          "type": "RelayRefusalCode"
+        },
+        {
+          "description": "Why, in words.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When a capacity refusal may be retried, in milliseconds.",
+          "name": "retry_after_ms",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayAck",
+        "RelayPollAnswer",
+        "RelaySendAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Why the relay turned a frame, a poll or an answer down. Distinct from the link's\n`super::link::RefusalCode`: a relay refusal is the hub's decision about carrying a\nframe, never the answerer's about linking, and a dialer tries its next endpoint on it.\n\n```\nuse majordomus_cli::mesh::hub_relay::RelayRefusalCode;\nassert_eq!(serde_json::to_value(RelayRefusalCode::NoMailbox).unwrap(), \"no_mailbox\");\nassert_eq!(RelayRefusalCode::Bound.as_str(), \"bound\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "RelayRefusalCode",
+      "properties": [],
+      "type": "\"malformed\" | \"signature\" | \"untrusted\" | \"stale\" | \"replay\" | \"bound\" | \"no_mailbox\" | \"timeout\" | \"unknown_frame\" | \"not_active\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "RelayRefusal"
+      ],
+      "values": [
+        {
+          "description": "Not the shape of the request.",
+          "value": "malformed"
+        },
+        {
+          "description": "The signature does not verify against the key the request names.",
+          "value": "signature"
+        },
+        {
+          "description": "The key is not in the hub's `trust.allow`.",
+          "value": "untrusted"
+        },
+        {
+          "description": "The timestamp is outside the skew window.",
+          "value": "stale"
+        },
+        {
+          "description": "A poll nonce already seen.",
+          "value": "replay"
+        },
+        {
+          "description": "A bound of the relay is full; the detail names which and the refusal says when to retry.",
+          "value": "bound"
+        },
+        {
+          "description": "No runtime of that key polls this relay.",
+          "value": "no_mailbox"
+        },
+        {
+          "description": "The answerer did not reply within the sender's wait.",
+          "value": "timeout"
+        },
+        {
+          "description": "An answer for a frame the relay is not waiting on for that runtime.",
+          "value": "unknown_frame"
+        },
+        {
+          "description": "The relay is not running here.",
+          "value": "not_active"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "A frame a dialer asks the hub to carry: the link message, its path, who wrote it and the\nruntime it is for. `from` is checked against the message's own signature, so the hub\nadmits the sender on the strength of the link's end-to-end authentication alone.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelaySend",
+      "properties": [
+        {
+          "description": "The sender's public key (hex): the key that signed `message`.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The runtime key (`<node>-<runtime>`) of the runtime the frame is for.",
+          "name": "to",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The link route the message belongs to: the hello's or the sync's.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The link message, signed by `from`.",
+          "name": "message",
+          "refs": [
+            "Signed"
+          ],
+          "required": true,
+          "type": "Signed"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.relay.send"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a send answers: the answerer's reply, carried unopened, or the relay's refusal.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "RelaySendAnswer",
+      "properties": [
+        {
+          "description": "The answerer's reply, as it wrote it: its signed welcome or sync answer, or its refusal.",
+          "name": "reply",
+          "refs": [
+            "LinkReply"
+          ],
+          "required": false,
+          "type": "LinkReply | null"
+        },
+        {
+          "description": "The relay's refusal, when it did not carry the frame.",
+          "name": "refusal",
+          "refs": [
+            "RelayRefusal"
+          ],
+          "required": false,
+          "type": "RelayRefusal | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.relay.send"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Whether the integration executor allocates the version when it lands a pull request.\n\n```\nuse majordomus_cli::release::landing::Allocation;\n// a policy that says nothing changes nothing: a pull request raises its own version\nassert_eq!(Allocation::default(), Allocation::Off);\nlet a: Allocation = serde_json::from_str(\"\\\"landing\\\"\").unwrap();\nassert_eq!(a.as_str(), \"landing\");\n```",
       "home": "release",
       "is_enum": true,
@@ -59593,10 +60206,14 @@
       "type": "object",
       "used_by": [
         "mesh.link.hello",
-        "mesh.link.sync"
+        "mesh.link.sync",
+        "mesh.relay.answer",
+        "mesh.relay.poll"
       ],
       "used_by_schemas": [
-        "LinkReply"
+        "LinkReply",
+        "RelayFrame",
+        "RelaySend"
       ],
       "values": [],
       "variants": []
@@ -77579,6 +78196,213 @@
           "result_schema": "RegisterAnswer",
           "stability": "experimental",
           "summary": "Register with this node's mesh"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [
+            {
+              "case": "malformed",
+              "json": "{\"body\":{},\"sig\":\"\"}"
+            }
+          ],
+          "body_schema": "Signed",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/relay/answer\" -H \"content-type: application/json\" -d '{\"body\":{},\"sig\":\"\"}'",
+          "description": "The polling runtime's reply to a relayed frame — its signed welcome or sync answer, or its refusal — signed under the relay's answer domain and handed to the sender waiting on it (I3189). Refused when the key is unlisted, the signature or clock does not hold, the reply exceeds the link bound or the relay's budget, or the relay waits on no such frame for that runtime. Changes this process's relay only.",
+          "home": "mesh",
+          "id": "mesh.relay.answer",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/relay/answer",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Reply to a frame this relay carried: the result.",
+              "schema": "RelayAck",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "RelayAck",
+          "stability": "experimental",
+          "summary": "Reply to a frame this relay carried"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [
+            {
+              "case": "malformed",
+              "json": "{\"body\":{},\"sig\":\"\"}"
+            }
+          ],
+          "body_schema": "Signed",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/relay/poll\" -H \"content-type: application/json\" -d '{\"body\":{},\"sig\":\"\"}'",
+          "description": "A runtime nobody can dial asks this node's relay for the frames waiting for it, signed under the relay's poll domain with a fresh timestamp and a single-use nonce, and is answered with them or after a bounded wait with none (I3189). Opens the runtime's mailbox on its first poll within the relay's bounds — a runtime that says it cannot be dialed is served before one that can — and refuses an unlisted key, a bad signature, a stale clock or a replayed nonce. Changes this process's relay only.",
+          "home": "mesh",
+          "id": "mesh.relay.poll",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/relay/poll",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Poll a runtime's mailbox at this relay: the result.",
+              "schema": "RelayPollAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "RelayPollAnswer",
+          "stability": "experimental",
+          "summary": "Poll a runtime's mailbox at this relay"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [
+            {
+              "case": "malformed",
+              "json": "{\"from\":\"\",\"to\":\"\",\"path\":\"\",\"message\":{\"body\":{},\"sig\":\"\"}}"
+            }
+          ],
+          "body_schema": "RelaySend",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/relay/send\" -H \"content-type: application/json\" -d '{\"from\":\"\",\"to\":\"\",\"path\":\"\",\"message\":{\"body\":{},\"sig\":\"\"}}'",
+          "description": "A dialer's link message — a hello or a sync round — for a runtime that polls this node's relay, waited on until that runtime replies (I3189). Admitted only from a key the declaration's trust.allow lists, proved by the message's own end-to-end signature; refused, typed, when malformed, mis-signed, from an unlisted key, for a runtime with no mailbox here, past a bound (the bound named, with a time to retry), or unanswered within the wait. The reply is the answerer's, carried unopened: the relay signs nothing and can forge nothing. Changes this process's relay only.",
+          "home": "mesh",
+          "id": "mesh.relay.send",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/relay/send",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Carry a link frame to a runtime through this relay: the result.",
+              "schema": "RelaySendAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "RelaySendAnswer",
+          "stability": "experimental",
+          "summary": "Carry a link frame to a runtime through this relay"
         },
         {
           "benchmark": "waived",

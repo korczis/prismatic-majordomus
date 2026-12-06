@@ -200,6 +200,99 @@ pub fn session_beats_check(tally: &super::cooperation::SessionBeatTally) -> Doct
     )
 }
 
+/// The `relay` check (I3189): the relays this runtime polls — whether each holds a mailbox for
+/// it — and the links a relay carries, each with its hub, so the path a link took is read here
+/// as on `mesh peers`. It fails only when a relay refused this runtime for something a person
+/// fixes — an unlisted key, a signature, a clock — never for a full relay or an unreachable one,
+/// which the runtime waits out on its own.
+///
+/// ```
+/// use majordomus_cli::mesh::doctor::relay_check;
+/// use majordomus_cli::mesh::hub_relay::{RelayClientState, RelayHubLink};
+///
+/// assert!(relay_check(&[], &[]).ok, "no relay declared is an answer, not a failure");
+/// let polling = RelayHubLink { hub: "https://hub.example".into(), state: RelayClientState::Polling,
+///     detail: None, polls: 3, frames: 1, sent: 2 };
+/// let check = relay_check(&[polling.clone()], &[]);
+/// assert!(check.ok && check.detail.contains("https://hub.example polling"), "{}", check.detail);
+/// let unlisted = RelayHubLink { state: RelayClientState::Refused,
+///     detail: Some("relay https://hub.example: untrusted: not listed".into()), ..polling };
+/// assert!(!relay_check(&[unlisted], &[]).ok);
+/// ```
+pub fn relay_check(
+    relays: &[super::hub_relay::RelayHubLink],
+    peers: &[super::cooperation::PeerView],
+) -> DoctorCheck {
+    use super::hub_relay::RelayClientState;
+    if relays.is_empty() {
+        return DoctorCheck::pass(
+            "relay",
+            "no relay: the declaration names no TLS rendezvous endpoint, or MAJORDOMUS_MESH_PATHS=direct",
+        );
+    }
+    let hubs: Vec<String> = relays
+        .iter()
+        .map(|r| {
+            let state = match r.state {
+                RelayClientState::Connecting => "connecting",
+                RelayClientState::Polling => "polling",
+                RelayClientState::Refused => "refused",
+                RelayClientState::Unreachable => "unreachable",
+            };
+            let mut line = format!(
+                "{} {state} ({} poll(s), {} frame(s) answered, {} sent)",
+                r.hub, r.polls, r.frames, r.sent
+            );
+            if let Some(detail) = &r.detail {
+                line.push_str(&format!(": {detail}"));
+            }
+            line
+        })
+        .collect();
+    let relayed: Vec<String> = peers
+        .iter()
+        .filter_map(|p| {
+            p.relay
+                .as_ref()
+                .map(|hub| format!("{} via {hub} ({})", p.runtime, link_state_word(p.state)))
+        })
+        .collect();
+    let detail = format!(
+        "{}; {} link(s) through a relay{}",
+        hubs.join("; "),
+        relayed.len(),
+        if relayed.is_empty() {
+            String::new()
+        } else {
+            format!(": {}", relayed.join(", "))
+        }
+    );
+    let misconfigured = relays.iter().any(|r| {
+        r.state == RelayClientState::Refused
+            && r.detail.as_deref().is_some_and(|d| {
+                [": untrusted:", ": signature:", ": stale:"]
+                    .iter()
+                    .any(|w| d.contains(w))
+            })
+    });
+    if !misconfigured {
+        return DoctorCheck::pass("relay", detail);
+    }
+    DoctorCheck::fail(
+        "relay",
+        detail,
+        "a relay refused this runtime: nobody can reach it through that relay while it is refused",
+        "list this machine's key in the trust.allow the relay's declaration holds (majordomus mesh identity prints it), or correct this machine's clock",
+    )
+}
+
+fn link_state_word(state: super::cooperation::LinkState) -> String {
+    serde_json::to_value(state)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default()
+}
+
 /// The `build_host` check (I4343, `mesh doctor --build-host`): a build host observes its own
 /// guard — `disk-guard.timer` and `build-host-observe.timer` active, the ballast present,
 /// disk-guard's state no older than `max_state_age`, every declared critical-service drop-in
@@ -882,6 +975,68 @@ fn link_probe() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The relay check words every state of a relay, lists the links a relay carries, and
+    /// fails only for a refusal a person fixes (I3189).
+    #[test]
+    fn the_relay_check_reads_every_relay_state_and_fails_only_what_a_person_fixes() {
+        use super::super::cooperation::{LinkPath, LinkState, PeerView};
+        use super::super::hub_relay::{RelayClientState, RelayHubLink};
+        let link = |state, detail: Option<&str>| RelayHubLink {
+            hub: "https://hub.example".into(),
+            state,
+            detail: detail.map(str::to_string),
+            polls: 1,
+            frames: 0,
+            sent: 0,
+        };
+        let peer: PeerView = serde_json::from_value(serde_json::json!({
+            "runtime": "aa-bb", "node": "aa", "instance": "i", "name": "n", "version": "v",
+            "local": false, "trust": {"state": "observed"}, "protocol": 1, "features": [],
+            "endpoints": [], "state": "connected", "outbound": true, "inbound": false,
+            "failures": 0, "handshakes": 1, "reconnects": 0, "restarts": 0, "linked_at": "",
+        }))
+        .unwrap();
+        let relayed = PeerView {
+            path: LinkPath::Relay,
+            relay: Some("https://hub.example".into()),
+            state: LinkState::Connected,
+            ..peer.clone()
+        };
+        let check = relay_check(
+            &[
+                link(RelayClientState::Connecting, None),
+                link(RelayClientState::Unreachable, Some("connection refused")),
+                link(
+                    RelayClientState::Refused,
+                    Some("relay https://hub.example: bound: full"),
+                ),
+            ],
+            &[relayed, peer],
+        );
+        assert!(
+            check.ok,
+            "a full or unreachable relay is waited out: {}",
+            check.detail
+        );
+        for word in [
+            "connecting",
+            "unreachable (1 poll(s), 0 frame(s) answered, 0 sent): connection refused",
+            "refused",
+            "1 link(s) through a relay: aa-bb via https://hub.example (connected)",
+        ] {
+            assert!(check.detail.contains(word), "{word}: {}", check.detail);
+        }
+        for why in ["untrusted", "signature", "stale"] {
+            let detail = format!("relay https://hub.example: {why}: x");
+            let check = relay_check(&[link(RelayClientState::Refused, Some(&detail))], &[]);
+            assert!(!check.ok && check.remediation.is_some(), "{why}");
+        }
+        let no_detail = relay_check(&[link(RelayClientState::Refused, None)], &[]);
+        assert!(no_detail.ok);
+        let none = relay_check(&[], &[]);
+        assert!(none.ok && none.detail.starts_with("no relay"));
+    }
 
     /// A build host whose guard holds passes; one whose guard does not fails, naming every
     /// missing item in its detail, and says what it risks and how to reinstall the guard.

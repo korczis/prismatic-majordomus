@@ -55,7 +55,7 @@ pub struct Beacon {
     seq: AtomicU64,
     endpoints: Mutex<Vec<String>>,
     source: Mutex<Option<EndpointSource>>,
-    caps: Vec<String>,
+    caps: Mutex<Vec<String>>,
     repos: Vec<String>,
     version: String,
 }
@@ -76,7 +76,7 @@ impl Beacon {
             seq: AtomicU64::new(0),
             endpoints: Mutex::new(endpoints),
             source: Mutex::new(None),
-            caps,
+            caps: Mutex::new(caps),
             repos,
             version: version.into(),
         }
@@ -141,15 +141,41 @@ impl Beacon {
             *endpoints = fresh;
         }
         let seq = self.seq.fetch_add(1, Ordering::SeqCst) + 1;
+        let caps = self.caps.lock().expect("beacon caps").clone();
         advertise_as(
             &self.identity,
             &self.runtime,
             seq,
             &endpoints,
-            &self.caps,
+            &caps,
             &self.repos,
             &self.version,
         )
+    }
+
+    /// Advertise `cap` from the next envelope on, or stop advertising it: what a capability
+    /// that comes and goes with the runtime's state is announced through — a relay that holds a
+    /// mailbox for this runtime (I3189). Idempotent either way.
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    /// use majordomus_cli::mesh::identity::NodeIdentity;
+    /// use majordomus_cli::mesh::provider::Beacon;
+    ///
+    /// let identity = Arc::new(NodeIdentity::ephemeral().unwrap());
+    /// let beacon = Beacon::new(identity, vec![], vec!["http".into()], vec![], "docs");
+    /// beacon.set_cap("relay", true);
+    /// beacon.set_cap("relay", true);
+    /// assert_eq!(beacon.next_envelope().adv.caps, ["http", "relay"]);
+    /// beacon.set_cap("relay", false);
+    /// assert_eq!(beacon.next_envelope().adv.caps, ["http"]);
+    /// ```
+    pub fn set_cap(&self, cap: &str, on: bool) {
+        let mut caps = self.caps.lock().expect("beacon caps");
+        caps.retain(|c| c != cap);
+        if on {
+            caps.push(cap.to_string());
+        }
     }
 
     /// The public identity behind the beacon.

@@ -242,8 +242,27 @@ else
   done <<<"$listed"
 fi
 
+# 9. A relay signs nothing it carries (I3189, project.a-relay-carries-what-it-cannot-forge).
+#    The hub relay carries link messages signed end to end by their own runtimes; its only
+#    signatures are polls and answers under its own domains, made in sign_relay. Outside its
+#    tests and comments, mesh/hub_relay.rs calls no bare `sign(` (the link module's signer)
+#    and signs with a node key exactly once, inside sign_relay.
+relay="$crate/mesh/hub_relay.rs"
+if [ ! -f "$root/$relay" ]; then
+  finding "$relay is missing — the relay this check holds to signing nothing it carries is gone, so the rule project.a-relay-carries-what-it-cannot-forge names nothing"
+else
+  relay_code="$(awk '/^#\[cfg\(test\)\]/ { exit } { print }' "$root/$relay" | grep -vE '^[[:space:]]*//' || true)"
+  if printf '%s\n' "$relay_code" | grep -qE '(^|[^a-z_.])sign\('; then
+    finding "$relay calls the link module's sign — a relay carries frames its senders signed and signs none of them"
+  fi
+  relay_signs="$(printf '%s\n' "$relay_code" | grep -cE '\.sign\(' || true)"
+  if [ "$relay_signs" != "1" ]; then
+    finding "$relay signs with a node key $relay_signs time(s) outside its tests — exactly once, inside sign_relay, under the relay's own domains"
+  fi
+fi
+
 if [ "$fail" -ne 0 ]; then
   exit 10
 fi
-printf 'mesh-check: OK   sockets, links and the journal under src/mesh/, one registry, capability-projected surfaces, declaration complete, no committed tofu, every EventBody field listed (%s carried, %s redacted before signing)\n' \
+printf 'mesh-check: OK   sockets, links and the journal under src/mesh/, one registry, capability-projected surfaces, declaration complete, no committed tofu, a relay that signs nothing it carries, every EventBody field listed (%s carried, %s redacted before signing)\n' \
   "$carried_fields" "$redacted_fields"

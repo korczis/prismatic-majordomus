@@ -613,7 +613,7 @@ gates:
     job: structure
     lane: feedback
     runs: scripts/ci/mesh-check
-    summary: the mesh stays one subsystem — UDP sockets, link transports, link handlers and the journal only under src/mesh/ (and its capability module), one MeshRegistry constructed only there, a Cockpit mesh page that asks the mesh capabilities, and the mesh-declaration kind, its schema and both rules moving together (project.mesh-is-observation-not-authority, project.mesh-cooperation-is-authenticated)
+    summary: the mesh stays one subsystem — UDP sockets, link transports, link handlers and the journal only under src/mesh/ (and its capability module), one MeshRegistry constructed only there, a Cockpit mesh page that asks the mesh capabilities, the mesh-declaration kind, its schema and both rules moving together, and a relay that signs nothing it carries (project.mesh-is-observation-not-authority, project.mesh-cooperation-is-authenticated, project.a-relay-carries-what-it-cannot-forge)
 
   # Cooperation accepted over a real network: four Linux containers on one docker bridge,
   # multicast discovery with no seeds, links, a claim and a handover across nodes, a node

@@ -20,12 +20,12 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
   - id: relay-when-no-direct-path
-    criterion: "Two nodes with no direct path cooperate through a trusted hub relaying authenticated frames, in the mesh lab (planned proof: apps/majordomus-cli/tests/mesh_relay.rs (I3189), with the mesh lab scenario relayed_link (I3190))"
-    evidence: command
-    ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
+    criterion: "Two nodes with no direct path cooperate through a trusted hub relaying authenticated frames (proof: apps/majordomus-cli/tests/mesh_relay.rs (I3189); the mesh lab scenario relayed_link is I3190)"
+    evidence: test
+    ref: apps/majordomus-cli/tests/mesh_relay.rs
   - id: bootstrap-is-signed
     criterion: "A node with no peers finds the mesh from the signed Pages manifest and refuses a stale, rolled-back or unsigned one (planned proof: apps/majordomus-cli/tests/mesh_bootstrap_manifest.rs (I3188))"
     evidence: command
     ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-06

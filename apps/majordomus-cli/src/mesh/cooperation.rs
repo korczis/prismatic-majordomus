@@ -98,6 +98,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::config::{CooperationConfig, TrustConfig};
+use super::hub_relay::{
+    parse_relay_endpoint, relay_endpoint, RelayClient, RelayFrame, RelayHubLink, RELAY_CAPABILITY,
+};
 use super::identity::{node_id_of_key, NodeIdentity};
 use super::journal::{
     ClaimMode, Durability, EventBody, HandoverBody, IngestReport, Journal, JournalTallies, Marks,
@@ -120,6 +123,9 @@ use super::trust::{self, TrustState};
 
 /// The most peers one runtime links to.
 pub const MAX_PEERS: usize = 256;
+
+/// How long one poll of a relay waits there for a frame.
+const RELAY_POLL_WAIT: Duration = Duration::from_secs(20);
 
 /// The window session beats are counted over (I3990): an hour.
 pub const SESSION_BEAT_WINDOW: Duration = Duration::from_secs(60 * 60);
@@ -326,6 +332,8 @@ struct Inbound {
     counter: u64,
     /// The timestamp of the hello that made this link: an older hello cannot replace it.
     hello_ts: u64,
+    /// The relay the peer reaches this runtime through, when it does (I3189).
+    via: Option<String>,
 }
 
 struct PeerLink {
@@ -452,6 +460,13 @@ pub struct PeerView {
     /// The endpoint this runtime dials, when it does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub endpoint: Option<String>,
+    /// How the link travels: `direct`, or `relay` when either direction is carried by a
+    /// relay (I3189).
+    #[serde(default)]
+    pub path: LinkPath,
+    /// The relay that carries it, when one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay: Option<String>,
     /// Milliseconds since the last successful exchange in either direction.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_exchange_ms: Option<u64>,
@@ -683,6 +698,9 @@ pub struct CooperationStatus {
     /// When cooperation started, RFC 3339.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_at: Option<String>,
+    /// The relays this runtime polls and dials through, as it stands with each (I3189).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub relay: Vec<RelayHubLink>,
 }
 
 impl CooperationStatus {
@@ -718,6 +736,7 @@ impl CooperationStatus {
             counters: CooperationCounters::default(),
             journal: JournalTallies::default(),
             started_at: None,
+            relay: Vec::new(),
         }
     }
 }
@@ -1112,6 +1131,7 @@ impl std::fmt::Display for RoundError {
     }
 }
 
+#[cfg_attr(test, derive(Clone))]
 struct Target {
     id: String,
     key: Option<String>,
@@ -1201,6 +1221,88 @@ fn dial_targets(
     targets
 }
 
+/// The targets with the relay applied (I3189): with `direct` off, another machine's own
+/// addresses are dropped; and for every other machine this runtime holds no direct link to,
+/// [`RELAY_TARGETS_PER_NODE`] of its present, trusted runtimes that advertise
+/// [`RELAY_CAPABILITY`] are reached through each of `hubs` as well — after their own addresses,
+/// so a direct path is always tried first, and even when they advertise loopback alone, since
+/// a relay is how a runtime nobody can dial is reached. A target left with no endpoint is
+/// dropped; one that gained a relay is renamed, so its worker restarts with the new endpoints.
+#[allow(clippy::too_many_arguments)]
+fn with_relays(
+    mut targets: Vec<Target>,
+    records: &[NodeRecord],
+    repository: &str,
+    own_key: &str,
+    hubs: &[String],
+    direct: bool,
+    linked_direct: &std::collections::BTreeSet<String>,
+    trusted: impl Fn(&str) -> bool,
+) -> Vec<Target> {
+    let own_node = own_key.split_once('-').map_or(own_key, |(node, _)| node);
+    if !direct {
+        for target in targets.iter_mut() {
+            let local = target
+                .key
+                .as_deref()
+                .is_some_and(|k| k.split_once('-').is_some_and(|(n, _)| n == own_node));
+            if !local {
+                target.endpoints.clear();
+            }
+        }
+    }
+    if !hubs.is_empty() {
+        let mut candidates: Vec<DialCandidate<'_>> = records
+            .iter()
+            .filter(|record| {
+                record.node_id.as_str() != own_node
+                    && !linked_direct.contains(record.node_id.as_str())
+                    && !record.runtime.is_empty()
+                    && record.presence == Presence::Present
+                    && record.capabilities.iter().any(|c| c == RELAY_CAPABILITY)
+                    && record.repositories.iter().any(|r| r == repository)
+                    && trusted(&record.public_key)
+            })
+            .map(|record| DialCandidate {
+                key: format!("{}-{}", record.node_id, record.runtime),
+                record,
+            })
+            .collect();
+        crate::order::canonical(&mut candidates);
+        let mut per_node: BTreeMap<&str, usize> = BTreeMap::new();
+        for candidate in candidates {
+            let taken = per_node
+                .entry(candidate.record.node_id.as_str())
+                .or_default();
+            if *taken >= RELAY_TARGETS_PER_NODE {
+                continue;
+            }
+            *taken += 1;
+            let relayed: Vec<String> = hubs
+                .iter()
+                .map(|hub| relay_endpoint(hub, &candidate.key))
+                .collect();
+            let id = format!("{}+relay", candidate.key);
+            match targets
+                .iter_mut()
+                .find(|t| t.key.as_deref() == Some(candidate.key.as_str()))
+            {
+                Some(target) => {
+                    target.id = id;
+                    target.endpoints.extend(relayed);
+                }
+                None => targets.push(Target {
+                    id,
+                    key: Some(candidate.key),
+                    endpoints: relayed,
+                }),
+            }
+        }
+    }
+    targets.retain(|t| !t.endpoints.is_empty());
+    targets
+}
+
 /// One runtime's whole part in the mesh, behind one handle. It holds the single journal
 /// this process writes to, the single table of links it has, and the admission lock that
 /// decides claims — and it is deliberately one object rather than a set of services,
@@ -1271,7 +1373,42 @@ pub struct Cooperation {
     /// the beats that keep other sessions' exclusive claims excluding.
     mark_window: Mutex<BeatWindow>,
     build_cache: Mutex<BuildCachePublisher>,
+    /// The relays this runtime polls and dials through (I3189), once a server gave it some.
+    relay: Mutex<Option<Relaying>>,
 }
+
+/// A runtime's relays and the paths it may take.
+#[derive(Clone)]
+struct Relaying {
+    client: Arc<RelayClient>,
+    /// Whether this runtime dials other machines' own addresses: off, it reaches another
+    /// machine through a relay alone (`MAJORDOMUS_MESH_PATHS=relay`).
+    direct: bool,
+}
+
+/// How a link travels: on the peer's own address, or through a relay both trust (I3189).
+///
+/// ```
+/// use majordomus_cli::mesh::cooperation::LinkPath;
+/// assert_eq!(serde_json::to_value(LinkPath::Relay).unwrap(), "relay");
+/// assert_eq!(LinkPath::default(), LinkPath::Direct);
+/// ```
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum LinkPath {
+    /// Dialed, or dialing in, on the peer's own address.
+    #[default]
+    Direct,
+    /// Carried by a relay: the frames still signed end to end by the two runtimes.
+    Relay,
+}
+
+/// How many successful rounds a relayed link runs before it tries the direct path again.
+pub const DIRECT_UPGRADE_ROUNDS: u64 = 12;
+
+/// How many runtimes of one other machine this runtime reaches through a relay: one is enough
+/// for the journal to converge, since that machine's runtimes link to each other directly.
+pub const RELAY_TARGETS_PER_NODE: usize = 1;
 
 /// The newest session beat a run wrote for one session (I3990).
 struct LastBeat {
@@ -1407,6 +1544,15 @@ fn remember_refusal(table: &mut Table, key: String, refused: Refused) {
         }
     }
     table.refused.insert(key, refused);
+}
+
+/// The relay a link travels through, when it does: the outbound endpoint's, else the one
+/// the peer's frames arrive through.
+fn relay_of(peer: &PeerLink) -> Option<String> {
+    peer.outbound
+        .as_ref()
+        .and_then(|o| parse_relay_endpoint(&o.endpoint).map(|(hub, _)| hub.to_string()))
+        .or_else(|| peer.inbound.as_ref().and_then(|i| i.via.clone()))
 }
 
 fn rfc3339_now() -> String {
@@ -1545,6 +1691,7 @@ impl Cooperation {
             beat_window: Mutex::new(BeatWindow::default()),
             mark_window: Mutex::new(BeatWindow::default()),
             build_cache: Mutex::new(BuildCachePublisher::default()),
+            relay: Mutex::new(None),
         }))
     }
 
@@ -2173,6 +2320,20 @@ impl Cooperation {
                 }
                 me.counters.threads.fetch_sub(1, Ordering::SeqCst);
             });
+        // one poller per relay: the reverse channel of a runtime nobody can dial (I3189)
+        if let Some(relaying) = self.relaying() {
+            for hub in relaying.client.hubs().to_vec() {
+                let me = Arc::clone(self);
+                let client = Arc::clone(&relaying.client);
+                me.counters.threads.fetch_add(1, Ordering::SeqCst);
+                let _ = std::thread::Builder::new()
+                    .name("majordomus-mesh-relay".into())
+                    .spawn(move || {
+                        me.poll_relay(client, hub);
+                        me.counters.threads.fetch_sub(1, Ordering::SeqCst);
+                    });
+            }
+        }
     }
 
     /// Stop every cooperation thread at its next bounded wait and drop every link. The
@@ -2492,6 +2653,12 @@ impl Cooperation {
     /// assert_eq!(refusal.code, RefusalCode::Malformed);
     /// ```
     pub fn accept_hello(&self, message: &Signed) -> LinkReply {
+        self.accept_hello_via(message, None)
+    }
+
+    /// [`Cooperation::accept_hello`] for a hello that arrived through the relay `via`: the
+    /// same checks in the same order, and the link it admits is marked relayed (I3189).
+    fn accept_hello_via(&self, message: &Signed, via: Option<&str>) -> LinkReply {
         if self.stopped() {
             return LinkReply::refused(RefusalCode::NotActive, "cooperation is stopped");
         }
@@ -2684,6 +2851,7 @@ impl Cooperation {
                 link: link.clone(),
                 counter: 0,
                 hello_ts: hello.ts,
+                via: via.map(str::to_string),
             });
             peer.last_exchange = Some(Instant::now());
             peer.handshakes += 1;
@@ -2995,6 +3163,95 @@ impl Cooperation {
         self.dial_to(None, endpoints)
     }
 
+    // ------------------------------------------------------------------ the relay
+
+    /// Give this runtime its relays (I3189): it polls its mailbox at each from
+    /// [`Cooperation::start`] on, answers what it is handed through the link's own handlers,
+    /// and dials a runtime that advertises [`RELAY_CAPABILITY`] through them when no direct
+    /// path does. `direct: false` keeps it off other machines' own addresses altogether.
+    pub fn use_relay(&self, client: Arc<RelayClient>, direct: bool) {
+        client.set_dialable(direct && !super::address::loopback_only(&self.card.endpoints));
+        *self.relay.lock().expect("cooperation relay") = Some(Relaying { client, direct });
+    }
+
+    fn relaying(&self) -> Option<Relaying> {
+        self.relay.lock().expect("cooperation relay").clone()
+    }
+
+    /// Every relay this runtime uses, as it stands with each: what `mesh doctor` reports.
+    pub fn relay_status(&self) -> Vec<RelayHubLink> {
+        self.relaying()
+            .map(|r| r.client.status())
+            .unwrap_or_default()
+    }
+
+    /// Post a link message: through the relay a `relay:` endpoint names, or on the transport.
+    fn post(&self, endpoint: &str, path: &str, message: &Signed) -> Result<LinkReply, String> {
+        let Some((hub, to)) = parse_relay_endpoint(endpoint) else {
+            return self.transport.post(endpoint, path, message);
+        };
+        match self.relaying() {
+            Some(r) => r.client.send(hub, to, path, message),
+            None => Err(format!("{endpoint}: this runtime has no relay")),
+        }
+    }
+
+    /// Answer a frame a relay handed this runtime: a hello or a sync round, through the same
+    /// handlers and checks as one that arrived on this runtime's own socket, the link it
+    /// touches marked as reached through `hub`.
+    pub fn accept_relayed(&self, hub: &str, frame: &RelayFrame) -> LinkReply {
+        match frame.path.as_str() {
+            HELLO_PATH => self.accept_hello_via(&frame.message, Some(hub)),
+            SYNC_PATH => {
+                let reply = self.accept_sync(&frame.message);
+                if reply.signed.is_some() {
+                    let link = frame.message.body["link"].as_str().unwrap_or_default();
+                    let mut table = self.table.lock().expect("cooperation table");
+                    if let Some(key) = table.inbound_links.get(link).cloned() {
+                        if let Some(inbound) =
+                            table.peers.get_mut(&key).and_then(|p| p.inbound.as_mut())
+                        {
+                            inbound.via = Some(hub.to_string());
+                        }
+                    }
+                }
+                reply
+            }
+            other => LinkReply::refused(
+                RefusalCode::Malformed,
+                format!("{other} is not a link route"),
+            ),
+        }
+    }
+
+    /// Poll `hub` until this runtime stops: each poll waits at the relay for a frame, so an
+    /// idle runtime asks about three times a minute; a refusal waits as long as the relay
+    /// said, a failure backs off.
+    fn poll_relay(self: &Arc<Self>, client: Arc<RelayClient>, hub: String) {
+        let mut failures: u32 = 0;
+        while !self.stopped() {
+            let started = Instant::now();
+            let me = Arc::clone(self);
+            let polled = client.poll_once(&hub, RELAY_POLL_WAIT, &|frame| {
+                me.accept_relayed(&hub, frame)
+            });
+            match polled {
+                Ok(answered) => {
+                    failures = 0;
+                    // a relay that answers at once with nothing is not asked again at once
+                    if answered == 0 && started.elapsed() < Duration::from_secs(1) {
+                        self.sleep(self.heartbeat());
+                    }
+                }
+                Err((_, Some(wait))) => self.sleep(wait.max(self.heartbeat())),
+                Err((_, None)) => {
+                    failures = failures.saturating_add(1).min(4);
+                    self.sleep(self.heartbeat() * (1u32 << failures));
+                }
+            }
+        }
+    }
+
     /// [`Cooperation::dial`], addressed: when the dialer knows the runtime key it means to
     /// reach, the hello names it inside its signed bytes, and any other runtime that receives
     /// a copy refuses it as `misaddressed`.
@@ -3017,7 +3274,7 @@ impl Cooperation {
         let mut last = "no endpoint".to_string();
         for endpoint in endpoints {
             let started = Instant::now();
-            let reply = match self.transport.post(endpoint, HELLO_PATH, &message) {
+            let reply = match self.post(endpoint, HELLO_PATH, &message) {
                 Ok(reply) => reply,
                 Err(e) => {
                     last = e;
@@ -3262,7 +3519,7 @@ impl Cooperation {
             }
             why
         };
-        let reply = match self.transport.post(&out.endpoint, SYNC_PATH, &message) {
+        let reply = match self.post(&out.endpoint, SYNC_PATH, &message) {
             Ok(reply) => reply,
             Err(e) => return Err(RoundError::Unreachable(failed(e))),
         };
@@ -3338,13 +3595,51 @@ impl Cooperation {
                 endpoints: vec![seed.trim_start_matches("http://").to_string()],
             })
             .collect();
+        let records = self.registry.list();
         targets.extend(dial_targets(
-            &self.registry.list(),
+            &records,
             &self.repository.id,
             &self.own_key,
             |public_key| self.trust_of_key(public_key).is_trusted(),
         ));
-        targets
+        let Some(relaying) = self.relaying() else {
+            return targets;
+        };
+        with_relays(
+            targets,
+            &records,
+            &self.repository.id,
+            &self.own_key,
+            relaying.client.hubs(),
+            relaying.direct,
+            &self.directly_linked_nodes(),
+            |public_key| self.trust_of_key(public_key).is_trusted(),
+        )
+    }
+
+    /// The machines this runtime holds a live link to that no relay carries.
+    fn directly_linked_nodes(&self) -> std::collections::BTreeSet<String> {
+        let table = self.table.lock().expect("cooperation table");
+        table
+            .peers
+            .iter()
+            .filter(|(_, peer)| {
+                relay_of(peer).is_none()
+                    && (peer.outbound.is_some() || peer.inbound.is_some())
+                    && self.state_of(peer) <= LinkState::Degraded
+            })
+            .map(|(key, _)| key[..32].to_string())
+            .collect()
+    }
+
+    /// Whether this runtime's link to `key` is dialed through a relay.
+    fn relayed_out(&self, key: &str) -> bool {
+        let table = self.table.lock().expect("cooperation table");
+        table
+            .peers
+            .get(key)
+            .and_then(|p| p.outbound.as_ref())
+            .is_some_and(|o| parse_relay_endpoint(&o.endpoint).is_some())
     }
 
     fn reconcile_workers(self: &Arc<Self>) {
@@ -3397,6 +3692,15 @@ impl Cooperation {
     fn work(&self, target: Target, flag: Arc<AtomicBool>) {
         let mut learned = target.key.clone();
         let mut failures: u32 = 0;
+        // relay first, then direct (ADR 0202): a relayed link tries the direct path again
+        // every DIRECT_UPGRADE_ROUNDS rounds and takes it the moment it answers
+        let direct: Vec<String> = target
+            .endpoints
+            .iter()
+            .filter(|e| parse_relay_endpoint(e).is_none())
+            .cloned()
+            .collect();
+        let mut rounds: u64 = 0;
         // An answerer that restarted forgets the link and answers `unknown_link` once; the
         // dialer says hello again at once. One that keeps answering it is retried no faster
         // than a heartbeat, or a peer that welcomes and refuses every sync drives a busy loop.
@@ -3407,7 +3711,11 @@ impl Cooperation {
                 .filter(|k| self.outbound_key(k))
                 .map(str::to_string);
             let outcome = match linked {
-                Some(key) => self.sync_with(&key),
+                Some(key) => {
+                    rounds += 1;
+                    self.upgrade(&key, &direct, rounds);
+                    self.sync_with(&key)
+                }
                 None => {
                     let may = target.key.as_deref().is_none_or(|k| self.should_dial(k));
                     if !may {
@@ -3430,6 +3738,20 @@ impl Cooperation {
             let delay = self.after_round(&outcome, &mut failures, &mut unknown_in_a_row);
             self.sleep(delay);
         }
+    }
+
+    /// Try the direct path of a relayed link on every [`DIRECT_UPGRADE_ROUNDS`]th round, and
+    /// keep it when it answers: a fresh hello on the peer's own address replaces the relayed
+    /// link (I3189). Whether it did.
+    fn upgrade(&self, key: &str, direct: &[String], rounds: u64) -> bool {
+        if direct.is_empty() || rounds % DIRECT_UPGRADE_ROUNDS != 0 || !self.relayed_out(key) {
+            return false;
+        }
+        let upgraded = self.dial_to(Some(key), direct).is_ok();
+        if upgraded {
+            tracing::info!(runtime_id = %self.own_key, peer = %key, "mesh link upgraded from a relay to the direct path");
+        }
+        upgraded
     }
 
     /// How long [`Self::work`] waits after a round that ended in `outcome`, with the counts of
@@ -3581,6 +3903,12 @@ impl Cooperation {
                 outbound: peer.outbound.is_some(),
                 inbound: peer.inbound.is_some(),
                 endpoint: peer.outbound.as_ref().map(|o| o.endpoint.clone()),
+                path: if relay_of(peer).is_some() {
+                    LinkPath::Relay
+                } else {
+                    LinkPath::Direct
+                },
+                relay: relay_of(peer),
                 last_exchange_ms: peer.last_exchange.map(|t| t.elapsed().as_millis() as u64),
                 rtt_ms: peer.rtt.map(|d| d.as_millis() as u64),
                 failures: peer.failures,
@@ -3678,6 +4006,7 @@ impl Cooperation {
             },
             journal: self.journal.tallies(),
             started_at: Some(self.started_at.clone()),
+            relay: self.relay_status(),
         }
     }
 
@@ -7724,6 +8053,389 @@ mod tests {
         assert!(
             publisher.published.is_none() && publisher.withdrawn.is_none(),
             "a record that is neither an offer nor a withdrawal leaves nothing to refine"
+        );
+    }
+
+    // ------------------------------------------------------------------ the relay (I3189)
+
+    /// A relay hub in this process behind the relay client's net, a switch to take it down.
+    struct HubNet {
+        hub: crate::mesh::hub_relay::RelayHub,
+        allow: Mutex<Vec<String>>,
+        down: AtomicBool,
+    }
+
+    impl crate::mesh::hub_relay::RelayNet for HubNet {
+        fn send(
+            &self,
+            _: &str,
+            r: &crate::mesh::hub_relay::RelaySend,
+        ) -> Result<crate::mesh::hub_relay::RelaySendAnswer, String> {
+            if self.down.load(Ordering::SeqCst) {
+                return Err("down".into());
+            }
+            let allow = self.allow.lock().unwrap().clone();
+            Ok(self.hub.send(r, &allow))
+        }
+        fn poll(
+            &self,
+            _: &str,
+            p: &Signed,
+        ) -> Result<crate::mesh::hub_relay::RelayPollAnswer, String> {
+            if self.down.load(Ordering::SeqCst) {
+                return Err("down".into());
+            }
+            let allow = self.allow.lock().unwrap().clone();
+            Ok(self.hub.poll(p, &allow))
+        }
+        fn answer(&self, _: &str, a: &Signed) -> Result<crate::mesh::hub_relay::RelayAck, String> {
+            let allow = self.allow.lock().unwrap().clone();
+            Ok(self.hub.answer(a, &allow))
+        }
+    }
+
+    const RELAY_HUB: &str = "https://hub.example";
+
+    /// `c` relaying through `net`, its key listed at the hub.
+    fn relaying(c: &Arc<Cooperation>, net: &Arc<HubNet>, direct: bool) -> Arc<RelayClient> {
+        net.allow
+            .lock()
+            .unwrap()
+            .push(c.identity.public.public_key.clone());
+        let client = Arc::new(RelayClient::new(
+            Arc::clone(&c.identity),
+            &c.card.runtime,
+            vec![RELAY_HUB.into()],
+            Arc::clone(net) as Arc<dyn crate::mesh::hub_relay::RelayNet>,
+            None,
+        ));
+        c.use_relay(Arc::clone(&client), direct);
+        client
+    }
+
+    fn hub_net() -> Arc<HubNet> {
+        Arc::new(HubNet {
+            hub: crate::mesh::hub_relay::RelayHub::with_limits(crate::mesh::hub_relay::Limits {
+                send_wait: Duration::from_secs(5),
+                poll_wait: Duration::from_millis(300),
+                ..crate::mesh::hub_relay::Limits::default()
+            }),
+            allow: Mutex::new(Vec::new()),
+            down: AtomicBool::new(false),
+        })
+    }
+
+    /// A link carried by a relay says so on both ends, moves to the direct path when it
+    /// answers, and says that too; the relay's poller runs from `start` and stops with it.
+    #[test]
+    fn a_relayed_link_reports_its_path_and_upgrades_to_the_direct_one() {
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let hubs = hub_net();
+        relaying(&a, &hubs, true);
+        relaying(&b, &hubs, true);
+        assert_eq!(a.relay_status().len(), 1);
+        // B's own poller, started as a server starts it
+        b.start();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while hubs.hub.status().mailboxes.is_empty() {
+            assert!(Instant::now() < deadline, "B never polled");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let b_key = b.own_key.clone();
+        let key = a
+            .dial_to(Some(&b_key), &[relay_endpoint(RELAY_HUB, &b_key)])
+            .expect("a relayed hello");
+        a.sync_with(&key).expect("a relayed round");
+        assert!(a.relayed_out(&key));
+        assert_eq!(a.peers()[0].path, LinkPath::Relay);
+        assert_eq!(a.peers()[0].relay.as_deref(), Some(RELAY_HUB));
+        let on_b = b.peers();
+        assert_eq!(on_b[0].path, LinkPath::Relay, "{on_b:?}");
+        assert!(
+            a.directly_linked_nodes().is_empty(),
+            "a relayed link is not a direct one"
+        );
+        // not yet the round to try, then the round: the direct path answers and is taken
+        assert!(!a.upgrade(&key, &["b:1".into()], DIRECT_UPGRADE_ROUNDS - 1));
+        assert!(!a.upgrade(&key, &[], DIRECT_UPGRADE_ROUNDS));
+        assert!(a.upgrade(&key, &["b:1".into()], DIRECT_UPGRADE_ROUNDS));
+        assert!(!a.relayed_out(&key));
+        assert_eq!(a.peers()[0].path, LinkPath::Direct);
+        assert!(a.directly_linked_nodes().contains(&b_key[..32]));
+        // once direct, nothing more to upgrade
+        assert!(!a.upgrade(&key, &["b:1".into()], DIRECT_UPGRADE_ROUNDS));
+        b.stop();
+        // a runtime with no relay dials no relay endpoint
+        let c = runtime(&net, "c:1", "root", TrustPolicy::Tofu);
+        let refused = c.dial(&[relay_endpoint(RELAY_HUB, &b_key)]).unwrap_err();
+        assert!(refused.to_string().contains("has no relay"), "{refused}");
+        assert!(c.relay_status().is_empty());
+    }
+
+    /// The poller waits out a relay that is down, then one that refuses with a time to
+    /// return, and stops when the runtime does.
+    #[test]
+    fn the_relay_poller_backs_off_and_stops_with_the_runtime() {
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let hubs = hub_net();
+        let client = relaying(&a, &hubs, true);
+        hubs.down.store(true, Ordering::SeqCst);
+        let poller = {
+            let (a, client) = (Arc::clone(&a), Arc::clone(&client));
+            std::thread::spawn(move || a.poll_relay(client, RELAY_HUB.into()))
+        };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while client.status()[0].state != crate::mesh::hub_relay::RelayClientState::Unreachable {
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        // up, but refusing: no key listed
+        hubs.allow.lock().unwrap().clear();
+        hubs.down.store(false, Ordering::SeqCst);
+        while client.status()[0].state != crate::mesh::hub_relay::RelayClientState::Refused {
+            assert!(Instant::now() < deadline, "{:?}", client.status());
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        a.stop();
+        poller.join().unwrap();
+    }
+
+    /// A relay that refuses with a time to come back is not polled before then.
+    #[test]
+    fn the_relay_poller_waits_as_long_as_a_full_relay_says() {
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let full = Arc::new(HubNet {
+            hub: crate::mesh::hub_relay::RelayHub::with_limits(crate::mesh::hub_relay::Limits {
+                mailboxes: 0,
+                ..crate::mesh::hub_relay::Limits::default()
+            }),
+            allow: Mutex::new(Vec::new()),
+            down: AtomicBool::new(false),
+        });
+        let client = relaying(&a, &full, true);
+        let poller = {
+            let (a, client) = (Arc::clone(&a), Arc::clone(&client));
+            std::thread::spawn(move || a.poll_relay(client, RELAY_HUB.into()))
+        };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while client.status()[0].state != crate::mesh::hub_relay::RelayClientState::Refused {
+            assert!(Instant::now() < deadline, "{:?}", client.status());
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(
+            full.hub.status().counters.refused.get("bound"),
+            Some(&1),
+            "asked once, then left alone for the minute it said"
+        );
+        a.stop();
+        poller.join().unwrap();
+    }
+
+    /// The relay targets: who is reached through a relay, after which addresses, and how
+    /// many runtimes of a machine.
+    #[test]
+    fn the_relay_targets_follow_the_registry_the_trust_and_the_paths() {
+        let own = format!("{:032x}-{:016x}", 0, 1);
+        let mut relayed = record(1, "00000000000000aa", Presence::Present, "trusted");
+        relayed.capabilities = vec![RELAY_CAPABILITY.into()];
+        relayed.endpoints = vec!["127.0.0.1:1".into()];
+        let mut second = relayed.clone();
+        second.runtime = "00000000000000bb".into();
+        let mut absent = record(2, "00000000000000cc", Presence::Absent, "trusted");
+        absent.capabilities = vec![RELAY_CAPABILITY.into()];
+        let mut untrusted = record(3, "00000000000000dd", Presence::Present, "stranger");
+        untrusted.capabilities = vec![RELAY_CAPABILITY.into()];
+        let mut other_repo = record(4, "00000000000000ee", Presence::Present, "trusted");
+        other_repo.capabilities = vec![RELAY_CAPABILITY.into()];
+        other_repo.repositories = vec!["elsewhere".into()];
+        let mut no_runtime = record(5, "", Presence::Present, "trusted");
+        no_runtime.capabilities = vec![RELAY_CAPABILITY.into()];
+        let mut own_sibling = record(0, "0000000000000002", Presence::Present, "trusted");
+        own_sibling.capabilities = vec![RELAY_CAPABILITY.into()];
+        let mut direct_peer = record(6, "00000000000000ff", Presence::Present, "trusted");
+        direct_peer.capabilities = vec![RELAY_CAPABILITY.into()];
+        let records = vec![
+            relayed.clone(),
+            second,
+            absent,
+            untrusted,
+            other_repo,
+            no_runtime,
+            own_sibling,
+            direct_peer.clone(),
+        ];
+        let key_of = |r: &NodeRecord| format!("{}-{}", r.node_id, r.runtime);
+        let hubs = vec![RELAY_HUB.to_string()];
+        let linked: std::collections::BTreeSet<String> =
+            [direct_peer.node_id.as_str().to_string()].into();
+        let existing = vec![
+            Target {
+                id: key_of(&relayed),
+                key: Some(key_of(&relayed)),
+                endpoints: vec!["10.0.0.1:1".into()],
+            },
+            Target {
+                id: key_of(&direct_peer),
+                key: Some(key_of(&direct_peer)),
+                endpoints: vec!["10.0.0.6:1".into()],
+            },
+            Target {
+                id: "seed".into(),
+                key: None,
+                endpoints: vec!["10.0.0.9:1".into()],
+            },
+            Target {
+                id: format!("{:032x}-0000000000000002", 0),
+                key: Some(format!("{:032x}-0000000000000002", 0)),
+                endpoints: vec!["127.0.0.1:2".into()],
+            },
+        ];
+        let both = with_relays(
+            existing.clone(),
+            &records,
+            "root",
+            &own,
+            &hubs,
+            true,
+            &linked,
+            |k| k == "trusted",
+        );
+        let ids: Vec<&str> = both.iter().map(|t| t.id.as_str()).collect();
+        let relayed_id = format!("{}+relay", key_of(&relayed));
+        assert_eq!(
+            ids,
+            [
+                relayed_id.as_str(),
+                &key_of(&direct_peer),
+                "seed",
+                &format!("{:032x}-0000000000000002", 0)
+            ],
+            "one runtime of the relaying machine, renamed; nobody else gains a relay"
+        );
+        assert_eq!(
+            both[0].endpoints,
+            [
+                "10.0.0.1:1".to_string(),
+                relay_endpoint(RELAY_HUB, &key_of(&relayed))
+            ],
+            "its own address first, the relay after"
+        );
+        // relay alone: other machines' addresses go, this machine's stay, and a target with
+        // nothing left is dropped
+        let alone = with_relays(
+            existing.clone(),
+            &records,
+            "root",
+            &own,
+            &hubs,
+            false,
+            &linked,
+            |k| k == "trusted",
+        );
+        let ids: Vec<&str> = alone.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            [relayed_id.as_str(), &format!("{:032x}-0000000000000002", 0)]
+        );
+        assert_eq!(
+            alone[0].endpoints,
+            [relay_endpoint(RELAY_HUB, &key_of(&relayed))]
+        );
+        // no hub: the targets as they were, with direct on
+        let none = with_relays(
+            existing.clone(),
+            &records,
+            "root",
+            &own,
+            &[],
+            true,
+            &linked,
+            |k| k == "trusted",
+        );
+        assert_eq!(none.len(), existing.len());
+        // a relaying runtime the targets did not hold is added
+        let added = with_relays(
+            Vec::new(),
+            &records,
+            "root",
+            &own,
+            &hubs,
+            true,
+            &linked,
+            |k| k == "trusted",
+        );
+        assert_eq!(added.len(), 1);
+        assert_eq!(added[0].key.as_deref(), Some(key_of(&relayed).as_str()));
+    }
+
+    /// A relayed frame on a route that is not a link's is refused; a sync round that fails
+    /// marks nothing; `targets` adds the relay of a runtime that advertises it.
+    #[test]
+    fn a_relayed_frame_goes_through_the_link_handlers() {
+        let net = Arc::new(InProcess::default());
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let hubs = hub_net();
+        relaying(&b, &hubs, false);
+        let frame = |path: &str| crate::mesh::hub_relay::RelayFrame {
+            id: "f".into(),
+            from: String::new(),
+            path: path.into(),
+            message: Signed {
+                body: serde_json::json!({"link": "nope"}),
+                sig: String::new(),
+            },
+        };
+        assert_eq!(
+            b.accept_relayed(RELAY_HUB, &frame("/x"))
+                .refusal
+                .unwrap()
+                .code,
+            RefusalCode::Malformed
+        );
+        assert!(b
+            .accept_relayed(RELAY_HUB, &frame(SYNC_PATH))
+            .refusal
+            .is_some());
+        assert!(b
+            .accept_relayed(RELAY_HUB, &frame(HELLO_PATH))
+            .refusal
+            .is_some());
+        assert!(b.peers().is_empty());
+        // a record that advertises the relay, of a trusted key of this repository: a target
+        let peer = NodeIdentity::ephemeral().unwrap();
+        let adv = crate::mesh::protocol::Advertisement {
+            v: 2,
+            pk: peer.public.public_key.clone(),
+            inst: peer.public.instance_id.clone(),
+            name: "peer".into(),
+            seq: 1,
+            ts: crate::mesh::protocol::now(),
+            ep: vec!["127.0.0.1:1".into()],
+            caps: vec![RELAY_CAPABILITY.into()],
+            repos: vec![b.repository.id.clone()],
+            ver: "test".into(),
+            rt: "00000000000000aa".into(),
+        };
+        assert!(b.registry.observe(
+            &adv,
+            peer.public.node_id.clone(),
+            TrustState::Observed,
+            crate::mesh::registry::MeshSource::Rendezvous,
+            "test",
+            serde_json::Value::Null,
+        ));
+        let targets = b.targets();
+        assert!(
+            targets
+                .iter()
+                .any(|t| t.endpoints.iter().any(|e| e.starts_with("relay:"))),
+            "{:?}",
+            targets.iter().map(|t| &t.id).collect::<Vec<_>>()
         );
     }
 }

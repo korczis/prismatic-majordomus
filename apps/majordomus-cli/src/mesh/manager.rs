@@ -20,7 +20,12 @@ use serde::{Deserialize, Serialize};
 use super::broadcast::BroadcastProvider;
 use super::config::{BroadcastMode, MeshConfig, TrustConfig};
 use super::cooperation::{Cooperation, CooperationStatus};
+use super::hub_relay::{
+    RelayAck, RelayHub, RelayHubStatus, RelayPollAnswer, RelayRefusal, RelayRefusalCode, RelaySend,
+    RelaySendAnswer,
+};
 use super::identity::{NodeIdentity, PublicIdentity};
+use super::link::Signed;
 use super::multicast::MulticastProvider;
 use super::protocol::{self, Refusal};
 use super::provider::{Beacon, MeshProvider, Observation, ProviderContext, ProviderStatus};
@@ -127,6 +132,10 @@ pub struct MeshStatus {
     /// When the mesh started, RFC 3339.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_at: Option<String>,
+    /// The relay this node holds for the runtimes that poll it, while the mesh is active
+    /// (I3189).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay: Option<RelayHubStatus>,
 }
 
 struct Active {
@@ -165,6 +174,9 @@ pub struct MeshRuntime {
     /// its key ([`Reopen`]); set by the server that activated it, cleared by
     /// [`MeshRuntime::stop`].
     reopen: Mutex<Option<Reopen>>,
+    /// The relay this node holds for the trusted runtimes that poll it (I3189): every node is
+    /// one, and it serves only while the mesh is active, to the keys the declaration lists.
+    relay: Arc<RelayHub>,
 }
 
 impl Default for MeshRuntime {
@@ -187,6 +199,7 @@ impl MeshRuntime {
             cooperation_reason: Mutex::new(None),
             decided: AtomicBool::new(false),
             reopen: Mutex::new(None),
+            relay: Arc::new(RelayHub::new()),
         }
     }
 
@@ -753,6 +766,7 @@ impl MeshRuntime {
                     tallies: Tallies::default(),
                     refusals: Refusals::default(),
                     started_at: Some(active.started_at.clone()),
+                    relay: None,
                 }
             }
             None => MeshStatus {
@@ -765,11 +779,75 @@ impl MeshRuntime {
                 tallies: Tallies::default(),
                 refusals: Refusals::default(),
                 started_at: None,
+                relay: None,
             },
         };
+        let active = state.is_some();
+        drop(state);
+        if active {
+            status.relay = Some(self.relay.status());
+        }
         status.tallies = self.registry.tallies();
         status.refusals = self.refusals.snapshot();
         status
+    }
+
+    /// Advertise `cap`, or stop, from this node's next envelope on ([`Beacon::set_cap`]). Does
+    /// nothing while the mesh is not active.
+    pub fn set_capability(&self, cap: &str, on: bool) {
+        if let Some(active) = self.state.lock().expect("mesh state").as_ref() {
+            active.beacon.set_cap(cap, on);
+        }
+    }
+
+    /// The keys this node's relay serves: the declaration's `trust.allow`, while the mesh is
+    /// active; `None` when it is not, and the relay serves nobody.
+    fn relay_allow(&self) -> Option<Vec<String>> {
+        self.state
+            .lock()
+            .expect("mesh state")
+            .as_ref()
+            .map(|active| active.trust.allow.clone())
+    }
+
+    fn relay_inactive() -> RelayRefusal {
+        RelayRefusal::new(
+            RelayRefusalCode::NotActive,
+            "the mesh is not active on this node, and its relay serves nobody",
+        )
+    }
+
+    /// Carry a frame to the runtime it names, through this node's relay (`mesh.relay.send`).
+    pub fn relay_send(&self, request: &RelaySend) -> RelaySendAnswer {
+        match self.relay_allow() {
+            Some(allow) => self.relay.send(request, &allow),
+            None => RelaySendAnswer {
+                reply: None,
+                refusal: Some(Self::relay_inactive()),
+            },
+        }
+    }
+
+    /// Answer a runtime's poll of its mailbox at this node's relay (`mesh.relay.poll`).
+    pub fn relay_poll(&self, poll: &Signed) -> RelayPollAnswer {
+        match self.relay_allow() {
+            Some(allow) => self.relay.poll(poll, &allow),
+            None => RelayPollAnswer {
+                frames: Vec::new(),
+                refusal: Some(Self::relay_inactive()),
+            },
+        }
+    }
+
+    /// Hand a runtime's reply to the sender waiting on it (`mesh.relay.answer`).
+    pub fn relay_answer(&self, answer: &Signed) -> RelayAck {
+        match self.relay_allow() {
+            Some(allow) => self.relay.answer(answer, &allow),
+            None => RelayAck {
+                accepted: false,
+                refusal: Some(Self::relay_inactive()),
+            },
+        }
     }
 
     /// Every observed node, in the registry's canonical node-id order.
@@ -985,6 +1063,35 @@ mod tests {
     use crate::mesh::config::{MeshConfig, MulticastConfig};
     use crate::mesh::identity::NodeIdentity;
     use crate::mesh::protocol::advertise;
+
+    /// A node whose mesh is not active relays nothing and says why; its capabilities are not
+    /// changed by a relay that comes and goes (I3189).
+    #[test]
+    fn an_inactive_mesh_relays_nothing_and_says_so() {
+        let mesh = MeshRuntime::new();
+        mesh.set_capability("relay", true);
+        let signed = Signed {
+            body: serde_json::json!({}),
+            sig: String::new(),
+        };
+        let send = mesh.relay_send(&RelaySend {
+            from: String::new(),
+            to: String::new(),
+            path: String::new(),
+            message: signed.clone(),
+        });
+        assert_eq!(send.refusal.unwrap().code, RelayRefusalCode::NotActive);
+        assert!(send.reply.is_none());
+        let poll = mesh.relay_poll(&signed);
+        assert_eq!(poll.refusal.unwrap().code, RelayRefusalCode::NotActive);
+        let ack = mesh.relay_answer(&signed);
+        assert!(!ack.accepted);
+        assert_eq!(ack.refusal.unwrap().code, RelayRefusalCode::NotActive);
+        assert!(
+            mesh.status().relay.is_none(),
+            "an inactive mesh shows no relay"
+        );
+    }
 
     fn identity_in(dir: &tempfile::TempDir, name: &str) -> NodeIdentity {
         NodeIdentity::load_or_create(&dir.path().join(name)).unwrap()

@@ -117,7 +117,24 @@ expect_exit 10 env MJ_ROOT="$F" "$GATE"
 expect_grep 'mesh-check: FAIL \.ai/repo/ci/mesh-event-fields\.yaml is missing'
 restore
 
+# ---------------------------------------------------------------- 7. a relay that signs
+# The same gate holds the relay to carrying frames its senders signed (I3189, rule
+# project.a-relay-carries-what-it-cannot-forge): a hub that called the link module's sign,
+# or signed with its node key anywhere but sign_relay, could speak for any machine it relays.
+RELAY="apps/majordomus-cli/src/mesh/hub_relay.rs"
+cp "$F/$RELAY" "$T/relay.rs.orig"
+{ printf 'fn forged(i: &NodeIdentity) -> Signed { sign(i, Domain::Welcome, serde_json::json!({})) }\n'; cat "$T/relay.rs.orig"; } > "$F/$RELAY"
+expect_exit 10 env MJ_ROOT="$F" "$GATE"
+expect_grep "mesh-check: FAIL $RELAY calls the link module's sign"
+{ printf 'fn twice(i: &NodeIdentity) -> String { i.sign(b"x") }\n'; cat "$T/relay.rs.orig"; } > "$F/$RELAY"
+expect_exit 10 env MJ_ROOT="$F" "$GATE"
+expect_grep "mesh-check: FAIL $RELAY signs with a node key 2 time"
+rm -f "$F/$RELAY"
+expect_exit 10 env MJ_ROOT="$F" "$GATE"
+expect_grep "mesh-check: FAIL $RELAY is missing"
+cp "$T/relay.rs.orig" "$F/$RELAY"
+
 # and the copy, restored, is the tree it accepted at the start
 expect_exit 0 env MJ_ROOT="$F" "$GATE"
 
-echo "    an EventBody field nobody listed, or a list entry nothing carries, fails the mesh check"
+echo "    an EventBody field nobody listed, a list entry nothing carries, or a relay that signs, fails the mesh check"

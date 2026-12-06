@@ -5,7 +5,7 @@
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 37.
+Stability: experimental. Capabilities: 40.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -678,6 +678,71 @@ Present one signed envelope; it is verified exactly as a datagram — bounds, st
 signature — before anything is recorded. |
 
 Output: `RegisterAnswer`.
+
+## `mesh.relay.answer` — Reply to a frame this relay carried
+
+The polling runtime's reply to a relayed frame — its signed welcome or sync answer, or its refusal — signed under the relay's answer domain and handed to the sender waiting on it (I3189). Refused when the key is unlisted, the signature or clock does not hold, the reply exceeds the link bound or the relay's budget, or the relay waits on no such frame for that runtime. Changes this process's relay only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| HTTP | `POST /api/v1/mesh/relay/answer` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, cooperation, relay |
+
+| input | type | required | description |
+|---|---|---|---|
+| `body` | object | yes | The message. |
+| `sig` | string | yes | Hex Ed25519 over the domain and the canonical JSON of `body`. |
+
+Output: `RelayAck`.
+
+## `mesh.relay.poll` — Poll a runtime's mailbox at this relay
+
+A runtime nobody can dial asks this node's relay for the frames waiting for it, signed under the relay's poll domain with a fresh timestamp and a single-use nonce, and is answered with them or after a bounded wait with none (I3189). Opens the runtime's mailbox on its first poll within the relay's bounds — a runtime that says it cannot be dialed is served before one that can — and refuses an unlisted key, a bad signature, a stale clock or a replayed nonce. Changes this process's relay only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| HTTP | `POST /api/v1/mesh/relay/poll` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, cooperation, relay |
+
+| input | type | required | description |
+|---|---|---|---|
+| `body` | object | yes | The message. |
+| `sig` | string | yes | Hex Ed25519 over the domain and the canonical JSON of `body`. |
+
+Output: `RelayPollAnswer`.
+
+## `mesh.relay.send` — Carry a link frame to a runtime through this relay
+
+A dialer's link message — a hello or a sync round — for a runtime that polls this node's relay, waited on until that runtime replies (I3189). Admitted only from a key the declaration's trust.allow lists, proved by the message's own end-to-end signature; refused, typed, when malformed, mis-signed, from an unlisted key, for a runtime with no mailbox here, past a bound (the bound named, with a time to retry), or unanswered within the wait. The reply is the answerer's, carried unopened: the relay signs nothing and can forge nothing. Changes this process's relay only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| HTTP | `POST /api/v1/mesh/relay/send` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, cooperation, relay |
+
+| input | type | required | description |
+|---|---|---|---|
+| `from` | string | yes | The sender's public key (hex): the key that signed `message`. |
+| `to` | string | yes | The runtime key (`<node>-<runtime>`) of the runtime the frame is for. |
+| `path` | string | yes | The link route the message belongs to: the hello's or the sync's. |
+| `message` | Signed | yes | The link message, signed by `from`. |
+
+Output: `RelaySendAnswer`.
 
 ## `mesh.release` — Release a claim
 

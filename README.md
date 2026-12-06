@@ -452,8 +452,11 @@ repository commits an enabled `mesh` declaration** with the keys to trust, so th
 posture — nothing leaves the machine — holds until a person decides otherwise. This
 repository's declaration also lists one public hub over TLS: the server on Gigalixir at
 `https://prismatic-majordomus.gigalixirapp.com`, whose key is a platform secret. Two machines
-with no path between them meet through it. It is optional, and the mesh works without it
-([`docs/MESH.md`](docs/MESH.md), "The hosted hub").
+with no path between them meet through it, and link through its **relay**: each polls it over
+HTTPS, and it carries their link frames, signed end to end by their own keys, so it can forge
+none of them and admits only keys the declaration trusts; `mesh peers` says `via relay` for such
+a link. It is optional, and the mesh works without it ([`docs/MESH.md`](docs/MESH.md), "The
+hosted hub" and "The relay").
 
 ```mermaid
 flowchart LR
