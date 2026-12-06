@@ -473,7 +473,7 @@
     {%- set mesh_f = [f for f in by_weight if f.id == "mesh" and f.status == "stable"] %}
     <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
       {%- if mesh_f | length %}
-      <a href="{{ base }}{{ mesh_f[0].route }}" data-feature="mesh" class="text-fg-brand hover:underline">{{ mesh_f[0].short_title }}, the feature &rarr;</a>
+      <a href="{{ base }}{{ mesh_f[0].route }}#which-situation-is-yours" data-feature="mesh" class="text-fg-brand hover:underline">On another machine: what connects, and how to check &rarr;</a>
       {%- endif %}
       <a href="{{ get_url(path="/docs/mesh/", trailing_slash=true) }}" data-mesh-doc="mesh" class="text-fg-brand hover:underline">How the mesh works &rarr;</a>
       <a href="{{ get_url(path="/docs/distribution/", trailing_slash=true) }}" data-mesh-doc="distribution" class="text-fg-brand hover:underline">Self-update, and what it checks &rarr;</a>
