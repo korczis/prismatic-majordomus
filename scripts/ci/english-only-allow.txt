@@ -22,6 +22,8 @@ name Čeština
 fixture test/cases/3590_the_site_is_derived_in_every_language.sh the case seeds a translation memory with Czech segments to prove the derived copy carries them, which requires writing that language
 fixture test/cases/3728_an_unkeyed_memory_entry_is_refused.sh the case seeds a Czech translation memory entry to prove site-check refuses an entry rekey would still move, which requires writing that language
 fixture test/cases/3731_a_number_in_a_segment_is_a_placeholder.sh the case seeds Czech translation memory entries to prove a commit, version or date that is a whole element is keyed as a placeholder and that rekey moves an old entry, which requires writing that language
+fixture scripts/ci/homepage-check the story check holds the Czech homepage to the labels a Czech reader clicks and the Czech comparison to its sentence that no recall comparison was run, which requires writing those strings in Czech
+fixture test/cases/5062_the_homepage_opens_the_recorded_handover.sh the case builds a Czech homepage and comparison page with the strings homepage-check's story check reads, to prove each Czech label and sentence is held, which requires writing that language
 
 fixture apps/majordomus-cli/src/capability/model.rs a doctest proving a capability identity's local part is opaque bytes and not an ASCII identifier
 fixture apps/majordomus-cli/src/cockpit/html.rs a doctest proving the HTML escaper passes multi-byte text through unchanged
@@ -83,6 +85,8 @@ translation site/content-src/uspora-se-meri-netvrdi.md cs the Czech translation 
 translation site/content/uspora-se-meri-netvrdi.md cs the generated projection of the Czech translation above
 translation site/content-src/pristani-se-posuzuje-tam-kam-pristava.md cs the Czech translation of a-landing-is-judged-where-it-lands.md, on how a landing is decided against the master it lands on, written for Czech readers with the same facts and published beside it
 translation site/content/pristani-se-posuzuje-tam-kam-pristava.md cs the generated projection of the Czech translation above
+translation site/content-src/majordomus-a-ncm.md cs the Czech translation of majordomus-vs-ncm.md, on what NCM and Majordomus each keep and what has not been compared, written for Czech readers with the same facts and published beside it
+translation site/content/majordomus-a-ncm.md cs the generated projection of the Czech translation above
 fixture campaigns/majordomus-idd-completion-prompt-pack/README.md an operator brief kept byte for byte as provenance (campaigns/README.md, scripts/ci/campaigns-check): its Czech opening is the owner's words on its date, and rewriting it would forge the record
 fixture campaigns/majordomus-release-15min-pack/README.md an operator brief kept byte for byte as provenance (campaigns/README.md, scripts/ci/campaigns-check): it quotes the owner in Czech, and rewriting it would forge the record
 

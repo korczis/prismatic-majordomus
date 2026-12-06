@@ -27097,6 +27097,16 @@
             "test/cases/333_homepage_narrative.sh",
             ".ai/repo/rules/project/homepage-tells-a-declared-story.v2.md"
           ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:5062_the_homepage_opens_the_recorded_handover",
+          "path": "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5062_the_homepage_opens_the_recorded_handover.sh",
+            ".ai/repo/rules/project/homepage-tells-a-declared-story.v2.md"
+          ]
         }
       ],
       "mechanisms": [

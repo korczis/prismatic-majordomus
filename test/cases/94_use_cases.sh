@@ -361,6 +361,21 @@ for u in $KEEP; do
     || { echo "    the site shows $u without the scenario it runs"; jq --arg u "$u" '.use_cases[] | select(.id == $u) | {maturity, scenario}' "$CAT"; exit 1; }
 done
 
+# --- the handover panel (I5085) is the recorded run of the use case site/data/handover-panel.toml
+#     names: every exit it shows is that run's, and the homepage's lifecycle demo (terminal.json)
+#     leaves the declared positive control out, so the control shows on the use case's page alone
+HP="$T/site-data/handover-panel.json"
+expect_file "$HP" || { echo "    the generator wrote no handover-panel.json"; exit 1; }
+jq -e --slurpfile cat "$CAT" '.use_case.id as $u
+       | ($cat[0].use_cases[] | select(.id == $u) | .evidence.steps | map({key: .id, value: .exit}) | from_entries) as $ev
+       | (.steps | length) == 3 and (.control.runs | length) > 0
+         and all(.steps[].runs[], .control.runs[]; .exit == $ev[.id])' "$HP" >/dev/null \
+  || { echo "    handover-panel.json does not show the exits the recorded run has"; jq -c '[.steps[].runs[], .control.runs[]] | map({id, exit})' "$HP"; exit 1; }
+jq -e --slurpfile hp "$HP" '$hp[0].use_case.id as $u | [ $hp[0].control.runs[] | [.command, .output] ] as $ctl
+       | [ (.walkthrough[], .refusals[]) | select(.use_case == $u) | [.command, .output] as $r
+           | select(any($ctl[]; . == $r)) ] | length == 0' "$T/site-data/terminal.json" >/dev/null \
+  || { echo "    the lifecycle demo shows a step of the declared positive control"; exit 1; }
+
 # --- every reference the migrated catalogue of this tree makes resolves, and its scenarios run:
 #     the repository's own use cases against its own tool (dogfooding), one of them at least
 ( cd "$ROOT" && expect_exit 0 "$MJ" usecase validate && expect_grep 'usecase validate: 0 failure' ) || exit 1

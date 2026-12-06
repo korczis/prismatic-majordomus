@@ -11,7 +11,7 @@ depends_on: [project.navigation-is-declared-once@1, project.derived-once@1]
 tags: [web, homepage, navigation, projections, documentation]
 
 x-majordomus:
-  tests: [scripts/ci/homepage-check, test/cases/333_homepage_narrative.sh]
+  tests: [scripts/ci/homepage-check, test/cases/333_homepage_narrative.sh, test/cases/5062_the_homepage_opens_the_recorded_handover.sh]
 ---
 
 # Rationale
