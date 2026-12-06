@@ -28693,6 +28693,16 @@
       "routes": [
         {
           "via": "rule",
+          "test": "crate:integration_executor",
+          "path": "apps/majordomus-cli/tests/integration_executor.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/integration_executor.rs",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
           "test": "suite:2999_delivery_is_expedited_only_where_the_rule_says",
           "path": "test/cases/2999_delivery_is_expedited_only_where_the_rule_says.sh",
           "category": "e2e",
@@ -30921,7 +30931,6 @@
     "crate:integration_across_machines",
     "crate:integration_cleanup_read",
     "crate:integration_dry_run_proof",
-    "crate:integration_executor",
     "crate:integration_merged_branches",
     "crate:integration_record_reopen",
     "crate:integration_refresh_trail",

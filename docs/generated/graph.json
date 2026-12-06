@@ -69169,7 +69169,7 @@
             "landing-survives-any-session#one-executor"
           ],
           "slug": "the-executor-lands-every-green-head",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-05",
           "validation": [
             "bin/majordomus plan validate",
             "env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- integration::",
@@ -106527,7 +106527,7 @@
         "facts": {
           "class": "blocking",
           "depends_on": [
-            "project.the-cooperation-model-is-the-owners-word@4"
+            "project.the-cooperation-model-is-the-owners-word@5"
           ],
           "tags": [
             "ci",
@@ -108497,11 +108497,11 @@
         }
       },
       {
-        "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "kind": "rule",
-        "label": "project.the-cooperation-model-is-the-owners-word@4",
-        "summary": "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current",
-        "route": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-4",
+        "label": "project.the-cooperation-model-is-the-owners-word@5",
+        "summary": "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current",
+        "route": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-5",
         "source": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
         "status": "active",
         "facts": {
@@ -108603,7 +108603,7 @@
         "facts": {
           "class": "blocking",
           "depends_on": [
-            "project.the-cooperation-model-is-the-owners-word@4",
+            "project.the-cooperation-model-is-the-owners-word@5",
             "project.an-expedited-landing-is-the-owners-word@1",
             "project.mesh-cooperation-is-authenticated@2",
             "project.an-exclusive-claim-lives-by-its-holders-progress@1",
@@ -132290,7 +132290,7 @@
       },
       {
         "source": "majordomus://adr/adr-0167",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "kind": "put_in_force"
       },
       {
@@ -135485,7 +135485,7 @@
       },
       {
         "source": "majordomus://adr/adr-0246",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "kind": "put_in_force"
       },
       {
@@ -167250,7 +167250,7 @@
       },
       {
         "source": "majordomus://rule/project.a-push-runs-what-ci-would-find-first@3",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "kind": "depends_on"
       },
       {
@@ -168379,32 +168379,32 @@
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "kind:rule",
         "kind": "is_a"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "majordomus://rule/project.an-exclusive-claim-lives-by-its-holders-progress@1",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "majordomus://rule/project.an-expedited-landing-is-the-owners-word@1",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "majordomus://rule/project.integration-follows-the-current-master@3",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "source": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "target": "majordomus://rule/project.work-is-claimed-before-it-is-built@1",
         "kind": "depends_on"
       },
@@ -168520,7 +168520,7 @@
       },
       {
         "source": "majordomus://rule/project.the-mesh-decides-by-consensus@1",
-        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
+        "target": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
         "kind": "depends_on"
       },
       {
