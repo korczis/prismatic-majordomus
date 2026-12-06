@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 173,
+      "count": 174,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 173
+      "count": 174
     },
     {
       "kind": "application",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1426
+      "count": 1428
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 242
+      "count": 243
     },
     {
       "kind": "mesh-declaration",
@@ -7661,6 +7661,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0234/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
         }
       ]
     },
@@ -12761,7 +12768,7 @@
       "slug": "adr-0202",
       "cockpit": "/cockpit/objects/adr/adr-0202",
       "title": "The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -12853,7 +12860,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12862,7 +12877,7 @@
       "slug": "adr-0203",
       "cockpit": "/cockpit/objects/adr/adr-0203",
       "title": "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -12926,7 +12941,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12935,7 +12958,7 @@
       "slug": "adr-0204",
       "cockpit": "/cockpit/objects/adr/adr-0204",
       "title": "The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -13005,6 +13028,13 @@
           "label": "adr-0220",
           "kind": "adr",
           "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
           "external": false
         }
       ]
@@ -15388,6 +15418,73 @@
           "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
           "kind": "test",
           "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0251",
+      "identity": "adr-0251",
+      "slug": "adr-0251",
+      "cockpit": "/cockpit/objects/adr/adr-0251",
+      "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "mesh-runtime",
+        "browser"
+      ],
+      "source": ".ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0202",
+          "kind": "adr",
+          "route": "/adrs/adr-0202/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0203",
+          "kind": "adr",
+          "route": "/adrs/adr-0203/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0204",
+          "kind": "adr",
+          "route": "/adrs/adr-0204/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5097",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "owner-accepts-the-connectivity-decisions-2026-12-05",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "mesh-connectivity",
+          "kind": "milestone",
+          "route": "/plan/",
           "external": false
         }
       ],

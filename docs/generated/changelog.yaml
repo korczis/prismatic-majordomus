@@ -14067,19 +14067,19 @@ sections:
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0204
         title: "The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0203
         title: "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0202
         title: "The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
