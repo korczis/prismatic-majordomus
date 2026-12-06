@@ -362,6 +362,12 @@
       "route": "/docs/monitor/"
     },
     {
+      "path": "TUI.md",
+      "audience": "everyone, operators, contributors",
+      "summary": "the terminal surface (ADR 0245): `majordomus mesh top` drawn with ratatui on crossterm, coloured from the design tokens, composed of components declared in one registry, its keys and screens, and the transcript format a chat or the site prints",
+      "route": "/docs/tui/"
+    },
+    {
       "path": "BLACKBOARD.md",
       "audience": "everyone, operators, agents",
       "summary": "the peer blackboard: who works on what across every checkout's board and every linked machine, one projection of the board, the mesh journal and the monitor — workers keyed by explicit identifiers, the claims that meet, the reviews and handovers that wait, and what could not be read",

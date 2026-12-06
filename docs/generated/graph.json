@@ -4288,6 +4288,14 @@
         "external": true
       },
       {
+        "id": "file:scripts/ci/crate-boundary",
+        "kind": "file",
+        "label": "crate-boundary",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/ci/crate-boundary",
+        "external": true
+      },
+      {
         "id": "file:scripts/ci/design-check",
         "kind": "file",
         "label": "design-check",
@@ -10112,11 +10120,14 @@
         "facts": {
           "date": "2026-12-05",
           "related": [
+            "file:.ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md",
             "file:.ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
             "file:.ai/repo/project/issues/I5042.yaml",
             "file:.ai/repo/skills/mesh-monitor/SKILL.md",
             "file:apps/majordomus-cli/src/mesh/top/mod.rs",
             "file:apps/majordomus-cli/src/commands/mesh_top.rs",
+            "file:docs/TUI.md",
+            "file:scripts/ci/crate-boundary",
             "test:apps/majordomus-cli/tests/mesh_top.rs"
           ],
           "tags": [
@@ -18190,6 +18201,14 @@
         "summary": "How Majordomus derives its surfaces — one typed reality, many projections",
         "route": "/cockpit/objects/document/docs-surfaces-md",
         "source": "docs/SURFACES.md"
+      },
+      {
+        "id": "majordomus://document/docs/TUI.md",
+        "kind": "document",
+        "label": "docs/TUI.md",
+        "summary": "The terminal surface",
+        "route": "/cockpit/objects/document/docs-tui-md",
+        "source": "docs/TUI.md"
       },
       {
         "id": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -90118,6 +90137,7 @@
             "A layout script changes which panels the grid shows and where, with no build",
             "A layout script that fails or asks for more than the page holds leaves the page exactly its size and says why"
           ],
+          "cancelled": true,
           "created_at": "2026-12-04",
           "current_state": "The layout of mesh top (I4993) is Rust code in apps/majordomus-cli/src/mesh/top/layout.rs; no scripted capability exists yet.",
           "depends_on": [
@@ -90142,6 +90162,7 @@
           ],
           "serves": [],
           "slug": "the-mesh-top-layout-is-a-script",
+          "updated_at": "2026-12-05",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top::layout"
           ]
@@ -90359,8 +90380,7 @@
           "slug": "tui-views-derive-from-output-schemas",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
-          ],
-          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: derived, inferred, generic and realtime, not hand-drawn per screen."
+          ]
         }
       },
       {
@@ -90398,8 +90418,7 @@
           "slug": "the-terminal-is-an-enforced-projection",
           "validation": [
             "majordomus generate --check"
-          ],
-          "why": "The owner's intent the-majordomus-tui-is-a-derived-surface: enforced via .ai, always current."
+          ]
         }
       },
       {
@@ -135572,8 +135591,23 @@
       },
       {
         "source": "majordomus://adr/adr-0245",
+        "target": "file:scripts/ci/crate-boundary",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
         "target": "kind:adr",
         "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "majordomus://adr/adr-0032",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0245",
+        "target": "majordomus://document/docs/TUI.md",
+        "kind": "put_in_force"
       },
       {
         "source": "majordomus://adr/adr-0245",
@@ -142082,6 +142116,11 @@
       },
       {
         "source": "majordomus://document/docs/SURFACES.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/TUI.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -177402,8 +177441,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4778,
-      "edges": 10785,
+      "nodes": 4780,
+      "edges": 10789,
       "acyclic": false,
       "truncated": false
     }

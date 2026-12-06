@@ -645,7 +645,7 @@ gates:
     job: structure
     lane: feedback
     runs: scripts/ci/crate-boundary
-    summary: the Rust crate declares only dependencies that were argued for, and links no async runtime, HTTP client, CDP client or TLS stack but rustls over ring (ADR 0032, amended by ADR 0220)
+    summary: the Rust crate declares only dependencies that were argued for, and links no HTTP client, CDP client, async runtime but tokio and mio, or TLS stack but rustls over ring (ADR 0032, amended by ADR 0220)
 
   # The one structural gate that reads the remote. It needs a token (issues:read) and says
   # so rather than passing when it has none: a projection gate that skips quietly is the

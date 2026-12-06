@@ -126,7 +126,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 363
+      "count": 364
     },
     {
       "kind": "domain",
@@ -2130,6 +2130,13 @@
           "label": "adr-0212",
           "kind": "adr",
           "route": "/adrs/adr-0212/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0245",
+          "kind": "adr",
+          "route": "/adrs/adr-0245/",
           "external": false
         }
       ]
@@ -15355,6 +15362,27 @@
           "kind": "file",
           "route": null,
           "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "scripts/ci/crate-boundary",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0032",
+          "kind": "adr",
+          "route": "/adrs/adr-0032/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/TUI.md",
+          "kind": "document",
+          "route": null,
+          "external": false
         },
         {
           "edge": "put_in_force",

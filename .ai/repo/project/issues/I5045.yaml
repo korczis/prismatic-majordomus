@@ -6,7 +6,7 @@ priority: p2
 profile: implementation
 parallel_safe: true
 objective: "Declare Projection::Tui so that every capability states whether the terminal draws it, and enforce the surface with the rules tui-is-a-projection, tui-screens-are-snapshotted and tui-palette-is-the-design and a tui-check gate in .ai/repo/ci/gates.yaml."
-why: "The owner's intent the-majordomus-tui-is-a-derived-surface: enforced via .ai, always current."
+why: "The owner's intent the-majordomus-tui-is-a-derived-surface: enforced via .ai, always current. Owner order relayed through p3's session, 2026-12-05 ~03:55Z (verbatim): \"celou telemtrii pro tento \"/dashboard\" by melo byt snadne za levno posbirat z majordomus mesh dashboard, temer za nula a v konstantnim case, mel by to byt simple infered / derived / dynamic / generic surface, exposed to api / mcp / ui / cli / tui / gui / web /app / enforced documented enforced via .ai\". The general rule that a read makes no shell-out of its own is owned by I5057; this issue enforces the terminal's projection, snapshots and palette."
 current_state: "Nothing refuses a screen without a snapshot or a colour that is not a design token."
 desired_state: "majordomus generate projects the terminal like every other surface; the gate refuses an unsnapshotted screen and a literal colour."
 scope:

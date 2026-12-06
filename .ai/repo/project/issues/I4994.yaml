@@ -28,3 +28,6 @@ depends_on:
   - I4993
 serves: []
 created_at: 2026-12-04
+updated_at: 2026-12-05
+cancelled: true
+completion: "Cancelled 2026-12-05 as superseded by I5043: ADR 0245 deleted layout.rs and made the panels, screens and keys one declared registry (spec.rs), and I5043 lets a Rhai script of the layer declare screens and panels against that registry, which is this issue's layout script and more."

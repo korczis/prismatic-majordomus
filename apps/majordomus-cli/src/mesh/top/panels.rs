@@ -1,6 +1,7 @@
 //! The panels of `mesh top`: each a title and lines of plain text drawn from the
 //! [`Overview`], cut to the inner width it is given. A panel's key (`1`–`9`, `0`, `k`, `n`,
-//! `h`, `b`) is in its title and zooms it to the whole page.
+//! `h`, `b`) is in its title and zooms it to the whole page; the registry of panels is
+//! [`super::spec`].
 
 use std::collections::BTreeMap;
 
@@ -9,24 +10,6 @@ use serde_json::Value;
 use super::draw::{ago, bar, cells, clip, columns, gauge, ljust, rjust, short, spark};
 use super::model::DISK_FLOOR_G;
 use super::model::{count, items, list, minute, most_common, obj, text, Overview, Severity};
-
-/// The panels, by key, in the order the help names them.
-pub const KEYS: [(char, &str); 14] = [
-    ('1', "machines"),
-    ('2', "health"),
-    ('3', "network"),
-    ('4', "trends"),
-    ('5', "sessions"),
-    ('6', "cooperation"),
-    ('7', "github"),
-    ('8', "work"),
-    ('9', "signals"),
-    ('0', "sparklines"),
-    ('k', "coordination"),
-    ('n', "now"),
-    ('h', "changes"),
-    ('b', "blackboard"),
-];
 
 /// How WORK IN FLIGHT is ordered.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -940,8 +923,9 @@ fn blackboard(m: &Overview, iw: usize) -> (String, Vec<String>) {
     )
 }
 
-/// The page's first lines: the verdict, the time and the tiles of the counts that matter.
-pub fn header(m: &Overview, w: usize, tags: &[String]) -> Vec<String> {
+/// The header's two lines, `inner` cells each: the verdict and the time, then the tiles of
+/// the counts that matter. The frame around them is the renderer's.
+pub fn header_lines(m: &Overview, inner: usize, tags: &[String]) -> [String; 2] {
     let status = obj(&m.sources.status);
     let provs: Vec<String> = status
         .get("providers")
@@ -1043,7 +1027,6 @@ pub fn header(m: &Overview, w: usize, tags: &[String]) -> Vec<String> {
             m.rate().map_or_else(|| "—".to_string(), short),
         ),
     ];
-    let inner = w.saturating_sub(2);
     let mut l2 = String::new();
     for (k, v) in tiles {
         let part = format!("{}{k} {v}", if l2.is_empty() { " " } else { " │ " });
@@ -1055,38 +1038,11 @@ pub fn header(m: &Overview, w: usize, tags: &[String]) -> Vec<String> {
     if cells(&l1) + cells(&l1r) <= inner {
         l1 = format!("{}{l1r}", ljust(&l1, inner - cells(&l1r)));
     }
-    vec![
-        format!("╔{}╗", "═".repeat(inner)),
-        format!("║{}║", super::draw::fit(&clip(&l1, inner), inner)),
-        format!("║{}║", super::draw::fit(&l2, inner)),
-        format!("╚{}╝", "═".repeat(inner)),
+    [
+        super::draw::fit(&clip(&l1, inner), inner),
+        super::draw::fit(&l2, inner),
     ]
 }
-
-/// What `?` shows.
-pub const HELP: [&str; 21] = [
-    "1-9, 0   zoom a panel to the whole screen (its key is in its title); again to return",
-    "n h b k  zoom NOW, CHANGES, BLACKBOARD, COORDINATION",
-    "g, Esc   back to the grid",
-    "r        refresh now",
-    "p        pause / resume the automatic refresh",
-    "c        colours on / off",
-    "f        filter WORK by host, cycling through the machines and back to all",
-    "s        sort WORK: attention (! blocked, ~ stalled on claims), freshness, host, client",
-    "?        this help",
-    "q        quit",
-    "",
-    "Health: ■ critical (a workflow's newest master run failed, conflicted claims, disk < 10",
-    "GiB, load > 2.5x cores), ▲ degraded (disk < 35 GiB, load > 1.2x cores, memory >= 90%, a",
-    "machine with no present runtime, a probe that failed, a blocked session, sessions sitting",
-    "on claims for 30 min, a silent source, an incomplete blackboard, master still for 3 h),",
-    "· info (expired or superseded runtimes, releases older than the last tag, suspended",
-    "claims, task sessions idle for a day).",
-    "",
-    "Sources: majordomus mesh peers/nodes/status/state, monitor and blackboard, gh, git,",
-    "tailscale, this machine's counters, and a batch-mode ssh probe of every online machine.",
-    "The page is `majordomus mesh top`; its model is the capability mesh.overview.",
-];
 
 #[cfg(test)]
 mod tests {
@@ -1113,7 +1069,6 @@ mod tests {
         assert_eq!(warning_name("x"), "x");
         assert_eq!(Sort::Client.next(), Sort::Attention);
         assert_eq!(Sort::Fresh.name(), "fresh");
-        assert_eq!(HELP.len(), 21);
     }
 
     #[test]
@@ -1241,8 +1196,8 @@ mod tests {
         assert!(p.contains("⚠ tailnet offline"), "{p}");
         assert!(p.contains("⚠ no probe"), "{p}");
         // a header too narrow for its tiles keeps the ones that fit
-        let h = header(&m, 60, &["PAUSED".into()]);
-        assert!(h.iter().all(|l| crate::environment::text::width(l) == 60));
+        let h = header_lines(&m, 58, &["PAUSED".into()]);
+        assert!(h.iter().all(|l| crate::environment::text::width(l) == 58));
     }
 
     #[test]

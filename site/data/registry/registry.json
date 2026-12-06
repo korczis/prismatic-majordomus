@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "6589e5c06d226c3223dc0ee9e7438f04776ff4010d0c159acd8939eef94d131b",
+    "fingerprint": "4d1b80cb4f52cfec17b460458938e6411e373cb82a917d4448b766c25dda411e",
     "summary": {
-      "total": 4292,
+      "total": 4293,
       "builtin": 241,
-      "declarative": 4051,
+      "declarative": 4052,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4051
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4061
+        "implemented": 4062
       },
       "mcp_tools": 221,
-      "mcp_resources": 4109,
+      "mcp_resources": 4110,
       "http_routes": 225,
       "cli_commands": 136,
       "modules": 97,
@@ -102594,7 +102594,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 363,
+        "capabilities": 364,
         "capability_ids": []
       },
       {
@@ -103626,7 +103626,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d586c2d0c873a4e1e3e56cda7fe540fe2f727b9c6b9dc84b8bcf9085e72e6c8d",
+    "fingerprint": "adb4dd7a42baea9b40655614282555789986146019d29f2ae9419430dc078903",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103660,7 +103660,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 364,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -104193,7 +104193,7 @@
         "path": ".ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 13353,
+        "bytes": 14595,
         "tags": [
           "architecture",
           "workspace"
@@ -106487,7 +106487,7 @@
         "path": ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 4656,
+        "bytes": 5586,
         "tags": [
           "tui",
           "surface",
@@ -110862,7 +110862,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51928
+        "bytes": 52803
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -111393,7 +111393,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 156904
+        "bytes": 156903
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111447,7 +111447,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27664
+        "bytes": 27969
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -111537,7 +111537,16 @@
         "title": "How Majordomus derives its surfaces — one typed reality, many projections",
         "path": "docs/SURFACES.md",
         "source_class": "document",
-        "bytes": 82736
+        "bytes": 82784
+      },
+      {
+        "uri": "majordomus://document/docs/TUI.md",
+        "kind": "document",
+        "identity": "docs/TUI.md",
+        "title": "The terminal surface",
+        "path": "docs/TUI.md",
+        "source_class": "document",
+        "bytes": 10535
       },
       {
         "uri": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -115344,11 +115353,11 @@
         "kind": "intent",
         "identity": "the-majordomus-tui-is-a-derived-surface",
         "title": "The Majordomus TUI is a derived, generic, live surface built on the best Rust TUI libraries",
-        "description": "Owner, 2026-12-05 (session 3f4395a9, verbatim): \\\"uz je z toho konecne \\\"/dashboard\\\" skill / command / mod / app ? overene? commitnute? pushnute? integrovane? derived ? infered? dynamic? generic? another surface always up to date via .ai/ .. at je to best of the best rust tui, feel free to install best libs, do not reimplemented, it is ascii, but it shoukd have colors, gradients, be responsive, data driven, extensible, samotnej majordomus cli tui best of best - another derived infered / dynamic / generic surface, documented, enforced via .ai, documented, marketed, always up to date\\\"; and then: \\\"at je to sexy best of the best derived / infered . dybanucic / generic - best on market reponsible realtime ascii ui, tui\\\"; and: \\\"ssoucasat cli, rust, rhai, docs, ...\\\"; and: \\\"vse dokumentuj / vse popis na landing README.md / pridej grafiku, interqaktivu, enforce it via .ai / deploy asap\\\"; and: \\\"tohle musi byt realtime, mit tbs, proste si nastuduj nejlepsi ui/ux/dx patterns for ascii tui a udelej to komponetne, dokumentovane, infered, derived, dynamic, generic, datadriven, rhai, integrated and deployed asap\\\"\\n\\nWhat must become true: the Majordomus CLI has a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP. It is built on established libraries (ratatui, crossterm and a gradient crate) instead of a hand-rolled terminal layer. It is coloured with gradients from the shared design tokens, responsive to any terminal size, and data-driven and extensible through a declarative registry of screens and panels derived from the capability registry. It is realtime: it updates from the same event stream /ui uses, not from a minute poll, with a frame budget and no flicker. It is measurably best in class against the leading TUIs (btop, bottom, k9s, lazygit, gitui, yazi), with acceptance criteria for start time, idle CPU, input latency, frame time, small-terminal behaviour, colour depths, help, filter and palette, each checked by a test or benchmark. It is built from components (each panel and screen a component with its own state, events and render, composed by a registry) and navigated by tabs, one tab per screen, derived from the registry, with the best UI/UX/DX patterns of the leading TUIs (context help, command palette, filter, zoom, mouse). The mesh page (`majordomus mesh top`, PR #3427) is its first screen. It is part of the CLI executable, written in Rust, and extensible in Rhai: a screen or panel can be declared by a Rhai script under .ai/repo/ running in the one sandboxed engine of ADR 0069 (src/script), reading data only through capabilities and returning a declarative view the Rust side draws, so extending the TUI needs no recompiled code and no other scripting language. It is enforced by .ai rules and gates (generated projection with a --check, snapshot tests per screen, coverage of every changed line), documented (docs and the skill), presented on the landing README.md with figures rendered at build time from fixtures by the TUI's own renderer (refused by a --check gate when stale), presented on the site with an interactive page that replays real frames, every part of it documented, and always current: on master, released, deployed and verified.",
+        "description": "Owner, 2026-12-05 (session 3f4395a9, verbatim): \\\"uz je z toho konecne \\\"/dashboard\\\" skill / command / mod / app ? overene? commitnute? pushnute? integrovane? derived ? infered? dynamic? generic? another surface always up to date via .ai/ .. at je to best of the best rust tui, feel free to install best libs, do not reimplemented, it is ascii, but it shoukd have colors, gradients, be responsive, data driven, extensible, samotnej majordomus cli tui best of best - another derived infered / dynamic / generic surface, documented, enforced via .ai, documented, marketed, always up to date\\\"; and then: \\\"at je to sexy best of the best derived / infered . dybanucic / generic - best on market reponsible realtime ascii ui, tui\\\"; and: \\\"ssoucasat cli, rust, rhai, docs, ...\\\"; and: \\\"vse dokumentuj / vse popis na landing README.md / pridej grafiku, interqaktivu, enforce it via .ai / deploy asap\\\"; and: \\\"tohle musi byt realtime, mit tbs, proste si nastuduj nejlepsi ui/ux/dx patterns for ascii tui a udelej to komponetne, dokumentovane, infered, derived, dynamic, generic, datadriven, rhai, integrated and deployed asap\\\"; and, 2026-12-05 ~04:36Z: \\\"nezapomen na zaverecne /evolve\\\"; \\\"vylad to walk an extra mile\\\"; \\\"vse dokumentuj, enforce via .ai, make derived / infered / dynamic / generic\\\"; \\\"musi byt visible na majordomus.dev, pokryto testy, jinak to neexistuje\\\"; and, ~04:40Z: \\\"povoluji mio, tokio a pokrocile web servers, serde, etc, si uloz\\\"; \\\"projekt pokrocil\\\"\\n\\nWhat must become true: the Majordomus CLI has a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP. It is built on established libraries (ratatui, crossterm and a gradient crate) instead of a hand-rolled terminal layer. It is coloured with gradients from the shared design tokens, responsive to any terminal size, and data-driven and extensible through a declarative registry of screens and panels derived from the capability registry. It is realtime: it updates from the same event stream /ui uses, not from a minute poll, with a frame budget and no flicker. It is measurably best in class against the leading TUIs (btop, bottom, k9s, lazygit, gitui, yazi), with acceptance criteria for start time, idle CPU, input latency, frame time, small-terminal behaviour, colour depths, help, filter and palette, each checked by a test or benchmark. It is built from components (each panel and screen a component with its own state, events and render, composed by a registry) and navigated by tabs, one tab per screen, derived from the registry, with the best UI/UX/DX patterns of the leading TUIs (context help, command palette, filter, zoom, mouse). The mesh page (`majordomus mesh top`, PR #3427) is its first screen. It is part of the CLI executable, written in Rust, and extensible in Rhai: a screen or panel can be declared by a Rhai script under .ai/repo/ running in the one sandboxed engine of ADR 0069 (src/script), reading data only through capabilities and returning a declarative view the Rust side draws, so extending the TUI needs no recompiled code and no other scripting language. It is enforced by .ai rules and gates (generated projection with a --check, snapshot tests per screen, coverage of every changed line), documented (docs and the skill), presented on the landing README.md with figures rendered at build time from fixtures by the TUI's own renderer (refused by a --check gate when stale), presented on the site with an interactive page that replays real frames, every part of it documented, and always current: on master, released, deployed and verified.",
         "path": ".ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 3481
+        "bytes": 3838
       },
       {
         "uri": "majordomus://intent/the-mesh-is-operated-from-any-device",
@@ -131045,7 +131054,7 @@
         "path": ".ai/repo/project/issues/I4994.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1977
+        "bytes": 2311
       },
       {
         "uri": "majordomus://issue/I4995",
@@ -131100,7 +131109,7 @@
         "path": ".ai/repo/project/issues/I5044.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1432
+        "bytes": 2335
       },
       {
         "uri": "majordomus://issue/I5045",
@@ -131111,7 +131120,7 @@
         "path": ".ai/repo/project/issues/I5045.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1381
+        "bytes": 1912
       },
       {
         "uri": "majordomus://issue/I5046",
@@ -141623,7 +141632,7 @@
         "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 6072,
+        "bytes": 6493,
         "tags": [
           "mesh",
           "monitor",
@@ -144658,7 +144667,7 @@
         "identity": "test/cases/360_the_crate_boundary_is_measured.sh",
         "path": "test/cases/360_the_crate_boundary_is_measured.sh",
         "source_class": "case",
-        "bytes": 7655
+        "bytes": 8401
       },
       {
         "uri": "majordomus://test/test/cases/362_a_release_follows_the_ci_verdict.sh",
@@ -148361,7 +148370,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 363
+      "objects": 364
     },
     {
       "name": "domain",

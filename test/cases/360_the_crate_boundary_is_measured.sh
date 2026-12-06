@@ -12,6 +12,10 @@
 # stack, the async adaptors over rustls, and aws-lc (rustls's default provider, which the musl
 # release builds cannot carry) are still refused, and step 2 holds that.
 #
+# ADR 0032's amendment of 2026-12-05 moved a second line: async runtimes (mio, tokio), HTTP
+# server stacks and serde are admitted. Every other async runtime is still refused, and the
+# TLS adaptor and WebSocket client spelled `tokio-*` are still refused by their own categories.
+#
 # Every assertion below runs against a fixture tree, never against this checkout's own
 # manifest: the gate takes MJ_ROOT, so a case can plant a forbidden dependency without
 # editing a file the rest of the suite is reading at the same time.
@@ -45,7 +49,7 @@ fixture() { # -> prints a fresh tree's root
 
 # ------------------------------------------------------------------ 1. the tree passes
 expect_exit 0 env MJ_ROOT="$ROOT" "$GATE"
-expect_grep 'links no async runtime, HTTP client, CDP client or TLS stack but rustls over ring'
+expect_grep 'links no HTTP client, CDP client, async runtime but tokio and mio, or TLS stack but rustls over ring'
 
 # ------------------------------------------------------------------ 2. the lock is read
 # `jsonschema` is taken with `default-features = false` because "nothing may resolve over
@@ -58,9 +62,15 @@ expect_grep 'reqwest is an HTTP client'
 expect_grep 'ADR 0032'
 
 d="$(fixture lock2)"
-printf '\n[[package]]\nname = "tokio"\nversion = "1.0.0"\n' >> "$d/apps/majordomus-cli/Cargo.lock"
+printf '\n[[package]]\nname = "async-std"\nversion = "1.0.0"\n' >> "$d/apps/majordomus-cli/Cargo.lock"
 expect_exit 10 env MJ_ROOT="$d" "$GATE"
-expect_grep 'tokio is an async runtime'
+expect_grep 'async-std is an async runtime'
+
+# ADR 0032's amendment of 2026-12-05: the owner admitted mio and tokio ("povoluji mio, tokio a
+# pokrocile web servers, serde"), so a lock that carries them is no crossing.
+d="$(fixture lock2b)"
+printf '\n[[package]]\nname = "tokio"\nversion = "1.0.0"\n\n[[package]]\nname = "mio"\nversion = "1.0.0"\n\n[[package]]\nname = "tokio-util"\nversion = "0.7.0"\n' >> "$d/apps/majordomus-cli/Cargo.lock"
+expect_exit 0 env MJ_ROOT="$d" "$GATE"
 
 d="$(fixture lock3)"
 printf '\n[[package]]\nname = "openssl"\nversion = "0.10.0"\n' >> "$d/apps/majordomus-cli/Cargo.lock"

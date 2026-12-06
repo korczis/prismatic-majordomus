@@ -485,10 +485,7 @@ fn sources_that_fail_are_findings_and_never_a_crash() {
     }
     let (p, _, _) = b.page(
         &["--zoom", "2", "--width", "160", "--height", "40"],
-        &[
-            ("PATH", no_ssh.to_str().unwrap()),
-            ("MESHMON_SSH", "bravo"),
-        ],
+        &[("PATH", no_ssh.to_str().unwrap()), ("MESHMON_SSH", "bravo")],
     );
     assert!(p.contains("(ssh failed)"), "{p}");
     let (p, _, _) = b.page(
@@ -565,6 +562,101 @@ fn wait_for(buf: &Arc<Mutex<Vec<u8>>>, what: &str, secs: u64) {
     panic!("{what} never appeared:\n{}", text(buf));
 }
 
+/// The screen a terminal shows after `bytes`: as much of a VT100 as ratatui's backend speaks.
+/// The backend writes only the cells that changed since its last frame, so a word on the
+/// screen is not a word in the byte stream; this reads what a person would see. Cursor moves
+/// (`CSI row;col H`) and clears (`CSI 2 J`, entering the alternate screen) are followed,
+/// every other sequence (SGR, modes, OSC) is skipped, and a wide glyph takes two cells.
+fn screen(bytes: &[u8]) -> Vec<String> {
+    const W: usize = 200;
+    const H: usize = 60;
+    let blank = || vec![vec![" ".to_string(); W]; H];
+    let mut grid = blank();
+    let (mut row, mut col) = (0usize, 0usize);
+    let s = String::from_utf8_lossy(bytes);
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\x1b' => match chars.next() {
+                Some('[') => {
+                    let mut params = String::new();
+                    let mut fin = ' ';
+                    for c in chars.by_ref() {
+                        if ('\x40'..='\x7e').contains(&c) {
+                            fin = c;
+                            break;
+                        }
+                        params.push(c);
+                    }
+                    match (fin, params.as_str()) {
+                        ('H' | 'f', p) => {
+                            let mut n = p.split(';').map(|x| x.parse::<usize>().unwrap_or(1));
+                            row = n.next().unwrap_or(1).max(1) - 1;
+                            col = n.next().unwrap_or(1).max(1) - 1;
+                        }
+                        ('J', "2") | ('h', "?1049") => grid = blank(),
+                        _ => {}
+                    }
+                }
+                Some(']') => {
+                    // OSC: to BEL or ST
+                    while let Some(c) = chars.next() {
+                        if c == '\x07' || (c == '\x1b' && chars.next_if_eq(&'\\').is_some()) {
+                            break;
+                        }
+                    }
+                }
+                _ => {}
+            },
+            '\r' => col = 0,
+            '\n' => row += 1,
+            c if c < ' ' => {}
+            c => {
+                let w = cells(&c.to_string()).max(1);
+                if row < H && col < W {
+                    grid[row][col] = c.to_string();
+                    if w == 2 && col + 1 < W {
+                        grid[row][col + 1] = String::new();
+                    }
+                }
+                col += w;
+            }
+        }
+    }
+    grid.into_iter().map(|r| r.concat()).collect()
+}
+
+/// Wait until the screen shows `what`.
+fn wait_on_screen(buf: &Arc<Mutex<Vec<u8>>>, what: &str, secs: u64) {
+    let end = Instant::now() + Duration::from_secs(secs);
+    while Instant::now() < end {
+        if screen(&buf.lock().unwrap())
+            .iter()
+            .any(|l| l.contains(what))
+        {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    panic!(
+        "{what} never appeared on the screen:\n{}",
+        screen(&buf.lock().unwrap()).join("\n")
+    );
+}
+
+#[test]
+fn the_screen_reader_follows_moves_clears_and_wide_glyphs() {
+    let shown = screen(
+        "\x1b[?1049h\x1b[2;3Hab\x1b[1mc\x1b[0m\x1b]0;t\x07\r\nx日y\x1b]1;u\x1b\\\x1b[Hz\x1b7\x01"
+            .as_bytes(),
+    );
+    assert!(shown[0].starts_with("z "), "{:?}", shown[0]);
+    assert!(shown[1].starts_with("  abc "), "{:?}", shown[1]);
+    assert!(shown[2].starts_with("x日y "), "{:?}", shown[2]);
+    let cleared = screen(b"\x1b[3;1Hgone\x1b[2J");
+    assert!(cleared.iter().all(|l| l.trim().is_empty()));
+}
+
 fn exit_within(child: &mut Child, secs: u64) -> std::process::ExitStatus {
     let end = Instant::now() + Duration::from_secs(secs);
     loop {
@@ -583,21 +675,35 @@ fn the_watching_page_answers_every_key_and_signal_and_gives_the_terminal_back() 
     cmd.env("MESHMON_MAJORDOMUS", b.path("home/.local/bin/majordomus"));
     let (mut child, ctl, buf) = on_pty(cmd);
     wait_for(&buf, "\x1b[?1049h", 20);
-    wait_for(&buf, "[1] MACHINES", 60);
+    wait_on_screen(&buf, "[1] MACHINES", 60);
+    wait_on_screen(&buf, "1-9/0", 10);
     let press = |k: &str| {
         let n = unsafe { libc::write(ctl.as_raw_fd(), k.as_ptr().cast(), k.len()) };
         assert_eq!(n as usize, k.len());
         std::thread::sleep(Duration::from_millis(400));
     };
-    for k in [
-        "1", "1", "2", "?", "?", "g", "\x1b", "f", "f", "s", "s", "s", "s", "x", "c", "c", "r",
-    ] {
+    for k in ["1", "1", "2", "?"] {
+        press(k);
+    }
+    wait_on_screen(&buf, "[?] HELP", 10);
+    for k in ["?", "g", "\x1b", "f"] {
+        press(k);
+    }
+    wait_on_screen(&buf, "host=", 10);
+    press("f");
+    // WORK zoomed to the whole body, so that its title is never clipped
+    press("8");
+    for sort in ["fresh", "host", "client", "attention"] {
+        press("s");
+        wait_on_screen(&buf, &format!("sort {sort}"), 10);
+    }
+    for k in ["x", "c", "c", "r"] {
         press(k);
     }
     press("p");
-    wait_for(&buf, "PAUSED", 10);
+    wait_on_screen(&buf, "PAUSED", 10);
     std::thread::sleep(Duration::from_secs(5));
-    wait_for(&buf, "STALE", 10);
+    wait_on_screen(&buf, "STALE", 10);
     press("p");
     // Ctrl-Z: the screen is given back and taken again (an orphaned group is not stopped)
     unsafe { libc::kill(child.id() as i32, libc::SIGTSTP) };
@@ -615,18 +721,7 @@ fn the_watching_page_answers_every_key_and_signal_and_gives_the_terminal_back() 
     let status = exit_within(&mut child, 20);
     assert!(status.success(), "{status:?}");
     let out = text(&buf);
-    for want in [
-        "[?] HELP",
-        "host=",
-        "sort fresh",
-        "sort host",
-        "sort client",
-        "sort attention",
-        "1-9/0",
-        "\x1b[?1049l",
-    ] {
-        assert!(out.contains(want), "{want} is missing");
-    }
+    assert!(out.contains("\x1b[?1049l"), "the screen was given back");
     assert!(
         out.matches("\x1b[?1049h").count() >= 2,
         "Ctrl-Z gave the screen back and took it again"

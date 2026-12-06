@@ -1,30 +1,38 @@
-//! The whole mesh on one terminal page: `majordomus mesh top` (I4993).
+//! The whole mesh on the terminal: `majordomus mesh top` (I4993, I5042, ADR 0245).
 //!
 //! Every machine, runtime, session, claim, pull request and CI run, with load, memory and
 //! disk of every machine, findings ranked by severity, trends a minute apart and a log of
 //! what changed. One collection ([`collect`]) becomes one model ([`model::Overview`]), which
 //! the capability `mesh.overview` serves (so the `/ui` screen of I4997 draws the same model)
-//! and `mesh top` draws: [`panels`] turn the model into titled lines, [`layout`] sets them
-//! in boxes on a page of exactly the size asked, and [`colour`] paints the page afterwards
-//! without moving a character. [`keys`] is the watching page's keyboard and [`term`] its
-//! terminal. The command itself is [`crate::commands::mesh_top`].
+//! and `mesh top` draws: [`panels`] turn the model into titled lines, [`spec`] declares the
+//! panels, screens and keys, [`theme`] takes the colours from the design tokens, [`style`]
+//! gives a line's glyphs their meaning, and [`render`] composes the components into one
+//! ratatui buffer for the watching screen and for a transcript alike. [`app`] is the watching
+//! screen's state machine and [`tty`] measures the terminal a transcript is printed for. The
+//! command itself is [`crate::commands::mesh_top`].
 //!
 //! Read-only: nothing here moves a ref, writes to the repository or changes the mesh. What
 //! it keeps between frames is its own history in its state directory ([`store`]).
+//!
+//! The views read [`model::Overview`] and nothing else, and the collection is behind
+//! [`overview`] alone, so another source of the same model (the journaled telemetry of
+//! I5057) replaces the collection without changing a view.
 //!
 //! Its environment is the one the Python monitor it replaces read: `MESHMON_REPO`,
 //! `MESHMON_MAJORDOMUS`, `MESHMON_STATE`, `MESHMON_SSH`, `MESHMON_REPLAY`, `MESHMON_PROC`
 //! and `MESHMON_ALIASES` ([`collect::Config`]).
 
+pub mod app;
 pub mod collect;
-pub mod colour;
 pub mod draw;
-pub mod keys;
-pub mod layout;
 pub mod model;
 pub mod panels;
+pub mod render;
+pub mod spec;
 pub mod store;
-pub mod term;
+pub mod style;
+pub mod theme;
+pub mod tty;
 
 use std::path::Path;
 

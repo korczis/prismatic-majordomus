@@ -2,9 +2,9 @@
 //! width, and the small charts (sparklines, bars, gauges, column charts) the panels are made
 //! of.
 //!
-//! Every function here returns plain text. Colour is added afterwards by
-//! [`super::colour`], which wraps characters and moves none; so a page's geometry is decided
-//! here alone, and a width is always a count of terminal cells, never of bytes or `char`s
+//! Every function here returns plain text. Its meaning becomes a style in [`super::style`],
+//! a property of the cells the renderer draws it into, which moves no character; so a
+//! panel's geometry is decided here alone, and a width is always a count of terminal cells, never of bytes or `char`s
 //! (a CJK character takes two cells and a combining accent none).
 
 use crate::environment::text::{char_width, width};

@@ -13,7 +13,8 @@ Most of what follows is already described somewhere else, one subsystem at a tim
 [`DOCTRINE.md`](DOCTRINE.md) covers rules and proof,
 [`EVIDENCE.md`](EVIDENCE.md) covers recorded executions,
 [`GITHUB_PAGES_ARCHITECTURE.md`](GITHUB_PAGES_ARCHITECTURE.md) covers the website,
-[`MESH.md`](MESH.md) covers discovery, and [`PLANNING.md`](PLANNING.md) covers the plan.
+[`MESH.md`](MESH.md) covers discovery, [`TUI.md`](TUI.md) covers the terminal surface,
+and [`PLANNING.md`](PLANNING.md) covers the plan.
 This document connects them, and it says plainly where the code does not do what the
 design wants yet.
 

@@ -39,9 +39,14 @@ $ just mesh-monitor --watch
 ```
 
 It opens the terminal's alternate screen, so leaving it gives the shell back unchanged.
-The keys are on the last line; `?` explains them and the health rules. The page follows the
-terminal's size on every redraw (SIGWINCH), and every way out — `q`, Ctrl-C, SIGTERM, an
-error — gives the terminal back as it was found.
+A tab bar under the header names the screens (Overview, Machines, Work, GitHub, Signals),
+each with a live badge; `Tab`, `Shift-Tab`, `F1`–`F5` or a click change screen, and the
+panel keys zoom as before. The keys are on the last line; `?` explains them and the health
+rules. The page is redrawn when something changed: a collection every `--interval` seconds
+and another within seconds of an event on the mesh's stream. It follows the terminal's size,
+and every way out — `q`, Ctrl-C, SIGTERM, SIGHUP, a panic — gives the terminal back as it was
+found. How the surface is built, and how to add a panel, is
+[`docs/TUI.md`](@/docs/tui.md).
 
 ### 2. In a chat transcript, once a minute
 

@@ -2,7 +2,7 @@
 name = "majordomus-cli"
 version = "1.6.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "Majordomus control-plane CLI: a data-driven stdio MCP server over the repository's .ai/ layer"
 license = "MIT"
 repository = "https://github.com/korczis/prismatic-majordomus"
@@ -61,6 +61,14 @@ getrandom = "0.2"
 # apply with grep; the crate applies the same file rather than a translation of it. Already
 # in the build through jsonschema, with the same features, so it adds no code.
 regex = "1"
+# The terminal surface (ADR 0245): ratatui draws it on crossterm, colorgrad interpolates the
+# design's colours in Oklab, tachyonfx animates a changed value, termprofile detects the colour
+# depth once, and signal-hook turns SIGTERM, SIGHUP and SIGTSTP into flags the loop reads.
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache", "underline-color"] }
+colorgrad = { version = "0.9", default-features = false, features = ["std"] }
+tachyonfx = { version = "0.25.2", default-features = false, features = ["std", "std-duration"] }
+termprofile = { version = "0.2.5", default-features = false }
+signal-hook = { version = "0.3", default-features = false }
 # rhai: a capability may be scripted (ADR 0069). Repository automation that used to be shell
 # is a Rhai script calling typed capabilities, run by this executable, so a user needs no
 # Bash, no Rust toolchain and no second interpreter. `sync`: the shared server runs handlers
