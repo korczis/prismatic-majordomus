@@ -5,7 +5,7 @@ slug: a-bootstrap-manifest-is-signed
 priority: p3
 profile: implementation
 objective: "Publish, through the existing Pages pipeline, a manifest of hub node ids and their public reachability hints, signed by a key the trust root names, with canonical serialisation, a monotonic sequence and an expiry; a node with no live peer reads it, keeps the last valid copy, and stops needing it once linked."
-why: "The 10-16 'serverless discovery' design: Pages is static and cannot signal, so it can only be a signed, cacheable hint; a Pages outage must leave running links up. Master's declaration has 'seeds: none' and hand-written rendezvous endpoints. Proposed in ADR 0203 (GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel) (proposed; it carries no authority until the owner accepts it). Sources: chatgpt-majordomus:c282#2, chatgpt-majordomus:c282#0."
+why: "The 10-16 'serverless discovery' design: Pages is static and cannot signal, so it can only be a signed, cacheable hint; a Pages outage must leave running links up. Master's declaration has 'seeds: none' and hand-written rendezvous endpoints. Decided in ADR 0203 (GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel) (accepted by the owner on 2026-12-05). Sources: chatgpt-majordomus:c282#2, chatgpt-majordomus:c282#0."
 current_state: "Verified: no bootstrap or seed manifest exists; scripts/pages publishes the site only."
 desired_state: "A generated manifest beside the site; resolver with timeouts and the offline policy."
 scope:
