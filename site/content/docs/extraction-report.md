@@ -1,7 +1,7 @@
 +++
 title = "Extraction Report"
 description = "how the design was derived: root cause, pattern ledger, rejected patterns, risks, plan"
-weight = 42
+weight = 43
 [extra]
 source = "docs/EXTRACTION_REPORT.md"
 +++

@@ -1,0 +1,9 @@
+{
+  "schema": "memory-pair-policy/v1",
+  "input_schema": "memory-bench-run/v1",
+  "match": ["suite", "methodology_version", "dataset", "prompts", "llm"],
+  "read_identity": ["scenario", "index", "after_write", "query", "label"],
+  "scope": "diagnostic_replay",
+  "rankable": false,
+  "external_product": {"name": "BioCortex NCM", "expected_edition": "Coding & Agents", "interface": "local MCP", "source": "https://ncm.biocortexai.eu/coding-agents.html"}
+}
