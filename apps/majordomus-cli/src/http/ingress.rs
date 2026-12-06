@@ -9,13 +9,15 @@
 //!   ([`super::Request::through`]). Such a request is remote whatever headers it carries or
 //!   omits: the proxy cannot forget to make its callers remote.
 //! - **the forwarded headers.** A loopback request on any other door that carries one of
-//!   [`FORWARDED_HEADERS`] was relayed by a proxy pointed at the wrong port, and is remote too.
+//!   [`FORWARDED_HEADERS`] or [`FORWARDED_PREFIXES`] was relayed by a proxy pointed at the wrong port, and is remote too.
 //!   The headers never make a request local, and on a door no ingress declared they are
 //!   never honoured for anything else.
 //!
 //! On an ingress door the forwarded host and scheme are honoured, from the proxy the
-//! deployment declared and from nowhere else: the host a request names must be the ingress's
-//! external URL, and a host outside it is refused before any surface answers ([`outside`]).
+//! deployment declared and from nowhere else. `Host` is judged there whether or not a
+//! forwarded host is present, both must be the ingress's external host (a proxy may rewrite
+//! `Host` to loopback when it forwards the external one), and a request outside it is refused
+//! before any surface answers ([`outside`]).
 //! The identity an edge asserts (`Tailscale-User-Login`, `Cf-Access-Jwt-Assertion`) admits
 //! nothing yet: a request through an ingress is an unauthenticated remote caller, which
 //! [`crate::capability::ExecutionPolicy::admits_remote`] lets read and nothing more.
@@ -62,62 +64,74 @@ use super::router::Response;
 use super::Request;
 use crate::deploy::Ingress;
 
-/// The headers a proxy adds to say whom it relays. A loopback request carrying any of them
-/// was relayed and is judged remote. Lower case, compared without regard to case.
-pub const FORWARDED_HEADERS: [&str; 10] = [
+/// The headers a proxy adds to say whom it relays. A loopback request carrying any of them,
+/// or one that starts with one of [`FORWARDED_PREFIXES`], was relayed and is judged remote.
+/// Lower case, compared without regard to case.
+pub const FORWARDED_HEADERS: [&str; 6] = [
     "forwarded",
-    "x-forwarded-for",
-    "x-forwarded-host",
-    "x-forwarded-proto",
+    "via",
     "x-real-ip",
     "cf-connecting-ip",
     "cf-access-jwt-assertion",
     "true-client-ip",
-    "tailscale-user-login",
-    "tailscale-user-name",
 ];
+
+/// The families of such headers, by prefix: `X-Forwarded-For`, `-Host`, `-Proto`, `-Port`,
+/// `-Server` and whatever else a proxy names this way, and the identity `tailscale serve`
+/// asserts.
+pub const FORWARDED_PREFIXES: [&str; 2] = ["x-forwarded-", "tailscale-user-"];
 
 /// Does the request carry a header a proxy adds?
 ///
 /// ```
 /// use majordomus_cli::http::{ingress::forwarded, Request};
 /// let r = |h: &str| Request::parse_target("GET", "/", vec![]).with_headers(vec![(h.into(), "x".into())]);
-/// assert!(forwarded(&r("X-Forwarded-For")));
-/// assert!(forwarded(&r("Tailscale-User-Login")));
-/// assert!(forwarded(&r("CF-Connecting-IP")));
+/// for h in ["X-Forwarded-For", "X-Forwarded-Port", "Tailscale-User-Profile-Pic", "CF-Connecting-IP", "Via"] {
+///     assert!(forwarded(&r(h)), "{h}");
+/// }
 /// assert!(!forwarded(&r("Host")));
+/// assert!(!forwarded(&r("X-Forwarded")));
 /// ```
 pub fn forwarded(req: &Request) -> bool {
-    FORWARDED_HEADERS.iter().any(|h| req.header(h).is_some())
+    req.headers.iter().any(|(name, _)| {
+        let name = name.to_ascii_lowercase();
+        FORWARDED_HEADERS.contains(&name.as_str())
+            || FORWARDED_PREFIXES.iter().any(|p| name.starts_with(p))
+    })
 }
 
-/// The first value of a header that may carry a list (`X-Forwarded-Host: a, b`), trimmed.
-fn first(req: &Request, name: &str) -> Option<String> {
-    req.header(name)
-        .map(|v| v.split(',').next().unwrap_or_default().trim().to_string())
+/// Every value of a header, each copy of it and each member of a list, lower case and
+/// without the default HTTPS port.
+fn values(req: &Request, name: &str) -> Vec<String> {
+    req.headers
+        .iter()
+        .filter(|(k, _)| k.eq_ignore_ascii_case(name))
+        .flat_map(|(_, v)| v.split(','))
+        .map(|v| {
+            let v = v.trim().to_ascii_lowercase();
+            v.strip_suffix(":443").map(str::to_string).unwrap_or(v)
+        })
+        .collect()
 }
 
-/// The host a request through `ingress` names: the forwarded host when its proxy sent one,
-/// otherwise `Host`, lower case and without the default HTTPS port.
-///
-/// ```
-/// use majordomus_cli::http::{ingress::named_host, Request};
-/// let r = Request::parse_target("GET", "/", vec![])
-///     .with_headers(vec![("Host".into(), "127.0.0.1:8792".into()), ("X-Forwarded-Host".into(), "Hub.Example.invalid:443".into())]);
-/// assert_eq!(named_host(&r).as_deref(), Some("hub.example.invalid"));
-/// ```
-pub fn named_host(req: &Request) -> Option<String> {
-    let host = first(req, "x-forwarded-host").or_else(|| req.header("host").map(str::to_string))?;
-    let host = host.trim().to_ascii_lowercase();
-    Some(
-        host.strip_suffix(":443")
-            .map(str::to_string)
-            .unwrap_or(host),
-    )
+/// Is the host this machine's loopback, by address or as `localhost`, with or without a port?
+/// What a proxy that rewrites `Host` to its origin sends; no domain can be one.
+fn names_loopback(host: &str) -> bool {
+    use std::net::{Ipv4Addr, SocketAddr};
+    let name = host.rsplit_once(':').map_or(host, |(name, _)| name);
+    host.parse::<SocketAddr>()
+        .is_ok_and(|a| a.ip().is_loopback())
+        || host.parse::<Ipv4Addr>().is_ok_and(|a| a.is_loopback())
+        || host == "[::1]"
+        || name == "localhost"
 }
 
 /// The refusal for a request through `ingress` that names a host outside it, or arrived over
 /// a scheme other than HTTPS, when it is one.
+///
+/// `Host` is the one name a browser page cannot choose, so it is always judged: it is the
+/// external host, or this machine's loopback when the proxy rewrote it and says the external
+/// host in `X-Forwarded-Host`. A forwarded host never stands in for a foreign `Host`.
 ///
 /// ```
 /// use std::sync::Arc;
@@ -132,33 +146,31 @@ pub fn named_host(req: &Request) -> Option<String> {
 ///     .with_headers(vec![("Host".into(), host.into())])
 ///     .through(Some(Arc::new(ingress.clone())));
 /// assert!(outside(&req("hub.example.invalid"), &ingress).is_none());
-/// assert_eq!(outside(&req("evil.example.invalid"), &ingress).unwrap().status, 403);
+/// assert_eq!(outside(&req("other.example.invalid"), &ingress).unwrap().status, 403);
 /// ```
 pub fn outside(req: &Request, ingress: &Ingress) -> Option<Response> {
     let expected = ingress.external_url.authority();
-    let named = named_host(req);
-    let scheme = first(req, "x-forwarded-proto");
-    let host_ok = named.as_deref() == Some(expected);
-    let scheme_ok = scheme
-        .as_deref()
-        .is_none_or(|s| s.eq_ignore_ascii_case("https"));
-    if host_ok && scheme_ok {
-        return None;
-    }
+    let hosts = values(req, "host");
+    let forwarded = values(req, "x-forwarded-host");
+    let scheme = values(req, "x-forwarded-proto").into_iter().next();
+    let rewritten = |host: &str| !forwarded.is_empty() && names_loopback(host);
+    let stray = hosts
+        .iter()
+        .find(|h| *h != expected && !rewritten(h))
+        .or_else(|| forwarded.iter().find(|h| *h != expected));
+    let why = if let Some(host) = stray {
+        format!("it names '{host}', not '{expected}'")
+    } else if hosts.is_empty() {
+        format!("it names no host, not '{expected}'")
+    } else {
+        let scheme = scheme.filter(|s| s != "https")?;
+        format!("it arrived over '{scheme}', not https")
+    };
     tracing::warn!(
         ingress = %ingress.name,
-        host = named.as_deref().unwrap_or(""),
         path = %req.path,
-        "a request through an ingress under a host or scheme outside it was refused"
+        "a request through an ingress under a host or scheme outside it was refused: {why}"
     );
-    let why = if host_ok {
-        format!(
-            "it arrived over '{}', not https",
-            scheme.unwrap_or_default()
-        )
-    } else {
-        format!("it names '{}', not '{expected}'", named.unwrap_or_default())
-    };
     Some(Response::error(
         403,
         "forbidden",
@@ -195,14 +207,58 @@ mod tests {
             .through(Some(Arc::new(ingress())))
     }
 
-    /// The forwarded host is honoured on the ingress door, a downgraded scheme and a missing
-    /// host are refused, and the refusal names the ingress and its URL.
+    /// `Host` and the forwarded host are both judged on the ingress door: the external host,
+    /// or a loopback `Host` beside the external host forwarded. A forwarded host never excuses
+    /// a foreign `Host`, and neither does a second copy or a list.
     #[test]
-    fn the_door_honours_the_forwarded_host_and_refuses_what_is_outside_it() {
+    fn a_forwarded_host_never_stands_in_for_the_host() {
+        let i = ingress();
+        const OWN: &str = "hub.example.invalid";
+        const OTHER: &str = "other.example.invalid";
+        for admitted in [
+            &[("Host", OWN)][..],
+            &[("Host", "Hub.Example.invalid:443")],
+            &[("Host", OWN), ("X-Forwarded-Host", OWN)],
+            &[("Host", "127.0.0.1:8793"), ("X-Forwarded-Host", OWN)],
+            &[("Host", "127.0.0.1"), ("X-Forwarded-Host", OWN)],
+            &[("Host", "[::1]:8793"), ("X-Forwarded-Host", OWN)],
+            &[("Host", "[::1]"), ("X-Forwarded-Host", OWN)],
+            &[("Host", "localhost:8793"), ("X-Forwarded-Host", OWN)],
+        ] {
+            assert!(outside(&through(admitted), &i).is_none(), "{admitted:?}");
+        }
+        for refused in [
+            &[("Host", OTHER), ("X-Forwarded-Host", OWN)][..],
+            &[("Host", OWN), ("X-Forwarded-Host", OTHER)],
+            &[
+                ("Host", OWN),
+                (
+                    "X-Forwarded-Host",
+                    "hub.example.invalid, other.example.invalid",
+                ),
+            ],
+            &[("Host", OWN), ("Host", OTHER)],
+            &[("Host", "127.0.0.1:8793")],
+            &[("Host", "192.0.2.1"), ("X-Forwarded-Host", OWN)],
+            &[
+                ("Host", "localhost.example.invalid"),
+                ("X-Forwarded-Host", OWN),
+            ],
+            &[("X-Forwarded-Host", OWN)],
+        ] {
+            let answer = outside(&through(refused), &i);
+            assert_eq!(answer.map(|r| r.status), Some(403), "{refused:?}");
+        }
+    }
+
+    /// A downgraded scheme and a missing host are refused, and the refusal names the ingress
+    /// and its URL.
+    #[test]
+    fn the_door_refuses_a_downgraded_scheme_and_a_missing_host() {
         let i = ingress();
         let forwarded = through(&[
             ("Host", "127.0.0.1:8793"),
-            ("X-Forwarded-Host", "hub.example.invalid, other"),
+            ("X-Forwarded-Host", "hub.example.invalid"),
             ("X-Forwarded-Proto", "https"),
         ]);
         assert!(outside(&forwarded, &i).is_none());

@@ -737,6 +737,91 @@ fn a_write_through_a_loopback_proxy_is_refused() {
     );
 }
 
+/// The status line and headers a WebSocket upgrade of the live channel is answered with.
+fn upgrade_head(port: u16, host: &str) -> String {
+    use std::io::{Read, Write};
+    let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).expect("the server accepts");
+    s.set_read_timeout(Some(std::time::Duration::from_secs(60)))
+        .unwrap();
+    write!(
+        s,
+        "GET /events HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+    )
+    .unwrap();
+    let (mut head, mut byte) = (Vec::new(), [0u8; 1]);
+    while !head.ends_with(b"\r\n\r\n") && s.read(&mut byte).expect("an answer") == 1 {
+        head.push(byte[0]);
+    }
+    String::from_utf8_lossy(&head).into_owned()
+}
+
+/// What answers only this machine stays closed through the door, on the wire: the live
+/// channel's upgrade and a page of the mesh's working state, both open on the listen port.
+/// And the door judges `Host` itself: a forwarded host does not excuse a foreign one.
+#[test]
+fn what_is_local_to_this_machine_stays_closed_through_the_door() {
+    let f = Fixture::new();
+    let (_, router, _) = router(&f);
+    let door = server::bind_ingress(&tailnet_ingress())
+        .expect("the ingress door binds")
+        .start(router.clone());
+    let main = server::bind("127.0.0.1", 0)
+        .expect("a listen port")
+        .start(router);
+    let (d, m) = (address_of(&door).port(), address_of(&main).port());
+
+    let channel = (upgrade_head(d, EXTERNAL_HOST), upgrade_head(m, "127.0.0.1"));
+    let page = (
+        raw(d, "GET", "/ui/mesh", &[("Host", EXTERNAL_HOST)], ""),
+        raw(m, "GET", "/ui/mesh", &[("Host", "127.0.0.1")], ""),
+    );
+    let read = |host: &str, forwarded: &str| {
+        let headers = [("Host", host), ("X-Forwarded-Host", forwarded)];
+        raw(d, "GET", "/api/v1/repository", &headers, "")
+    };
+    let foreign = read("other.example.invalid", EXTERNAL_HOST);
+    let rewritten = read("127.0.0.1", EXTERNAL_HOST);
+    door.stop();
+    main.stop();
+
+    assert!(channel.0.starts_with("HTTP/1.1 403"), "{}", channel.0);
+    assert!(channel.1.starts_with("HTTP/1.1 101"), "{}", channel.1);
+    assert_eq!(page.0 .0, 403, "{}", page.0 .1);
+    assert!(
+        page.0 .1.contains("a caller on this machine only"),
+        "{}",
+        page.0 .1
+    );
+    assert_ne!(page.1 .0, 403, "{}", page.1 .1);
+    assert_eq!(foreign.0, 403, "{}", foreign.1);
+    assert!(foreign.1.contains("ingress 'tailnet'"), "{}", foreign.1);
+    assert_eq!(rewritten.0, 200, "{}", rewritten.1);
+}
+
+/// `serve --deployment` binds nothing for an ingress the object's own check refuses: here one
+/// whose origin port is the listen port, and a public one with no authentication in front.
+#[test]
+fn serve_refuses_an_incoherent_ingress_before_it_binds() {
+    let f = Fixture::new();
+    f.write(
+        ".ai/repo/deployments/hub.yaml",
+        "schema: deployment/v1\nkind: deployment\nid: hub\ntitle: The hub\napplication: hub\n\
+         build:\n  package: majordomus-cli\n  binary: majordomus\n  profile: release\n  inputs: [.ai]\n\
+         listen:\n  port: 28791\n  interface: loopback\n  ingress:\n    - name: edge\n      \
+         provider: cloudflare_tunnel\n      external_url: https://hub.example.invalid\n      \
+         visibility: public\n      auth: none\n      origin_port: 28791\n\
+         health:\n  liveness: /api/v1/live\n  readiness: /api/v1/ready\n\
+         resources:\n  cpu_kind: shared\n  cpus: 1\n  memory_mb: 256\n\
+         machines:\n  count: 1\n  min_running: 0\n  autostart: true\n  autostop: true\nregion: fra\n",
+    );
+    f.commit("the hub's deployment");
+    let (code, _, err) = common::run_in(&f.root(), &["serve", "--deployment", "hub"], "");
+    assert_eq!(code, 10, "{err}");
+    for key in ["listen.ingress.0.origin_port", "listen.ingress.0.auth"] {
+        assert!(err.contains(key), "{key} is not named: {err}");
+    }
+}
+
 /// MCP decides per message (ADR 0126), and a message through the ingress is a remote one:
 /// the session it opens reads and is refused a writer, even when the same session id was
 /// opened from loopback.

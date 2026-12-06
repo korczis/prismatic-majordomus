@@ -50,7 +50,8 @@ use super::{Port, Refusal};
 
 /// The address a caller outside the machine types to reach the deployment: `https://`, a
 /// host and an optional port, and nothing after them. Kept lower-case, without a trailing
-/// slash, so that it is also the browser origin of every page served through it.
+/// slash and without the default port, so that it is also the browser origin of every page
+/// served through it.
 ///
 /// ```
 /// use majordomus_cli::deploy::ExternalUrl;
@@ -78,6 +79,8 @@ impl ExternalUrl {
     /// assert!(why.contains("is not an https URL"), "{why}");
     /// assert!(ExternalUrl::new("https://hub.example.invalid:70000").is_err(), "a port fits in 16 bits");
     /// assert!(ExternalUrl::new("https://[not-v6]").is_err(), "brackets hold an IPv6 address");
+    /// assert!(ExternalUrl::new("https://[fd7a::1]x").is_err(), "only a port follows them");
+    /// assert_eq!(ExternalUrl::new("https://hub.example.invalid:443").unwrap().authority(), "hub.example.invalid");
     /// ```
     pub fn new(s: &str) -> Result<Self, String> {
         let refuse = |why: &str| {
@@ -88,35 +91,47 @@ impl ExternalUrl {
         let Some(rest) = s.strip_prefix("https://") else {
             return refuse("is not an https URL");
         };
-        let authority = rest.strip_suffix('/').unwrap_or(rest).to_ascii_lowercase();
-        let (host, port) = match authority.strip_prefix('[') {
-            Some(v6) => match v6.split_once(']') {
-                Some((addr, tail)) if addr.parse::<std::net::Ipv6Addr>().is_ok() => {
-                    (addr.to_string(), tail.strip_prefix(':'))
-                }
-                _ => return refuse("carries a bracketed host that is not an IPv6 address"),
-            },
-            None => match authority.split_once(':') {
-                Some((h, p)) => (h.to_string(), Some(p)),
-                None => (authority.clone(), None),
-            },
-        };
-        if host.is_empty() {
-            return refuse("names no host");
-        }
-        if !authority.starts_with('[')
-            && !host
+        let rest = rest.strip_suffix('/').unwrap_or(rest).to_ascii_lowercase();
+        let (host, port) = if let Some(v6) = rest.strip_prefix('[') {
+            let Some((Ok(addr), tail)) = v6
+                .split_once(']')
+                .map(|(addr, tail)| (addr.parse::<std::net::Ipv6Addr>(), tail))
+            else {
+                return refuse("carries a bracketed host that is not an IPv6 address");
+            };
+            if !tail.is_empty() && !tail.starts_with(':') {
+                return refuse("carries text after its bracketed host that is not a port");
+            }
+            (format!("[{addr}]"), tail.strip_prefix(':'))
+        } else {
+            let (host, port) = rest
+                .split_once(':')
+                .map_or((rest.as_str(), None), |(h, p)| (h, Some(p)));
+            if host.is_empty() {
+                return refuse("names no host");
+            }
+            if !host
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
-        {
-            return refuse("carries a path, a user, a query or a character a host name has not");
-        }
-        if let Some(p) = port {
-            if p.is_empty() || !p.chars().all(|c| c.is_ascii_digit()) || p.parse::<u16>().is_err() {
-                return refuse("carries a port that is not a number up to 65535");
+            {
+                return refuse(
+                    "carries a path, a user, a query or a character a host name has not",
+                );
             }
+            (host.to_string(), port)
+        };
+        let Some(port) = port else {
+            return Ok(ExternalUrl(format!("https://{host}")));
+        };
+        if !port.chars().all(|c| c.is_ascii_digit()) {
+            return refuse("carries a port that is not a number");
         }
-        Ok(ExternalUrl(format!("https://{authority}")))
+        match port.parse::<u16>() {
+            // a browser and a proxy leave the default port out, so the URL does too
+            Ok(443) => Ok(ExternalUrl(format!("https://{host}"))),
+            Ok(port) if port > 0 => Ok(ExternalUrl(format!("https://{host}:{port}"))),
+            _ => refuse("carries a port that is not between 1 and 65535"),
+        }
     }
 
     /// The browser origin of a page served through the ingress: the whole URL.
@@ -540,5 +555,46 @@ mod tests {
         assert!(ExternalUrl::new("https://[zz]").is_err());
         assert!(ExternalUrl::new("https://edge:99999").is_err());
         assert!(ExternalUrl::new("https://edge:").is_err());
+    }
+
+    /// The default port is dropped, as a browser's origin and a proxy's `Host` drop it, any
+    /// other is kept as a number, and only a port may follow a bracketed address.
+    #[test]
+    fn an_external_url_is_kept_as_a_browser_names_it() {
+        for (written, kept) in [
+            (
+                "https://edge.example.invalid:443",
+                "https://edge.example.invalid",
+            ),
+            (
+                "https://edge.example.invalid:443/",
+                "https://edge.example.invalid",
+            ),
+            (
+                "https://edge.example.invalid:08443",
+                "https://edge.example.invalid:8443",
+            ),
+            ("https://[FD7A:0::1]", "https://[fd7a::1]"),
+            ("https://[fd7a::1]:443", "https://[fd7a::1]"),
+            ("https://[fd7a::1]:8443", "https://[fd7a::1]:8443"),
+        ] {
+            assert_eq!(
+                ExternalUrl::new(written).unwrap().origin(),
+                kept,
+                "{written}"
+            );
+        }
+        for refused in [
+            "https://[fd7a::1]x",
+            "https://[fd7a::1]8443",
+            "https://[fd7a::1]:",
+            "https://[fd7a::1",
+            "https://:8443",
+            "https://edge:0",
+            "https://edge:+1",
+            "https://edge/path",
+        ] {
+            assert!(ExternalUrl::new(refused).is_err(), "{refused}");
+        }
     }
 }

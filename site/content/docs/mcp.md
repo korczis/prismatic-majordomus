@@ -496,12 +496,19 @@ can reach it, what the edge proves, and `origin_port`, a loopback port of its ow
 proxy is pointed at. `serve --deployment <id>` binds that port beside its listen address, and
 every request through it is a remote caller whatever its headers say: it reads, runs the
 signed mesh routes, and is refused every writer, `executions.start` and each MCP tool that
-changes something included. It answers only under the external URL's host (`X-Forwarded-Host`
-honoured there, and only there) and accepts a browser's state-changing request only from that
-origin. A loopback request on any other port that carries a header a proxy adds
-(`Forwarded`, `X-Forwarded-*`, `X-Real-IP`, `Cf-Connecting-Ip`, `Cf-Access-Jwt-Assertion`,
+changes something included. It answers only under the external URL's host: `Host` must be that
+host, or loopback when the proxy rewrote it and forwards the external one, and
+`X-Forwarded-Host`, when present, must be it too. It accepts a browser's state-changing request
+only from that origin. A loopback request on any other port that carries a header a proxy adds
+(`Forwarded`, `Via`, `X-Forwarded-*`, `X-Real-IP`, `Cf-Connecting-Ip`, `Cf-Access-Jwt-Assertion`,
 `True-Client-Ip`, `Tailscale-User-*`) is judged remote too; such a header never makes a
 request local. The identity an edge asserts admits no write yet.
+
+**Warning: never point a proxy at the listen port.** A raw TCP proxy, or an HTTP proxy that
+rewrites `Host` to loopback and adds no forwarded header, looks exactly like a local caller
+there, and everyone it carries gets this machine's rights, writes included. Point it at the
+ingress's `origin_port`. Only `serve --deployment` binds one: the hub that
+`majordomus mesh hub install` sets up has no such port yet, so put no proxy in front of it.
 
 A request from loopback must name this server by an address or `localhost`: one that names any
 other host is refused `forbidden` before any surface answers, reads included, because that is

@@ -1382,8 +1382,9 @@ ADR 0249). `tailscale serve` and `cloudflared` connect from `127.0.0.1`, which i
 caller's address too, so the peer address cannot tell them apart. `serve --deployment <id>`
 binds `127.0.0.1:<origin_port>` for each ingress beside `listen`, logs the door it bound, and
 judges every request through it a remote caller under ADR 0126 with or without forwarded
-headers; a request there naming a host other than the external URL's is refused, reads
-included. The object refuses an `origin_port` equal to `listen.port` or another ingress's, two
+headers; a request there whose `Host` or `X-Forwarded-Host` is another host than the external
+URL's is refused, reads included. The object, and `serve --deployment` before it binds
+anything, refuses an `origin_port` equal to `listen.port` or another ingress's, two
 ingresses with one URL or one name, a public `tailscale_serve` (Funnel), a `cloudflare_tunnel`
 called `tailnet`, a public ingress with `auth: none`, and an `auth` the provider does not
 assert. An ingress also lets a deployment that names no provider listen on `loopback`. The

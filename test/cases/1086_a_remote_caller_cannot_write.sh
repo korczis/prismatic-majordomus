@@ -24,7 +24,8 @@
 #
 #   POST writers through the door, with tailscale's headers or none     -> 403 forbidden
 #   GET  repository through the door under the external host            -> 200
-#   GET  repository through the door under another host                 -> 403
+#   GET  repository through the door under another host                 -> 403, whatever host
+#                                                                          is forwarded with it
 #   POST plan/transition to the listen port with X-Forwarded-For         -> 403
 #   POST plan/transition to the listen port from 127.0.0.1               -> not 403
 . "$ROOT/test/lib.sh"
@@ -162,6 +163,8 @@ status="$(door GET "$DOOR" /api/v1/repository '' -H "Host: $EXT_HOST")"
 [ "$status" = 200 ] || { echo "    a read through the ingress answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
 status="$(door GET "$DOOR" /api/v1/repository '' -H "Host: evil.example.invalid")"
 [ "$status" = 403 ] || { echo "    a host outside the ingress answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
+status="$(door GET "$DOOR" /api/v1/repository '' -H "Host: other.example.invalid" -H "X-Forwarded-Host: $EXT_HOST")"
+[ "$status" = 403 ] || { echo "    a forwarded host excused a foreign Host: $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
 status="$(door POST "$LISTEN" /api/v1/plan/transition '{}' -H 'X-Forwarded-For: 100.92.246.32')"
 [ "$status" = 403 ] || { echo "    a proxied write to the listen port answered $status, not 403"; exit 1; }
 status="$(door POST "$LISTEN" /api/v1/plan/transition '{}')"

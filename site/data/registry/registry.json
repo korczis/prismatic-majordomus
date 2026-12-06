@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "8f8f70ec2019a77de2efc456ca774f113ec311885cdb176476af141db4c15fef",
+    "fingerprint": "df732190b9ffc34de57d4ee827698c7195479cf62dbe993b2ccdd045cb6ac792",
     "summary": {
       "total": 4296,
       "builtin": 240,
@@ -13074,7 +13074,7 @@
               },
               "ExternalUrl": {
                 "type": "string",
-                "description": "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash, so that it is also the browser origin of every page served through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
+                "description": "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash and without the default port, so that it is also the browser origin of every page\nserved through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
               },
               "IngressVisibility": {
                 "oneOf": [
@@ -13758,7 +13758,7 @@
               },
               "ExternalUrl": {
                 "type": "string",
-                "description": "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash, so that it is also the browser origin of every page served through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
+                "description": "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash and without the default port, so that it is also the browser origin of every page\nserved through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```"
               },
               "IngressVisibility": {
                 "oneOf": [
@@ -102969,7 +102969,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c08ff85ac1d62922b26733481296c57adbf83868a37557f5fe961a702792ffcc",
+    "fingerprint": "ff249ba7f46b414309eef4ceb008927f17399662942bb4e7660e3d958a90633a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -105846,7 +105846,7 @@
         "path": ".ai/repo/adrs/0249-a-request-through-a-declared-ingress-is-a-remote-caller.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 6740,
+        "bytes": 7566,
         "tags": [
           "security",
           "http",
@@ -110679,7 +110679,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90236
+        "bytes": 90784
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110868,7 +110868,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 92824
+        "bytes": 92907
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -141712,7 +141712,7 @@
         "identity": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "path": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "source_class": "case",
-        "bytes": 7764
+        "bytes": 8122
       },
       {
         "uri": "majordomus://test/test/cases/1087_the_site_offers_the_release_it_published.sh",

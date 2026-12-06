@@ -1172,7 +1172,8 @@ fn signal_stop(_: u32) -> Result<()> {
 /// The listen address one deployment object declares, with the file that declares it. An
 /// id the layer does not have is refused by name rather than falling back to a default: a
 /// hosted process that quietly bound loopback would pass every check here and be
-/// unreachable in production.
+/// unreachable in production. So is an ingress the object's own check refuses: the door would
+/// be bound as declared, and what makes it a door is that the declaration is coherent.
 fn deployment(app: &App, id: &str) -> Result<(String, Listen)> {
     let object = app
         .context
@@ -1184,7 +1185,15 @@ fn deployment(app: &App, id: &str) -> Result<(String, Listen)> {
     let parsed = Deployment::parse(object).map_err(|refusal| Error::InvalidDeployment {
         reason: refusal.to_string(),
     })?;
-    Ok((object.provenance.path.clone(), parsed.listen))
+    let (file, listen) = (object.provenance.path.clone(), parsed.listen);
+    let refused = crate::deploy::ingress::refusals(&file, listen.port, &listen.ingress);
+    if !refused.is_empty() {
+        let refused: Vec<String> = refused.iter().map(ToString::to_string).collect();
+        return Err(Error::InvalidDeployment {
+            reason: refused.join("; "),
+        });
+    }
+    Ok((file, listen))
 }
 
 #[cfg(test)]
