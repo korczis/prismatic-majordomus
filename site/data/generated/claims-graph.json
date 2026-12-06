@@ -2211,6 +2211,15 @@
       "note": "node --test scripts/lib/advisors/contract.test.mjs; the case refuses a run of fewer tests than the suite holds."
     },
     {
+      "id": "claim:memory-benchmark-reports-only-recorded-runs",
+      "kind": "claim",
+      "label": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+      "status": "guaranteed",
+      "route": "/guarantees/memory-benchmark-reports-only-recorded-runs/",
+      "external": false,
+      "note": "node --test scripts/lib/memory-bench/memory-bench.test.mjs, then report --check against the committed runs."
+    },
+    {
       "id": "claim:advice-is-weighed-not-counted",
       "kind": "claim",
       "label": "Advisors that disagree never decide by count: a conclusion is refused while a disagreement on its assessment is unsettled, a resolution needs evidence, and every answer received must be weighed",
@@ -3121,6 +3130,13 @@
       "external": false
     },
     {
+      "id": "impl:scripts/memory-bench.mjs",
+      "kind": "implementation",
+      "label": "scripts/memory-bench.mjs",
+      "route": null,
+      "external": false
+    },
+    {
       "id": "impl:scripts/pages",
       "kind": "implementation",
       "label": "scripts/pages",
@@ -3447,6 +3463,13 @@
       "kind": "source",
       "label": "docs/MCP.md",
       "route": "/docs/mcp/",
+      "external": false
+    },
+    {
+      "id": "source:docs/MEMORY-BENCHMARK.md",
+      "kind": "source",
+      "label": "docs/MEMORY-BENCHMARK.md",
+      "route": null,
       "external": false
     },
     {
@@ -4183,6 +4206,13 @@
       "label": "test/cases/492_rustdoc_module_links.sh",
       "external": true,
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/492_rustdoc_module_links.sh"
+    },
+    {
+      "id": "test:test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+      "kind": "test",
+      "label": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
     },
     {
       "id": "test:test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -5855,6 +5885,11 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:memory-benchmark-reports-only-recorded-runs",
+      "target": "source:docs/MEMORY-BENCHMARK.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:advice-is-weighed-not-counted",
       "target": "source:docs/REASONING.md",
       "kind": "specified_by"
@@ -7050,6 +7085,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:memory-benchmark-reports-only-recorded-runs",
+      "target": "impl:scripts/memory-bench.mjs",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:advice-is-weighed-not-counted",
       "target": "impl:apps/majordomus-cli/src/reasoning/store.rs",
       "kind": "implemented_by"
@@ -8242,6 +8282,11 @@
     {
       "source": "claim:advisor-transports-share-one-contract",
       "target": "test:test/cases/731_advisor_transport_contract.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:memory-benchmark-reports-only-recorded-runs",
+      "target": "test:test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
       "kind": "proved_by"
     },
     {

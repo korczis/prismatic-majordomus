@@ -194,6 +194,12 @@
       "route": "/docs/economics/"
     },
     {
+      "path": "MEMORY-BENCHMARK.md",
+      "audience": "leads, contributors",
+      "summary": "Majordomus measured on the public xmemory memory datasets: what is measured, the adapters, how a read is scored and aggregated, what this is not, what the failures point at, and how to reproduce a run; every number is in the generated report",
+      "route": null
+    },
+    {
       "path": "EXTRACTION_REPORT.md",
       "audience": "humans",
       "summary": "how the design was derived: root cause, pattern ledger, rejected patterns, risks, plan",

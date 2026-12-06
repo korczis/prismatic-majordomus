@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "a55f3527b26f11086465c46cbd3b5a18d76c862a0e160628f192f64440f7b521",
+  "source_hash": "f72ec53e7b1a11c25023a80172f0e4cb6a7080c632b8a06c1bc3bb16099cefe6",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -145,6 +145,7 @@
     "docs/LAUNCH.md",
     "docs/MAJORDOMUS_UI.md",
     "docs/MCP.md",
+    "docs/MEMORY-BENCHMARK.md",
     "docs/MESH.md",
     "docs/MODELS.md",
     "docs/MONITOR.md",
@@ -308,6 +309,7 @@
     "docs/claims/mcp-shared-server.md",
     "docs/claims/mcp-stdio-surface.md",
     "docs/claims/mcp-uri-resolution.md",
+    "docs/claims/memory-benchmark-reports-only-recorded-runs.md",
     "docs/claims/mesh-claims-cross-runtime.md",
     "docs/claims/mesh-compaction-keeps-what-is-live.md",
     "docs/claims/mesh-cooperation-links.md",
@@ -974,6 +976,7 @@
     "test/cases/490_rustdoc_new_module.sh",
     "test/cases/491_the_mesh_is_on_here.sh",
     "test/cases/492_rustdoc_module_links.sh",
+    "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
     "test/cases/4942_a_heading_is_named_by_its_text.sh",
     "test/cases/494_the_mesh_is_declared_and_held.sh",

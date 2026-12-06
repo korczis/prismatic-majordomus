@@ -3186,6 +3186,19 @@
       "test_case": "731_advisor_transport_contract"
     },
     {
+      "id": "memory-benchmark-reports-only-recorded-runs",
+      "claim": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+      "source": "docs/MEMORY-BENCHMARK.md",
+      "implementation": "scripts/memory-bench.mjs",
+      "test": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+      "status": "guaranteed",
+      "note": "node --test scripts/lib/memory-bench/memory-bench.test.mjs, then report --check against the committed runs.",
+      "responsibility": "none",
+      "source_route": null,
+      "command": null,
+      "test_case": "4939_the_memory_benchmark_reports_only_recorded_runs"
+    },
+    {
       "id": "advice-is-weighed-not-counted",
       "claim": "Advisors that disagree never decide by count: a conclusion is refused while a disagreement on its assessment is unsettled, a resolution needs evidence, and every answer received must be weighed",
       "source": "docs/REASONING.md",
