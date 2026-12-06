@@ -1,0 +1,26 @@
+id: I4992
+milestone: memory-and-context-intelligence
+title: "A mesh handover carries a recall pack within a budget, so the receiving machine starts with the knowledge that matters"
+slug: a-mesh-handover-carries-a-recall-pack
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Attach to a published handover the recall pack its objective selects within the adopted budget, and let the consuming session read it; no new knowledge-exchange channel is added beside handovers."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The mesh should distribute relevant knowledge efficiently; apps/majordomus-cli/src/mesh has no knowledge exchange, and building one would be a new subsystem."
+scope:
+  - "apps/majordomus-cli/src/mesh"
+  - "apps/majordomus-cli/src/continuity"
+  - ".ai/repo/project/issues/I4992.yaml"
+acceptance_criteria:
+  - "A published handover carries a recall pack with its budget and records"
+  - "The consumer reads it without reading the whole store"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "handover_carries_recall"
+depends_on:
+  - "I4980"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+created_at: 2026-12-03
+updated_at: 2026-12-03

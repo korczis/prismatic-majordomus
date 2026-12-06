@@ -23,4 +23,24 @@ validation:
 evidence_required:
   - the_installer_falls_back_to_a_build_the_host_can_load
 created_at: 2026-10-09
-updated_at: 2026-11-29
+updated_at: 2026-12-05T08:02:19Z
+started_at: 2026-12-05T07:55:58Z
+started_event: sha256:f627929728e94a7295790b7deb958c68a84dbeb40b71059c2706c1583cb1eb6c
+verified_at: 2026-12-05T07:56:39Z
+verified_event: sha256:14e4a561ecb2f9f11e31b15af5a46267d2eb4e89fb8916283a4753b857e93a96
+completed_at: 2026-12-05T08:02:19Z
+completed_event: sha256:3b4fcc5c2ca50929cdf56a55a79ac2730ffdb8490141abe0356819fc1e4f3ec1
+evidence:
+  - covers: "the_installer_falls_back_to_a_build_the_host_can_load"
+    type: ci
+    command: "bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load 85_installer 86_installer_platform (via suite shards)"
+    result: "validate run 47286602327 on master: suite-shard (1) job 144886175390 ok 1017_the_installer_installs_what_the_libc_can_load (285 s) and ok 86_installer_platform (8 s); suite-shard (4) job 144886175463 ok 85_installer (309 s); implementation landed by PR 3242 through train 3286"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T07:57:23Z
+  - covers: "the_installer_falls_back_to_a_build_the_host_can_load"
+    type: test
+    command: "MAJORDOMUS_BIN=<1.5.0 release libexec/majordomus-cli> bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load 85_installer 86_installer_platform; then the same case with site/static/install.sh's probe_native made to answer success"
+    result: "at master df6f231211d on macOS: tests 3 passed, 0 failed, 0 skipped; mutant (probe answers success): FAIL 1017 'the fallback was not explained', so the case refuses an installer that skips the probe"
+    commit: df6f231211d578fe929a4890ace5975ba02f520f
+    recorded_at: 2026-12-05T08:01:03Z

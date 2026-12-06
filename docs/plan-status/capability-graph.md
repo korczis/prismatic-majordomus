@@ -61,7 +61,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/cockpit/pages.rs with I3317; they may not run concurrently |
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/capability/builtin/entity.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/cockpit/pages.rs with I3772; they may not run concurrently |
-| WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/cockpit/pages.rs with I3961; they may not run concurrently |
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/capability/builtin/entity.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/capability/builtin/entity.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3314` | shares apps/majordomus-cli/src/capability/builtin/entity.rs with I4327; they may not run concurrently |

@@ -1,4 +1,4 @@
-# claims: installer-verifies-before-installing
+# claims: installer-verifies-before-installing, installer-installs-what-the-host-can-load
 # I2106: the installer chooses a Linux build by what this machine's C library can load.
 #
 # On 2026-10-09 v0.18.0 was installed on a Jetson TX2 (Ubuntu 18.04, glibc 2.27). The

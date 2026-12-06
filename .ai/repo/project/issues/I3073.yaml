@@ -31,4 +31,16 @@ validation:
 evidence_required:
   - "case_home_page_explains_the_blackboard"
 created_at: 2026-10-19
-updated_at: 2026-10-19
+updated_at: 2026-12-05T05:32:56Z
+started_at: 2026-12-05T05:29:30Z
+started_event: sha256:464b1ecf33dae52e533c8de32869cbd2046b403f90cc54fb93f0dd30d14e7935
+completed_at: 2026-12-05T05:32:56Z
+completed_event: sha256:f2322572c10c3fc832584e6eb13d4878b04bd0624ba214e39f05e5bc94ba3931
+evidence:
+  - covers: "case_home_page_explains_the_blackboard"
+    type: test
+    command: "bash test/run.sh 3387_the_home_page_explains_the_blackboard"
+    result: "delivered by 35f852d9ed7 (train 4) on master, which added the blackboard section of site/templates/index.html, site/data/homepage.toml [blackboard] and this case; ok at origin/master d4aeafdd2ec on 2026-12-05 with the 1.5.0 release executable; the Not yet list is brought current in this branch (I3230, I2984, I2985, I2999) and the case passes over it"
+    artifact: "test/cases/3387_the_home_page_explains_the_blackboard.sh"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:31:24Z

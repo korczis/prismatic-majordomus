@@ -588,7 +588,7 @@ mj_knowledge_refused() {
   local bin share out
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   [ -x "$bin" ] || return 2
   share="$(mj_rust_share "$MJ_HOME")"
   out="$( ( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
