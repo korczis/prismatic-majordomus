@@ -13,10 +13,12 @@ mj_runs node || {
 
 # The external-provider contract never needs a vendor installation or a billed model, and
 # neither do the paired job's negative tests: `verify` refuses forged, incomplete or mixed
-# evidence and private data, and the budget refuses an unauthorised or unpriced launch
-# (docs/MEMORY-PAIRED-REPLAY.md).
+# evidence and private data, and the budget refuses an unauthorised or unpriced launch; a
+# registered job is refused when it deviates from the pre-registration, replays an altered
+# holdout, reports a retrieval-only score for an opaque adapter or micro-F1 averaged from
+# percentages (docs/MEMORY-PAIRED-REPLAY.md).
 (cd "$ROOT" && node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs \
-  scripts/lib/memory-bench/paired-verify.test.mjs) || exit 1
+  scripts/lib/memory-bench/paired-verify.test.mjs scripts/lib/memory-bench/preregistration.test.mjs) || exit 1
 
 out="$(cd "$ROOT" && node --test --test-reporter=tap scripts/lib/memory-bench/memory-bench.test.mjs 2>&1)" \
   || { printf '%s\n' "$out" | grep -E '^not ok|# (pass|fail|skip)|Error|expected|actual' | head -40; exit 1; }
@@ -63,6 +65,12 @@ if git ls-remote --exit-code https://github.com/xmemory-ai/datasets HEAD >/dev/n
     || { printf '%s\n' "$out" | tail -20; exit 1; }
   printf '%s\n' "$out" | grep -qE '^# pass 1$' && printf '%s\n' "$out" | grep -qE '^# skipped 0$' \
     || { printf '%s\n' "$out" | tail -20; echo "    verify did not recompute a job from the pinned dataset"; exit 1; }
+  # the pre-registration's end_to_end volume is what the clone's bytes measure
+  out="$(cd "$ROOT" && MEMORY_BENCH_DATASET="$ds" node --test --test-reporter=tap \
+    --test-name-pattern='pinned dataset' scripts/lib/memory-bench/preregistration.test.mjs 2>&1)" \
+    || { printf '%s\n' "$out" | tail -20; exit 1; }
+  printf '%s\n' "$out" | grep -qE '^# pass 1$' && printf '%s\n' "$out" | grep -qE '^# skipped 0$' \
+    || { printf '%s\n' "$out" | tail -20; echo "    the declared end_to_end volume was not measured on the pinned dataset"; exit 1; }
   node "$bench" run --suite end_to_end --adapter bm25 --llm fake --only corporate \
     --dataset "$ds" --out "$work/fake/runs" >"$work/run.out" 2>&1 || { cat "$work/run.out"; exit 1; }
   ls "$work/fake/runs/end_to_end/"*.json >/dev/null 2>&1 || { echo "    the run wrote no record"; exit 1; }

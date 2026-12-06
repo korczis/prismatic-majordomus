@@ -4,7 +4,10 @@
 // the raw runs are bound to the frozen plan question by question; the derived pair views and
 // pages are rendered again from the raw runs and compared byte for byte; the counts and the
 // aggregates are recomputed from per-question records, micro-F1 from pooled numerators and
-// denominators. The result is one finding per line, or a summary when nothing is wrong.
+// denominators. A job that claims a registered job of the pre-registration is also bound to
+// that job (budget, repeats, scenarios, players, metric), to the frozen holdout it pins and to
+// the evaluation derived again from its raw runs (preregistration.mjs, evaluation.mjs). The
+// result is one finding per line, or a summary when nothing is wrong.
 // Recomputing recorded results is deterministic; calling a model again is not, and verify
 // never calls one.
 
@@ -22,6 +25,9 @@ import {
   PLAN_SCHEMA, codeDigest, failuresOf, pairFiles, pairProjection, planQuestions, plannedCalls,
   playerFile, questionOf, serialise, sha256, stableKey,
 } from './paired-job.mjs';
+import { HOLDOUT_SUITE, goldOf, loadHoldout } from './holdout.mjs';
+import { loadPreregistration, planDeviations, preregistrationAt } from './preregistration.mjs';
+import { EVALUATION_FILE, evaluate, evaluationFindings } from './evaluation.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const RUNS = '.ai/repo/benchmarks/memory/runs';
@@ -56,6 +62,7 @@ function git(cwd, ...args) {
 // The canonical inventory of the plan's dataset commit: recomputed from a clean clone at that
 // commit when one is given, otherwise read from the committed runs that recorded it.
 function inventory(plan, ctx) {
+  if (plan.suite === HOLDOUT_SUITE) return holdoutInventory(plan, ctx);
   const needed = plan.scope === 'ALL'
     ? (plan.suite === 'end_to_end' ? END_TO_END_DOMAINS : plan.scenarios.map((s) => s.id))
     : [plan.scope];
@@ -101,6 +108,42 @@ function inventory(plan, ctx) {
     scenarios, questions, needed);
 }
 
+// The holdout's inventory comes from the frozen file the pre-registration pins; its prompts
+// are the xmemory Appendix A and B, from the clone when one is given, else from the committed
+// runs that recorded the plan's dataset commit.
+function holdoutInventory(plan, ctx) {
+  if (ctx.holdoutError) return { error: ctx.holdoutError };
+  const h = ctx.holdout;
+  const ids = h.scenarios.map((s) => s.id);
+  let prompts = null;
+  if (ctx.dataset) {
+    try {
+      if (git(ctx.dataset, 'rev-parse', 'HEAD') !== plan.dataset || git(ctx.dataset, 'status', '--porcelain')) {
+        return { error: `dataset: the given clone is not clean at the plan's commit ${short(plan.dataset)}` };
+      }
+    } catch {
+      return { error: 'dataset: the given directory is not a git clone' };
+    }
+    prompts = loadPrompts(fs.readFileSync(path.join(ctx.dataset, 'end_to_end', 'README.md'), 'utf8')).sha256;
+  } else {
+    for (const suite of ['end_to_end', 'splitwise']) {
+      const dir = path.join(ctx.root, RUNS, suite);
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().reverse() : [];
+      for (const file of files) {
+        const run = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        if (!run.fake && run.dataset?.commit === plan.dataset) {
+          prompts = run.prompts;
+          break;
+        }
+      }
+      if (prompts) break;
+    }
+    if (!prompts) return { error: `dataset: no committed run records the prompts of ${short(plan.dataset)}; pass --dataset DIR` };
+  }
+  return { ...finish(`questions from the frozen holdout ${short(h.sha256)}`, prompts, h.scenarios,
+    planQuestions(h.scenarios), plan.scope === 'ALL' ? ids : [plan.scope]), of: 'the holdout' };
+}
+
 function finish(source, prompts, scenarios, questions, wanted) {
   return {
     source,
@@ -140,18 +183,72 @@ function checkMethodology(plan, ctx, say) {
   if (stableKey(plan.models) !== stableKey(m.models)) say(`models: the plan's models are not methodology v${m.version}'s`);
 }
 
+// A registered job is bound to the record it registered under, wherever that record still is
+// (this checkout, else the runner's commit), and to the job it names; a holdout job replays the
+// frozen holdout the record pins. Returns the record, or null for an exploratory job or for a
+// record that cannot be found.
+function checkRegistration(plan, ctx, say, notes) {
+  const reg = plan.preregistration ?? null;
+  let found = null;
+  if (!reg) {
+    notes.push('exploratory: the plan claims no registered job of the pre-registration, so its result is never the registered evaluation');
+  } else {
+    found = preregistrationAt(ctx.root, plan.runner, reg.sha256);
+    if (!found) {
+      say(`pre-registration: neither this checkout nor runner ${short(plan.runner)} holds the record ${short(reg.sha256)} the plan registered under`);
+    } else {
+      if (found.edited) {
+        say(`pre-registration v${found.record.version} was edited after this job registered under it; a registered version never changes, a change is a new version`);
+      }
+      for (const d of planDeviations(plan, found)) say(`deviates from the pre-registration: ${d}`);
+      notes.push(`registered job ${reg.job} of pre-registration v${reg.version}, read from ${found.where}`);
+    }
+  }
+  if (plan.suite === HOLDOUT_SUITE) {
+    try {
+      ctx.holdout = loadHoldout(ctx.root, found?.record ?? loadPreregistration(ctx.root).record);
+    } catch (e) {
+      ctx.holdoutError = e.message;
+    }
+  }
+  return found;
+}
+
+// The evaluation a registered job wrote, against the one derived again from its raw runs.
+function checkEvaluation(bytes, { plan, planSha, registered, runsByPlayer, ctx }, say) {
+  let reported;
+  try {
+    reported = JSON.parse(bytes);
+  } catch {
+    say(`${EVALUATION_FILE} is not JSON`);
+    return;
+  }
+  let derived;
+  try {
+    derived = evaluate({ plan, planSha, record: registered.record, runsByPlayer,
+      gold: ctx.holdout ? goldOf(ctx.holdout.scenarios) : new Map() });
+  } catch (e) {
+    say(`${EVALUATION_FILE} cannot be derived again: ${e.message}`);
+    return;
+  }
+  const found = evaluationFindings(reported, derived, runsByPlayer);
+  for (const f of found) say(f);
+  if (!found.length && bytes.toString('utf8') !== serialise(derived)) say(`${EVALUATION_FILE} is not the bytes its derivation writes`);
+}
+
 function checkInventory(plan, ctx, say, notes) {
   const inv = inventory(plan, ctx);
   if (inv.error) {
     say(inv.error);
     return;
   }
+  const of = inv.of ?? 'the dataset';
   notes.push(`dataset ${short(plan.dataset)}: scenarios, questions and prompts ${inv.source}`);
   if (stableKey(plan.prompts) !== stableKey(inv.prompts)) say(`plan prompts differ from the dataset's at ${short(plan.dataset)}`);
   const ids = plan.scenarios.map((s) => s.id);
   if (stableKey(ids) !== stableKey(inv.wanted)) say(`plan scenarios ${ids.join(', ')} are not the scope ${plan.scope} of ${plan.suite}`);
   for (const s of plan.scenarios) {
-    if (inv.scenarios.has(s.id) && inv.scenarios.get(s.id) !== s.sha256) say(`scenario ${s.id}: the plan's sha256 is not the dataset's`);
+    if (inv.scenarios.has(s.id) && inv.scenarios.get(s.id) !== s.sha256) say(`scenario ${s.id}: the plan's sha256 is not ${of}'s`);
   }
   const planned = new Map(plan.questions.map((q) => [keyOf(q), q]));
   const expected = new Set();
@@ -159,9 +256,9 @@ function checkInventory(plan, ctx, say, notes) {
     expected.add(keyOf(q));
     const p = planned.get(keyOf(q));
     if (!p) say(`plan omits question ${keyOf(q)}`);
-    else if (stableKey(p) !== stableKey(q)) say(`plan question ${keyOf(q)} is not the dataset's`);
+    else if (stableKey(p) !== stableKey(q)) say(`plan question ${keyOf(q)} is not ${of}'s`);
   }
-  for (const k of planned.keys()) if (!expected.has(k)) say(`plan adds question ${k}, which the dataset does not hold`);
+  for (const k of planned.keys()) if (!expected.has(k)) say(`plan adds question ${k}, which ${of} does not hold`);
 }
 
 function checkPlanBudget(plan, say) {
@@ -207,8 +304,11 @@ function checkBinaries(plan, ctx, say, notes) {
 }
 
 // One raw run against the slot the plan gives it.
-function checkRun(run, slot, plan, planSha, say) {
+function checkRun(run, slot, plan, planSha, say, holdoutSha) {
   const f = slot.file;
+  if (plan.suite === HOLDOUT_SUITE && run.dataset?.holdout?.sha256 !== holdoutSha) {
+    say(`${f} replayed holdout ${short(run.dataset?.holdout?.sha256)}, the plan's is ${short(holdoutSha)}`);
+  }
   if (run.schema !== RUN_SCHEMA) say(`${f} is not a ${RUN_SCHEMA} record`);
   if (run.fake !== false || run.llm?.transport === 'fake') say(`fake run ${f} (${run.adapter?.name}): a run made without a model is never evidence`);
   if (run.adapter?.name !== slot.player.name || run.adapter?.kind !== slot.player.kind) {
@@ -332,7 +432,8 @@ function playerSummary(player, runs, plan) {
   };
 }
 
-function verifyJob(dir, ctx) {
+function verifyJob(dir, shared) {
+  const ctx = { ...shared, holdout: null, holdoutError: null };
   const findings = [];
   const notes = [];
   const say = (s) => findings.push(s);
@@ -369,6 +470,7 @@ function verifyJob(dir, ctx) {
   job.planSha = planSha;
   checkCode(plan, ctx, say);
   checkMethodology(plan, ctx, say);
+  const registered = checkRegistration(plan, ctx, say, notes);
   checkInventory(plan, ctx, say, notes);
   checkPlanBudget(plan, say);
   checkBinaries(plan, ctx, say, notes);
@@ -378,6 +480,7 @@ function verifyJob(dir, ctx) {
     for (const player of plan.players) slots.push({ file: playerFile(repeat, player.name), repeat, player });
   }
   const derived = plan.op === 'pair' ? slots.filter((s) => s.player === plan.players[0]).flatMap((s) => pairFiles(s.repeat)) : [];
+  if (plan.preregistration) derived.push(EVALUATION_FILE);
   const present = new Set(fs.readdirSync(dir));
   const known = new Set(['plan.json', 'receipt.json', ...slots.map((s) => s.file), ...derived]);
   for (const f of [...present].sort()) if (!known.has(f)) say(`unexpected file ${f}`);
@@ -423,7 +526,7 @@ function verifyJob(dir, ctx) {
       continue;
     }
     runs.set(s.file, run);
-    checkRun(run, s, plan, planSha, say);
+    checkRun(run, s, plan, planSha, say, plan.preregistration?.holdout_sha256 ?? ctx.holdout?.sha256);
   }
   const ids = new Map();
   for (const [file, run] of runs) {
@@ -448,6 +551,11 @@ function verifyJob(dir, ctx) {
       if (present.has(htmlFile) && read(htmlFile).toString('utf8') !== projection.page) say(`${htmlFile} does not derive from its raw runs`);
     }
   }
+  if (registered && present.has(EVALUATION_FILE) && slots.every((s) => runs.has(s.file))) {
+    const runsByPlayer = new Map(plan.players.map((p) => [p.name,
+      slots.filter((s) => s.player === p).map((s) => runs.get(s.file))]));
+    checkEvaluation(read(EVALUATION_FILE), { plan, planSha, registered, runsByPlayer, ctx }, say);
+  }
   for (const f of [...derived, 'receipt.json']) {
     if (!present.has(f)) continue;
     for (const what of privateDataFindings(read(f).toString('utf8'), ctx)) say(`${f} holds private data (${what})`);
@@ -468,6 +576,7 @@ function verifyJob(dir, ctx) {
     unit: plan.unit,
     bytes: plan.bytes,
     methodology: plan.methodology,
+    registered_job: plan.preregistration?.job ?? null,
     planned_questions: plan.questions.length,
     players: plan.players.map((p) => playerSummary(p,
       slots.filter((s) => s.player === p && runs.has(s.file)).map((s) => runs.get(s.file)), plan)),
@@ -509,6 +618,7 @@ export function verifyJobs(dirs, options = {}) {
   across('datasets', (p) => p.dataset);
   across('suites', (p) => p.suite);
   across('units', (p) => [p.unit, p.rule, p.bytes]);
+  across('pre-registration versions', (p) => (p.preregistration ? p.preregistration.version : 'exploratory'));
   return {
     findings,
     notes: [...new Set(jobs.flatMap((j) => j.notes))],

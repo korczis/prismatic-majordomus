@@ -73,11 +73,13 @@ async function replay(scenario, adapter, log) {
   return { writes, reads };
 }
 
+// `scenarios` replays scenarios already loaded (the frozen holdout, holdout.mjs) instead of
+// reading the suite from the dataset clone at `root`.
 export async function runSuite({
   root, suite, adapter, transport, models, prompts, concurrency = 6,
-  scenarioConcurrency = 2, only = null, log = () => {},
+  scenarioConcurrency = 2, only = null, log = () => {}, scenarios: given = null,
 }) {
-  let scenarios = loadSuite(root, suite);
+  let scenarios = given ?? loadSuite(root, suite);
   if (only) scenarios = scenarios.filter((s) => only.includes(s.id));
   const startedAt = new Date().toISOString();
   log(`replaying ${scenarios.length} scenario(s) of ${suite} through ${adapter.name}`);

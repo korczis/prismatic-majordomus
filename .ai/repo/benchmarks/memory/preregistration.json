@@ -1,0 +1,173 @@
+{
+  "schema": "memory-pair-preregistration/v1",
+  "version": 1,
+  "versions": {
+    "1": "2026-12-05, declared before any registered job has run and before any adapter, product or model was run on the holdout: the cohorts, volumes, budgets, repeats, tracks, players, metrics, uncertainty, primary comparison, decision rule and drilldown below. No live pair of Majordomus and BioCortex NCM exists yet (NCM is not installed on the machine that wrote this, BLOCKED_EXTERNAL), so nothing here was chosen after seeing a result. Changing anything below after a registered job has run is a new version declared before its own runs; jobs of different versions are never pooled or paired."
+  },
+  "question": "Which memory system supplies the more useful memory on which questions, at what context budget, at what cost and on what evidence: Majordomus native knowledge recall or BioCortex NCM, given the same chronology, the same synthesis model and the same judge?",
+  "methodology_version": 3,
+  "policy": ".ai/repo/benchmarks/memory/paired-replay.json",
+  "unit": {
+    "context": "utf8_bytes",
+    "rule": "appendix-b-utf8-prefix/v1",
+    "what": "The shared cap charges the real UTF-8 bytes of the memory bullets as the synthesis prompt renders them ('- ' + text, one per line), before synthesis, keeping the order each system returned and never cutting a code point. The question and the fixed prompt are not charged.",
+    "tokenizer": null,
+    "tokenizer_rule": "Version 1 has no tokenizer cohort. A tokenizer cohort, if one is added, pins the tokenizer's name and version, reports both units and is a separate cohort, never pooled or paired with a byte cohort."
+  },
+  "cohorts": [
+    {
+      "id": "holdout",
+      "suite": "holdout",
+      "scope": "ALL",
+      "role": "primary",
+      "independence": "independent",
+      "why": "Written for this benchmark on 2026-12-05 and frozen before any adapter, product or model was run on it. It is independent of the data the Majordomus recall design was frozen on; it is not independent of its author's knowledge of that design, which is described in methodology.json.",
+      "source": ".ai/repo/benchmarks/memory/holdout/v1.json",
+      "sha256": "b12e0097c8c5e7e372473acf11e03de0d0fc4606f1764989db9abd366346d0c2",
+      "scenarios": ["household_01", "household_02", "logistics_01", "logistics_02", "research_lab_01", "research_lab_02"],
+      "domains": {
+        "household": ["household_01", "household_02"],
+        "logistics": ["logistics_01", "logistics_02"],
+        "research_lab": ["research_lab_01", "research_lab_02"]
+      },
+      "kinds": {
+        "fact_change": 6,
+        "negation": 6,
+        "second_order_association": 6,
+        "abstention": 6,
+        "temporal_order": 6,
+        "persistent_context": 6
+      },
+      "volume": {
+        "scenarios": 6,
+        "writes": 144,
+        "reads": 36,
+        "per_scenario": {
+          "household_01": {"writes": 22, "reads": 6, "write_bytes": 2165, "bullet_bytes": 2230},
+          "household_02": {"writes": 24, "reads": 6, "write_bytes": 2200, "bullet_bytes": 2271},
+          "logistics_01": {"writes": 24, "reads": 6, "write_bytes": 2107, "bullet_bytes": 2178},
+          "logistics_02": {"writes": 24, "reads": 6, "write_bytes": 2121, "bullet_bytes": 2192},
+          "research_lab_01": {"writes": 25, "reads": 6, "write_bytes": 2127, "bullet_bytes": 2201},
+          "research_lab_02": {"writes": 25, "reads": 6, "write_bytes": 2064, "bullet_bytes": 2138}
+        }
+      },
+      "budgets_bytes": [1024, 2048],
+      "budget_binding": "Every scenario's full history renders to more than 2048 bytes of bullets, so both caps bind on the full history; a question asked mid-stream sees a shorter history, and each read's cap trace records whether the cap cut it (returned against kept).",
+      "gold_source_ids": true
+    },
+    {
+      "id": "end_to_end",
+      "suite": "end_to_end",
+      "scope": "ALL",
+      "role": "secondary",
+      "independence": "seen",
+      "why": "Majordomus knowledge recall was designed and frozen on this suite (methodology version 2), and its results have been read. It is a development set: reported apart, never called held out, never pooled with the holdout.",
+      "source": "xmemory-ai/datasets at the methodology's pinned commit, end_to_end/<domain>/inputs/data.yml",
+      "scenarios": ["corporate", "education", "finance", "medical"],
+      "domains": {
+        "corporate": ["corporate"],
+        "education": ["education"],
+        "finance": ["finance"],
+        "medical": ["medical"]
+      },
+      "volume": {
+        "scenarios": 4,
+        "writes": 52,
+        "reads": 109,
+        "per_scenario": {
+          "corporate": {"writes": 11, "reads": 26, "write_bytes": 1041, "bullet_bytes": 1073},
+          "education": {"writes": 14, "reads": 27, "write_bytes": 1383, "bullet_bytes": 1424},
+          "finance": {"writes": 15, "reads": 26, "write_bytes": 1546, "bullet_bytes": 1590},
+          "medical": {"writes": 12, "reads": 30, "write_bytes": 1153, "bullet_bytes": 1188}
+        }
+      },
+      "budgets_bytes": [1024],
+      "budgets_not_run": {
+        "2048": "No end_to_end scenario's full history reaches 2048 bytes of bullets (the largest, finance, renders to 1590), so a 2048-byte cap would not bind and would measure nothing the native track does not."
+      },
+      "budget_binding": "Every scenario's full history renders to more than 1024 bytes of bullets (corporate, the smallest, to 1073), so the 1024-byte cap binds on the full history of each.",
+      "gold_source_ids": false
+    }
+  ],
+  "excluded": {
+    "splitwise": "Not part of version 1. Methodology version 3 records that version 2's Splitwise results were read before version 3's recall change was designed: splitwise_benchmark_001 to 025 were studied, and 026 to 050 are held out only weakly, because their failed reads were seen. Data already seen is not an independent holdout, so no Splitwise result may be presented as one. Adding Splitwise is a new version, declared before its runs and reported apart with strength weak."
+  },
+  "repeats": 2,
+  "repeat_rule": "Every registered job runs each planned question twice. Repeats are not new scenarios: they are the same questions asked again, paired question by question and pooled within their scenario. The runner alternates the players' order between repeats, so with two repeats each product goes first once.",
+  "candidate_plans": {
+    "1024": "majordomus-recall-256",
+    "2048": "majordomus-recall-512"
+  },
+  "candidate_plan_note": "majordomus-recall-<budget> is the plan by which Majordomus selects its candidates, in methodology version 3's units: a record costs the bytes of its title and body over four. 256 selects about 1024 bytes of record text and 512 about 2048. It is not a promise that NCM spent equal compute, saw equal memory or used an equal internal budget; the comparison is of the context each system supplies to the same synthesis under one byte cap.",
+  "tracks": {
+    "native": {
+      "what": "Each system as it behaves on its own: Majordomus with its own recall budget, NCM with whatever its read tool returns, uncapped. The shared cap rule runs at its maximum, 65536 bytes, only to measure and record each read's rendered context; a native-track read whose context reaches it is reported, never silently cut.",
+      "measure_bytes": 65536,
+      "players": ["majordomus-recall-512", "biocortex-ncm", "bm25", "full-history"]
+    },
+    "equal_synthesis_budget": {
+      "what": "Both products' returned context is cut to the same UTF-8 byte cap by the same rule before the same synthesis, at each budget of the cohort. The BM25 baseline runs under the same cap in its own job.",
+      "products": ["candidate_plans[budget]", "biocortex-ncm"],
+      "baselines": ["bm25"]
+    },
+    "retrieval_only": {
+      "what": "Whether the gold source writes are among the references a player returned (in the equal-budget track, the references that survived the cap). Derived from the same raw runs as the other tracks, with no model call.",
+      "computed_where": "Only on a cohort with gold source ids (the holdout) and only for a player whose references map to writes (references write_seq). Anywhere else the track reads unsupported, with the reason, never 0.",
+      "per_read": "hits = gold sources among the returned references; reads with no gold source (abstention) are excluded and counted.",
+      "pooled": "recall = hits / gold sources, precision = hits / returned references, all_gold_rate = reads with every gold source returned / reads with a gold source; a read whose retrieval failed returned nothing and stays in the denominator."
+    }
+  },
+  "players": {
+    "majordomus-recall-256": {"kind": "native", "references": "write_seq", "external_product": false, "what": "Majordomus native, one knowledge recall --budget 256 per read (methodology version 3)."},
+    "majordomus-recall-512": {"kind": "native", "references": "write_seq", "external_product": false, "what": "Majordomus native, one knowledge recall --budget 512 per read (methodology version 3)."},
+    "biocortex-ncm": {"kind": "external-mcp", "references": "opaque", "external_product": true, "what": "BioCortex NCM through the reviewed local MCP binding (docs/MEMORY-PAIRED-REPLAY.md): text blocks that name no write, so its retrieval-only track reads unsupported."},
+    "bm25": {"kind": "baseline", "references": "write_seq", "external_product": false, "what": "BM25 over the raw writes, top 10, in write order (methodology version 1's adapter): an independent retrieval baseline, not an external product."},
+    "full-history": {"kind": "baseline", "references": "write_seq", "external_product": false, "what": "Every write so far, in write order: no retrieval, the ceiling of a retrieval layer under the same synthesis and judge; not an oracle and not an external product. Native track only: under a byte cap it would keep the oldest writes, which is no baseline."}
+  },
+  "jobs": "Derived, not listed: for each cohort and each of its budgets, one pair job of the equal_synthesis_budget track (the candidate plan of the budget against biocortex-ncm) and one job per equal-track baseline; and one native-track job per cohort. Job ids are <cohort>.equal_synthesis_budget.<bytes>, <cohort>.equal_synthesis_budget.<bytes>.<baseline> and <cohort>.native. A job runs every scenario of its cohort, every planned question, the declared repeats, under methodology version 3's models and prompts.",
+  "planned_model_calls": {
+    "rule": "questions of the cohort x repeats x players of the job x 2 (one synthesis and one judge call per read); retries are further attempts the runner's call and dollar caps count",
+    "holdout": 1440,
+    "end_to_end": 3052,
+    "total": 4492
+  },
+  "metrics": {
+    "primary": {
+      "id": "exact_of_planned",
+      "what": "Answers the judge scores exactly right (precision 1 and recall 1, metrics.mjs) over ALL planned reads of the job: planned questions x repeats. A read that failed at retrieval, synthesis or judging, or that is missing, counts as not exact; it is never dropped from the denominator."
+    },
+    "reported_with_primary": {
+      "coverage": "Scored reads over planned reads.",
+      "error_rate": "Reads that failed over planned reads, with the stage that failed (retrieval, synthesis, judge) and the count of failed writes.",
+      "evaluated_subset": "The scored reads alone, with exact over scored: shown beside the primary, never instead of it."
+    },
+    "micro_f1": "Precision, recall and F1 micro-averaged from the original numerators and denominators: predicted facts and the correct ones, label facts and the captured ones, pooled over every scored read of the player and every repeat. Never an average of per-read, per-scenario or per-repeat percentages.",
+    "latency": "p50 and p95 (nearest rank) in milliseconds, apart for write, retrieval, synthesis and grading (the judge), over every step of the job that recorded one; n says how many did. Grading is evaluation and never counts as the system's latency.",
+    "tokens": "Input and output tokens of the system under test (synthesis, and model-assisted writes where a player makes them) and of grading, apart. A total is unknown when any call of it reported no token count.",
+    "cost": "Cost per correct answer: the system's model spend (synthesis, and model-assisted writes) over its exact answers; grading is reported apart. A call that reported no positive cost makes the total unknown, never 0; with no exact answer it is not_applicable. A licence fee is never folded in: it is reported apart, as not_included until a fee is known."
+  },
+  "uncertainty": {
+    "unit": "scenario",
+    "method": "For each player, exact_of_planned is a ratio estimator over scenario clusters: y_g exact reads and n_g planned reads of scenario g, repeats pooled. Its standard error is cluster-robust with the CR1 small-sample factor, sqrt(G / (G - 1) x sum_g (y_g - p n_g)^2) / sum_g n_g, and its interval is p +/- t(0.975, G - 1) x SE, clipped to [0, 1]. The paired difference of two players uses d_g = y_g(A) - y_g(B) the same way, clipped to [-1, 1]. With one cluster there is no interval.",
+    "t_table": "Two-sided 95 percent Student t quantiles for 1 to 30 degrees of freedom, 1.96 above 30.",
+    "min_clusters": 10,
+    "few_clusters_limitation": "Fewer than 10 scenario clusters (the holdout has 6, end_to_end 4): the interval is approximate, its nominal 95 percent coverage is not guaranteed, it cannot show a difference smaller than its half-width, and it says nothing about scenarios unlike these. It does not include the judge's own error or the variation of the products between releases."
+  },
+  "primary_comparison": {
+    "job": "holdout.equal_synthesis_budget.1024",
+    "players": ["majordomus-recall-256", "biocortex-ncm"],
+    "statistic": "The paired difference of exact_of_planned, Majordomus minus NCM, with its scenario-clustered interval.",
+    "secondary": "Every other job, track, budget, kind and metric is secondary and descriptive. No correction for multiple comparisons is made because none of them is read as a test."
+  },
+  "decision_rule": "A difference is reported as one system ahead only when the 95 percent interval of the paired difference excludes 0; otherwise as no detectable difference, never as a tie or a win. With fewer than min_clusters clusters even an excluded 0 is reported as indicative, with the limitation beside it. No product ranking is published from one job.",
+  "drilldown": "After the primary job: the first two questions in plan order (scenario, then index, repeat 1) where Majordomus is exact and NCM is not, the first two where NCM is exact and Majordomus is not, and the first two where neither is. Each is analysed mechanically: were the gold sources in the context the player supplied (retrieval-only, where it is supported), did the cap cut the context (returned against kept), and what did the judge count as false positive and false negative. The selection is fixed by this rule, not by reading the answers.",
+  "stopping": "Every registered job runs in full once. No job is rerun, extended or dropped because of its result. A job that fails is kept; a rerun is a new job reported beside it, never instead of it. Errors stay in every denominator.",
+  "exploratory": "The first live pair (end_to_end, scope corporate, 2048 bytes, 1 repeat, docs/MEMORY-PAIRED-REPLAY.md) is exploratory: it tests the binding and the drilldown, it is not a registered job, and its result is never pooled with registered jobs or presented as the evaluation.",
+  "known_risks": [
+    "Every local player hands its selection over in write order and the shared cap keeps a prefix, so where a selection exceeds the cap the newest selected records are the ones cut; NCM's order is its own. This can weigh against a fact_change question for any player whose selection overflows. Version 1 does not change the rule; the per-read cap trace makes the effect visible.",
+    "The recall cost rule charges the bytes of title and body over four, while the cap charges rendered bullets with 2 or 3 bytes of punctuation per record, so a recall selection of about the cap's size can overflow it by a few records' punctuation and lose its last record.",
+    "The abstention answer is scored by the same judge as every other answer: an answer that says the records do not state it should count as exact, but the judge's prompt was written for facts, not for abstentions. The per-kind breakdown shows abstention apart.",
+    "The judge and the synthesis model are hosted models whose identity is a model name, not a pinned build; temperatures and seeds are the provider's defaults (methodology.json, known_gaps).",
+    "The holdout was written by an AI agent that knew the description of Majordomus knowledge recall; it is independent of the recall design's data, not of that knowledge."
+  ]
+}

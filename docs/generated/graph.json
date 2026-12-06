@@ -89986,6 +89986,54 @@
         }
       },
       {
+        "id": "majordomus://issue/I5092",
+        "kind": "issue",
+        "label": "I5092",
+        "summary": "The paired memory evaluation is pre-registered with a frozen holdout, and a job that deviates from it is refused",
+        "route": "/cockpit/objects/issue/i5092",
+        "source": ".ai/repo/project/issues/I5092.yaml",
+        "facts": {
+          "created_at": "2026-12-05",
+          "depends_on": [
+            "I5086"
+          ],
+          "evidence_required": [
+            "4939_the_memory_benchmark_reports_only_recorded_runs"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Any live run, any paid model call and any NCM installation (blocked on the NCM installation and on a native build with knowledge recall)",
+            "Runner operations for the registered BM25 baseline jobs and the native-track jobs; the pre-registration declares them and the runner refuses them by name",
+            "Splitwise in the registered evaluation (excluded in version 1 as only weakly held out)",
+            "The local Cockpit, the CLI, API and MCP projections of plan, status, compare and replay, and the browser drilldown (the UX/DX slice)",
+            "Changing the recorded format of raw runs or of the published memory benchmark"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5092.yaml",
+            ".ai/repo/benchmarks/memory/preregistration.json",
+            ".ai/repo/benchmarks/memory/holdout/v1.json",
+            "scripts/lib/memory-bench/holdout.mjs",
+            "scripts/lib/memory-bench/preregistration.mjs",
+            "scripts/lib/memory-bench/evaluation.mjs",
+            "scripts/lib/memory-bench/preregistration.test.mjs",
+            "scripts/lib/memory-bench/paired-job.mjs",
+            "scripts/lib/memory-bench/paired-verify.mjs",
+            "scripts/lib/memory-bench/run.mjs",
+            "scripts/memory-external-run.mjs",
+            "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+            "docs/MEMORY-PAIRED-REPLAY.md"
+          ],
+          "serves": [
+            "a-claim-stands-only-on-its-evidence#public-text-true"
+          ],
+          "slug": "the-paired-memory-evaluation-is-pre-registered",
+          "updated_at": "2026-12-05"
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -163390,6 +163438,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5092",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5092",
+        "target": "majordomus://issue/I5086",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5092",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176656,8 +176719,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4764,
-      "edges": 10745,
+      "nodes": 4765,
+      "edges": 10748,
       "acyclic": false,
       "truncated": false
     }
