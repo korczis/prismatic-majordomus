@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e29e9189bbeaa9f216e2a1d9a5fd503825631254f4fdaddc3995330466cb969",
+    "fingerprint": "8b016b052ae879b45d61f949968f5c40517a304913c3b1d27ae7f9a443a02b97",
     "summary": {
-      "total": 4291,
+      "total": 4292,
       "builtin": 240,
-      "declarative": 4051,
+      "declarative": 4052,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4051
+        "resource": 4052
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4061
+        "implemented": 4062
       },
       "mcp_tools": 220,
-      "mcp_resources": 4109,
+      "mcp_resources": 4110,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1426,
+        "capabilities": 1427,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "72ca2dc999e6e7a445a025a1b0aef5490569f08b4032a3275182a8345048561a",
+    "fingerprint": "61c12a07221eb420337a2ec883f3b30cf7ac2a8f5c5298cf219c3eb535cbd10f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 48,
-      "issue": 1426,
+      "issue": 1427,
       "knowledge": 242,
       "mesh-declaration": 1,
       "milestone": 122,
@@ -110535,7 +110535,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158188
+        "bytes": 158355
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130267,6 +130267,17 @@
         "bytes": 4289
       },
       {
+        "uri": "majordomus://issue/I5103",
+        "kind": "issue",
+        "identity": "I5103",
+        "title": "self update hands the server over through the busy retry, so a launcher written a moment ago is waited for, not failed",
+        "description": "hand_over in capability::builtin::self_update starts the new launcher's `serve ensure` through crate::process::retrying_busy, so a launcher that another thread's forked child still holds open for writing is waited for rather than reported as one that could not be run.",
+        "path": ".ai/repo/project/issues/I5103.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3035
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -147551,7 +147562,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1426
+      "objects": 1427
     },
     {
       "name": "knowledge",

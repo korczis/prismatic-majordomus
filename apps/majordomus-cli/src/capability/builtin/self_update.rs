@@ -521,6 +521,11 @@ fn shown_name(name: &str, runtime: &str) -> String {
 /// hands its sessions on and ends when the last has left. The journal, and with it every
 /// claim, session and handover, is the checkout's and survives the change of process. A
 /// server that runs until it is stopped is left to its service manager or operator (I2722).
+///
+/// The launcher was written a moment ago, by the installer or by a test, so it is started
+/// through `crate::process::retrying_busy`: a child another thread forked while the file was
+/// open for writing holds it busy until that child execs, and Linux refuses the exec meanwhile
+/// (ETXTBSY, CI run 47635150849, I5103).
 fn hand_over(at: &Installation, root: &std::path::Path, client_owned: bool) -> String {
     if !client_owned {
         return "installed beside the running server, which runs until it is stopped: its \
@@ -528,14 +533,16 @@ fn hand_over(at: &Installation, root: &std::path::Path, client_owned: bool) -> S
             .into();
     }
     let launcher = at.install_dir.join("majordomus");
-    let run = std::process::Command::new(&launcher)
-        .args(["serve", "ensure"])
-        .current_dir(root)
-        .env_remove("MAJORDOMUS_SHARE")
-        .env_remove("MAJORDOMUS_BIN")
-        .env_remove("MAJORDOMUS_LAUNCHER")
-        .stdin(std::process::Stdio::null())
-        .output();
+    let run = crate::process::retrying_busy(|| {
+        std::process::Command::new(&launcher)
+            .args(["serve", "ensure"])
+            .current_dir(root)
+            .env_remove("MAJORDOMUS_SHARE")
+            .env_remove("MAJORDOMUS_BIN")
+            .env_remove("MAJORDOMUS_LAUNCHER")
+            .stdin(std::process::Stdio::null())
+            .output()
+    });
     match run {
         Ok(o) if o.status.success() => format!(
             "{} serve ensure: {}",
@@ -1416,6 +1423,51 @@ mod tests {
         assert!(hand_over(&at, p, true).contains("exited Some(3)"));
         write("#!/bin/sh\nexit 0\n");
         assert!(hand_over(&at, p, true).ends_with("serve ensure: ready"));
+    }
+
+    /// A launcher still open for writing when the server is handed over, as a child another
+    /// test thread forked while the file was being written holds it until that child execs
+    /// (CI run 47635150849), is waited for and run, not reported as one that could not be run
+    /// (I5103). Without the retry, Linux refuses the exec with ETXTBSY for the whole hold.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_launcher_still_held_for_writing_is_waited_for() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path();
+        let at = Installation {
+            prefix: p.to_path_buf(),
+            install_dir: p.join("bin"),
+            tree: p.join("versions/1.3.0"),
+            version: "1.3.0".into(),
+        };
+        std::fs::create_dir_all(&at.install_dir).unwrap();
+        let launcher = at.install_dir.join("majordomus");
+        std::fs::write(&launcher, "#!/bin/sh\necho \"ready ($1 $2)\"\n").unwrap();
+        std::fs::set_permissions(
+            &launcher,
+            std::os::unix::fs::PermissionsExt::from_mode(0o755),
+        )
+        .unwrap();
+        let held = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&launcher)
+            .unwrap();
+        let busy = std::process::Command::new(&launcher).output().unwrap_err();
+        assert_eq!(
+            busy.kind(),
+            std::io::ErrorKind::ExecutableFileBusy,
+            "the launcher is busy while it is held: {busy}"
+        );
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            drop(held);
+        });
+        let handed = hand_over(&at, p, true);
+        release.join().unwrap();
+        assert!(
+            handed.ends_with("serve ensure: ready (serve ensure)"),
+            "{handed}"
+        );
     }
 
     #[test]
