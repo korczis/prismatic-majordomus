@@ -660,7 +660,7 @@ open it with `--label train` so that its first run does not yield to the release
 every member with its head in the body, and keep the plain projection the one derive wrote.
 An anticipated projection fails the site check (`docs/PLANNING.md`, "A merge that has not
 happened yet"). Every new milestone a member brings needs its lane in `share/board.yaml`, or
-`board::tests::every_open_milestone_has_a_lane` fails the coverage job. #3496 met both.
+`board::tests::every_open_milestone_has_a_lane` fails the coverage job.
 
 ## A train top is judged before it is pushed
 

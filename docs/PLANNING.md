@@ -582,7 +582,9 @@ with `plan delivery --merge-title/--merge-branch/--merge-number` records the sou
 `plan delivery --at <observed.commit>` and compares it byte for byte, so the site job then
 fails with `STALE site/data/generated/delivery.json` on the diff of that one source. This
 happened on 2026-12-05 to #3482, #3478, #3465 and the records top #3496. The flags are for
-the gate's own reading of a merge, not for the committed file.
+the gate's own reading of a merge, not for the committed file. For a refusal caused by the title
+or branch, retitle the pull request so it names no issue its head does not prove, then re-run the
+run (a retitle starts no validate run).
 
 ### Where the work is now
 
