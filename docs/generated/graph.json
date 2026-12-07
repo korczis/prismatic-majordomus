@@ -9291,7 +9291,7 @@
         "summary": "The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal",
         "route": "/cockpit/objects/adr/adr-0202",
         "source": ".ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
-        "status": "proposed",
+        "status": "accepted",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -9321,7 +9321,7 @@
         "summary": "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel",
         "route": "/cockpit/objects/adr/adr-0203",
         "source": ".ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md",
-        "status": "proposed",
+        "status": "accepted",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -9347,7 +9347,7 @@
         "summary": "The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change",
         "route": "/cockpit/objects/adr/adr-0204",
         "source": ".ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
-        "status": "proposed",
+        "status": "accepted",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -10114,6 +10114,32 @@
             "mesh",
             "governance",
             "coordination"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0251",
+        "kind": "adr",
+        "label": "adr-0251",
+        "summary": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+        "route": "/cockpit/objects/adr/adr-0251",
+        "source": ".ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-05",
+          "related": [
+            "file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
+            "file:.ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/project/issues/I5097.yaml",
+            "file:.ai/repo/project/milestones/mesh-connectivity.yaml",
+            "file:.ai/repo/knowledge/curated/owner-accepts-the-connectivity-decisions-2026-12-05.md"
+          ],
+          "tags": [
+            "mesh",
+            "mesh-runtime",
+            "browser"
           ]
         }
       },
@@ -90522,6 +90548,110 @@
         }
       },
       {
+        "id": "majordomus://issue/I5097",
+        "kind": "issue",
+        "label": "I5097",
+        "summary": "A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub",
+        "route": "/cockpit/objects/issue/i5097",
+        "source": ".ai/repo/project/issues/I5097.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "ADR 0251 is accepted by the owner before code lands",
+            "The hub forwards only offer, answer and candidates between two parties both authenticated to it, under a byte and rate bound, and refuses everything else",
+            "No Cloudflare account token reaches the page; TURN credentials are minted short-lived per caller and bounded per hour",
+            "A Playwright test in a real browser opens the data channel to a node in the test harness, once direct and once forced through TURN, and the page names the path",
+            "A browser that has not signed in reads only what ADR 0126 allows a caller beyond loopback"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [
+            "I3188",
+            "I3187"
+          ],
+          "desired_state": "A visitor who signs in on majordomus.dev sees the owner's nodes and opens a Cockpit view of one behind NAT, the page saying whether the channel is direct or relayed.",
+          "evidence_required": [
+            "test_a_browser_joins_the_mesh_over_webrtc"
+          ],
+          "milestone": "mesh-connectivity",
+          "non_scope": [
+            "Signalling over Pages, GitHub issues or the GitHub API (ADR 0203)",
+            "STUN or TURN on the Gigalixir hub (no UDP)",
+            "Tunnelling ordinary web applications over the data channel (that is the Cloudflare Tunnel, ADR 0204, I5098)",
+            "An ICE implementation of Majordomus's own (ADR 0202)"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "deep-work",
+          "scope": [
+            "site",
+            "scripts/pages",
+            "apps/majordomus-cli/src/mesh",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "docs/MESH.md",
+            "e2e"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#path-is-explained"
+          ],
+          "slug": "a-browser-joins-the-mesh-over-webrtc",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5098",
+        "kind": "issue",
+        "label": "I5098",
+        "summary": "A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL",
+        "route": "/cockpit/objects/issue/i5098",
+        "source": ".ai/repo/project/issues/I5098.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Plan without --apply writes nothing and names every object it would create or change",
+            "Apply is idempotent: a second run reports nothing to do, against a stubbed Cloudflare API in the test",
+            "A deployment object that names Majordomus's own server as its origin is refused while I3196 is open, with that reason",
+            "The token is read from the environment only; a test proves no token value is written to any file or printed",
+            "deployments observed reads the public URL through the Access challenge and names the served commit; a Playwright test in a real browser loads the published page",
+            "docs, the .ai rule and the majordomus.dev landing page name the provider"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "desired_state": "One deployment object per published service; `majordomus deployments observed` names its public URL, its served commit and whether Access answers in front of it; a second apply changes nothing.",
+          "evidence_required": [
+            "test_a_cloudflare_tunnel_is_a_deployment_provider"
+          ],
+          "milestone": "the-hub-is-reached-from-any-device",
+          "non_scope": [
+            "Exposing Majordomus's own server before I3196",
+            "Router port forwarding, Tailscale Funnel by default, any free PaaS ingress (ADR 0204)",
+            "Researcher identities in the repository: the Access allowlist lives in Cloudflare",
+            "A Cloudflare MCP portal in front of Majordomus (after I3196 and web sign-in)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/deployment.sh",
+            "share/schemas/majordomus/deployment",
+            "apps/majordomus-cli/src/deploy",
+            "apps/majordomus-cli/src/capability/builtin/deploy.rs",
+            "docs/DEPLOYMENT.md",
+            "docs/MESH.md",
+            "site",
+            "test/cases"
+          ],
+          "serves": [
+            "the-mesh-is-operated-from-any-device#reachable-privately"
+          ],
+          "slug": "a-cloudflare-tunnel-is-a-deployment-provider",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -91273,6 +91403,26 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
+        "kind": "knowledge",
+        "label": "owner-accepts-the-connectivity-decisions-2026-12-05",
+        "summary": "Owner decisions 2026-12-05: ADRs 0202, 0203 and 0204 are accepted; a NAT'd service is published through a Cloudflare Tunnel with Access; the browser WebRTC path is proposed",
+        "route": "/cockpit/objects/knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
+        "source": ".ai/repo/knowledge/curated/owner-accepts-the-connectivity-decisions-2026-12-05.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-05",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "deployment",
+            "owner-answer"
           ]
         }
       },
@@ -97006,7 +97156,7 @@
           "order": 176,
           "priority": "p1",
           "slug": "an-authorised-node-connects-from-anywhere",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-05",
           "validation": [
             "majordomus plan validate"
           ]
@@ -99175,13 +99325,13 @@
           "desired_state": "Endpoint candidates are expiring observations; a link names its path; a node behind NAT cooperates through a relay; a cold node bootstraps from Pages.",
           "evidence_required": [],
           "non_scope": [
-            "WebRTC data channels for browsers: after the browser-authentication question (proposed on an unlanded branch, no ADR on master) is decided",
+            "WebRTC data channels for browsers: proposed separately (the browser path on Pages, its own ADR and issue), decided by the owner before code lands",
             "Route learning from telemetry: only after the relay is measured",
             "DHT, coordinator election, multi-region gossip"
           ],
           "order": 172,
           "outcome": "A connectivity decision record, a relayed path through a trusted hub, a signed bootstrap manifest on Pages, and a NAT matrix in the mesh lab.",
-          "priority": "p3",
+          "priority": "p1",
           "scope": [
             "apps/majordomus-cli/src/mesh",
             "test/mesh-lab",
@@ -99189,7 +99339,7 @@
             "docs/MESH.md"
           ],
           "slug": "mesh-connectivity",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-05",
           "validation": [
             "majordomus plan validate"
           ]
@@ -100259,7 +100409,7 @@
           ],
           "order": 174,
           "outcome": "The hub is a declared deployment target with a tailnet ingress, and the external URL is one typed fact.",
-          "priority": "p2",
+          "priority": "p1",
           "risks": [
             "Tailscale CLI syntax drift (knowledge note)",
             "Ingress must wait for web-sign-in before anything but reads reaches the hub"
@@ -100271,7 +100421,7 @@
             "apps/majordomus-cli/src/capability/builtin/deploy.rs"
           ],
           "slug": "the-hub-is-reached-from-any-device",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-05",
           "validation": [
             "majordomus plan validate"
           ]
@@ -135640,6 +135790,46 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0251",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://adr/adr-0202",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://adr/adr-0203",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://issue/I5097",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0251",
+        "target": "majordomus://milestone/mesh-connectivity",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -164155,6 +164345,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5097",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5097",
+        "target": "majordomus://issue/I3187",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5097",
+        "target": "majordomus://issue/I3188",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5097",
+        "target": "majordomus://milestone/mesh-connectivity",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5098",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5098",
+        "target": "majordomus://milestone/the-hub-is-reached-from-any-device",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -164356,6 +164576,11 @@
       },
       {
         "source": "majordomus://knowledge/overview-first-evidence-one-click-away",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -177496,8 +177721,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4781,
-      "edges": 10791,
+      "nodes": 4785,
+      "edges": 10806,
       "acyclic": false,
       "truncated": false
     }
