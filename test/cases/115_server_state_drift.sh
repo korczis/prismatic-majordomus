@@ -51,6 +51,17 @@ agree() {   # agree WHEN — the same question through HTTP and through the comm
   diff -u "$T/http.json" "$T/cli.json" > "$T/agree.diff" \
     || { echo "    the two surfaces disagree about the server's state ($1):"; cat "$T/agree.diff"; exit 1; }
 }
+# `ensure` returns once the server answers, which can be before the server has recorded its
+# own `starting -> ready`. Two readings on either side of that transition differ without
+# disagreeing (PR #3496, job 146217850728; green on the rerun), so the comparison waits, a
+# bounded time, for the transition to be over; a server that never leaves `starting` fails.
+for _ in $(seq 1 40); do
+  curl -fsS --max-time 30 "$url/api/v1/server" > "$T/first.json" || { echo "    GET /api/v1/server failed"; exit 1; }
+  jq -e '[.. | objects | .transition? | objects | .state] | index("starting") == null' "$T/first.json" >/dev/null && break
+  sleep 0.5
+done
+jq -e '[.. | objects | .transition? | objects | .state] | length > 0 and index("starting") == null' "$T/first.json" >/dev/null \
+  || { echo "    the server records no finished start after 20 s:"; cat "$T/first.json"; exit 1; }
 agree "with nothing planted"
 jq -e '.standing == "ready"' "$T/cli.json" >/dev/null || { echo "    the server is not ready to begin with"; cat "$T/cli.json"; exit 1; }
 

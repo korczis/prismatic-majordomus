@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 10/18 | 8 | 0 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
+| [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 12/18 | 6 | 0 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. |
 
 ## Issues
 
@@ -31,8 +31,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4879](https://majordomus.dev/plan/i4879/) | DONE | 1 | I4869 | The share gate refuses what a review of I4869 found it let through |
 | [I4896](https://majordomus.dev/plan/i4896/) | READY | 0 | — | The published mesh snapshot leads to the live view |
 | [I4966](https://majordomus.dev/plan/i4966/) | READY | 0 | — | A site heading's accessible name is its own text, not \"Anchor link for: <slug>\" |
-| [I5053](https://majordomus.dev/plan/i5053/) | READY | 0 | — | The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped |
-| [I5079](https://majordomus.dev/plan/i5079/) | READY | 0 | — | A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations |
+| [I5053](https://majordomus.dev/plan/i5053/) | DONE | 0 | — | The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped |
+| [I5079](https://majordomus.dev/plan/i5079/) | DONE | 0 | — | A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations |
 
 ## Findings
 
@@ -43,8 +43,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4872` | shares apps/majordomus-cli/src/ui with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I4966; they may not run concurrently |
-| WARN | `scope_conflict` | `I4873` | shares site/data/homepage.toml with I5053; they may not run concurrently |
-| WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I4966` | shares site/templates with I5053; they may not run concurrently |
-| WARN | `scope_conflict` | `I4966` | shares site/templates with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I5053` | shares site/templates/index.html with I5079; they may not run concurrently |
