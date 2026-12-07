@@ -28,4 +28,18 @@ validation:
 evidence_required:
   - "projection_admitted_case"
 created_at: 2026-10-09
-updated_at: 2026-10-30
+updated_at: 2026-12-05T02:43:25Z
+started_at: 2026-12-05T02:42:10Z
+started_event: sha256:fc3389359b707703bcdaeb20a34d06884e116361a28ba1b681e3338fe5127617
+verified_at: 2026-12-05T02:42:53Z
+verified_event: sha256:615bbad0ffbd98c4bc9e41da21acbf05925fb5d11d6192dcbcb6407d2193336b
+completed_at: 2026-12-05T02:43:25Z
+completed_event: sha256:e4e8a3c1ab1b7afdf62b9f57183292babae6a359bee69f195e5ebcab18824b58
+evidence:
+  - covers: "projection_admitted_case"
+    type: ci
+    command: "bash test/run.sh 2988_a_scope_admits_what_its_derive_wrote (via suite shards)"
+    result: "validate run 47286602327: suite-shard (2) job 144886175388 ok 2988_a_scope_admits_what_its_derive_wrote (16 s); same run suite-shard (4) job 144886175463 ok 2114_a_task_scope_is_widened_in_place; plan validate in structure job: 0 failure(s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:42:40Z
