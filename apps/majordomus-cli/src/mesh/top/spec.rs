@@ -269,10 +269,12 @@ fn zoom_keys() -> String {
         .map(String::from)
         .collect();
     let nonzero = || digits.iter().copied().filter(|d| *d != '0');
-    let mut out = match (nonzero().min(), nonzero().max()) {
-        (Some(a), Some(b)) => format!("{a}-{b}"),
-        _ => String::new(),
-    };
+    let ends: Vec<String> = [nonzero().min(), nonzero().max()]
+        .into_iter()
+        .flatten()
+        .map(String::from)
+        .collect();
+    let mut out = ends.join("-");
     if digits.contains(&'0') {
         out.push_str("/0");
     }

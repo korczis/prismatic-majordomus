@@ -163,7 +163,7 @@ fn interleaved_http_sessions_keep_their_own_identity_and_one_listing() {
                 let mut listings = Vec::new();
                 for i in 0..40u64 {
                     let id = 1000 * (n as u64 + 1) + i;
-                    let request = if i % 2 == 0 {
+                    let request = if i.is_multiple_of(2) {
                         json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {
                             "name": "majordomus_peers", "arguments": {} } })
                     } else {
@@ -181,7 +181,7 @@ fn interleaved_http_sessions_keep_their_own_identity_and_one_listing() {
                         answer["id"], id,
                         "client-{n} was answered with another's id"
                     );
-                    if i % 2 == 0 {
+                    if i.is_multiple_of(2) {
                         let peers = &answer["result"]["structuredContent"];
                         let caller = peers["caller"].as_str().expect("a caller").to_string();
                         let me = peers["peers"]

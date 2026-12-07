@@ -9,6 +9,7 @@
 
 use colorgrad::{BlendMode, Gradient, GradientBuilder, LinearGradient};
 use ratatui::style::{Color, Modifier, Style};
+use termprofile::TermProfile;
 
 use crate::design::DesignSystem;
 
@@ -40,17 +41,21 @@ impl Depth {
     /// The depth of the terminal standard output is, detected once.
     pub fn detect() -> Depth {
         let settings = termprofile::DetectorSettings::new().enable_tmux_info(false);
-        match termprofile::TermProfile::detect(&std::io::stdout(), settings) {
-            termprofile::TermProfile::TrueColor => Depth::True,
-            termprofile::TermProfile::Ansi256 => Depth::Ansi256,
-            termprofile::TermProfile::Ansi16 => Depth::Ansi16,
-            termprofile::TermProfile::NoColor | termprofile::TermProfile::NoTty => {
-                if std::env::var_os("NO_COLOR").is_some() {
-                    Depth::None
-                } else {
-                    Depth::Ansi256
-                }
-            }
+        Depth::of(
+            TermProfile::detect(&std::io::stdout(), settings),
+            std::env::var_os("NO_COLOR").is_some(),
+        )
+    }
+
+    /// The depth of a detected `profile`: a terminal nothing is known about is taken to show
+    /// 256 colours unless `NO_COLOR` is set.
+    fn of(profile: TermProfile, no_color: bool) -> Depth {
+        match profile {
+            TermProfile::TrueColor => Depth::True,
+            TermProfile::Ansi256 => Depth::Ansi256,
+            TermProfile::Ansi16 => Depth::Ansi16,
+            TermProfile::NoColor | TermProfile::NoTty if no_color => Depth::None,
+            TermProfile::NoColor | TermProfile::NoTty => Depth::Ansi256,
         }
     }
 }
@@ -94,15 +99,18 @@ pub struct Theme {
 /// The design's colour `name` (a palette entry, a role, a status or a tone) in the dark theme.
 fn token(ds: &DesignSystem, name: &str) -> Option<(u8, u8, u8)> {
     let literal = if let Some(status) = ds.status.roles.get(name) {
-        ds.palette_value(&status.fg.dark)?.to_string()
+        ds.palette_value(&status.fg.dark).map(str::to_string)
     } else if let Some(tone) = ds.tones.get(name) {
-        ds.palette_value(&tone.fg.dark)?.to_string()
+        ds.palette_value(&tone.fg.dark).map(str::to_string)
     } else {
-        ds.resolve(name, true)?.literal
+        ds.resolve(name, true).map(|r| r.literal)
     };
-    let c = colorgrad::Color::from_html(&literal).ok()?;
-    let [r, g, b, _] = c.to_rgba8();
-    Some((r, g, b))
+    literal
+        .and_then(|l| colorgrad::Color::from_html(&l).ok())
+        .map(|c| {
+            let [r, g, b, _] = c.to_rgba8();
+            (r, g, b)
+        })
 }
 
 impl Theme {
@@ -141,13 +149,8 @@ impl Theme {
                 .colors(&colours)
                 .mode(BlendMode::Oklab)
                 .build::<LinearGradient>()
-                .unwrap_or_else(|_| {
-                    // two colours always build; this is a defect of the declaration's values
-                    GradientBuilder::new()
-                        .html_colors(&["#000", "#fff"])
-                        .build::<LinearGradient>()
-                        .expect("a two-stop gradient always builds")
-                })
+                // only an HTML or CSS colour or a domain can be refused, and none is given
+                .expect("a gradient of RGB colours with no domain always builds")
         };
         let heat = grad(&[get(Role::Ok), get(Role::Warn), get(Role::Bad)]);
         let cool = grad(&[get(Role::Tone(3)), get(Role::Tone(1)), get(Role::Tone(5))]);
@@ -257,6 +260,17 @@ mod tests {
         assert_eq!(Depth::from_env(Some("truecolor"), true), Depth::None);
         // detection never panics, whatever the test's standard output is
         let _ = Depth::detect();
+        for (profile, no_color, depth) in [
+            (TermProfile::TrueColor, false, Depth::True),
+            (TermProfile::Ansi256, false, Depth::Ansi256),
+            (TermProfile::Ansi16, false, Depth::Ansi16),
+            (TermProfile::NoColor, true, Depth::None),
+            (TermProfile::NoTty, true, Depth::None),
+            (TermProfile::NoColor, false, Depth::Ansi256),
+            (TermProfile::NoTty, false, Depth::Ansi256),
+        ] {
+            assert_eq!(Depth::of(profile, no_color), depth, "{profile:?}");
+        }
     }
 
     #[test]

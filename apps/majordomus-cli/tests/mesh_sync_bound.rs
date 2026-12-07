@@ -93,7 +93,7 @@ fn streams(repository: &str, first: usize, count: usize, beat: bool) -> Vec<Jour
     let mut out = Vec::with_capacity(count);
     let mut identity = Arc::new(NodeIdentity::ephemeral().unwrap());
     for n in 0..count {
-        if n > 0 && n % MAX_STREAMS_PER_NODE == 0 {
+        if n > 0 && n.is_multiple_of(MAX_STREAMS_PER_NODE) {
             identity = Arc::new(NodeIdentity::ephemeral().unwrap());
         }
         let instance = format!("{:016x}", first + n + 1);

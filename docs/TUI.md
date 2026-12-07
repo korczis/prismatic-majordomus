@@ -100,15 +100,20 @@ flowchart LR
   Under 60 × 20 the screen says what it needs and `q` still quits.
 - **Realtime.** A collector thread collects every `--interval` seconds; a follower thread
   reads `majordomus monitor --follow` and asks for a collection as soon as something happens,
-  at most once every five seconds. Both hand the screen their results through a bounded
+  at most once every five seconds: an event sooner than that is answered when the five seconds
+  are over. A follower that ends is started again, and it ends with the page. Both hand the screen their results through a bounded
   channel; the screen takes the newest. It draws only when something changed (the countdown
   in the header changes once a second), every frame inside a synchronized update
   (`CSI ? 2026`), and erases the screen only on a resize.
 - **Effects.** A row whose text changed since the last frame is lit in the accent colour and
-  fades in 600 ms; changing screen fades the body in. Effects run at 60 frames a second only
+  fades in 600 ms; changing screen fades the body in. Text in the terminal's default colour
+  stays lit and then returns, because it has no RGB value to fade to. Only a truecolor
+  terminal shows effects, and none with the colour off. Effects run at 60 frames a second only
   while they move, and the loop idles once they end.
 - **Given back on every way out.** `q`, Ctrl-C, SIGINT, SIGTERM and SIGHUP end the loop, a
-  guard and a panic hook restore the terminal, and Ctrl-Z gives it back before stopping.
+  guard and a panic hook restore the terminal, and Ctrl-Z gives it back before stopping the
+  whole job, `just` included. A page whose terminal was closed ends within seconds, and one
+  printing into a pipe ends when nobody reads it any more.
 
 ## The transcript format
 

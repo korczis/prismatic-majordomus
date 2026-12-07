@@ -36,6 +36,7 @@ case "$1 $2" in
   "mesh state") cat "$F/state.json";;
   "monitor --since") cat "$F/monitor.json";;
   "blackboard --format") cat "$F/blackboard.json";;
+  "monitor --follow") [ -z "${STUB_FOLLOW:-}" ] || { echo $$ > "$STUB_FOLLOW"; exec sleep 300; };;
 esac
 "#;
 
@@ -46,7 +47,9 @@ case "$1 $2" in
   "pr list") cat "$F/prs.json";;
   "run list") case " $* " in *" queued "*) cat "$F/queued.json";; *) cat "$F/runs.json";; esac;;
   "api repos/{owner}/{repo}/commits/master") cat "$F/master.json";;
-  "api repos/{owner}/{repo}/releases/latest") echo v1.4.0;;
+  "api repos/{owner}/{repo}/releases/latest")
+    [ "${STUB_RELEASE:-ok}" = ok ] || { echo '{"message":"Not Found","status":"404"}'; exit 1; }
+    echo v1.4.0;;
   "api repos/{owner}/{repo}/compare/v1.4.0...master") echo 3;;
 esac
 "#;
@@ -225,6 +228,12 @@ fn one_page_of_every_size_names_every_finding_and_every_panel_zooms() {
     )
     .unwrap();
 
+    // a page too short for its header is cut, not a crash
+    for h in [1, 2] {
+        let (page, err, code) = b.page(&["--width", "100", "--height", &h.to_string()], &[]);
+        assert_eq!(code, 0, "{err}");
+        assert_size(&page, 100, h);
+    }
     for (w, h) in [(182, 43), (236, 58), (150, 30), (118, 40), (100, 30)] {
         let (page, err, code) = b.page(
             &["--width", &w.to_string(), "--height", &h.to_string()],
@@ -430,6 +439,13 @@ fn sources_that_fail_are_findings_and_never_a_crash() {
         &[("STUB_FAIL", "api"), ("STUB_SSH", "none")],
     );
     assert!(local.contains("RELEASE v1.4.0+1"), "{local}");
+    // gh prints GitHub's error body and fails: that is no release
+    let (none, _, _) = b.page(
+        &["--width", "182", "--height", "43"],
+        &[("STUB_RELEASE", "none")],
+    );
+    assert!(none.contains("RELEASE ?+?"), "{none}");
+    assert!(!none.contains("Not Found"), "{none}");
     // nothing answers at all: no majordomus, no gh, a directory that is not a repository
     let (down, _, _) = b.page(
         &["--zoom", "2", "--width", "150", "--height", "40"],
@@ -515,12 +531,18 @@ fn pty() -> (OwnedFd, OwnedFd) {
         )
     };
     assert_eq!(rc, 0);
+    // no child holds the controller open: closing it here hangs the terminal up
+    for fd in [c, t] {
+        assert_eq!(
+            unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) },
+            0
+        );
+    }
     unsafe { (OwnedFd::from_raw_fd(c), OwnedFd::from_raw_fd(t)) }
 }
 
-/// Run `cmd` on a terminal of its own: everything it writes is gathered.
-fn on_pty(mut cmd: Command) -> (Child, OwnedFd, Arc<Mutex<Vec<u8>>>) {
-    let (ctl, tty) = pty();
+/// Start `cmd` as the leader of a session whose terminal is `tty`.
+fn start_on(mut cmd: Command, tty: OwnedFd) -> Child {
     cmd.stdin(Stdio::from(tty.try_clone().unwrap()))
         .stdout(Stdio::from(tty.try_clone().unwrap()))
         .stderr(Stdio::from(tty));
@@ -531,7 +553,13 @@ fn on_pty(mut cmd: Command) -> (Child, OwnedFd, Arc<Mutex<Vec<u8>>>) {
             Ok(())
         });
     }
-    let child = cmd.spawn().unwrap();
+    cmd.spawn().unwrap()
+}
+
+/// Run `cmd` on a terminal of its own: everything it writes is gathered.
+fn on_pty(cmd: Command) -> (Child, OwnedFd, Arc<Mutex<Vec<u8>>>) {
+    let (ctl, tty) = pty();
+    let child = start_on(cmd, tty);
     let buf = Arc::new(Mutex::new(Vec::new()));
     let mut reader = std::fs::File::from(ctl.try_clone().unwrap());
     let sink = Arc::clone(&buf);
@@ -663,9 +691,45 @@ fn exit_within(child: &mut Child, secs: u64) -> std::process::ExitStatus {
         if let Some(s) = child.try_wait().unwrap() {
             return s;
         }
-        assert!(Instant::now() < end, "the page did not end");
+        if Instant::now() >= end {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("the page did not end");
+        }
         std::thread::sleep(Duration::from_millis(100));
     }
+}
+
+/// Press `keys` on the terminal `ctl` controls.
+fn press_on(ctl: &OwnedFd, keys: &str) {
+    let n = unsafe { libc::write(ctl.as_raw_fd(), keys.as_ptr().cast(), keys.len()) };
+    assert_eq!(n as usize, keys.len());
+}
+
+/// The state `ps` gives process `pid` (`S+`, `T`); empty when it is gone.
+fn state_of(pid: i32) -> String {
+    let out = Command::new("ps")
+        .args(["-o", "stat=", "-p", &pid.to_string()])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// Wait at most `secs` until `done` holds, and say whether it did.
+fn within(secs: u64, done: impl Fn() -> bool) -> bool {
+    let end = Instant::now() + Duration::from_secs(secs);
+    while Instant::now() < end {
+        if done() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    done()
+}
+
+/// The process id a stub wrote to `file`.
+fn pid_in(file: &Path) -> Option<i32> {
+    std::fs::read_to_string(file).ok()?.trim().parse().ok()
 }
 
 #[test]
@@ -728,12 +792,127 @@ fn the_watching_page_answers_every_key_and_signal_and_gives_the_terminal_back() 
     );
     assert!(out.ends_with("\x1b[?25h\x1b[?1049l") || out.contains("\x1b[?25h\x1b[?1049l"));
 
-    // SIGTERM on a terminal ends it the same way
-    let (mut child, _ctl, buf) = on_pty(b.cmd(&["--watch", "--interval", "2"]));
-    wait_for(&buf, "\x1b[?1049h", 20);
-    unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
+    // a signal on a terminal ends it the same way
+    for signal in [libc::SIGTERM, libc::SIGHUP, libc::SIGINT] {
+        let (mut child, _ctl, buf) = on_pty(b.cmd(&["--watch", "--interval", "2"]));
+        wait_for(&buf, "\x1b[?1049h", 20);
+        unsafe { libc::kill(child.id() as i32, signal) };
+        let status = exit_within(&mut child, 20);
+        assert!(status.success(), "signal {signal}: {status:?}");
+        wait_for(&buf, "\x1b[?1049l", 10);
+    }
+}
+
+#[test]
+fn tabs_open_by_key_and_click_and_the_follower_ends_with_the_page() {
+    let b = Bench::new();
+    let pid = b.path("follower.pid");
+    let mut cmd = b.cmd(&["--watch", "--interval", "600"]);
+    // inside a repository, and on a terminal that shows every colour, where effects run
+    cmd.current_dir(b.path("repo"))
+        .env("STUB_FOLLOW", &pid)
+        .env("TERM", "xterm-256color")
+        .env("FORCE_COLOR", "truecolor")
+        .env_remove("CLICOLOR_FORCE")
+        .env_remove("NO_COLOR");
+    let (mut child, ctl, buf) = on_pty(cmd);
+    wait_on_screen(&buf, "[1] MACHINES", 60);
+    // Tab opens Machines, whose NETWORK the overview leaves out; a click on the first tab
+    // returns; F2 and Shift-Tab do the same
+    for (keys, shown) in [
+        ("\t", "[3] NETWORK"),
+        ("\x1b[<0;3;5M", "[n] NOW"),
+        ("\x1bOQ", "[3] NETWORK"),
+        ("\x1b[Z", "[n] NOW"),
+    ] {
+        press_on(&ctl, keys);
+        wait_on_screen(&buf, shown, 20);
+    }
+    // Ctrl-Z as a key: the screen is given back and, in an orphaned group, taken again
+    press_on(&ctl, "\x1a");
+    assert!(within(20, || text(&buf).matches("\x1b[?1049h").count() >= 2));
+    assert!(within(20, || pid_in(&pid).is_some()), "no follower started");
+    let follower = pid_in(&pid).unwrap();
+    press_on(&ctl, "q");
     assert!(exit_within(&mut child, 20).success());
-    assert!(text(&buf).contains("\x1b[?1049l"));
+    let ended = within(10, || {
+        let state = state_of(follower);
+        state.is_empty() || state.starts_with('Z')
+    });
+    if !ended {
+        unsafe { libc::kill(follower, libc::SIGKILL) };
+    }
+    assert!(ended, "the follower outlived the page");
+}
+
+#[test]
+fn a_page_whose_terminal_is_closed_ends() {
+    let b = Bench::new();
+    let (ctl, tty) = pty();
+    let mut child = start_on(b.cmd(&["--watch", "--interval", "600"]), tty);
+    let mut ctl = std::fs::File::from(ctl);
+    let mut seen = Vec::new();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !String::from_utf8_lossy(&seen).contains("MACHINES") && Instant::now() < end {
+        let mut ready = libc::pollfd {
+            fd: ctl.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        if unsafe { libc::poll(&mut ready, 1, 200) } > 0 {
+            let mut chunk = [0u8; 65536];
+            let n = ctl.read(&mut chunk).unwrap_or(0);
+            seen.extend_from_slice(&chunk[..n]);
+        }
+    }
+    drop(ctl);
+    let status = exit_within(&mut child, 30);
+    assert!(status.success(), "{status:?}");
+    assert!(String::from_utf8_lossy(&seen).contains("MACHINES"));
+}
+
+#[test]
+fn ctrl_z_stops_the_whole_job_and_not_only_the_page() {
+    let b = Bench::new();
+    let pid = b.path("wrapper.pid");
+    // a shell with job control runs a wrapper (as `just` is) that runs the page
+    let mut sh = Command::new("sh");
+    sh.args([
+        "-c",
+        "set -m; sh -c 'echo $$ > \"$1\"; \"$0\" mesh top --watch; true' \"$0\" \"$1\"; sleep 60",
+        BIN,
+        pid.to_str().unwrap(),
+    ]);
+    for (k, v) in b.cmd(&[]).get_envs() {
+        match v {
+            Some(v) => sh.env(k, v),
+            None => sh.env_remove(k),
+        };
+    }
+    let (mut shell, ctl, buf) = on_pty(sh);
+    wait_on_screen(&buf, "[1] MACHINES", 60);
+    let wrapper = pid_in(&pid).unwrap();
+    press_on(&ctl, "\x1a");
+    let stopped = within(20, || state_of(wrapper).starts_with('T'));
+    unsafe { libc::kill(-wrapper, libc::SIGKILL) };
+    let _ = shell.kill();
+    let _ = shell.wait();
+    assert!(stopped, "the wrapper still ran: the shell would not answer");
+}
+
+#[test]
+fn a_page_nobody_reads_ends() {
+    let b = Bench::new();
+    let mut child = b
+        .cmd(&["--watch", "--interval", "2"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let status = exit_within(&mut child, 60);
+    assert!(status.success(), "{status:?}");
 }
 
 #[test]
@@ -754,16 +933,18 @@ fn without_a_terminal_the_page_redraws_until_terminated_and_says_why_it_cannot_c
             .spawn()
             .unwrap();
         let mut stdout = child.stdout.take().unwrap();
-        let reader = std::thread::spawn(move || {
-            let mut s = String::new();
-            let _ = stdout.read_to_string(&mut s);
-            s
+        let buf = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&buf);
+        std::thread::spawn(move || {
+            let mut chunk = [0u8; 65536];
+            while let Ok(n @ 1..) = stdout.read(&mut chunk) {
+                sink.lock().unwrap().extend_from_slice(&chunk[..n]);
+            }
         });
-        std::thread::sleep(Duration::from_secs(6));
+        let shown = within(60, || strip(&text(&buf)).contains(want));
         unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
         assert!(exit_within(&mut child, 20).success());
-        let out = strip(&reader.join().unwrap());
-        assert!(out.contains(want), "{want} is missing:\n{out}");
+        assert!(shown, "{want} is missing:\n{}", strip(&text(&buf)));
     }
 }
 

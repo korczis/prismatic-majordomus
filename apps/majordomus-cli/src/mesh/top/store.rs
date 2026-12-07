@@ -53,6 +53,26 @@ pub struct Facts {
     pub master: Option<(String, String)>,
     /// The last release.
     pub tag: Option<String>,
+    /// Whether the mesh's nodes and the tailnet answered: what the machines are named by.
+    pub named_by: [bool; 2],
+}
+
+impl Facts {
+    /// These facts and the ones before them, `old`, with what only a silent source would
+    /// change taken out: runs, master and the release that did not answer are still the last
+    /// ones known, and machines named by other sources than before are not compared.
+    pub(super) fn since(mut self, mut old: Facts, runs_answered: bool) -> (Facts, Facts) {
+        if !runs_answered {
+            self.runs = old.runs.clone();
+        }
+        self.master = self.master.or_else(|| old.master.clone());
+        self.tag = self.tag.or_else(|| old.tag.clone());
+        if self.named_by != old.named_by {
+            old.hosts = self.hosts.clone();
+            old.sessions = self.sessions.clone();
+        }
+        (old, self)
+    }
 }
 
 impl Store {
@@ -258,6 +278,7 @@ mod tests {
             hosts: vec!["alpha".into(), "bravo".into()],
             master: Some(("aaa".into(), "one".into())),
             tag: Some("v1.0.0".into()),
+            named_by: [true, true],
         }
     }
 

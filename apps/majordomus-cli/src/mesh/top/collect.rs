@@ -32,7 +32,7 @@ else sysctl -n hw.ncpu; sysctl -n vm.loadavg | awk '{print $2}'; \
 t=$(($(sysctl -n hw.memsize)/1048576)); \
 f=$(memory_pressure 2>/dev/null | awk '/free percentage/{print $5}' | tr -d %); \
 echo $t $((t*(100-${f:-0})/100)); df -k /System/Volumes/Data 2>/dev/null | tail -1; \
-echo $(($(date +%s)-$(sysctl -n kern.boottime | sed 's/.*sec = \\([0-9]*\\).*/\\1/'))); fi";
+echo $(($(date +%s)-$(sysctl -n kern.boottime | sed 's/^{ sec = \\([0-9]*\\).*/\\1/'))); fi";
 
 /// Where and how `mesh top` collects, read from the `MESHMON_*` environment.
 #[derive(Debug, Clone)]
@@ -103,8 +103,9 @@ impl Config {
         }
     }
 
-    /// Run `argv` in the repository within `limit`: what it printed, or why it did not run.
-    pub fn run(&self, argv: &[&str], limit: Duration) -> Result<(String, String), String> {
+    /// Run `argv` in the repository within `limit`: what it printed on each output and
+    /// whether it succeeded, or why it did not run.
+    pub fn run(&self, argv: &[&str], limit: Duration) -> Result<(String, String, bool), String> {
         let mut cmd = Command::new(argv[0]);
         cmd.args(&argv[1..])
             .current_dir(&self.repo)
@@ -112,19 +113,23 @@ impl Config {
             .env_remove("MAJORDOMUS_SHARE");
         let out = crate::process::run_bounded(&mut cmd, limit, Duration::from_millis(20))
             .map_err(|e| format!("{}: {e}", argv[0]))?;
-        if out.status.is_none() {
+        let Some(status) = out.status else {
             return Err("timeout".into());
-        }
+        };
         Ok((
             String::from_utf8_lossy(&out.stdout).into_owned(),
             String::from_utf8_lossy(&out.stderr).into_owned(),
+            status.success(),
         ))
     }
 
-    /// What `argv` printed, or nothing.
+    /// What `argv` printed, or nothing. A `gh` that failed printed GitHub's error body, which
+    /// is no answer; a majordomus read may exit non-zero with one.
     fn out(&self, argv: &[&str], secs: u64) -> String {
         self.run(argv, Duration::from_secs(secs))
-            .map(|(o, _)| o)
+            .ok()
+            .filter(|(_, _, ok)| *ok || argv[0] != "gh")
+            .map(|(o, _, _)| o)
             .unwrap_or_default()
     }
 
@@ -300,7 +305,7 @@ pub fn probe(cfg: &Config, host: &str) -> Probe {
             stats: None,
             err: Some("ssh failed".into()),
         },
-        Ok((out, err)) => parse_probe(&out, &err),
+        Ok((out, err, _)) => parse_probe(&out, &err),
     }
 }
 
@@ -631,6 +636,26 @@ mod tests {
             parse_probe("x\ny\nz\nw\nv\n", "").err.as_deref(),
             Some("unreadable answer")
         );
+    }
+
+    #[test]
+    fn the_probe_reads_the_seconds_of_the_boot_time_and_not_its_microseconds() {
+        use std::io::Write;
+        let script = PROBE
+            .split("sed '")
+            .nth(1)
+            .and_then(|rest| rest.split('\'').next())
+            .expect("the probe cuts the boot time out with sed");
+        let mut sed = Command::new("sed")
+            .arg(script)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let boot = b"{ sec = 1764000000, usec = 123456 } Mon Nov 24 16:00:00 2025\n";
+        sed.stdin.take().unwrap().write_all(boot).unwrap();
+        let out = sed.wait_with_output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "1764000000\n");
     }
 
     #[test]

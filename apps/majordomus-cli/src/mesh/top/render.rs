@@ -148,18 +148,11 @@ fn header(cx: &Cx<'_>, tags: &[String], area: Rect, buf: &mut Buffer) {
         .border_type(BorderType::Double)
         .border_style(cx.theme.style(Role::Line, false))
         .render(area, buf);
-    buf.set_line(
-        area.x + 1,
-        area.y + 1,
-        &style::header(&l1, cx.theme),
-        inner as u16,
-    );
-    buf.set_line(
-        area.x + 1,
-        area.y + 2,
-        &style::header(&l2, cx.theme),
-        inner as u16,
-    );
+    // a page of one or two rows (`--height 1`) has no room for both lines
+    for (y, l) in (1..area.height).zip([l1, l2]) {
+        let line = style::header(&l, cx.theme);
+        buf.set_line(area.x + 1, area.y + y, &line, inner as u16);
+    }
 }
 
 /// The tab bar: one tab per screen with its badge, the shown one highlighted.

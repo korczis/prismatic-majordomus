@@ -678,13 +678,14 @@ impl Overview {
             rt_live: Some(self.machines.iter().map(|m| m.rt_live).sum()),
             claims: state.get("claims").and_then(|x| count(x, "held")),
             accepted: count(&tallies, "accepted"),
-            prs: Some(list(&c.prs).len() as u64),
-            runs_active: Some(
+            // a source that did not answer is a gap in its trend, not a zero
+            prs: c.prs.is_some().then(|| list(&c.prs).len() as u64),
+            runs_active: c.runs.is_some().then(|| {
                 list(&c.runs)
                     .iter()
                     .filter(|r| text(r, "status") != "completed")
-                    .count() as u64,
-            ),
+                    .count() as u64
+            }),
             load: self
                 .host_stats
                 .iter()
@@ -726,7 +727,9 @@ impl Overview {
 
     /// What the change log compares from one minute to the next.
     fn facts(&self, c: &Collection) -> Facts {
-        let g = c.git.clone().unwrap_or_default();
+        // the local origin/master is only as fresh as the last fetch: it stands in for GitHub
+        // on the page and is never compared with what GitHub said a minute ago
+        let g = c.git.clone().filter(|g| g.via != "git").unwrap_or_default();
         Facts {
             prs: list(&c.prs)
                 .iter()
@@ -770,14 +773,17 @@ impl Overview {
             },
             master: (!g.sha.is_empty()).then(|| (g.sha.clone(), g.subject.clone())),
             tag: (!g.tag.is_empty()).then(|| g.tag.clone()),
+            named_by: [c.nodes.is_some(), !c.tailnet.is_empty()],
         }
     }
 
     fn changes(&mut self, c: &Collection, record: bool, store: &Store) {
-        let now = self.facts(c);
+        let mut now = self.facts(c);
         if record && c.peers.is_some() && c.prs.is_some() {
             if let Some(old) = store.last() {
-                store.append_changes(&store::diff(&old, &now, &minute(self.at)));
+                let (old, kept) = now.since(old, c.runs.is_some());
+                store.append_changes(&store::diff(&old, &kept, &minute(self.at)));
+                now = kept;
             }
             store.write_last(&now);
         }
@@ -1433,6 +1439,48 @@ pub(crate) mod tests {
         Overview::derive(c, &record, &store);
         assert_eq!(store.history().len(), 3);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_silent_source_adds_no_change_line_and_leaves_a_gap_in_its_trend() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::at(Some(dir.path().to_path_buf()));
+        let record = Options {
+            record: true,
+            ..options()
+        };
+        let full = collection();
+        let t0 = full.at.unwrap();
+        assert!(Overview::derive(full.clone(), &record, &store)
+            .changes
+            .is_empty());
+        let mut silent = full.clone();
+        silent.at = Some(t0 + 60);
+        silent.runs = None;
+        silent.nodes = None;
+        silent.tailnet.clear();
+        // GitHub did not name master: the local origin/master, older and abbreviated otherwise
+        let git = silent.git.as_mut().unwrap();
+        git.via = "git".into();
+        git.sha = "0123456789ab".into();
+        git.tag = "v1.3.0".into();
+        let m = Overview::derive(silent.clone(), &record, &store);
+        assert!(m.changes.is_empty(), "{:?}", m.changes);
+        assert_eq!(m.history.last().unwrap().runs_active, None);
+        // every source answers again: what it says is what it said before the silence
+        let mut back = full.clone();
+        back.at = Some(t0 + 120);
+        let m = Overview::derive(back.clone(), &record, &store);
+        assert!(m.changes.is_empty(), "{:?}", m.changes);
+        assert!(m.history.last().unwrap().runs_active.is_some());
+        // and a change after the silence is still a change
+        back.at = Some(t0 + 180);
+        back.git.as_mut().unwrap().sha = "fff0000aaaa".into();
+        let m = Overview::derive(back, &record, &store);
+        assert_eq!(m.changes.len(), 1, "{:?}", m.changes);
+        silent.prs = None;
+        let m = Overview::derive(silent, &record, &store);
+        assert_eq!(m.history.last().unwrap().prs, None);
     }
 
     #[test]
