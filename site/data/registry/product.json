@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "cadadfa414c38f71d8d439ba5a95106c6b26bd78276a8531ffdfa448753e322a",
+  "fingerprint": "7e6120bdd5bbbd83e36080b32698fff4abea5148da0930c98e1ec174eb6aa9c8",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3514,7 +3514,7 @@
         },
         {
           "name": "claim",
-          "objects": 251
+          "objects": 252
         }
       ],
       "rule_refs": [
@@ -3787,11 +3787,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 325,
+        "mcp_resources": 326,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 318,
+        "objects": 319,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7632,7 +7632,7 @@
         },
         {
           "name": "document",
-          "objects": 363
+          "objects": 365
         }
       ],
       "rule_refs": [
@@ -7905,11 +7905,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 783,
+        "mcp_resources": 785,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 780,
+        "objects": 782,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -14245,7 +14245,7 @@
       "kind_refs": [
         {
           "name": "context",
-          "objects": 39
+          "objects": 40
         },
         {
           "name": "scope",
@@ -14538,11 +14538,11 @@
       "counts": {
         "capabilities": 9,
         "mcp_tools": 9,
-        "mcp_resources": 45,
+        "mcp_resources": 46,
         "http_routes": 9,
         "cli_paths": 6,
         "commands": 1,
-        "objects": 41,
+        "objects": 42,
         "rules": 6,
         "enforced_rules": 5,
         "docs": 2,
@@ -17889,7 +17889,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (251)",
+        "title": "claim (252)",
         "features": [
           "declare-once"
         ]
@@ -17903,7 +17903,7 @@
       },
       {
         "id": "context",
-        "title": "context (39)",
+        "title": "context (40)",
         "features": [
           "context"
         ]
@@ -19026,30 +19026,30 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4295,
+    "capabilities": 4300,
     "builtin": 240,
-    "declarative": 4055,
+    "declarative": 4060,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4113,
+    "mcp_resources": 4118,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4055,
+    "objects": 4060,
     "by_kind": {
       "adr": 174,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 251,
+      "claim": 252,
       "command": 32,
-      "context": 39,
+      "context": 40,
       "critique": 44,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 363,
+      "document": 365,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -19069,7 +19069,7 @@
       "session": 95,
       "skill": 11,
       "taxonomy": 10,
-      "test": 731,
+      "test": 732,
       "use-case": 50,
       "workspace": 1
     },
@@ -19087,7 +19087,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 233,
+    "declared": 234,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -19889,6 +19889,12 @@
         "supported": false
       },
       "mcp-uri-resolution": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "memory-benchmark-reports-only-recorded-runs": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

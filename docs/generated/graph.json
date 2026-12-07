@@ -4455,6 +4455,14 @@
         "external": true
       },
       {
+        "id": "file:scripts/lib/memory-bench",
+        "kind": "file",
+        "label": "memory-bench",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/lib/memory-bench",
+        "external": true
+      },
+      {
         "id": "file:scripts/lib/site-i18n.mjs",
         "kind": "file",
         "label": "site-i18n.mjs",
@@ -4500,6 +4508,14 @@
         "label": "ui-static.mjs",
         "summary": "named by the layer; not an object of this index",
         "source": "scripts/lib/ui-static.mjs",
+        "external": true
+      },
+      {
+        "id": "file:scripts/memory-bench.mjs",
+        "kind": "file",
+        "label": "memory-bench.mjs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/memory-bench.mjs",
         "external": true
       },
       {
@@ -12825,6 +12841,22 @@
         }
       },
       {
+        "id": "majordomus://claim/memory-benchmark-reports-only-recorded-runs",
+        "kind": "claim",
+        "label": "memory-benchmark-reports-only-recorded-runs",
+        "summary": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+        "route": "/cockpit/objects/claim/memory-benchmark-reports-only-recorded-runs",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "scripts/memory-bench.mjs",
+          "note": "node --test scripts/lib/memory-bench/memory-bench.test.mjs, then report --check against the committed runs.",
+          "responsibility": "none",
+          "source": "docs/MEMORY-BENCHMARK.md",
+          "test": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/mesh-claims-cross-runtime",
         "kind": "claim",
         "label": "mesh-claims-cross-runtime",
@@ -16013,6 +16045,31 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.benchmarks.memory",
+        "kind": "context",
+        "label": "ai.repo.benchmarks.memory",
+        "summary": "Memory benchmark",
+        "route": "/cockpit/objects/context/ai-repo-benchmarks-memory",
+        "source": ".ai/repo/benchmarks/memory/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree",
+          "tracks": [
+            "scripts/memory-bench.mjs",
+            "scripts/lib/memory-bench"
+          ]
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.benchmarks.observatory",
         "kind": "context",
         "label": "ai.repo.benchmarks.observatory",
@@ -17984,6 +18041,14 @@
         "source": "docs/MCP.md"
       },
       {
+        "id": "majordomus://document/docs/MEMORY-BENCHMARK.md",
+        "kind": "document",
+        "label": "docs/MEMORY-BENCHMARK.md",
+        "summary": "Memory benchmark",
+        "route": "/cockpit/objects/document/docs-memory-benchmark-md",
+        "source": "docs/MEMORY-BENCHMARK.md"
+      },
+      {
         "id": "majordomus://document/docs/MESH.md",
         "kind": "document",
         "label": "docs/MESH.md",
@@ -19310,6 +19375,14 @@
         "summary": "A majordomus:// URI resolves the same way through the MCP resource read, the majordomus_get tool and the HTTP object route, and majordomus://repository answers repository.info as a JSON document tagged builtin",
         "route": "/cockpit/objects/document/docs-claims-mcp-uri-resolution-md",
         "source": "docs/claims/mcp-uri-resolution.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/memory-benchmark-reports-only-recorded-runs.md",
+        "kind": "document",
+        "label": "docs/claims/memory-benchmark-reports-only-recorded-runs.md",
+        "summary": "The memory benchmark publishes no number a recorded run did not produce — its report is derived from the raw runs on the public xmemory datasets, a run made without a model is never counted, and a dataset not at the pinned commit is refused",
+        "route": "/cockpit/objects/document/docs-claims-memory-benchmark-reports-only-recorded-runs-md",
+        "source": "docs/claims/memory-benchmark-reports-only-recorded-runs.md"
       },
       {
         "id": "majordomus://document/docs/claims/mesh-claims-cross-runtime.md",
@@ -119582,6 +119655,13 @@
         "source": "test/cases/492_rustdoc_module_links.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+        "kind": "test",
+        "label": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+        "route": "/cockpit/objects/test/test-cases-4939-the-memory-benchmark-reports-only-recorded-runs-sh",
+        "source": "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "kind": "test",
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
@@ -138575,6 +138655,26 @@
         "kind": "defined_in"
       },
       {
+        "source": "majordomus://claim/memory-benchmark-reports-only-recorded-runs",
+        "target": "file:scripts/memory-bench.mjs",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/memory-benchmark-reports-only-recorded-runs",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/memory-benchmark-reports-only-recorded-runs",
+        "target": "majordomus://document/docs/MEMORY-BENCHMARK.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/memory-benchmark-reports-only-recorded-runs",
+        "target": "majordomus://test/test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/mesh-claims-cross-runtime",
         "target": "file:apps/majordomus-cli/src/mesh/state.rs",
         "kind": "implemented_by"
@@ -141040,6 +141140,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://context/ai.repo.benchmarks.memory",
+        "target": "file:scripts/lib/memory-bench",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.benchmarks.memory",
+        "target": "file:scripts/memory-bench.mjs",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.benchmarks.memory",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://context/ai.repo.benchmarks.observatory",
         "target": "kind:context",
         "kind": "is_a"
@@ -142110,6 +142225,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/MEMORY-BENCHMARK.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/MESH.md",
         "target": "kind:document",
         "kind": "is_a"
@@ -142936,6 +143056,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/mcp-uri-resolution.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/memory-benchmark-reports-only-recorded-runs.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -172430,6 +172555,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177591,8 +177721,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4778,
-      "edges": 10796,
+      "nodes": 4785,
+      "edges": 10806,
       "acyclic": false,
       "truncated": false
     }
