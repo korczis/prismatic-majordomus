@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "acdc602f6a8d11f6d6956e8c363168aa322239ca",
+  "commit": "207ceb4ef6163288614ffccd195453123a6d128e",
   "source_version": "1.5.0",
-  "registry_fingerprint": "8744898d772774c30870f9c1ac985ebfe32122f3e71853c2b29de1e258c42def"
+  "registry_fingerprint": "f350a82758c76d6605bae3382818ebfc4031774e4a0b2dbccd0c44d421fb7d84"
  },
  "counts": {
-  "pages": 6950,
-  "capabilities": 4295,
+  "pages": 7034,
+  "capabilities": 4352,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4113,
+  "mcp_resources": 4170,
   "modules": 97
  },
  "kinds": [
@@ -22,7 +22,7 @@
    "route": "/adrs/",
    "title": "Decisions",
    "reason": null,
-   "count": 174
+   "count": 175
   },
   {
    "kind": "application",
@@ -54,7 +54,7 @@
    "route": "/guarantees/",
    "title": null,
    "reason": null,
-   "count": 251
+   "count": 252
   },
   {
    "kind": "command",
@@ -78,7 +78,7 @@
    "route": null,
    "title": null,
    "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-   "count": 44
+   "count": 46
   },
   {
    "kind": "deployment",
@@ -110,7 +110,7 @@
    "route": null,
    "title": null,
    "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-   "count": 363
+   "count": 364
   },
   {
    "kind": "domain",
@@ -150,7 +150,7 @@
    "route": null,
    "title": null,
    "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-   "count": 48
+   "count": 50
   },
   {
    "kind": "issue",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1428
+   "count": 1466
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 243
+   "count": 250
   },
   {
    "kind": "mesh-declaration",
@@ -182,7 +182,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 122
+   "count": 124
   },
   {
    "kind": "moment",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 731
+   "count": 734
   },
   {
    "kind": "use-case",
@@ -1896,6 +1896,15 @@
    "section": "Decisions"
   },
   {
+   "route": "/adrs/adr-0247/",
+   "title": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+   "description": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+   "kind": "adr",
+   "id": "majordomus://adr/adr-0247",
+   "source": ".ai/repo/adrs/0247-the-server-runs-on-tokio-and-axum.md",
+   "section": "Decisions"
+  },
+  {
    "route": "/adrs/adr-0251/",
    "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
    "description": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
@@ -3264,6 +3273,12 @@
    "route": "/cs/adrs/adr-0246/",
    "title": "The mesh decides by consensus; the owner is asked only what no record allows",
    "description": "The mesh decides by consensus; the owner is asked only what no record allows",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/adrs/adr-0247/",
+   "title": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+   "description": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -7206,6 +7221,12 @@
    "route": "/cs/guarantees/install-command-is-derived/",
    "title": "Zdokumentovaný jednořádkový instalační příkaz se skládá z částí modelu a dokument, který uvádí jiný, shodí sadu testů",
    "description": "Příkaz, který člověk vloží, není řetězec, který někdo napsal do dokumentu. Jsou to čtyři",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/guarantees/installer-installs-what-the-host-can-load/",
+   "title": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+   "description": "A glibc build needs the glibc it was linked against or newer. A machine with an older one",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -14925,6 +14946,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4201/",
+   "title": "I4201 — A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
+   "description": "Add one test to apps/majordomus-cli/src/http/follow.rs, a_follower_whose_heartbeat_cannot_be_written_ends. A Follower on its own repository with no writer, refresh an hour away and heartbeat 5 ms writes to a Sink that refuses only the stream.heartbeat frame, so the heartbeat is the write that fails and the follower returns through the break after if !alive.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i4203/",
    "title": "I4203 — The ci verdict judges each gate by the receipt of the attempt that ran it, so a rerun that passes is not judged by the attempt that failed",
    "description": "Make the ci job's verdict read, for every gate, only the receipts of the latest attempt that ran it. Name each receipt artifact with github.run_attempt (ci-receipts-<gate>-a<attempt>); then scripts/ci/verdict reads, of every artifact directory ci-receipts-<job>-a<n>, only its highest attempt n (a directory with no -a<n> is attempt 0). Both halves are needed: a rerun --failed carries the untouched jobs' receipts from an earlier attempt, so downloading only the current attempt would leave those gates without a receipt.",
@@ -17163,6 +17190,102 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4977/",
+   "title": "I4977 — The memory benchmark's methodology is audited: every variant and a no-memory arm repeated, fits-budget shares reported, judges from two providers cross-judging, the 2026-12-03 result stated as survived or not",
+   "description": "Declare a new methodology version before its runs and, under it: repeat every adapter of the end-to-end and Splitwise suites, baselines included, at least three times, adding a no-memory arm (the question with no history) that measures what the models already know; report the structured adapters of #3414 apart as assisted, never as the headline; report each budgeted row with its fits-budget share; label Splitwise 026-050 permanently weak; add a transport to scripts/lib/memory-bench/llm.mjs for a second provider and pin the temperature; run synthesis models from at least two providers, each judged by a judge of another provider (cross-judging) and by the deterministic strict score beside it; adjudicate a seeded sample of reads by a person and report each judge's agreement with it (Cohen's kappa); commit the audit of the 2026-12-03 result, each of its claims marked survived or not with the figures.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4978/",
+   "title": "I4978 — LongMemEval and LoCoMo run with sealed held-out slices beside the xmemory suites, and xmemory itself runs the same workloads",
+   "description": "Add LongMemEval_S and LoCoMo loaders at pinned upstream revisions with their licences recorded, ground truth held where the evaluated system cannot read it; draw their held-out slices by a seed recorded before anyone reads a result and seal them by hash, so the headline comes from data no design saw; list LongMemEval_M as unsupported with its reason (its histories exceed every context window for the full-history arm); run xmemory's own implementation, and Mem0 or any other memory system that can really be run locally, on every suite through the same adapter contract; list a system that could not be run with its reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4979/",
+   "title": "I4979 — Recall is swept from 16 tokens to the full history and the Pareto frontier of accuracy, tokens and cost is drawn",
+   "description": "Before the first run, declare in the methodology the budgets (16, 32, 64, 128, 256, 512, 1024, 2048, 4096 and the full history), the money ceiling of the sweep and a subsample size computed from the power it needs; measure recall latency on the largest store first and stop if a read exceeds the declared bound; then measure knowledge recall and the budgeted baselines on the xmemory suites (where 16 to 512 tokens are informative) and on the suites of I4978 (where the larger budgets are), counting tokens both as recall charges them (bytes over four) and as the provider reports them; draw the frontier with intervals and name the dominated points.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4980/",
+   "title": "I4980 — An adaptive budget, as devcontext's budget policy for knowledge, is measured and adopted only where no fixed budget dominates it",
+   "description": "Give the recall capability an adaptive mode that starts small and widens while a deterministic sufficiency rule, declared before its runs, says its evidence does not suffice; measure it on the suites of I4979 and place it on the frontier; make it devcontext's budget policy for the Knowledge tier, declared in .ai/, only where no fixed budget dominates it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4981/",
+   "title": "I4981 — proceed.step reconstructs the working context through devcontext and the recall capability under the adopted budget policy",
+   "description": "Make proceed.step compile the context it hands a worker through devcontext, whose Knowledge tier reads the recall capability under the policy I4980 adopted.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4982/",
+   "title": "I4982 — A registered agent suite measures cost per resolved issue, tokens per intent and time to a correct solution with and without Majordomus recall",
+   "description": "Register before any run, in the registration format of the T2 corpus of the-product-proves-it-pays and computed by its calculator (economics/stats.rs), a suite outside the six-test scorecard that compares the same agents with Majordomus, with Majordomus without recall, and without Majordomus on cost per resolved issue, tokens per completed intent, time to a correct solution, resumption of an interrupted session, repetition of solved problems, violations of recorded decisions and multi-agent efficiency.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4983/",
+   "title": "I4983 — Every recall served in real work extends the context suite's records with its budget, tokens and outcome",
+   "description": "Extend the records of the economics context suite (economics/context.rs, .ai/repo/benchmarks/economics/suites/context.yaml) so that every recall served to a worker records its budget, the tokens it handed over (o200k_base), the records returned and the task and outcome it served; no new record type.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4984/",
+   "title": "I4984 — A change to recall runs a deterministic retrieval subset and is refused when it regresses; the model-judged subset runs nightly and at release",
+   "description": "Declare a deterministic retrieval subset that calls no model (gold-evidence recall at each budget, the fits-budget share and the tokens handed over), run it on every change to lib/knowledge.sh, the recall capability, devcontext or the harness, and refuse the change when a metric leaves its declared tolerance against the recorded baseline; run the model-judged subset nightly and at release with a declared tolerance; version the evidence each run produced.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4985/",
+   "title": "I4985 — Every committed memory run is published automatically on majordomus.dev, raw, with configuration, intervals and losses, explorable by dataset, budget, model and judge",
+   "description": "Extend the memory benchmark page of #3413 and #3422 so that every committed run is downloadable raw with its configuration, the frontier, held-out results, competitors and losses are explorable by dataset, budget, model and judge, all derived from the records, and a committed run reaches the site through the pages build without a hand step.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4986/",
+   "title": "I4986 — A person outside the repository reproduces a published memory result from the published instructions",
+   "description": "Publish the instructions to reproduce one row, have a person outside the repository run them on their own machine and account, and commit their run beside ours, agreeing or not.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4987/",
+   "title": "I4987 — The memory benchmark harness, its recorded runs and budgeted knowledge recall are on master",
+   "description": "Land the open pull requests that carry the harness, its runs and the recall they measured (#3401 harness and runs, #3402 BM25 recall with a token budget in lib/knowledge.sh, #3404 MCP and HTTP, #3413 and #3422 the report page, #3414 the structured adapters) through the landing queue, so that every later issue of this milestone starts from master and not from a branch.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4988/",
+   "title": "I4988 — Knowledge recall becomes one typed capability that feeds devcontext's knowledge tier, unchanged in behaviour",
+   "description": "Port knowledge recall from lib/knowledge.sh to a capability of the one registry, projected to CLI, MCP and HTTP, and make devcontext's Knowledge tier read through it; the port must not move any metric: it is gated by the deterministic subset of I4984 against the recall that was measured.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4989/",
+   "title": "I4989 — A second, separately versioned suite measures superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers and injected instructions in four arms",
+   "description": "Write and version a suite apart from the published benchmarks that measures superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh; its cases and scoring are registered before its first run.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4990/",
+   "title": "I4990 — The memory experiment runs as a tracked Rhai script over typed capabilities, locally and through the mesh, with the evaluated commit and binary digest checked",
+   "description": "Express the harness's experiment as a tracked Rhai script that calls typed capabilities through script.run (ADR 0069), runnable locally and placed through the mesh, and refuse a run whose evaluated commit or binary digest is not recorded.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4991/",
+   "title": "I4991 — The evolve skill reads past lessons and outcomes through the recall capability within a budget",
+   "description": "Make the evolve skill gather the lessons and outcomes it builds on through the recall capability under the adopted policy, instead of reading the knowledge store whole.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i4992/",
+   "title": "I4992 — A mesh handover carries a recall pack within a budget, so the receiving machine starts with the knowledge that matters",
+   "description": "Attach to a published handover the recall pack its objective selects within the adopted budget, and let the consuming session read it; no new knowledge-exchange channel is added beside handovers.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5016/",
    "title": "I5016 — A provisioning file the doctor may see but not read is unobservable, never owed",
    "description": "mesh build-cache provision's observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged mesh doctor never reports it as an owed provisioning change.",
@@ -17193,6 +17316,30 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5047/",
+   "title": "I5047 — plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold",
+   "description": "majordomus plan evidence never writes a record the project model's readers refuse or read differently: a --covers, --command, --result or --artifact value carrying a newline, carriage return, tab or other control character is refused with exit 2 naming the flag before anything is written, and every accepted value is written as a scalar that the shell flattener (MJ_FLATTEN_AWK, mj_pj_get) and the executable's index (src/metadata/yaml.rs) both give back byte for byte.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5048/",
+   "title": "I5048 — A commit naming an issue is its delivery only when it changes something the issue scopes",
+   "description": "plan.delivery counts a commit or pull request that names an issue as that issue's delivery only when its changes reach a path the issue's scope names, other than the issue's own record and the planning set I2749 defines. A change that only files, plans or describes the issue (a knowledge, evolve or plan pull request that also edits documents) no longer makes the issue merged, and plan.drift stops reporting it as merged_not_recorded.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5049/",
+   "title": "I5049 — plan drift reads each issue's status at the revision it says it is live at",
+   "description": "plan.drift reads issue statuses from the same revision its header names. When it says 'live at origin/master <sha>', the statuses come from that commit's issue records, not from the checkout's work tree. A primary checkout that stands behind the trunk then reports the trunk's drift, or says plainly that it reads its own tree and how far that tree lags.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5050/",
+   "title": "I5050 — plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build",
+   "description": "Every lib/ and scripts/ function that runs the Rust executable for a capability takes it from mj_rust_resolve (ADR 0224, I4618), so a checkout with no build of its own is answered by the installed release of its generation or by a sibling worktree's build exactly as bin/majordomus-cli is, and a case refuses any new direct use of mj_rust_bin's answer.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5052/",
    "title": "I5052 — The Pages deploy asks for the runs that yielded to it when its own run ends",
    "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
@@ -17214,6 +17361,108 @@
    "route": "/cs/plan/i5058/",
    "title": "I5058 — The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
    "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5059/",
+   "title": "I5059 — Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract",
+   "description": "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, compiled only with the non-default cargo feature axum-server and selected with serve --http-stack axum (or MAJORDOMUS_HTTP_STACK=axum). Every HTTP request goes through one fallback handler that converts to http::Request, runs Router::handle on spawn_blocking behind a semaphore of MAX_HANDLERS, and converts back, keeping the wire contract http/server.rs gives today: HEAD as GET without a body, 413 past MAX_BODY_BYTES, Cache-Control: no-store by default, Content-Length on every response, and the idle accounting (note_request, OPEN_CHANNELS, the probe header) the idle timer reads. /events is not served on axum yet (I5073); the default build is unchanged.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5060/",
+   "title": "I5060 — On axum, every capability route is an axum route generated from the registry's HTTP exposures, rebuilt per repository generation, with today's 404 and 405 answers",
+   "description": "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. The router is rebuilt (or swapped behind an ArcSwap) whenever the repository generation changes, as Router's served Memo is today, and the 404/405 rules are kept: the root surface owns every unclaimed path, a single-path surface answers 404 below its mount, and a path another method routes answers 405 with today's body.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5061/",
+   "title": "I5061 — On axum, admission past the bound, read deadlines, origin and remote-caller rules are tower layers, and shutdown and signals keep the lease's semantics",
+   "description": "Carry the remaining guards of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 with Retry-After past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), and the foreign-origin, DNS-rebinding, local-only-page and remote-caller refusals (I2151, ADR 0126, ADR 0220 decision 4) as layers per route group. Shutdown follows ADR 0247 decision 7: no tokio signal feature, the lease's libc handlers stay the only ones, shutdown is driven by lease::stop_requested, Runtime::shutdown_timeout bounds in-flight work at Running::stop's 30 s, hub connections get a close frame, and the listener refuses connections before stop returns. When this lands, majordomus mcp may elect an axum shared server.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5062/",
+   "title": "I5062 — REST: OpenAPI and Swagger are derived from the one route table the axum router is built from, and responses are compressed and conditional",
+   "description": "Make the OpenAPI document (http/openapi.rs) and Swagger UI (http/swagger.rs) read the same route table the axum router is generated from (I5060), so the published REST contract cannot drift from what is served; add tower-http compression (gzip, br) negotiated by Accept-Encoding, HEAD, and ETag/If-None-Match on cacheable reads.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5063/",
+   "title": "I5063 — One WebSocket hub: on the protocol follow.rs already speaks, a client also subscribes, unsubscribes and resumes topics on one /events socket, and the channel cap is a measured policy key",
+   "description": "On axum, /events becomes a bidirectional hub. The baseline is the protocol follow.rs and events.rs speak today, kept byte for byte: the URL forms, epoch and cursor resume, stream.resync, reads shared per generation, slow-client isolation and stream.lagged with its present meaning (skip to the newest snapshot, keep the connection). Added: client frames subscribe, unsubscribe and resume (a cursor per topic) on one socket. Each topic (executions, blackboard, monitor signals) is a tokio broadcast channel fed by one blocking forwarder from its std::sync::mpsc producer, the producers write messages to a sink instead of RFC 6455 bytes, and MAX_CONNECTIONS (64, events.rs:74) becomes the policy key http.live.max_connections, 64 on tiny_http and on axum the value I5069 measures (1024 until then in the featured build only).",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5064/",
+   "title": "I5064 — MCP over HTTP runs as a native axum route and gains the Streamable HTTP GET stream, so an HTTP client is told when the registry or the board changes",
+   "description": "Serve /mcp as a native axum route (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, as SSE carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063); initialize advertises listChanged: true to an HTTP client that may open the stream. Stdio clients reached through mcp/bridge.rs keep listChanged: false in this slice, and the record says so.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5065/",
+   "title": "I5065 — A capability declares a stream, and the hub's topics are derived from those declarations: dashboard.overview and mesh.overview are pushed when the journaled telemetry changes",
+   "description": "Add a stream declaration to the capability! macro (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read of I5057 (peer p3, \\\"telemetry is journaled once\\\") changes, instead of being re-read on each page load.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5066/",
+   "title": "I5066 — /ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, stop polling, and say reconnecting in the liveness words they already use",
+   "description": "Move share/ui/socket.js and share/cockpit/socket.js (kept identical by scripts/cockpit-assets) to the hub's client frames: one socket per page, a subscription per live panel derived from the panel's declared capability and its stream topic, per-topic cursors kept across reconnects, backoff with the RECONNECTING state socket.js already exports and live.js uses (I3221, ADR 0158), and a fallback to the URL protocol against a tiny_http server. The pages that still poll move onto it: share/cockpit/monitor.js (setInterval), share/ui/observatory.js (fetch), share/cockpit/peers.js and share/cockpit/executions.js.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5067/",
+   "title": "I5067 — The terminal and the CLI followers read the hub: monitor --follow, mesh top and majordomus tui subscribe over a sync WebSocket client instead of re-reading on an interval",
+   "description": "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics on the checkout's server and hands frames to majordomus monitor --follow and --until, and to the TUI's bounded sync_channel (I5042, I5044) for mesh top and majordomus tui. With no server reachable they fall back to today's interval read and say so.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5068/",
+   "title": "I5068 — Mesh hub endpoints on axum: the slots I4929 gives the signed routes are tower layers declared on the capabilities, a relay holds no thread per pair, and two hubs are run on it",
+   "description": "Serve the mesh's HTTP surface on axum with per-route-group concurrency limits declared on the capabilities (mesh.register, the link hello and sync routes, the relay of I3189): the slots of their own that I4929 gives the signed routes on tiny_http become tower layers selected by the declaration, the relay forwards frames between two links without a thread per pair, and ADR 0220 decision 4 (mesh reads only for trusted signers beyond loopback) is a layer.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5069/",
+   "title": "I5069 — The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile (I2488's measurement)",
+   "description": "Carry out I2488's measurement now that both stacks exist: one bench target (system.http) times a cached JSON route, a server-rendered /ui screen, a streamed response and an MCP initialize on tiny_http and on axum, alone and with N idle WebSocket subscribers (N in 64, 256, 1024; the axum value of http.live.max_connections is set from this run), and records p50, p95, p99, RSS, threads, binary size and release build time on a release build on an idle host or an offload host. The result is committed under .ai/repo/benchmarks/rust and the axum budgets become system.http.* keys of .ai/repo/benchmarks/rust/policy.yaml.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5070/",
+   "title": "I5070 — axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket",
+   "description": "Once I5069's committed result regresses no route's p95, make axum-server a default feature and move tiny_http behind the non-default feature tiny-http for one release as the way back (the default build still carries one stack). Release it; let every enrolled node's hub take it through consented self-update (ADR 0235); redeploy the hosted server. Prove production by observation, not by the Pages snapshot (which renders in process through no HTTP stack): served.observe reads the commit and http_stack from each deployment and hub, and the image smoke is extended from /api/v1/ready and /api/v1/live to an MCP initialize on /mcp and a WebSocket subscribe on /events against the built image. I2488 is closed with a pointer to I5069 and this issue.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5071/",
+   "title": "I5071 — Docs, the README landing and the site's main page tell the async server, with its route table and its measurement as figures derived from the repository",
+   "description": "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale by just derive-check; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5072/",
+   "title": "I5072 — tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary refuses tiny_http again",
+   "description": "One release after I5070, delete the tiny_http stack: http/server.rs's tiny_http workers, the RFC 6455 writer of http/ws.rs that only the old stack and the byte bridge used, http/deadline.rs's sweeper, the tiny-http feature, the --http-stack switch and MAJORDOMUS_HTTP_STACK. Replace the tests that use tiny_http as a fixture server (commands/monitor.rs:458-472, worktree/liveness.rs:1922-1933, bench/runner.rs) by a std::net::TcpListener fixture, drop tiny_http from Cargo.toml and from scripts/ci/crate-boundary's allow-list, and update case 360.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5073/",
+   "title": "I5073 — On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks",
+   "description": "Serve the live channel on the axum stack without rewriting its producers: Router::websocket's origin and connection checks decide the upgrade as today, hyper::upgrade::on takes the connection, and events::Accepted::serve (executions) and the follow.rs follower (blackboard, monitor signals) run unchanged on spawn_blocking over a bridge that implements Write for the upgraded stream, with a hang-up signal that replaces the tiny_http-only deadline::Watch.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5074/",
+   "title": "I5074 — The shard matrices run where a repository variable says",
+   "description": "Let the heavy Linux matrix jobs of .github/workflows/validate.yml run where the repository variable MJ_SHARD_RUNNER points, as the ci aggregate already runs where MJ_AGGREGATE_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5076/",
+   "title": "I5076 — A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT",
+   "description": "mj_rust_built_commit infers the commit of an executable at <checkout>/apps/majordomus-cli/target/<profile>/majordomus from that checkout's HEAD. It does so when the executable is no launcher, is not older than its own sources, and the checkout's crate inputs hold nothing uncommitted or untracked. This is the test mj_rust_sibling already applies to a worktree. scripts/derive then borrows such an executable over a merge of the same crate without MAJORDOMUS_BIN_COMMIT, instead of building in its place.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17328,6 +17577,12 @@
    "route": "/cs/plan/measurements-are-tracked-over-time/",
    "title": "measurements-are-tracked-over-time — Coverage and CI cost are kept, exported and drawn over time, from the one measurement each has",
    "description": "Every master run's coverage and CI cost is kept as a derived series, exported in LCOV and Cobertura from the one measurement docs/COVERAGE.md requires, uploaded to Coveralls and Codecov when their secrets exist, drawn on the site and in the Cockpit, and emitted as OpenTelemetry when an endpoint is configured; no number differs between the gate, the export and the graph.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/memory-and-context-intelligence/",
+   "title": "memory-and-context-intelligence — Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published",
+   "description": "Where, why and under which conditions Majordomus recall is better or worse than the full history, plain retrieval and real competing systems is known from repeated, held-out, multi-model measurements on independent datasets; the budget frontier is drawn; an adaptive budget is adopted only where the frontier supports it; Majordomus's own workflows use it; its effect on real agent work is measured; every figure is published raw and gated against regression; and someone outside the repository has reproduced one.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17532,6 +17787,12 @@
    "route": "/cs/plan/the-runtime-supervises-itself/",
    "title": "the-runtime-supervises-itself — Runtime říká, co postupuje, čeká nebo uvázlo, a opravuje jen to, co je bezpečné",
    "description": "Jedna čtecí schopnost klasifikuje práci runtime; omezená opravná smyčka jedná jen přes ensure, recovery, leasy a reaper.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/the-server-runs-on-an-async-stack/",
+   "title": "the-server-runs-on-an-async-stack — The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices",
+   "description": "The server runs on tokio and axum (ADR 0247). Its routes are a projection of the capability registry and the native-surface table, its OpenAPI and Swagger are derived from the same route table, its admission, deadline, origin and remote-caller rules are tower layers with the meaning they have today, and every live stream (executions, blackboard, monitor, dashboard and mesh overview) is a topic of one WebSocket hub that the UI, the Cockpit, the TUI and the CLI followers subscribe to. tiny_http and the hand-written WebSocket are gone.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -25875,6 +26136,12 @@
    "section": "Guaranteed, advisory, planned"
   },
   {
+   "route": "/guarantees/installer-installs-what-the-host-can-load/",
+   "title": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+   "description": "A glibc build needs the glibc it was linked against or newer. A machine with an older one",
+   "section": "Guaranteed, advisory, planned"
+  },
+  {
    "route": "/guarantees/installer-verifies-before-installing/",
    "title": "The installer verifies an artifact's digest and inspects its archive before anything is unpacked, and any failure leaves the previous installation working",
    "description": "curl … | sh is only as good as what the script does with what it downloads. This one, in",
@@ -33591,6 +33858,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4201/",
+   "title": "I4201 — A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it",
+   "description": "Add one test to apps/majordomus-cli/src/http/follow.rs, a_follower_whose_heartbeat_cannot_be_written_ends. A Follower on its own repository with no writer, refresh an hour away and heartbeat 5 ms writes to a Sink that refuses only the stream.heartbeat frame, so the heartbeat is the write that fails and the follower returns through the break after if !alive.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i4203/",
    "title": "I4203 — The ci verdict judges each gate by the receipt of the attempt that ran it, so a rerun that passes is not judged by the attempt that failed",
    "description": "Make the ci job's verdict read, for every gate, only the receipts of the latest attempt that ran it. Name each receipt artifact with github.run_attempt (ci-receipts-<gate>-a<attempt>); then scripts/ci/verdict reads, of every artifact directory ci-receipts-<job>-a<n>, only its highest attempt n (a directory with no -a<n> is attempt 0). Both halves are needed: a rerun --failed carries the untouched jobs' receipts from an earlier attempt, so downloading only the current attempt would leave those gates without a receipt.",
@@ -35829,6 +36102,102 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4977/",
+   "title": "I4977 — The memory benchmark's methodology is audited: every variant and a no-memory arm repeated, fits-budget shares reported, judges from two providers cross-judging, the 2026-12-03 result stated as survived or not",
+   "description": "Declare a new methodology version before its runs and, under it: repeat every adapter of the end-to-end and Splitwise suites, baselines included, at least three times, adding a no-memory arm (the question with no history) that measures what the models already know; report the structured adapters of #3414 apart as assisted, never as the headline; report each budgeted row with its fits-budget share; label Splitwise 026-050 permanently weak; add a transport to scripts/lib/memory-bench/llm.mjs for a second provider and pin the temperature; run synthesis models from at least two providers, each judged by a judge of another provider (cross-judging) and by the deterministic strict score beside it; adjudicate a seeded sample of reads by a person and report each judge's agreement with it (Cohen's kappa); commit the audit of the 2026-12-03 result, each of its claims marked survived or not with the figures.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4978/",
+   "title": "I4978 — LongMemEval and LoCoMo run with sealed held-out slices beside the xmemory suites, and xmemory itself runs the same workloads",
+   "description": "Add LongMemEval_S and LoCoMo loaders at pinned upstream revisions with their licences recorded, ground truth held where the evaluated system cannot read it; draw their held-out slices by a seed recorded before anyone reads a result and seal them by hash, so the headline comes from data no design saw; list LongMemEval_M as unsupported with its reason (its histories exceed every context window for the full-history arm); run xmemory's own implementation, and Mem0 or any other memory system that can really be run locally, on every suite through the same adapter contract; list a system that could not be run with its reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4979/",
+   "title": "I4979 — Recall is swept from 16 tokens to the full history and the Pareto frontier of accuracy, tokens and cost is drawn",
+   "description": "Before the first run, declare in the methodology the budgets (16, 32, 64, 128, 256, 512, 1024, 2048, 4096 and the full history), the money ceiling of the sweep and a subsample size computed from the power it needs; measure recall latency on the largest store first and stop if a read exceeds the declared bound; then measure knowledge recall and the budgeted baselines on the xmemory suites (where 16 to 512 tokens are informative) and on the suites of I4978 (where the larger budgets are), counting tokens both as recall charges them (bytes over four) and as the provider reports them; draw the frontier with intervals and name the dominated points.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4980/",
+   "title": "I4980 — An adaptive budget, as devcontext's budget policy for knowledge, is measured and adopted only where no fixed budget dominates it",
+   "description": "Give the recall capability an adaptive mode that starts small and widens while a deterministic sufficiency rule, declared before its runs, says its evidence does not suffice; measure it on the suites of I4979 and place it on the frontier; make it devcontext's budget policy for the Knowledge tier, declared in .ai/, only where no fixed budget dominates it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4981/",
+   "title": "I4981 — proceed.step reconstructs the working context through devcontext and the recall capability under the adopted budget policy",
+   "description": "Make proceed.step compile the context it hands a worker through devcontext, whose Knowledge tier reads the recall capability under the policy I4980 adopted.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4982/",
+   "title": "I4982 — A registered agent suite measures cost per resolved issue, tokens per intent and time to a correct solution with and without Majordomus recall",
+   "description": "Register before any run, in the registration format of the T2 corpus of the-product-proves-it-pays and computed by its calculator (economics/stats.rs), a suite outside the six-test scorecard that compares the same agents with Majordomus, with Majordomus without recall, and without Majordomus on cost per resolved issue, tokens per completed intent, time to a correct solution, resumption of an interrupted session, repetition of solved problems, violations of recorded decisions and multi-agent efficiency.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4983/",
+   "title": "I4983 — Every recall served in real work extends the context suite's records with its budget, tokens and outcome",
+   "description": "Extend the records of the economics context suite (economics/context.rs, .ai/repo/benchmarks/economics/suites/context.yaml) so that every recall served to a worker records its budget, the tokens it handed over (o200k_base), the records returned and the task and outcome it served; no new record type.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4984/",
+   "title": "I4984 — A change to recall runs a deterministic retrieval subset and is refused when it regresses; the model-judged subset runs nightly and at release",
+   "description": "Declare a deterministic retrieval subset that calls no model (gold-evidence recall at each budget, the fits-budget share and the tokens handed over), run it on every change to lib/knowledge.sh, the recall capability, devcontext or the harness, and refuse the change when a metric leaves its declared tolerance against the recorded baseline; run the model-judged subset nightly and at release with a declared tolerance; version the evidence each run produced.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4985/",
+   "title": "I4985 — Every committed memory run is published automatically on majordomus.dev, raw, with configuration, intervals and losses, explorable by dataset, budget, model and judge",
+   "description": "Extend the memory benchmark page of #3413 and #3422 so that every committed run is downloadable raw with its configuration, the frontier, held-out results, competitors and losses are explorable by dataset, budget, model and judge, all derived from the records, and a committed run reaches the site through the pages build without a hand step.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4986/",
+   "title": "I4986 — A person outside the repository reproduces a published memory result from the published instructions",
+   "description": "Publish the instructions to reproduce one row, have a person outside the repository run them on their own machine and account, and commit their run beside ours, agreeing or not.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4987/",
+   "title": "I4987 — The memory benchmark harness, its recorded runs and budgeted knowledge recall are on master",
+   "description": "Land the open pull requests that carry the harness, its runs and the recall they measured (#3401 harness and runs, #3402 BM25 recall with a token budget in lib/knowledge.sh, #3404 MCP and HTTP, #3413 and #3422 the report page, #3414 the structured adapters) through the landing queue, so that every later issue of this milestone starts from master and not from a branch.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4988/",
+   "title": "I4988 — Knowledge recall becomes one typed capability that feeds devcontext's knowledge tier, unchanged in behaviour",
+   "description": "Port knowledge recall from lib/knowledge.sh to a capability of the one registry, projected to CLI, MCP and HTTP, and make devcontext's Knowledge tier read through it; the port must not move any metric: it is gated by the deterministic subset of I4984 against the recall that was measured.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4989/",
+   "title": "I4989 — A second, separately versioned suite measures superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers and injected instructions in four arms",
+   "description": "Write and version a suite apart from the published benchmarks that measures superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh; its cases and scoring are registered before its first run.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4990/",
+   "title": "I4990 — The memory experiment runs as a tracked Rhai script over typed capabilities, locally and through the mesh, with the evaluated commit and binary digest checked",
+   "description": "Express the harness's experiment as a tracked Rhai script that calls typed capabilities through script.run (ADR 0069), runnable locally and placed through the mesh, and refuse a run whose evaluated commit or binary digest is not recorded.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4991/",
+   "title": "I4991 — The evolve skill reads past lessons and outcomes through the recall capability within a budget",
+   "description": "Make the evolve skill gather the lessons and outcomes it builds on through the recall capability under the adopted policy, instead of reading the knowledge store whole.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i4992/",
+   "title": "I4992 — A mesh handover carries a recall pack within a budget, so the receiving machine starts with the knowledge that matters",
+   "description": "Attach to a published handover the recall pack its objective selects within the adopted budget, and let the consuming session read it; no new knowledge-exchange channel is added beside handovers.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5016/",
    "title": "I5016 — A provisioning file the doctor may see but not read is unobservable, never owed",
    "description": "mesh build-cache provision's observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged mesh doctor never reports it as an owed provisioning change.",
@@ -35859,6 +36228,30 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5047/",
+   "title": "I5047 — plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold",
+   "description": "majordomus plan evidence never writes a record the project model's readers refuse or read differently: a --covers, --command, --result or --artifact value carrying a newline, carriage return, tab or other control character is refused with exit 2 naming the flag before anything is written, and every accepted value is written as a scalar that the shell flattener (MJ_FLATTEN_AWK, mj_pj_get) and the executable's index (src/metadata/yaml.rs) both give back byte for byte.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5048/",
+   "title": "I5048 — A commit naming an issue is its delivery only when it changes something the issue scopes",
+   "description": "plan.delivery counts a commit or pull request that names an issue as that issue's delivery only when its changes reach a path the issue's scope names, other than the issue's own record and the planning set I2749 defines. A change that only files, plans or describes the issue (a knowledge, evolve or plan pull request that also edits documents) no longer makes the issue merged, and plan.drift stops reporting it as merged_not_recorded.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5049/",
+   "title": "I5049 — plan drift reads each issue's status at the revision it says it is live at",
+   "description": "plan.drift reads issue statuses from the same revision its header names. When it says 'live at origin/master <sha>', the statuses come from that commit's issue records, not from the checkout's work tree. A primary checkout that stands behind the trunk then reports the trunk's drift, or says plainly that it reads its own tree and how far that tree lags.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5050/",
+   "title": "I5050 — plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build",
+   "description": "Every lib/ and scripts/ function that runs the Rust executable for a capability takes it from mj_rust_resolve (ADR 0224, I4618), so a checkout with no build of its own is answered by the installed release of its generation or by a sibling worktree's build exactly as bin/majordomus-cli is, and a case refuses any new direct use of mj_rust_bin's answer.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5052/",
    "title": "I5052 — The Pages deploy asks for the runs that yielded to it when its own run ends",
    "description": "Add a resume job to pages.yml so the pull-request validates that yielded to the Pages deploy are re-requested the moment that run ends, instead of waiting for a cron tick or another run's end.",
@@ -35880,6 +36273,108 @@
    "route": "/plan/i5058/",
    "title": "I5058 — The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
    "description": "Rule project.the-mesh-decides-by-consensus (ADR 0246, amending ADR 0167) is active and reaches every session. An owner's order on record is carried out without asking again. A blocker goes to the board. Peers decide by one mesh review to all, where the inspected expiry of a 10-minute window is consent among peers only. A seat silent for 15 minutes on a direct ask, or whose claim is suspended, is superseded for that work by the coordinator's nomination. The owner is asked only for what no record allows.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5059/",
+   "title": "I5059 — Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract",
+   "description": "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, compiled only with the non-default cargo feature axum-server and selected with serve --http-stack axum (or MAJORDOMUS_HTTP_STACK=axum). Every HTTP request goes through one fallback handler that converts to http::Request, runs Router::handle on spawn_blocking behind a semaphore of MAX_HANDLERS, and converts back, keeping the wire contract http/server.rs gives today: HEAD as GET without a body, 413 past MAX_BODY_BYTES, Cache-Control: no-store by default, Content-Length on every response, and the idle accounting (note_request, OPEN_CHANNELS, the probe header) the idle timer reads. /events is not served on axum yet (I5073); the default build is unchanged.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5060/",
+   "title": "I5060 — On axum, every capability route is an axum route generated from the registry's HTTP exposures, rebuilt per repository generation, with today's 404 and 405 answers",
+   "description": "Build the axum Router's /api/v1 part from the capability registry: one MethodRouter per HttpExposure (method and path from the descriptor), all calling one generic handler that binds input exactly as Request::bind does (query for GET, JSON body for POST), runs Context::execute on spawn_blocking and answers the same JSON and error envelope. The native surfaces are bound from http/surfaces.rs's table the same way. The router is rebuilt (or swapped behind an ArcSwap) whenever the repository generation changes, as Router's served Memo is today, and the 404/405 rules are kept: the root surface owns every unclaimed path, a single-path surface answers 404 below its mount, and a path another method routes answers 405 with today's body.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5061/",
+   "title": "I5061 — On axum, admission past the bound, read deadlines, origin and remote-caller rules are tower layers, and shutdown and signals keep the lease's semantics",
+   "description": "Carry the remaining guards of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 with Retry-After past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), and the foreign-origin, DNS-rebinding, local-only-page and remote-caller refusals (I2151, ADR 0126, ADR 0220 decision 4) as layers per route group. Shutdown follows ADR 0247 decision 7: no tokio signal feature, the lease's libc handlers stay the only ones, shutdown is driven by lease::stop_requested, Runtime::shutdown_timeout bounds in-flight work at Running::stop's 30 s, hub connections get a close frame, and the listener refuses connections before stop returns. When this lands, majordomus mcp may elect an axum shared server.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5062/",
+   "title": "I5062 — REST: OpenAPI and Swagger are derived from the one route table the axum router is built from, and responses are compressed and conditional",
+   "description": "Make the OpenAPI document (http/openapi.rs) and Swagger UI (http/swagger.rs) read the same route table the axum router is generated from (I5060), so the published REST contract cannot drift from what is served; add tower-http compression (gzip, br) negotiated by Accept-Encoding, HEAD, and ETag/If-None-Match on cacheable reads.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5063/",
+   "title": "I5063 — One WebSocket hub: on the protocol follow.rs already speaks, a client also subscribes, unsubscribes and resumes topics on one /events socket, and the channel cap is a measured policy key",
+   "description": "On axum, /events becomes a bidirectional hub. The baseline is the protocol follow.rs and events.rs speak today, kept byte for byte: the URL forms, epoch and cursor resume, stream.resync, reads shared per generation, slow-client isolation and stream.lagged with its present meaning (skip to the newest snapshot, keep the connection). Added: client frames subscribe, unsubscribe and resume (a cursor per topic) on one socket. Each topic (executions, blackboard, monitor signals) is a tokio broadcast channel fed by one blocking forwarder from its std::sync::mpsc producer, the producers write messages to a sink instead of RFC 6455 bytes, and MAX_CONNECTIONS (64, events.rs:74) becomes the policy key http.live.max_connections, 64 on tiny_http and on axum the value I5069 measures (1024 until then in the featured build only).",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5064/",
+   "title": "I5064 — MCP over HTTP runs as a native axum route and gains the Streamable HTTP GET stream, so an HTTP client is told when the registry or the board changes",
+   "description": "Serve /mcp as a native axum route (POST JSON-RPC, Mcp-Session-Id, DELETE, idle expiry, the same per-session Server over the shared surface), and implement the Streamable HTTP GET stream that http/mcp.rs answers 405 today, as SSE carrying notifications/resources/list_changed, notifications/tools/list_changed and the peer board's changes from the hub (I5063); initialize advertises listChanged: true to an HTTP client that may open the stream. Stdio clients reached through mcp/bridge.rs keep listChanged: false in this slice, and the record says so.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5065/",
+   "title": "I5065 — A capability declares a stream, and the hub's topics are derived from those declarations: dashboard.overview and mesh.overview are pushed when the journaled telemetry changes",
+   "description": "Add a stream declaration to the capability! macro (the topic a capability's answer is republished on, and the change source that triggers it), project it through majordomus generate into the registry, the OpenAPI document (an x-stream extension), the MCP descriptor and docs/generated, and derive the hub's topic set from it. The first declared topics are dashboard.overview and mesh.overview, recomputed and pushed when the one journaled telemetry read of I5057 (peer p3, \\\"telemetry is journaled once\\\") changes, instead of being re-read on each page load.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5066/",
+   "title": "I5066 — /ui and the Cockpit follow every live panel over one WebSocket per page, subscribe by topic, stop polling, and say reconnecting in the liveness words they already use",
+   "description": "Move share/ui/socket.js and share/cockpit/socket.js (kept identical by scripts/cockpit-assets) to the hub's client frames: one socket per page, a subscription per live panel derived from the panel's declared capability and its stream topic, per-topic cursors kept across reconnects, backoff with the RECONNECTING state socket.js already exports and live.js uses (I3221, ADR 0158), and a fallback to the URL protocol against a tiny_http server. The pages that still poll move onto it: share/cockpit/monitor.js (setInterval), share/ui/observatory.js (fetch), share/cockpit/peers.js and share/cockpit/executions.js.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5067/",
+   "title": "I5067 — The terminal and the CLI followers read the hub: monitor --follow, mesh top and majordomus tui subscribe over a sync WebSocket client instead of re-reading on an interval",
+   "description": "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics on the checkout's server and hands frames to majordomus monitor --follow and --until, and to the TUI's bounded sync_channel (I5042, I5044) for mesh top and majordomus tui. With no server reachable they fall back to today's interval read and say so.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5068/",
+   "title": "I5068 — Mesh hub endpoints on axum: the slots I4929 gives the signed routes are tower layers declared on the capabilities, a relay holds no thread per pair, and two hubs are run on it",
+   "description": "Serve the mesh's HTTP surface on axum with per-route-group concurrency limits declared on the capabilities (mesh.register, the link hello and sync routes, the relay of I3189): the slots of their own that I4929 gives the signed routes on tiny_http become tower layers selected by the declaration, the relay forwards frames between two links without a thread per pair, and ADR 0220 decision 4 (mesh reads only for trusted signers beyond loopback) is a layer.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5069/",
+   "title": "I5069 — The two stacks are measured on the same routes and 64, 256 and 1024 open streams, and the result is committed with commit, host and profile (I2488's measurement)",
+   "description": "Carry out I2488's measurement now that both stacks exist: one bench target (system.http) times a cached JSON route, a server-rendered /ui screen, a streamed response and an MCP initialize on tiny_http and on axum, alone and with N idle WebSocket subscribers (N in 64, 256, 1024; the axum value of http.live.max_connections is set from this run), and records p50, p95, p99, RSS, threads, binary size and release build time on a release build on an idle host or an offload host. The result is committed under .ai/repo/benchmarks/rust and the axum budgets become system.http.* keys of .ai/repo/benchmarks/rust/policy.yaml.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5070/",
+   "title": "I5070 — axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket",
+   "description": "Once I5069's committed result regresses no route's p95, make axum-server a default feature and move tiny_http behind the non-default feature tiny-http for one release as the way back (the default build still carries one stack). Release it; let every enrolled node's hub take it through consented self-update (ADR 0235); redeploy the hosted server. Prove production by observation, not by the Pages snapshot (which renders in process through no HTTP stack): served.observe reads the commit and http_stack from each deployment and hub, and the image smoke is extended from /api/v1/ready and /api/v1/live to an MCP initialize on /mcp and a WebSocket subscribe on /events against the built image. I2488 is closed with a pointer to I5069 and this issue.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5071/",
+   "title": "I5071 — Docs, the README landing and the site's main page tell the async server, with its route table and its measurement as figures derived from the repository",
+   "description": "Tell the async server everywhere a reader meets it: docs/SURFACES.md (the stack, the route table, the hub), docs/EXECUTIONS.md and docs/MCP.md (the hub's client protocol, the MCP GET stream), docs/PERFORMANCE.md (the measurement), docs/ARCHITECTURE-level overviews, the README landing and the site's main page (one section on the live server: routes derived from the registry, one WebSocket for every stream, the numbers), each figure rendered at build time from repository data (the route table from the registry, the bench result from .ai/repo/benchmarks) and refused when stale by just derive-check; ADR 0002, ADR 0033 and ADR 0142 gain a pointer to ADR 0247 where they rejected or deferred an async runtime.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5072/",
+   "title": "I5072 — tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary refuses tiny_http again",
+   "description": "One release after I5070, delete the tiny_http stack: http/server.rs's tiny_http workers, the RFC 6455 writer of http/ws.rs that only the old stack and the byte bridge used, http/deadline.rs's sweeper, the tiny-http feature, the --http-stack switch and MAJORDOMUS_HTTP_STACK. Replace the tests that use tiny_http as a fixture server (commands/monitor.rs:458-472, worktree/liveness.rs:1922-1933, bench/runner.rs) by a std::net::TcpListener fixture, drop tiny_http from Cargo.toml and from scripts/ci/crate-boundary's allow-list, and update case 360.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5073/",
+   "title": "I5073 — On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks",
+   "description": "Serve the live channel on the axum stack without rewriting its producers: Router::websocket's origin and connection checks decide the upgrade as today, hyper::upgrade::on takes the connection, and events::Accepted::serve (executions) and the follow.rs follower (blackboard, monitor signals) run unchanged on spawn_blocking over a bridge that implements Write for the upgraded stream, with a hang-up signal that replaces the tiny_http-only deadline::Watch.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5074/",
+   "title": "I5074 — The shard matrices run where a repository variable says",
+   "description": "Let the heavy Linux matrix jobs of .github/workflows/validate.yml run where the repository variable MJ_SHARD_RUNNER points, as the ci aggregate already runs where MJ_AGGREGATE_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5076/",
+   "title": "I5076 — A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT",
+   "description": "mj_rust_built_commit infers the commit of an executable at <checkout>/apps/majordomus-cli/target/<profile>/majordomus from that checkout's HEAD. It does so when the executable is no launcher, is not older than its own sources, and the checkout's crate inputs hold nothing uncommitted or untracked. This is the test mj_rust_sibling already applies to a worktree. scripts/derive then borrows such an executable over a merge of the same crate without MAJORDOMUS_BIN_COMMIT, instead of building in its place.",
    "section": "The plan"
   },
   {
@@ -35994,6 +36489,12 @@
    "route": "/plan/measurements-are-tracked-over-time/",
    "title": "measurements-are-tracked-over-time — Coverage and CI cost are kept, exported and drawn over time, from the one measurement each has",
    "description": "Every master run's coverage and CI cost is kept as a derived series, exported in LCOV and Cobertura from the one measurement docs/COVERAGE.md requires, uploaded to Coveralls and Codecov when their secrets exist, drawn on the site and in the Cockpit, and emitted as OpenTelemetry when an endpoint is configured; no number differs between the gate, the export and the graph.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/memory-and-context-intelligence/",
+   "title": "memory-and-context-intelligence — Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published",
+   "description": "Where, why and under which conditions Majordomus recall is better or worse than the full history, plain retrieval and real competing systems is known from repeated, held-out, multi-model measurements on independent datasets; the budget frontier is drawn; an adaptive budget is adopted only where the frontier supports it; Majordomus's own workflows use it; its effect on real agent work is measured; every figure is published raw and gated against regression; and someone outside the repository has reproduced one.",
    "section": "The plan"
   },
   {
@@ -36198,6 +36699,12 @@
    "route": "/plan/the-runtime-supervises-itself/",
    "title": "the-runtime-supervises-itself — The runtime says what is progressing, waiting or stalled, and repairs only what is safe",
    "description": "One read capability classifies the runtime's work; a bounded repair loop acts only through ensure, recovery, leases and the reaper.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/the-server-runs-on-an-async-stack/",
+   "title": "the-server-runs-on-an-async-stack — The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices",
+   "description": "The server runs on tokio and axum (ADR 0247). Its routes are a projection of the capability registry and the native-surface table, its OpenAPI and Swagger are derived from the same route table, its admission, deadline, origin and remote-caller rules are tower layers with the meaning they have today, and every live stream (executions, blackboard, monitor, dashboard and mesh overview) is a topic of one WebSocket hub that the UI, the Cockpit, the TUI and the CLI followers subscribe to. tiny_http and the hand-written WebSocket are gone.",
    "section": "The plan"
   },
   {
@@ -39956,7 +40463,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit acdc602f6a8d11f6d6956e8c363168aa322239ca: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 207ceb4ef6163288614ffccd195453123a6d128e: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {

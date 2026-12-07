@@ -180,12 +180,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span>
 <span class="text-sm text-body">vlna 0 · p0 · profil implementation · běží samostatně</span></p>
   <p class="mt-3 text-sm text-body">Součást <a href="https://majordomus.dev/cs/plan/the-mesh-works-out-of-the-box/" class="text-fg-brand underline">the-mesh-works-out-of-the-box — Mesh funguje ihned po instalaci: důvěryhodné stroje se najdou všemi způsoby a jejich relace spolupracují od prvního tahu</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Připraveno. Všechny závislosti jsou hotové, takže <code class="font-mono text-heading">majordomus plan start I2411</code> bude přijato.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Cíl</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">On a machine the repository enrolled in its mesh (the trunk commits an enabled declaration whose trust.allow lists this machine&#39;s key), every server a session starts binds every interface when no flag and no MAJORDOMUS_HTTP_HOST names one, so a trusted peer can dial it by multicast, through a hub and over the tailnet, while a request from a non-loopback address stays limited to what ADR 0126 allows; the tailnet route also asks the primary checkout&#39;s port; and a read of the mesh is answered in a checkout with no build of its generation (ADR 0234).</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Proč</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">The server binds 127.0.0.1 unless --host or MAJORDOMUS_HTTP_HOST says otherwise and advertises only loopback, so two machines on default settings can never dial each other. On 2026-11-22 the owner&#39;s four machines (both MacBook Pros, the iMac, lundra, all on 1.2.0) were linked only because a person had started `majordomus serve --host 0.0.0.0 --port 8791 --idle 0` by hand in a prismatic-majordomus-hub checkout on each; MAJORDOMUS_HTTP_HOST was set on none of them. In the primary checkout bin/majordomus refused every mesh read because the tree&#39;s executable was missing and the installed release was not of the tree&#39;s generation (ADR 0224).</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Aktuální stav</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Measured at origin/master 636acc8c845 on 2026-11-22: cli::resolve_checkout_http_host binds MAJORDOMUS_HTTP_HOST or loopback; the remote-caller restrictions (ADR 0126) and the local-only mesh reads (ADR 0220 decision 4) are on master; mesh::tailscale asks every online peer on tailscale.port (8791) only; lib/rust_bin.sh mj_rust_resolve refuses every command alike when neither the tree&#39;s executable, a release of its generation, nor a sibling worktree&#39;s executable can answer.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Cílový stav</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">cli::resolve_node_http_host binds 0.0.0.0 on an enrolled machine when nothing else names an interface, in the primary checkout and in a linked worktree, says so naming the opt-out, and server.status reports it as desired.host; MAJORDOMUS_HTTP_HOST=127.0.0.1 and a flag still win; an unlisted, uncommitted or disabled declaration keeps loopback; the tailnet route asks 8791 and 8741; a mesh query is answered by the installed release of another generation, said on stderr, and every other command is refused as before.</p>
@@ -211,17 +208,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">mesh_server_reachable_on_tailnet_test</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Důkazy</h2>
-  <p class="mt-2 text-sm text-body">Nic nezaznamenáno. Za každým tokenem výše musí stát příkaz nebo artefakt, než lze tento úkol dokončit; vyprávění se odmítá.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">pokrývá</th><th scope="col" class="px-4 py-2">typ</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">výsledek</th><th scope="col" class="px-4 py-2">u commitu</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">mesh_server_reachable_on_tailnet_test</td><td class="px-4 py-2 font-mono text-xs text-body">ci</td><td class="px-4 py-2 font-mono text-xs text-body break-words">bash test/run.sh 4654_an_enrolled_machine_binds_the_mesh_facing_interface 4655_a_mesh_read_does_not_wait_on_a_build 992_the_local_bind_is_the_machines_to_name</td><td class="px-4 py-2 text-body">validate run 47286602327: suite-shard (1) job 144886175390 ok 4654 (7 s) and ok 992; suite-shard (2) job 144886175388 ok 4655; criterion 2 (non-loopback write refused) by suite-shard (4) job 144886175463 ok 1086_a_remote_caller_cannot_write; mesh::tailscale::ports unit tests in rust (2) job 144884898144</td><td class="px-4 py-2 font-mono text-xs text-body-subtle">c6a479f</td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Časová osa</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">zahájeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">ověřeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">dokončeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">zahájeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-05T02:43:57Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">ověřeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-05T02:44:45Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">dokončeno</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-05T02:45:19Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Tato tři pole, důkazy výše a stav závislostí jsou vše, z čeho se stav skládá. Neexistuje žádné pole stavu, které by s nimi mohlo být v rozporu.</p>
 
-  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/.ai/repo/project/issues/I2411.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I2411.yaml</a>. Přečtěte ho zpět pomocí <code class="font-mono text-heading">majordomus plan show I2411</code>.</p>
+  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/.ai/repo/project/issues/I2411.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I2411.yaml</a>. Přečtěte ho zpět pomocí <code class="font-mono text-heading">majordomus plan show I2411</code>.</p>
 </div>
 
 </div>
@@ -271,16 +273,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/acdc602f6a8d11f6d6956e8c363168aa322239ca/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/acdc602f6a8d11f6d6956e8c363168aa322239ca" class="font-mono underline">acdc602</a> · inputs <span class="font-mono">9379fea8ab6c</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/207ceb4ef6163288614ffccd195453123a6d128e" class="font-mono underline">207ceb4</a> · inputs <span class="font-mono">7716f38287e3</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
