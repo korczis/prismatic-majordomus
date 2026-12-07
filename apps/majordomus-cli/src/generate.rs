@@ -1458,6 +1458,9 @@ fn web_document(topology: &crate::web::Topology) -> Value {
             .map(|r| (r.role.to_string(), Value::String(r.path.to_string())))
             .collect::<serde_json::Map<String, Value>>(),
         "surfaces": surfaces,
+        // one level below the surfaces: what every menu leads to (ADR 0241), contributed by
+        // each native surface from the list it already keeps
+        "destinations": crate::web::destination::of(topology),
     })
 }
 

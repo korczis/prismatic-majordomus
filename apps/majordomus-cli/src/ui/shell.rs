@@ -10,9 +10,10 @@
 //! Beneath it the UI's own: the sidebar, [`super::SCREENS`] and nothing else as its
 //! navigation, and at its foot the version card, read from `distribution.releases` like any
 //! other value. The tool bar holds the search and the links to the other surfaces of the
-//! process — the documentation and the API — named by the constants of the modules that
-//! declare them, and the Cockpit as the technical reference. On a narrow screen the sidebar
-//! is a menu that opens without JavaScript (a checkbox and its label).
+//! process — the documentation, the API and the Cockpit as the technical reference — each
+//! present and mounted where the web topology says, never where a literal does (ADR 0241).
+//! On a narrow screen the sidebar is a menu that opens without JavaScript (a checkbox and
+//! its label).
 
 use crate::capability::Context;
 use crate::cockpit::html::{document_on, el, El};
@@ -147,7 +148,10 @@ pub fn page(ctx: &Context, frame: &Frame<'_>, view: View) -> String {
                 .child(
                     el("div")
                         .class("mj-ui-body")
-                        .child(topbar(&crate::peers::rfc3339(std::time::SystemTime::now())))
+                        .child(topbar(
+                            ctx,
+                            &crate::peers::rfc3339(std::time::SystemTime::now()),
+                        ))
                         .child(
                             el("main")
                                 .attr("id", "main")
@@ -246,7 +250,7 @@ fn release_line(latest: &Reading, published: &Reading, commit: &Reading) -> Stri
 
 /// The tool bar beneath the site's: the menu button of a narrow screen, the search, the other
 /// surfaces. The theme toggle is the site's, in the bar above.
-fn topbar(read_at: &str) -> El {
+fn topbar(ctx: &Context, read_at: &str) -> El {
     el("header")
         .class("mj-ui-topbar")
         .child(
@@ -301,11 +305,23 @@ fn topbar(read_at: &str) -> El {
             el("nav")
                 .class("mj-ui-tools")
                 .attr("aria-label", "Other surfaces")
-                .child(tool(crate::web::discover::DOCS_MOUNT, "book", "Docs"))
-                .child(tool(crate::http::swagger::SWAGGER_PATH, "code", "API"))
-                .child(tool(crate::cockpit::PREFIX, "terminal", "Cockpit")),
+                .children(SIBLINGS.iter().filter_map(|(id, glyph, label)| {
+                    ctx.web
+                        .get(id)
+                        .map(|s| tool(s.mount.as_str(), glyph, label))
+                })),
         )
 }
+
+/// The other surfaces the tool bar may lead to, by their id in the web topology, each with
+/// the icon and the short name the bar draws (ADR 0241). Where each one is mounted, and
+/// whether it is there at all, is the topology's answer and not this list's: a surface this
+/// process does not hold is not linked, so the bar never leads to a route nobody serves.
+const SIBLINGS: [(&str, &str, &str); 3] = [
+    (crate::web::discover::DOCS, "book", "Docs"),
+    ("swagger", "code", "API"),
+    (crate::cockpit::SURFACE, "terminal", "Cockpit"),
+];
 
 /// A link to another surface. Below the medium width its label is hidden and only the icon,
 /// which is `aria-hidden`, is drawn, so the link carries its name itself.
@@ -437,6 +453,36 @@ mod tests {
             "the navigation leads into the Cockpit: {nav}"
         );
         assert!(html.contains("aria-label=\"Other surfaces\""));
+    }
+
+    /// The tool bar links exactly the sibling surfaces the topology holds, at the mount the
+    /// topology gives each, and a surface the topology does not hold is not linked.
+    #[test]
+    fn the_tool_bar_links_the_siblings_the_topology_holds() {
+        let repo = SyntheticRepository::new(Shape::default()).expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let tools = |html: &str| -> String {
+            let nav = html.split("mj-ui-tools").nth(1).unwrap_or_default();
+            nav.split("</nav>").next().unwrap_or_default().to_string()
+        };
+        let html = page(&ctx, &frame(PREFIX), View::new("Dashboard", el("p")));
+        for (id, _, label) in SIBLINGS {
+            let held = ctx.web.get(id);
+            let link = held.map(|s| format!("href=\"{}\"", s.mount.as_str()));
+            assert_eq!(
+                link.as_ref()
+                    .is_some_and(|l| tools(&html).contains(l.as_str())),
+                held.is_some(),
+                "{label}"
+            );
+        }
+        assert!(ctx.web.get(crate::cockpit::SURFACE).is_some());
+        let narrowed = ctx.with_web(std::sync::Arc::new(
+            ctx.web.select(&[], &[crate::cockpit::SURFACE.to_string()]),
+        ));
+        let html = page(&narrowed, &frame(PREFIX), View::new("Dashboard", el("p")));
+        assert!(!tools(&html).contains(crate::cockpit::PREFIX), "{html}");
+        assert!(tools(&html).contains("API"));
     }
 
     /// The page carries exactly one inline script, the theme statement the policy allows,

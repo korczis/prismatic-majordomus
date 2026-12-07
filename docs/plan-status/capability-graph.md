@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [capability-graph](https://majordomus.dev/plan/capability-graph/) | ACTIVE | 12/34 | 7 | 15 | 0 | 0 | 0 | One typed, deterministic capability graph composes the registries that already own their facts — it does not replace them — and adds typed relations between them that are inferred where a stable convention exists and declared where it does not. Both the running server and the published site render from that one graph: the static projection is the snapshot, the runtime projection is the snapshot plus live state. Navigation, overview, detail, search, the relation view and the coverage matrix are all derived, a dangling relation fails generation rather than rendering as a missing section, and a capability that exists with no documentation, no test or no enforcement is visible as such rather than indistinguishable from one that has them. |
+| [capability-graph](https://majordomus.dev/plan/capability-graph/) | ACTIVE | 12/34 | 6 | 15 | 1 | 0 | 0 | One typed, deterministic capability graph composes the registries that already own their facts — it does not replace them — and adds typed relations between them that are inferred where a stable convention exists and declared where it does not. Both the running server and the published site render from that one graph: the static projection is the snapshot, the runtime projection is the snapshot plus live state. Navigation, overview, detail, search, the relation view and the coverage matrix are all derived, a dangling relation fails generation rather than rendering as a missing section, and a capability that exists with no documentation, no test or no enforcement is visible as such rather than indistinguishable from one that has them. |
 
 ## Issues
 
@@ -23,7 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I1006](https://majordomus.dev/plan/i1006/) | DONE | 3 | I1005 | The runtime reads the graph through the registry, like every other read |
 | [I1007](https://majordomus.dev/plan/i1007/) | READY | 3 | I1005 | The site renders the same graph, generated once |
 | [I1008](https://majordomus.dev/plan/i1008/) | BLOCKED | 4 | I1006, I1007 | The two projections are proved to be the same model |
-| [I1009](https://majordomus.dev/plan/i1009/) | READY | 3 | I1004, I1005 | Every menu in this repository comes from one derivation |
+| [I1009](https://majordomus.dev/plan/i1009/) | ACTIVE | 3 | I1004, I1005 | Every menu in this repository comes from one derivation |
 | [I1010](https://majordomus.dev/plan/i1010/) | READY | 3 | I1005 | The overview is what exists, counted rather than claimed |
 | [I1011](https://majordomus.dev/plan/i1011/) | READY | 2 | I1002 | The coverage matrix reports evidence, and never a green cell without one |
 | [I1012](https://majordomus.dev/plan/i1012/) | READY | 3 | I1005 | One detail view, assembled from what a node actually has |

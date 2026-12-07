@@ -35,6 +35,10 @@
 #      does not carry.
 #   4. **The call to action exists and goes somewhere.** A `[cta]` with a label, an href, and
 #      a page at the end of it.
+#   5. **A destination an item names exists.** An item may name the destination of a native
+#      surface that answers the same question live (`destination = "ui/roadmap"`, ADR 0241);
+#      the name resolves against the destinations of the web topology
+#      (docs/generated/web.json), or it relates the page to nothing while claiming to.
 #
 # # What counts as a route typed by hand
 #
@@ -72,7 +76,7 @@ PROJECTIONS="site/templates/partials/navbar.html site/templates/partials/footer.
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    -h|--help) sed -n '2,58p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,62p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "nav-check: unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -134,6 +138,8 @@ for g in groups:
         if not ihref:
             out("err", f"the item {ilabel!r} of group {label!r} declares no href")
             continue
+        if item.get("destination"):
+            out("dest", item["destination"], f"{label!r} → {ilabel!r}")
         if i == 0 and ihref == href:
             continue
         declare(ihref, f"{label!r} → {ilabel!r}")
@@ -276,6 +282,28 @@ else
     ok "the call to action '$cta_label' points at $cta_href, which is a page"
   else
     fail "the call to action '$cta_label' points at $cta_href and no page answers it — the one action on the bar is the one link that may not be dead"
+  fi
+fi
+
+# ------------------------------------------------------------ 5. a destination an item names exists
+WEB="docs/generated/web.json"
+dests="$(printf '%s\n' "$facts" | awk -F'\t' '$1=="dest"{print $2"\t"$3}')"
+if [ -n "$dests" ]; then
+  if [ ! -f "$WEB" ]; then
+    fail "$NAV names destinations and $WEB, the topology they resolve against, is missing (run majordomus generate)"
+  else
+    mj_runs jq || { echo "nav-check: $(mj_runs_why jq)" >&2; exit 12; }
+    known="$(jq -r '.destinations[]? | "\(.surface)/\(.id)"' "$WEB")"
+    dest_bad=0; dest_n=0
+    while IFS="$(printf '\t')" read -r key where; do
+      [ -n "$key" ] || continue
+      dest_n=$((dest_n+1))
+      grep -qxF -- "$key" <<<"$known" \
+        || { fail "$where names the destination $key, which the web topology ($WEB) does not hold"; dest_bad=1; }
+    done <<DESTS
+$dests
+DESTS
+    [ "$dest_bad" = 1 ] || ok "every destination $NAV names is one the web topology holds ($dest_n)"
   fi
 fi
 
