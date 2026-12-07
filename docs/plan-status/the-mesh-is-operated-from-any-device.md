@@ -15,7 +15,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3181](https://majordomus.dev/plan/i3181/) | BLOCKED | 2 | I3138, I3222 | A change made on another node reaches every open page by push, and a gap is refetched |
+| [I3181](https://majordomus.dev/plan/i3181/) | BLOCKED | 5 | I3138, I3222 | A change made on another node reaches every open page by push, and a gap is refetched |
 | [I4893](https://majordomus.dev/plan/i4893/) | READY | 0 | — | A mesh page refused to a LAN-address caller names the loopback URL that shows it |
 
 ## Findings
@@ -24,5 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4893` | shares docs/UI.md with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares apps/majordomus-cli/src/http with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4893` | shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5078; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5079; they may not run concurrently |

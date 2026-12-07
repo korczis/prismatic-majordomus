@@ -34,6 +34,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2978` | shares apps/majordomus-cli/src/ui with I3122; they may not run concurrently |
 | WARN | `scope_conflict` | `I2978` | shares apps/majordomus-cli/src/ui with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I2978` | shares apps/majordomus-cli/src/ui with I3270; they may not run concurrently |
+| WARN | `scope_conflict` | `I2978` | shares apps/majordomus-cli/src/ui with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I2978` | shares apps/majordomus-cli/src/ui with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I3110; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I3116; they may not run concurrently |
@@ -64,7 +65,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/commands/mesh.rs with I3835; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I3941; they may not run concurrently |
-| WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I3961; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4255; they may not run concurrently |
@@ -104,7 +104,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4781; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4808; they may not run concurrently |
-| WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4816; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4854; they may not run concurrently |
@@ -115,6 +114,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I4965; they may not run concurrently |
+| WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I5021; they may not run concurrently |
+| WARN | `scope_conflict` | `I3040` | shares apps/majordomus-cli/src/capability/builtin with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I3040` | shares test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4675` | shares apps/majordomus-cli/src/capability/builtin/allocate.rs with I4679; they may not run concurrently |

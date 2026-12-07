@@ -11,7 +11,7 @@ depends_on: [project.every-link-and-control-is-tested@1, project.derived-once@1]
 tags: [site, analytics, projections, security, testing]
 
 x-majordomus:
-  tests: [scripts/lib/explore-tables.mjs, scripts/lib/interaction-specs/explore.mjs, test/cases/5060_the_explorer_queries_every_dataset.sh]
+  tests: [scripts/lib/explore-tables.mjs, scripts/lib/interaction-specs/explore.mjs, test/cases/5065_the_explorer_queries_every_dataset.sh]
 ---
 
 # Rationale
@@ -64,7 +64,7 @@ The site-wide check 8 already refuses a remote script or stylesheet on any page.
   from the address and gets the same query and view back, reads both DuckDB settings as false, runs
   a query that needs the json extension and sees it refused, and asserts that no request left the
   origin. It also opens the full window, closes it with Escape and checks focus.
-- `test/cases/5060_the_explorer_queries_every_dataset.sh` builds a small public tree with the tables
+- `test/cases/5065_the_explorer_queries_every_dataset.sh` builds a small public tree with the tables
   and proves the check both ways: a faithful build passes, and an edited table, a missing table, an
   extra table, a remote URL in the script, a missing extension setting and a dev version each fail
   with a finding that names them.

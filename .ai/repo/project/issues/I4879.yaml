@@ -32,4 +32,18 @@ evidence_required:
 serves:
   - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
 created_at: 2026-11-30
-updated_at: 2026-11-30
+updated_at: 2026-12-05T02:36:48Z
+started_at: 2026-12-05T02:35:10Z
+started_event: sha256:7b24bb7b0b013b1b2a762b7068e896da55e0a6207017563d7355081068e72ba4
+verified_at: 2026-12-05T02:36:06Z
+verified_event: sha256:9b237f8ce6a1999157e38fdf093d28dab00c797a2d01aff484a25e624cfe6485
+completed_at: 2026-12-05T02:36:48Z
+completed_event: sha256:f8e3ebb7f2ea1f69f336a2808ebc22f8df112ee41e0d45b8df9d69c1ad5780a2
+evidence:
+  - covers: "share_gate_refuses_the_review_findings"
+    type: ci
+    command: "bash test/run.sh 4864_every_page_carries_its_share_contract; scripts/site-check"
+    result: "validate run 47286602327 (master, success), job suite-shard (1) 144886175390: 'ok 4864_every_page_carries_its_share_contract'; validate run 47286602327 (master, success), job site 144886175264: share contract OK, site-check: 0 failure(s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:35:48Z

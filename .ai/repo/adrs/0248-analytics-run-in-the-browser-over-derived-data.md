@@ -17,7 +17,7 @@ related:
   - file:.ai/repo/project/issues/I5078.yaml
   - file:site/explore.js
   - file:scripts/lib/explore-tables.mjs
-  - test:test/cases/5060_the_explorer_queries_every_dataset.sh
+  - test:test/cases/5065_the_explorer_queries_every_dataset.sh
 provenance:
   origin: authored
 ---

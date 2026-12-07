@@ -20,7 +20,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3227](https://majordomus.dev/plan/i3227/) | BLOCKED | 1 | I3226 | A UI link a reader is about to follow is fetched ahead when the route is cheap and the connection allows it |
 | [I3228](https://majordomus.dev/plan/i3228/) | BLOCKED | 1 | I2902 | The UI's search finds any entity the registry addresses and offers the moves its status admits |
 | [I3229](https://majordomus.dev/plan/i3229/) | READY | 1 | I2770 | Every version badge says whose version it is and how it stands to the latest release |
-| [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 2 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
+| [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 5 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
 | [I4483](https://majordomus.dev/plan/i4483/) | READY | 0 | — | An execution opens on the UI: its state, steps, log and outcome at an address of its own |
 
 ## Findings
@@ -42,11 +42,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3226` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/capability/builtin/perf.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |
-| WARN | `scope_conflict` | `I3226` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/http/router.rs with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/ui/source.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently |
+| WARN | `scope_conflict` | `I3229` | shares scripts/ui with I3940; they may not run concurrently |
+| WARN | `scope_conflict` | `I3229` | shares apps/majordomus-cli/src/ui/navbar.rs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/view.rs with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/view.rs with I4495; they may not run concurrently |
