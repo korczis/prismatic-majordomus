@@ -1,0 +1,51 @@
+id: I5092
+milestone: a-claim-stands-only-on-its-evidence
+title: "The paired memory evaluation is pre-registered with a frozen holdout, and a job that deviates from it is refused"
+slug: the-paired-memory-evaluation-is-pre-registered
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: ".ai/repo/benchmarks/memory/preregistration.json declares the whole Majordomus x BioCortex NCM evaluation before any registered job runs: cohorts with record volume in UTF-8 bytes, scenario count and domains, context budgets, repeats, the native, equal-synthesis-budget and retrieval-only tracks, the players and baselines (BM25, full-history), the primary metric (exact answers over all planned reads) with coverage, error rate and the evaluated subset, pooled micro-F1, p50/p95 latency per stage, tokens, cost per correct answer, scenario-clustered uncertainty, the primary comparison, the decision rule, the drilldown and the stopping rule. .ai/repo/benchmarks/memory/holdout/v1.json is a frozen, synthetic, hash-pinned holdout of six kinds of question. The runner runs a named registered job and refuses a launch that deviates from it. verify refuses a registered job whose plan deviates, whose holdout was altered, or whose evaluation reports a retrieval-only score where the track is unsupported or micro-F1 averaged from percentages."
+why: "The mission brief for the first live Majordomus x NCM comparison (section 2) asks for the full evaluation to be pre-registered after one real pair: record volume, context budget, scenario count, domain breakdown and budgets. It asks for an independent holdout frozen in advance (fact change, negation, second-order association, abstention, temporal order, persistent context), because methodology v3 records that Splitwise is at most weakly held out and data already seen is not an independent holdout. It also asks for retrieval-only metrics computed only where gold source ids and a mappable adapter reference exist, reading unsupported rather than 0 elsewhere. Section 3 asks for exact answers over all planned queries, micro-F1 recomputed from the original numerators and denominators, per-stage latency, cost per correct answer with unknown kept unknown, and uncertainty computed by scenario with its limits stated when clusters are few. Before this change nothing declared the evaluation in advance, no holdout existed, and verify (I5086) accepted any plan."
+current_state: "Pull request 3491 runs one pair and pull request 3499 (I5086) verifies a job and caps its spend. No live pair exists: NCM is not installed on this Mac (BLOCKED_EXTERNAL), and native knowledge recall exists only in open pull request 3402. Every end_to_end scenario's full history renders to between 1073 and 1590 bytes of bullets, so the pilot's 2048-byte cap never binds there."
+desired_state: "preregistration.json (schema memory-pair-preregistration/v1, version 1) and holdout/v1.json (6 scenarios in 3 domains, 144 writes, 36 questions, 6 of each kind, every scenario over 2048 bytes of bullets) are committed. The pre-registration pins the holdout's sha256, and both are part of the code digest a plan freezes. scripts/lib/memory-bench/holdout.mjs parses the holdout strictly and refuses an edited file or kind distribution. preregistration.mjs derives the registered jobs and lists a plan's deviations from its job. evaluation.mjs computes the registered metrics, writes retrieval-only as unsupported where it is, and derives the CR1 cluster interval. The runner takes MEMORY_BENCH_REGISTERED_JOB and the holdout suite, freezes the registration in plan.json and writes evaluation.json; verify binds a registered job to all of it and names the refusal. preregistration.test.mjs holds the contract tests, synthetic and keyless, and case 4939 runs them; docs/MEMORY-PAIRED-REPLAY.md has the section Pre-registration and holdout."
+scope:
+  - ".ai/repo/project/issues/I5092.yaml"
+  - ".ai/repo/benchmarks/memory/preregistration.json"
+  - ".ai/repo/benchmarks/memory/holdout/v1.json"
+  - "scripts/lib/memory-bench/holdout.mjs"
+  - "scripts/lib/memory-bench/preregistration.mjs"
+  - "scripts/lib/memory-bench/evaluation.mjs"
+  - "scripts/lib/memory-bench/preregistration.test.mjs"
+  - "scripts/lib/memory-bench/paired-job.mjs"
+  - "scripts/lib/memory-bench/paired-verify.mjs"
+  - "scripts/lib/memory-bench/run.mjs"
+  - "scripts/memory-external-run.mjs"
+  - "test/cases/4939_the_memory_benchmark_reports_only_recorded_runs.sh"
+  - "docs/MEMORY-PAIRED-REPLAY.md"
+non_scope:
+  - "Any live run, any paid model call and any NCM installation (blocked on the NCM installation and on a native build with knowledge recall)"
+  - "Runner operations for the registered BM25 baseline jobs and the native-track jobs; the pre-registration declares them and the runner refuses them by name"
+  - "Splitwise in the registered evaluation (excluded in version 1 as only weakly held out)"
+  - "The local Cockpit, the CLI, API and MCP projections of plan, status, compare and replay, and the browser drilldown (the UX/DX slice)"
+  - "Changing the recorded format of raw runs or of the published memory benchmark"
+depends_on:
+  - "I5086"
+serves:
+  - "a-claim-stands-only-on-its-evidence#public-text-true"
+acceptance_criteria:
+  - "The pre-registration declares cohorts, record volume and budgets in UTF-8 bytes, scenario count, domains, repeats, tracks, players, baselines, metrics, uncertainty, primary comparison, decision rule, drilldown and stopping rule, and every number in it that data can give is checked against the holdout, the committed runs or the pinned dataset"
+  - "The holdout is synthetic, versioned and pinned by sha256 in the pre-registration; each question carries question, gold answer, gold source ids and kind; its six kinds hold 6 questions each"
+  - "verify exits 4 with a named finding for a registered plan whose budget, repeats, scenarios or primary metric deviate from its job, and for a job that is not registered"
+  - "An altered holdout is refused: by the loader (hash, or kind distribution after re-pinning), by verify (holdout hash, kind distribution and questions of a plan), and by the runner before anything runs"
+  - "verify refuses an evaluation that reports a retrieval-only score for an adapter whose references are opaque; the track must read unsupported"
+  - "verify refuses an evaluation whose micro-F1 is an average of percentages and names which average it is"
+  - "The tests are shown failing before the implementation, and case 4939 runs them beside the 32 earlier contract tests, without keys"
+validation:
+  - "node --test scripts/lib/memory-bench/paired-replay.test.mjs scripts/lib/memory-bench/shared-context-cap.test.mjs scripts/lib/memory-bench/paired-verify.test.mjs scripts/lib/memory-bench/preregistration.test.mjs"
+  - "bash test/run.sh 4939_the_memory_benchmark_reports_only_recorded_runs"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "4939_the_memory_benchmark_reports_only_recorded_runs"
+created_at: 2026-12-05
+updated_at: 2026-12-05
