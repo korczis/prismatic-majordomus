@@ -469,6 +469,9 @@ named attempt:
 `--attempt`, the newest attempt is read, and a rerun that is still queued has no steps, so it
 answers nothing. The REST list `actions/runs/<id>/jobs` returns 30 jobs a page. Until the run
 names its red itself (I5105), the integrator skill's "Read the red job" is the procedure.
+One attempt also shows only one red: attempts 1 and 2 of that run ended in flakes
+(`mesh-lab`, then `coverage`) and cancelled `ui-checks` before its navbar step ran, and
+attempt 3, on the same head, met the real red there.
 
 A pull request that GitHub calls CONFLICTING (DIRTY) gets no run of this workflow at all.
 GitHub starts no `pull_request` workflow while it cannot compute the merge commit. A push to

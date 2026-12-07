@@ -162,6 +162,12 @@ when its own pre-push judgement passed, not when it is committed:
   returns 30 jobs a page while a validate run has up to 43. An empty answer means "no gate
   refused" only once every job of that attempt has completed. The `ci` verdict lists each
   selected gate as cancelled and names no step; I5105 owes a run that names its own red.
+- **One attempt shows one red.** The first-red cancel also stops the jobs that had not
+  reached their own red yet, so a rerun after a flake is not a head that is nearly green.
+  Run 47635150849 (#3502) judged one unchanged head three times: attempt 1 ended in
+  `mesh-lab`, attempt 2 in `coverage` (both flakes), and attempt 3 in `ui-checks`, "the UI
+  wears the bar the site renders", a real red that the first two had cancelled before its
+  step ran. While a flake is rerun, run the cheap gates of what the head changed (no build).
 - **A conflicting head has no validate run.** GitHub starts no `pull_request` workflow for
   a pull request it calls CONFLICTING (DIRTY). A push to such a head starts only `pr-meta`
   (`pull_request_target`, which runs on the base), and the checks the page shows belong to an

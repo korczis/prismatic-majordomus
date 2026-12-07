@@ -309,7 +309,7 @@ lives in the executable, so it holds for every caller rather than for one script
 | the provider bootstraps | `.ai/repo/policy.yaml`, the provider templates | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` |
 | how a page looks | `site/templates/**`, `site/tailwind.css` | `site/data/generated/**` to make a template's life easier |
 | which pages the executable's section has, or how claims attach to its surfaces | `scripts/generate-site-data`, `scripts/lib/executable-site.jq` | a route list in a template or in `nav.toml` |
-| the editorial navigation | `site/data/nav.toml` — intents and their fixed pages | an entry per module or capability: those routes are enumerated by the generator, and `site-check` refuses one typed here |
+| the editorial navigation | `site/data/nav.toml` — intents and their fixed pages; then `scripts/site-build && scripts/ui navbar --write && scripts/cockpit-assets`, because the executable compiles the bar in (`apps/majordomus-cli/src/ui/navbar.html`), so a new entry is a crate change too | an entry per module or capability: those routes are enumerated by the generator, and `site-check` refuses one typed here |
 | the homepage's words | `site/data/marketing.toml` | a number, a claim word |
 
 </div>
