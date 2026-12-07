@@ -1734,6 +1734,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:installer-installs-what-the-host-can-load",
+      "path": "/evidence/claims/installer-installs-what-the-host-can-load/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:installer-verifies-before-installing",
       "path": "/evidence/claims/installer-verifies-before-installing/"
     },
@@ -9331,6 +9336,29 @@
             "docs/INSTALL.md",
             "apps/majordomus-cli/src/distribution/mod.rs",
             "test/cases/84_distribution_model.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:installer-installs-what-the-host-can-load": {
+      "kind": "claim",
+      "id": "installer-installs-what-the-host-can-load",
+      "status": "guaranteed",
+      "page": "/evidence/claims/installer-installs-what-the-host-can-load/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:1017_the_installer_installs_what_the_libc_can_load",
+          "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/INSTALL.md",
+            "share/install/install.sh.in",
+            "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
           ]
         }
       ],
@@ -17759,6 +17787,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5047_evidence_is_written_as_the_reader_reads_it",
+          "path": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:581_no_plan_stamp_without_its_event",
           "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
           "category": "e2e"
@@ -17833,6 +17867,12 @@
           "via": "negative",
           "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
           "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5047_evidence_is_written_as_the_reader_reads_it",
+          "path": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
           "category": "e2e"
         },
         {
@@ -21070,6 +21110,7 @@
       "members": [
         "claim:distribution-canonical-model",
         "claim:install-command-is-derived",
+        "claim:installer-installs-what-the-host-can-load",
         "claim:installer-verifies-before-installing",
         "claim:legacy-migration",
         "claim:no-network",
@@ -30982,7 +31023,6 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
-    "suite:1017_the_installer_installs_what_the_libc_can_load",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -31227,6 +31267,8 @@
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",
+    "suite:5057_the_shard_matrices_run_where_a_variable_says",
+    "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",

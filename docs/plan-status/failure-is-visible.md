@@ -64,6 +64,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4336; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4411; they may not run concurrently |
@@ -91,6 +92,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4914; they may not run concurrently |
+| WARN | `scope_conflict` | `I4323` | shares lib/doctor.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares docs/MCP.md with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4669; they may not run concurrently |
@@ -103,3 +105,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I5050; they may not run concurrently |

@@ -40,6 +40,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares site/templates/source-links.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I4302` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4322; they may not run concurrently |
@@ -92,16 +93,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4816; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares README.md with I4858; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares README.md with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5047; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5048; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5079; they may not run concurrently |
