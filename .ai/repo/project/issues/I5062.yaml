@@ -1,0 +1,36 @@
+id: I5062
+milestone: the-server-runs-on-an-async-stack
+title: "REST: OpenAPI and Swagger are derived from the one route table the axum router is built from, and responses are compressed and conditional"
+slug: openapi-from-the-route-table
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "Make the OpenAPI document (http/openapi.rs) and Swagger UI (http/swagger.rs) read the same route table the axum router is generated from (I5060), so the published REST contract cannot drift from what is served; add tower-http compression (gzip, br) negotiated by Accept-Encoding, HEAD, and ETag/If-None-Match on cacheable reads."
+why: "ADR 0247 decision 2 and the owner's \"rest\" in the intent the-server-is-an-async-web-server-with-websockets-and-routes. Compression and conditional reads are the cheapest wins tiny_http could not give (I2488's current_state: no compression, Content-Length always), and they matter most for the /ui and Cockpit snapshots published on majordomus.dev."
+current_state: "OpenAPI is derived from the registry by http/openapi.rs independently of how routes are matched; no compression; no conditional responses."
+desired_state: "One route table feeds the axum router, OpenAPI and Swagger; a test asserts that the axum router's path-and-method set equals the OpenAPI document's; JSON and HTML responses over 1 KiB are compressed when asked; a repeated GET of an unchanged cacheable read answers 304."
+scope:
+  - "apps/majordomus-cli/src/http/openapi.rs"
+  - "apps/majordomus-cli/src/http/swagger.rs"
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "docs/SURFACES.md"
+  - ".ai/repo/project/issues/I5062.yaml"
+non_scope:
+  - "Changing the OpenAPI document's content for the tiny_http stack"
+acceptance_criteria:
+  - "The axum router's path and method set equals the OpenAPI document's, by test"
+  - "bin/majordomus-cli generate --check passes, and the published openapi.json on majordomus.dev is unchanged in its paths"
+  - "A GET with Accept-Encoding: br answers a br body that decodes to the uncompressed body"
+  - "A GET with the ETag of an unchanged read answers 304 with no body"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks"
+  - "bin/majordomus-cli generate --check"
+evidence_required:
+  - "openapi_equals_router"
+depends_on:
+  - I5060
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+created_at: 2026-12-05
+updated_at: 2026-12-05

@@ -18,8 +18,9 @@
 #   2. it links the page the docs dataset routes docs/BLACKBOARD.md to, and the build holds that
 #      page, rendered from that document;
 #   3. it names, in the document's order, exactly the issues docs/BLACKBOARD.md lists under
-#      "Not yet" (I2998, I2984 and I2999 on this tree), each linked to its plan page, which the
-#      build holds, with the title and status the plan gives it, and none of them done;
+#      "Not yet", read from the document when the case runs rather than named here, each linked
+#      to its plan page, which the build holds, with the title and status the plan gives it,
+#      and none of them done;
 #   4. every route its running-server card names is one docs/BLACKBOARD.md names "In the
 #      browser", none is linked, and the card says the board is followed live there;
 #   5. nothing on the page is live or looks it: no follow marker, no socket client, no WebSocket

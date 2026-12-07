@@ -42,9 +42,10 @@ mj_binding_ask() {
   fi
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  # the executable every command of this tree runs (ADR 0224, I5050), never a stale one
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
-    MJ_BIND_WHY="the intent engine is not built at $bin, so the binding cannot be asked here"
+    MJ_BIND_WHY="the intent engine is not built (no executable of this tree's generation answers: ADR 0224), so the binding cannot be asked here"
     MJ_BIND_FIX="just build"
     return 1
   fi
