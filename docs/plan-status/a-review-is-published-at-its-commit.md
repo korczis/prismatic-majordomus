@@ -106,6 +106,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I4481; they may not run concurrently |
