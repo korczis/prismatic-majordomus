@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 1/3 | 2 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
+| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 1/4 | 3 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
 
 ## Issues
 
@@ -18,7 +18,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3957](https://majordomus.dev/plan/i3957/) | DONE | 0 | — | No entry path or gate builds: the launcher, the gates, the test harness and the just bridge call the tree's executable and fail fast or use a release of the same generation |
 | [I4914](https://majordomus.dev/plan/i4914/) | READY | 0 | — | A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it |
 | [I4965](https://majordomus.dev/plan/i4965/) | READY | 0 | — | generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does |
+| [I5076](https://majordomus.dev/plan/i5076/) | READY | 0 | — | A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5076; they may not run concurrently |

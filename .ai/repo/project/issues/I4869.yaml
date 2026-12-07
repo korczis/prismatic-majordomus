@@ -53,4 +53,25 @@ serves:
   - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
 depends_on: []
 created_at: 2026-11-29
-updated_at: 2026-11-29
+updated_at: 2026-12-05T02:34:32Z
+started_at: 2026-12-05T02:32:28Z
+started_event: sha256:fe84004ad9414def58aad8f206ff1fe0729d38d8ea6999a4316e1a4e4ecc7b7e
+verified_at: 2026-12-05T02:33:54Z
+verified_event: sha256:64bf168a1db2c5c6a0b92ee91d4cd3b405363579a7e832e79155fa5f8f7440b6
+completed_at: 2026-12-05T02:34:32Z
+completed_event: sha256:d959c866a81fae1232939c2a1277b7bce4d454c0a302fa1aa7711b65589941dd
+evidence:
+  - covers: "share_contract_refuses_each_mutation"
+    type: ci
+    command: "bash test/run.sh 4864_every_page_carries_its_share_contract; scripts/site-build && scripts/site-check"
+    result: "validate run 47286602327 (master, success), job suite-shard (1) 144886175390: 'ok 4864_every_page_carries_its_share_contract'; validate run 47286602327 (master, success), job site 144886175264: 'OK share every content page carries the share contract', 'OK share inventory: 10820 published HTML file(s): 6642 content...', 'site-check: 0 failure(s)'"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:33:22Z
+  - covers: "built_site_passes_share_check"
+    type: ci
+    command: "bash test/run.sh 4864_every_page_carries_its_share_contract; scripts/site-build && scripts/site-check"
+    result: "validate run 47286602327 (master, success), job suite-shard (1) 144886175390: 'ok 4864_every_page_carries_its_share_contract'; validate run 47286602327 (master, success), job site 144886175264: 'OK share every content page carries the share contract', 'OK share inventory: 10820 published HTML file(s): 6642 content...', 'site-check: 0 failure(s)'"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:33:39Z
