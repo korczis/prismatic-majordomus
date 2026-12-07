@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `4b39a3a0b256`.
+Generated from canonical inputs `7e5986a321f0`.
 
 ## Milestones
 
@@ -60,7 +60,7 @@ Generated from canonical inputs `4b39a3a0b256`.
 | [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/9 | 0 | 9 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. | [`plan-status/builds-reuse-the-mesh-cache.md`](plan-status/builds-reuse-the-mesh-cache.md) |
 | [campaigns-are-read-as-provenance](https://majordomus.dev/plan/campaigns-are-read-as-provenance/) | PLANNED | 0/5 | 2 | 3 | 0 | 0 | 0 | campaign is a kind; records cite campaigns through provenance and campaigns list what cites them; one command adds a pack safely; an execution of a record that cites a campaign pins the revision it ran. | [`plan-status/campaigns-are-read-as-provenance.md`](plan-status/campaigns-are-read-as-provenance.md) |
 | [capability-graph](https://majordomus.dev/plan/capability-graph/) | ACTIVE | 12/34 | 7 | 15 | 0 | 0 | 0 | One typed, deterministic capability graph composes the registries that already own their facts — it does not replace them — and adds typed relations between them that are inferred where a stable convention exists and declared where it does not. Both the running server and the published site render from that one graph: the static projection is the snapshot, the runtime projection is the snapshot plus live state. Navigation, overview, detail, search, the relation view and the coverage matrix are all derived, a dangling relation fails generation rather than rendering as a missing section, and a capability that exists with no documentation, no test or no enforcement is visible as such rather than indistinguishable from one that has them. | [`plan-status/capability-graph.md`](plan-status/capability-graph.md) |
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 30/57 | 18 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. | [`plan-status/ci-critical-path.md`](plan-status/ci-critical-path.md) |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 31/57 | 17 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. | [`plan-status/ci-critical-path.md`](plan-status/ci-critical-path.md) |
 | [command-and-deployment-criteria-are-judged](https://majordomus.dev/plan/command-and-deployment-criteria-are-judged/) | PLANNED | 0/3 | 1 | 2 | 0 | 0 | 0 | A deployment criterion is met when a recorded observation of that deployment served a build containing the newest commit that changed the criterion's serving scope, and reads stale, failing or not_run otherwise, never met on an unreachable, malformed, dirty or undecided answer. A command criterion is met when a recorded execution of exactly the argument vector the criterion names exited 0 at a revision the evidence module's one freshness function judges current, with the scope it serves as its inputs; a different command exiting 0 meets nothing. Both carry the same evaluation a test criterion carries. The negative cases are executable, the claim is guaranteed with its test, and intent-lifecycle can be satisfied. | [`plan-status/command-and-deployment-criteria-are-judged.md`](plan-status/command-and-deployment-criteria-are-judged.md) |
 | [cost-per-accepted-outcome](https://majordomus.dev/plan/cost-per-accepted-outcome/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | The cost of an accepted outcome is computed from measured telemetry and the finish contract that accepted it, and is reported only where both exist. | [`plan-status/cost-per-accepted-outcome.md`](plan-status/cost-per-accepted-outcome.md) |
 | [delivery-economics-are-measured-over-declared-windows](https://majordomus.dev/plan/delivery-economics-are-measured-over-declared-windows/) | PLANNED | 0/3 | 1 | 2 | 0 | 0 | 0 | Corpus runs answer the economics.tasks shape; a delivery window registered in the proof plan before it opens is measured at its close into a committed T3 record that the scorecard reads. | [`plan-status/delivery-economics-are-measured-over-declared-windows.md`](plan-status/delivery-economics-are-measured-over-declared-windows.md) |
@@ -590,7 +590,6 @@ Generated from canonical inputs `4b39a3a0b256`.
 - `I5022` (a-second-adopter-is-served, wave 0) — worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit
 - `I5048` (truthful-plan-surfaces, wave 0) — A commit naming an issue is its delivery only when it changes something the issue scopes
 - `I5049` (truthful-plan-surfaces, wave 0) — plan drift reads each issue's status at the revision it says it is live at
-- `I5052` (ci-critical-path, wave 0) — The Pages deploy asks for the runs that yielded to it when its own run ends
 - `I5059` (the-server-runs-on-an-async-stack, wave 0) — Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract
 - `I5074` (ci-critical-path, wave 0) — The shard matrices run where a repository variable says
 - `I5076` (ordinary-commands-never-build, wave 0) — A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT
@@ -600,17 +599,17 @@ Generated from canonical inputs `4b39a3a0b256`.
 
 ## Findings
 
-13062 finding(s), each on the page of the milestone its subject is or belongs to:
+13017 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 43 |
 | [`M003`](plan-status/M003.md) | 10 |
-| [`M004`](plan-status/M004.md) | 374 |
-| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 329 |
+| [`M004`](plan-status/M004.md) | 370 |
+| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 328 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 151 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 292 |
-| [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 69 |
+| [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 52 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
 | [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
@@ -618,28 +617,28 @@ Generated from canonical inputs `4b39a3a0b256`.
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 25 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 91 |
-| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 190 |
+| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 189 |
 | [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 78 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 11 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 599 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 94 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 215 |
-| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 64 |
+| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 63 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 39 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 10 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 817 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 814 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 20 |
-| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 200 |
+| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 199 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
-| [`automation`](plan-status/automation.md) | 124 |
+| [`automation`](plan-status/automation.md) | 123 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 36 |
 | [`capability-graph`](plan-status/capability-graph.md) | 16 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 530 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 523 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 9 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 31 |
-| [`development-runtime`](plan-status/development-runtime.md) | 939 |
+| [`development-runtime`](plan-status/development-runtime.md) | 936 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 53 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 68 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 25 |
@@ -648,13 +647,13 @@ Generated from canonical inputs `4b39a3a0b256`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 41 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 79 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 29 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4490 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4474 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 5 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 29 |
 | [`intent-planning`](plan-status/intent-planning.md) | 17 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 143 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 17 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 253 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 252 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 22 |
 | [`memory-and-context-intelligence`](plan-status/memory-and-context-intelligence.md) | 2 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 89 |
@@ -664,14 +663,14 @@ Generated from canonical inputs `4b39a3a0b256`.
 | [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 7 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 14 |
-| [`public-proof`](plan-status/public-proof.md) | 142 |
+| [`public-proof`](plan-status/public-proof.md) | 141 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 2 |
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 39 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 54 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 68 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 279 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 513 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 278 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 510 |
 | [`test-evidence`](plan-status/test-evidence.md) | 30 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 4 |

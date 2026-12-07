@@ -385,7 +385,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I1997` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5076; they may not run concurrently |
@@ -596,7 +595,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I2059` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares apps/majordomus-cli/src/commands/serve.rs with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
@@ -973,7 +971,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I2714` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares lib/rust_bin.sh with I5076; they may not run concurrently |

@@ -91446,6 +91446,8 @@
             "Case 3027 passes on the change and fails on a pages.yml without the job",
             "After merge, a Pages run's end re-requests the validates that yielded to it, observed on a real run"
           ],
+          "completed_at": "2026-12-07T10:56:59Z",
+          "completed_event": "sha256:33918538ce733c6b0fbd9f968a34c8483de93efd99ae9f1fb4f25f1310cf5c8d",
           "created_at": "2026-12-05",
           "current_state": "scripts/ci/release-path resume runs at the end of every non-pull-request validate run and from release-path.yml's schedule. pages.yml has no job that asks.",
           "depends_on": [],
@@ -91469,7 +91471,9 @@
           ],
           "serves": [],
           "slug": "the-deploy-resumes-what-yielded-to-it",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-07T10:55:27Z",
+          "started_event": "sha256:bcb855a8b825ae5d7163defc62cf16f3821266d54ccf563d8af6a4e9d6a9bf95",
+          "updated_at": "2026-12-07T10:56:59Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring"

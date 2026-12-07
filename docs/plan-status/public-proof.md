@@ -144,7 +144,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares site/templates/changelog.html with I4966; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I5078; they may not run concurrently |

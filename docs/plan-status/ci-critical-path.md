@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 30/57 | 18 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 31/57 | 17 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -70,7 +70,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4592](https://majordomus.dev/plan/i4592/) | DONE | 0 | — | The github-projection apply job checks out the trunk's history blobless, bounded at 10 minutes |
 | [I4866](https://majordomus.dev/plan/i4866/) | DONE | 0 | — | The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches |
 | [I4976](https://majordomus.dev/plan/i4976/) | READY | 0 | — | 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs |
-| [I5052](https://majordomus.dev/plan/i5052/) | READY | 0 | — | The Pages deploy asks for the runs that yielded to it when its own run ends |
+| [I5052](https://majordomus.dev/plan/i5052/) | DONE | 0 | — | The Pages deploy asks for the runs that yielded to it when its own run ends |
 | [I5074](https://majordomus.dev/plan/i5074/) | READY | 0 | — | The shard matrices run where a repository variable says |
 
 ## Findings
@@ -275,7 +275,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5076; they may not run concurrently |
@@ -492,7 +491,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5076; they may not run concurrently |
@@ -582,7 +580,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4532` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I4532` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares test/cases/4532_the_hosted_ci_jobs_are_bounded_to_fourteen.sh with I5077; they may not run concurrently |
@@ -590,20 +587,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4533` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares scripts/pages with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares scripts/pages with I4966; they may not run concurrently |
-| WARN | `scope_conflict` | `I4533` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares test/cases/4533_the_published_site_stays_under_the_pages_size_limit.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares scripts/site-check with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares docs/CI.md with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I4569` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/release.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares test/cases/3027_the_release_path_goes_first.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares docs/CI.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4976` | shares test/cases/430_economics.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4976` | shares test/cases/430_economics.sh with I5078; they may not run concurrently |
-| WARN | `scope_conflict` | `I5052` | shares test/cases/3027_the_release_path_goes_first.sh with I5077; they may not run concurrently |
-| WARN | `scope_conflict` | `I5052` | shares docs/CI.md sentence owed after I2639 lands (its holder owns the file) with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I5074` | shares test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I5074` | shares test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh with I5078; they may not run concurrently |

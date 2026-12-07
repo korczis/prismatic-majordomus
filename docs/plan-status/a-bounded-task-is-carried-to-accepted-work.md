@@ -306,7 +306,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares lib with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares test/cases/4468_every_exemption_names_its_approver_and_its_end.sh with I5077; they may not run concurrently |
