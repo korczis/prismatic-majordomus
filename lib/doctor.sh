@@ -619,7 +619,7 @@ mj_report_reasoning() {
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   local bin share advisors check
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
     mj_info reasoning "-" "the executable is not built, so advisor availability is not reported here (majordomus reasoning advisors)"
     return 0
@@ -661,7 +661,7 @@ mj_report_layout() {
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   local bin share report
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
     mj_info layout "-" "the executable is not built, so the layout boundary is not judged here (majordomus layout check)"
     return 0
@@ -912,7 +912,7 @@ mj_report_release_currency() {
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   local bin share out stance summary
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ] || ! mj_has jq; then
     mj_info clone "release" "the executable or jq is absent, so whether the trunk is released is not measured here (majordomus run release.currency)"
     return 0
@@ -952,7 +952,7 @@ mj_report_trunk_distance() {
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   local bin share out standing message remedy local_standing
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ] || ! mj_has jq; then
     mj_info clone "trunk" "the executable or jq is absent, so this checkout's distance from the remote trunk is not judged here (majordomus worktree trunk)"
     return 0
@@ -1014,7 +1014,7 @@ mj_report_uncommitted() {
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
   local bin share out path paths age remedy
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ] || ! mj_has jq; then
     mj_info clone "uncommitted" "the executable or jq is absent, so uncommitted work in linked worktrees is not reported here (majordomus worktree uncommitted)"
     return 0

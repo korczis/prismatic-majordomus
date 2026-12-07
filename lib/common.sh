@@ -2120,7 +2120,7 @@ mj_mesh_task_bin() {
   mj_has jq || return 1
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  MJ_MESH_BIN="$(mj_rust_bin "$MJ_HOME")"; [ -x "$MJ_MESH_BIN" ] || return 1
+  MJ_MESH_BIN="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || MJ_MESH_BIN=""; [ -x "$MJ_MESH_BIN" ] || return 1
   local share; share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
   return 0

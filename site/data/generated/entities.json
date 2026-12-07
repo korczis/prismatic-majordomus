@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 174,
+      "count": 175,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 174
+      "count": 175
     },
     {
       "kind": "application",
@@ -70,7 +70,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 251
+      "count": 252
     },
     {
       "kind": "command",
@@ -94,7 +94,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 44
+      "count": 46
     },
     {
       "kind": "deployment",
@@ -126,7 +126,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 363
+      "count": 364
     },
     {
       "kind": "domain",
@@ -166,7 +166,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 48
+      "count": 50
     },
     {
       "kind": "issue",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1428
+      "count": 1466
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 243
+      "count": 250
     },
     {
       "kind": "mesh-declaration",
@@ -198,7 +198,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 122
+      "count": 124
     },
     {
       "kind": "moment",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 732
+      "count": 735
     },
     {
       "kind": "use-case",
@@ -359,6 +359,13 @@
           "label": "adr-0038",
           "kind": "adr",
           "route": "/adrs/adr-0038/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
           "external": false
         }
       ]
@@ -2131,6 +2138,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0212/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
+          "external": false
         }
       ]
     },
@@ -2299,6 +2313,13 @@
           "label": "adr-0216",
           "kind": "adr",
           "route": "/adrs/adr-0216/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
           "external": false
         }
       ]
@@ -8582,6 +8603,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0216/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
+          "external": false
         }
       ]
     },
@@ -14715,7 +14743,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15418,6 +15454,124 @@
           "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
           "kind": "test",
           "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0247",
+      "identity": "adr-0247",
+      "slug": "adr-0247",
+      "cockpit": "/cockpit/objects/adr/adr-0247",
+      "title": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+      "status": "proposed",
+      "tags": [
+        "http",
+        "server",
+        "websocket",
+        "runtime",
+        "performance"
+      ],
+      "source": ".ai/repo/adrs/0247-the-server-runs-on-tokio-and-axum.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/events.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/router.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/server.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/ws.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "scripts/ci/crate-boundary",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0002",
+          "kind": "adr",
+          "route": "/adrs/adr-0002/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0032",
+          "kind": "adr",
+          "route": "/adrs/adr-0032/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0033",
+          "kind": "adr",
+          "route": "/adrs/adr-0033/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0142",
+          "kind": "adr",
+          "route": "/adrs/adr-0142/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-server-is-an-async-web-server-with-websockets-and-routes",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I2488",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5059",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-server-runs-on-an-async-stack",
+          "kind": "milestone",
+          "route": "/plan/",
           "external": false
         }
       ],
