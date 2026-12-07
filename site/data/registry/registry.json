@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5fe5498444158b2c129216ccd495ad108d540ea9333452a39a9adffd84c9e4b4",
+    "fingerprint": "ed03c86699490aded2fe1d7e3e4b486710b05703611501ecae2f9a478a2fcf04",
     "summary": {
-      "total": 4357,
+      "total": 4358,
       "builtin": 240,
-      "declarative": 4117,
+      "declarative": 4118,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4117
+        "resource": 4118
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4127
+        "implemented": 4128
       },
       "mcp_tools": 220,
-      "mcp_resources": 4175,
+      "mcp_resources": 4176,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc82b5e97adf3cb47bbc212565a008600c28a1752ac122bb8c5809dce168cc0d",
+    "fingerprint": "bf8a42c00086bae5b6005e8fa497f18e02301509b9d87d5706ab5e1b2f3b4d71",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1469,
       "knowledge": 250,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160359
+        "bytes": 160520
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130843,6 +130843,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5100",
+        "kind": "issue",
+        "identity": "I5100",
+        "title": "The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
+        "description": "Scenario 9 of test/mesh-lab/run (cli_verify) runs `majordomus mesh verify` on node a inside wait_for 30, the way every scenario after a disruption waits, because it runs right after scenario 8 kills and restarts b. When verify never passes within the bound, the scenario prints verify's JSON (ok, the peer count and every check whose ok is false) before failing, so a red names the check instead of only 'did not pass'.",
+        "path": ".ai/repo/project/issues/I5100.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3209
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148321,7 +148332,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",

@@ -92777,6 +92777,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5100",
+        "kind": "issue",
+        "label": "I5100",
+        "summary": "The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
+        "route": "/cockpit/objects/issue/i5100",
+        "source": ".ai/repo/project/issues/I5100.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Scenario 9 polls verify on a with wait_for 30 and passes when .ok is true with two peers",
+            "A verify that never passes prints a JSON line with ok, the peer count and the failed checks to stderr before the scenario fails",
+            "bash -n test/mesh-lab/run passes, and the mesh-lab job passes on this pull request"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "the mesh-lab job of this pull request passing cli_verify"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "The checks mesh verify runs, or what counts as ok (apps/majordomus-cli/src/mesh/cooperation.rs)",
+            "Any other scenario of the lab, or the foreign runtime x",
+            "When validate's plan selects the mesh-lab job"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5100.yaml",
+            "test/mesh-lab/run"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "the-mesh-lab-cli-verify-waits",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "bash -n test/mesh-lab/run",
+            "test/mesh-lab/run",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167522,6 +167566,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5100",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5100",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -180943,8 +180997,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4844,
-      "edges": 10966,
+      "nodes": 4845,
+      "edges": 10968,
       "acyclic": false,
       "truncated": false
     }
