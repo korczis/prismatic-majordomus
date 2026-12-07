@@ -134,7 +134,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares scripts/site-check with I5078; they may not run concurrently |
-| WARN | `scope_conflict` | `I3841` | shares site/content with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |
@@ -187,6 +186,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I5078; they may not run concurrently |

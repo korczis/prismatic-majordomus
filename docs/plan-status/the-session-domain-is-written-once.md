@@ -39,5 +39,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3141` | shares lib/session.sh with I4703; they may not run concurrently |
 | WARN | `scope_conflict` | `I4865` | shares apps/majordomus-cli/src/capability/builtin/brief.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4865` | shares lib/common.sh with I4914; they may not run concurrently |
-| WARN | `scope_conflict` | `I4865` | shares lib/common.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4865` | shares docs/CLI.md with I5078; they may not run concurrently |

@@ -91037,6 +91037,8 @@
         "route": "/cockpit/objects/issue/i5016",
         "source": ".ai/repo/project/issues/I5016.yaml",
         "facts": {
+          "completed_at": "2026-12-07T06:24:50Z",
+          "completed_event": "sha256:825b86b0b2069abf416caf5d3450b09cda91bede640bcadcbc244e07b0554cce",
           "created_at": "2026-12-04",
           "depends_on": [
             "I4352"
@@ -91059,7 +91061,9 @@
           ],
           "serves": [],
           "slug": "an-unreadable-provisioning-file-is-not-owed",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-07T06:23:33Z",
+          "started_event": "sha256:aeae34fe20a95e19d1870119a9803b7d66c5f6f8e0c59eb8cc1acd1a4597048d",
+          "updated_at": "2026-12-07T06:24:50Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision",
             "bin/majordomus plan validate"
@@ -91253,6 +91257,8 @@
             "Case 5047: a value without `\"` or `\\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0",
             "Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\\\"` back for `\"`"
           ],
+          "completed_at": "2026-12-07T06:17:13Z",
+          "completed_event": "sha256:b5c748a0dd7e0726d894fcbecc01f9d9c4876e55559b0f33c527ebee5f66d7cb",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91276,6 +91282,9 @@
           ],
           "serves": [],
           "slug": "evidence-is-written-as-the-reader-reads-it",
+          "started_at": "2026-12-07T06:15:16Z",
+          "started_event": "sha256:f83a869442e3291a67573bfd929cec5945dcba20042421fd72e60008ec02c74f",
+          "updated_at": "2026-12-07T06:17:13Z",
           "validation": [
             "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it",
             "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines",
@@ -91377,6 +91386,8 @@
             "With no executable answering, plan done exits 12 with the resolver's reason and writes nothing",
             "No lib/, bin/ or scripts/ function outside mj_rust_resolve takes mj_rust_bin's answer without a declared reason; case 3958 fails when one does, proven by reverting the fix"
           ],
+          "completed_at": "2026-12-07T06:18:39Z",
+          "completed_event": "sha256:b6017f167452598226e7300c6111de916c55f11fd6822c8722607f834e5eda82",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91414,7 +91425,7 @@
           "slug": "plan-done-answers-through-the-installed-release",
           "started_at": "2026-12-05T03:29:59Z",
           "started_event": "sha256:09539bdc8e679d102f43b47d304f0ec9da96bb979a9becb383ccc126045a9c4e",
-          "updated_at": "2026-12-05T03:30:51Z",
+          "updated_at": "2026-12-07T06:18:39Z",
           "validation": [
             "env -u MAJORDOMUS_BIN -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 582_the_done_guard_holds_in_both_engines",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST bash test/run.sh 3958_no_entry_path_or_gate_builds",
@@ -91478,6 +91489,8 @@
             "scripts/site-check passes within its budgets",
             "The Czech homepage renders the section translated"
           ],
+          "completed_at": "2026-12-07T06:27:00Z",
+          "completed_event": "sha256:d2701962567b7991e598423dbe3d685f95eddb718ed9f832835490f6cb430b8d",
           "created_at": "2026-12-05",
           "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
           "depends_on": [],
@@ -91503,7 +91516,9 @@
             "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
           ],
           "slug": "the-homepage-tells-the-mesh",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-07T06:25:50Z",
+          "started_event": "sha256:25278c3adf0852b20df3be59150738507b7588e0fbb6bdcd59369c7826b8ddf4",
+          "updated_at": "2026-12-07T06:27:00Z",
           "validation": [
             "scripts/site-check",
             "scripts/ci/homepage-check"
@@ -91566,6 +91581,8 @@
             "docs/MESH.md has the section 'Consensus, not the owner' naming the rule and both windows",
             "Case 5055 fails when the rule or the manual section is reverted"
           ],
+          "completed_at": "2026-12-07T06:22:44Z",
+          "completed_event": "sha256:9a43ee79d5f1d8bc35aa44d620ca4a519497db0f419e1f7fbcbed56bb67005e4",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91594,7 +91611,9 @@
             "landing-survives-any-session#vacant-seat-is-taken"
           ],
           "slug": "the-mesh-decides-by-consensus",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-07T06:21:28Z",
+          "started_event": "sha256:0a7cc53e89c1e6be7b276c539fa5b03c9c091409680bf68f8a13bcf2b4c01519",
+          "updated_at": "2026-12-07T06:22:44Z",
           "validation": [
             "bash test/run.sh 5055_the_mesh_decides_by_consensus 3824_the_bootstrap_says_what_the_cooperation_rule_says 3150_the_cooperation_model_is_one_record",
             "bin/majordomus plan validate",
@@ -92605,6 +92624,8 @@
             "/cs/features/mesh/ links /cs/ routes for the situations and the procedure, never the English ones",
             "Both homepages stay within html_bytes, and scripts/site-check, scripts/ci/homepage-check and scripts/ci/link-check pass"
           ],
+          "completed_at": "2026-12-07T06:28:48Z",
+          "completed_event": "sha256:eead247ec8eb06195f96eb227613be4d659280fb3f89059c88fa64752a0558ca",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -92635,7 +92656,9 @@
             "a-visitor-understands-and-checks-majordomus#every-node-leads-to-evidence"
           ],
           "slug": "a-visitor-checks-another-machine",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-07T06:27:44Z",
+          "started_event": "sha256:6a8e7341e0929d48a5de4f80f4123052b4cf2ef9eba3ef17faca3895d42be38a",
+          "updated_at": "2026-12-07T06:28:48Z",
           "validation": [
             "bash test/run.sh 5060_a_visitor_checks_another_machine",
             "scripts/site-check",
