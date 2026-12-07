@@ -296,8 +296,11 @@ jobs:
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.owed.outputs.remedy == 'deploy') }}
     runs-on: ubuntu-latest
     # Every inspector the screens link to, read at one commit, takes minutes rather than
-    # seconds; the bound is behind the reading's own budget below, not instead of it.
-    timeout-minutes: 45
+    # seconds; the bound is behind the reading's own budget below, not instead of it. The two
+    # readings use their budgets whole (26 minutes), and the checkout and the forge's answers
+    # took 15 more on 2026-12-07: at 45 the job was cancelled seconds before the Cockpit's
+    # reading ended, and master 207ceb4ef61 was not deployed (run 47760271523).
+    timeout-minutes: 60
     # This job reads and publishes nothing: the forge is asked what it holds (the open pull
     # requests, every deployment, every release, and the evidence artifact the validation of
     # this commit or its nearest ancestor recorded) so that the snapshot shows them, and no
