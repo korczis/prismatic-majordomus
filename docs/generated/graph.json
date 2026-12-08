@@ -92694,6 +92694,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5113",
+        "kind": "issue",
+        "label": "I5113",
+        "summary": "A Pages deploy does not end green while the site does not serve its commit, and a build is called hung only past what builds measurably take",
+        "route": "/cockpit/objects/issue/i5113",
+        "source": ".ai/repo/project/issues/I5113.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A deploy run whose public site does not serve its commit after the probe's wait ends red and names the commit the site serves",
+            "build_hung_after is derived from recorded successful build durations and is above every one of them in the sample, and a case fails when a recorded duration exceeds it",
+            "scripts/pages rebuild refuses to replace a build younger than build_hung_after, as it does today"
+          ],
+          "created_at": "2026-12-08",
+          "depends_on": [],
+          "evidence_required": [
+            "case_26_ci_wiring"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "An automatic rebuild of a slow GitHub build: with a bound below real durations it preempts builds that would have finished",
+            "Making GitHub's Pages build faster"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5113.yaml",
+            ".github/workflows/pages.yml",
+            ".ai/repo/ci/pages.yaml",
+            "scripts/pages",
+            "test/cases/26_ci_wiring.sh"
+          ],
+          "serves": [],
+          "slug": "a-deploy-does-not-end-green-unserved",
+          "updated_at": "2026-12-08",
+          "validation": [
+            "test/run.sh 26_ci_wiring",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167537,6 +167579,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5113",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5113",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -180973,8 +181025,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4847,
+      "edges": 10963,
       "acyclic": false,
       "truncated": false
     }

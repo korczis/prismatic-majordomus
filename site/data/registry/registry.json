@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d6784b86e67f152146e9c7a857ff9de6a48ae632937f451e08020458a8d62cf",
+    "fingerprint": "a10cbb702070d8609e2ece975afb163141375c7f969afa9d43776c2f8c05e0eb",
     "summary": {
-      "total": 4361,
+      "total": 4362,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4122,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4122
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4132
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4180,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "65ea78180f8134f7e063303134802610cd9fd90bc57e88e98b6521fa40914e6a",
+    "fingerprint": "65150158737b895af2a1d725ca4028bb4c19bb30b753364f6ea9179bf200c61b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1469,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 161312
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130826,6 +130826,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5113",
+        "kind": "issue",
+        "identity": "I5113",
+        "title": "A Pages deploy does not end green while the site does not serve its commit, and a build is called hung only past what builds measurably take",
+        "description": "Make the deploy job of .github/workflows/pages.yml end red, naming the commit the site still serves, when after its wait the public site does not serve the commit it published. Derive deploy.build_hung_after in .ai/repo/ci/pages.yaml from the durations of GitHub's successful Pages builds, above their p95, instead of a fixed number, so that scripts/pages rebuild never preempts a build that is merely slow. No automatic rebuild is added.",
+        "path": ".ai/repo/project/issues/I5113.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3346
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148379,7 +148390,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
