@@ -803,23 +803,157 @@ fn what_is_local_to_this_machine_stays_closed_through_the_door() {
 #[test]
 fn serve_refuses_an_incoherent_ingress_before_it_binds() {
     let f = Fixture::new();
-    f.write(
-        ".ai/repo/deployments/hub.yaml",
-        "schema: deployment/v1\nkind: deployment\nid: hub\ntitle: The hub\napplication: hub\n\
-         build:\n  package: majordomus-cli\n  binary: majordomus\n  profile: release\n  inputs: [.ai]\n\
-         listen:\n  port: 28791\n  interface: loopback\n  ingress:\n    - name: edge\n      \
-         provider: cloudflare_tunnel\n      external_url: https://hub.example.invalid\n      \
-         visibility: public\n      auth: none\n      origin_port: 28791\n\
-         health:\n  liveness: /api/v1/live\n  readiness: /api/v1/ready\n\
-         resources:\n  cpu_kind: shared\n  cpus: 1\n  memory_mb: 256\n\
-         machines:\n  count: 1\n  min_running: 0\n  autostart: true\n  autostop: true\nregion: fra\n",
-    );
-    f.commit("the hub's deployment");
+    hub_deployment(&f, 28791, "cloudflare_tunnel", "public", "none", 28791);
     let (code, _, err) = common::run_in(&f.root(), &["serve", "--deployment", "hub"], "");
     assert_eq!(code, 10, "{err}");
     for key in ["listen.ingress.0.origin_port", "listen.ingress.0.auth"] {
         assert!(err.contains(key), "{key} is not named: {err}");
     }
+}
+
+/// A port on 127.0.0.1 that was free a moment ago.
+fn free_port() -> u16 {
+    std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|l| l.local_addr())
+        .expect("a free loopback port")
+        .port()
+}
+
+/// `.ai/repo/deployments/hub.yaml`, listening on loopback at `listen` with one ingress named
+/// `edge`, committed.
+fn hub_deployment(
+    f: &Fixture,
+    listen: u16,
+    provider: &str,
+    visibility: &str,
+    auth: &str,
+    door: u16,
+) {
+    f.write(
+        ".ai/repo/deployments/hub.yaml",
+        &format!(
+            "schema: deployment/v1\nkind: deployment\nid: hub\ntitle: The hub\napplication: hub\n\
+             build:\n  package: majordomus-cli\n  binary: majordomus\n  profile: release\n  inputs: [.ai]\n\
+             listen:\n  port: {listen}\n  interface: loopback\n  ingress:\n    - name: edge\n      \
+             provider: {provider}\n      external_url: https://{EXTERNAL_HOST}\n      \
+             visibility: {visibility}\n      auth: {auth}\n      origin_port: {door}\n\
+             health:\n  liveness: /api/v1/live\n  readiness: /api/v1/ready\n\
+             resources:\n  cpu_kind: shared\n  cpus: 1\n  memory_mb: 256\n\
+             machines:\n  count: 1\n  min_running: 0\n  autostart: true\n  autostop: true\nregion: fra\n"
+        ),
+    );
+    f.commit("the hub's deployment");
+}
+
+/// `serve --deployment hub` with its stdin held open, and every line it wrote to stderr up
+/// to the one that says it listens, or to its exit.
+fn serve_hub(f: &Fixture) -> (std::process::Child, String) {
+    use std::io::BufRead;
+    use std::process::Stdio;
+    let mut child = common::majordomus()
+        .args([
+            "serve",
+            "--deployment",
+            "hub",
+            "--idle",
+            "0",
+            "--discovery",
+            "filesystem",
+        ])
+        .current_dir(f.root())
+        .env("MAJORDOMUS_LOG", "info")
+        .env("MAJORDOMUS_SHARE", common::dist_share())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn majordomus serve");
+    let mut lines = std::io::BufReader::new(child.stderr.take().unwrap()).lines();
+    let mut seen = String::new();
+    for line in lines.by_ref() {
+        let line = line.unwrap();
+        seen.push_str(&line);
+        seen.push('\n');
+        if line.contains("listening on http://") {
+            break;
+        }
+    }
+    std::thread::spawn(move || for _ in lines {});
+    (child, seen)
+}
+
+/// The executable started from a deployment with a coherent ingress binds its door beside
+/// the listen address and says so; a request through the door is remote, the same write on
+/// the listen port is not refused as one, and closing stdin stops both.
+#[test]
+fn serve_binds_the_door_a_coherent_ingress_declares() {
+    let f = Fixture::new();
+    let (listen, door) = (free_port(), free_port());
+    hub_deployment(
+        &f,
+        listen,
+        "tailscale_serve",
+        "tailnet",
+        "tailnet_identity",
+        door,
+    );
+    let (mut child, log) = serve_hub(&f);
+    assert!(log.contains("listening on http://"), "{log}");
+    assert!(
+        log.contains(&format!("bound 127.0.0.1:{door}, the door of the ingress 'edge' (tailnet via tailscale_serve, auth tailnet_identity)")),
+        "{log}"
+    );
+    assert!(
+        log.contains("the address .ai/repo/deployments/hub.yaml declares"),
+        "{log}"
+    );
+    let host = [("Host", EXTERNAL_HOST)];
+    let read = raw(door, "GET", "/api/v1/repository", &host, "");
+    let write = raw(door, "POST", "/api/v1/plan/transition", &host, "{}");
+    let local = raw(
+        listen,
+        "POST",
+        "/api/v1/plan/transition",
+        &[("Host", "127.0.0.1")],
+        "{}",
+    );
+    drop(child.stdin.take());
+    let status = child.wait().expect("serve ends");
+    assert_eq!(read.0, 200, "{}", read.1);
+    assert_eq!(write.0, 403, "{}", write.1);
+    assert_ne!(local.0, 403, "{}", local.1);
+    assert!(status.success(), "{status:?}");
+}
+
+/// A door whose port another process holds fails the start: the server publishes no URL
+/// for a deployment it cannot serve as declared.
+#[test]
+fn serve_fails_when_the_door_cannot_be_bound() {
+    let f = Fixture::new();
+    let held = std::net::TcpListener::bind("127.0.0.1:0").expect("a port to hold");
+    let door = held.local_addr().unwrap().port();
+    hub_deployment(
+        &f,
+        free_port(),
+        "tailscale_serve",
+        "tailnet",
+        "tailnet_identity",
+        door,
+    );
+    let (mut child, log) = serve_hub(&f);
+    let status = child.wait().expect("serve ends");
+    assert!(!status.success(), "{log}");
+    assert!(!log.contains("listening on http://"), "{log}");
+    assert!(log.contains(&format!("127.0.0.1:{door}")), "{log}");
+    let second = server::bind_ingress(
+        &serde_json::from_value(json!({
+            "name": "edge", "provider": "tailscale_serve", "external_url": EXTERNAL,
+            "visibility": "tailnet", "auth": "none", "origin_port": door,
+        }))
+        .unwrap(),
+    );
+    assert!(second.is_err(), "a held port binds no door");
+    drop(held);
 }
 
 /// MCP decides per message (ADR 0126), and a message through the ingress is a remote one:

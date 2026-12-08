@@ -71,9 +71,8 @@ fn ingress(d: &Value) -> El {
     declared
         .iter()
         .fold(el("div").class("mj-ui-stack"), |cell, i| {
-            let door = i
-                .get("origin_port")
-                .map_or_else(|| "none".to_string(), |p| format!("127.0.0.1:{p}"));
+            // `origin_port` is required by the contract, so every ingress has a door
+            let door = format!("127.0.0.1:{}", i["origin_port"]);
             cell.child(
                 el("div")
                     .child(el("span").class("mj-ui-mono").text(value(i, "name")))

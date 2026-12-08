@@ -557,6 +557,22 @@ mod tests {
         assert!(ExternalUrl::new("https://edge:").is_err());
     }
 
+    /// Every word an enum is spelled with, as the object and a log line spell it; a value of
+    /// the wrong type and a name with digits and hyphens are judged too.
+    #[test]
+    fn every_word_is_the_objects_own() {
+        assert_eq!(IngressVisibility::Tailnet.as_str(), "tailnet");
+        assert_eq!(IngressVisibility::Public.as_str(), "public");
+        assert_eq!(IngressAuth::None.as_str(), "none");
+        assert_eq!(IngressAuth::TailnetIdentity.as_str(), "tailnet_identity");
+        assert_eq!(IngressAuth::CloudflareAccess.as_str(), "cloudflare_access");
+        assert_eq!(IngressProvider::TailscaleServe.as_str(), "tailscale_serve");
+        assert!(serde_json::from_value::<ExternalUrl>(serde_json::json!(443)).is_err());
+        let mut named = ingress("tailscale_serve", "tailnet", "none", 8792);
+        named.name = "edge-2".into();
+        assert!(check(&[named]).is_empty());
+    }
+
     /// The default port is dropped, as a browser's origin and a proxy's `Host` drop it, any
     /// other is kept as a number, and only a port may follow a bracketed address.
     #[test]
