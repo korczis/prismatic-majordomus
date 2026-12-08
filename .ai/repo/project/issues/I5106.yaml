@@ -1,0 +1,30 @@
+id: I5106
+milestone: a-change-is-judged-in-minutes
+title: "The site probe measures a page a second time when the browser gave no measurement"
+slug: a-page-that-gave-no-measurement-is-measured-again
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/site-probe measures a route once more when the browser returned no measurement for one of its widths, prints a NOTE naming the route and the widths, and reports the page as a finding when the second attempt gives none either. A measured defect and a browser that does not answer are findings after one attempt, as before."
+why: "On 2026-12-06 one page per run turned two whole validate runs red with 'no measurement (page did not load)' at all five widths: /plan/i1803/ on master's 81f2771 (run 47597782266, site-probe-shard 4) and /plan/i2872/ on pull request 3496 (run 47626962966, site-probe-shard 5). The next head of 3496 passed the probe. The probe writes a route's measurements only after every frame has loaded and settled inside the browser's 9 second virtual-time budget, and asked once, so one slow frame loses the whole route, and a red run costs hours on starved runners."
+current_state: "scripts/site-probe --route calls dump_title once and reports every width without a measurement as a finding."
+desired_state: "A page that did not load once does not fail a run, the second attempt is visible in the log, and a page that cannot load still fails it."
+scope:
+  - "scripts/site-probe"
+  - "docs/CI.md"
+  - "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh"
+  - ".ai/repo/project/issues/I5106.yaml"
+acceptance_criteria:
+  - "A route whose first attempt gave no measurement and whose second gave one has no finding, and the output carries a NOTE naming it"
+  - "A route that gives no measurement twice is a finding at every width"
+  - "A measured overflow and a browser timeout are findings after one attempt"
+validation:
+  - "test/run.sh 5068_a_page_that_gave_no_measurement_is_measured_again"
+  - "scripts/site-probe --self-check"
+evidence_required:
+  - "unmeasured_page_measured_again"
+depends_on: []
+serves:
+  - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+created_at: 2026-12-06
+updated_at: 2026-12-06

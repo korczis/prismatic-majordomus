@@ -92694,6 +92694,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5106",
+        "kind": "issue",
+        "label": "I5106",
+        "summary": "The site probe measures a page a second time when the browser gave no measurement",
+        "route": "/cockpit/objects/issue/i5106",
+        "source": ".ai/repo/project/issues/I5106.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A route whose first attempt gave no measurement and whose second gave one has no finding, and the output carries a NOTE naming it",
+            "A route that gives no measurement twice is a finding at every width",
+            "A measured overflow and a browser timeout are findings after one attempt"
+          ],
+          "created_at": "2026-12-06",
+          "current_state": "scripts/site-probe --route calls dump_title once and reports every width without a measurement as a finding.",
+          "depends_on": [],
+          "desired_state": "A page that did not load once does not fail a run, the second attempt is visible in the log, and a page that cannot load still fails it.",
+          "evidence_required": [
+            "unmeasured_page_measured_again"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-probe",
+            "docs/CI.md",
+            "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+            ".ai/repo/project/issues/I5106.yaml"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "a-page-that-gave-no-measurement-is-measured-again",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "test/run.sh 5068_a_page_that_gave_no_measurement_is_measured_again",
+            "scripts/site-probe --self-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122228,6 +122269,13 @@
         "label": "test/cases/5060_a_visitor_checks_another_machine.sh",
         "route": "/cockpit/objects/test/test-cases-5060-a-visitor-checks-another-machine-sh",
         "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "kind": "test",
+        "label": "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "route": "/cockpit/objects/test/test-cases-5068-a-page-that-gave-no-measurement-is-measured-again-sh",
+        "source": "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -167537,6 +167585,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5106",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5106",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175877,6 +175935,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180973,8 +181036,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4848,
+      "edges": 10964,
       "acyclic": false,
       "truncated": false
     }

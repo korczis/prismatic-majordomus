@@ -631,6 +631,37 @@ one the forge cannot show and every branch that is no record are left alone. If 
 refuses the reopen after the closure, the pull request is closed: the drain says so, names
 `gh pr reopen <n>`, records `reopen_failed` and exits 10.
 
+## A records top built by hand
+
+Every trunk move stales the derived data of each open records-only pull request. GitHub shows
+them `CONFLICTING` because it cannot run the derived merge driver, and re-deriving each one
+costs a derive that the next landing undoes. When the landing seat asks for it, the repair
+lane gathers them into one top. On 2026-12-05 that was ten pull requests (#3496), derived once
+with no build. Two direct routes fail, and one works:
+
+- `git merge` of all the heads at once is git's octopus strategy, which ignores the derived
+  merge driver and stops on the first conflict in `site/data/generated` or `site/data/registry`.
+- A merge commit per member, made with `git merge --no-commit` so that the derived driver's
+  result can be checked, is refused by the pre-commit hook (`scripts/pages current`), because
+  it leaves the derived data stale. A derive per member brings back the cost the top exists to
+  remove.
+- What works is to compute the merged tree member by member with
+  `git merge-tree --write-tree`, which honours `.gitattributes` drivers. Hold each step in a
+  commit object that no ref names. Then check out the final tree with every member head
+  listed in `MERGE_HEAD`, run `scripts/derive` once, and commit through the porcelain, so
+  every hook judges the one derived state. A member whose step reports a conflict outside the
+  derived files is left out. So is a member that changes `apps/majordomus-cli` or
+  `Cargo.lock`, because that one needs its own build.
+
+The commit message names each member by number, branch and head, never by title: a title can
+name an issue whose record a member removed, and `commit.unresolved_reference` refuses it.
+The pull request follows [the train top's rules below](#a-train-top-is-judged-before-it-is-pushed):
+open it with `--label train` so that its first run does not yield to the release path, list
+every member with its head in the body, and keep the plain projection the one derive wrote.
+An anticipated projection fails the site check (`docs/PLANNING.md`, "A merge that has not
+happened yet"). Every new milestone a member brings needs its lane in `share/board.yaml`, or
+`board::tests::every_open_milestone_has_a_lane` fails the coverage job.
+
 ## A train top is judged before it is pushed
 
 A *train top* here is the landing seat's combined top, clause 2 of

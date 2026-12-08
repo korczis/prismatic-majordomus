@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "ab3edf07d3a3bcb0b2dc0a86fc8adf1d5ab2176f1a3081ac79868091bb333093",
+  "source_hash": "e3a71b65f41b356e967ac82d6ef1c40b029d83fd051cf3a16a1995ec38977604",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -991,6 +991,7 @@
     "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
     "test/cases/505_a_recording_carries_what_its_run_measured.sh",
     "test/cases/5060_a_visitor_checks_another_machine.sh",
+    "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
     "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
@@ -3106,6 +3107,7 @@
     ".ai/repo/project/issues/I5089.yaml",
     ".ai/repo/project/issues/I5090.yaml",
     ".ai/repo/project/issues/I5097.yaml",
-    ".ai/repo/project/issues/I5098.yaml"
+    ".ai/repo/project/issues/I5098.yaml",
+    ".ai/repo/project/issues/I5106.yaml"
   ]
 }
