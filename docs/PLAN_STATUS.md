@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `ab3edf07d3a3`.
+Generated from canonical inputs `27e6f400f92f`.
 
 ## Milestones
 
@@ -37,7 +37,7 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [a-provider-carries-the-contract-natively](https://majordomus.dev/plan/a-provider-carries-the-contract-natively/) | ACTIVE | 1/11 | 5 | 5 | 0 | 0 | 0 | One generated Claude plugin, the edit guard wired and then refusing, a Stop-time owed report, extension provenance in doctor, bounded hooks and MCP listing, Codex hook parity where Codex offers the hook, Zed schema associations. | [`plan-status/a-provider-carries-the-contract-natively.md`](plan-status/a-provider-carries-the-contract-natively.md) |
 | [a-registered-corpus-judges-majordomus](https://majordomus.dev/plan/a-registered-corpus-judges-majordomus/) | PLANNED | 0/4 | 2 | 2 | 0 | 0 | 0 | The blocking chain is cut or re-scoped by recorded decisions; the calculator decides the primary outcome by an exact task-level test and reports secondary outcomes without a verdict word; the corpus is run in both arms and the verdict, losses included, is published on the T2 row. | [`plan-status/a-registered-corpus-judges-majordomus.md`](plan-status/a-registered-corpus-judges-majordomus.md) |
 | [a-release-is-proven-end-to-end](https://majordomus.dev/plan/a-release-is-proven-end-to-end/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | release.readiness answers before a tag from the functions the workflow runs; site-deploy never goes back a commit; one case walks a fresh clone to published evidence; the first record commit after I2717 lands is observed with a green evidence job. | [`plan-status/a-release-is-proven-end-to-end.md`](plan-status/a-release-is-proven-end-to-end.md) |
-| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | PLANNED | 0/13 | 6 | 7 | 0 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. | [`plan-status/a-review-is-published-at-its-commit.md`](plan-status/a-review-is-published-at-its-commit.md) |
+| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | ACTIVE | 0/13 | 5 | 7 | 1 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. | [`plan-status/a-review-is-published-at-its-commit.md`](plan-status/a-review-is-published-at-its-commit.md) |
 | [a-screen-is-fast-bounded-and-says-why](https://majordomus.dev/plan/a-screen-is-fast-bounded-and-says-why/) | PLANNED | 0/7 | 6 | 1 | 0 | 0 | 0 | Every screen of majordomus ui answers a conditional request without rendering, draws no more rows or nodes than a stated bound, and explains each of its readings over a capability. A move of the repository reads again only the sources that read what moved, the bench measures 1, 20 and 100 readers at once, and the Cockpit's pages are drawn from readings as the UI's are. | [`plan-status/a-screen-is-fast-bounded-and-says-why.md`](plan-status/a-screen-is-fast-bounded-and-says-why.md) |
 | [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 17/66 | 45 | 3 | 0 | 1 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. | [`plan-status/a-second-adopter-is-served.md`](plan-status/a-second-adopter-is-served.md) |
 | [a-session-leaves-what-it-observed](https://majordomus.dev/plan/a-session-leaves-what-it-observed/) | DONE | 3/3 | 0 | 0 | 0 | 0 | 0 | Any worker records an observation in one command; the episode boundary derives a candidate that says what it is about and who should look; reading groups recurrence by subject; an episode with nothing to say records that it found nothing. | [`plan-status/a-session-leaves-what-it-observed.md`](plan-status/a-session-leaves-what-it-observed.md) |
@@ -407,7 +407,6 @@ Generated from canonical inputs `ab3edf07d3a3`.
 - `I4267` (a-second-adopter-is-served, wave 0) — A repository's static site is a deployment the layer can state
 - `I4291` (M002, wave 0) — The executable's record writers attribute a record as the shell's do  **← `majordomus plan next` returns this one**
 - `I4297` (a-review-is-published-at-its-commit, wave 0) — The quality report records the commit and the tree it measured
-- `I4298` (a-review-is-published-at-its-commit, wave 0) — One forge-link component pins every commit, pull request, file and line reference on the site, and a reference it cannot prove is reported as text
 - `I4302` (a-review-is-published-at-its-commit, wave 0) — The crate declares a clippy lint table with a named subset of pedantic, nursery and restriction lints, and new debt is ratcheted
 - `I4306` (a-review-is-published-at-its-commit, wave 0) — Every fence in an authored document carries a language, and a gate refuses one that does not
 - `I4307` (a-finding-is-tracked-to-its-issue, wave 0) — A proposed ADR 0228 writes the highlighter's licence boundary down: syntect in the executable, giallo only inside Zola's build
@@ -605,15 +604,15 @@ Generated from canonical inputs `ab3edf07d3a3`.
 
 ## Findings
 
-13007 finding(s), each on the page of the milestone its subject is or belongs to:
+13028 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 40 |
 | [`M003`](plan-status/M003.md) | 11 |
-| [`M004`](plan-status/M004.md) | 374 |
+| [`M004`](plan-status/M004.md) | 375 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 315 |
-| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 143 |
+| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 144 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 281 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 43 |
@@ -624,7 +623,7 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 92 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 195 |
-| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 80 |
+| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 84 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 538 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 91 |
@@ -632,7 +631,7 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 61 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 35 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 11 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 828 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 831 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 20 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 205 |
@@ -640,11 +639,11 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`automation`](plan-status/automation.md) | 121 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
 | [`capability-graph`](plan-status/capability-graph.md) | 16 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 512 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 514 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 24 |
-| [`development-runtime`](plan-status/development-runtime.md) | 946 |
+| [`development-runtime`](plan-status/development-runtime.md) | 949 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 57 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 69 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
@@ -659,7 +658,7 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 140 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 17 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 256 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 257 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 21 |
 | [`memory-and-context-intelligence`](plan-status/memory-and-context-intelligence.md) | 2 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 80 |
@@ -675,8 +674,8 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 56 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 70 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 284 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 511 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 285 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 513 |
 | [`test-evidence`](plan-status/test-evidence.md) | 30 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 5 |
@@ -688,7 +687,7 @@ Generated from canonical inputs `ab3edf07d3a3`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 10 |
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 25 |
-| [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 360 |
+| [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 20 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 362 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 57 |

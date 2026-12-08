@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d6784b86e67f152146e9c7a857ff9de6a48ae632937f451e08020458a8d62cf",
+    "fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b",
     "summary": {
-      "total": 4361,
+      "total": 4362,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4122,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4122
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4132
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4180,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 734,
+        "capabilities": 735,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "65ea78180f8134f7e063303134802610cd9fd90bc57e88e98b6521fa40914e6a",
+    "fingerprint": "ea47da2b49ee09d072d858d103f0af8676a9f744fc9f8965b5d178ec0b931684",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 734,
+      "test": 735,
       "use-case": 50,
       "workspace": 1
     },
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 160915
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110763,7 +110763,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 24304
+        "bytes": 25672
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -126621,7 +126621,7 @@
         "path": ".ai/repo/project/issues/I4298.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6205
+        "bytes": 6673
       },
       {
         "uri": "majordomus://issue/I4299",
@@ -143763,7 +143763,7 @@
         "identity": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "path": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "source_class": "case",
-        "bytes": 8798
+        "bytes": 8781
       },
       {
         "uri": "majordomus://test/test/cases/3104_the_ui_roadmap_reads_delivery.sh",
@@ -146022,6 +146022,14 @@
         "bytes": 8601
       },
       {
+        "uri": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "source_class": "case",
+        "bytes": 12761
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -146091,7 +146099,7 @@
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
-        "bytes": 7639
+        "bytes": 9891
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -148541,7 +148549,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 734
+      "objects": 735
     },
     {
       "name": "use-case",
