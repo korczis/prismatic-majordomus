@@ -19,7 +19,7 @@ provenance:
   origin: authored
 ---
 
-# 249. The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count
+# 250. The bootstrap manifest is signed by a key the mesh declaration names, held as a CI secret of the Pages workflow, and sequenced by master's first-parent count
 
 ## Context
 

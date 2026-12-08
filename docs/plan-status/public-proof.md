@@ -63,8 +63,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2661; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2720; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2723; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I2747; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2842; they may not run concurrently |
@@ -118,7 +116,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/changelog.html with I4298; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4298; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
@@ -139,7 +137,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4892; they may not run concurrently |
@@ -149,6 +146,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares site/templates/changelog.html with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I5053; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
