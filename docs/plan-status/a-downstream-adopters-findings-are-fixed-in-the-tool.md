@@ -35,6 +35,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I4780` | shares apps/majordomus-cli/src/capability/builtin/mod.rs with I5118; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |

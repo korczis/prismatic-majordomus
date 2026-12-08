@@ -5,7 +5,7 @@ weight = 10
 [extra]
 id = "repo-review"
 status = "active"
-version = 1
+version = 2
 source = ".ai/repo/skills/repo-review/SKILL.md"
 +++
 {% raw %}
@@ -79,7 +79,13 @@ Look for:
 - a mock standing in for the very boundary the claim is about;
 - a skipped or ignored test, or a check that reports success having examined nothing;
 - documentation that promises more than the tests prove;
-- a regression that the change could introduce and that no case would catch.
+- a regression that the change could introduce and that no case would catch;
+- a digest recorded on one machine over floating-point output (transcendental functions, a
+  reduction whose order can change): it is a fact about that CPU and its maths library, and
+  it fails on the other architecture the CI or the deploy runs, so compare within one run, or
+  digest integer or quantised data;
+- a gate over a rule with two outcomes that has a fixture for one of them only: it passes
+  until the first input that takes the other branch, so each branch gets a case.
 
 Run the tests that cover the scope. A test result you did not observe is not evidence.
 
@@ -98,6 +104,11 @@ Only where performance is a stated contract or a hot path: read the benchmark ev
 look for repeated parsing, scanning or generation inside a loop, and measure before
 concluding. A performance finding without a measurement is speculation and is labelled
 as such.
+
+A budget is read where each control is most expensive, and that can be its minimum: a
+smaller cell, step or tile means more of them. A budget read only with every range at its
+maximum passes the corner that exceeds it, so check that the measurement reads both ends of
+every range and every option, on the slowest runner that runs it.
 
 ### 7. Documentation
 

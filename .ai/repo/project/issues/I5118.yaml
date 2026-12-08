@@ -1,0 +1,53 @@
+id: I5118
+milestone: a-second-adopter-is-served
+title: "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted"
+slug: a-public-push-never-names-a-private-one
+priority: p1
+profile: implementation
+parallel_safe: true
+risk: "Medium. A refusal surface on every push of a public tree: too loose a match refuses ordinary words, so terms match case-insensitively on token boundaries only and the case proves a substring inside a longer word passes. Too quiet a failure leaks: a missing or unreadable denylist is never a pass. The denylist's bytes must never reach output, a record, a log line, the mesh or a fixture committed here."
+objective: "Before a push from a tree whose policy declares it public leaves the machine, scan the pushed range for the owner's private names: the added lines of the range's net diff (remote tip, or the merge base with the trunk for a new ref, to the local tip), the message of every commit the remote does not hold, and the name of every pushed ref. The names come from a denylist that is never in a repository: one term per line, read from an owner-level path (default `~/.config/majordomus/private-names`, or the policy's `~`-relative entries), the way the licence gate reads `ui.evidence`. A match refuses the push with EXIT_REFUSED and names where it is (file and line, commit, or ref) and which denylist line matched, never the term itself. A public tree with no readable denylist is reported as not judged and refused, never skipped. A private tree is not scanned. One `majordomus` command answers it, the pre-push hook runs it through an enforcement entry that doctor proves wired, and the same answer is a capability over the command line and MCP."
+why: "A downstream adopter with a public tree (anonymised; generic facts only) named a private repository and a machine-local path in an architecture record. It was found only after the push, and history already pushed to a public forge cannot be taken back. Commit messages that named peer sessions could not be fixed at all, because rewriting them rewrites published history. Each adopter that publishes greps its diff and messages by hand before pushing, and a hand step is forgotten exactly once. Majordomus already knows whether a tree is public (`ui.visibility`) and already refuses a licensed byte in a public tree before a push (the licence gate); it does not look for names. Before filing, the tool's issues were searched: none covers public visibility with private-name scanning, a denylist kept outside the tree, or a never-named rule."
+current_state: "Read on evolve/2026-12-08-adopter-lessons (d7a3ec3cb702). `ui.visibility` is declared in the policy (share/schemas/majordomus/policy/policy.v1.schema.json:620-640) and resolved, tightened by MAJORDOMUS_VISIBILITY=public and never loosened, in apps/majordomus-cli/src/design/licence.rs:86-108 (Visibility::resolve) and lib/fleet.sh:81-86 (mj_fleet_visibility). The licence gate (licence.rs:172 Verdict with not_judged, :541 assess) reads evidence that is never in a repository from `~`-relative policy entries, refuses a public tree it cannot judge, and is wired into pre-push as the enforcement entry design-kit-on-push (apps/majordomus-cli/src/design/kit.rs:2783). The fleet pack refuses a home or absolute path in what it installs into a public tree (lib/fleet.sh:46 MJ_FLEET_HOME_PATH_ERE, applied at :434). apps/majordomus-cli/src/redaction.rs redacts credential shapes (:127 redact_secrets) and machine paths (:183 normalise_machine_paths) in text the tool emits. The pre-push line init advises is `finish --check` alone (lib/init.sh:219). Nothing reads a push range's diff, messages or ref names against a list of names, and scripts/ci/local-never-published and scripts/ci/prompt-privacy guard only this repository's own Pages bytes."
+desired_state: "In a tree declared public, `majordomus publication names --check` (reading git's pre-push stdin, or `--range <base>..<head> --ref <name>` by hand) exits 0 when nothing in the range names a denylisted term, and refuses with each hit's place and denylist line number when something does; the JSON answer carries the verdict (active, inactive, not_judged, refused) the licence gate uses. `majordomus init` advises the pre-push line, an enforcement entry `private-names-on-push` is declared, doctor names it until wired, and docs/ADOPTION.md, the policy schema and the generated CLI reference name the command, the key and where the denylist lives."
+scope:
+  - ".ai/repo/project/issues/I5118.yaml"
+  - "apps/majordomus-cli/src/private_names.rs"
+  - "apps/majordomus-cli/src/lib.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/capability/builtin/publication.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mod.rs"
+  - "apps/majordomus-cli/src/design/licence.rs"
+  - "apps/majordomus-cli/src/redaction.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "lib/init.sh"
+  - "docs/ADOPTION.md"
+  - "test/cases/5118_a_public_push_never_names_a_private_one.sh"
+non_scope:
+  - "Rewriting history already pushed, or any remediation that force-pushes; the gate prevents, it does not repair"
+  - "A denylist shipped, generated or committed by the tool, and any default list of names: the list is the owner's and lives outside every tree"
+  - "Fetching visibility from a forge: it stays declared (ui.visibility), as the licence gate reads it"
+  - "Credential detection, which stays redaction.rs's redact_secrets; this gate looks for names, not secret shapes"
+  - "Scanning files the range does not change, or the whole history; only what this push publishes is judged"
+  - "This repository's own Pages gates (scripts/ci/local-never-published, scripts/ci/prompt-privacy)"
+depends_on: []
+acceptance_criteria:
+  - "Case 5118 (a), fail-first: in a fixture repository declared `ui.visibility: public` with a denylist outside it holding a term, a push whose net diff adds a line with that term (in a different letter case) is refused with EXIT_REFUSED, naming the file, the line and the denylist line number; the case fails against a build without the gate"
+  - "Case 5118 (b): a push whose diff is clean but one commit message of the range holds the term is refused, naming the commit"
+  - "Case 5118 (c): a push of a ref whose branch name holds the term is refused, naming the ref"
+  - "Case 5118 (d): a term added and removed again inside the range (absent from the net diff) and a term that is only a substring of a longer word both pass; a clean push of the same fixture passes with exit 0"
+  - "Case 5118 (e): with the denylist path absent or unreadable, the public fixture's push is refused as not_judged naming the path it looked for, never passed silently; the same fixture declared `ui.visibility: private` is not scanned and passes"
+  - "Case 5118 (f): neither stdout, stderr, the JSON answer nor any log line of cases (a) to (e) contains a denylisted term; the case greps every captured byte for each planted term"
+  - "MAJORDOMUS_VISIBILITY=public tightens a private declaration into a scanned one, and nothing loosens a public one, as Visibility::resolve already holds"
+  - "A denylist path that lies inside the repository, or is absolute where the policy requires `~`-relative, is refused as unusable, the way the licence gate refuses an unusable `ui.evidence` entry"
+  - "init advises the pre-push line, doctor names the enforcement entry private-names-on-push until it is wired, and docs/ADOPTION.md and the policy schema name the command, the key and the denylist's location"
+validation:
+  - "bash test/run.sh 5118_a_public_push_never_names_a_private_one"
+  - "majordomus plan validate"
+  - "majordomus intent validate"
+evidence_required:
+  - "case_a_public_push_never_names_a_private_one"
+serves:
+  - "a-change-reconciles-what-it-affects#nothing-private-is-published"
+created_at: 2026-12-08
+updated_at: 2026-12-08

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b",
+    "fingerprint": "3791670fbdd60e5cf993a1d95a797ea1b1d5205bb6187c2ba15f0a26cfa84f3f",
     "summary": {
-      "total": 4362,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4122,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4122
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4132
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4180,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 260,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ea47da2b49ee09d072d858d103f0af8676a9f744fc9f8965b5d178ec0b931684",
+    "fingerprint": "5a600f4240214d2aff810a3abc1152bbac6020a79d0111a567d7f1d11c741522",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
-      "knowledge": 256,
+      "issue": 1469,
+      "knowledge": 260,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110484,7 +110484,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 31444
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160915
+        "bytes": 161163
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130826,6 +130826,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5118",
+        "kind": "issue",
+        "identity": "I5118",
+        "title": "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted",
+        "description": "Before a push from a tree whose policy declares it public leaves the machine, scan the pushed range for the owner's private names: the added lines of the range's net diff (remote tip, or the merge base with the trunk for a new ref, to the local tip), the message of every commit the remote does not hold, and the name of every pushed ref. The names come from a denylist that is never in a repository: one term per line, read from an owner-level path (default `~/.config/majordomus/private-names`, or the policy's `~`-relative entries), the way the licence gate reads `ui.evidence`. A match refuses the push with EXIT_REFUSED and names where it is (file and line, commit, or ref) and which denylist line matched, never the term itself. A public tree with no readable denylist is reported as not judged and refused, never skipped. A private tree is not scanned. One `majordomus` command answers it, the pre-push hook runs it through an enforcement entry that doctor proves wired, and the same answer is a capability over the command line and MCP.",
+        "path": ".ai/repo/project/issues/I5118.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7993
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -134500,6 +134511,66 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1921,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-40e6656cfabd",
+        "title": "a digest recorded on one CPU architecture over floating-point transcendental output differed on another and turned an adopter's trunk red; the branch's own CI had failed the same tests before the merge and nobody read it",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-40e6656cfabd.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1511,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-5365465c1604",
+        "title": "an adopter's lessons about the tool (its rules, repair commits, provider memory and briefing) had no step in this procedure, so a gap an adopter worked around for weeks reached no record here until a run went and read the adopter",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-5365465c1604.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1802,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-833398bfee1f",
+        "title": "an adopter's browser gate checked only one outcome of a rule with two, and the first inputs that took the other branch failed it although the page was right",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-833398bfee1f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1397,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-e69daee81e75",
+        "title": "an adopter's performance budget was read with every range at its maximum; at a range's minimum the work exceeded the budget, and hosted CI hit its job limit repeatedly before that corner was read",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-e69daee81e75.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1528,
         "tags": [
           "derived",
           "observation"
@@ -141517,7 +141588,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18375,
+        "bytes": 21277,
         "tags": [
           "knowledge",
           "review",
@@ -141639,7 +141710,7 @@
         "path": ".ai/repo/skills/repo-review/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 6783,
+        "bytes": 7602,
         "tags": [
           "review",
           "evidence",
@@ -143267,7 +143338,7 @@
         "identity": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "path": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "source_class": "case",
-        "bytes": 8310
+        "bytes": 10569
       },
       {
         "uri": "majordomus://test/test/cases/3006_diagrams_are_interactive_and_linkable.sh",
@@ -146038,6 +146109,14 @@
         "bytes": 12807
       },
       {
+        "uri": "majordomus://test/test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "kind": "test",
+        "identity": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "path": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "source_class": "case",
+        "bytes": 2134
+      },
+      {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
         "kind": "test",
         "identity": "test/cases/507_evidence_subjects_are_derived.sh",
@@ -148387,7 +148466,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
@@ -148397,7 +148476,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 260
     },
     {
       "name": "mesh-declaration",
@@ -148549,7 +148628,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

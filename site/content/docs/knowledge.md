@@ -205,6 +205,43 @@ into a permission configuration or a rule by the skill. And the tree is public: 
 identifier of an account, an artifact, a person or a host, and an absolute path, are
 stripped before the observation is recorded.
 
+## What an adopter learned
+
+An adopter runs the installed release on work this repository never sees, so it meets the
+tool's defects and gaps first. It writes down what it met in its own layer: a project rule
+added after an incident, a decision, a curated note, a repair commit, a provider's memory.
+None of that reaches this repository by itself. The evolve skill's step 1 reads it there
+(`majordomus://skill/evolve`) and sorts every lesson into one of three places:
+
+<pre class="mermaid">
+flowchart LR
+  A["the adopter's layer, repairs,&lt;br/&gt;memory and briefing"] --&gt; S{"what is the lesson about?"}
+  S --&gt;|"the tool: a defect or a gap"| R["the record that already holds it&lt;br/&gt;(issue, milestone, pull request),&lt;br/&gt;as a data point; a new record only&lt;br/&gt;when none does"]
+  S --&gt;|"a way of working any repository needs"| O["an observation here,&lt;br/&gt;promoted with evidence into&lt;br/&gt;a rule, skill, document or note"]
+  S --&gt;|"the adopter alone"| K["stays in the adopter's layer"]
+</pre>
+
+
+<div class="overflow-x-auto" tabindex="0">
+
+| what is read | where | what it tends to show |
+|---|---|---|
+| project rules, decisions, curated knowledge, issues | the adopter's `.ai/repo` on `origin/HEAD`, fetched and never checked out | a remedy the adopter enforces for itself that every adopter needs |
+| repair commits counted by scope | `git log origin/HEAD --no-merges --since=<its last evolve> --format=%s` filtered to `fix` and `ci` | a class of failure: the same scope repaired again and again |
+| the provider's memory | keyed by the adopter's primary checkout where the provider keys it so, otherwise the entries of its one store that name the adopter (see the table above) | a workaround for the tool that nobody filed |
+| the adopter's own briefing | `majordomus context` run in the adopter | a reading the tool gets wrong there: a finished task shown as current, a silent session listed as present, a rule pack a version behind |
+
+</div>
+
+
+The adopter is the evidence and is not named: no record, commit message or branch here
+carries its name, its paths, its people or its session labels, nor the words, dates and
+measurements of its own that would find it as surely. A data point for a record
+that another session holds goes to that session; it is never written on that session's
+branch. A milestone that gathers one adopter's findings, such as
+`a-downstream-adopters-findings-are-fixed-in-the-tool`, is the model when one adopter brings
+many findings at once.
+
 ## The two moments
 
 The deriver runs when the checkpoint runs, for the checkpoint's reason: the provider's end
