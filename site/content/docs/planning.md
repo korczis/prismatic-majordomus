@@ -650,6 +650,16 @@ since a retitle starts no validate run) or a trunk or head that moved since the 
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
 into the trunk, or a tree with no projection, has nothing to judge.
 
+Do not satisfy this gate by committing an anticipated projection. A `delivery.json` written
+with `plan delivery --merge-title/--merge-branch/--merge-number` records the source
+`anticipated_merge`. `scripts/generate-site-data --check` regenerates the file with plain
+`plan delivery --at <observed.commit>` and compares it byte for byte, so the site job then
+fails with `STALE site/data/generated/delivery.json` on the diff of that one source. This
+happened on 2026-12-05 to #3482, #3478, #3465 and the records top #3496. The flags are for
+the gate's own reading of a merge, not for the committed file. For a refusal caused by the title
+or branch, retitle the pull request so it names no issue its head does not prove, then re-run the
+run (a retitle starts no validate run).
+
 ### Where the work is now
 
 `plan.roadmap`'s `now` is the first open milestone in the plan's order, whether or not anybody
