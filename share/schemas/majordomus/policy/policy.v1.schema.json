@@ -130,6 +130,10 @@
           "type": "boolean",
           "description": "Write a derived continuation record when an episode ends. Until ADR 0052 this happened only while a task was still active, so a repository whose last task had been handed over stopped writing the one record a future worker resumes from."
         },
+        "end_hook_required": {
+          "type": "boolean",
+          "description": "Make doctor's `lifecycle end-hook` finding blocking. While handover_on_end is not false, doctor looks for a provider configuration that names the session end hook `capture install` writes, because without it no episode opens and no handover is ever written (on 2026-12-07, 15 of 22 supervised repositories on one machine). True reports its absence as FAIL, exit 10; absent or false reports it as WARN, so that a repository adopted by init, update and its two git hooks stays clean by doctor's account (I2941)."
+        },
         "handover_on_fill": {
           "type": "boolean",
           "description": "Install the provider mod that asks the worker for a continuation record when the context window nears its fill line, while there is still room for the writing turn. PreCompact derives a checkpoint because the worker cannot be asked at that moment; this asks before it. `capture install` converges on the value: only true installs it, and anything else removes a mod it wrote. Absent means off, because the mod writes into the adopter's own .claude/ tree and an absent key is not consent to that; the skeleton declares true (ADR 0123)."

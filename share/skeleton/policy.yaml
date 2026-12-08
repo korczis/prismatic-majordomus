@@ -100,6 +100,8 @@ session:
                                          # same reason: both are moments at which what the
                                          # episode knows stops being reachable
   handover_on_end: true
+  end_hook_required: false               # true: doctor fails a checkout with no session end
+                                         # hook to write that handover (capture install)
   handover_on_fill: true                 # ask the worker for a handover while the context
                                          # window still has room to write one (ADR 0123)
   brief_on_interval: true                # keep the session briefed on what surrounds it, as

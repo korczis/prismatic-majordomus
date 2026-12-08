@@ -292,7 +292,21 @@ server answering for this checkout is current (I2707). The runtime is read by:
    region and never the host document, so that every failure `doctor` reports can be
    fixed by editing the policy.
 8. Retention caps not exceeded on `state/ledger.jsonl` and `state/handovers/`.
-9. Environment probes: bash version, `git`, `jq` and `shellcheck` if present. Reported
+9. **A handover owed at session end has a hook that writes it** (`lifecycle end-hook`,
+   rule `majordomus.lifecycle-observed`). When `session.handover_on_end` is not `false`,
+   some provider configuration the lifecycle adapter table names (`.claude/settings.json`
+   for Claude Code) must name that provider's session end event and the end shim
+   `majordomus capture install` writes; otherwise the finding names
+   `majordomus capture install` as its remedy. It is `WARN` by default and `FAIL`, exit `10`,
+   when the policy sets `session.end_hook_required: true` (this repository does): as a `FAIL`
+   by default it would break the promise that a repository adopted by init, update and its
+   two git hooks is clean by doctor's account at once (I2941); measured, it failed 11 of 12
+   test cases that run doctor on a fresh adoption. Without the hook no episode opens, so the lifecycle's
+   other findings, which judge a writer by its records, have nothing to judge and no handover
+   is ever written. It is a match on the file, not a run of the hook: whether the
+   hook works is `capture status` and the `provider-hook:<provider>:session` wiring. Setting
+   `session.handover_on_end: false` says no handover is owed, and the finding reads `OK`.
+10. Environment probes: bash version, `git`, `jq` and `shellcheck` if present. Reported
    as `INFO`. Nothing in `doctor` needs a tool beyond bash, git, and a checksum command.
 
 ```

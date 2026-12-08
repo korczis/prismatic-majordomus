@@ -923,7 +923,7 @@ artifacts:
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `bb` template, stamped by the projection itself"
     bytes: 1448
-    sha256: a3896e530f3e90a29d66b86c3f59053e48dedadb0b50e85927cf3d2736300d1f
+    sha256: 7cb7e4927af6ec4631056fd8a835870923b7218e9a96813226a0552a8c2ac780
   - path: .claude/skills/assess-before-deleting/SKILL.md
     document: editors/skill
     format: markdown
@@ -1385,19 +1385,19 @@ artifacts:
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `agents` template, stamped by the projection itself"
     bytes: 10924
-    sha256: 4d13ea0a678495adbd58f454429f98ab1f836defcdc6782bf21b2103674327c5
+    sha256: ae96b993a292ed5da5c100ed2b924e8b65bd76d224a1e4aec20b6780f1b2a057
   - path: CLAUDE.md
     document: providers/claude-code
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `claude-code` template, stamped by the projection itself"
     bytes: 10213
-    sha256: 77ff36cd4f3b1f40bf306e9748ab5a9ebe572271f947cf483266aa6cd73e9a3b
+    sha256: ada7e921d4cd6cbe26a41e81a31db61da8189930d27a9636e8b7c4e8c07430fa
   - path: GEMINI.md
     document: providers/gemini
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself"
     bytes: 10431
-    sha256: 7781b144e0dfbdf271f0164e3f665c89092f6710a00f17bdd211ac9fb318fb53
+    sha256: 8d1f73b46e32c014e80bbf3b756d6d7e0315c4ae3c78422e6b23d980640b64ac
   - path: apps/majordomus-cli/src/cockpit/logo-mark.svg
     document: design-mark
     format: text
@@ -1592,14 +1592,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 760916
-    sha256: f07d13c95a1c0d13a42ff1966f3aac15fdd5d2aa23936069f6df96b9eb2d28f2
+    sha256: bd82a352beef937c91ec3fde3c1b2f9009f2e2ce6be488fb6170af55706c72ca
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7330957
-    sha256: 8d13a9c6fee1059efe3e73c6177e6f50049192e602c7999a48cf56d35029a6fe
+    bytes: 7331525
+    sha256: 65c0482677448e38b6859e6fc0fcf7993a21b59e5dc9d7608d8146fc5f3630c2
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2144,8 +2144,8 @@ artifacts:
     document: allow/policy
     format: text
     source: "the JSON Schema `majordomus.policy/v1` of the kind it validates"
-    bytes: 2878
-    sha256: 927579976c45a678cdf363a11dee8e739e2172e97627b6770bf6cb4bd0ee3bbf
+    bytes: 2907
+    sha256: 9c5b08291e271f5892a77f2709f6f7c9ab555f406d0f1ea06c7313b9875b1803
   - path: share/allow/profile.txt
     document: allow/profile
     format: text
@@ -2386,8 +2386,8 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 901881
-    sha256: d4c4e40bd14d341cf802e9d37385f53c495d23b76e5d0bc85fba177bd55fe048
+    bytes: 902995
+    sha256: e39439462c539c391fb87adcaecb7405c5b4ca6d04f73d416b3ede3e3c1c2928
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
@@ -2400,14 +2400,14 @@ artifacts:
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 794737
-    sha256: 30936f52789931fecf27e3b77fbd3deb64a2fa2dc3a86e959496a32bfaee307c
+    sha256: e861ebf4f8ae6484922a96a7c1d42941a49b3fd41bc000f3954446ab241fbeb2
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9665035
-    sha256: 092abc3fbe98abebd9a506962f0b6151476269d67510d189a34fb3fce4975bd0
+    bytes: 9665388
+    sha256: ba99fd49ecb44c54757d399dbbcb2058e95f4d1d3a809ee58610a5e777d656d7
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

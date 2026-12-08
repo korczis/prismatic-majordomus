@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b",
+    "fingerprint": "ab85278e5fb2fdf128eba85fefd2258ed8052f696356d4a4b7d1b6d908a17139",
     "summary": {
-      "total": 4362,
+      "total": 4363,
       "builtin": 240,
-      "declarative": 4122,
+      "declarative": 4123,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4122
+        "resource": 4123
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4132
+        "implemented": 4133
       },
       "mcp_tools": 220,
-      "mcp_resources": 4180,
+      "mcp_resources": 4181,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ea47da2b49ee09d072d858d103f0af8676a9f744fc9f8965b5d178ec0b931684",
+    "fingerprint": "7ecc91f19c9793e37d3e1afd50af1502d45b46f4870da3fb65d2c9701da7ee06",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110178,7 +110178,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 153113
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -113837,7 +113837,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 124695
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -136718,7 +136718,7 @@
         "path": ".ai/repo/policy.yaml",
         "section": "policy",
         "source_class": "policy",
-        "bytes": 26319
+        "bytes": 26507
       },
       {
         "uri": "majordomus://profile/debugging",
@@ -137747,7 +137747,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/lifecycle-observed.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 3971,
+        "bytes": 5339,
         "tags": [
           "sessions",
           "continuity",
@@ -142628,6 +142628,14 @@
         "path": "test/cases/132b_a_new_branch_owes_no_records_yet.sh",
         "source_class": "case",
         "bytes": 2970
+      },
+      {
+        "uri": "majordomus://test/test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "kind": "test",
+        "identity": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "path": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "source_class": "case",
+        "bytes": 4654
       },
       {
         "uri": "majordomus://test/test/cases/133_plan_transition.sh",
@@ -148549,7 +148557,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

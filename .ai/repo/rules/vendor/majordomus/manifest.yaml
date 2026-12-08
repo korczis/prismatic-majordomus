@@ -5,7 +5,7 @@ vendor: majordomus
 package: majordomus-standard-rules
 version: 1
 format: ai-rules/v1
-source_revision: 1.0.2
+source_revision: 1.5.0
 rules:
   - id: majordomus.adr-integrity
     version: 1
@@ -106,7 +106,7 @@ rules:
   - id: majordomus.lifecycle-observed
     version: 1
     file: rules/lifecycle-observed.v1.md
-    sha256: 628f11b967032156a7ebd5cbcf18fc3ce98cd5527be0885d45d8bc25e07af0e5
+    sha256: d5f6f793f7af59c12805fef071af6e92cc9910478b39501905d1ce180c7fa9f5
   - id: majordomus.note-integrity
     version: 1
     file: rules/note-integrity.v1.md

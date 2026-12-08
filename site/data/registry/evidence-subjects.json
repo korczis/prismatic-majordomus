@@ -13220,6 +13220,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:132c_a_handover_owed_at_end_needs_an_end_hook",
+          "path": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:140_prompt_continuity",
           "path": "test/cases/140_prompt_continuity.sh",
           "category": "e2e"
@@ -14776,6 +14782,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:132c_a_handover_owed_at_end_needs_an_end_hook",
+          "path": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:14_wiring_dispatcher",
           "path": "test/cases/14_wiring_dispatcher.sh",
           "category": "e2e"
@@ -14958,6 +14970,12 @@
           "via": "negative",
           "test": "suite:132b_a_new_branch_owes_no_records_yet",
           "path": "test/cases/132b_a_new_branch_owes_no_records_yet.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:132c_a_handover_owed_at_end_needs_an_end_hook",
+          "path": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
           "category": "e2e"
         },
         {
@@ -24779,6 +24797,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/132_health_sees_a_stopped_writer.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/lifecycle-observed.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:132c_a_handover_owed_at_end_needs_an_end_hook",
+          "path": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
             ".ai/repo/rules/vendor/majordomus/rules/lifecycle-observed.v1.md"
           ]
         }

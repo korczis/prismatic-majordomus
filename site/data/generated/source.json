@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "27e6f400f92f03d84e05e34a321a056a1ba1b0ef73ae47fe6ff718b66d52bc5a",
+  "source_hash": "7ca85550364f517bc64f91bdb4b3d1d72e879094187d133b6355c8bc69e79c6f",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -567,6 +567,7 @@
     "test/cases/132_coverage_differential.sh",
     "test/cases/132_health_sees_a_stopped_writer.sh",
     "test/cases/132b_a_new_branch_owes_no_records_yet.sh",
+    "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
     "test/cases/133_plan_transition.sh",
     "test/cases/133_rule_graph.sh",
     "test/cases/135_session_store_recovery.sh",
