@@ -74769,13 +74769,23 @@
             "site/templates/entity.html",
             "scripts/ci/link-check",
             "scripts/ci/source-pin-check",
-            ".ai/repo/source-pin-baseline.txt"
+            ".ai/repo/source-pin-baseline.txt",
+            "scripts/site-build",
+            "site/templates/milestone.html",
+            "site/templates/doctrine.html",
+            "site/templates/plan-section.html",
+            "test/cases/533_source_links_name_the_built_commit.sh",
+            "test/cases/3103_the_roadmap_draws_every_milestone.sh",
+            "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+            "docs/UI.md"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
           ],
           "slug": "one-forge-link-component-pins-every-reference",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-06T00:14:10Z",
+          "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
+          "updated_at": "2026-12-06T00:14:10Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
@@ -91902,6 +91912,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5056",
+        "kind": "issue",
+        "label": "I5056",
+        "summary": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "route": "/cockpit/objects/issue/i5056",
+        "source": ".ai/repo/project/issues/I5056.yaml",
+        "facts": {
+          "completed_at": "2026-12-05T06:12:55Z",
+          "completed_event": "sha256:ca98b9025ef7847d4e0c1cf7b20f79bcd1bf1d2ff7fcaa84817a8f57b795c3bb",
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "The repair lane scripts themselves; they are right to derive over the staged merge"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5056.yaml",
+            "apps/majordomus-cli/src/release/changelog.rs",
+            "apps/majordomus-cli/tests/changelog_staged_merge.rs"
+          ],
+          "serves": [],
+          "slug": "a-staged-merge-derives-to-a-fixed-point",
+          "started_at": "2026-12-05T06:11:13Z",
+          "started_event": "sha256:7f6afb3bd8539ebf2d3c6469d6087e2962cbbb334ce05dd727da8845fcec343f",
+          "updated_at": "2026-12-05T06:12:55Z",
+          "validation": [
+            "cargo test -p majordomus-cli --test changelog_staged_merge",
+            "majordomus generate --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5057",
         "kind": "issue",
         "label": "I5057",
@@ -92922,6 +92970,102 @@
             "bash test/run.sh 5060_a_visitor_checks_another_machine",
             "scripts/site-check",
             "scripts/ci/homepage-check",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5089",
+        "kind": "issue",
+        "label": "I5089",
+        "summary": "An announcement meets the repository's live mesh claims and id reservations, not only the boards",
+        "route": "/cockpit/objects/issue/i5089",
+        "source": ".ai/repo/project/issues/I5089.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "An announce whose scope contains a path a live advisory mesh claim of another session holds lists that claim in overlaps",
+            "An announce whose intent names an id another session holds an exclusive reservation of lists that reservation in overlaps, marked exclusive",
+            "An ended mesh claim and the announcing session's own claims are never reported",
+            "blackboard.snapshot with view=summary answers under 60 kB for the 2026-12-05 fixture of 36 workers, and view=full answers everything",
+            "A case fails when the mesh fold is removed from announce"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "case_an_announcement_meets_the_mesh_claims"
+          ],
+          "milestone": "peer-blackboard",
+          "non_scope": [
+            "Making a board announcement a lock; an advisory claim still refuses nothing",
+            "Changing how the mesh admits or folds claims (mesh-journal-converges)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5089.yaml",
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/capability/builtin/peers.rs",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/tests/peer_claims.rs",
+            "test/cases/3380_the_blackboard_is_one_projection.sh",
+            "docs/BLACKBOARD.md",
+            "docs/MCP.md"
+          ],
+          "serves": [
+            "the-peer-blackboard-is-one-reality#every-surface-reads-it"
+          ],
+          "slug": "an-announcement-meets-the-mesh-claims",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test peer_claims",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5090",
+        "kind": "issue",
+        "label": "I5090",
+        "summary": "mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host",
+        "route": "/cockpit/objects/issue/i5090",
+        "source": ".ai/repo/project/issues/I5090.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "mesh doctor on a host whose hub update timer or launchd agent is absent reports a failing hub-service check that names the capability that installs it",
+            "mesh doctor on a host whose hub service and timer are present reports the check as passing",
+            "A host that runs no hub reports the check as not applicable, never as failing"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "mesh::hub_service can tell whether a hub is loaded, running, answering, linked and current, but apps/majordomus-cli/src/mesh/doctor.rs does not ask it.",
+          "depends_on": [],
+          "desired_state": "mesh doctor includes a hub-service check with its own remediation, and docs/MESH.md's mesh doctor section names it.",
+          "evidence_required": [
+            "test_doctor_reports_the_hub_service"
+          ],
+          "milestone": "the-host-knows-its-runtimes",
+          "non_scope": [
+            "Installing the hub service on the fleet's nodes; that is the operator's act through the existing capability",
+            "mesh verify's capacity remediation (I5080, pull request 3481)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5090.yaml",
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "apps/majordomus-cli/src/mesh/hub_service.rs",
+            "docs/MESH.md"
+          ],
+          "serves": [
+            "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+          ],
+          "slug": "mesh-doctor-checks-the-hub-service",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::doctor",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
           ]
@@ -97681,6 +97825,126 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-19d195838954",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-19d195838954",
+        "summary": "a personal orchestration command routed work to a hand-typed list of thirteen agent types; after plugins were disabled in the client's settings nine of them no longer existed and nothing compared the list with the roster the client loads, so automatic agent selection silently degraded for months; the remedy in flight is I5087 (agent references resolve against the derived roster)",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-19d195838954",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-19d195838954.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/providers/claude-code.tmpl",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-4fb578125d3a",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-4fb578125d3a",
+        "summary": "on 2026-12-05 a coordinator read majordomus_peers as the bootstrap says before fanning out, and launched a landing worker and an NCM worker for work another session already held: that session's exclusive id reservations (issue I5085, issue I5086, case 5062) and its advisory path claims lived only in the mesh journal, so the board did not list them and announce reported no overlap, because PeerBoard::announce computes overlaps against board slots only (overlaps_against); majordomus_blackboard did list both mesh sessions with their claims; both workers stood down having committed nothing",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-4fb578125d3a",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-4fb578125d3a.md",
+        "status": "verified",
+        "facts": {
+          "about": "capability:peers.announce",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-6f2a9d41fb57",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-6f2a9d41fb57",
+        "summary": "on 2026-12-05 production served fb8b2d5c6b6 while master was 23c5d317683 for over three hours: the Pages push run 47546897379 for 23c5d317683 sat queued from 17:16Z on GitHub-hosted runners (runs-on ubuntu-latest) and a scheduled run 47557751928 queued behind it at 19:07Z; the backlog is the hosted queue, which I4532 (admission) and I5074 (shard runner variable) address and the deploy lane owns",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-6f2a9d41fb57",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-6f2a9d41fb57.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/pages.yml",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-91df34854421",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-91df34854421",
+        "summary": "on 2026-12-05 in a fresh worktree with no build of its own (the machine below its disk floor), start and check left the task unclaimed on the mesh with 'no executable to ask a server with', although every majordomus command there answered through the installed release's exact-generation build and serve ensure brought a linked server up: mj_mesh_task_bin resolves only mj_rust_bin, which does not borrow that build, so the task was claimed only after MAJORDOMUS_BIN and MAJORDOMUS_BIN_COMMIT were set by hand; until then finish --outcome completed and the pre-push finish --check refuse",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-91df34854421",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-91df34854421.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/common.sh",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-b7a5b6a89dd3",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-b7a5b6a89dd3",
+        "summary": "in the 2026-12-05 evolve run, knowledge observe accepted --evidence commit:5d87fdbfd630, an abbreviated sha, and promote carried it into the curated record's provenance, where knowledge check then failed it as resolving to nothing; only the full 40-hex sha resolves, so step 1 should say to cite a commit by its full sha",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-b7a5b6a89dd3",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-b7a5b6a89dd3.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "kind": "knowledge",
+        "label": "s-20261205192831-2e72-e5b8921347ce",
+        "summary": "on 2026-12-05 a session found that no hub of the fleet followed releases: the hub-update timer or launchd agent that I4816 (commit 5d87fdbfd630) writes was installed on none of lundra, jetson, rpi4, the iMac or the second MacBook, whose hubs had been laid down earlier by fleet rollout, so their checkouts sat on old versions until updated by hand; a capability that landed is not a fleet that runs it, and mesh doctor on each node is what shows it",
+        "route": "/cockpit/objects/knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "source": ".ai/repo/knowledge/curated/s-20261205192831-2e72-e5b8921347ce.md",
+        "status": "verified",
+        "facts": {
+          "about": "capability:mesh.hub",
+          "class": "lesson",
+          "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
           "tags": [
             "derived",
             "observation"
@@ -118242,6 +118506,54 @@
         }
       },
       {
+        "id": "majordomus://session/s-20261205192831-2e72",
+        "kind": "session",
+        "label": "s-20261205192831-2e72",
+        "summary": "Session s-20261205192831-2e72 on evolve/mesh-cooperation-20261205",
+        "route": "/cockpit/objects/session/s-20261205192831-2e72",
+        "source": ".ai/repo/sessions/20261205T230216Z--s-20261205192831-2e72--evolve-mesh-cooperation-20261205--23c5d31--a4bd047c84b8592f.md",
+        "facts": {
+          "branch": "evolve/mesh-cooperation-20261205",
+          "changed_files": [
+            ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-19d195838954.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-4fb578125d3a.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-6f2a9d41fb57.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-91df34854421.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-b7a5b6a89dd3.md",
+            ".ai/repo/knowledge/curated/s-20261205192831-2e72-e5b8921347ce.md",
+            ".ai/repo/project/issues/I5089.yaml",
+            ".ai/repo/project/issues/I5090.yaml",
+            ".ai/repo/providers/agents.tmpl",
+            ".ai/repo/providers/claude-code.tmpl",
+            ".ai/repo/providers/gemini.tmpl",
+            ".ai/repo/skills/evolve/SKILL.md"
+          ],
+          "checkpoints": [],
+          "closed_at": "2026-12-05T23:02:06Z",
+          "commits": [],
+          "created_at": "2026-12-05T23:02:06Z",
+          "decisions": [],
+          "evidence": [],
+          "handovers": [],
+          "head": "23c5d3176836281ba30383bb088eec19adb3a635",
+          "issues": [],
+          "milestones": [],
+          "outcome": "closed",
+          "profile": "implementation",
+          "questions": [],
+          "repository_id": "git@github.com:korczis/prismatic-majordomus.git",
+          "session_id": "s-20261205192831-2e72",
+          "start_head": "23c5d3176836281ba30383bb088eec19adb3a635",
+          "start_working_tree": "clean",
+          "started_at": "2026-12-05T19:28:31Z",
+          "task_id": "t-20261205192729-346c",
+          "tasks": [],
+          "working_tree": "dirty",
+          "worktree_id": "5b4da4f7b4d93c81"
+        }
+      },
+      {
         "id": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "label": "assess-before-deleting",
@@ -122457,6 +122769,13 @@
         "label": "test/cases/5060_a_visitor_checks_another_machine.sh",
         "route": "/cockpit/objects/test/test-cases-5060-a-visitor-checks-another-machine-sh",
         "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "label": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "route": "/cockpit/objects/test/test-cases-5067-every-forge-reference-is-pinned-and-proven-sh",
+        "source": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -167609,6 +167928,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5056",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5056",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5057",
         "target": "kind:issue",
         "kind": "is_a"
@@ -167921,6 +168250,26 @@
       {
         "source": "majordomus://issue/I5079",
         "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5089",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5089",
+        "target": "majordomus://milestone/peer-blackboard",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5090",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5090",
+        "target": "majordomus://milestone/the-host-knows-its-runtimes",
         "kind": "belongs_to"
       },
       {
@@ -169140,6 +169489,36 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205031629-0d42-bb20e1115eb9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-19d195838954",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-4fb578125d3a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-6f2a9d41fb57",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-91df34854421",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-b7a5b6a89dd3",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -173379,6 +173758,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://session/s-20261205192831-2e72",
+        "target": "kind:session",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://skill/assess-before-deleting",
         "target": "kind:skill",
         "kind": "is_a"
@@ -176280,6 +176664,11 @@
       },
       {
         "source": "majordomus://test/test/cases/5060_a_visitor_checks_another_machine.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181385,8 +181774,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4855,
-      "edges": 10996,
+      "nodes": 4866,
+      "edges": 11010,
       "acyclic": false,
       "truncated": false
     }

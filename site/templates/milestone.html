@@ -6,7 +6,6 @@
 {%- set plan = load_data(path="data/generated/plan.json") -%}
 {%- set ms = [m for m in plan.milestones if m.id == page.extra.plan_id][0] -%}
 {%- set mine = [i for i in plan.issues if i.milestone == ms.id] -%}
-{%- set repo = <source_blob path="" /> -%}
 <div class="min-w-0">
   <p class="flex flex-wrap items-center gap-3">{{ <plan_status status={ms.status} /> }}<span class="text-sm text-body">{{ ms.counts.by_status.DONE }} of {{ ms.counts.required }} issues done{% if ms.id == plan.active_milestone %} · this is the active milestone{% endif %}</span></p>
 
@@ -87,7 +86,7 @@
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">The graph</h2>
   {{ <plan_graph mermaid={ms.mermaid} caption={ms.id ~ " dependency graph"} name={ms.id} /> }}
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a href="{{ repo }}.ai/repo/project/milestones/{{ ms.id }}.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/{{ ms.id }}.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show {{ ms.id }}</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: {{ <source_file path={".ai/repo/project/milestones/" ~ ms.id ~ ".yaml"} class="break-all font-mono text-fg-brand underline inline-block py-1" /> }}. Read it back with <code class="font-mono text-heading">majordomus plan show {{ ms.id }}</code>.</p>
 </div>
 {% endblock body %}
 {% block scripts %}{% include "partials/mermaid.html" %}{% endblock scripts %}
