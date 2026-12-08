@@ -1384,20 +1384,20 @@ artifacts:
     document: providers/agents
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `agents` template, stamped by the projection itself"
-    bytes: 10927
-    sha256: 631f799d76bda9a9e8cb98c66949cb44540ac41f9d3227f495d8eb859299e3df
+    bytes: 10924
+    sha256: 4d13ea0a678495adbd58f454429f98ab1f836defcdc6782bf21b2103674327c5
   - path: CLAUDE.md
     document: providers/claude-code
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `claude-code` template, stamped by the projection itself"
-    bytes: 10216
-    sha256: 416cf4c9728b0e43882ea74b25bda9b8822dffef0267f0a94df08a2d53808ae6
+    bytes: 10213
+    sha256: 77ff36cd4f3b1f40bf306e9748ab5a9ebe572271f947cf483266aa6cd73e9a3b
   - path: GEMINI.md
     document: providers/gemini
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself"
-    bytes: 10434
-    sha256: 05fd7da63b18aff804dbe04aed8beb7468b89d8688f6f86fc36b12587c32c359
+    bytes: 10431
+    sha256: 7781b144e0dfbdf271f0164e3f665c89092f6710a00f17bdd211ac9fb318fb53
   - path: apps/majordomus-cli/src/cockpit/logo-mark.svg
     document: design-mark
     format: text
@@ -1592,14 +1592,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 765011
-    sha256: 93497a944e32f8e8ddcbc1cea5ad24fd6aed1d3c728986ef3fb946373bd3be41
+    sha256: bb0cdafb98c9cfb83364c5a91dc88dc99ca68b434db54cb2583d68c8396a5413
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7329011
-    sha256: a21eb6ed6bec220da018c5fad55fa0ca7af92a87e2de7ed4f7d728333b4c04eb
+    bytes: 7344480
+    sha256: 10d2fb1807a2abe787af17dd400045c844243ab8cd7d98c1d45f67fac12ec423
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2393,21 +2393,21 @@ artifacts:
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 113274
-    sha256: 344a8e4fbb13ecb414b8ea9002bb97a20c9f00bba93085da7169ce258dd3b890
+    sha256: cb03331bc2959e05f3d430205d6d7a265ab9604c5a10dbdfa670f0bc5de3d646
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 794737
-    sha256: af34077e9201cbfd099f0fcac3e1aaafc6b17f0c1dc4336dadf86f02911595e5
+    sha256: cdebd6b401393c710241e9df0bc8e70dc46202d4c075eea87bdeff0d9b69a01c
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9661267
-    sha256: 99d31b0834534af1530965130eec7aa7b772e915224bb834b9750eaf74c8b771
+    bytes: 9669429
+    sha256: c2cb5fb28b6fc1f6414a2401234e7a707813d584b48c9557ff4ff1634eb49cab
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
