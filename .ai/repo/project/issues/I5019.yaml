@@ -1,0 +1,33 @@
+id: I5019
+milestone: a-second-adopter-is-served
+title: "knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant"
+slug: a-prose-line-is-not-a-conversation
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The transcript test of the knowledge store matches what marks a turn of a conversation, a speaker label (`messages:`, `assistant:`, `response:` at the start of a line) or a transcript structure (a role/content pair), and no longer a bare trigger word followed by a space, so a wrapped paragraph of a curated note passes `knowledge check` and `knowledge promote`, while a real transcript is still refused by both."
+why: "Met by a client adopter (anonymised), 2026-12-04. A curated note of theirs was refused by `majordomus knowledge check` with 'the body carries a conversation (a line opening with transcript, messages, assistant, completion or response)'. The note held no conversation: a wrapped paragraph had put the word 'messages' first on a line (synthetic shape: 'messages arrive in order once ...'). The only way through was to rewrap the prose by hand. Five ordinary English words cannot begin a line of any curated note, any promote evidence or any observed statement, and the refusal names no line, so the author has to find it."
+current_state: "Read at origin/master 1bec8ef9f83: lib/knowledge.sh:1068 defines MJ_KNOWLEDGE_TRANSCRIPT='^(transcript|messages|assistant|completion|response)[: ]', a trigger word followed by a colon or by a space. It is the judgement of `knowledge check` (the awk marker at lib/knowledge.sh:1718 and the body failure at :1781, with the title and description tests at :1779-1780), of `knowledge promote` evidence (lib/knowledge.sh:1625-1626), of `knowledge observe` (:183-184) and of the scan that skips a record as a transcript (:1363-1365). The space alternative is what refuses prose; the failure names neither the line nor its number."
+desired_state: "One shared definition of a turn: a speaker label (one of the trigger words, optionally after list or emphasis markup, immediately followed by a colon) or a transcript structure (a JSON or YAML role/content pair such as `\"role\": \"assistant\"`). A line that begins with a trigger word followed by a space and prose is not a turn. Every caller listed above uses that one definition, and a refusal names the file and the line number it judged."
+scope:
+  - ".ai/repo/project/issues/I5019.yaml"
+  - "lib/knowledge.sh"
+  - "test/cases/5019_a_prose_line_is_not_a_conversation.sh"
+non_scope:
+  - "Dropping the transcript refusal (project.never-store-transcripts stands)"
+  - "Case-insensitive widening of the trigger words"
+acceptance_criteria:
+  - "For each of transcript, messages, assistant, completion and response, a curated note whose body has a prose line beginning with that word and a space passes `majordomus knowledge check`"
+  - "The same five lines in promote evidence pass `majordomus knowledge promote`"
+  - "A body or evidence carrying `assistant: ...`, `messages:` or a role/content pair is still refused by both check and promote"
+  - "A refusal names the file and the line number of the line it judged a turn"
+  - "knowledge observe and the transcript skip of the scan use the same definition, with no second copy of the pattern"
+validation:
+  - "bash test/run.sh 5019_a_prose_line_is_not_a_conversation"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_a_prose_line_is_not_a_conversation"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

@@ -1,0 +1,26 @@
+id: I4981
+milestone: memory-and-context-intelligence
+title: "proceed.step reconstructs the working context through devcontext and the recall capability under the adopted budget policy"
+slug: proceed-reconstructs-context-through-recall
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Make proceed.step compile the context it hands a worker through devcontext, whose Knowledge tier reads the recall capability under the policy I4980 adopted."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Memory must not remain an isolated benchmark adapter; the whole of Majordomus profits from its own research."
+scope:
+  - "apps/majordomus-cli/src/devcontext"
+  - "apps/majordomus-cli/src/capability/builtin/proceed"
+  - ".ai/repo/project/issues/I4981.yaml"
+acceptance_criteria:
+  - "proceed.step's context names the recall records it used and the budget it spent"
+  - "A case shows a proceed work order built under the declared policy"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "proceed_uses_recall"
+depends_on:
+  - "I4980"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+created_at: 2026-12-03
+updated_at: 2026-12-03
