@@ -119272,6 +119272,13 @@
         "source": "test/cases/132b_a_new_branch_owes_no_records_yet.sh"
       },
       {
+        "id": "majordomus://test/test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "kind": "test",
+        "label": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "route": "/cockpit/objects/test/test-cases-132c-a-handover-owed-at-end-needs-an-end-hook-sh",
+        "source": "test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/133_plan_transition.sh",
         "kind": "test",
         "label": "test/cases/133_plan_transition.sh",
@@ -173774,6 +173781,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/133_plan_transition.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180995,8 +181007,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4847,
-      "edges": 10962,
+      "nodes": 4848,
+      "edges": 10963,
       "acyclic": false,
       "truncated": false
     }

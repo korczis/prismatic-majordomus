@@ -16,7 +16,7 @@ x-majordomus:
   enforced_by: [doctor, watch]
   exit_code: 10
   claims: [session-lifecycle]
-  tests: [test/cases/130_lifecycle_survives_a_stale_task.sh, test/cases/132_health_sees_a_stopped_writer.sh]
+  tests: [test/cases/130_lifecycle_survives_a_stale_task.sh, test/cases/132_health_sees_a_stopped_writer.sh, test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh]
 ---
 
 # Rationale
@@ -50,6 +50,19 @@ and branch must be within the policy's freshness thresholds; every provider life
 received must be recorded before any guard runs; and an open episode older than the stale
 threshold is a finding.
 
+The statement is conditioned on episodes opening, so it holds vacuously where none can open.
+A policy that asks for a handover at session end (`session.handover_on_end`, true unless set to
+false) therefore also needs a provider configuration that names a session end hook, and its
+absence is a finding of this rule. On 2026-12-07, 15 of 22 supervised repositories on one
+machine asked for that handover, had no SessionEnd hook and had not one session event in their
+ledgers, and "too few to judge" passed in every one. The finding is read from the configuration
+the adapter table in `lib/capture.sh` names, by a match rather than a run, because doctor runs
+in the commit hook; whether the named hook works is the wiring verifier's question. Its remedy
+is `majordomus capture install`. It is a `WARN` unless the policy sets
+`session.end_hook_required: true`, because a repository adopted by init, update and its git
+hooks is clean by doctor's account at once (I2941) and installing a provider's hooks is not one
+of those steps; a repository that knows its provider sets the key and is refused from then on.
+
 The thresholds are `session.freshness` in the policy and are read, never restated. A
 repository with fewer than two recorded episodes is not judged: there is not yet enough
 history to distinguish a stopped writer from a new checkout.
@@ -68,4 +81,6 @@ exits 10. Under `watch` the same violation is reported as drift and the command 
 `test/cases/130_lifecycle_survives_a_stale_task.sh` and
 `test/cases/132_health_sees_a_stopped_writer.sh` prove it — the first that the lifecycle now
 runs against the exact state that stopped it, the second that health goes red when the writer
-stops — and CI runs both.
+stops — and `test/cases/132c_a_handover_owed_at_end_needs_an_end_hook.sh` that a checkout with
+no session end hook is warned, or failed under `session.end_hook_required`, until
+`capture install` writes one. CI runs all three.

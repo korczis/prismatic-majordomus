@@ -1241,10 +1241,64 @@ mj_validate_prompts() {
 # week, which is the evidence that makes the absence of records a finding rather than a
 # quiet period. A repository where nothing at all is happening is not failing; one that is
 # demonstrably busy and has written nothing a future worker could resume from is.
+#
+# The rest of this validator judges a writer by its output, so it cannot see a writer that
+# was never installed: with no session hook no episode opens, the activity count stays at
+# zero and "too few to judge" passed for ever. Measured on 2026-12-07 on one machine: 15 of
+# 22 supervised repositories asked for a handover at session end and had no SessionEnd hook,
+# so not one session event reached their ledgers and doctor said OK in every one. What the
+# policy asks the end event to write is owed by a hook that fires on it, so the hook's
+# absence is the finding, read from the configuration the adapter table names: a grep per
+# provider and no self-test, because doctor runs in the commit hook. Whether the named hook
+# works is the wiring verifier's question (provider-hook:<provider>:session).
+#
+# It is WARN unless `session.end_hook_required: true` makes it FAIL. Measured before choosing:
+# with the key true in the skeleton, a FAIL for every fresh adoption, 11 of 12 cases that run
+# doctor on one failed on this finding alone, among them case 3340, which holds that a
+# repository adopted by init, update and its two git hooks is clean by doctor's account at once
+# (I2941) — and `capture install` is a provider's step, not one of those. A repository that
+# knows it is worked in by a provider with an adapter sets the key, and from then on its commit
+# hook and CI refuse the checkout that cannot write its handover.
+mj_lifecycle_end_writer() {
+  local p cfg
+  for p in $(mj_lifecycle_providers); do
+    cfg="$(mj_lifecycle_field "$p" 2)"
+    [ -f "$MJ_ROOT/$cfg" ] || continue
+    grep -qF "$(mj_lifecycle_event "$p" end)" "$MJ_ROOT/$cfg" || continue
+    grep -qF "$(mj_lifecycle_shim_rel "$p" end)" "$MJ_ROOT/$cfg" || continue
+    printf '%s via %s\n' "$p" "$cfg"; return 0
+  done
+  return 1
+}
+mj_lifecycle_writer_check() {
+  if [ "$(mj_pol session.handover_on_end)" = false ]; then
+    mj_doctrine_ok lifecycle "end-hook" \
+      "session.handover_on_end is false; no session end owes a handover"
+    return 0
+  fi
+  local via cfgs p msg
+  if via="$(mj_lifecycle_end_writer)"; then
+    mj_doctrine_ok lifecycle "end-hook" \
+      "the handover session.handover_on_end asks for is written by the session end hook of $via"
+    return 0
+  fi
+  cfgs="$(for p in $(mj_lifecycle_providers); do mj_lifecycle_field "$p" 2; done \
+    | paste -sd, - | sed 's/,/, /g')"
+  msg="session.handover_on_end asks for a handover at every session end, and no provider"
+  msg="$msg configuration here ($cfgs) names a session end hook, so none is ever written"
+  if [ "$(mj_pol session.end_hook_required)" = true ]; then
+    mj_doctrine_fail lifecycle "end-hook" "$msg" "majordomus capture install"
+  else
+    mj_warn lifecycle "end-hook" "$msg; session.end_hook_required: true makes this a failure" \
+      "majordomus capture install"
+  fi
+  return 0
+}
 mj_validate_lifecycle() {
   # No watch-specific path. The other validators that take one do so because their full
   # output is too long for a drift report; this one emits four lines and the question it
   # answers — is the lifecycle still writing — is exactly what a watch is for.
+  mj_lifecycle_writer_check
   local ledger="$MJ_STATE_DIR/ledger.jsonl"
   if [ ! -f "$ledger" ]; then
     mj_doctrine_ok lifecycle "ledger" "no ledger yet; nothing has happened here to be silent about"
