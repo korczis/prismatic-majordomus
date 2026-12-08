@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b",
+    "fingerprint": "dd662b13627bcb20b7a5de6a203c0c0edf4dfc7ed02ec0b4ab2755fa862cccf6",
     "summary": {
-      "total": 4362,
+      "total": 4365,
       "builtin": 240,
-      "declarative": 4122,
+      "declarative": 4125,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4122
+        "resource": 4125
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4132
+        "implemented": 4135
       },
       "mcp_tools": 220,
-      "mcp_resources": 4180,
+      "mcp_resources": 4183,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ea47da2b49ee09d072d858d103f0af8676a9f744fc9f8965b5d178ec0b931684",
+    "fingerprint": "42799b88aa86c43ea94042ead3c10139d8e10528e565be0683ff8727a6b6399b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -114117,7 +114117,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75727
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -145886,6 +145886,30 @@
         "bytes": 18707
       },
       {
+        "uri": "majordomus://test/test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "kind": "test",
+        "identity": "test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "path": "test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "source_class": "case",
+        "bytes": 932
+      },
+      {
+        "uri": "majordomus://test/test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "kind": "test",
+        "identity": "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "path": "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "source_class": "case",
+        "bytes": 718
+      },
+      {
+        "uri": "majordomus://test/test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "kind": "test",
+        "identity": "test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "path": "test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "source_class": "case",
+        "bytes": 863
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
@@ -147395,7 +147419,7 @@
         "identity": "test/cases/94_use_cases.sh",
         "path": "test/cases/94_use_cases.sh",
         "source_class": "case",
-        "bytes": 22450
+        "bytes": 22477
       },
       {
         "uri": "majordomus://test/test/cases/95_executable_reference.sh",
@@ -148549,7 +148573,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 738
     },
     {
       "name": "use-case",

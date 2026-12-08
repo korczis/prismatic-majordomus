@@ -19841,6 +19841,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4925_nested_usecase_uses_tool_test_helpers",
+          "path": "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:632_a_scenario_shows_the_worker_it_judges",
           "path": "test/cases/632_a_scenario_shows_the_worker_it_judges.sh",
           "category": "e2e"
@@ -31262,6 +31268,8 @@
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:4924_derive_preserves_empty_release_args_under_bash_3_2",
+    "suite:4928_derive_check_preserves_empty_release_args_under_bash_3_2",
     "suite:4942_a_heading_is_named_by_its_text",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",

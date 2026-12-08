@@ -622,7 +622,12 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
   # `wired`; and that difference reached the committed evidence, which is the one thing
   # derivation may not do. The tool being exercised is the one the hook should find.
   case ":$PATH:" in *":$MJ_BIN_DIR:"*) ;; *) PATH="$MJ_BIN_DIR:$PATH"; export PATH ;; esac
-  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$MJ_ROOT" T="$W" && export MJ FIXTURE_SETUP ROOT T \
+  # ROOT belongs to the distribution whose test helpers and fixture setup are loaded,
+  # while MJ_ROOT belongs to the repository the scenario is exercising. They differ
+  # when `usecase run` is nested inside a scenario (for example, a scaffolded scenario
+  # running from a disposable repository).
+  local tool_root; tool_root="$(cd "$MJ_BIN_DIR/.." && pwd -P)"
+  ( cd "$W" && MJ="$MJ_BIN_DIR/majordomus" FIXTURE_SETUP="$fix/setup" ROOT="$tool_root" T="$W" && export MJ FIXTURE_SETUP ROOT T \
       && if [ -f "$helpers" ]; then # shellcheck disable=SC1090
         . "$helpers"; fi \
       && { # shellcheck disable=SC1090

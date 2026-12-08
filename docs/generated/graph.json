@@ -122121,6 +122121,27 @@
         "source": "test/cases/491_the_mesh_is_on_here.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "kind": "test",
+        "label": "test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "route": "/cockpit/objects/test/test-cases-4924-derive-preserves-empty-release-args-under-bash-3-2-sh",
+        "source": "test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "kind": "test",
+        "label": "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "route": "/cockpit/objects/test/test-cases-4925-nested-usecase-uses-tool-test-helpers-sh",
+        "source": "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "kind": "test",
+        "label": "test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "route": "/cockpit/objects/test/test-cases-4928-derive-check-preserves-empty-release-args-under-bash-3-2-sh",
+        "source": "test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "label": "test/cases/492_rustdoc_module_links.sh",
@@ -175809,6 +175830,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180995,8 +181031,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4847,
-      "edges": 10962,
+      "nodes": 4850,
+      "edges": 10965,
       "acyclic": false,
       "truncated": false
     }

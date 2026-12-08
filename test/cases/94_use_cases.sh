@@ -321,7 +321,7 @@ git checkout -q -- "$RULE"
 #     must be one of its recorded steps.
 command -v jq >/dev/null || { echo "    jq absent; the site half is not asserted"; exit 1; }
 SF="$T/site-fixture"
-fixture_repo "$SF" AGENTS.md docs site/data/marketing.toml site/content-src
+fixture_repo "$SF" AGENTS.md docs site/data/marketing.toml site/data/publication.toml site/content-src
 KEEP='know-which-tool-is-running hand-work-between-sessions run-several-workers-at-once carry-a-blocker-across-a-handover catch-an-agent-that-says-it-is-done'
 for f in "$SF"/.ai/repo/use-cases/*.md "$SF"/.ai/repo/applications/*.md; do
   grep -q '^kind: context$' "$f" && continue
