@@ -67,8 +67,7 @@ cat > "$SHIM/fault" <<'SH'
 # the FAULT_NTH-th call of FAULT_CMD whose arguments contain FAULT_HAS: that one signals the
 # installer (its pid is in $FAULT_DIR/pid) with FAULT_SIGNAL, before the real command runs
 # (FAULT_WHEN=before), after it (after), or after it with its download cut to 4 KiB
-# (partial). SLOW_CMD/SLOW_HAS hold a matching call back SLOW_SECONDS first. It runs no
-# command it may stand in for.
+# (partial). It runs no command it may stand in for.
 me=${0##*/}
 real=''
 old_ifs=$IFS; IFS=:
@@ -78,9 +77,6 @@ for d in $PATH; do
 done
 IFS=$old_ifs
 [ -n "$real" ] || { echo "fault shim: no real $me on PATH" >&2; exit 127; }
-if [ "$me" = "${SLOW_CMD:-}" ]; then
-  case " $* " in *"$SLOW_HAS"*) sleep "$SLOW_SECONDS" ;; esac
-fi
 # HOLD_RULES names a file of lines `cmd|glob|mark|until|after[|nth]`: a call of cmd whose
 # arguments match the glob touches mark, waits (up to 30 s) until the file until exists, runs,
 # and then touches after. With nth, only the nth such call does (counted per rule, beside the
@@ -278,17 +274,29 @@ every_call new KILL rm "a reinstall killed before removal" --force
 every_call new TERM mv "a reinstall terminated before rename" --force
 
 # --- 6. two updates at once: one winner, no torn prefix ---------------------------------------------
-# Each holds its unpack back two seconds, so the second reaches the lock while the first holds it.
-race() { # <label>
+# Whichever takes the lock stops at its unpack into the staging tree, under the lock, until the
+# other has said that it waits. A fixed pause there was a guess about the runner: on 2026-12-06
+# the two never overlapped and the case failed with no fault in the installer.
+race() { # <label> [more hold rules for both, with @me and @other for the two sides]
+  H="$T/hold-race"; rm -rf "$H"; mkdir -p "$H"
   for side in a b; do
-    rm -rf "$T/race.$side"; mkdir -p "$T/race.$side"
+    rm -rf "$T/race.$side"; mkdir -p "$T/race.$side"; : > "$T/race.$side/out"
+    if [ "$side" = a ]; then other=b; else other=a; fi
+    printf '%s\n' "tar|*.staging.*||$H/waits|" ${2:+"$2"} \
+      | sed -e "s#@me#$H/$side#g" -e "s#@other#$H/$other#g" > "$H/$side.rules"
   done
-  inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" SLOW_CMD=tar SLOW_HAS=-xzf SLOW_SECONDS=2 \
+  ( n=0
+    while [ "$n" -lt 600 ]; do
+      if grep -q "waiting for another installation" "$T/race.a/out" "$T/race.b/out"; then : > "$H/waits"; break; fi
+      sleep 0.1; n=$((n + 1))
+    done ) & watch=$!
+  LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/a.rules" \
     sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
-  inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" SLOW_CMD=tar SLOW_HAS=-xzf SLOW_SECONDS=2 \
+  LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/b.rules" \
     sh "$ROOT/site/static/install.sh" --force --version "v$OLD" > "$T/race.b/out" 2>&1 & b=$!
   ra=0; wait "$a" || ra=$?
   rb=0; wait "$b" || rb=$?
+  kill "$watch" 2>/dev/null || true; wait "$watch" 2>/dev/null || true
   [ "$ra" = 0 ] || die "$1: the first update failed: $(cat "$T/race.a/out")"
   [ "$rb" = 0 ] || die "$1: the second update failed: $(cat "$T/race.b/out")"
   cat "$T/race.a/out" "$T/race.b/out" > "$T/race.out"
@@ -303,11 +311,12 @@ race() { # <label>
 }
 restore old
 race "two updates at once"
-# ... and again, starting on the lock a killed installer left: exactly one takes it over
+# ... and again, starting on the lock a killed installer left: both meet at it before either
+# reads it, and exactly one takes it over
 restore old
 sh -c 'exit 0' & gone=$!; wait "$gone" 2>/dev/null || true
 mkdir "$PREFIX/.lock" && echo "$gone" > "$PREFIX/.lock/pid"
-race "two updates at once on a stale lock"
+race "two updates at once on a stale lock" "sed|*/.lock/pid *|@me.looks|@other.looks||1"
 [ "$(grep -c "took over the lock of an installation that was stopped" "$T/race.out")" = 1 ] \
   || die "the stale lock was not taken over exactly once: $(cat "$T/race.out")"
 # ... and on a stale lock and a stopped lock breaker's lock, both naming a process that is
