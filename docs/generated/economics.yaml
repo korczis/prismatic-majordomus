@@ -154,23 +154,23 @@ metrics:
     unit: ratio
     formula: "median over seeds of 1 - selected_tokens / candidate_tokens, where candidates are the distinct files the compiler judged relevant to the work (selected, or left out only for budget) and selected are those it put in the budget, counted with the named tokenizer; files it judged irrelevant are reported, never divided by"
     not: "not total token savings: it says what the compiler selected from what it found relevant, not what a session consumed, and a session remains free to read anything"
-    value: 0.98273369151
+    value: 0.982787734297
     status: measured
-    n: 1327
+    n: 1468
     distribution:
-      n: 1327
-      mean: 0.868596953849
-      median: 0.98273369151
-      p25: 0.832688958133
-      p75: 0.986138842024
-      p95: 0.988978080055
+      n: 1468
+      mean: 0.864640990712
+      median: 0.982787734297
+      p25: 0.817905891938
+      p75: 0.986267254723
+      p95: 0.987557386308
       min: 0.0
-      max: 0.990277121713
-      sd: 0.218723585658
+      max: 0.990514803167
+      sd: 0.216960567681
     interval:
       level_bp: 9500
-      low: 0.982290089521
-      high: 0.982854691884
+      low: 0.982633917761
+      high: 0.983138688557
       method: "percentile bootstrap of the median, each value resampled independently with replacement"
       resamples: 10000
       seed: 20260924
@@ -455,6 +455,7 @@ metrics:
       - I2073
       - I2074
       - I2075
+      - I2106
       - I2114
       - I2115
       - I2123
@@ -1218,6 +1219,7 @@ metrics:
       - I4155
       - I4199
       - I4200
+      - I4201
       - I4203
       - I4207
       - I4220
@@ -1391,6 +1393,8 @@ metrics:
       - I4511
       - I4512
       - I4513
+      - I4520
+      - I4521
       - I4522
       - I4523
       - I4524
@@ -1401,6 +1405,19 @@ metrics:
       - I4531
       - I4532
       - I4533
+      - I4534
+      - I4535
+      - I4536
+      - I4537
+      - I4538
+      - I4539
+      - I4540
+      - I4541
+      - I4542
+      - I4543
+      - I4544
+      - I4545
+      - I4546
       - I4565
       - I4566
       - I4567
@@ -1436,6 +1453,7 @@ metrics:
       - I4604
       - I4605
       - I4606
+      - I4610
       - I4612
       - I4615
       - I4616
@@ -1447,6 +1465,7 @@ metrics:
       - I4632
       - I4633
       - I4634
+      - I4652
       - I4665
       - I4668
       - I4669
@@ -1465,6 +1484,12 @@ metrics:
       - I4683
       - I4684
       - I4685
+      - I4701
+      - I4702
+      - I4703
+      - I4704
+      - I4705
+      - I4706
       - I4712
       - I4713
       - I4718
@@ -1503,10 +1528,125 @@ metrics:
       - I4807
       - I4808
       - I4810
+      - I4812
+      - I4813
+      - I4814
+      - I4816
+      - I4828
+      - I4838
+      - I4839
+      - I4840
+      - I4841
+      - I4842
+      - I4843
+      - I4844
+      - I4847
+      - I4848
+      - I4849
+      - I4850
+      - I4851
+      - I4852
+      - I4853
+      - I4854
+      - I4855
+      - I4856
+      - I4857
+      - I4858
+      - I4859
+      - I4860
+      - I4862
+      - I4863
+      - I4864
+      - I4865
+      - I4866
+      - I4869
+      - I4870
+      - I4871
+      - I4872
+      - I4873
+      - I4878
+      - I4879
+      - I4880
+      - I4881
+      - I4882
+      - I4883
+      - I4884
+      - I4885
+      - I4886
+      - I4887
+      - I4888
+      - I4889
+      - I4891
+      - I4892
+      - I4893
+      - I4894
+      - I4895
+      - I4896
+      - I4914
+      - I4927
+      - I4929
+      - I4931
+      - I4933
+      - I4934
+      - I4935
+      - I4936
+      - I4965
+      - I4966
+      - I4976
+      - I4977
+      - I4978
+      - I4979
+      - I4980
+      - I4981
+      - I4982
+      - I4983
+      - I4984
+      - I4985
+      - I4986
+      - I4987
+      - I4988
+      - I4989
+      - I4990
+      - I4991
+      - I4992
+      - I5016
+      - I5019
+      - I5020
+      - I5021
+      - I5022
+      - I5047
+      - I5048
+      - I5049
+      - I5050
+      - I5052
+      - I5053
+      - I5057
+      - I5058
+      - I5059
+      - I5060
+      - I5061
+      - I5062
+      - I5063
+      - I5064
+      - I5065
+      - I5066
+      - I5067
+      - I5068
+      - I5069
+      - I5070
+      - I5071
+      - I5072
+      - I5073
+      - I5074
+      - I5076
+      - I5079
+      - I5089
+      - I5090
+      - I5097
+      - I5098
     warnings:
       - "tokens counted with o200k_base (tiktoken-rs 0.12.0), which is not the tokenizer of every model"
       - "the candidates are what the compiler's own graph walk judged relevant; a worker without the compiler would not necessarily have read them, so this ratio describes the selection, not a session's saving"
-      - "dirty: this record was measured from a working tree with uncommitted changes"
   - id: context_cost_model_error
     title: "Error of the compiler's bytes-over-four cost model"
     class: derived
@@ -1514,9 +1654,9 @@ metrics:
     unit: ratio
     formula: "counted selected tokens / the compiler's own estimate of them - 1, over all seeds"
     not: "not a saving: it says how far the budget's unit is from counted tokens"
-    value: 0.036427049725
+    value: 0.039455465926
     status: measured
-    n: 1327
+    n: 1468
     suite: context
     evidence:
       - I0001
@@ -1798,6 +1938,7 @@ metrics:
       - I2073
       - I2074
       - I2075
+      - I2106
       - I2114
       - I2115
       - I2123
@@ -2561,6 +2702,7 @@ metrics:
       - I4155
       - I4199
       - I4200
+      - I4201
       - I4203
       - I4207
       - I4220
@@ -2734,6 +2876,8 @@ metrics:
       - I4511
       - I4512
       - I4513
+      - I4520
+      - I4521
       - I4522
       - I4523
       - I4524
@@ -2744,6 +2888,19 @@ metrics:
       - I4531
       - I4532
       - I4533
+      - I4534
+      - I4535
+      - I4536
+      - I4537
+      - I4538
+      - I4539
+      - I4540
+      - I4541
+      - I4542
+      - I4543
+      - I4544
+      - I4545
+      - I4546
       - I4565
       - I4566
       - I4567
@@ -2779,6 +2936,7 @@ metrics:
       - I4604
       - I4605
       - I4606
+      - I4610
       - I4612
       - I4615
       - I4616
@@ -2790,6 +2948,7 @@ metrics:
       - I4632
       - I4633
       - I4634
+      - I4652
       - I4665
       - I4668
       - I4669
@@ -2808,6 +2967,12 @@ metrics:
       - I4683
       - I4684
       - I4685
+      - I4701
+      - I4702
+      - I4703
+      - I4704
+      - I4705
+      - I4706
       - I4712
       - I4713
       - I4718
@@ -2846,8 +3011,123 @@ metrics:
       - I4807
       - I4808
       - I4810
-    warnings:
-      - "dirty: this record was measured from a working tree with uncommitted changes"
+      - I4812
+      - I4813
+      - I4814
+      - I4816
+      - I4828
+      - I4838
+      - I4839
+      - I4840
+      - I4841
+      - I4842
+      - I4843
+      - I4844
+      - I4847
+      - I4848
+      - I4849
+      - I4850
+      - I4851
+      - I4852
+      - I4853
+      - I4854
+      - I4855
+      - I4856
+      - I4857
+      - I4858
+      - I4859
+      - I4860
+      - I4862
+      - I4863
+      - I4864
+      - I4865
+      - I4866
+      - I4869
+      - I4870
+      - I4871
+      - I4872
+      - I4873
+      - I4878
+      - I4879
+      - I4880
+      - I4881
+      - I4882
+      - I4883
+      - I4884
+      - I4885
+      - I4886
+      - I4887
+      - I4888
+      - I4889
+      - I4891
+      - I4892
+      - I4893
+      - I4894
+      - I4895
+      - I4896
+      - I4914
+      - I4927
+      - I4929
+      - I4931
+      - I4933
+      - I4934
+      - I4935
+      - I4936
+      - I4965
+      - I4966
+      - I4976
+      - I4977
+      - I4978
+      - I4979
+      - I4980
+      - I4981
+      - I4982
+      - I4983
+      - I4984
+      - I4985
+      - I4986
+      - I4987
+      - I4988
+      - I4989
+      - I4990
+      - I4991
+      - I4992
+      - I5016
+      - I5019
+      - I5020
+      - I5021
+      - I5022
+      - I5047
+      - I5048
+      - I5049
+      - I5050
+      - I5052
+      - I5053
+      - I5057
+      - I5058
+      - I5059
+      - I5060
+      - I5061
+      - I5062
+      - I5063
+      - I5064
+      - I5065
+      - I5066
+      - I5067
+      - I5068
+      - I5069
+      - I5070
+      - I5071
+      - I5072
+      - I5073
+      - I5074
+      - I5076
+      - I5079
+      - I5089
+      - I5090
+      - I5097
+      - I5098
+    warnings: []
 suites:
   - id: context
     kind: context
@@ -2866,10 +3146,10 @@ suites:
     revisions:
       - 174b97284f65471eca99f7522d1425b3073e96f7
       - 1cc12af61de40456670620d92ba6ed6fb63aada4
-      - 1fcb397cd27a5abc7c83a3ff5191f9c0915429dd
       - 487cedf6f5a36eed7d0f6b3f5f0ad08bfcb176fe
       - 78f09f8af8e3372fd7a972c69307117a0e20af2b
       - 79bb4e3c18a9979f6a93e3e0416d65661c55569a
+      - 7d6b76cd869b11f29c061015e1b9e1dc359689f6
       - 8183164ade2d0c9cc2199c1379432b0aac84f0bb
       - 8d4486c1a9dfaa8a45e56cb57887a77b82106a7d
       - 94c51548080463f2b51245560041723b755ca253
@@ -3013,22 +3293,22 @@ pairs:
       - the control run is not recorded
 segments: []
 context:
-  revision: 1fcb397cd27a5abc7c83a3ff5191f9c0915429dd
-  measured_at: "2026-11-28T21:29:54Z"
+  revision: 7d6b76cd869b11f29c061015e1b9e1dc359689f6
+  measured_at: "2026-12-08T08:30:22Z"
   tokenizer:
     encoding: o200k_base
     implementation: tiktoken-rs 0.12.0
-  seeds: 1327
-  candidate_tokens: 1953832060
-  considered_tokens: 1953892924
-  selected_tokens: 40524763
-  estimated_selected_tokens: 39100449
+  seeds: 1468
+  candidate_tokens: 2179102782
+  considered_tokens: 2179169352
+  selected_tokens: 44980847
+  estimated_selected_tokens: 43273472
   excluded_tokens:
-    budget: 1913307297
-    stale: 47550
-    superseded: 13314
+    budget: 2134121935
+    stale: 51354
+    superseded: 15216
     unresolved: 0
-  seeds_over_budget_counted: 1219
+  seeds_over_budget_counted: 1348
   budget_tokens: 24000
 history:
   - suite: context
@@ -3124,11 +3404,11 @@ history:
     n: 1024
   - suite: context
     methodology: 1
-    revision: 1fcb397cd27a5abc7c83a3ff5191f9c0915429dd
-    at: "2026-11-28T21:29:54Z"
+    revision: 7d6b76cd869b11f29c061015e1b9e1dc359689f6
+    at: "2026-12-08T08:30:22Z"
     metric: context_reduction_ratio
-    value: 0.98273369151
-    n: 1327
+    value: 0.982787734297
+    n: 1468
 variants:
   - id: baseline
     role: control

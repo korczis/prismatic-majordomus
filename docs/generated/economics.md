@@ -37,7 +37,7 @@ At least 30 valid matched pairs; at least 4 task categories with 5 valid pairs e
 
 | suite | kind | freshness | runs | valid pairs | attempted | control failed | treatment failed | both failed | other | revisions | harness | models |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| context | context | current | 14 | 0 | 0 | 0 | 0 | 0 | 0 | `174b97284f65` `1cc12af61de4` `1fcb397cd27a` `487cedf6f5a3` `78f09f8af8e3` `79bb4e3c18a9` `8183164ade2d` `8d4486c1a9df` `94c515480804` `a588b8eb5fac` `c453f536afaf` `d446499470fe` `f48de8a90908` `fb5bc095c47e` |  |  |
+| context | context | current | 14 | 0 | 0 | 0 | 0 | 0 | 0 | `174b97284f65` `1cc12af61de4` `487cedf6f5a3` `78f09f8af8e3` `79bb4e3c18a9` `7d6b76cd869b` `8183164ade2d` `8d4486c1a9df` `94c515480804` `a588b8eb5fac` `c453f536afaf` `d446499470fe` `f48de8a90908` `fb5bc095c47e` |  |  |
 | pilot | live | no evidence | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |  |  |
 
 
@@ -56,8 +56,8 @@ At least 30 valid matched pairs; at least 4 task categories with 5 valid pairs e
 | `completion_rate.majordomus` | not measured | not measured | derived from observed | 0 | — | not a quality score: a run passes the gates or it does not |
 | `tokens_per_completed_task.majordomus` | not measured | not measured | observed | 0 | — |  |
 | `transcript_resume_avoided.majordomus` | not measured | not measured | counterfactual from observed | 0 | — | not a saving of Majordomus: both arms start the next session fresh; this is the modelled cost of resuming a transcript instead |
-| `context_reduction_ratio` | +98.3% | measured | derived from counted | 1327 | 95%: +98.2% to +98.3% | not total token savings: it says what the compiler selected from what it found relevant, not what a session consumed, and a session remains free to read anything |
-| `context_cost_model_error` | +3.6% | measured | derived from counted | 1327 | — | not a saving: it says how far the budget's unit is from counted tokens |
+| `context_reduction_ratio` | +98.3% | measured | derived from counted | 1468 | 95%: +98.3% to +98.3% | not total token savings: it says what the compiler selected from what it found relevant, not what a session consumed, and a session remains free to read anything |
+| `context_cost_model_error` | +3.9% | measured | derived from counted | 1468 | — | not a saving: it says how far the budget's unit is from counted tokens |
 
 Formulas and warnings:
 
@@ -78,9 +78,7 @@ Formulas and warnings:
   - interval: percentile bootstrap of the median, each value resampled independently with replacement; 10000 resamples, seed 20260924.
   - tokens counted with o200k_base (tiktoken-rs 0.12.0), which is not the tokenizer of every model
   - the candidates are what the compiler's own graph walk judged relevant; a worker without the compiler would not necessarily have read them, so this ratio describes the selection, not a session's saving
-  - dirty: this record was measured from a working tree with uncommitted changes
 - `context_cost_model_error`: counted selected tokens / the compiler's own estimate of them - 1, over all seeds.
-  - dirty: this record was measured from a working tree with uncommitted changes
 
 ## Pairs
 
@@ -109,7 +107,7 @@ Every declared pair, valid or not. Tokens are the provider-reported totals of ev
 
 ## Context selection (deterministic)
 
-At revision `1fcb397cd27a`, 1327 seeds (the issues of this repository's plan) were compiled by `majordomus devcontext` under its default budget of 24000 (bytes-over-four) tokens. Counted with o200k_base (tiktoken-rs 0.12.0): 1953832060 candidate tokens (files the compiler judged relevant), 40524763 selected; 1953892924 tokens reached in all. The compiler's own estimate of the selected tokens was 39100449; 1219 seed(s) exceed the budget when counted.
+At revision `7d6b76cd869b`, 1468 seeds (the issues of this repository's plan) were compiled by `majordomus devcontext` under its default budget of 24000 (bytes-over-four) tokens. Counted with o200k_base (tiktoken-rs 0.12.0): 2179102782 candidate tokens (files the compiler judged relevant), 44980847 selected; 2179169352 tokens reached in all. The compiler's own estimate of the selected tokens was 43273472; 1348 seed(s) exceed the budget when counted.
 
 This is context *selection*, not total token savings: it says what the compiler put in front of a worker out of what it found relevant, not what a session consumed.
 
@@ -130,7 +128,7 @@ This is context *selection*, not total token savings: it says what the compiler 
 | context | 1 | `f48de8a90908` | 2026-10-22T22:31:00Z | `context_reduction_ratio` | +98.0% | 888 |
 | context | 1 | `174b97284f65` | 2026-10-23T00:22:43Z | `context_reduction_ratio` | +98.0% | 888 |
 | context | 1 | `fb5bc095c47e` | 2026-10-24T13:07:51Z | `context_reduction_ratio` | +98.1% | 1024 |
-| context | 1 | `1fcb397cd27a` | 2026-11-28T21:29:54Z | `context_reduction_ratio` | +98.3% | 1327 |
+| context | 1 | `7d6b76cd869b` | 2026-12-08T08:30:22Z | `context_reduction_ratio` | +98.3% | 1468 |
 
 ## Hypotheses
 
