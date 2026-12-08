@@ -97470,6 +97470,86 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-40e6656cfabd",
+        "summary": "a digest recorded on one CPU architecture over floating-point transcendental output differed on another and turned an adopter's trunk red; the branch's own CI had failed the same tests before the merge and nobody read it",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-40e6656cfabd.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-5365465c1604",
+        "summary": "an adopter's lessons about the tool (its rules, repair commits, provider memory and briefing) had no step in this procedure, so a gap an adopter worked around for weeks reached no record here until a run went and read the adopter",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-5365465c1604",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-5365465c1604.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-833398bfee1f",
+        "summary": "an adopter's browser gate checked only one outcome of a rule with two, and the first inputs that took the other branch failed it although the page was right",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-833398bfee1f",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-833398bfee1f.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-e69daee81e75",
+        "summary": "an adopter's performance budget was read with every range at its maximum; at a range's minimum the work exceeded the budget, and hosted CI hit its job limit repeatedly before that corner was read",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-e69daee81e75",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-e69daee81e75.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -168757,6 +168837,26 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -180973,8 +181073,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4850,
+      "edges": 10965,
       "acyclic": false,
       "truncated": false
     }

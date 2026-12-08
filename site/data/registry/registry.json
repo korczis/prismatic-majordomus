@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d6784b86e67f152146e9c7a857ff9de6a48ae632937f451e08020458a8d62cf",
+    "fingerprint": "b03e9abf43994414dd98aa5af8203973566721537119f5aec4a587a4bac56d4f",
     "summary": {
-      "total": 4361,
+      "total": 4365,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4125,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4125
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4135
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4183,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 260,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "65ea78180f8134f7e063303134802610cd9fd90bc57e88e98b6521fa40914e6a",
+    "fingerprint": "8a7f1a56f0e32f88ef1d4f715a30d418de9967628b1376aef6437f3ef102346e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102810,7 +102810,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1468,
-      "knowledge": 256,
+      "knowledge": 260,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110484,7 +110484,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 31444
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -134506,6 +134506,66 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-40e6656cfabd",
+        "title": "a digest recorded on one CPU architecture over floating-point transcendental output differed on another and turned an adopter's trunk red; the branch's own CI had failed the same tests before the merge and nobody read it",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-40e6656cfabd.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1511,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-5365465c1604",
+        "title": "an adopter's lessons about the tool (its rules, repair commits, provider memory and briefing) had no step in this procedure, so a gap an adopter worked around for weeks reached no record here until a run went and read the adopter",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-5365465c1604.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1802,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-833398bfee1f",
+        "title": "an adopter's browser gate checked only one outcome of a rule with two, and the first inputs that took the other branch failed it although the page was right",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-833398bfee1f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1397,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-e69daee81e75",
+        "title": "an adopter's performance budget was read with every range at its maximum; at a range's minimum the work exceeded the budget, and hosted CI hit its job limit repeatedly before that corner was read",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-e69daee81e75.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1528,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -141517,7 +141577,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18375,
+        "bytes": 21277,
         "tags": [
           "knowledge",
           "review",
@@ -141639,7 +141699,7 @@
         "path": ".ai/repo/skills/repo-review/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 6783,
+        "bytes": 7602,
         "tags": [
           "review",
           "evidence",
@@ -143267,7 +143327,7 @@
         "identity": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "path": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "source_class": "case",
-        "bytes": 8310
+        "bytes": 10569
       },
       {
         "uri": "majordomus://test/test/cases/3006_diagrams_are_interactive_and_linkable.sh",
@@ -148389,7 +148449,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 260
     },
     {
       "name": "mesh-declaration",
