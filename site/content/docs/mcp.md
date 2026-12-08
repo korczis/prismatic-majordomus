@@ -707,6 +707,27 @@ and it is announced to MCP clients as not read-only. Over plain HTTP there is no
 so `POST /api/v1/peers/announce` is refused (422) and `GET /api/v1/peers` answers without
 a `caller`.
 
+### The blackboard (ADR 0176)
+
+`majordomus_blackboard` (`blackboard.snapshot`, also `majordomus blackboard` and
+`GET /api/v1/blackboard`) is the one reading of who works on what: the board `majordomus_peers`
+gathers, the live mesh state and the newest monitor page, joined once. It reads only. It
+answers when it was read and from which checkout and `head`; `complete`, false only when a
+board or a declared mesh could not be asked, with each source and how it was read in
+`sources`; the boards (`boards`, `covered`, `omitted`, as `peers.list` counts them); `present`
+and every worker (`workers`: board peers and mesh sessions, each with its client, checkout,
+branch, machine, intent and claims, advisory or exclusive); the claims that meet
+(`conflicts`, `potential` or `confirmed`); the reviews nobody answered and the handovers
+nobody took (`reviews`, `handovers`); the typed coordination records still open (`records`,
+stale ones flagged) and the plans or decisions that contend (`record_conflicts`); the typed
+`relations` between workers, verified only where an identifier joins them; and the newest
+`signals` with how many are `for_you` and the `cursor` a follower resumes from. A list that is
+bounded says how many there are in all (`conflicts_total`, `records_total`). Its inputs are
+`checkouts` (`repository` or `this`), `for` (the reader whose signals are marked), `signals`
+(how many, 0 for none) and `sources` (the monitor's). The same answer is pushed over
+`GET /events?follow=blackboard`; [`BLACKBOARD.md`](@/docs/blackboard.md) is the manual, and the
+fields are the registry's ([`generated/capabilities.md`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/docs/generated/capabilities.md)).
+
 ### The board is the repository's (ADR 0044)
 
 A server serves a checkout, so a repository worked on through linked worktrees has one

@@ -9,33 +9,28 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 2/10 | 1 | 7 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. |
+| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 4 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I2980](https://majordomus.dev/plan/i2980/) | DONE | 0 | — | The blackboard is one projection answered on every interface |
-| [I2981](https://majordomus.dev/plan/i2981/) | READY | 1 | I2980 | A board or journal change is pushed over one WebSocket |
-| [I2982](https://majordomus.dev/plan/i2982/) | BLOCKED | 2 | I2981 | The monitor page is pushed over the live channel, and says when it polls |
-| [I2983](https://majordomus.dev/plan/i2983/) | BLOCKED | 3 | I2982 | /ui/peers shows the blackboard and is read again when it changes |
-| [I2984](https://majordomus.dev/plan/i2984/) | BLOCKED | 4 | I2983 | The published site shows a public-safe blackboard, labelled as the snapshot it is |
-| [I2985](https://majordomus.dev/plan/i2985/) | BLOCKED | 4 | I2983 | The Observatory's cooperation scene draws the blackboard, not a second join of the journal |
-| [I2998](https://majordomus.dev/plan/i2998/) | BLOCKED | 4 | I2983 | /cockpit/peers renders the blackboard and follows it live |
-| [I2999](https://majordomus.dev/plan/i2999/) | BLOCKED | 4 | I2983 | From /ui/peers an operator answers a review, takes a handover or releases a claim, through its capability |
-| [I3073](https://majordomus.dev/plan/i3073/) | BLOCKED | 4 | I2983 | The home page and the docs explain the peer blackboard: live on a runtime, a labelled snapshot on the published site |
+| [I2981](https://majordomus.dev/plan/i2981/) | DONE | 1 | I2980 | A board or journal change is pushed over one WebSocket |
+| [I2982](https://majordomus.dev/plan/i2982/) | DONE | 2 | I2981 | The monitor page is pushed over the live channel, and says when it polls |
+| [I2983](https://majordomus.dev/plan/i2983/) | DONE | 3 | I2982 | /ui/peers shows the blackboard and is read again when it changes |
+| [I2984](https://majordomus.dev/plan/i2984/) | READY | 4 | I2983 | The published site shows a public-safe blackboard, labelled as the snapshot it is |
+| [I2985](https://majordomus.dev/plan/i2985/) | READY | 4 | I2983 | The Observatory's cooperation scene draws the blackboard, not a second join of the journal |
+| [I2998](https://majordomus.dev/plan/i2998/) | DONE | 4 | I2983 | /cockpit/peers renders the blackboard and follows it live |
+| [I2999](https://majordomus.dev/plan/i2999/) | READY | 4 | I2983 | From /ui/peers an operator answers a review, takes a handover or releases a claim, through its capability |
+| [I3073](https://majordomus.dev/plan/i3073/) | DONE | 4 | I2983 | The home page and the docs explain the peer blackboard: live on a runtime, a labelled snapshot on the published site |
 | [I4665](https://majordomus.dev/plan/i4665/) | DONE | 0 | — | Typed coordination records live in the mesh journal: written, revised by compare-and-swap, superseded, and read on the blackboard |
+| [I5089](https://majordomus.dev/plan/i5089/) | READY | 0 | — | An announcement meets the repository's live mesh claims and id reservations, not only the boards |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I3016; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/peers.rs with I3072; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/http/router.rs with I3176; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/http/events.rs with I3288; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares test/cases/3381_the_blackboard_is_pushed.sh with I3825; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares test/cases/3381_the_blackboard_is_pushed.sh with I3837; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/peers.rs with I3992; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/mesh/journal.rs with I3994; they may not run concurrently |
-| WARN | `scope_conflict` | `I2981` | shares apps/majordomus-cli/src/mesh/journal.rs with I4004; they may not run concurrently |
+| WARN | `scope_conflict` | `I2984` | shares docs/MAJORDOMUS_UI.md with I2985; they may not run concurrently |
+| WARN | `scope_conflict` | `I2984` | shares apps/majordomus-cli/src/ui/peers.rs with I2999; they may not run concurrently |
+| WARN | `scope_conflict` | `I2985` | shares docs/MAJORDOMUS_UI.md with I2999; they may not run concurrently |

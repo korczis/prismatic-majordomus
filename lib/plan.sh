@@ -541,15 +541,17 @@ mj_plan_transition() {
 # is one more caller of it, as lib/recover.sh is of recover.orphans. What stays here is the
 # command line's contract: a refusal for missing evidence exits 10 and names each token still
 # owed — the capability's sentence counts them, its hint is how that refusal is told apart — and
-# every other refusal exits 15 with the capability's own sentence.
+# every other refusal exits 15 with the capability's own sentence. The executable is the one
+# every command of this tree runs, from mj_rust_resolve (ADR 0224, I5050): the tree's own when
+# current, else the installed release of the tree's generation or a sibling worktree's build,
+# said on stderr; when none answers, exit 12 after the resolver's reason.
 mj_plan_done() {
   local id="$1" bin share out rc=0 code msg need missing=""
   # shellcheck source=rust_bin.sh
   # shellcheck disable=SC1091
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  [ -x "$bin" ] || mj_die "$MJ_EX_CONTRACT" \
-    "plan done: the runtime that moves an issue is not built at $bin, and nothing here moves it a second time (build it: bin/majordomus-cli --help)"
+  bin="$(mj_rust_resolve "$MJ_HOME" 'plan done: ')" || mj_die "$MJ_EX_MISSING" \
+    "plan done: the runtime that moves an issue is not built (no executable answers for this tree, as said above), and nothing here moves $id a second time"
   command -v jq >/dev/null 2>&1 || mj_die "$MJ_EX_CONTRACT" \
     "plan done: jq is not installed, so the runtime's answer cannot be read here (brew install jq)"
   # the repository's own distribution when it has one, else the tool's (as lib/recover.sh does)
@@ -618,6 +620,40 @@ mj_plan_has_evidence() {
   done
 }
 
+# mj_plan_evidence_line <flag> <value> — refuse a value the record cannot hold (I5047).
+# An evidence value is one line of text. The layer's YAML subset (MJ_FLATTEN_AWK in
+# lib/common.sh and src/metadata/yaml.rs) has no multi-line scalar and refuses a tab on any
+# line, so a newline, a carriage return, a tab or any other control character written into
+# the record makes the whole project model unreadable, and every later plan command with it.
+# Refused with the flag named and before anything is written; normalising instead would
+# record a command or a result that is not the one that ran.
+mj_plan_evidence_line() {
+  local flag="$1" v="$2" what
+  case "$v" in
+    *$'\n'*) what="a newline" ;;
+    *$'\r'*) what="a carriage return" ;;
+    *$'\t'*) what="a tab" ;;
+    *) [ "$(printf '%s' "$v" | LC_ALL=C tr -d '\001-\037\177')" = "$v" ] && return 0
+       what="a control character" ;;
+  esac
+  mj_die "$MJ_EX_USAGE" "plan evidence $flag carries $what; evidence is one line of text," \
+    "and the record cannot hold it (nothing was written)"
+}
+
+# mj_plan_evidence_scalar <value> — the value as a scalar both readers of the YAML subset
+# give back byte for byte (I5047). Neither reader unescapes a double-quoted scalar: the text
+# between the quotes is the value, so `\"` read back as two characters and a backslash was
+# kept as written only by luck. Single quotes have exactly one escape in both, a doubled
+# quote. A value with neither `"` nor `\` keeps its double quotes, the form every existing
+# entry has; any other value is single-quoted with each `'` doubled.
+mj_plan_evidence_scalar() {
+  local v="$1" q="'"
+  case "$v" in
+    *'"'* | *\\*) printf "'%s'" "${v//$q/$q$q}" ;;
+    *) printf '"%s"' "$v" ;;
+  esac
+}
+
 # Evidence is appended to the issue's own file. There is no separate ledger of evidence:
 # the contract and the proof that it was met live in one record, so neither can be read
 # without the other.
@@ -629,6 +665,11 @@ mj_plan_evidence() {
   [ -n "$etype" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs --type <test|build|ci|artifact|manual>"
   case "$etype" in test|build|ci|artifact|manual) ;; *) mj_die "$MJ_EX_USAGE" "unknown evidence type '$etype'" ;; esac
   [ -n "$ecmd" ] || [ -n "$eart" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs --command or --artifact; narrative is not evidence"
+  # before the token is matched: grep reads a newline in its pattern as two patterns
+  mj_plan_evidence_line --covers "$covers"
+  mj_plan_evidence_line --command "$ecmd"
+  mj_plan_evidence_line --result "$eres"
+  mj_plan_evidence_line --artifact "$eart"
   # A milestone is gated on evidence the same way an issue is — it reaches DONE only when
   # its own acceptance is proved, not when its issues run out — so the command writes to
   # either record rather than making milestone acceptance the one thing done by hand.
@@ -648,10 +689,10 @@ mj_plan_evidence() {
     if grep -qE '^evidence:' "$f"; then cat "$f"
     else cat "$f"; printf 'evidence:\n'; fi
     # quoted as the command and the result are: a token holding ": " is no plain YAML scalar
-    printf -- '  - covers: "%s"\n    type: %s\n' "$(printf '%s' "$covers" | sed 's/"/\\"/g')" "$etype"
-    [ -n "$ecmd" ] && printf '    command: "%s"\n' "$(printf '%s' "$ecmd" | sed 's/"/\\"/g')"
-    [ -n "$eres" ] && printf '    result: "%s"\n' "$(printf '%s' "$eres" | sed 's/"/\\"/g')"
-    [ -n "$eart" ] && printf '    artifact: "%s"\n' "$(printf '%s' "$eart" | sed 's/"/\\"/g')"
+    printf -- '  - covers: %s\n    type: %s\n' "$(mj_plan_evidence_scalar "$covers")" "$etype"
+    [ -n "$ecmd" ] && printf '    command: %s\n' "$(mj_plan_evidence_scalar "$ecmd")"
+    [ -n "$eres" ] && printf '    result: %s\n' "$(mj_plan_evidence_scalar "$eres")"
+    [ -n "$eart" ] && printf '    artifact: %s\n' "$(mj_plan_evidence_scalar "$eart")"
     printf '    commit: %s\n    recorded_at: %s\n' "$commit" "$(mj_now)"
   } > "$tmp"
   cat "$tmp" > "$f"
