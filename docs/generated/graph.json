@@ -97220,6 +97220,146 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-01d5c83ed0b2",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-01d5c83ed0b2",
+        "summary": "the benchmark page loaded Tailwind as a runtime from the CDN (@tailwindcss/browser) although ADR 0230 builds every interface on compiled Tailwind 4 with the Flowbite plugin; the owner ordered it compiled on 2026-12-03 ('udělej i ten kompilovaný tailwind'), and a generated page escaped the design-kit check because it is no root layout",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-01d5c83ed0b2",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-01d5c83ed0b2.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-134c1ba2f6fd",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-134c1ba2f6fd",
+        "summary": "the benchmark page's charts drew Splitwise accuracy without the errored reads (accuracy.mean) while every figure counts them wrong (accuracy_all_reads): recall-1024 at build 62b02e884355 was drawn at 92.00 % against 73.6 % with 50 errored reads; a chart states the same measure as the figure beside it",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-134c1ba2f6fd",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-134c1ba2f6fd.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-1dfdc766e1f3",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-1dfdc766e1f3",
+        "summary": "page.e2e printed NO-BROWSER and exited 0 on a machine where Playwright was not installed, so every local run passed without driving the page; once Chrome drove it, the page was 392 px wide at 390 px (the failure-list select grew with '(vN)' labels). A browser check that cannot start a browser is a check that did not run, and is reported as such",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-1dfdc766e1f3",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-1dfdc766e1f3.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.e2e.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-3c6b3f3fde9b",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-3c6b3f3fde9b",
+        "summary": "the benchmark page printed 'Runs counted 80' beside 'Methodology version 3', where 80 summed versions 1 to 3 and version 3 alone had 26; a count, a curve or a ceiling stated beside one methodology version must cover that version only and say what the others hold",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-3c6b3f3fde9b",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-3c6b3f3fde9b.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-434299d2efc0",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-434299d2efc0",
+        "summary": "the benchmark page's paired table read every comparison by its F1 interval, so a Splitwise pair whose accuracy interval (+4.00 pp [-1.60, +9.20]) covered zero read 'bm25@1024 higher'; a paired verdict must be read on the suite's primary metric (F1 end-to-end, accuracy on Splitwise) and name that metric",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-434299d2efc0",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-434299d2efc0.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-a3f63f2a9f20",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-a3f63f2a9f20",
+        "summary": "owner order 2026-12-03, verbatim: 'co neni integrated na main/master deployed na web, verified using playwright a testy, tak neexistuje' (what is not integrated on master, deployed on the web and verified with Playwright and tests does not exist). obligation-closure already keeps implemented, pushed, integrated and deployed apart; a report that calls benchmark work done before its pages are on master, deployed and driven in a browser against production contradicts it",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-a3f63f2a9f20",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-a3f63f2a9f20.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/vendor/majordomus/rules/obligation-closure.v1.md",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261203155746-9b82-f840d4b6f89a",
+        "kind": "knowledge",
+        "label": "s-20261203155746-9b82-f840d4b6f89a",
+        "summary": "the memory benchmark page listed recall-256 against bm25@1024 on Splitwise (-10.00 pp) as the one measured Majordomus loss without saying the budgets were 256 and 1024 tokens; a paired comparison between adapters held to different budgets is not like for like and must be marked as unequal budgets wherever it is stated",
+        "route": "/cockpit/objects/knowledge/s-20261203155746-9b82-f840d4b6f89a",
+        "source": ".ai/repo/knowledge/curated/s-20261203155746-9b82-f840d4b6f89a.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/memory-bench/page.mjs",
+          "class": "lesson",
+          "date": "2026-12-03",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "kind": "knowledge",
         "label": "s-20261205031629-0d42-1494f4d56091",
@@ -168709,6 +168849,41 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-01d5c83ed0b2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-134c1ba2f6fd",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-1dfdc766e1f3",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-3c6b3f3fde9b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-434299d2efc0",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-a3f63f2a9f20",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261203155746-9b82-f840d4b6f89a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -180995,8 +181170,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4847,
-      "edges": 10962,
+      "nodes": 4854,
+      "edges": 10969,
       "acyclic": false,
       "truncated": false
     }

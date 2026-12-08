@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b",
+    "fingerprint": "c9754380ada5190008824c9085ba4978bb632b33adda2d6088388f426e7cc79d",
     "summary": {
-      "total": 4362,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4122,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4122
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4132
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4180,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 263,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ea47da2b49ee09d072d858d103f0af8676a9f744fc9f8965b5d178ec0b931684",
+    "fingerprint": "4f296dd570f52740dedcbd09173da8b4da94b6fe3e06060adc0cee580989d81a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102810,7 +102810,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1468,
-      "knowledge": 256,
+      "knowledge": 263,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -134311,6 +134311,111 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-01d5c83ed0b2",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-01d5c83ed0b2",
+        "title": "the benchmark page loaded Tailwind as a runtime from the CDN (@tailwindcss/browser) although ADR 0230 builds every interface on compiled Tailwind 4 with the Flowbite plugin; the owner ordered it compiled on 2026-12-03 ('udělej i ten kompilovaný tailwind'), and a generated page escaped the design-kit check because it is no root layout",
+        "description": "Observed as drift about scripts/lib/memory-bench/page.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-01d5c83ed0b2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1893,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-134c1ba2f6fd",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-134c1ba2f6fd",
+        "title": "the benchmark page's charts drew Splitwise accuracy without the errored reads (accuracy.mean) while every figure counts them wrong (accuracy_all_reads): recall-1024 at build 62b02e884355 was drawn at 92.00 % against 73.6 % with 50 errored reads; a chart states the same measure as the figure beside it",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-134c1ba2f6fd.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1573,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-1dfdc766e1f3",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-1dfdc766e1f3",
+        "title": "page.e2e printed NO-BROWSER and exited 0 on a machine where Playwright was not installed, so every local run passed without driving the page; once Chrome drove it, the page was 392 px wide at 390 px (the failure-list select grew with '(vN)' labels). A browser check that cannot start a browser is a check that did not run, and is reported as such",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.e2e.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-1dfdc766e1f3.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1716,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-3c6b3f3fde9b",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-3c6b3f3fde9b",
+        "title": "the benchmark page printed 'Runs counted 80' beside 'Methodology version 3', where 80 summed versions 1 to 3 and version 3 alone had 26; a count, a curve or a ceiling stated beside one methodology version must cover that version only and say what the others hold",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-3c6b3f3fde9b.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1510,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-434299d2efc0",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-434299d2efc0",
+        "title": "the benchmark page's paired table read every comparison by its F1 interval, so a Splitwise pair whose accuracy interval (+4.00 pp [-1.60, +9.20]) covered zero read 'bm25@1024 higher'; a paired verdict must be read on the suite's primary metric (F1 end-to-end, accuracy on Splitwise) and name that metric",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-434299d2efc0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1665,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-a3f63f2a9f20",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-a3f63f2a9f20",
+        "title": "owner order 2026-12-03, verbatim: 'co neni integrated na main/master deployed na web, verified using playwright a testy, tak neexistuje' (what is not integrated on master, deployed on the web and verified with Playwright and tests does not exist). obligation-closure already keeps implemented, pushed, integrated and deployed apart; a report that calls benchmark work done before its pages are on master, deployed and driven in a browser against production contradicts it",
+        "description": "Observed as friction about .ai/repo/rules/vendor/majordomus/rules/obligation-closure.v1.md in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-a3f63f2a9f20.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2544,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261203155746-9b82-f840d4b6f89a",
+        "kind": "knowledge",
+        "identity": "s-20261203155746-9b82-f840d4b6f89a",
+        "title": "the memory benchmark page listed recall-256 against bm25@1024 on Splitwise (-10.00 pp) as the one measured Majordomus loss without saying the budgets were 256 and 1024 tokens; a paired comparison between adapters held to different budgets is not like for like and must be marked as unequal budgets wherever it is stated",
+        "description": "Observed as defect about scripts/lib/memory-bench/page.mjs in episode s-20261203155746-9b82.",
+        "path": ".ai/repo/knowledge/curated/s-20261203155746-9b82-f840d4b6f89a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1778,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "kind": "knowledge",
         "identity": "s-20261205031629-0d42-1494f4d56091",
@@ -148397,7 +148502,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 263
     },
     {
       "name": "mesh-declaration",
