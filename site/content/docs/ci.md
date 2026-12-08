@@ -336,6 +336,11 @@ processes finished in, and a finding still names the route, the width, the asser
 what was measured. The homepage behaviour checks (the mobile menu, the dropdown, the theme
 toggle) are unchanged. `--quick` remains the local sample.
 
+The widths of a route are written only after every one of its frames has loaded, so one slow
+frame loses them all. A route that gave no measurement is measured once more (I5106), and a
+`NOTE probe` line names it. A page that gives none twice is a finding. A measured defect, or a
+browser that does not answer, is a finding after one attempt.
+
 In CI the sweep is split in six (I2841). As one step of the site job it took 35-37 minutes,
 which held that job at 46-50 of its 50 minutes until one run was cancelled at its bound. The
 Czech copies then doubled the routes, and run 39317142394 stopped the single step at its

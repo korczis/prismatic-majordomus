@@ -242,12 +242,24 @@ if [ "${1:-}" = --route ]; then
 $MEASURE_JS
 W.forEach(w=>document.getElementById('f'+w).addEventListener('load',()=>{loaded++;if(loaded===W.length)setTimeout(()=>{document.title=W.map(w=>'w'+w+' '+measure(document.getElementById('f'+w))).join(' ;; ')},2500)}));</script>
 HTML
-  t="$(dump_title "http://127.0.0.1:$PORT/p$n.html" 2100)"
+  # The title is written only once every frame has loaded and settled inside the browser's
+  # virtual-time budget, so one slow frame loses every width of the route. A route that gave no
+  # measurement is measured once more (I5106): a page that cannot load gives none twice and is a
+  # finding, and the NOTE keeps the second attempt visible. It goes to stdout, never to the result
+  # file, whose every line is a finding. A measured defect is never asked about again.
+  again=""
+  for attempt in 1 2; do
+    t="$(dump_title "http://127.0.0.1:$PORT/p$n.html" 2100)"; missing=""
+    [ "$t" = "$TIMED_OUT" ] && break
+    for w in $SITE_PROBE_WIDTHS; do case "$t" in *"w$w vw="[0-9]*) ;; *) missing="$missing $w" ;; esac; done
+    [ -n "$missing" ] || break
+    [ "$attempt" = 2 ] || { again=" in two attempts"; printf 'NOTE %-10s %s\n' probe "$r: no measurement at$missing, measuring it once more"; }
+  done
   [ "$t" = "$TIMED_OUT" ] && { printf 'FAIL %-10s %s\n' probe "$r: the browser did not answer within ${SITE_PROBE_TIMEOUT}s" >> "$out"; rm -f "$page"; exit 0; }
   for w in $SITE_PROBE_WIDTHS; do
     m="$(printf '%s' "$t" | tr ';' '\n' | sed -n "s/^ *w$w //p" | head -1)"
     vw="$(printf '%s' "$m" | sed -n 's/.*vw=\([0-9]*\).*/\1/p')"; sw="$(printf '%s' "$m" | sed -n 's/.*sw=\([0-9]*\).*/\1/p')"
-    [ -n "$vw" ] || { printf 'FAIL %-10s %s\n' probe "$r @$w: no measurement (page did not load)" >> "$out"; continue; }
+    [ -n "$vw" ] || { printf 'FAIL %-10s %s\n' probe "$r @$w: no measurement$again (page did not load)" >> "$out"; continue; }
     [ "$sw" -le "$vw" ] || printf 'FAIL %-10s %s\n' overflow "$r @${w}px: scrollWidth $sw > viewport $vw ($(printf '%s' "$m" | sed -n 's/.*wide=//p'))" >> "$out"
     md="$(printf '%s' "$m" | sed -n 's/.*mermaid=\([0-9]*\/[0-9]*\).*/\1/p')"; [ "${md%/*}" = "${md#*/}" ] || printf 'FAIL %-10s %s\n' mermaid "$r @${w}px: rendered ${md%/*} of ${md#*/} diagrams" >> "$out"
     # the contract with the declaration: the stylesheet the page loaded carries the design

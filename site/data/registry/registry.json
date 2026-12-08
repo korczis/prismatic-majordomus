@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "94611b8fef93c2a5f5cea1343f859f9b0eaa0024d2df08d027dda08b6fc5b0ab",
+    "fingerprint": "9d81bd7b2e41dd273c6bcd992b7021d7fca7003b4aaa618748a4b0d17112a040",
     "summary": {
-      "total": 4361,
+      "total": 4363,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4123,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4123
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4133
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4181,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 734,
+        "capabilities": 735,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cb708f2eee6d0c048487dd40aa563c70977395457ed4288cc2d53a498638bf8b",
+    "fingerprint": "bbca15e93867b91d4f48906e7e65923596782a8cbf895e767d5e013e7addbfe4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1469,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 734,
+      "test": 735,
       "use-case": 50,
       "workspace": 1
     },
@@ -110169,7 +110169,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 53599
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 161266
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130826,6 +130826,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5106",
+        "kind": "issue",
+        "identity": "I5106",
+        "title": "The site probe measures a page a second time when the browser gave no measurement",
+        "description": "scripts/site-probe measures a route once more when the browser returned no measurement for one of its widths, prints a NOTE naming the route and the widths, and reports the page as a finding when the second attempt gives none either. A measured defect and a browser that does not answer are findings after one attempt, as before.",
+        "path": ".ai/repo/project/issues/I5106.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2231
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146022,6 +146033,14 @@
         "bytes": 8601
       },
       {
+        "uri": "majordomus://test/test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "kind": "test",
+        "identity": "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "path": "test/cases/5068_a_page_that_gave_no_measurement_is_measured_again.sh",
+        "source_class": "case",
+        "bytes": 4360
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -148379,7 +148398,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
@@ -148541,7 +148560,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 734
+      "objects": 735
     },
     {
       "name": "use-case",
