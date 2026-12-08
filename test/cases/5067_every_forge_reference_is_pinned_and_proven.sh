@@ -116,7 +116,7 @@ run; want 10 'a hand-written pull link after settling'
 # ---------------------------------------------------------------- 3. the real templates
 if ! mj_zola_ready "$ROOT"; then
   [ "${CI:-}" != true ] || { echo "    zola is absent on CI, where the site cases must run"; exit 1; }
-  echo "    $(mj_zola_why "$ROOT"); the templates were not rendered"; exit 0
+  skip "$(mj_zola_why "$ROOT"); the templates were not rendered"
 fi
 mj_runs jq || skip "$(mj_runs_why jq)"
 SITE_REPO="$(jq -r .repository_url "$ROOT/site/data/generated/project.json")"

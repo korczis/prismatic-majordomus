@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "f33b3992dc2ee2900d8f0b0c6ad37da92d95f155c5d1bf6da554995deb0f41d8",
+    "fingerprint": "664a113b06f3145313022923948232ab96d5633534e7fb24f3b81d36f31b8e16",
     "summary": {
-      "total": 4353,
+      "total": 4362,
       "builtin": 240,
-      "declarative": 4113,
+      "declarative": 4122,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4113
+        "resource": 4122
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4123
+        "implemented": 4132
       },
       "mcp_tools": 220,
-      "mcp_resources": 4171,
+      "mcp_resources": 4180,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1466,
+        "capabilities": 1468,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 250,
+        "capabilities": 256,
         "capability_ids": []
       },
       {
@@ -102602,7 +102602,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 95,
+        "capabilities": 96,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7567888bcf8b2c3ebad9498ee89644a93df56d5326c56ed4928eb6df7d5f8b6e",
+    "fingerprint": "86cf558a2de40b7273e923012bfe5cc22f6b81444a24364867f931573ce6e43a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1466,
-      "knowledge": 250,
+      "issue": 1468,
+      "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -102820,7 +102820,7 @@
       "release-record": 47,
       "rule": 195,
       "scope": 1,
-      "session": 95,
+      "session": 96,
       "skill": 11,
       "taxonomy": 10,
       "test": 735,
@@ -110034,7 +110034,7 @@
         "title": "AGENTS.md",
         "path": "AGENTS.md",
         "source_class": "readme",
-        "bytes": 10927
+        "bytes": 10924
       },
       {
         "uri": "majordomus://document/CLAUDE.md",
@@ -110043,7 +110043,7 @@
         "title": "CLAUDE.md",
         "path": "CLAUDE.md",
         "source_class": "readme",
-        "bytes": 10216
+        "bytes": 10213
       },
       {
         "uri": "majordomus://document/CONTRIBUTING.md",
@@ -110061,7 +110061,7 @@
         "title": "GEMINI.md",
         "path": "GEMINI.md",
         "source_class": "readme",
-        "bytes": 10434
+        "bytes": 10431
       },
       {
         "uri": "majordomus://document/README.md",
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160597
+        "bytes": 160915
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130782,6 +130782,28 @@
         "bytes": 4289
       },
       {
+        "uri": "majordomus://issue/I5089",
+        "kind": "issue",
+        "identity": "I5089",
+        "title": "An announcement meets the repository's live mesh claims and id reservations, not only the boards",
+        "description": "peers.announce reports as overlaps every live claim of the repository's mesh journal that meets the announced scope, an exclusive id reservation (id:issue/<n>, id:case/<n>, id:adr/<n>) named in the intent included, beside the board overlaps it reports today; and blackboard.snapshot has a summary view whose default answer fits one MCP tool result, so the read the bootstrap asks for before a fan-out can be read whole.",
+        "path": ".ai/repo/project/issues/I5089.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3607
+      },
+      {
+        "uri": "majordomus://issue/I5090",
+        "kind": "issue",
+        "identity": "I5090",
+        "title": "mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host",
+        "description": "mesh doctor reports the hub service of its host from mesh::hub_service: loaded, running, and with its update timer (systemd) or launchd agent present. A node whose hub does not follow the release fails that check, and the remediation names the capability that installs the service and timer.",
+        "path": ".ai/repo/project/issues/I5090.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2477
+      },
+      {
         "uri": "majordomus://issue/I5097",
         "kind": "issue",
         "identity": "I5097",
@@ -134388,6 +134410,96 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1597,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-19d195838954",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-19d195838954",
+        "title": "a personal orchestration command routed work to a hand-typed list of thirteen agent types; after plugins were disabled in the client's settings nine of them no longer existed and nothing compared the list with the roster the client loads, so automatic agent selection silently degraded for months; the remedy in flight is I5087 (agent references resolve against the derived roster)",
+        "description": "Observed as drift about .ai/repo/providers/claude-code.tmpl in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-19d195838954.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1779,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-4fb578125d3a",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-4fb578125d3a",
+        "title": "on 2026-12-05 a coordinator read majordomus_peers as the bootstrap says before fanning out, and launched a landing worker and an NCM worker for work another session already held: that session's exclusive id reservations (issue I5085, issue I5086, case 5062) and its advisory path claims lived only in the mesh journal, so the board did not list them and announce reported no overlap, because PeerBoard::announce computes overlaps against board slots only (overlaps_against); majordomus_blackboard did list both mesh sessions with their claims; both workers stood down having committed nothing",
+        "description": "Observed as defect about capability:peers.announce in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-4fb578125d3a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2754,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-6f2a9d41fb57",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-6f2a9d41fb57",
+        "title": "on 2026-12-05 production served fb8b2d5c6b6 while master was 23c5d317683 for over three hours: the Pages push run 47546897379 for 23c5d317683 sat queued from 17:16Z on GitHub-hosted runners (runs-on ubuntu-latest) and a scheduled run 47557751928 queued behind it at 19:07Z; the backlog is the hosted queue, which I4532 (admission) and I5074 (shard runner variable) address and the deploy lane owns",
+        "description": "Observed as friction about .github/workflows/pages.yml in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-6f2a9d41fb57.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1952,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-91df34854421",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-91df34854421",
+        "title": "on 2026-12-05 in a fresh worktree with no build of its own (the machine below its disk floor), start and check left the task unclaimed on the mesh with 'no executable to ask a server with', although every majordomus command there answered through the installed release's exact-generation build and serve ensure brought a linked server up: mj_mesh_task_bin resolves only mj_rust_bin, which does not borrow that build, so the task was claimed only after MAJORDOMUS_BIN and MAJORDOMUS_BIN_COMMIT were set by hand; until then finish --outcome completed and the pre-push finish --check refuse",
+        "description": "Observed as friction about lib/common.sh in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-91df34854421.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2326,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-b7a5b6a89dd3",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-b7a5b6a89dd3",
+        "title": "in the 2026-12-05 evolve run, knowledge observe accepted --evidence commit:5d87fdbfd630, an abbreviated sha, and promote carried it into the curated record's provenance, where knowledge check then failed it as resolving to nothing; only the full 40-hex sha resolves, so step 1 should say to cite a commit by its full sha",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-b7a5b6a89dd3.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1674,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "kind": "knowledge",
+        "identity": "s-20261205192831-2e72-e5b8921347ce",
+        "title": "on 2026-12-05 a session found that no hub of the fleet followed releases: the hub-update timer or launchd agent that I4816 (commit 5d87fdbfd630) writes was installed on none of lundra, jetson, rpi4, the iMac or the second MacBook, whose hubs had been laid down earlier by fleet rollout, so their checkouts sat on old versions until updated by hand; a capability that landed is not a fleet that runs it, and mesh doctor on each node is what shows it",
+        "description": "Observed as drift about capability:mesh.hub in episode s-20261205192831-2e72.",
+        "path": ".ai/repo/knowledge/curated/s-20261205192831-2e72-e5b8921347ce.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1921,
         "tags": [
           "derived",
           "observation"
@@ -141353,6 +141465,17 @@
         "bytes": 4959
       },
       {
+        "uri": "majordomus://session/s-20261205192831-2e72",
+        "kind": "session",
+        "identity": "s-20261205192831-2e72",
+        "title": "Session s-20261205192831-2e72 on evolve/mesh-cooperation-20261205",
+        "description": "Session s-20261205192831-2e72 on evolve/mesh-cooperation-20261205",
+        "path": ".ai/repo/sessions/20261205T230216Z--s-20261205192831-2e72--evolve-mesh-cooperation-20261205--23c5d31--a4bd047c84b8592f.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 2631
+      },
+      {
         "uri": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "identity": "assess-before-deleting",
@@ -141394,7 +141517,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18207,
+        "bytes": 18375,
         "tags": [
           "knowledge",
           "review",
@@ -145904,7 +146027,7 @@
         "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "source_class": "case",
-        "bytes": 12773
+        "bytes": 12761
       },
       {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -148264,7 +148387,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1466
+      "objects": 1468
     },
     {
       "name": "knowledge",
@@ -148274,7 +148397,7 @@
       "identity": [
         "id"
       ],
-      "objects": 250
+      "objects": 256
     },
     {
       "name": "mesh-declaration",
@@ -148379,7 +148502,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 95
+      "objects": 96
     },
     {
       "name": "session-context",
