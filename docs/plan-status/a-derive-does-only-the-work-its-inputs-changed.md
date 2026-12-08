@@ -100,3 +100,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares .github/workflows/pages.yml with I5112; they may not run concurrently |

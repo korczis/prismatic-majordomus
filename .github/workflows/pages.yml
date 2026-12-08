@@ -296,8 +296,14 @@ jobs:
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.owed.outputs.remedy == 'deploy') }}
     runs-on: ubuntu-latest
     # Every inspector the screens link to, read at one commit, takes minutes rather than
-    # seconds; the bound is behind the reading's own budget below, not instead of it.
-    timeout-minutes: 45
+    # seconds; the bound is behind the reading's own budget below, not instead of it. It is
+    # strictly above the sum of its steps' own bounds, which test/cases/26_ci_wiring.sh
+    # computes, plus the unbounded setup and uploads: a step that runs out of time then fails
+    # by its own name instead of the job being cancelled over all of them. At 45 minutes it was
+    # below the 63 its steps declared, and on 2026-12-08 (run 48022751775) a slow checkout
+    # (8 min) and a 20-minute UI read left the Cockpit read cut at the job's bound, with every
+    # step still inside its own (I5112).
+    timeout-minutes: 100
     # This job reads and publishes nothing: the forge is asked what it holds (the open pull
     # requests, every deployment, every release, and the evidence artifact the validation of
     # this commit or its nearest ancestor recorded) so that the snapshot shows them, and no
@@ -324,8 +330,29 @@ jobs:
         run: |
           mkdir -p share/ui/vendor
           cp node_modules/p5/lib/p5.min.js share/ui/vendor/p5.min.js
+      # A cold build of the crate took 2.5 min on 2026-12-08 (run 48022751775); the bound is
+      # its own so that a stuck build fails by name and counts in the job's sum (I5112).
       - name: the executable that reads the UI
+        timeout-minutes: 20
         run: RUSTFLAGS='' cargo build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml --bin majordomus
+      # The executable this job built at this commit, for the deploy job's site build: it reads the
+      # issues' delivery at the commit the site is built from (I3769), and the deploy job builds
+      # from artifacts and keeps no executable of its own. Without it the build reads the committed
+      # projection and says so (#2959); with it the page names its own commit. It is uploaded
+      # right after the build, before any snapshot is read: the deploy needs it whatever the
+      # snapshots take, and on 2026-12-08 it was still waiting behind them when the job's bound
+      # fired, so the deploy failed on "Artifact not found" (I5112).
+      - name: the executable, for the deploy's site build
+        run: |
+          mkdir -p target/pages-executable
+          cp apps/majordomus-cli/target/debug/majordomus target/pages-executable/majordomus
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > target/pages-executable/majordomus-cli.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-executable
+          path: target/pages-executable
+          if-no-files-found: error
+          retention-days: 1
       # The forge, observed with its own tool before the UI is read: the pull requests the PR
       # Drain draws and the deployments and releases the Deployments screen draws are read
       # from this record and from nothing else. A runner has no observation of its own, so
@@ -452,21 +479,6 @@ jobs:
         with:
           name: cockpit-snapshot
           path: target/web/cockpit-snapshot
-          if-no-files-found: error
-          retention-days: 1
-      # The executable this job built at this commit, for the deploy job's site build: it reads the
-      # issues' delivery at the commit the site is built from (I3769), and the deploy job builds
-      # from artifacts and keeps no executable of its own. Without it the build reads the committed
-      # projection and says so (#2959); with it the page names its own commit.
-      - name: the executable, for the deploy's site build
-        run: |
-          mkdir -p target/pages-executable
-          cp apps/majordomus-cli/target/debug/majordomus target/pages-executable/majordomus
-          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > target/pages-executable/majordomus-cli.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pages-executable
-          path: target/pages-executable
           if-no-files-found: error
           retention-days: 1
 

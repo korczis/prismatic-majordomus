@@ -302,6 +302,25 @@ step_to="$(awk '$0 == "  deploy:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^      
 [ "$step_to" -gt 0 ] || { echo "    no step of the pages deploy job carries a timeout, so only the job's bound can fire and every overrun reads as cancelled"; exit 1; }
 [ "$job_to" -gt "$step_to" ] \
   || { echo "    the pages deploy job is bounded at $job_to min and its steps at $step_to min together; the job's bound fires first, and a finished deployment then reports cancelled"; exit 1; }
+# the ui-snapshot job too (I5112): the deploy needs it, so its bound must also be the last
+# resort behind its steps'. At 45 minutes against 63 of step bounds it was cancelled on
+# 2026-12-08 (run 48022751775) with every step inside its own, and the executable the deploy
+# needs had not been uploaded, so a slow snapshot stopped the publication of the whole site.
+snap_to="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^    timeout-minutes: / {print $2; exit}' "$P")"
+snap_steps="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^        timeout-minutes: / {s += $2} END {print s+0}' "$P")"
+[ -n "$snap_to" ] && [ "$snap_steps" -gt 0 ] \
+  || { echo "    the ui-snapshot job or its steps carry no timeout"; exit 1; }
+[ "$snap_to" -gt "$snap_steps" ] \
+  || { echo "    the ui-snapshot job is bounded at $snap_to min and its steps at $snap_steps min together; the job's bound fires first and the deploy loses the executable"; exit 1; }
+# ... and the executable leaves the job before any snapshot is read, so the deploy has it
+# whatever the snapshots take
+snap_job="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f' "$P")"
+up_at="$(printf '%s\n' "$snap_job" | grep -n 'name: pages-executable' | head -1 | cut -d: -f1)"
+read_at="$(printf '%s\n' "$snap_job" | grep -n 'web report ui-snapshot' | head -1 | cut -d: -f1)"
+[ -n "$up_at" ] && [ -n "$read_at" ] \
+  || { echo "    the ui-snapshot job's executable upload or its UI read could not be found"; exit 1; }
+[ "$up_at" -lt "$read_at" ] \
+  || { echo "    the ui-snapshot job uploads the deploy's executable after it reads the UI, so a slow snapshot withholds it"; exit 1; }
 probe_to="$(grep 'scripts/pages verify --commit' "$P" | sed -n 's/.*--timeout \([0-9][0-9]*\).*/\1/p' | head -1)"
 probe_step="$(awk '/^      - id: public$/ {f=1} f && /^        timeout-minutes: / {print $2; exit}' "$P")"
 [ -n "$probe_to" ] && [ -n "$probe_step" ] \
