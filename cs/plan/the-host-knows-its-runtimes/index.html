@@ -181,10 +181,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
   <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>AKTIVNÍ</span>
-<span class="text-sm text-body">1 z 2 úkolů hotovo</span></p>
+<span class="text-sm text-body">1 z 3 úkolů hotovo</span></p>
 
   <dl class="mt-8 grid grid-cols-2 gap-4 border-y border-default py-6 sm:grid-cols-5">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">blokováno</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">aktivní</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verify</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
@@ -244,6 +244,14 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
           <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3184/" class="text-fg-brand hover:underline">I3184</a>, <a href="https://majordomus.dev/cs/plan/i3177/" class="text-fg-brand hover:underline">I3177</a></td>
           <td class="px-4 py-2 text-heading">Požadavek na hostiteli se dvěma verzemi Majordomus dosáhne té, jejíž protokol jej splňuje, nebo se odmítne s důvodem</td>
         </tr>
+        <tr class="border-t border-default align-top">
+          <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i5090/" class="text-fg-brand hover:underline">I5090</a></td>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">0</td>
+          <td class="px-4 py-2 font-mono text-xs text-body">—</td>
+          <td class="px-4 py-2 text-heading">mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -264,9 +272,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   
 <figure class="not-format my-6 overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
   <figcaption class="flex flex-wrap items-baseline justify-between gap-2 border-b border-default px-4 py-2"><span class="text-sm font-medium text-heading">the-host-knows-its-runtimes graf závislostí</span><span class="font-mono text-xs text-body-subtle">z .ai/repo/project</span></figcaption>
-  <div class="overflow-x-auto p-4" tabindex="0"><pre class="mermaid m-0 bg-transparent font-mono text-xs text-heading" tabindex="0" id="diagram-the-host-knows-its-runtimes" data-diagram="the-host-knows-its-runtimes" data-nodes="I3184 I3185">flowchart LR
+  <div class="overflow-x-auto p-4" tabindex="0"><pre class="mermaid m-0 bg-transparent font-mono text-xs text-heading" tabindex="0" id="diagram-the-host-knows-its-runtimes" data-diagram="the-host-knows-its-runtimes" data-nodes="I3184 I3185 I5090">flowchart LR
     I3184[&quot;I3184&lt;br/&gt;One command lists every Majordomus runtime of this user on this host, with no checkout open&quot;]:::done
     I3185[&quot;I3185&lt;br/&gt;A request on a host with two Majordomus versions reaches the one whose protocol satisfies it, or is refused with a reason&quot;]:::blocked
+    I5090[&quot;I5090&lt;br/&gt;mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host&quot;]:::ready
     I3184 --&gt; I3185
     classDef done stroke:#16a34a,fill:#dcfce7,color:#14532d,stroke-width:2px
     classDef active stroke:#2563eb,fill:#eff6ff,color:#1e3a8a,stroke-width:2px
@@ -275,11 +284,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     classDef planned stroke:#0891b2,fill:#ecfeff,color:#164e63,stroke-width:2px
     classDef blocked stroke:#b45309,fill:#fffbeb,color:#78350f,stroke-width:2px
     classDef cancelled stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px
-    classDef superseded stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px</pre><div class="mj-diagram-bar" role="toolbar" aria-label="Diagram the-host-knows-its-runtimes" aria-controls="diagram-the-host-knows-its-runtimes" data-diagram-bar="diagram-the-host-knows-its-runtimes" hidden><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-out" aria-label="Oddálit" title="Oddálit">−</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-in" aria-label="Přiblížit" title="Přiblížit">+</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="fit" aria-label="Přizpůsobit diagram rámu" title="Přizpůsobit diagram rámu">Přizpůsobit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="expand" aria-label="Zobrazit na celou obrazovku" title="Zobrazit na celou obrazovku">Rozbalit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="download" aria-label="Stáhnout SVG" title="Stáhnout SVG">SVG</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="link" aria-label="Odkaz: zkopírovat adresu tohoto diagramu" title="Odkaz: zkopírovat adresu tohoto diagramu">Odkaz</button><span class="mj-diagram-status" role="status"></span></div><details class="mj-diagram-links" data-diagram-links="diagram-the-host-knows-its-runtimes"><summary>Odkazuje z tohoto diagramu (2)</summary><ul><li><a href="https://majordomus.dev/cs/plan/i3184/" data-node="I3184" data-kind="issue">I3184 Jeden příkaz vypíše každý runtime Majordomus tohoto uživatele na tomto hostiteli, bez otevřeného checkoutu</a></li><li><a href="https://majordomus.dev/cs/plan/i3185/" data-node="I3185" data-kind="issue">I3185 Požadavek na hostiteli se dvěma verzemi Majordomus dosáhne té, jejíž protokol jej splňuje, nebo se odmítne s důvodem</a></li></ul></details></div>
+    classDef superseded stroke:#6b7280,fill:#f9fafb,color:#374151,stroke-width:2px</pre><div class="mj-diagram-bar" role="toolbar" aria-label="Diagram the-host-knows-its-runtimes" aria-controls="diagram-the-host-knows-its-runtimes" data-diagram-bar="diagram-the-host-knows-its-runtimes" hidden><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-out" aria-label="Oddálit" title="Oddálit">−</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="zoom-in" aria-label="Přiblížit" title="Přiblížit">+</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="fit" aria-label="Přizpůsobit diagram rámu" title="Přizpůsobit diagram rámu">Přizpůsobit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="expand" aria-label="Zobrazit na celou obrazovku" title="Zobrazit na celou obrazovku">Rozbalit</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="download" aria-label="Stáhnout SVG" title="Stáhnout SVG">SVG</button><button type="button" class="mj-button mj-button--quiet" data-diagram-action="link" aria-label="Odkaz: zkopírovat adresu tohoto diagramu" title="Odkaz: zkopírovat adresu tohoto diagramu">Odkaz</button><span class="mj-diagram-status" role="status"></span></div><details class="mj-diagram-links" data-diagram-links="diagram-the-host-knows-its-runtimes"><summary>Odkazuje z tohoto diagramu (3)</summary><ul><li><a href="https://majordomus.dev/cs/plan/i3184/" data-node="I3184" data-kind="issue">I3184 Jeden příkaz vypíše každý runtime Majordomus tohoto uživatele na tomto hostiteli, bez otevřeného checkoutu</a></li><li><a href="https://majordomus.dev/cs/plan/i3185/" data-node="I3185" data-kind="issue">I3185 Požadavek na hostiteli se dvěma verzemi Majordomus dosáhne té, jejíž protokol jej splňuje, nebo se odmítne s důvodem</a></li><li><a href="https://majordomus.dev/cs/plan/i5090/" data-node="I5090" data-kind="issue">I5090 mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host</a></li></ul></details></div>
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/.ai/repo/project/milestones/the-host-knows-its-runtimes.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/the-host-knows-its-runtimes.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show the-host-knows-its-runtimes</code>.</p>
+  <p class="mt-8 text-sm text-body">Kanonický záznam: <a href="https://github.com/korczis/prismatic-majordomus/blob/055031aec82d6caa5bee5caa6c848bf291310bd7/.ai/repo/project/milestones/the-host-knows-its-runtimes.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/the-host-knows-its-runtimes.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show the-host-knows-its-runtimes</code>.</p>
 </div>
 
 </div>
@@ -329,16 +338,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/207ceb4ef6163288614ffccd195453123a6d128e/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/055031aec82d6caa5bee5caa6c848bf291310bd7/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/055031aec82d6caa5bee5caa6c848bf291310bd7/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/055031aec82d6caa5bee5caa6c848bf291310bd7/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/207ceb4ef6163288614ffccd195453123a6d128e" class="font-mono underline">207ceb4</a> · inputs <span class="font-mono">7716f38287e3</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/055031aec82d6caa5bee5caa6c848bf291310bd7" class="font-mono underline">055031a</a> · inputs <span class="font-mono">d05221964b46</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
