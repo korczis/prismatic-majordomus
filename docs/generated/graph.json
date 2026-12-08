@@ -74692,13 +74692,23 @@
             "site/templates/entity.html",
             "scripts/ci/link-check",
             "scripts/ci/source-pin-check",
-            ".ai/repo/source-pin-baseline.txt"
+            ".ai/repo/source-pin-baseline.txt",
+            "scripts/site-build",
+            "site/templates/milestone.html",
+            "site/templates/doctrine.html",
+            "site/templates/plan-section.html",
+            "test/cases/533_source_links_name_the_built_commit.sh",
+            "test/cases/3103_the_roadmap_draws_every_milestone.sh",
+            "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+            "docs/UI.md"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
           ],
           "slug": "one-forge-link-component-pins-every-reference",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-06T00:14:10Z",
+          "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
+          "updated_at": "2026-12-06T00:14:10Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
@@ -122235,6 +122245,13 @@
         "label": "test/cases/5060_a_visitor_checks_another_machine.sh",
         "route": "/cockpit/objects/test/test-cases-5060-a-visitor-checks-another-machine-sh",
         "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "label": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "route": "/cockpit/objects/test/test-cases-5067-every-forge-reference-is-pinned-and-proven-sh",
+        "source": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -175889,6 +175906,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180985,8 +181007,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4847,
-      "edges": 10962,
+      "nodes": 4848,
+      "edges": 10963,
       "acyclic": false,
       "truncated": false
     }
