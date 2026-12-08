@@ -74692,13 +74692,23 @@
             "site/templates/entity.html",
             "scripts/ci/link-check",
             "scripts/ci/source-pin-check",
-            ".ai/repo/source-pin-baseline.txt"
+            ".ai/repo/source-pin-baseline.txt",
+            "scripts/site-build",
+            "site/templates/milestone.html",
+            "site/templates/doctrine.html",
+            "site/templates/plan-section.html",
+            "test/cases/533_source_links_name_the_built_commit.sh",
+            "test/cases/3103_the_roadmap_draws_every_milestone.sh",
+            "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+            "docs/UI.md"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
           ],
           "slug": "one-forge-link-component-pins-every-reference",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-06T00:14:10Z",
+          "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
+          "updated_at": "2026-12-06T00:14:10Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
@@ -92690,6 +92700,57 @@
           "updated_at": "2026-12-05",
           "validation": [
             "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5118",
+        "kind": "issue",
+        "label": "I5118",
+        "summary": "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted",
+        "route": "/cockpit/objects/issue/i5118",
+        "source": ".ai/repo/project/issues/I5118.yaml",
+        "facts": {
+          "created_at": "2026-12-08",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_public_push_never_names_a_private_one"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Rewriting history already pushed, or any remediation that force-pushes; the gate prevents, it does not repair",
+            "A denylist shipped, generated or committed by the tool, and any default list of names: the list is the owner's and lives outside every tree",
+            "Fetching visibility from a forge: it stays declared (ui.visibility), as the licence gate reads it",
+            "Credential detection, which stays redaction.rs's redact_secrets; this gate looks for names, not secret shapes",
+            "Scanning files the range does not change, or the whole history; only what this push publishes is judged",
+            "This repository's own Pages gates (scripts/ci/local-never-published, scripts/ci/prompt-privacy)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5118.yaml",
+            "apps/majordomus-cli/src/private_names.rs",
+            "apps/majordomus-cli/src/lib.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/capability/builtin/publication.rs",
+            "apps/majordomus-cli/src/capability/builtin/mod.rs",
+            "apps/majordomus-cli/src/design/licence.rs",
+            "apps/majordomus-cli/src/redaction.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "lib/init.sh",
+            "docs/ADOPTION.md",
+            "test/cases/5118_a_public_push_never_names_a_private_one.sh"
+          ],
+          "serves": [
+            "a-change-reconciles-what-it-affects#nothing-private-is-published"
+          ],
+          "slug": "a-public-push-never-names-a-private-one",
+          "updated_at": "2026-12-08",
+          "validation": [
+            "bash test/run.sh 5118_a_public_push_never_names_a_private_one",
+            "majordomus plan validate",
+            "majordomus intent validate"
           ]
         }
       },
@@ -122310,11 +122371,25 @@
         "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "label": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "route": "/cockpit/objects/test/test-cases-5067-every-forge-reference-is-pinned-and-proven-sh",
+        "source": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "label": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "route": "/cockpit/objects/test/test-cases-506-a-crate-binary-that-ran-nothing-is-not-a-pass-sh",
         "source": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "kind": "test",
+        "label": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "route": "/cockpit/objects/test/test-cases-5071-repo-review-names-three-checks-an-adopter-paid-for-sh",
+        "source": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh"
       },
       {
         "id": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
@@ -167617,6 +167692,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5118",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5118",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -175977,7 +176062,17 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181073,8 +181168,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4850,
-      "edges": 10965,
+      "nodes": 4853,
+      "edges": 10969,
       "acyclic": false,
       "truncated": false
     }

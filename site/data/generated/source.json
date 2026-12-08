@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "9e4079b740c27ef076f36dde6a7ef7f1b9f50d0206db2b5a9b5829bf08a40707",
+  "source_hash": "f41b8bd7c8c7d53569fb5b71bb745454632e2fcf64e55f504d1e2905c6d70131",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -991,7 +991,9 @@
     "test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
     "test/cases/505_a_recording_carries_what_its_run_measured.sh",
     "test/cases/5060_a_visitor_checks_another_machine.sh",
+    "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
     "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+    "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
@@ -3106,6 +3108,7 @@
     ".ai/repo/project/issues/I5089.yaml",
     ".ai/repo/project/issues/I5090.yaml",
     ".ai/repo/project/issues/I5097.yaml",
-    ".ai/repo/project/issues/I5098.yaml"
+    ".ai/repo/project/issues/I5098.yaml",
+    ".ai/repo/project/issues/I5118.yaml"
   ]
 }

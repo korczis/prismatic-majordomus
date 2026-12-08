@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "b03e9abf43994414dd98aa5af8203973566721537119f5aec4a587a4bac56d4f",
+    "fingerprint": "3791670fbdd60e5cf993a1d95a797ea1b1d5205bb6187c2ba15f0a26cfa84f3f",
     "summary": {
-      "total": 4365,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4125,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4125
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4135
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4183,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 734,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8a7f1a56f0e32f88ef1d4f715a30d418de9967628b1376aef6437f3ef102346e",
+    "fingerprint": "5a600f4240214d2aff810a3abc1152bbac6020a79d0111a567d7f1d11c741522",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1469,
       "knowledge": 260,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 734,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 161163
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110763,7 +110763,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 24304
+        "bytes": 25672
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -126621,7 +126621,7 @@
         "path": ".ai/repo/project/issues/I4298.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6205
+        "bytes": 6673
       },
       {
         "uri": "majordomus://issue/I4299",
@@ -130824,6 +130824,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3822
+      },
+      {
+        "uri": "majordomus://issue/I5118",
+        "kind": "issue",
+        "identity": "I5118",
+        "title": "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted",
+        "description": "Before a push from a tree whose policy declares it public leaves the machine, scan the pushed range for the owner's private names: the added lines of the range's net diff (remote tip, or the merge base with the trunk for a new ref, to the local tip), the message of every commit the remote does not hold, and the name of every pushed ref. The names come from a denylist that is never in a repository: one term per line, read from an owner-level path (default `~/.config/majordomus/private-names`, or the policy's `~`-relative entries), the way the licence gate reads `ui.evidence`. A match refuses the push with EXIT_REFUSED and names where it is (file and line, commit, or ref) and which denylist line matched, never the term itself. A public tree with no readable denylist is reported as not judged and refused, never skipped. A private tree is not scanned. One `majordomus` command answers it, the pre-push hook runs it through an enforcement entry that doctor proves wired, and the same answer is a capability over the command line and MCP.",
+        "path": ".ai/repo/project/issues/I5118.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7993
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -143823,7 +143834,7 @@
         "identity": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "path": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "source_class": "case",
-        "bytes": 8798
+        "bytes": 8781
       },
       {
         "uri": "majordomus://test/test/cases/3104_the_ui_roadmap_reads_delivery.sh",
@@ -146082,12 +146093,28 @@
         "bytes": 8601
       },
       {
+        "uri": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "source_class": "case",
+        "bytes": 12761
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "path": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "source_class": "case",
         "bytes": 12807
+      },
+      {
+        "uri": "majordomus://test/test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "kind": "test",
+        "identity": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "path": "test/cases/5071_repo_review_names_three_checks_an_adopter_paid_for.sh",
+        "source_class": "case",
+        "bytes": 2134
       },
       {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
@@ -146151,7 +146178,7 @@
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
-        "bytes": 7639
+        "bytes": 9891
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -148439,7 +148466,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
@@ -148601,7 +148628,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 734
+      "objects": 736
     },
     {
       "name": "use-case",
