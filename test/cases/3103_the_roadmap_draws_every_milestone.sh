@@ -11,9 +11,9 @@
 # milestone, one that reorders them, and one that names another commit than the build's.
 # The inferred delivery (plan.delivery, I2740) is drawn only when delivery.json is there: absent,
 # the page says so and draws no stage; present, a merged issue shows `merged`, names its pull
-# request and links its merge commit, and a released one names its tag. The pull request is named,
-# not linked: the published site's link check decides every link offline, and a pull link cannot
-# be decided offline, while the merge commit is in the published history.
+# request and links its merge commit, and a released one names its tag. Both go through the forge
+# component (I4298): the link check decides the pull request offline against the delivery data
+# that names it, and the merge commit against the published history (case 5067).
 . "$ROOT/test/lib.sh"
 mj_zola_ready "$ROOT" || skip "$(mj_zola_why "$ROOT")"
 command -v jq >/dev/null || skip "jq absent"
@@ -118,13 +118,13 @@ expect_exit 0 "$SITECHECK" --roadmap "$D" "$DATA" S/data/build.json
 # MUTATION, RUN: load delivery.json from a path that is not there (`data/generated/delivery.json`
 # renamed in the template) -> no stage is drawn, and the first assertion below fails.
 expect_grep 'data-delivery="merged"' "$D"
-expect_grep '>#4242</span>' "$D"
-# MUTATION, RUN: link the pull request again -> the published site's link check refuses /roadmap/
-grep -q "href=\"$REPO/pull/" "$D" && { echo "    the page links a pull request, which the link check cannot decide offline"; exit 1; }
+# the merging pull request is linked through the component (I4298), and the build's link check
+# proves it against the delivery data that names it (case 5067)
+expect_grep "data-forge=\"pull\" href=\"$REPO/pull/4242\"" "$D"
 expect_grep "href=\"$REPO/commit/$MERGE\"" "$D"
 expect_grep 'data-delivery="released"' "$D"
 expect_grep "href=\"$REPO/releases/tag/v0.27.0\"" "$D"
-expect_grep "inferred from the history at <a href=\"$REPO/commit/$COMMIT\"" "$D"
+expect_grep "inferred from the history at <a data-forge=\"commit\" href=\"$REPO/commit/$COMMIT\"" "$D"
 # the homepage's delivery card links /roadmap/#delivery; the anchor is the page's own
 expect_grep '<dt id="delivery"' "$D"
 [ "$(grep -o 'data-delivery="' "$D" | wc -l | tr -d ' ')" = 2 ] \
