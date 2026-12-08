@@ -1,0 +1,39 @@
+id: I5021
+milestone: a-second-adopter-is-served
+title: "worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record"
+slug: migrate-moves-only-the-current-worktree
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "`majordomus worktree migrate` run inside a linked worktree moves that worktree alone; the other misplaced worktrees are listed with the command that would move them (`--all`, or `--only <branch>`) and left where they are. Under `--all`, a worktree with a live mesh session, a live claim or a peer attached to its server is blocked with the holder named. A worktree that does move takes its working state with it: its active task record, its open session record and its mesh session and claims name the new path, so every lifecycle command works there at once."
+why: "Met by a client adopter (anonymised), 2026-12-04, in two parts. (1) Inside one linked worktree a session renamed its branch to fit the adopter's naming (synthetic: `git branch -m feature/I0001-I0002-x test/I0001-y`) and ran `majordomus worktree migrate` to bring that one worktree home. It printed '3 step(s): 3 moved and verified'. Two of the three moved worktrees belonged to other branches the session had never touched; they were idle that minute, but nothing checked: a session working in either would have lost its current directory, with its shell, server lease and editor still pointing at a path that no longer exists. (2) In the worktree that did move, its active task record still named the old path. `majordomus scope widen` refused with 'the task record here belongs to <old path>; widen it there', although the old path no longer existed; `majordomus recover status` saw nothing to recover; the only way on was a fresh `majordomus start`, which warned 'replacing it in this working copy only' and lost the task's continuity."
+current_state: "Read at origin/master 1bec8ef9f83: apps/majordomus-cli/src/worktree/migrate.rs plan_from makes a step of every Misplaced worktree of the repository, whichever checkout the command runs in; apply moves every Planned step unless `--only <branch>` (cli.rs:5010-5012) names a subset, which is opt-in. A step is blocked only by Locked, DestinationConflict, InvalidBranchName and PathEscape diagnostics; worktree/liveness.rs and the mesh journal's sessions and claims are not consulted. The move rewrites git's worktree metadata and verifies it; it does not touch the moved tree's .ai/local/state/current.yaml or session-current.yaml, whose `worktree` field lib/check.sh:87-92 (mj_task_is_foreign) compares with MJ_ROOT, so lib/scope.sh:64 refuses and lib/start.sh:71 replaces the record. The text report names only the totals."
+desired_state: "Run inside a linked worktree, migrate (plan and apply) has one step, that worktree, and reports the other misplaced worktrees as 'not moved' with the `--all` and `--only` commands; run from the primary checkout without `--all` it plans every step and moves nothing, naming `--all`. `--all` keeps today's breadth minus every worktree that has a live mesh session, a live exclusive or advisory claim, or an attached peer, each blocked with the holder and the remedy. A moved worktree's task record, session record, mesh session and claims are rebound to the new path in the same apply, and `recover status` reports a task record that names a path which no longer exists while a worktree of its branch does."
+scope:
+  - ".ai/repo/project/issues/I5021.yaml"
+  - "apps/majordomus-cli/src/worktree/migrate.rs"
+  - "apps/majordomus-cli/src/commands/worktree.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/capability/builtin/worktree.rs"
+  - "lib/check.sh"
+  - "docs/WORKTREES.md"
+  - "test/cases/5021_migrate_moves_only_the_current_worktree.sh"
+non_scope:
+  - "The canonical path derivation itself (project.worktree-topology)"
+  - "Moving ephemeral session checkouts, which stays behind --include-ephemeral"
+acceptance_criteria:
+  - "Case 5021 (a): with three misplaced linked worktrees, migrate run inside one moves only that one, reports the other two as not moved with the `--all` command, and both stay at their paths"
+  - "Case 5021 (b): migrate from the primary checkout without `--all` moves nothing and names `--all`; with `--all` it moves every eligible worktree"
+  - "Case 5021 (c): under `--all`, a worktree with a live mesh session, one with a live claim and one with an attached peer are each blocked with the holder named, and exit is EXIT_REFUSED"
+  - "Case 5021 (d): after migrate moves a worktree that holds an active task, `majordomus scope widen` and `majordomus check` in the new path succeed against the same task id, and its mesh claims name the new path"
+  - "Case 5021 (e): a task record that names a vanished path while a worktree of its branch exists is reported by `majordomus recover status` with the rebind as its remedy"
+  - "`--only <branch>` keeps working and the plan JSON names the current worktree and the skipped ones"
+validation:
+  - "bash test/run.sh 5021_migrate_moves_only_the_current_worktree"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_migrate_moves_only_the_current_worktree"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "The node seed named by --node-seed-env is read once before any thread starts and removed from the process environment, every subprocess the server spawns (git, tailscale, hooks) is started without it, and the secret-environment classifier names *_SEED variables so that no diagnostic lists one."
 why: "Read-only audit of 2026-12-01 (Mothership campaign, session 9c610518) of the executable the Gigalixir hub runs: the seed is read with std::env::var (shared.rs) and never removed, so git spawned by project_board and the tailscale probe inherit it; continuity/local.rs secret_environment does not list SEED."
-current_state: "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED."
+current_state: "shared.rs reads the variable and leaves it set; continuity/local.rs secret list lacks SEED. Owner decision, 2026-12-05, session 0b1f6110-a992-47a5-a2a3-c7050e4d5982, 03:52:15Z: asked by AskUserQuestion 'p1''s push of PR #3423 (I4935) is refused by the pre-push collision gate. The cause is a local-only branch fix/I4935-a-hub-seed-leaves-the-environment: one commit 1890dee346b from 12-03, no PR, a clean worktree, and a stale active task. It is a different draft of the same fix and adds things #3423 lacks (forbid_inspection; taken seeds included in secret_environment). How should I resolve it?', the owner answered 'Rescue + label (Recommended)', whose option text read: 'Push the draft to origin as refs/rescue/fix/I4935-a-hub-seed-leaves-the-environment (bytes kept), label #3423 collision:accepted, and comment on #3423 with the draft''s extra pieces so p1 can fold them in. Nothing is deleted.' Done that morning: the rescue ref holds 1890dee346b on origin, #3423 carries collision:accepted, and its comment of 04:12Z names the draft's extra pieces."
 desired_state: "A test starts the hosted identity, spawns a child through the server's own spawn helper and reads its environment: no seed; the classifier marks MAJORDOMUS_MESH_NODE_SEED secret."
 scope:
   - "apps/majordomus-cli/src/shared.rs"
@@ -26,4 +26,4 @@ depends_on:
 serves:
   - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-05

@@ -32,9 +32,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3245; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3319; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3930; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3931; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3934; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3936; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4242; they may not run concurrently |
@@ -56,11 +54,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4866; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4869; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5052; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |

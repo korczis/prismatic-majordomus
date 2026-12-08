@@ -634,7 +634,16 @@ jobs:
     # suite-budget step below refuses growth while the bound still has room. One declaration,
     # two readers — test/cases/417 refuses the workflow and the model when they disagree.
     timeout-minutes: 225
-    runs-on: ubuntu-latest
+    # Where the shards run (I5074). The five Linux matrices — these suite shards, the rust
+    # lanes, the site-probe, interaction-probe and ui shards — took 741 of the 912 job-minutes
+    # of master's validate 47286602327 (2026-12-05), so they run where the owner points
+    # vars.MJ_SHARD_RUNNER (a runner label), as the ci verdict reads vars.MJ_AGGREGATE_RUNNER.
+    # Unset, they are hosted exactly as before, and a fork's pull request always is: a fork
+    # never runs on the repository's own machines. A runner the variable names must carry what
+    # the hosted image gives these jobs: passwordless sudo apt-get (zsh below) and google-chrome
+    # (the probes and the ui audit). The install matrix and the macOS jobs never read it: they
+    # prove a hosted runner of their own kind. Case 5057 holds every matrix job to this.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       # the whole history, blobs included: shell-suite declares history_reads heads, tags and
       # blobs in gates.yaml, because cases clone this checkout with --no-local (51, 56, 3048),
@@ -890,7 +899,8 @@ jobs:
     # at 21:28 after 10 of its minutes. 90 leaves that gate about 25 minutes and a slow runner
     # its margin; lanes 1 and 2 finish far inside it.
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    # where the lanes run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1599,7 +1609,8 @@ jobs:
     # a sixth of a sweep that no longer fits 45 minutes (the Czech copies doubled the routes:
     # run 39317142394 stopped the single step at its 2700 s bound), plus the build and setup
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - id: site
@@ -1715,7 +1726,8 @@ jobs:
     # a sixth of a probe that no longer fits 55 minutes, plus the setup; the slowest shard ran
     # 1450-1527 s of its former 1500 s bound on every run of 2026-10-21/22, so the bound is 1800 s
     timeout-minutes: 36
-    runs-on: ubuntu-latest
+    # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - id: site
@@ -1848,7 +1860,8 @@ jobs:
     # about 13 minutes of setup and a build of the site that is bounded at 40, then the audit step's
     # 35 minutes: the step is the one that runs out of time, never the job
     timeout-minutes: 70
-    runs-on: ubuntu-latest
+    # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - id: site

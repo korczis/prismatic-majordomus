@@ -27,4 +27,23 @@ evidence_required:
   - "the_summary_stays_bounded_however_large_the_board"
   - "the_caller_is_told_about_itself_before_the_board_is_listed"
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-12-05T05:16:08Z
+started_at: 2026-12-05T05:12:33Z
+started_event: sha256:14659832d86f77f02276fa2f4f92733b68c19c1d7a8cce3b5d7c04d8198539a4
+completed_at: 2026-12-05T05:16:08Z
+completed_event: sha256:a18b7870e6f5867a28608bdf233b9095a21480df8c6596aa5ae35f0b5fbc98a4
+evidence:
+  - covers: "the_summary_stays_bounded_however_large_the_board"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- peers::tests"
+    result: "delivered by ab4985cb2e2 (train 5, landed in 563fe99a7eb) on master; peers::tests::the_summary_stays_bounded_however_large_the_board ok in rust (2) job 144884898144 of validate run 47286602327 at master c6a479f4d09"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327/job/144884898144"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:14:02Z
+  - covers: "the_caller_is_told_about_itself_before_the_board_is_listed"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- protocol::tests"
+    result: "delivered by ab4985cb2e2 (train 5, landed in 563fe99a7eb) on master; mcp::protocol::tests::the_caller_is_told_about_itself_before_the_board_is_listed ok in rust (2) job 144884898144 of validate run 47286602327 at master c6a479f4d09"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327/job/144884898144"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:14:27Z

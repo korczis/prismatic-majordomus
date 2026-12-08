@@ -1,0 +1,50 @@
+id: memory-and-context-intelligence
+title: "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published"
+slug: memory-and-context-intelligence
+order: 580
+priority: p0
+problem: "The owner made provable efficiency of context and memory work the strategic priority on 2026-12-03, from a promising first result: knowledge recall at 256 tokens scored 95.68% micro F1 on the xmemory end-to-end suite against 96.74% for the full history. An audit of the recorded runs on PR #3401 (branch feature/memory-benchmark-xmemory at 04a610ca074, report .ai/repo/benchmarks/memory/report.md) the same day shows that the result does not yet carry the claim. Every difference below is recall minus full history, in micro F1. On end_to_end, majordomus-recall-256@25d38ef03537 answered 64.22% of its reads with the whole store because it fitted the budget (mean 189 tokens used): there, recall at 256 tokens is the full history; its difference, -1.06 pp [-1.93, +0.06], is bootstrapped over only 4 scenarios. On Splitwise, whose histories are larger, the same recall scored 65.07% at 256 tokens and 69.86% at 512 against 93.50% for the full history (-28.43 pp [-32.29, -24.29] and -23.65 pp [-27.57, -19.62]), one run each; only recall at 1024 matched the full history (94.14%, +0.63 pp [-0.94, +2.22]), and there every read fitted. Methodology version 3 designed the recall change on Splitwise 001-025 after its author had seen the failed reads of 026-050, so the held-out half is only weakly held out; end_to_end was rerun under it to see whether the change cost anything. Every run used one synthesis model (claude-sonnet-4-6) and one judge (claude-haiku-4-5) of one provider, through claude -p at the provider's default temperature, with no arm that answers without memory. xmemory and the other memory systems appear only as figures their authors published. No dataset in use has histories long enough to test budgets above 1024 tokens."
+outcome: "Where, why and under which conditions Majordomus recall is better or worse than the full history, plain retrieval and real competing systems is known from repeated, held-out, multi-model measurements on independent datasets; the budget frontier is drawn; an adaptive budget is adopted only where the frontier supports it; Majordomus's own workflows use it; its effect on real agent work is measured; every figure is published raw and gated against regression; and someone outside the repository has reproduced one."
+current_state: "The benchmark harness (scripts/memory-bench.mjs, scripts/lib/memory-bench/), its runs and its report, and the recall it measured (shell and awk in lib/knowledge.sh), exist only on unmerged PRs: #3401 harness and runs, #3402 BM25 recall with a token budget, #3404 MCP and HTTP, #3413 and #3422 the report page, #3414 the structured adapters. No capability declares recall; capability/builtin/knowledge_base.rs declares candidates, record and status. devcontext already compiles a piece of work's context under a token budget with a Knowledge tier (apps/majordomus-cli/src/devcontext), and the economics context suite counts its selected and considered tokens with o200k_base. #3399 and #3403 make a tracked Rhai script call capabilities and script.run a capability; neither is on master. The economics proof tests T1 to T6 of the-product-proves-it-pays measure Majordomus on delivered work but not its recall. The end-to-end suite has 4 scenarios and 109 reads, Splitwise 50 scenarios and 250 reads."
+desired_state: "Every acceptance criterion below reads satisfied from committed run records, and majordomus.dev shows the frontier, the held-out results, the competitors and the losses from those records."
+scope:
+  - ".ai/repo/project/milestones/memory-and-context-intelligence.yaml"
+  - ".ai/repo/project/intents/majordomus-is-measured-against-agent-memory-systems.yaml"
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - "apps/majordomus-cli/src/devcontext"
+non_scope:
+  - "A new memory subsystem beside the knowledge layer"
+  - "Optimising recall before the audit (I4977) is committed"
+  - "Any figure typed into a page or a claim"
+  - "A second context budgeter beside devcontext, or a knowledge-exchange channel in the mesh beside handovers"
+  - "The Mothership and the Intent IDE until each has a consumer in this repository; the orchestrate command, which lives outside it"
+  - "LongMemEval_M, whose histories exceed every context window for the full-history arm"
+acceptance_criteria:
+  - "Precondition: the harness, its runs and budgeted recall are on master (I4987)"
+  - "Methodology and reproducibility audit: every variant, baseline and a no-memory arm repeated, fits-budget shares reported, two providers cross-judging with a person-adjudicated sample (I4977)"
+  - "Independent datasets (LongMemEval_S, LoCoMo) with sealed held-out slices, and real competing implementations (xmemory first) on the same workloads (I4978)"
+  - "Token-budget sweep from 16 tokens to the full history, under a declared money ceiling, and its Pareto frontier (I4979)"
+  - "Knowledge recall as one typed capability feeding devcontext, unchanged in behaviour (I4988)"
+  - "Adaptive context budget placed on the frontier and adopted as devcontext's knowledge policy only where undominated (I4980)"
+  - "Integration: proceed (I4981), evolve (I4991) and mesh handovers (I4992) take their knowledge through recall"
+  - "End-to-end agent benchmarks on real work, outside the six-test scorecard (I4982)"
+  - "Token economics and telemetry of recall in real work, in the context suite's records (I4983)"
+  - "Automated benchmark regression gates: deterministic per change, model-judged nightly and at release (I4984)"
+  - "Public interactive evidence and raw data, published automatically on majordomus.dev (I4985)"
+  - "External reproduction of a published result (I4986)"
+  - "The intent's second suite (I4989) and its experiment as a Rhai script over capabilities (I4990)"
+validation:
+  - "majordomus plan validate"
+  - "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+evidence_required: []
+risks:
+  - "LLM runs cost money and hours (a full LongMemEval_S pass is about 57 million input tokens); every sweep declares its money ceiling and a power-based subsample before it runs"
+  - "Recall is shell that re-reads files; its latency on stores of hundreds of sessions is unmeasured and is measured before the sweep"
+  - "Competitor systems may not run locally or may need accounts; an unrunnable system is reported with its reason, never estimated"
+  - "Integration (I4981, I4991, I4992) before the frontier (I4979) would build on the unvalidated 256-token result; the dependencies forbid it"
+created_at: 2026-12-03
+updated_at: 2026-12-03
