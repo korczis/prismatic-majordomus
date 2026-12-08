@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "afb5b5e119dce1f38640eabef4cc7efcd5eec226904aaffb888c956610ed8a5f",
+    "fingerprint": "6de6012e7bccdaeb2f44259282ed578078810752a1706932671633afbef9b8e3",
     "summary": {
-      "total": 4363,
+      "total": 4364,
       "builtin": 240,
-      "declarative": 4123,
+      "declarative": 4124,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4123
+        "resource": 4124
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4133
+        "implemented": 4134
       },
       "mcp_tools": 220,
-      "mcp_resources": 4181,
+      "mcp_resources": 4182,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102170,7 +102170,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1469,
+        "capabilities": 1470,
         "capability_ids": []
       },
       {
@@ -102901,7 +102901,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5e883e63aff009905559d2b949722f358aa197b88a114f738177222e24381afb",
+    "fingerprint": "b4cae72910492fbce66e9dde51b0d9cb750e909b0070404725e9f3c2629120da",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102941,7 +102941,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1469,
+      "issue": 1470,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110733,7 +110733,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161055
+        "bytes": 161062
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130705,6 +130705,17 @@
         "bytes": 2010
       },
       {
+        "uri": "majordomus://issue/I5056",
+        "kind": "issue",
+        "identity": "I5056",
+        "title": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
+        "path": ".ai/repo/project/issues/I5056.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4370
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -148530,7 +148541,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1469
+      "objects": 1470
     },
     {
       "name": "knowledge",
