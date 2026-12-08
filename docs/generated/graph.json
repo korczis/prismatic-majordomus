@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -3047,6 +3047,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/deploy/ingress.rs",
+        "kind": "file",
+        "label": "ingress.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/deploy/ingress.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/deploy/mod.rs",
         "kind": "file",
         "label": "mod.rs",
@@ -3292,6 +3300,14 @@
         "label": "events.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/http/events.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/http/ingress.rs",
+        "kind": "file",
+        "label": "ingress.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/http/ingress.rs",
         "external": true
       },
       {
@@ -10149,6 +10165,34 @@
             "websocket",
             "runtime",
             "performance"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0249",
+        "kind": "adr",
+        "label": "adr-0249",
+        "summary": "A request through a declared ingress is a remote caller",
+        "route": "/cockpit/objects/adr/adr-0249",
+        "source": ".ai/repo/adrs/0249-a-request-through-a-declared-ingress-is-a-remote-caller.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-05",
+          "related": [
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/project/issues/I3196.yaml",
+            "file:apps/majordomus-cli/src/deploy/ingress.rs",
+            "file:apps/majordomus-cli/src/http/ingress.rs",
+            "test:apps/majordomus-cli/tests/remote_callers.rs",
+            "test:test/cases/1086_a_remote_caller_cannot_write.sh"
+          ],
+          "tags": [
+            "security",
+            "http",
+            "mcp",
+            "deployment",
+            "mesh-runtime"
           ]
         }
       },
@@ -138342,6 +138386,46 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0249",
+        "target": "file:apps/majordomus-cli/src/deploy/ingress.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "file:apps/majordomus-cli/src/http/ingress.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "majordomus://issue/I3196",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "majordomus://test/test/cases/1086_a_remote_caller_cannot_write.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0249",
+        "target": "test:apps/majordomus-cli/tests/remote_callers.rs",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://adr/adr-0251",
         "target": "kind:adr",
         "kind": "is_a"
@@ -180973,8 +181057,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4849,
+      "edges": 10969,
       "acyclic": false,
       "truncated": false
     }

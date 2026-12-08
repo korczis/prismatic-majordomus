@@ -1,6 +1,6 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the JSON Schema `majordomus.deployment/v1` of the kind it validates; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.0
+# Generator: majordomus-cli 1.6.0
 ^schema$
 ^kind$
 ^id$
@@ -16,6 +16,12 @@
 ^build\.site$
 ^listen\.port$
 ^listen\.interface$
+^listen\.ingress\.[0-9]+\.name$
+^listen\.ingress\.[0-9]+\.provider$
+^listen\.ingress\.[0-9]+\.external_url$
+^listen\.ingress\.[0-9]+\.visibility$
+^listen\.ingress\.[0-9]+\.auth$
+^listen\.ingress\.[0-9]+\.origin_port$
 ^health\.liveness$
 ^health\.readiness$
 ^health\.grace_seconds$

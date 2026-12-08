@@ -734,6 +734,12 @@ impl ExecutionPolicy {
     /// that only changes this process's memory is refused too, because some of that memory
     /// is signed by this node and replicated to every runtime that trusts it (ADR 0126).
     ///
+    /// A request through a deployment's ingress is such a caller although its proxy
+    /// connects from loopback, and so is a loopback request a proxy relayed with its
+    /// forwarded headers (ADR 0249, `http::Request::is_remote`). The identity an edge asserts
+    /// admits nothing here: no ingress authenticates a write until a decision amending ADR
+    /// 0126 says which identity does.
+    ///
     /// ```
     /// use majordomus_cli::capability::{CapabilityKind, ExecutionPolicy};
     /// assert!(ExecutionPolicy::classify(CapabilityKind::Query).admits_remote());

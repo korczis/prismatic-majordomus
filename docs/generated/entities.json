@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "docs/generated/graph.json",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: docs/generated/graph.json and site/data/publication.toml; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "kinds": [
     {
       "kind": "adr",
@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 175,
+      "count": 176,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 175
+      "count": 176
     },
     {
       "kind": "application",
@@ -7687,6 +7687,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0249",
+          "kind": "adr",
+          "route": "/adrs/adr-0249/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "adr-0251",
           "kind": "adr",
           "route": "/adrs/adr-0251/",
@@ -13062,6 +13069,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0249",
+          "kind": "adr",
+          "route": "/adrs/adr-0249/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "adr-0251",
           "kind": "adr",
           "route": "/adrs/adr-0251/",
@@ -15575,6 +15589,75 @@
           "kind": "milestone",
           "route": "/plan/",
           "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0249",
+      "identity": "adr-0249",
+      "slug": "adr-0249",
+      "cockpit": "/cockpit/objects/adr/adr-0249",
+      "title": "A request through a declared ingress is a remote caller",
+      "status": "proposed",
+      "tags": [
+        "security",
+        "http",
+        "mcp",
+        "deployment",
+        "mesh-runtime"
+      ],
+      "source": ".ai/repo/adrs/0249-a-request-through-a-declared-ingress-is-a-remote-caller.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/deploy/ingress.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/ingress.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0204",
+          "kind": "adr",
+          "route": "/adrs/adr-0204/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3196",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/1086_a_remote_caller_cannot_write.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/remote_callers.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
         }
       ],
       "referenced_by": []

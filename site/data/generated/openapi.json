@@ -616,6 +616,7 @@
     "schema-Exemption": "docs/api/quality/",
     "schema-Explanation": "docs/api/devcontext/",
     "schema-Exposure": "docs/api/capabilities/",
+    "schema-ExternalUrl": "docs/api/deploy/",
     "schema-FacetValue": "docs/api/why/",
     "schema-Facets": "docs/api/why/",
     "schema-Fact": "docs/api/graph/",
@@ -707,6 +708,10 @@
     "schema-ImpliedObligation": "docs/api/gates/",
     "schema-InFlight": "docs/api/plan/",
     "schema-Inference": "docs/api/models/",
+    "schema-Ingress": "docs/api/deploy/",
+    "schema-IngressAuth": "docs/api/deploy/",
+    "schema-IngressProvider": "docs/api/deploy/",
+    "schema-IngressVisibility": "docs/api/deploy/",
     "schema-InspectReport": "docs/api/worktree/",
     "schema-InstallCheck": "docs/api/distribution/",
     "schema-InstallabilityReport": "docs/api/distribution/",
@@ -1454,7 +1459,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1169,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1489,7 +1494,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.0",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1503,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -2171,6 +2176,7 @@
     "Exemption": "quality",
     "Explanation": "devcontext",
     "Exposure": "capabilities",
+    "ExternalUrl": "deploy",
     "FacetValue": "why",
     "Facets": "why",
     "Fact": "graph",
@@ -2262,6 +2268,10 @@
     "ImpliedObligation": "gates",
     "InFlight": "plan",
     "Inference": "models",
+    "Ingress": "deploy",
+    "IngressAuth": "deploy",
+    "IngressProvider": "deploy",
+    "IngressVisibility": "deploy",
     "InspectReport": "worktree",
     "InstallCheck": "distribution",
     "InstallabilityReport": "distribution",
@@ -25270,6 +25280,20 @@
       "variants": []
     },
     {
+      "description": "The address a caller outside the machine types to reach the deployment: `https://`, a\nhost and an optional port, and nothing after them. Kept lower-case, without a trailing\nslash and without the default port, so that it is also the browser origin of every page\nserved through it.\n\n```\nuse majordomus_cli::deploy::ExternalUrl;\nlet u = ExternalUrl::new(\"https://Hub.Example.ts.net/\").unwrap();\nassert_eq!(u.origin(), \"https://hub.example.ts.net\");\nassert_eq!(u.authority(), \"hub.example.ts.net\");\nassert_eq!(ExternalUrl::new(\"https://[fd7a::1]:8443\").unwrap().authority(), \"[fd7a::1]:8443\");\nassert!(ExternalUrl::new(\"http://hub.example.ts.net\").is_err(), \"an ingress answers over TLS\");\nassert!(ExternalUrl::new(\"https://hub.example.ts.net/ui\").is_err(), \"no path\");\nassert!(ExternalUrl::new(\"https://user@hub.example.ts.net\").is_err(), \"no user\");\nassert!(ExternalUrl::new(\"https://\").is_err(), \"a host\");\nassert!(ExternalUrl::new(\"https://hub:x\").is_err(), \"a port is digits\");\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "ExternalUrl",
+      "properties": [],
+      "type": "string",
+      "used_by": [],
+      "used_by_schemas": [
+        "Ingress"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One selectable value of one facet, with how many public moments carry it. Every filter\na reader is offered is one of these; nothing anywhere lists the values by hand.",
       "home": "why",
       "is_enum": false,
@@ -30095,6 +30119,146 @@
         {
           "description": "A runtime on this machine.",
           "value": "local"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "One way in from outside the machine: the proxy, the URL a caller types, who can reach it,\nwhat the edge proves, and the loopback port the proxy connects to.\n\n```\nuse majordomus_cli::deploy::{Ingress, IngressAuth, IngressProvider};\nlet i: Ingress = serde_json::from_value(serde_json::json!({\n    \"name\": \"tailnet\",\n    \"provider\": \"tailscale_serve\",\n    \"external_url\": \"https://hub.example.ts.net\",\n    \"visibility\": \"tailnet\",\n    \"auth\": \"tailnet_identity\",\n    \"origin_port\": 8792,\n}))\n.unwrap();\nassert_eq!(i.provider, IngressProvider::TailscaleServe);\nassert_eq!(i.auth, IngressAuth::TailnetIdentity);\nassert_eq!(i.origin_address(), \"127.0.0.1:8792\");\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "Ingress",
+      "properties": [
+        {
+          "description": "What it is called in a listing, a log line and a refusal, `[a-z][a-z0-9-]*`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The proxy that carries callers to the origin.",
+          "name": "provider",
+          "refs": [
+            "IngressProvider"
+          ],
+          "required": true,
+          "type": "IngressProvider"
+        },
+        {
+          "description": "The address a caller outside the machine types; always `https://`.",
+          "name": "external_url",
+          "refs": [
+            "ExternalUrl"
+          ],
+          "required": true,
+          "type": "ExternalUrl"
+        },
+        {
+          "description": "Who can reach the external URL.",
+          "name": "visibility",
+          "refs": [
+            "IngressVisibility"
+          ],
+          "required": true,
+          "type": "IngressVisibility"
+        },
+        {
+          "description": "What the edge proves about a caller; no proof admits a write (ADR 0249).",
+          "name": "auth",
+          "refs": [
+            "IngressAuth"
+          ],
+          "required": true,
+          "type": "IngressAuth"
+        },
+        {
+          "description": "The port on `127.0.0.1` the proxy connects to. The server binds it as a door of its\nown and judges every request through it a remote caller; it differs from\n`listen.port`, which local callers keep.",
+          "name": "origin_port",
+          "refs": [
+            "Port"
+          ],
+          "required": true,
+          "type": "Port"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Listen"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the edge proves about a caller before the request reaches the origin. The origin\nadmits no write on it: until a decision amending ADR 0126 admits an edge identity, a\nrequest through any ingress is an unauthenticated remote caller (ADR 0249).\n\n```\nuse majordomus_cli::deploy::IngressAuth;\nlet a: IngressAuth = serde_json::from_value(serde_json::json!(\"cloudflare_access\")).unwrap();\nassert_eq!(a, IngressAuth::CloudflareAccess);\nassert!(serde_json::from_value::<IngressAuth>(serde_json::json!(\"password\")).is_err());\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "IngressAuth",
+      "properties": [],
+      "type": "\"none\" | \"tailnet_identity\" | \"cloudflare_access\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "Ingress"
+      ],
+      "values": [
+        {
+          "description": "The edge proves nothing; only the network decides who arrives.",
+          "value": "none"
+        },
+        {
+          "description": "`tailscale serve` names the tailnet user it carries (`Tailscale-User-Login`).",
+          "value": "tailnet_identity"
+        },
+        {
+          "description": "Cloudflare Access signs in the caller and asserts it (`Cf-Access-Jwt-Assertion`).",
+          "value": "cloudflare_access"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "The proxy that carries callers to the origin. Only a proxy the contract knows is\naccepted; both run on the deployment's machine and connect from loopback.\n\n```\nuse majordomus_cli::deploy::IngressProvider;\nlet p: IngressProvider = serde_json::from_value(serde_json::json!(\"cloudflare_tunnel\")).unwrap();\nassert_eq!(p, IngressProvider::CloudflareTunnel);\nassert!(serde_json::from_value::<IngressProvider>(serde_json::json!(\"ngrok\")).is_err(), \"only a known proxy\");\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "IngressProvider",
+      "properties": [],
+      "type": "\"tailscale_serve\" | \"cloudflare_tunnel\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "Ingress"
+      ],
+      "values": [
+        {
+          "description": "`tailscale serve`: HTTPS on the machine's tailnet name, reachable on the tailnet only.",
+          "value": "tailscale_serve"
+        },
+        {
+          "description": "`cloudflared`: a Cloudflare Tunnel, a public hostname in front of the origin.",
+          "value": "cloudflare_tunnel"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "Who can reach the external URL at all. Network reach is never authorisation (ADR 0204).\n\n```\nuse majordomus_cli::deploy::IngressVisibility;\nlet v: IngressVisibility = serde_json::from_value(serde_json::json!(\"public\")).unwrap();\nassert_eq!(v, IngressVisibility::Public);\nassert!(serde_json::from_value::<IngressVisibility>(serde_json::json!(\"lan\")).is_err());\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "IngressVisibility",
+      "properties": [],
+      "type": "\"tailnet\" | \"public\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "Ingress"
+      ],
+      "values": [
+        {
+          "description": "The devices of the tailnet, and nobody else.",
+          "value": "tailnet"
+        },
+        {
+          "description": "Anyone who can resolve the name; the edge's authentication is what stands in front.",
+          "value": "public"
         }
       ],
       "variants": []
@@ -35734,7 +35898,7 @@
       "variants": []
     },
     {
-      "description": "The address the process listens on.",
+      "description": "The address the process listens on, and every way in from outside its machine.",
       "home": "deploy",
       "is_enum": false,
       "name": "Listen",
@@ -35756,6 +35920,15 @@
           ],
           "required": true,
           "type": "Interface"
+        },
+        {
+          "description": "The ingresses a proxy on this machine carries callers through (I3196, ADR 0249).\nEach is a loopback door of its own, and a request through it is a remote caller.\nAbsent, the deployment is reached at its listen address alone.",
+          "name": "ingress",
+          "refs": [
+            "Ingress"
+          ],
+          "required": false,
+          "type": "array of Ingress"
         }
       ],
       "type": "object",
@@ -45342,6 +45515,7 @@
       "type": "integer (uint16)",
       "used_by": [],
       "used_by_schemas": [
+        "Ingress",
         "Listen"
       ],
       "values": [],

@@ -1280,6 +1280,13 @@ build:
 listen:
   port: 8080                    # >= 1024: the process runs as a non-root user
   interface: all                # loopback | all — `all` is stated intent, not a suppressed warning
+  ingress:                      # optional: each way in through a proxy on this machine (ADR 0249)
+    - name: tailnet             # [a-z][a-z0-9-]*, for a listing, a log line and a refusal
+      provider: tailscale_serve # tailscale_serve | cloudflare_tunnel
+      external_url: https://<host>   # https://, a host, an optional port, nothing after
+      visibility: tailnet       # tailnet (tailscale_serve) | public (cloudflare_tunnel)
+      auth: tailnet_identity    # none | tailnet_identity | cloudflare_access; admits no write
+      origin_port: 8081         # the loopback door the proxy connects to; never listen.port
 
 health:
   liveness: /api/v1/live        # must be a route a capability registers
@@ -1316,6 +1323,20 @@ provider:                       # optional: the provider that hosts it (ADR 0219
   stack: gigalixir-24           # the provider's stack
   url: https://prismatic-majordomus.gigalixirapp.com   # always https://
 ```
+
+**An ingress is a door of its own, and every caller through it is remote** (I3196,
+ADR 0249). `tailscale serve` and `cloudflared` connect from `127.0.0.1`, which is every local
+caller's address too, so the peer address cannot tell them apart. `serve --deployment <id>`
+binds `127.0.0.1:<origin_port>` for each ingress beside `listen`, logs the door it bound, and
+judges every request through it a remote caller under ADR 0126 with or without forwarded
+headers; a request there whose `Host` or `X-Forwarded-Host` is another host than the external
+URL's is refused, reads included. The object, and `serve --deployment` before it binds
+anything, refuses an `origin_port` equal to `listen.port` or another ingress's, two
+ingresses with one URL or one name, a public `tailscale_serve` (Funnel), a `cloudflare_tunnel`
+called `tailnet`, a public ingress with `auth: none`, and an `auth` the provider does not
+assert. An ingress also lets a deployment that names no provider listen on `loopback`. The
+external URL lives here and nowhere in source; `deploy.list` and `deploy.get` carry the block
+on every transport and `/ui/deployments` draws it from the same answer.
 
 **A provider is optional, and only a known one.** Absent, nobody hosts the deployment: the
 GHCR image built from `deploy/Dockerfile` is published and run by nobody. Named, it is one

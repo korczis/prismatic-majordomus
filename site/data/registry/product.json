@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
-  "fingerprint": "fcfe322daa4f8b0df636ee489844ffe45249b921b68b59ed111794bc3061db23",
+  "fingerprint": "1598a0b388772fa0167375fc788aef315e0b57f55119fce5c336c84f5c761bde",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7630,7 +7630,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 175
+          "objects": 176
         },
         {
           "name": "knowledge",
@@ -7911,11 +7911,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 798,
+        "mcp_resources": 799,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 795,
+        "objects": 796,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17874,7 +17874,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (175)",
+        "title": "adr (176)",
         "features": [
           "knowledge"
         ]
@@ -19039,19 +19039,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4361,
+    "capabilities": 4362,
     "builtin": 240,
-    "declarative": 4121,
+    "declarative": 4122,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4179,
+    "mcp_resources": 4180,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4121,
+    "objects": 4122,
     "by_kind": {
-      "adr": 175,
+      "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,

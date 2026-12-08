@@ -55,6 +55,39 @@ pub fn summary_row(ctx: &Context, d: &Value) -> El {
         .child(el("td").child(state(d, "status")))
 }
 
+/// The ingresses a deployment declares (I3196): each external URL leading out, with who can
+/// reach it, the proxy that carries callers, what the edge proves and the loopback door the
+/// proxy connects to. `none` when the deployment is reached at its listen address alone. The
+/// same values `deploy.list` answers on every transport, read from its answer.
+fn ingress(d: &Value) -> El {
+    let declared = d
+        .pointer("/listen/ingress")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    if declared.is_empty() {
+        return none();
+    }
+    declared
+        .iter()
+        .fold(el("div").class("mj-ui-stack"), |cell, i| {
+            // `origin_port` is required by the contract, so every ingress has a door
+            let door = format!("127.0.0.1:{}", i["origin_port"]);
+            cell.child(
+                el("div")
+                    .child(el("span").class("mj-ui-mono").text(value(i, "name")))
+                    .child(el("span").text(" "))
+                    .child(outside_field(i, "external_url", &text(i, "external_url")))
+                    .child(el("span").class("mj-ui-dim").text(format!(
+                        " {} via {}, edge auth {}, door {door}; every caller through it is remote",
+                        value(i, "visibility"),
+                        value(i, "provider"),
+                        value(i, "auth"),
+                    ))),
+            )
+        })
+}
+
 /// The route of the delivery panel.
 pub const DELIVERY_PANEL: &str = "/ui/panels/delivery";
 
@@ -229,11 +262,13 @@ pub fn screen(ctx: &Context) -> View {
         let rows = list(deployments, "/deployments")
             .iter()
             .map(|d| {
-                summary_row(ctx, d).attr("id", format!("deployment-{}", anchor(&text(d, "id"))))
+                summary_row(ctx, d)
+                    .attr("id", format!("deployment-{}", anchor(&text(d, "id"))))
+                    .child(el("td").child(ingress(d)))
             })
             .collect::<Vec<_>>();
         table(
-            &["Deployment", "Application", "State"],
+            &["Deployment", "Application", "State", "Ingress"],
             rows,
             "No deployment is declared.",
         )
@@ -590,6 +625,54 @@ pub(crate) mod tests {
             html.contains(&format!("data-panel-src=\"{DELIVERY_PANEL}\"")),
             "the slow report is a panel of its own: {html}"
         );
+    }
+
+    /// A deployment's ingress is drawn from `deploy.list`'s own answer: its external URL as a
+    /// link out, who reaches it through what, the edge's proof and the loopback door; a
+    /// deployment without one says `none` (I3196).
+    #[test]
+    fn a_declared_ingress_is_drawn_and_its_absence_is_said() {
+        let repo = furnished();
+        let original =
+            std::fs::read_to_string(repo.root().join(".ai/repo/deployments/majordomus.yaml"))
+                .expect("the deployment");
+        let hub = original
+            .replace("id: majordomus\n", "id: hub\n")
+            .replace(
+                "  interface: all\n",
+                "  interface: all\n  ingress:\n    - name: tailnet\n      provider: tailscale_serve\n      external_url: https://hub.example.invalid\n      visibility: tailnet\n      auth: tailnet_identity\n      origin_port: 8792\n",
+            );
+        assert_ne!(hub, original, "the fixture must have changed");
+        std::fs::write(repo.root().join(".ai/repo/deployments/hub.yaml"), hub).expect("written");
+        let ctx = repo.context().expect("a context");
+        let html = screen(&ctx).main.render();
+        assert!(html.contains(">Ingress<"), "{html}");
+        assert!(
+            html.contains("href=\"https://hub.example.invalid\""),
+            "the external URL leads out: {html}"
+        );
+        assert!(
+            html.contains(
+                "tailnet via tailscale_serve, edge auth tailnet_identity, door 127.0.0.1:8792"
+            ),
+            "{html}"
+        );
+        let row = |id: &str| {
+            let at = html
+                .find(&format!("id=\"deployment-{id}\""))
+                .expect("a row");
+            html[at..]
+                .split("</tr>")
+                .next()
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            row("majordomus").contains(">none<"),
+            "{}",
+            row("majordomus")
+        );
+        assert!(!row("majordomus").contains("hub.example.invalid"));
     }
 
     /// The panel route asks the report itself; a repository with no public address says

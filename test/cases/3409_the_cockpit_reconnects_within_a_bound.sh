@@ -9,7 +9,9 @@
 mj_runs node || {
   [ -z "${CI:-}" ] || { echo "    node is required on CI: the reconnection suite cannot run ($(mj_runs_why node))"; exit 1; }
   skip "$(mj_runs_why node)"; }
-out="$(cd "$ROOT" && node --test scripts/lib/cockpit-socket.test.mjs 2>&1)" \
+# The reporter is named, not defaulted: the lines read below are TAP's, which `node --test`
+# printed by default off a terminal only up to Node 22; Node 23 and later default to `spec`.
+out="$(cd "$ROOT" && node --test --test-reporter=tap scripts/lib/cockpit-socket.test.mjs 2>&1)" \
   || { printf '%s\n' "$out" | grep -E '^not ok|# (pass|fail)|Error|expected|actual' | head -40; exit 1; }
 printf '%s\n' "$out" | grep -qE '^# fail 0$' || { printf '%s\n' "$out" | tail -20; exit 1; }
 pass="$(printf '%s\n' "$out" | sed -n 's/^# pass \([0-9]*\)$/\1/p')"

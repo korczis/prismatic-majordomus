@@ -27,6 +27,9 @@ pub(crate) const STOP_PEER_GRACE: Duration = Duration::from_secs(2);
 /// A running shared server.
 pub struct SharedServer {
     running: Running,
+    /// The loopback doors of the deployment's ingresses, each judging every request a remote
+    /// caller (ADR 0249); none for a server no deployment declared.
+    doors: Vec<Running>,
     endpoint: Arc<McpEndpoint>,
     lease: Lease,
     /// Set by [`SharedServer::stop`]; the reader thread ends at its next tick.
@@ -42,6 +45,16 @@ pub struct SharedServer {
     /// The repository as this server reads it, for what the idle timer asks of its current
     /// context: the executions it is running and the board of its peers (I4007).
     live: Arc<crate::live::Live>,
+}
+
+/// What a deployment object declared for the server: the file that said so, and the ingresses
+/// whose loopback doors the server binds beside its listen address (I3196, ADR 0249).
+#[derive(Debug, Clone, Copy)]
+pub struct Declared<'a> {
+    /// The repository-relative file of the deployment object.
+    pub source: &'a str,
+    /// Its `listen.ingress`, in the order it declares them.
+    pub ingress: &'a [crate::deploy::Ingress],
 }
 
 /// How a hosted hub differs from a checkout's server on the mesh (ADR 0220 decisions 2
@@ -264,7 +277,7 @@ impl SharedServer {
         host: &str,
         port: u16,
         fallback: bool,
-        declared_by: Option<&str>,
+        declared: Option<Declared<'_>>,
         lease: Lease,
         share_dir: Option<&std::path::Path>,
         hosting: &MeshHosting,
@@ -273,8 +286,8 @@ impl SharedServer {
         // object declared this address (bind it, say which object said so), the port is a
         // convenience (take a free one when it is taken), or the port is what was asked
         // for (bind it or fail).
-        let bound = match declared_by {
-            Some(source) => server::bind_declared(host, port, source)?,
+        let bound = match declared {
+            Some(d) => server::bind_declared(host, port, d.source)?,
             None if fallback => server::bind_or_fallback(host, port)?,
             None => server::bind(host, port)?,
         };
@@ -294,12 +307,25 @@ impl SharedServer {
         // what it serves is read off the resolution, so this line cannot name a route the
         // process does not have or miss one it does
         let surfaces = router.served()?.summary(&url);
+        // a declared ingress nobody serves would be a door in the object and a wall on the
+        // machine: each is bound before the URL is published, or the start fails
+        let doors = declared
+            .map_or(&[][..], |d| d.ingress)
+            .iter()
+            .map(server::bind_ingress)
+            .collect::<Result<Vec<_>>>()
+            .inspect_err(|_| ctx_for_mesh.mesh.stop())?;
+        let door_router = router.clone();
         // A published URL must already answer. Publishing before mesh activation and
         // surface resolution lets direnv probe a bound socket with no request workers,
         // report a failed server, and reload before anything can answer it.
         let running = start_published(bound, router, || lease.publish(&url)).inspect_err(|_| {
             ctx_for_mesh.mesh.stop();
         })?;
+        let doors: Vec<Running> = doors
+            .into_iter()
+            .map(|door| door.start(door_router.clone()))
+            .collect();
         // The server's own reader: every REAP_INTERVAL it forgets the HTTP sessions that
         // stopped pinging — on every path, not only while the owner waits for peers to
         // leave, so that a dead peer never stays `attached` on the board — and it checks
@@ -381,6 +407,7 @@ impl SharedServer {
         crate::lease::answer_stop_requests();
         Ok(SharedServer {
             running,
+            doors,
             endpoint,
             lease,
             stopping,
@@ -502,6 +529,9 @@ impl SharedServer {
         self.stopping.store(true, Ordering::SeqCst);
         self.endpoint.close_all();
         self.running.stop();
+        for door in self.doors {
+            door.stop();
+        }
         self.lease.release();
         self.mesh.stop();
         tracing::info!("shared server stopped");

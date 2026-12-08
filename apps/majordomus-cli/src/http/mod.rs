@@ -9,6 +9,7 @@
 pub mod deadline;
 pub mod events;
 pub(crate) mod follow;
+pub mod ingress;
 pub mod mcp;
 pub mod openapi;
 pub mod router;
