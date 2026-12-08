@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5b73f71f6dab4de202d1a7cc1a66e31f757b32276d56aeb7d9c2f383605c573a",
+  "source_hash": "9284437f253cf7a72f5bd1344a6b796e6e33af13bb31b863d352e162b5cfed33",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -974,6 +974,9 @@
     "test/cases/48_roadmap_graph.sh",
     "test/cases/490_rustdoc_new_module.sh",
     "test/cases/491_the_mesh_is_on_here.sh",
+    "test/cases/4924_derive_preserves_empty_release_args_under_bash_3_2.sh",
+    "test/cases/4925_nested_usecase_uses_tool_test_helpers.sh",
+    "test/cases/4928_derive_check_preserves_empty_release_args_under_bash_3_2.sh",
     "test/cases/492_rustdoc_module_links.sh",
     "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
     "test/cases/4942_a_heading_is_named_by_its_text.sh",
