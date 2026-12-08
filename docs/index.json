@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "e955bb3f96f102f0b41ca15eae1641f8312438d7",
+  "commit": "770c431f7d268fecc479cdf73a3b48da1b630ee4",
   "source_version": "1.5.0",
-  "registry_fingerprint": "c36fc668f534e636274c73fd94634ea865138eb49fb9279d1e0636e311f6f66b"
+  "registry_fingerprint": "52df1c3251baee5e3b08eaa4d0f4ae579e6976237f723293a74fe6b274394793"
  },
  "counts": {
-  "pages": 7040,
-  "capabilities": 4362,
+  "pages": 7042,
+  "capabilities": 4363,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4180,
+  "mcp_resources": 4181,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1468
+   "count": 1469
   },
   {
    "kind": "knowledge",
@@ -17349,6 +17349,12 @@
    "route": "/cs/plan/i5053/",
    "title": "I5053 — The homepage tells the mesh story that v1.4.0 and v1.5.0 shipped",
    "description": "Add one declared homepage section, mesh, that says in the site's plain voice what the mesh gives a team: every machine one mesh out of the box, a hub to meet at, and a release followed only after its provenance checks out, and links the stable feature and the documentation pages.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5056/",
+   "title": "I5056 — A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+   "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36282,6 +36288,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5056/",
+   "title": "I5056 — A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+   "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5057/",
    "title": "I5057 — Telemetry is journaled once by its producer, and every dashboard reads it in constant time",
    "description": "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read.",
@@ -40493,7 +40505,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit e955bb3f96f102f0b41ca15eae1641f8312438d7: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 770c431f7d268fecc479cdf73a3b48da1b630ee4: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
