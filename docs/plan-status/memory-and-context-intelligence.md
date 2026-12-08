@@ -37,4 +37,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4987` | shares lib/knowledge.sh with I5019; they may not run concurrently |
-| WARN | `scope_conflict` | `I4987` | shares docs/MEMORY-BENCHMARK.md with I5078; they may not run concurrently |

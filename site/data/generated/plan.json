@@ -93984,7 +93984,7 @@
       "dependents": [],
       "scope": [
         "scripts/github-sync",
-        "test/cases",
+        "test/cases/5077_an_absence_is_dated_per_record.sh",
         "docs/claims/github-projection.md",
         ".ai/repo/project/issues/I5077.yaml"
       ],
@@ -94043,10 +94043,10 @@
         "scripts/lib/explore-tables.mjs",
         "scripts/lib/browser.mjs",
         "scripts/lib/interaction-specs",
-        "test/cases",
-        ".ai/repo/rules/project",
-        ".ai/repo/adrs",
-        "docs",
+        "test/cases/5065_the_explorer_queries_every_dataset.sh",
+        ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md",
+        ".ai/repo/adrs/0248-analytics-run-in-the-browser-over-derived-data.md",
+        "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "README.md",
         ".ai/repo/project/issues/I5078.yaml"
       ],
@@ -103844,7 +103844,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1980",
-      "message": "shares docs/INSTALL.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -105410,7 +105410,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1990",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -106736,7 +106736,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1997",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -108494,7 +108494,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1999",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -109766,7 +109766,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2059",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -110984,13 +110984,13 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2115",
-      "message": "shares test/cases/95_executable_reference.sh with I5077; they may not run concurrently"
+      "message": "shares test/cases with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2115",
-      "message": "shares test/cases/95_executable_reference.sh with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -113588,7 +113588,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2350",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -114116,12 +114116,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2374",
-      "message": "shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2374",
       "message": "shares scripts/site-build with I5078; they may not run concurrently"
     },
     {
@@ -114435,12 +114429,6 @@
       "code": "scope_conflict",
       "subject": "I2521",
       "message": "shares .ai/repo/benchmarks with I4987; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2521",
-      "message": "shares docs/PERFORMANCE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -114871,12 +114859,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I2661",
-      "message": "shares docs/PAGES_STATUS.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I2662",
       "message": "shares .github/workflows/pages.yml with I2842; they may not run concurrently"
     },
@@ -115161,12 +115143,6 @@
       "code": "scope_conflict",
       "subject": "I2662",
       "message": "shares .github/workflows/validate.yml with I5074; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2662",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -117752,7 +117728,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2714",
-      "message": "shares docs/DEVELOPMENT_RUNTIME.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -119654,7 +119630,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2826",
-      "message": "shares docs/RELEASE.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -119835,12 +119811,6 @@
       "code": "scope_conflict",
       "subject": "I2840",
       "message": "shares apps/majordomus-cli/src/http/mcp.rs with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2840",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -121059,12 +121029,6 @@
       "code": "scope_conflict",
       "subject": "I2874",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2874",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -122798,7 +122762,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2901",
-      "message": "shares test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh with I5078; they may not run concurrently"
+      "message": "shares .ai/repo/project with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -146456,13 +146420,13 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3004",
-      "message": "shares test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh with I5077; they may not run concurrently"
+      "message": "shares .ai/repo/project with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3004",
-      "message": "shares test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh with I5078; they may not run concurrently"
+      "message": "shares .ai/repo/project with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -148658,18 +148622,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3040",
-      "message": "shares test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3040",
-      "message": "shares test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3040",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -149083,12 +149035,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3083",
-      "message": "shares .ai/repo/adrs/0021-the-branch-to-worktree-topology-is-derived-from-git-identity-and-enfor.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3087",
       "message": "shares docs/EVIDENCE.md with I3116; they may not run concurrently"
     },
@@ -149293,12 +149239,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3087",
-      "message": "shares .ai/repo/rules/project/never-reported-is-not-green.v1.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3089",
       "message": "shares .ai/repo/automation/README.md with I3155; they may not run concurrently"
     },
@@ -149331,12 +149271,6 @@
       "code": "scope_conflict",
       "subject": "I3089",
       "message": "shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I4500; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3089",
-      "message": "shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -149539,18 +149473,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3110",
-      "message": "shares test/cases/125_rule_proof.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3110",
-      "message": "shares test/cases/125_rule_proof.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3113",
       "message": "shares docs/CLAIMS.yaml with I3118; they may not run concurrently"
     },
@@ -149653,12 +149575,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3113",
-      "message": "shares docs/INTEGRATION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3115",
       "message": "shares scripts/generate-site-data with I3116; they may not run concurrently"
     },
@@ -149745,12 +149661,6 @@
       "code": "scope_conflict",
       "subject": "I3115",
       "message": "shares scripts/generate-site-data with I4862; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3115",
-      "message": "shares docs/DOCTRINE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -150067,18 +149977,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3116",
-      "message": "shares test/cases/10_site_data.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3116",
-      "message": "shares docs/EVIDENCE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3117",
       "message": "shares .ai/repo/project/intents with I3119; they may not run concurrently"
     },
@@ -150297,12 +150195,6 @@
       "code": "scope_conflict",
       "subject": "I3118",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3118",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -150535,12 +150427,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3120",
-      "message": "shares docs/COVERAGE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3121",
       "message": "shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently"
     },
@@ -150763,18 +150649,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3123",
-      "message": "shares test/cases/06_finish.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3123",
-      "message": "shares test/cases/06_finish.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3126",
       "message": "shares apps/majordomus-cli/src/economics with I3298; they may not run concurrently"
     },
@@ -150801,12 +150675,6 @@
       "code": "scope_conflict",
       "subject": "I3126",
       "message": "shares apps/majordomus-cli/src/economics with I4976; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3126",
-      "message": "shares docs/ECONOMICS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -150885,12 +150753,6 @@
       "code": "scope_conflict",
       "subject": "I3137",
       "message": "shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3137",
-      "message": "shares docs/CONCEPTS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -151111,18 +150973,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3155",
-      "message": "shares test/cases/365_new_shell_is_refused.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3155",
-      "message": "shares docs/SHELL.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3156",
       "message": "shares bin/majordomus with I4254; they may not run concurrently"
     },
@@ -151161,12 +151011,6 @@
       "code": "scope_conflict",
       "subject": "I3156",
       "message": "shares bin/majordomus with I4741; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3156",
-      "message": "shares docs/COMMANDS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -151269,18 +151113,6 @@
       "code": "scope_conflict",
       "subject": "I3160",
       "message": "shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3160",
-      "message": "shares test/cases/821_a_session_moves_between_machines.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3160",
-      "message": "shares test/cases/821_a_session_moves_between_machines.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -151539,12 +151371,6 @@
       "code": "scope_conflict",
       "subject": "I3162",
       "message": "shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3162",
-      "message": "shares docs/KNOWLEDGE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -151951,18 +151777,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3163",
-      "message": "shares test/cases/710_briefing_names_the_candidates.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3163",
-      "message": "shares .ai/repo/adrs/0183-evolution-is-scheduled-at-the-episode-boundary-and-carried-out-b.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3166",
       "message": "shares apps/majordomus-cli/src/devcontext with I3172; they may not run concurrently"
     },
@@ -152091,12 +151905,6 @@
       "code": "scope_conflict",
       "subject": "I3166",
       "message": "shares lib/knowledge.sh with I5019; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3166",
-      "message": "shares docs/KNOWLEDGE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -152301,18 +152109,6 @@
       "code": "scope_conflict",
       "subject": "I3167",
       "message": "shares share/allow with I5022; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3167",
-      "message": "shares test/cases/340_a_brief_is_kept_as_received.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3167",
-      "message": "shares docs/SCHEMAS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -152558,12 +152354,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3174",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3174",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -152738,12 +152528,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3175",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3175",
       "message": "shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently"
     },
     {
@@ -152905,12 +152689,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3214",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3215",
       "message": "shares .ai/repo/project/issues/I1016.yaml with I3246; they may not run concurrently"
     },
@@ -152953,12 +152731,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3215",
-      "message": "shares docs/UI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3218",
       "message": "shares docs/MONITOR.md with I3774; they may not run concurrently"
     },
@@ -152997,12 +152769,6 @@
       "code": "scope_conflict",
       "subject": "I3218",
       "message": "shares docs/MONITOR.md with I4892; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3218",
-      "message": "shares docs/MONITOR.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -153075,12 +152841,6 @@
       "code": "scope_conflict",
       "subject": "I3219",
       "message": "shares apps/majordomus-cli/src/ui/observatory.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3219",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -153207,12 +152967,6 @@
       "code": "scope_conflict",
       "subject": "I3226",
       "message": "shares apps/majordomus-cli/src/ui/source.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3226",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -153387,18 +153141,6 @@
       "code": "scope_conflict",
       "subject": "I3241",
       "message": "shares .github/workflows/validate.yml with I5074; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3241",
-      "message": "shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3241",
-      "message": "shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -154610,7 +154352,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3246",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
+      "message": "shares .ai/repo/project/issues with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -154801,12 +154543,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3255",
-      "message": "shares docs/EVIDENCE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3258",
       "message": "shares share/schemas/majordomus/intent with I3280; they may not run concurrently"
     },
@@ -154887,12 +154623,6 @@
       "code": "scope_conflict",
       "subject": "I3258",
       "message": "shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3258",
-      "message": "shares docs/CONCEPTS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -155185,18 +154915,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3280",
-      "message": "shares test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3280",
-      "message": "shares test/cases/388_an_intent_is_realised_across_providers_and_held_to_reality.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3288",
       "message": "shares apps/majordomus-cli/src/economics/usage.rs with I3292; they may not run concurrently"
     },
@@ -155367,12 +155085,6 @@
       "code": "scope_conflict",
       "subject": "I3298",
       "message": "shares apps/majordomus-cli/src/economics with I4976; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3298",
-      "message": "shares docs/ECONOMICS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -155593,18 +155305,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3299",
-      "message": "shares test/cases/83_doctor_budget.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3299",
-      "message": "shares docs/generated/benchmarks.json with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3303",
       "message": "shares lib/capture.sh with I3378; they may not run concurrently"
     },
@@ -155737,18 +155437,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3304",
-      "message": "shares test/cases/29_prompt_capture.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3304",
-      "message": "shares test/cases/29_prompt_capture.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3307",
       "message": "shares test/cases/940_mcp_says_nothing_its_capability_does_not.sh with I3318; they may not run concurrently"
     },
@@ -155841,18 +155529,6 @@
       "code": "scope_conflict",
       "subject": "I3307",
       "message": "shares apps/majordomus-cli/src/mcp with I4849; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3307",
-      "message": "shares test/cases/940_mcp_says_nothing_its_capability_does_not.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3307",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -156003,18 +155679,6 @@
       "code": "scope_conflict",
       "subject": "I3309",
       "message": "shares lib/finish.sh with I4849; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3309",
-      "message": "shares test/cases/16_profiles.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3309",
-      "message": "shares test/cases/16_profiles.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -156235,12 +155899,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3310",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3312",
       "message": "shares lib/adr.sh with I3974; they may not run concurrently"
     },
@@ -156303,12 +155961,6 @@
       "code": "scope_conflict",
       "subject": "I3312",
       "message": "shares apps/majordomus-cli/src/metadata with I4676; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3312",
-      "message": "shares .ai/repo/adrs/README.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -156397,12 +156049,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3315",
-      "message": "shares docs/DISTRIBUTION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3316",
       "message": "shares docs/WORKTREES.md with I3836; they may not run concurrently"
     },
@@ -156447,12 +156093,6 @@
       "code": "scope_conflict",
       "subject": "I3316",
       "message": "shares docs/WORKTREES.md with I5076; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3316",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -156567,12 +156207,6 @@
       "code": "scope_conflict",
       "subject": "I3317",
       "message": "shares docs/generated/openapi.json with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3317",
-      "message": "shares docs/generated/openapi.json with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -157616,7 +157250,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3318",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -157725,12 +157359,6 @@
       "code": "scope_conflict",
       "subject": "I3319",
       "message": "shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3319",
-      "message": "shares .ai/repo/adrs/0017-an-episode-that-opens-is-handed-what-the-last-one-left.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -158019,12 +157647,6 @@
       "code": "scope_conflict",
       "subject": "I3322",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3322",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -159487,18 +159109,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3400",
-      "message": "shares test/cases/391_skills_are_proven_capabilities.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3400",
-      "message": "shares test/cases/391_skills_are_proven_capabilities.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3440",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I3447; they may not run concurrently"
     },
@@ -159823,12 +159433,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3442",
-      "message": "shares docs/PERFORMANCE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3443",
       "message": "shares apps/majordomus-cli/src/capability/builtin/product.rs with I3607; they may not run concurrently"
     },
@@ -159951,12 +159555,6 @@
       "code": "scope_conflict",
       "subject": "I3443",
       "message": "shares apps/majordomus-cli/src/ui/roadmap.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3443",
-      "message": "shares docs/generated/capabilities.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -160148,12 +159746,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3444",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3444",
       "message": "shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently"
     },
     {
@@ -160215,12 +159807,6 @@
       "code": "scope_conflict",
       "subject": "I3447",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3447",
-      "message": "shares test/cases/3720_no_two_published_paths_differ_only_in_case.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -161240,7 +160826,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3448",
-      "message": "shares docs/RELEASE.md with I5078; they may not run concurrently"
+      "message": "shares test/cases with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -161403,12 +160989,6 @@
       "code": "scope_conflict",
       "subject": "I3606",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3606",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -162674,12 +162254,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3608",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3608",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -162757,18 +162331,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3750",
-      "message": "shares test/cases/3723_the_graph_text_reads_each_edge_its_way.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3750",
-      "message": "shares test/cases/3723_the_graph_text_reads_each_edge_its_way.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3751",
       "message": "shares site/i18n/cs/memory with I3753; they may not run concurrently"
     },
@@ -162807,18 +162369,6 @@
       "code": "scope_conflict",
       "subject": "I3751",
       "message": "shares site/templates/roadmap.html with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3751",
-      "message": "shares test/cases/3724_the_roadmap_says_what_the_plan_holds.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3751",
-      "message": "shares test/cases/3724_the_roadmap_says_what_the_plan_holds.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -162877,18 +162427,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3752",
-      "message": "shares test/cases/3725_the_ui_is_one_of_the_surfaces.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3752",
-      "message": "shares docs/generated/graph.json with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3753",
       "message": "shares site/i18n/cs/memory with I3757; they may not run concurrently"
     },
@@ -162897,18 +162435,6 @@
       "code": "scope_conflict",
       "subject": "I3753",
       "message": "shares site/i18n/cs/memory with I3810; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3753",
-      "message": "shares test/cases/3726_the_czech_copy_says_it_right.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3753",
-      "message": "shares test/cases/3726_the_czech_copy_says_it_right.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -162963,18 +162489,6 @@
       "code": "scope_conflict",
       "subject": "I3756",
       "message": "shares apps/majordomus-cli/src/ui/roadmap.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3756",
-      "message": "shares test/cases/3729_a_snapshot_explains_what_it_cannot_read.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3756",
-      "message": "shares test/cases/3729_a_snapshot_explains_what_it_cannot_read.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163231,18 +162745,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3757",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3757",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3759",
       "message": "shares scripts/ci/homepage-check with I3760; they may not run concurrently"
     },
@@ -163287,12 +162789,6 @@
       "code": "scope_conflict",
       "subject": "I3759",
       "message": "shares site/templates/index.html with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3759",
-      "message": "shares test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163347,12 +162843,6 @@
       "code": "scope_conflict",
       "subject": "I3760",
       "message": "shares site/templates/partials/evidence-chain.html with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3760",
-      "message": "shares test/cases/3733_each_figure_links_to_the_page_that_counts_it.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163563,18 +163053,6 @@
       "code": "scope_conflict",
       "subject": "I3762",
       "message": "shares docs/generated with I5059; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3762",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3762",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163795,18 +163273,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3763",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3763",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3764",
       "message": "shares site/templates/index.html with I3765; they may not run concurrently"
     },
@@ -163856,12 +163322,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3764",
-      "message": "shares test/cases/3737_the_plan_card_says_what_each_status_means.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3764",
       "message": "shares site/templates/index.html with I5078; they may not run concurrently"
     },
     {
@@ -163899,12 +163359,6 @@
       "code": "scope_conflict",
       "subject": "I3765",
       "message": "shares site/templates/index.html with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3765",
-      "message": "shares test/cases/3738_the_provider_figure_says_what_it_counts.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163952,12 +163406,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3766",
-      "message": "shares test/cases/3739_the_install_section_links_each_page_once.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3766",
       "message": "shares site/templates/index.html with I5078; they may not run concurrently"
     },
     {
@@ -163971,18 +163419,6 @@
       "code": "scope_conflict",
       "subject": "I3767",
       "message": "shares apps/majordomus-cli/src/ui/navbar.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3767",
-      "message": "shares test/cases/3740_the_ui_language_switch_keeps_the_page.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3767",
-      "message": "shares .ai/repo/rules/project/the-ui-wears-the-sites-navbar.v1.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164162,18 +163598,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3770",
-      "message": "shares test/cases/3743_a_retired_server_names_the_lease_holder.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3770",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3770",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -164342,18 +163766,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3771",
-      "message": "shares test/cases/3744_a_claim_scope_that_is_not_a_path_is_refused.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3771",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3771",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -164487,18 +163899,6 @@
       "code": "scope_conflict",
       "subject": "I3772",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3772",
-      "message": "shares test/cases/3745_mesh_link_sync_failures_are_counted.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3772",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164702,18 +164102,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3774",
-      "message": "shares test/cases/3750_every_completed_step_is_announced_on_the_mesh.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3774",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3774",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -164733,18 +164121,6 @@
       "code": "scope_conflict",
       "subject": "I3775",
       "message": "shares scripts/ci/derived-attributes-check with I4812; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3775",
-      "message": "shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3775",
-      "message": "shares test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164805,12 +164181,6 @@
       "code": "scope_conflict",
       "subject": "I3795",
       "message": "shares scripts/lib/ui-audit.mjs with I4853; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3795",
-      "message": "shares docs/DESIGN_SYSTEM.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164889,12 +164259,6 @@
       "code": "scope_conflict",
       "subject": "I3799",
       "message": "shares scripts/pages with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3799",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165134,12 +164498,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3810",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3810",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -165356,12 +164714,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3835",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3835",
       "message": "shares apps/majordomus-cli/src/mesh with I5090; they may not run concurrently"
     },
     {
@@ -165429,12 +164781,6 @@
       "code": "scope_conflict",
       "subject": "I3836",
       "message": "shares docs/WORKTREES.md with I5076; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3836",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165692,12 +165038,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3841",
-      "message": "shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3841",
       "message": "shares scripts/site-check with I5078; they may not run concurrently"
     },
     {
@@ -165717,12 +165057,6 @@
       "code": "scope_conflict",
       "subject": "I3861",
       "message": "shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4500; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3861",
-      "message": "shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165781,12 +165115,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3910",
-      "message": "shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3911",
       "message": "shares docs/INTEGRATION.md with I4333; they may not run concurrently"
     },
@@ -165813,12 +165141,6 @@
       "code": "scope_conflict",
       "subject": "I3911",
       "message": "shares apps/majordomus-cli/src/integration/drain.rs with I4754; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3911",
-      "message": "shares docs/INTEGRATION.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165913,18 +165235,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3930",
-      "message": "shares test/cases/721_the_suite_shards_are_the_whole_suite.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3930",
-      "message": "shares test/cases/721_the_suite_shards_are_the_whole_suite.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3932",
       "message": "shares .github/workflows/validate.yml with I3940; they may not run concurrently"
     },
@@ -165975,12 +165285,6 @@
       "code": "scope_conflict",
       "subject": "I3934",
       "message": "shares docs/CI.md with I4862; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3934",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -166057,30 +165361,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3937",
-      "message": "shares test/cases/94_ci_plan.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3937",
-      "message": "shares test/cases/94_ci_plan.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3938",
-      "message": "shares test/cases/486_rustdoc_composition.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3938",
-      "message": "shares test/cases/486_rustdoc_composition.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3940",
       "message": "shares .github/workflows/validate.yml with I4353; they may not run concurrently"
     },
@@ -166149,18 +165429,6 @@
       "code": "scope_conflict",
       "subject": "I3941",
       "message": "shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3942",
-      "message": "shares test/cases/10_site_data.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3942",
-      "message": "shares test/cases/10_site_data.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -166261,18 +165529,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3973",
-      "message": "shares test/cases/274_commit_policy.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3973",
-      "message": "shares test/cases/274_commit_policy.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3974",
       "message": "shares .ai/repo/project/issues/I3974.yaml with I4337; they may not run concurrently"
     },
@@ -166299,18 +165555,6 @@
       "code": "scope_conflict",
       "subject": "I3974",
       "message": "shares scripts/ci/collision-gate with I4812; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3974",
-      "message": "shares test/cases/99_adr.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3974",
-      "message": "shares test/cases/99_adr.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -166694,18 +165938,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4002",
-      "message": "shares test/cases/4002_a_worktree_is_created_by_one_capability.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4002",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4002",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -167066,18 +166298,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4006",
-      "message": "shares test/cases/4006_machine_slot_shares_heavy_work.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4006",
-      "message": "shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4006",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -167115,18 +166335,6 @@
       "code": "scope_conflict",
       "subject": "I4007",
       "message": "shares apps/majordomus-cli/src/commands/serve.rs with I5059; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4007",
-      "message": "shares test/cases/4007_an_idle_serve_exits_by_itself.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4007",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -167287,12 +166495,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4254",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4255",
       "message": "shares docs/DOCTRINE.md with I4306; they may not run concurrently"
     },
@@ -167431,18 +166633,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4255",
-      "message": "shares test/cases/125_rule_proof.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4255",
-      "message": "shares test/cases/125_rule_proof.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4256",
       "message": "shares lib/skills.sh with I4468; they may not run concurrently"
     },
@@ -167469,18 +166659,6 @@
       "code": "scope_conflict",
       "subject": "I4256",
       "message": "shares apps/majordomus-cli/src/skill/mod.rs with I5020; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4256",
-      "message": "shares test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4256",
-      "message": "shares test/cases/4256_a_skill_is_proved_where_the_adopter_tests.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -167583,18 +166761,6 @@
       "code": "scope_conflict",
       "subject": "I4259",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4259",
-      "message": "shares test/cases/4259_a_wrapped_value_is_named.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4259",
-      "message": "shares test/cases/4259_a_wrapped_value_is_named.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -167773,18 +166939,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4262",
-      "message": "shares test/cases/4262_an_adopter_commit_is_judged.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4262",
-      "message": "shares docs/COMMIT.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4263",
       "message": "shares docs/SCHEMAS.md with I4267; they may not run concurrently"
     },
@@ -167851,18 +167005,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4263",
-      "message": "shares test/cases/4263_a_document_region_is_a_projection.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4263",
-      "message": "shares docs/SCHEMAS.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4267",
       "message": "shares docs/SCHEMAS.md with I4306; they may not run concurrently"
     },
@@ -167901,18 +167043,6 @@
       "code": "scope_conflict",
       "subject": "I4267",
       "message": "shares docs/SCHEMAS.md with I4792; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4267",
-      "message": "shares test/cases/4267_a_static_site_is_a_deployment.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4267",
-      "message": "shares docs/SCHEMAS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168009,18 +167139,6 @@
       "code": "scope_conflict",
       "subject": "I4291",
       "message": "shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4291",
-      "message": "shares test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4291",
-      "message": "shares test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168446,7 +167564,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4306",
-      "message": "shares .ai/repo/rules/project/a-personal-layer-changes-nothing-shared.v1.md with I5078; they may not run concurrently"
+      "message": "shares docs/GITHUB_PAGES_ARCHITECTURE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168499,12 +167617,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4309",
-      "message": "shares .ai/repo/rules/project/review-findings-are-tracked.v1.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4316",
       "message": "shares scripts/ci/design-check with I4468; they may not run concurrently"
     },
@@ -168525,12 +167637,6 @@
       "code": "scope_conflict",
       "subject": "I4316",
       "message": "shares scripts/ci/design-check with I4812; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4316",
-      "message": "shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168621,18 +167727,6 @@
       "code": "scope_conflict",
       "subject": "I4321",
       "message": "shares docs/PLANNING.md with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4321",
-      "message": "shares test/cases/386_a_plan_is_held_to_its_intent.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4321",
-      "message": "shares test/cases/386_a_plan_is_held_to_its_intent.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168789,18 +167883,6 @@
       "code": "scope_conflict",
       "subject": "I4322",
       "message": "shares docs/PLANNING.md with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4322",
-      "message": "shares test/cases/4322_one_discovery_rule_for_the_project_model.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4322",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -168968,18 +168050,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4323",
-      "message": "shares test/cases/4323_a_full_disk_is_one_finding.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4323",
-      "message": "shares docs/MCP.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4323",
       "message": "shares docs/MCP.md with I5089; they may not run concurrently"
     },
     {
@@ -169011,18 +168081,6 @@
       "code": "scope_conflict",
       "subject": "I4325",
       "message": "shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4325",
-      "message": "shares test/cases/4325_node_test_and_playwright_are_runners.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4325",
-      "message": "shares docs/EVIDENCE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -169364,12 +168422,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4327",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4327",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -169615,18 +168667,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4329",
-      "message": "shares test/cases/4329_one_issue_shape_and_a_findable_run.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4329",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4330",
       "message": "shares apps/majordomus-cli/src/plan.rs with I4333; they may not run concurrently"
     },
@@ -169729,12 +168769,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4330",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4331",
       "message": "shares docs/ADOPTION.md with I4417; they may not run concurrently"
     },
@@ -169749,18 +168783,6 @@
       "code": "scope_conflict",
       "subject": "I4331",
       "message": "shares apps/majordomus-cli/src/cli/local.rs with I4849; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4331",
-      "message": "shares test/cases/4331_pack_build_output_is_ignored_or_refused.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4331",
-      "message": "shares docs/ADOPTION.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -169993,18 +169015,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4333",
-      "message": "shares test/cases/4333_one_landed_predicate_for_any_landing.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4333",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4336",
       "message": "shares share/schemas/majordomus/policy with I4413; they may not run concurrently"
     },
@@ -170209,18 +169219,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4336",
-      "message": "shares test/cases/4224_a_licensed_source_never_reaches_a_public_tree.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4336",
-      "message": "shares test/cases/4224_a_licensed_source_never_reaches_a_public_tree.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4337",
       "message": "shares .ai/repo/project/issues/I3974.yaml with I4357; they may not run concurrently"
     },
@@ -170247,18 +169245,6 @@
       "code": "scope_conflict",
       "subject": "I4337",
       "message": "shares docs/KNOWLEDGE.md with I4791; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4337",
-      "message": "shares test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4337",
-      "message": "shares test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170373,12 +169359,6 @@
       "code": "scope_conflict",
       "subject": "I4343",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4343",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170529,18 +169509,6 @@
       "code": "scope_conflict",
       "subject": "I4349",
       "message": "shares .github/workflows/validate.yml with I5074; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4349",
-      "message": "shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4349",
-      "message": "shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170839,32 +169807,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4357",
-      "message": "shares test/cases/560_a_case_number_names_one_case.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4357",
-      "message": "shares test/cases/560_a_case_number_names_one_case.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4362",
       "message": "shares lib/adr.sh with I4468; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4362",
-      "message": "shares test/cases/271_adr_allocation.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4362",
-      "message": "shares test/cases/271_adr_allocation.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170895,18 +169839,6 @@
       "code": "scope_conflict",
       "subject": "I4374",
       "message": "shares .githooks/pre-commit with I4965; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4374",
-      "message": "shares test/cases/4374_a_records_commit_reports_intent_validate.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4374",
-      "message": "shares test/cases/4374_a_records_commit_reports_intent_validate.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -170991,18 +169923,6 @@
       "code": "scope_conflict",
       "subject": "I4411",
       "message": "shares lib/check.sh with I5021; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4411",
-      "message": "shares test/cases/4411_finish_names_the_head_it_judged_and_counts_the_layers_paths.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4411",
-      "message": "shares docs/claims/finish-contract.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -171253,18 +170173,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4413",
-      "message": "shares test/cases/06_finish.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4413",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4415",
       "message": "shares lib/finish.sh with I4416; they may not run concurrently"
     },
@@ -171511,18 +170419,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4415",
-      "message": "shares test/cases/06_finish.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4415",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4416",
       "message": "shares lib/doctor.sh with I4418; they may not run concurrently"
     },
@@ -171751,18 +170647,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4416",
-      "message": "shares test/cases/130_lifecycle_survives_a_stale_task.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4416",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4417",
       "message": "shares apps/majordomus-cli/src/graph.rs with I4465; they may not run concurrently"
     },
@@ -171825,18 +170709,6 @@
       "code": "scope_conflict",
       "subject": "I4417",
       "message": "shares lib/knowledge.sh with I5019; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4417",
-      "message": "shares test/cases/4417_a_generated_knowledge_class_declares_its_generator.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4417",
-      "message": "shares docs/KNOWLEDGE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172075,18 +170947,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4418",
-      "message": "shares test/cases/3176_a_checkout_serves_the_current_trunk.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4418",
-      "message": "shares .ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4460",
       "message": "shares apps/majordomus-cli/src/capability/builtin/gates.rs with I4468; they may not run concurrently"
     },
@@ -172131,18 +170991,6 @@
       "code": "scope_conflict",
       "subject": "I4460",
       "message": "shares docs/CI.md with I4862; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4460",
-      "message": "shares test/cases/131_completion_gates.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4460",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172279,18 +171127,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4461",
-      "message": "shares test/cases/05_handover.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4461",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4462",
       "message": "shares docs/CLI.md with I4463; they may not run concurrently"
     },
@@ -172395,18 +171231,6 @@
       "code": "scope_conflict",
       "subject": "I4462",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4462",
-      "message": "shares test/cases/94_use_cases.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4462",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172551,18 +171375,6 @@
       "code": "scope_conflict",
       "subject": "I4463",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4463",
-      "message": "shares test/cases/4463_a_blocker_named_in_prose_is_a_dependency.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4463",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172759,18 +171571,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4464",
-      "message": "shares test/cases/4464_ready_work_names_the_build_it_needs.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4464",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4465",
       "message": "shares docs/CLI.md with I4467; they may not run concurrently"
     },
@@ -172875,18 +171675,6 @@
       "code": "scope_conflict",
       "subject": "I4465",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4465",
-      "message": "shares test/cases/18_doctrine_wiring.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4465",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -173036,18 +171824,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4466",
-      "message": "shares test/cases/4466_a_review_verdict_names_its_head_and_base.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4466",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4466",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -173151,18 +171927,6 @@
       "code": "scope_conflict",
       "subject": "I4467",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4467",
-      "message": "shares test/cases/05_handover.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4467",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -173720,12 +172484,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4468",
-      "message": "shares test/cases/4468_every_exemption_names_its_approver_and_its_end.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4468",
       "message": "shares README.md with I5078; they may not run concurrently"
     },
     {
@@ -173906,13 +172664,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4481",
-      "message": "shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4481",
-      "message": "shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5078; they may not run concurrently"
+      "message": "shares .ai/repo/adrs with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -173953,18 +172705,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4483",
-      "message": "shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4483",
-      "message": "shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4485",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I4494; they may not run concurrently"
     },
@@ -173985,18 +172725,6 @@
       "code": "scope_conflict",
       "subject": "I4485",
       "message": "shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4485",
-      "message": "shares test/cases/1080_the_issues_are_browsed.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4485",
-      "message": "shares test/cases/1080_the_issues_are_browsed.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174194,12 +172922,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4486",
-      "message": "shares docs/CAPABILITIES.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4486",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -174295,18 +173017,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4488",
-      "message": "shares test/cases/4488_a_case_may_be_a_rust_test.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4488",
-      "message": "shares docs/SHELL.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4493",
       "message": "shares apps/majordomus-cli/src/capability/readings.rs with I4496; they may not run concurrently"
     },
@@ -174337,12 +173047,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4494",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4495",
       "message": "shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently"
     },
@@ -174351,18 +173055,6 @@
       "code": "scope_conflict",
       "subject": "I4495",
       "message": "shares apps/majordomus-cli/src/ui/issues.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4495",
-      "message": "shares test/cases/1080_the_issues_are_browsed.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4495",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174392,7 +173084,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4500",
-      "message": "shares docs/PROFILES.md with I5078; they may not run concurrently"
+      "message": "shares .ai/repo/adrs with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174441,18 +173133,6 @@
       "code": "scope_conflict",
       "subject": "I4513",
       "message": "shares scripts/pages with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4513",
-      "message": "shares test/cases/4513_a_derived_merge_commits_in_one_go.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4513",
-      "message": "shares test/cases/4513_a_derived_merge_commits_in_one_go.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174523,32 +173203,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4520",
-      "message": "shares test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4520",
-      "message": "shares test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4521",
       "message": "shares lib/fleet.sh with I4606; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4521",
-      "message": "shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4521",
-      "message": "shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174571,18 +173227,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4522",
-      "message": "shares test/cases/4522_release_records_are_judged_by_their_own_model.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4522",
-      "message": "shares docs/RELEASE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4523",
       "message": "shares docs/INTEGRATION.md with I4790; they may not run concurrently"
     },
@@ -174597,18 +173241,6 @@
       "code": "scope_conflict",
       "subject": "I4524",
       "message": "shares docs/CI.md with I4862; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4524",
-      "message": "shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4524",
-      "message": "shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174667,18 +173299,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4532",
-      "message": "shares test/cases/4532_the_hosted_ci_jobs_are_bounded_to_fourteen.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4532",
-      "message": "shares test/cases/4532_the_hosted_ci_jobs_are_bounded_to_fourteen.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4533",
       "message": "shares .github/workflows/pages.yml with I4569; they may not run concurrently"
     },
@@ -174693,12 +173313,6 @@
       "code": "scope_conflict",
       "subject": "I4533",
       "message": "shares scripts/pages with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4533",
-      "message": "shares test/cases/4533_the_published_site_stays_under_the_pages_size_limit.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174793,12 +173407,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4534",
-      "message": "shares .ai/repo/rules/project/ui-uses-flowbite-pro.v1.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4567",
       "message": "shares lib/check.sh with I4573; they may not run concurrently"
     },
@@ -174889,12 +173497,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4568",
-      "message": "shares docs/COMMIT.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4569",
       "message": "shares .github/workflows/validate.yml with I4812; they may not run concurrently"
     },
@@ -174921,18 +173523,6 @@
       "code": "scope_conflict",
       "subject": "I4569",
       "message": "shares .github/workflows/validate.yml with I5074; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4569",
-      "message": "shares test/cases/3027_the_release_path_goes_first.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4569",
-      "message": "shares docs/CI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174979,18 +173569,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4573",
-      "message": "shares test/cases/4575_a_commit_outside_a_task_is_told_so.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4573",
-      "message": "shares test/cases/4575_a_commit_outside_a_task_is_told_so.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4577",
       "message": "shares apps/majordomus-cli/src/commands/offload.rs with I4622; they may not run concurrently"
     },
@@ -174999,30 +173577,6 @@
       "code": "scope_conflict",
       "subject": "I4577",
       "message": "shares apps/majordomus-cli/src/offload/host.rs with I4864; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4577",
-      "message": "shares test/cases/4577_a_probe_says_whether_a_host_can_judge_a_top.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4577",
-      "message": "shares docs/OFFLOAD.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4578",
-      "message": "shares test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4578",
-      "message": "shares test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175112,18 +173666,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4581",
-      "message": "shares test/cases/4581_a_machine_resource_is_claimed_like_a_path.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4581",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4581",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -175141,18 +173683,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4582",
-      "message": "shares test/cases/4582_a_landed_gate_rejudges_open_pull_requests.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4582",
-      "message": "shares docs/INTEGRATION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4583",
       "message": "shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4622; they may not run concurrently"
     },
@@ -175161,18 +173691,6 @@
       "code": "scope_conflict",
       "subject": "I4583",
       "message": "shares docs/EVIDENCE.md with I4863; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4583",
-      "message": "shares test/cases/4583_an_outbound_message_verifies_its_locators.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4583",
-      "message": "shares docs/EVIDENCE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175243,18 +173761,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4584",
-      "message": "shares test/cases/4584_a_shell_wait_loop_is_a_finding.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4584",
-      "message": "shares .ai/repo/rules/project/every-wait-is-bounded.v2.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4585",
       "message": "shares lib/knowledge.sh with I4791; they may not run concurrently"
     },
@@ -175273,18 +173779,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4585",
-      "message": "shares test/cases/4585_an_external_claim_carries_its_source_standing.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4585",
-      "message": "shares docs/KNOWLEDGE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4586",
       "message": "shares scripts/derive with I4588; they may not run concurrently"
     },
@@ -175293,18 +173787,6 @@
       "code": "scope_conflict",
       "subject": "I4586",
       "message": "shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4586",
-      "message": "shares test/cases/4586_a_deriver_names_a_missing_object.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4586",
-      "message": "shares docs/HOW_IT_WORKS.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175382,18 +173864,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4587",
-      "message": "shares test/cases/4587_an_owner_decision_reaches_every_session.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4587",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4587",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -175431,24 +173901,6 @@
       "code": "scope_conflict",
       "subject": "I4588",
       "message": "shares .githooks/pre-commit with I4965; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4588",
-      "message": "shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4588",
-      "message": "shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4594",
-      "message": "shares docs/DESIGN_SYSTEM.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175509,18 +173961,6 @@
       "code": "scope_conflict",
       "subject": "I4596",
       "message": "shares docs/PLANNING.md with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4596",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4596",
-      "message": "shares test/cases/99_plan_capabilities.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175639,18 +174079,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4597",
-      "message": "shares test/cases/4597_a_recomputed_line_is_the_landings_to_write.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4597",
-      "message": "shares docs/INTEGRATION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4599",
       "message": "shares share/skeleton/policy.yaml with I4610; they may not run concurrently"
     },
@@ -175765,18 +174193,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4599",
-      "message": "shares test/cases/4599_a_wait_on_the_person_names_the_levers.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4599",
-      "message": "shares docs/generated/registry.json with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4605",
       "message": "shares apps/majordomus-cli/src/commit/policy.rs with I4706; they may not run concurrently"
     },
@@ -175791,30 +174207,6 @@
       "code": "scope_conflict",
       "subject": "I4605",
       "message": "shares scripts/ci/commit-policy with I4812; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4605",
-      "message": "shares test/cases/274_commit_policy.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4605",
-      "message": "shares .ai/repo/rules/project/conventional-commits.v2.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4606",
-      "message": "shares test/cases/4606_a_secret_gated_verdict_names_its_store.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4606",
-      "message": "shares test/cases/4606_a_secret_gated_verdict_names_its_store.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175975,18 +174367,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4610",
-      "message": "shares test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4610",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4612",
       "message": "shares apps/majordomus-cli/src/skill/mod.rs with I4863; they may not run concurrently"
     },
@@ -176001,18 +174381,6 @@
       "code": "scope_conflict",
       "subject": "I4615",
       "message": "shares lib/gates.sh with I4628; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4615",
-      "message": "shares test/cases/4615_never_reported_gates_are_counted_and_run.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4615",
-      "message": "shares test/cases/4615_never_reported_gates_are_counted_and_run.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176073,18 +174441,6 @@
       "code": "scope_conflict",
       "subject": "I4616",
       "message": "shares apps/majordomus-cli/src/plan with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4616",
-      "message": "shares test/cases/4616_a_reserved_issue_id_is_refused_locally.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4616",
-      "message": "shares test/cases/4616_a_reserved_issue_id_is_refused_locally.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176312,18 +174668,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4622",
-      "message": "shares test/cases/4622_a_long_running_process_is_guarded_by_the_disk_floor.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4622",
-      "message": "shares docs/generated/cli.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4622",
       "message": "shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently"
     },
     {
@@ -176367,18 +174711,6 @@
       "code": "scope_conflict",
       "subject": "I4628",
       "message": "shares lib/finish.sh with I4849; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4628",
-      "message": "shares test/cases/4628_a_finish_over_uncommitted_work_says_so.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4628",
-      "message": "shares test/cases/4628_a_finish_over_uncommitted_work_says_so.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176433,18 +174765,6 @@
       "code": "scope_conflict",
       "subject": "I4630",
       "message": "shares scripts/ci/run-plan with I4850; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4630",
-      "message": "shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4630",
-      "message": "shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176533,18 +174853,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4632",
-      "message": "shares test/cases/4632_a_task_withdraws_a_requirement_declared_in_error.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4632",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4633",
       "message": "shares apps/majordomus-cli/src/cli.rs with I4668; they may not run concurrently"
     },
@@ -176593,12 +174901,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4633",
-      "message": "shares docs/MONITOR.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4652",
       "message": "shares lib/start.sh with I4753; they may not run concurrently"
     },
@@ -176613,18 +174915,6 @@
       "code": "scope_conflict",
       "subject": "I4652",
       "message": "shares lib/start.sh with I4849; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4652",
-      "message": "shares test/cases/4652_start_refusal_names_the_active_task_owner.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4652",
-      "message": "shares test/cases/4652_start_refusal_names_the_active_task_owner.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176816,18 +175106,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4668",
-      "message": "shares test/cases/4668_an_unattributed_heavy_process_is_named.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4668",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4668",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -176919,18 +175197,6 @@
       "code": "scope_conflict",
       "subject": "I4669",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4669",
-      "message": "shares test/cases/4669_an_owner_answer_carries_its_provenance.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4669",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177067,18 +175333,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4671",
-      "message": "shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4671",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4673",
       "message": "shares lib/doctor.sh with I4674; they may not run concurrently"
     },
@@ -177177,18 +175431,6 @@
       "code": "scope_conflict",
       "subject": "I4673",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4673",
-      "message": "shares test/cases/4673_a_fleet_trusts_its_machines_from_one_list.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4673",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177362,18 +175604,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4674",
-      "message": "shares test/cases/4674_a_long_running_job_is_a_mesh_record.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4674",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4674",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -177399,30 +175629,6 @@
       "code": "scope_conflict",
       "subject": "I4675",
       "message": "shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4675",
-      "message": "shares test/cases/4675_mesh_allocate_answers_when_the_capability_does.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4675",
-      "message": "shares test/cases/4675_mesh_allocate_answers_when_the_capability_does.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4676",
-      "message": "shares test/cases/4676_a_quoted_scalar_before_a_comment_loses_its_quotes.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4676",
-      "message": "shares test/cases/4676_a_quoted_scalar_before_a_comment_loses_its_quotes.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177464,18 +175670,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4677",
-      "message": "shares test/cases/4677_an_invalid_mesh_declaration_is_not_absent.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4677",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4677",
       "message": "shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently"
     },
     {
@@ -177512,12 +175706,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4678",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4678",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -177525,18 +175713,6 @@
       "code": "scope_conflict",
       "subject": "I4679",
       "message": "shares apps/majordomus-cli/src/capability/builtin/allocate.rs with I4808; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4679",
-      "message": "shares test/cases/4679_allocate_reads_the_declared_id_pattern.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4679",
-      "message": "shares test/cases/4679_allocate_reads_the_declared_id_pattern.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177583,18 +175759,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4680",
-      "message": "shares test/cases/4680_stale_topology_judges_the_pushers_own_holdings.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4680",
-      "message": "shares docs/generated/cli.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4681",
       "message": "shares lib/finish.sh with I4706; they may not run concurrently"
     },
@@ -177619,18 +175783,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4681",
-      "message": "shares test/cases/4681_finish_note_says_it_takes_a_file.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4681",
-      "message": "shares test/cases/4681_finish_note_says_it_takes_a_file.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4682",
       "message": "shares lib/plan.sh with I4702; they may not run concurrently"
     },
@@ -177651,18 +175803,6 @@
       "code": "scope_conflict",
       "subject": "I4682",
       "message": "shares lib/plan.sh with I4792; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4682",
-      "message": "shares test/cases/4682_a_done_claims_mechanism_is_called.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4682",
-      "message": "shares test/cases/4682_a_done_claims_mechanism_is_called.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177692,18 +175832,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4683",
-      "message": "shares test/cases/495_the_firewall_admits_the_mesh.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4683",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4683",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -177723,18 +175851,6 @@
       "code": "scope_conflict",
       "subject": "I4684",
       "message": "shares docs/WORKTREES.md with I5076; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4684",
-      "message": "shares test/cases/4684_worktree_create_follows_the_tracked_trunk_remote.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4684",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177777,18 +175893,6 @@
       "code": "scope_conflict",
       "subject": "I4702",
       "message": "shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4702",
-      "message": "shares test/cases/4702_a_record_only_issue_is_declared.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4702",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177907,18 +176011,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4704",
-      "message": "shares test/cases/4704_open_findings_are_derived_from_the_layer.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4704",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4706",
       "message": "shares lib/doctor.sh with I4781; they may not run concurrently"
     },
@@ -178015,32 +176107,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4706",
-      "message": "shares test/cases/4706_a_consumed_dependency_changes_only_by_its_pin.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4706",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4718",
       "message": "shares scripts/pages with I4966; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4718",
-      "message": "shares test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4718",
-      "message": "shares test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178065,12 +176133,6 @@
       "code": "scope_conflict",
       "subject": "I4740",
       "message": "shares docs/MESH.md with I4893; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4740",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178101,18 +176163,6 @@
       "code": "scope_conflict",
       "subject": "I4741",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4741",
-      "message": "shares test/cases/4741_no_command_waits_without_a_bound.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4741",
-      "message": "shares test/cases/4741_no_command_waits_without_a_bound.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178184,55 +176234,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4753",
-      "message": "shares test/cases/4753_starting_an_issue_claims_it_exclusively.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4753",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4753",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4754",
-      "message": "shares test/cases/4754_overlapping_pull_requests_get_a_landing_order.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4754",
-      "message": "shares docs/INTEGRATION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4778",
-      "message": "shares test/cases/4778_an_advisor_answers_before_it_is_available.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4778",
-      "message": "shares docs/REASONING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4780",
-      "message": "shares test/cases/4780_a_credential_is_probed_not_read.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4780",
-      "message": "shares docs/ENVIRONMENT.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178285,18 +176287,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4781",
-      "message": "shares test/cases/4781_a_gated_project_rule_is_in_the_registry.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4781",
-      "message": "shares docs/DOCTRINE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4783",
       "message": "shares lib/doctor.sh with I4793; they may not run concurrently"
     },
@@ -178311,18 +176301,6 @@
       "code": "scope_conflict",
       "subject": "I4783",
       "message": "shares lib/doctor.sh with I4850; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4783",
-      "message": "shares test/cases/4783_a_path_only_invocation_is_wired.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4783",
-      "message": "shares test/cases/4783_a_path_only_invocation_is_wired.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178375,18 +176353,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4788",
-      "message": "shares test/cases/4788_a_plan_change_says_what_it_reopens.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4788",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4789",
       "message": "shares share/skeleton/policy.yaml with I4793; they may not run concurrently"
     },
@@ -178429,18 +176395,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4789",
-      "message": "shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4789",
-      "message": "shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4791",
       "message": "shares lib/knowledge.sh with I4987; they may not run concurrently"
     },
@@ -178449,18 +176403,6 @@
       "code": "scope_conflict",
       "subject": "I4791",
       "message": "shares lib/knowledge.sh with I5019; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4791",
-      "message": "shares test/cases/4791_every_mention_is_a_link_both_ways.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4791",
-      "message": "shares docs/KNOWLEDGE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178483,18 +176425,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4792",
-      "message": "shares test/cases/4792_optional_plan_fields_are_a_stated_contract.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4792",
-      "message": "shares docs/SCHEMAS.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4793",
       "message": "shares lib/doctor.sh with I4805; they may not run concurrently"
     },
@@ -178509,18 +176439,6 @@
       "code": "scope_conflict",
       "subject": "I4793",
       "message": "shares share/skeleton/policy.yaml with I4892; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4793",
-      "message": "shares test/cases/4793_doctor_keeps_its_budget_in_a_small_repository.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4793",
-      "message": "shares docs/PERFORMANCE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178555,18 +176473,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4803",
-      "message": "shares test/cases/4803_a_workspace_survey_lists_every_repository.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4803",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4804",
       "message": "shares docs/CLI.md with I4805; they may not run concurrently"
     },
@@ -178593,18 +176499,6 @@
       "code": "scope_conflict",
       "subject": "I4804",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4804",
-      "message": "shares test/cases/4804_init_adopts_on_a_worktree_branch.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4804",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178639,50 +176533,14 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4805",
-      "message": "shares test/cases/4805_a_session_knows_it_cannot_push.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4805",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4806",
       "message": "shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4806",
-      "message": "shares test/cases/4806_an_append_only_path_refuses_an_edit.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4806",
-      "message": "shares docs/POLICY.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4807",
       "message": "shares lib/init.sh with I4852; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4807",
-      "message": "shares test/cases/4807_a_table_merges_by_row.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4807",
-      "message": "shares docs/MERGE.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178701,18 +176559,6 @@
       "code": "scope_conflict",
       "subject": "I4808",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4808",
-      "message": "shares test/cases/4808_the_allocator_reserves_prefixed_ids.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4808",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178765,20 +176611,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4812",
-      "message": "shares docs/COCKPIT.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4813",
       "message": "shares scripts/github-sync with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4813",
-      "message": "shares docs/CLAIMS.yaml with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178825,30 +176659,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4838",
-      "message": "shares test/cases/4830_a_pull_request_does_not_raise_the_version.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4838",
-      "message": "shares test/cases/4830_a_pull_request_does_not_raise_the_version.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4841",
-      "message": "shares test/cases/353_the_version_bump_has_an_actor.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4841",
-      "message": "shares test/cases/353_the_version_bump_has_an_actor.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4848",
       "message": "shares apps/majordomus-cli/src/release/version.rs with I4892; they may not run concurrently"
     },
@@ -178863,18 +176673,6 @@
       "code": "scope_conflict",
       "subject": "I4848",
       "message": "shares lib/rust_bin.sh with I5076; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4848",
-      "message": "shares test/cases/103_release_projection.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4848",
-      "message": "shares docs/ENTRY.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178898,18 +176696,6 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4849",
-      "message": "shares test/cases/1025_the_start_briefs_the_mesh.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4849",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4849",
       "message": "shares docs/MESH.md with I5090; they may not run concurrently"
     },
     {
@@ -178921,32 +176707,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4850",
-      "message": "shares test/cases/1031_doctor_names_a_poisoned_git_config.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4850",
-      "message": "shares docs/README.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4852",
       "message": "shares docs/CLI.md with I4865; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4852",
-      "message": "shares test/cases/2997_init_projects_into_a_region_over_a_hand_written_target.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4852",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -178965,18 +176727,6 @@
       "code": "scope_conflict",
       "subject": "I4853",
       "message": "shares docs/UI.md with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4853",
-      "message": "shares test/cases/26_ci_wiring.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4853",
-      "message": "shares docs/MAJORDOMUS_UI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179035,18 +176785,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4859",
-      "message": "shares test/cases/1065_a_session_briefs_itself.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4859",
-      "message": "shares docs/BRIEF.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4862",
       "message": "shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently"
     },
@@ -179065,38 +176803,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4862",
-      "message": "shares test/cases/4832_hand_written_links_resolve.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4862",
-      "message": "shares docs/QUALITY.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4863",
       "message": "shares apps/majordomus-cli/src/skill/mod.rs with I5020; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4863",
-      "message": "shares test/cases/4863_an_unevidenced_hint_gives_the_whole_recording_recipe.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4863",
-      "message": "shares docs/EVIDENCE.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4864",
-      "message": "shares docs/OFFLOAD.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179109,12 +176817,6 @@
       "code": "scope_conflict",
       "subject": "I4865",
       "message": "shares lib/common.sh with I4914; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4865",
-      "message": "shares docs/CLI.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179191,18 +176893,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4892",
-      "message": "shares test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4892",
-      "message": "shares docs/DISTRIBUTION.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4893",
       "message": "shares docs/UI.md with I4896; they may not run concurrently"
     },
@@ -179211,18 +176901,6 @@
       "code": "scope_conflict",
       "subject": "I4893",
       "message": "shares apps/majordomus-cli/src/http with I5059; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4893",
-      "message": "shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4893",
-      "message": "shares docs/MESH.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179257,18 +176935,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4894",
-      "message": "shares test/cases/4894_plan_drift_reads_what_is_published.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4894",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4895",
       "message": "shares docs/generated with I5059; they may not run concurrently"
     },
@@ -179276,19 +176942,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4895",
-      "message": "shares test/cases/4895_intent_criteria_name_what_judges_them.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4895",
-      "message": "shares docs/generated with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4896",
-      "message": "shares test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh with I5077; they may not run concurrently"
+      "message": "shares site/data with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179305,38 +176959,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4914",
-      "message": "shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4914",
-      "message": "shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4931",
       "message": "shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4965",
-      "message": "shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4965",
-      "message": "shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4966",
-      "message": "shares test/cases/4942_a_heading_is_named_by_its_text.sh with I5077; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179347,50 +176971,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4976",
-      "message": "shares test/cases/430_economics.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4976",
-      "message": "shares test/cases/430_economics.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4987",
       "message": "shares lib/knowledge.sh with I5019; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4987",
-      "message": "shares docs/MEMORY-BENCHMARK.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5019",
-      "message": "shares test/cases/5019_a_prose_line_is_not_a_conversation.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5019",
-      "message": "shares test/cases/5019_a_prose_line_is_not_a_conversation.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5020",
-      "message": "shares test/cases/5020_a_skill_that_hand_numbers_an_id_is_flagged.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5020",
-      "message": "shares test/cases/5020_a_skill_that_hand_numbers_an_id_is_flagged.sh with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179407,32 +176989,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I5021",
-      "message": "shares test/cases/5021_migrate_moves_only_the_current_worktree.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5021",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I5022",
       "message": "shares docs/WORKTREES.md with I5076; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5022",
-      "message": "shares test/cases/5022_worktree_create_checks_the_branch_pattern.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5022",
-      "message": "shares docs/WORKTREES.md with I5078; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179443,93 +177001,15 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I5048",
-      "message": "shares test/cases/3101_merged_work_unrecorded_is_drift.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5048",
-      "message": "shares test/cases/3101_merged_work_unrecorded_is_drift.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5049",
-      "message": "shares docs/PLANNING.md with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I5059",
       "message": "shares .github/workflows/validate.yml with I5074; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5059",
-      "message": "shares test/cases/360_the_crate_boundary_is_measured.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5059",
-      "message": "shares test/cases/360_the_crate_boundary_is_measured.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5074",
-      "message": "shares test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5074",
-      "message": "shares test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5076",
-      "message": "shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5077; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5076",
-      "message": "shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5077",
-      "message": "shares test/cases with I5078; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5077",
-      "message": "shares test/cases with I5089; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5078",
-      "message": "shares test/cases with I5089; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5078",
-      "message": "shares docs with I5090; they may not run concurrently"
     }
   ],
   "findings_by_code": [
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13098,
+      "count": 12678,
       "examples": [
         {
           "level": "WARN",

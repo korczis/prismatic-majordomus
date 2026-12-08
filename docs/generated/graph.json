@@ -92533,13 +92533,13 @@
           "profile": "implementation",
           "scope": [
             "scripts/github-sync",
-            "test/cases",
+            "test/cases/5077_an_absence_is_dated_per_record.sh",
             "docs/claims/github-projection.md",
             ".ai/repo/project/issues/I5077.yaml"
           ],
           "serves": [],
           "slug": "an-absence-is-dated-per-record",
-          "updated_at": "2026-12-05",
+          "updated_at": "2026-12-08",
           "validation": [
             "bash test/run.sh <n>_an_absence_is_dated_per_record (n from scripts/case-numbers next)",
             "scripts/github-sync --check"
@@ -92593,10 +92593,10 @@
             "scripts/lib/explore-tables.mjs",
             "scripts/lib/browser.mjs",
             "scripts/lib/interaction-specs",
-            "test/cases",
-            ".ai/repo/rules/project",
-            ".ai/repo/adrs",
-            "docs",
+            "test/cases/5065_the_explorer_queries_every_dataset.sh",
+            ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md",
+            ".ai/repo/adrs/0248-analytics-run-in-the-browser-over-derived-data.md",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
             "README.md",
             ".ai/repo/project/issues/I5078.yaml"
           ],
@@ -92605,7 +92605,7 @@
             "one-kit-on-every-surface#every-entity-linked"
           ],
           "slug": "the-explorer-queries-every-dataset",
-          "updated_at": "2026-12-05",
+          "updated_at": "2026-12-08",
           "validation": [
             "scripts/site-build",
             "scripts/site-check",

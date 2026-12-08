@@ -269,9 +269,11 @@
     nextBtn.disabled = start + PAGE >= total;
   }
 
-  function token(name, fallback) {
+  // A colour is a design token the page declares, never a literal of this file: an
+  // undeclared token leaves the chart's own default in place (scripts/ci/design-check).
+  function token(name) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return v || fallback;
+    return v || undefined;
   }
 
   function getECharts() {
@@ -312,7 +314,7 @@
     if (state.view !== 'chart') { return; }
     if (state.chart && state.chart.getDom() !== chartEl) { state.chart.dispose(); state.chart = null; }
     if (!state.chart) { chartEl.textContent = ''; state.chart = lib.init(chartEl, null, { renderer: 'svg' }); }
-    var fg = token('--mj-body', '#374151');
+    var fg = token('--mj-body');
     state.chart.setOption({
       animation: false,
       grid: { left: 8, right: 24, top: 16, bottom: 8, containLabel: true },
@@ -320,7 +322,7 @@
       xAxis: { type: 'value', axisLabel: { color: fg } },
       yAxis: { type: 'category', inverse: true, data: names, axisLabel: { color: fg, width: 220, overflow: 'truncate' } },
       series: [{ type: 'bar', name: state.columns[numeric], data: rows.map(function (r) { return r[numeric]; }),
-        itemStyle: { color: token('--mj-series-1', '#1c64f2'), borderRadius: [0, 3, 3, 0] } }]
+        itemStyle: { color: token('--mj-series-1'), borderRadius: [0, 3, 3, 0] } }]
     }, true);
     state.chart.off('click');
     state.chart.on('click', function (p) {
