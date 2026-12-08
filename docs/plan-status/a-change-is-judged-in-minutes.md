@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 2/17 | 6 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
+| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 2/18 | 7 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
 
 ## Issues
 
@@ -32,6 +32,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4381](https://majordomus.dev/plan/i4381/) | DONE | 0 | — | The structure job fits in half its bound: shellcheck stops re-reading lib/rust_bin.sh for every case, and the network gates run in a second job |
 | [I4524](https://majordomus.dev/plan/i4524/) | READY | 0 | — | Telemetry does not run for a validate run that was cancelled |
 | [I4671](https://majordomus.dev/plan/i4671/) | READY | 0 | — | A push hook judges every cheap precondition before its first heavy gate, runs each heavy gate within a declared budget, and reuses a commit's review verdict unless the commit changed |
+| [I5100](https://majordomus.dev/plan/i5100/) | READY | 0 | — | The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed |
 
 ## Findings
 
@@ -101,6 +102,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3241` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3241` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3241` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I3241` | shares test/cases/3749_a_full_history_checkout_is_bounded.sh with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4411; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4466; they may not run concurrently |
@@ -130,7 +133,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares site/templates/dag.html with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5074; they may not run concurrently |
-| WARN | `scope_conflict` | `I3841` | shares site/content with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares test/cases/3860_the_plan_graph_is_drawn_by_milestone.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares scripts/site-check with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |
@@ -155,8 +159,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares test/cases/4349_checkout_time_and_repository_size_have_a_budget.sh with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares docs/CI.md with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4524` | shares docs/CI.md with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4524` | shares test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |
@@ -179,4 +187,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares test/cases/4671_a_push_refuses_early_and_reviews_a_commit_once.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4671` | shares docs/CLI.md with I5078; they may not run concurrently |

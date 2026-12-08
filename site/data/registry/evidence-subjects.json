@@ -28864,6 +28864,30 @@
       ],
       "findings": []
     },
+    "rule:project.the-explorer-is-same-origin": {
+      "kind": "rule",
+      "id": "project.the-explorer-is-same-origin",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5065_the_explorer_queries_every_dataset",
+          "path": "test/cases/5065_the_explorer_queries_every_dataset.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5065_the_explorer_queries_every_dataset.sh",
+            ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/lib/explore-tables.mjs",
+        "scripts/lib/interaction-specs/explore.mjs"
+      ],
+      "findings": []
+    },
     "rule:project.the-handbook-is-built-from-the-tree": {
       "kind": "rule",
       "id": "project.the-handbook-is-built-from-the-tree",

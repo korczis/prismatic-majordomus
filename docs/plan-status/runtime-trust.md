@@ -68,8 +68,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I5058; they may not run concurrently |
-| WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I3175` | shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I4483; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I4485; they may not run concurrently |
@@ -98,6 +97,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/http with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5049; they may not run concurrently |
-| WARN | `scope_conflict` | `I4481` | shares .ai/repo/adrs with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/http with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5078; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5089; they may not run concurrently |

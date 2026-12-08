@@ -29,4 +29,15 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-07T10:56:59Z
+started_at: 2026-12-07T10:55:27Z
+started_event: sha256:bcb855a8b825ae5d7163defc62cf16f3821266d54ccf563d8af6a4e9d6a9bf95
+completed_at: 2026-12-07T10:56:59Z
+completed_event: sha256:33918538ce733c6b0fbd9f968a34c8483de93efd99ae9f1fb4f25f1310cf5c8d
+evidence:
+  - covers: "pages_deploy_resumes_yielded_runs_case"
+    type: test
+    command: "bash test/run.sh 3027_the_release_path_goes_first"
+    result: "ok; observed on a real run: Pages run 47773407016 ended 2026-12-07T08:59Z and validate 47781147626, which had yielded to it, ran again as attempt 2, triggered by github-actions[bot]"
+    commit: 206268acdc021c884851f88e4b1ab2482729be35
+    recorded_at: 2026-12-07T10:56:26Z

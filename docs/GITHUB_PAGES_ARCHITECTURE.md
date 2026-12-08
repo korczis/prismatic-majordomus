@@ -498,6 +498,7 @@ and Open Graph metadata. The route classes and their sources:
 | `/use-cases/`, `/use-cases/<id>/`, `/applications/`, `/applications/<id>/` | `catalogue.json` | `use-cases-section.html`, `use-case.html`, `applications-section.html`, `application.html` |
 | `/plan/`, `/plan/dag/`, `/plan/<id>/` | `plan.json` | `plan-section.html`, `dag.html`, `milestone.html`, `issue.html` |
 | `/evidence/`, `/map/` | `claims-graph.json`, `architecture.json` | `evidence.html`, `map.html` |
+| `/explore/`, `/explore/tables/*.json` | `plan.json`, `delivery.json`, `entities.json`, `capabilities.json`, `executable.json`, `changelog.json`, `sessions.json` and `docs/generated/graph.json`, flattened after Zola by `scripts/lib/explore-tables.mjs` with the link resolver as the `links` table; queried in the browser by DuckDB-WASM, vendored by `scripts/site-build` and loaded on the first query (ADR 0248, rule `project.the-explorer-is-same-origin`) | `explore.html`, `site/explore.js` |
 | `/registry/` | `site/data/registry/registry.json`, `executable.json` | `registry.html` |
 | `/registry/executable/` | `apps/majordomus-cli/README.md`, `executable.json` (claims) | `registry-executable.html` |
 | `/registry/modules/`, `/registry/modules/<id>/` | the dataset's modules, `executable.json` | `registry-modules.html`, `registry-module.html` |

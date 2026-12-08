@@ -33,6 +33,8 @@
 @source not "./templates/kit-page.html";
 @source not "./templates/screen.html";
 @source "./content";
+/* the Explorer draws its result table and full-window panel from site/explore.js (ADR 0248) */
+@source "./explore.js";
 /* A Markdown table's column alignment (`---:`) is rendered as an inline style, which the
    content policy refuses; the build's markup pass (scripts/lib/ui-static.mjs, alignCells)
    draws it with these three utilities instead. They are named here because no template

@@ -108,6 +108,7 @@ generated from this repository at every publication:
 | [The method](https://majordomus.dev/method/) | doctrine → policy → rule → enforcement, this repository's own governance | Cytoscape.js, Mermaid |
 | [The plan](https://majordomus.dev/plan/) and [roadmap](https://majordomus.dev/roadmap/) | milestones as outcome specifications, issues as execution contracts, and the dependency graph that decides what may run next | Apache ECharts, Mermaid, Cytoscape.js |
 | [Token economics](https://majordomus.dev/economics/) | what a session consumes with Majordomus and without it, from matched runs judged by the same hidden tests | Apache ECharts |
+| [Explorer](https://majordomus.dev/explore/) | SQL over every dataset the site is built from, joined in your browser by DuckDB-WASM from the site's own origin; every id links to its page and the query stays in the address | DuckDB-WASM, Apache ECharts |
 | [Coverage and CI cost](https://majordomus.dev/trends/) | the coverage each master run measured and what each run cost, read from the runs themselves | Apache ECharts |
 | [How the site is derived](https://majordomus.dev/architecture/) | the website as a projection of the repository | Mermaid |
 | [Why you need this](https://majordomus.dev/why/) | the operational failure modes AI-heavy teams meet, and what Majordomus does and does not do about each | Cytoscape.js |

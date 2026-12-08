@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d6784b86e67f152146e9c7a857ff9de6a48ae632937f451e08020458a8d62cf",
+    "fingerprint": "0765226c7ad99bc4a6bfa99a32c3455d750ccfbfdea3212e64aa1a56e09aa6df",
     "summary": {
-      "total": 4361,
+      "total": 4367,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4127,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4127
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4137
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4185,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 175,
+        "capabilities": 176,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1471,
         "capability_ids": []
       },
       {
@@ -102513,7 +102513,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 734,
+        "capabilities": 735,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "65ea78180f8134f7e063303134802610cd9fd90bc57e88e98b6521fa40914e6a",
+    "fingerprint": "47781a3e0ddf4708bc1b9720f3df8a914b90e2cafc16271cd297aa9de224953d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102792,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 175,
+      "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1471,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102818,12 +102818,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 734,
+      "test": 735,
       "use-case": 50,
       "workspace": 1
     },
@@ -105653,6 +105653,23 @@
           "websocket",
           "runtime",
           "performance"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0248",
+        "kind": "adr",
+        "identity": "adr-0248",
+        "title": "Analytics run in the reader's browser over the site's derived data, and DuckDB is a projection, never a store",
+        "description": "Analytics run in the reader's browser over the site's derived data, and DuckDB is a projection, never a store",
+        "path": ".ai/repo/adrs/0248-analytics-run-in-the-browser-over-derived-data.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 3759,
+        "tags": [
+          "site",
+          "analytics",
+          "projections",
+          "dependencies"
         ]
       },
       {
@@ -110070,7 +110087,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 51433
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110412,7 +110429,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 70175
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110601,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 160838
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130449,7 +130466,7 @@
         "path": ".ai/repo/project/issues/I5016.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2731
+        "bytes": 3398
       },
       {
         "uri": "majordomus://issue/I5019",
@@ -130504,7 +130521,7 @@
         "path": ".ai/repo/project/issues/I5047.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4655
+        "bytes": 5342
       },
       {
         "uri": "majordomus://issue/I5048",
@@ -130537,7 +130554,7 @@
         "path": ".ai/repo/project/issues/I5050.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5247
+        "bytes": 5371
       },
       {
         "uri": "majordomus://issue/I5052",
@@ -130548,7 +130565,7 @@
         "path": ".ai/repo/project/issues/I5052.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2364
+        "bytes": 3048
       },
       {
         "uri": "majordomus://issue/I5053",
@@ -130559,7 +130576,7 @@
         "path": ".ai/repo/project/issues/I5053.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2113
+        "bytes": 2777
       },
       {
         "uri": "majordomus://issue/I5057",
@@ -130581,7 +130598,7 @@
         "path": ".ai/repo/project/issues/I5058.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3892
+        "bytes": 4529
       },
       {
         "uri": "majordomus://issue/I5059",
@@ -130771,6 +130788,28 @@
         "bytes": 4040
       },
       {
+        "uri": "majordomus://issue/I5077",
+        "kind": "issue",
+        "identity": "I5077",
+        "title": "The reconciliation dates an absence by the record's own projection, not by the newest creation of any record",
+        "description": "scripts/github-sync tells never-created from deleted-remotely (I4290) by evidence about the record itself. A canonical record whose create never succeeded reads never-created however many other records GitHub created after it reached the trunk, so a failed or skipped create is retried by the next apply instead of being refused as if a person had deleted it.",
+        "path": ".ai/repo/project/issues/I5077.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3403
+      },
+      {
+        "uri": "majordomus://issue/I5078",
+        "kind": "issue",
+        "identity": "I5078",
+        "title": "The site's Explorer queries every derived dataset with DuckDB in the browser, joins them, and keeps the query in the URL",
+        "description": "A visitor of majordomus.dev opens /explore/ and asks any question of the data the site is built from: the plan (issues, milestones, edges, waves, findings), delivery stages, the object graph, entities, capabilities, the changelog and sessions. They ask it as SQL or by a preset, and joins across datasets work. DuckDB-WASM runs it in the browser, same-origin, loaded on demand. Every result is a Flowbite Pro advanced table plus an ECharts view whose marks lead to their pages. The query and the view are kept in the URL, the panel opens to the full viewport and closes with Escape, and the tables come from the same build as the pages, so their counts agree.",
+        "path": ".ai/repo/project/issues/I5078.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5362
+      },
+      {
         "uri": "majordomus://issue/I5079",
         "kind": "issue",
         "identity": "I5079",
@@ -130779,7 +130818,7 @@
         "path": ".ai/repo/project/issues/I5079.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4289
+        "bytes": 5094
       },
       {
         "uri": "majordomus://issue/I5089",
@@ -130824,6 +130863,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3822
+      },
+      {
+        "uri": "majordomus://issue/I5100",
+        "kind": "issue",
+        "identity": "I5100",
+        "title": "The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
+        "description": "Scenario 9 of test/mesh-lab/run (cli_verify) runs `majordomus mesh verify` on node a inside wait_for 30, the way every scenario after a disruption waits, because it runs right after scenario 8 kills and restarts b. When verify never passes within the bound, the scenario prints verify's JSON (ok, the peer count and every check whose ok is false) before failing, so a red names the check instead of only 'did not pass'.",
+        "path": ".ai/repo/project/issues/I5100.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3209
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -140022,6 +140072,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.the-explorer-is-same-origin@1",
+        "kind": "rule",
+        "identity": "project.the-explorer-is-same-origin@1",
+        "title": "The Explorer queries the build's own data from the build's own origin, and its tables are the data its pages were built from",
+        "description": "The site's Explorer (/explore/) runs DuckDB-WASM in the reader's browser over tables scripts/site-build derives from the same files the pages were rendered from. Its engine and its tables are served by the site itself, DuckDB installs and loads no extension by itself, and site-check refuses a build whose tables differ from the data, whose vendored engine is missing or reaches elsewhere, or whose page loads anything from another origin.",
+        "path": ".ai/repo/rules/project/the-explorer-is-same-origin.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4901,
+        "tags": [
+          "site",
+          "analytics",
+          "projections",
+          "security",
+          "testing"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.the-handbook-is-built-from-the-tree@1",
         "kind": "rule",
         "identity": "project.the-handbook-is-built-from-the-tree@1",
@@ -142427,7 +142495,7 @@
         "identity": "test/cases/115_server_state_drift.sh",
         "path": "test/cases/115_server_state_drift.sh",
         "source_class": "case",
-        "bytes": 7285
+        "bytes": 8160
       },
       {
         "uri": "majordomus://test/test/cases/118_entry_converges_by_rule.sh",
@@ -146022,6 +146090,14 @@
         "bytes": 8601
       },
       {
+        "uri": "majordomus://test/test/cases/5065_the_explorer_queries_every_dataset.sh",
+        "kind": "test",
+        "identity": "test/cases/5065_the_explorer_queries_every_dataset.sh",
+        "path": "test/cases/5065_the_explorer_queries_every_dataset.sh",
+        "source_class": "case",
+        "bytes": 5776
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -148216,7 +148292,7 @@
       "identity": [
         "id"
       ],
-      "objects": 175
+      "objects": 176
     },
     {
       "name": "application",
@@ -148379,7 +148455,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1471
     },
     {
       "name": "knowledge",
@@ -148476,7 +148552,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -148541,7 +148617,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 734
+      "objects": 735
     },
     {
       "name": "use-case",
