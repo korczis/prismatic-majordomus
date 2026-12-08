@@ -92694,6 +92694,41 @@
         }
       },
       {
+        "id": "majordomus://issue/I5112",
+        "kind": "issue",
+        "label": "I5112",
+        "summary": "The Pages deploy is not cut by its snapshot job's bound: the executable is uploaded as soon as it is built, and the job's bound covers its steps",
+        "route": "/cockpit/objects/issue/i5112",
+        "source": ".ai/repo/project/issues/I5112.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "pages-executable is uploaded before the UI snapshot is read, and case 26 fails when it is not",
+            "ui-snapshot's timeout-minutes is strictly above the sum of its steps' timeout-minutes, the build's included, and case 26 fails when a step bound is raised past it"
+          ],
+          "created_at": "2026-12-08",
+          "depends_on": [],
+          "evidence_required": [
+            "case_26_ci_wiring"
+          ],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5112.yaml",
+            ".github/workflows/pages.yml",
+            "test/cases/26_ci_wiring.sh"
+          ],
+          "serves": [],
+          "slug": "the-pages-deploy-is-not-cut-by-the-snapshot-bound",
+          "updated_at": "2026-12-08",
+          "validation": [
+            "test/run.sh 26_ci_wiring",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167537,6 +167572,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5112",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5112",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -180973,8 +181018,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4847,
+      "edges": 10963,
       "acyclic": false,
       "truncated": false
     }
