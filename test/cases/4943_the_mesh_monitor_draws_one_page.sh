@@ -32,6 +32,7 @@ case "$1 $2" in
   "mesh state") cat "$F/state.json";;
   "monitor --since") cat "$F/monitor.json";;
   "blackboard --format") cat "$F/blackboard.json";;
+  "decision list") cat "$F/decisions.txt";;
 esac
 EOF
 cat > "$S/bin/gh" <<'EOF'
@@ -41,6 +42,8 @@ case "$1 $2" in
   "pr list") cat "$F/prs.json";;
   "run list") case " $* " in *" queued "*) cat "$F/queued.json";; *) cat "$F/runs.json";; esac;;
   "api repos/{owner}/{repo}/commits/master") cat "$F/master.json";;
+  "api repos/{owner}/{repo}/actions/runners") cat "$F/runners.json";;
+  "repo view") echo "${STUB_TRUNK:-master}";;
   "api repos/{owner}/{repo}/releases/latest") echo v1.4.0;;
   "api repos/{owner}/{repo}/compare/v1.4.0...master") echo 3;;
 esac
@@ -103,12 +106,12 @@ for want in 'ci     master failed: ci \(run 0, ' 'claims 1 conflicted' 'load   b
             'old    present runtimes on 1.3.0' 'claims 3 suspended' \
             'blocked alpha/board-p3: asks the owner a question' \
             'blocked alpha/board-p4: waits on a person' 'stalled 1 sessions hold 3 claims' \
-            'idle   1 task sessions'; do
+            'idle   1 task sessions' 'runner delta-1 offline'; do
   expect_grep "$want" "$S/health.txt"
 done
 
 # --- every panel zooms to the whole page ---------------------------------------------------
-for k in 1 2 3 4 5 6 7 8 9 0 k n h b; do
+for k in 1 2 3 4 5 6 7 8 9 0 k n h b a; do
   mm "$MAJORDOMUS_BIN" mesh top --zoom "$k" --width 160 --height 40 > "$S/zoom-$k.txt"
   expect_grep "^╭─ \[$k\] " "$S/zoom-$k.txt"
 done
@@ -116,6 +119,12 @@ expect_grep 'review   feature/example → bravo' "$S/zoom-6.txt"
 expect_grep 'handover feature/handed I0001 from c3' "$S/zoom-6.txt"
 expect_grep '×3 telemetry' "$S/zoom-9.txt"
 expect_grep '^│ z alpha' "$S/zoom-8.txt"
+expect_grep 'runners  2/3 online · 1 busy · 1 runs queued' "$S/zoom-a.txt"
+expect_grep 'decisions 2 recorded, newest first' "$S/zoom-a.txt"
+
+# --- the trunk is derived, never assumed: GitHub's default branch is main here -----------------
+mm env STUB_TRUNK=main "$MAJORDOMUS_BIN" mesh top --zoom 2 --width 182 --height 60 > "$S/main.txt"
+expect_no_grep 'master failed' "$S/main.txt"
 expect_grep '… [0-9]+ more · key [0-9a-z] shows all' "$S/page-100.txt"
 
 # --- record one collection; colour wraps characters in ANSI codes and moves none ------------

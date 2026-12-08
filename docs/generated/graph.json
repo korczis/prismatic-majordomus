@@ -118723,7 +118723,8 @@
             "majordomus (the command is `majordomus mesh top`), and the installed release (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh, to answer the mesh reads",
             "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
             "ssh in batch mode to the machines of the mesh, for their load, memory and disk; MESHMON_SSH names more hosts to probe",
-            "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
+            "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page",
+            "optionally MESHMON_TRUNK to name the trunk; otherwise it is derived from origin/HEAD, else GitHub's default branch"
           ],
           "outputs": [
             "one page, exactly the size of the terminal less its margins, with keyed panels and a health verdict",

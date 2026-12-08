@@ -1,7 +1,8 @@
 //! The whole mesh on the terminal: `majordomus mesh top` (I4993, I5042, ADR 0245).
 //!
-//! Every machine, runtime, session, claim, pull request and CI run, with load, memory and
-//! disk of every machine, findings ranked by severity, trends a minute apart and a log of
+//! Every machine, runtime, session, claim, pull request, CI run and self-hosted runner, the
+//! queue, the MCP servers and the recorded decisions, with load, memory and disk of every
+//! machine, findings ranked by severity, trends a minute apart and a log of
 //! what changed. One collection ([`collect`]) becomes one model ([`model::Overview`]), which
 //! the capability `mesh.overview` serves (so the `/ui` screen of I4997 draws the same model)
 //! and `mesh top` draws: [`panels`] turn the model into titled lines, [`spec`] declares the
@@ -19,8 +20,10 @@
 //! I5057) replaces the collection without changing a view.
 //!
 //! Its environment is the one the Python monitor it replaces read: `MESHMON_REPO`,
-//! `MESHMON_MAJORDOMUS`, `MESHMON_STATE`, `MESHMON_SSH`, `MESHMON_REPLAY`, `MESHMON_PROC`
-//! and `MESHMON_ALIASES` ([`collect::Config`]).
+//! `MESHMON_MAJORDOMUS`, `MESHMON_STATE`, `MESHMON_SSH`, `MESHMON_REPLAY`, `MESHMON_PROC`,
+//! `MESHMON_ALIASES` and `MESHMON_TRUNK` ([`collect::Config`]). Nothing names a host or a
+//! branch: the machines come from the mesh and the tailnet, the runners from GitHub, and
+//! the trunk from the remote's `origin/HEAD` or GitHub's default branch.
 
 pub mod app;
 pub mod collect;

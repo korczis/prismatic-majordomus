@@ -500,7 +500,10 @@ the manual, and ADR 0133 is the decision.
 To see all of it at once, [`majordomus mesh top`](docs/MONITOR.md#one-page-of-the-whole-mesh)
 draws the whole mesh on one page: every machine with its load, memory and disk, every
 runtime, session and claim, the blackboard, open reviews and handovers, pull requests and CI
-runs, what changed minute by minute, and a health verdict over them. `--watch` makes it a
+runs, the self-hosted runners against the CI queue, the MCP servers running and the recorded
+decisions, what changed minute by minute, and a health verdict over them. Nothing on it is
+named by hand: the trunk is derived from `origin/HEAD` or GitHub (`main` and `master` alike),
+the machines from the mesh, the runners from GitHub. `--watch` makes it a
 full-screen view with keys, `just mesh-monitor` runs the same command, its model is the
 capability `mesh.overview` (MCP and HTTP too), and the skill
 [`mesh-monitor`](.ai/repo/skills/mesh-monitor/SKILL.md) keeps the page in a chat every

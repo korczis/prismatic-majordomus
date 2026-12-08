@@ -879,13 +879,13 @@
     "schema-MeshTopGitFacts": "docs/api/mesh/",
     "schema-MeshTopHostStats": "docs/api/mesh/",
     "schema-MeshTopMachine": "docs/api/mesh/",
-    "schema-MeshTopMasterRun": "docs/api/mesh/",
     "schema-MeshTopOverview": "docs/api/mesh/",
     "schema-MeshTopProbe": "docs/api/mesh/",
     "schema-MeshTopSample": "docs/api/mesh/",
     "schema-MeshTopSession": "docs/api/mesh/",
     "schema-MeshTopSeverity": "docs/api/mesh/",
     "schema-MeshTopTailnetNode": "docs/api/mesh/",
+    "schema-MeshTopTrunkRun": "docs/api/mesh/",
     "schema-MeshVerifyCheck": "docs/api/mesh/",
     "schema-MeshVerifyReport": "docs/api/mesh/",
     "schema-MeshView": "docs/api/mesh/",
@@ -2447,13 +2447,13 @@
     "MeshTopGitFacts": "mesh",
     "MeshTopHostStats": "mesh",
     "MeshTopMachine": "mesh",
-    "MeshTopMasterRun": "mesh",
     "MeshTopOverview": "mesh",
     "MeshTopProbe": "mesh",
     "MeshTopSample": "mesh",
     "MeshTopSession": "mesh",
     "MeshTopSeverity": "mesh",
     "MeshTopTailnetNode": "mesh",
+    "MeshTopTrunkRun": "mesh",
     "MeshVerifyCheck": "mesh",
     "MeshVerifyReport": "mesh",
     "MeshView": "mesh",
@@ -39165,6 +39165,13 @@
           "type": "string"
         },
         {
+          "description": "The trunk's name (`main`, `master`, ...), derived at collection: `MESHMON_TRUNK`, else\nthe remote's `origin/HEAD`, else GitHub's default branch. Empty in a recording made\nbefore it was recorded, which `Collection::trunk` reads as `master`.",
+          "name": "trunk",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
           "description": "`majordomus mesh peers --format json`.",
           "name": "peers",
           "refs": [],
@@ -39221,6 +39228,27 @@
           "type": "any"
         },
         {
+          "description": "The repository's self-hosted runners, from `gh api .../actions/runners`: each one's\nname, status, whether it is busy and its labels.",
+          "name": "runners",
+          "refs": [],
+          "required": false,
+          "type": "any"
+        },
+        {
+          "description": "The MCP servers running on this machine, `pid executable` each, from `ps`.",
+          "name": "mcp",
+          "refs": [],
+          "required": false,
+          "type": "array | null"
+        },
+        {
+          "description": "The recorded decisions, newest first, from `majordomus decision list`.",
+          "name": "decisions",
+          "refs": [],
+          "required": false,
+          "type": "array | null"
+        },
+        {
           "description": "`majordomus blackboard --format json`.",
           "name": "blackboard",
           "refs": [],
@@ -39228,7 +39256,7 @@
           "type": "any"
         },
         {
-          "description": "The commit times of master's first-parent history over the last seven days.",
+          "description": "The commit times of the trunk's first-parent history over the last seven days.",
           "name": "merges",
           "refs": [],
           "required": false,
@@ -39260,7 +39288,7 @@
           "type": "MeshTopHostStats | null"
         },
         {
-          "description": "master and the last release.",
+          "description": "The trunk and the last release.",
           "name": "git",
           "refs": [
             "MeshTopGitFacts"
@@ -39287,13 +39315,13 @@
       "variants": []
     },
     {
-      "description": "master and the last release.",
+      "description": "The trunk and the last release.",
       "home": "mesh",
       "is_enum": false,
       "name": "MeshTopGitFacts",
       "properties": [
         {
-          "description": "master's head, abbreviated.",
+          "description": "The trunk's head, abbreviated.",
           "name": "sha",
           "refs": [],
           "required": false,
@@ -39321,7 +39349,7 @@
           "type": "string"
         },
         {
-          "description": "Commits on master since that tag.",
+          "description": "Commits on the trunk since that tag.",
           "name": "since_tag",
           "refs": [],
           "required": false,
@@ -39335,7 +39363,7 @@
           "type": "integer (uint64)"
         },
         {
-          "description": "`github`, or `git` when GitHub did not answer and the local `origin/master` did.",
+          "description": "`github`, or `git` when GitHub did not answer and the local `origin/<trunk>` did.",
           "name": "via",
           "refs": [],
           "required": false,
@@ -39488,49 +39516,6 @@
       "variants": []
     },
     {
-      "description": "The newest finished run of one workflow on master.",
-      "home": "mesh",
-      "is_enum": false,
-      "name": "MeshTopMasterRun",
-      "properties": [
-        {
-          "description": "The workflow.",
-          "name": "name",
-          "refs": [],
-          "required": true,
-          "type": "string"
-        },
-        {
-          "description": "How it ended.",
-          "name": "conclusion",
-          "refs": [],
-          "required": true,
-          "type": "string"
-        },
-        {
-          "description": "Its run id.",
-          "name": "id",
-          "refs": [],
-          "required": true,
-          "type": "integer (uint64)"
-        },
-        {
-          "description": "When it started, in Unix seconds.",
-          "name": "at",
-          "refs": [],
-          "required": false,
-          "type": "integer | null"
-        }
-      ],
-      "type": "object",
-      "used_by": [],
-      "used_by_schemas": [
-        "MeshTopOverview"
-      ],
-      "values": [],
-      "variants": []
-    },
-    {
       "description": "Everything the page shows, derived once a frame from one collection.",
       "home": "mesh",
       "is_enum": false,
@@ -39631,13 +39616,13 @@
           "type": "map of array of array of any"
         },
         {
-          "description": "The newest finished run of each workflow on master.",
-          "name": "master_runs",
+          "description": "The newest finished run of each workflow on the trunk.",
+          "name": "trunk_runs",
           "refs": [
-            "MeshTopMasterRun"
+            "MeshTopTrunkRun"
           ],
           "required": true,
-          "type": "array of MeshTopMasterRun"
+          "type": "array of MeshTopTrunkRun"
         },
         {
           "description": "The samples of the last minutes, this one last.",
@@ -39962,6 +39947,49 @@
       "used_by": [],
       "used_by_schemas": [
         "MeshTopCollection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The newest finished run of one workflow on the trunk.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshTopTrunkRun",
+      "properties": [
+        {
+          "description": "The workflow.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How it ended.",
+          "name": "conclusion",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its run id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "When it started, in Unix seconds.",
+          "name": "at",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshTopOverview"
       ],
       "values": [],
       "variants": []

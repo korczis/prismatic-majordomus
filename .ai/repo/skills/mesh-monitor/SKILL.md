@@ -1,9 +1,9 @@
 ---
 schema: skill/v1
 id: mesh-monitor
-version: 2
+version: 3
 title: Watch the whole mesh on one page
-description: Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.
+description: Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, with the self-hosted runners, the CI queue, the MCP servers and the recorded decisions, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.
 status: active
 tags: [mesh, monitor, read-only, terminal, operators]
 related: [report-verification-state, integrator]
@@ -12,6 +12,7 @@ inputs:
   - gh signed in to the repository, git, and tailscale when machines are named by the tailnet
   - ssh in batch mode to the machines of the mesh, for their load, memory and disk; MESHMON_SSH names more hosts to probe
   - optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page
+  - optionally MESHMON_TRUNK to name the trunk; otherwise it is derived from origin/HEAD, else GitHub's default branch
 outputs:
   - one page, exactly the size of the terminal less its margins, with keyed panels and a health verdict
   - a minute-by-minute history and change log under the user's state directory, which the trends, NOW and CHANGES draw from
@@ -78,13 +79,16 @@ strip, a zoomed panel): `-` for a critical finding or a failure, `+` for good ne
 - **Header**: the health verdict (`● HEALTHY`, `▲ DEGRADED`, `■ CRITICAL`), the mesh's
   state, the time, the collection's duration, the discovery providers, then one row of
   counters, most important first: machines, sessions, claims, signals for you, active CI
-  runs, open pull requests, master's head and age, the last release with the commits since
+  runs, open pull requests, the trunk's head and age, the last release with the commits since
   it, runtimes, linked runtimes, open reviews, untaken handovers and events per minute.
   `STALE` or `collector …` there means the numbers below are old.
 - **Panels** carry their key in the title; that key zooms them:
   `n` now, `1` machines, `b` blackboard, `2` health, `3` network, `4` trends, `5` sessions,
   `6` cooperation, `7` GitHub, `8` work in flight, `9` signals, `0` sparklines,
-  `k` coordination, `h` changes.
+  `k` coordination, `h` changes, `a` automation (self-hosted runners against the queue, MCP
+  servers on this machine, recorded decisions).
+- **The trunk** is whatever the repository's is (`main`, `master`, …), derived from
+  `origin/HEAD` or GitHub and never assumed; findings and changes name it as it is.
 - **NOW** is the line to read first: what is critical, one line naming the warnings, and the
   newest changes (`+` good news, `-` bad news). **CHANGES** keeps every recorded change.
 - A host marked `★` is this machine; a disk shown as `!NG` is below the 35 GiB a builder needs.
@@ -97,10 +101,11 @@ strip, a zoomed panel): `-` for a critical finding or a failure, `+` for good ne
 
 ## 4. Act on what it shows, elsewhere
 
-The page only reads. A red master run is followed with `majordomus monitor` and the
+The page only reads. A red run on the trunk is followed with `majordomus monitor` and the
 integrator skill; a loaded machine is left alone by new builds; a conflicted claim is
 settled with the sessions that hold it. Record nothing from the page in the repository but
-what a person decides from it.
+what a person decides from it. A queue with no runner online is the runners' host to look
+at, not the pull requests waiting in it.
 
 The same model is the capability `mesh.overview` (MCP `majordomus_mesh_overview`,
 `GET /api/v1/mesh/overview`), so a screen or an agent can read it without the page. The

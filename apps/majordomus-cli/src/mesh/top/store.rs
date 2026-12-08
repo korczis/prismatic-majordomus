@@ -49,8 +49,10 @@ pub struct Facts {
     pub sessions: BTreeMap<String, String>,
     /// Machines with a live runtime.
     pub hosts: Vec<String>,
-    /// master's head and subject.
+    /// The trunk's head and subject.
     pub master: Option<(String, String)>,
+    /// The trunk's name; a minute recorded before it was is read as `master`.
+    pub trunk: String,
     /// The last release.
     pub tag: Option<String>,
     /// Whether the mesh's nodes and the tailnet answered: what the machines are named by.
@@ -59,7 +61,7 @@ pub struct Facts {
 
 impl Facts {
     /// These facts and the ones before them, `old`, with what only a silent source would
-    /// change taken out: runs, master and the release that did not answer are still the last
+    /// change taken out: runs, the trunk and the release that did not answer are still the last
     /// ones known, and machines named by other sources than before are not compared.
     pub(super) fn since(mut self, mut old: Facts, runs_answered: bool) -> (Facts, Facts) {
         if !runs_answered {
@@ -213,7 +215,12 @@ pub fn diff(old: &Facts, now: &Facts, t: &str) -> Vec<String> {
     let mut ev = Vec::new();
     if let (Some((was, _)), Some((sha, subject))) = (&old.master, &now.master) {
         if was != sha {
-            ev.push(format!("{t} + master moved to {sha}: {subject}"));
+            let trunk = if now.trunk.is_empty() {
+                "master"
+            } else {
+                &now.trunk
+            };
+            ev.push(format!("{t} + {trunk} moved to {sha}: {subject}"));
         }
     }
     if let (Some(was), Some(tag)) = (&old.tag, &now.tag) {
@@ -278,6 +285,7 @@ mod tests {
             hosts: vec!["alpha".into(), "bravo".into()],
             master: Some(("aaa".into(), "one".into())),
             tag: Some("v1.0.0".into()),
+            trunk: String::new(),
             named_by: [true, true],
         }
     }
@@ -333,6 +341,14 @@ mod tests {
                 .iter()
                 .all(|l| !l.contains("master moved") && !l.contains("released")),
             "{first:?}"
+        );
+        let mut on_main = facts();
+        on_main.trunk = "main".into();
+        on_main.master = Some(("ccc".into(), "three".into()));
+        assert_eq!(
+            diff(&old, &on_main, t),
+            ["2026-12-04 12:00 + main moved to ccc: three"],
+            "the trunk is named as the collection named it"
         );
         assert!(dated("2026-12-04 12:00 + x"));
         assert!(!dated("2026-12-04 12:00"));

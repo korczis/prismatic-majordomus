@@ -38,8 +38,8 @@ with a live badge: a count, coloured by the worst finding of that screen.
 | Overview | every panel, in the tuned grid (150 × 28 and more) or stacked |
 | Machines | machines, network, sparklines, trends |
 | Work | work in flight, blackboard, coordination, sessions |
-| GitHub | pull requests and CI, cooperation, changes |
-| Signals | health, the NOW strip, master's runs |
+| GitHub | pull requests and CI, automation (runners, queue, MCP, decisions), cooperation, changes |
+| Signals | health, the NOW strip, the trunk's runs |
 
 `Tab` and `Shift-Tab` move between screens, `F1` to `F5` open one, a click on a tab opens it.
 The digit and letter keys zoom a panel, as before.
@@ -52,7 +52,7 @@ disagree for long.
 
 | Key | Does |
 | --- | --- |
-| `1`–`9`, `0`, `k`, `n`, `h`, `b` | zoom a panel (its key is in its title); again to return |
+| `1`–`9`, `0`, `k`, `n`, `h`, `b`, `a` | zoom a panel (its key is in its title); again to return |
 | `Enter` | zoom the screen's first panel |
 | `Tab`, `Shift-Tab`, `F1`–`F5`, a click | change screen |
 | `g`, `Esc` | back from a zoom or the help |

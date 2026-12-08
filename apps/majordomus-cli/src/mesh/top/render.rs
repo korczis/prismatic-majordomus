@@ -276,7 +276,7 @@ pub fn render(m: &Overview, p: &Page, theme: &Theme, area: Rect, buf: &mut Buffe
 }
 
 /// The wide overview: the NOW strip, machines beside the blackboard, four columns, and work
-/// beside a stack of the rest.
+/// beside a stack of the rest, automation among them when the page is tall enough.
 fn grid(cx: &Cx<'_>, body: Rect, buf: &mut Buffer) {
     let (x0, mut y) = (body.x, body.y);
     let width = usize::from(body.width);
@@ -351,6 +351,9 @@ fn grid(cx: &Cx<'_>, body: Rect, buf: &mut Buffer) {
         if hc >= 16 {
             keys.insert(1, 'k');
         }
+        if hc >= 20 {
+            keys.insert(keys.len() - 2, 'a');
+        }
         let right = Rect::new(x0 + (wl + gap) as u16, y, wr as u16, hc as u16);
         vstack(cx, &keys, right, buf);
     }
@@ -393,7 +396,7 @@ fn vstack(cx: &Cx<'_>, keys: &[char], area: Rect, buf: &mut Buffer) {
 /// The small overview: the most important panels first, each given at least its floor of
 /// lines and the least important dropped first when the page is short.
 fn stacked(cx: &Cx<'_>, body: Rect, buf: &mut Buffer) {
-    const ORDER: [(char, usize); 13] = [
+    const ORDER: [(char, usize); 14] = [
         ('n', 3),
         ('1', 4),
         ('b', 3),
@@ -401,6 +404,7 @@ fn stacked(cx: &Cx<'_>, body: Rect, buf: &mut Buffer) {
         ('h', 3),
         ('k', 3),
         ('7', 3),
+        ('a', 0),
         ('6', 0),
         ('5', 0),
         ('4', 0),
@@ -658,6 +662,10 @@ mod tests {
                 assert!(lines[usize::from(h) - 1].starts_with("1-9/0"));
             }
         }
+        // a tall overview has room for the automation panel; a short one leaves it to its key
+        let overview_of = |w, h| text(&m, &Page::default(), w, h).join("\n");
+        assert!(overview_of(220, 70).contains("[a] AUTOMATION"));
+        assert!(!overview_of(187, 40).contains("[a] AUTOMATION"));
     }
 
     #[test]

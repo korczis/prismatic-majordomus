@@ -218,9 +218,9 @@
       "id": "mesh-monitor",
       "uri": "majordomus://skill/mesh-monitor",
       "title": "Watch the whole mesh on one page",
-      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
+      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, with the self-hosted runners, the CI queue, the MCP servers and the recorded decisions, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
       "status": "active",
-      "version": 2,
+      "version": 3,
       "tags": [
         "mesh",
         "monitor",
@@ -236,7 +236,8 @@
         "majordomus (the command is `majordomus mesh top`), and the installed release (or MESHMON_MAJORDOMUS), whose server is enrolled in the mesh, to answer the mesh reads",
         "gh signed in to the repository, git, and tailscale when machines are named by the tailnet",
         "ssh in batch mode to the machines of the mesh, for their load, memory and disk; MESHMON_SSH names more hosts to probe",
-        "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page"
+        "optionally MESHMON_ALIASES (long=short,...) to shorten host names on the page",
+        "optionally MESHMON_TRUNK to name the trunk; otherwise it is derived from origin/HEAD, else GitHub's default branch"
       ],
       "outputs": [
         "one page, exactly the size of the terminal less its margins, with keyed panels and a health verdict",
@@ -244,7 +245,7 @@
         "in a transcript, the page itself and nothing else, every minute"
       ],
       "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
-      "sha256": "771ebb090519e5867c2be73054383c2b1d47c6a0977971bd6c2991971688707b",
+      "sha256": "6d97b3794967609bf97549999292761d6b6cd0021509587cfd35c387a9744c2a",
       "examples": [],
       "valid": true,
       "route": "/skills/mesh-monitor/"
@@ -1123,7 +1124,7 @@
       "path": ".claude/skills/mesh-monitor/SKILL.md",
       "kind": "skill",
       "source": ".ai/repo/skills/mesh-monitor/SKILL.md",
-      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript."
+      "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, with the self-hosted runners, the CI queue, the MCP servers and the recorded decisions, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript."
     },
     {
       "name": "pack-for-chatgpt",

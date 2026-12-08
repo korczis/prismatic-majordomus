@@ -1246,7 +1246,7 @@ pub enum MeshTopPanel {
     /// Cooperation: sessions, claims, overlaps, open reviews, untaken handovers
     #[value(name = "6")]
     Cooperation,
-    /// GitHub: pull requests by merge state, master's runs, run outcomes
+    /// GitHub: pull requests by merge state, the trunk's runs, run outcomes
     #[value(name = "7")]
     Github,
     /// Work in flight: what each session does, blocked and stalled first, idle ones folded
@@ -1270,6 +1270,9 @@ pub enum MeshTopPanel {
     /// Blackboard: who works on what, every checkout and machine
     #[value(name = "b")]
     Blackboard,
+    /// Automation: the self-hosted runners against the CI queue, MCP servers, decisions
+    #[value(name = "a")]
+    Automation,
 }
 
 impl MeshTopPanel {
@@ -1280,6 +1283,7 @@ impl MeshTopPanel {
     ///
     /// assert_eq!(MeshTopPanel::Machines.key(), '1');
     /// assert_eq!(MeshTopPanel::Blackboard.key(), 'b');
+    /// assert_eq!(MeshTopPanel::Automation.key(), 'a');
     /// ```
     pub fn key(self) -> char {
         match self {
@@ -1297,6 +1301,7 @@ impl MeshTopPanel {
             MeshTopPanel::Now => 'n',
             MeshTopPanel::Changes => 'h',
             MeshTopPanel::Blackboard => 'b',
+            MeshTopPanel::Automation => 'a',
         }
     }
 }

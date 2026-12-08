@@ -36,6 +36,7 @@ case "$1 $2" in
   "mesh state") cat "$F/state.json";;
   "monitor --since") cat "$F/monitor.json";;
   "blackboard --format") cat "$F/blackboard.json";;
+  "decision list") cat "$F/decisions.txt";;
   "monitor --follow") [ -z "${STUB_FOLLOW:-}" ] || { echo $$ > "$STUB_FOLLOW"; exec sleep 300; };;
 esac
 "#;
@@ -47,6 +48,8 @@ case "$1 $2" in
   "pr list") cat "$F/prs.json";;
   "run list") case " $* " in *" queued "*) cat "$F/queued.json";; *) cat "$F/runs.json";; esac;;
   "api repos/{owner}/{repo}/commits/master") cat "$F/master.json";;
+  "api repos/{owner}/{repo}/actions/runners") cat "$F/runners.json";;
+  "repo view") echo "${STUB_TRUNK:-master}";;
   "api repos/{owner}/{repo}/releases/latest")
     [ "${STUB_RELEASE:-ok}" = ok ] || { echo '{"message":"Not Found","status":"404"}'; exit 1; }
     echo v1.4.0;;
@@ -299,7 +302,7 @@ fn one_page_of_every_size_names_every_finding_and_every_panel_zooms() {
     ] {
         assert!(health.contains(want), "{want} is missing:\n{health}");
     }
-    for k in "1234567890knhb".chars() {
+    for k in "1234567890knhba".chars() {
         let (z, _, _) = b.page(
             &["--zoom", &k.to_string(), "--width", "160", "--height", "40"],
             &[],
@@ -342,6 +345,17 @@ fn one_page_of_every_size_names_every_finding_and_every_panel_zooms() {
     assert!(zoom("0").contains("load bravo"));
     assert!(zoom("b").contains("✗ incomplete · 2 checkouts"));
     assert!(zoom("3").contains("refused stale 3 · version 1"));
+    let auto = zoom("a");
+    for want in [
+        "runners  2/3 online · 1 busy · 1 runs queued",
+        "○ delta-1      offline  gpu",
+        "decisions 2 recorded, newest first",
+        "· 2026-12-02 — The aggregate ci job runs on the self-hosted runners",
+        "servers on this machine",
+    ] {
+        assert!(auto.contains(want), "{want} is missing:\n{auto}");
+    }
+    assert!(health.contains("runner delta-1 offline"), "{health}");
     let (_, _, _) = b.page(&[], &[]);
 
     // a second minute that differs from the first is a change, which NOW and CHANGES show
@@ -359,6 +373,44 @@ fn one_page_of_every_size_names_every_finding_and_every_panel_zooms() {
         now_page.contains("+ master moved to abc1234def"),
         "{now_page}"
     );
+}
+
+#[test]
+fn the_trunk_is_derived_from_the_remote_then_github_and_never_assumed() {
+    let b = Bench::new();
+    let zoom = |k: &str, env: &[(&str, &str)]| {
+        let (page, err, code) = b.page(&["--zoom", k, "--width", "160", "--height", "40"], env);
+        assert_eq!(code, 0, "{err}");
+        page
+    };
+    // the remote names no trunk and GitHub says main: the fixture's runs on master judge nothing
+    let on_main = [("STUB_TRUNK", "main")];
+    let health = zoom("2", &on_main);
+    assert!(
+        !health.contains("master failed") && !health.contains("main failed"),
+        "{health}"
+    );
+    assert!(
+        zoom("7", &on_main).contains("│ main "),
+        "the trunk by its name"
+    );
+    // MESHMON_TRUNK names it outright
+    let named = zoom("2", &[("MESHMON_TRUNK", "main")]);
+    assert!(!named.contains("master failed"), "{named}");
+    // the remote's origin/HEAD outranks GitHub
+    let ok = Command::new("git")
+        .args([
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/master",
+        ])
+        .current_dir(b.path("repo"))
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok);
+    let health = zoom("2", &on_main);
+    assert!(health.contains("ci     master failed"), "{health}");
 }
 
 #[test]

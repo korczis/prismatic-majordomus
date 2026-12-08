@@ -196,12 +196,21 @@ The stream answers "what happened". A person who keeps a terminal beside their w
 asks "what is the mesh doing now, and is anything wrong?", and wants the answer on one
 screen. `majordomus mesh top` draws that screen (I4993). It reads every source at once, each
 through the bounded process runner with its argument vector: the installed release's
-`mesh peers`, `mesh nodes`, `mesh status`, `mesh state`, `monitor` and `blackboard`; `gh` for
-pull requests, runs, the CI queue, master and the last release (master comes from GitHub,
-because a local `origin/master` is only as fresh as somebody's last fetch and the monitor
-moves no ref); `git` for master's merges; `tailscale status`; this machine's counters; and a
-batch-mode `ssh` probe of every machine of the mesh that the tailnet sees online, plus those
-`MESHMON_SSH` names. From those it derives one model, the answer of the capability
+`mesh peers`, `mesh nodes`, `mesh status`, `mesh state`, `monitor`, `blackboard` and
+`decision list`; `gh` for pull requests, runs, the CI queue, the repository's self-hosted
+runners, the trunk and the last release (the trunk's head comes from GitHub, because a local
+`origin/<trunk>` is only as fresh as somebody's last fetch and the monitor moves no ref);
+`git` for the trunk's merges; `tailscale status`; `ps` for the MCP servers running on this
+machine; this machine's counters; and a batch-mode `ssh` probe of every machine of the mesh
+that the tailnet sees online, plus those `MESHMON_SSH` names.
+
+**Nothing is named by hand.** The trunk is derived, never assumed to be `master`:
+`MESHMON_TRUNK` when set, else the remote's `origin/HEAD` (`git symbolic-ref
+refs/remotes/origin/HEAD`), else GitHub's default branch, and `master` only when neither
+answers. A repository whose trunk is `main` is watched as one: its runs, its head, its age and
+its merges are the trunk's. The machines come from the mesh and the tailnet, the runners from
+GitHub's list of the repository's self-hosted runners, the MCP servers from the processes
+running here; no host, runner or branch name is written into the page. From those it derives one model, the answer of the capability
 `mesh.overview` (MCP `majordomus_mesh_overview`, `GET /api/v1/mesh/overview`), which the
 `/ui` screen of I4997 draws too, and draws keyed panels around a health verdict. It writes
 nothing but its own history and change log in its state directory.
@@ -222,15 +231,15 @@ README link here.
 runs in), `MESHMON_MAJORDOMUS` (the executable that answers the mesh reads, default the
 installed release in `~/.local/bin`), `MESHMON_STATE` (history and change log, default
 `$XDG_STATE_HOME/mesh-monitor`), `MESHMON_SSH` (machines always probed), `MESHMON_REPLAY` (draw a
-recorded collection), `MESHMON_PROC` (where Linux counters are read) and `MESHMON_ALIASES`
-(`long-name=short,…`). Every call to the installed release runs without `MAJORDOMUS_SHARE`.
+recorded collection), `MESHMON_PROC` (where Linux counters are read), `MESHMON_ALIASES`
+(`long-name=short,…`) and `MESHMON_TRUNK` (the trunk's name, instead of deriving it). Every call to the installed release runs without `MAJORDOMUS_SHARE`.
 
 **What is on the page.** The header holds the verdict, the mesh's state, the time, the
 changes of the last ten minutes, the collection's duration, the discovery providers and a
 row of counters, most important first: machines, sessions working and idle, claims, signals
-addressed to you, CI, pull requests, master and its age, the last release and the commits
+addressed to you, CI, pull requests, the trunk (its tile named as it is, `MAIN` or `MASTER`) and its age, the last release and the commits
 since, then runtimes, links, reviews, handovers and events per minute, as many as the width
-holds. Below it are fourteen panels, each with its key in its title; a list longer than its
+holds. Below it are the panels of the registry, each with its key in its title; a list longer than its
 box ends with how many more there are and the key that shows them all:
 
 <div class="overflow-x-auto" tabindex="0">
@@ -245,7 +254,8 @@ box ends with how many more there are and the key that shows them all:
 | `4` | trends: mesh events and changes a minute, one column a minute with a time axis | the history, the change log |
 | `5` | sessions by machine and by client | `mesh peers` |
 | `6` | cooperation: sessions, claims, overlaps, open reviews, untaken handovers | `mesh state` |
-| `7` | GitHub: open pull requests by merge state, master's last runs, a failed run's id and age, run outcomes | `gh` |
+| `7` | GitHub: open pull requests by merge state, the trunk's last runs, a failed run's id and age, run outcomes | `gh` |
+| `a` | automation: the self-hosted runners (online of all, busy, each one's state and its own labels) against the runs queued, the MCP servers running on this machine, the recorded decisions, newest first | `gh api …/actions/runners`, `gh run list --status queued`, `ps`, `decision list` |
 | `8` | work in flight: what each session says it does; blocked (`!`) and stalled on claims (`~`) first; idle task sessions folded into one `z` line per machine | `mesh peers` |
 | `9` | signals of the last hour, newest first, one line per kind and minute, and one line for repeated runs of one workflow; `»` is addressed to you | `monitor` |
 | `0` | sparklines: load and round trip per host, claims, pull requests, linked runtimes | the history |
@@ -256,7 +266,7 @@ box ends with how many more there are and the key that shows them all:
 
 
 **Changes.** Each recorded minute is compared with the last (`last.json` in the state
-directory) and what differs is appended, dated, to `changes.log`: master moved, a release, a
+directory) and what differs is appended, dated, to `changes.log`: the trunk moved (named as it is, `main moved to …`), a release, a
 machine joined or left, a pull request opened or merged or closed, a CI run passed or
 failed, a session started or ended. That is what makes motion visible from one page to the
 next.
@@ -268,7 +278,8 @@ labelled floor, so its shape shows; counts start at zero.
 
 **Layout.** A page at least 150 columns wide with 28 rows of body is a grid: the NOW strip
 across the top, machines beside the blackboard, four columns, and work beside changes,
-coordination (when the column has 16 rows), signals and sparklines. A smaller page stacks the
+coordination (when the column has 16 rows), automation (when it has 20), signals and
+sparklines. A smaller page stacks the
 panels by importance and drops the least important first; a box that overflows keeps at
 least two lines. Every line has exactly the page's width in terminal cells, and colour is
 added after layout, so it never moves a character: 24-bit where `COLORTERM` says so and the
@@ -277,20 +288,24 @@ accent a panel title, rounded corners.
 
 **Health.** The verdict is the worst finding:
 
-- `■` critical: a workflow whose newest master run failed (with its run id and age), a
-  conflicted claim, less than 10 GiB free, or a load above 2.5 times the cores.
+- `■` critical: a workflow whose newest run on the trunk failed (with its run id and age),
+  runs queued while no self-hosted runner is online, a conflicted claim, less than 10 GiB
+  free, or a load above 2.5 times the cores.
 - `▲` degraded: less than the 35 GiB a builder needs, a load above 1.2 times the cores,
   memory at 90 % or more, a machine with no present runtime (once per machine, with its
-  count), a probe that failed, an incomplete blackboard, a blocked session, sessions that
+  count), a probe that failed, a self-hosted runner that is not online, an incomplete
+  blackboard, a blocked session, sessions that
   hold claims with no progress for 30 minutes (a task session is aged from its start when it
-  reports none), a source that did not answer, or a master that has not moved for 3 hours.
+  reports none), a source that did not answer, or a trunk that has not moved for 3 hours.
+  A repository with no self-hosted runner, or a token that may not list them, says nothing
+  of runners.
 - `·` information: task sessions opened over a day ago that report no progress, expired
   runtimes still in the journal, superseded runtimes of a node that restarted, present
   runtimes on a release older than the last tag, and suspended claims.
 
 **Keys in watch mode.**
 
-- `1`–`9`, `0`, `k`, `n`, `h` and `b` zoom a panel; the same key again, `g` or Esc returns
+- `1`–`9`, `0`, `k`, `n`, `h`, `b` and `a` zoom a panel; the same key again, `g` or Esc returns
   to the grid.
 - `r` refreshes now and `p` pauses.
 - `c` turns colour off and on.

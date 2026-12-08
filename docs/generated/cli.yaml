@@ -18627,7 +18627,7 @@ cli:
                 - name: "6"
                   help: "Cooperation: sessions, claims, overlaps, open reviews, untaken handovers"
                 - name: "7"
-                  help: "GitHub: pull requests by merge state, master's runs, run outcomes"
+                  help: "GitHub: pull requests by merge state, the trunk's runs, run outcomes"
                 - name: "8"
                   help: "Work in flight: what each session does, blocked and stalled first, idle ones folded"
                 - name: "9"
@@ -18642,6 +18642,8 @@ cli:
                   help: "Changes: every recorded change, newest first"
                 - name: b
                   help: "Blackboard: who works on what, every checkout and machine"
+                - name: a
+                  help: "Automation: the self-hosted runners against the CI queue, MCP servers, decisions"
               defaults: []
             - name: colour
               long: colour

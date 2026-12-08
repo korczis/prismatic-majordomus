@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "eda70c8adf14429e77ea7a468de5fb5614e566b37bb954465ff6929d0eeb46ae",
+    "fingerprint": "1bad77e785c3d6f287cac536a497f668d5c88121455117bff6a6f45240a83bb5",
     "summary": {
       "total": 4378,
       "builtin": 241,
@@ -58319,12 +58319,12 @@
                 },
                 "description": "The versions each node's present runtimes run."
               },
-              "master_runs": {
+              "trunk_runs": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/$defs/MeshTopMasterRun"
+                  "$ref": "#/$defs/MeshTopTrunkRun"
                 },
-                "description": "The newest finished run of each workflow on master."
+                "description": "The newest finished run of each workflow on the trunk."
               },
               "history": {
                 "type": "array",
@@ -58383,7 +58383,7 @@
               "probe_errors",
               "present",
               "node_versions",
-              "master_runs",
+              "trunk_runs",
               "history",
               "rates",
               "changes",
@@ -58656,7 +58656,7 @@
                 },
                 "description": "A machine's load, memory, disk and uptime."
               },
-              "MeshTopMasterRun": {
+              "MeshTopTrunkRun": {
                 "type": "object",
                 "properties": {
                   "name": {
@@ -58688,7 +58688,7 @@
                   "conclusion",
                   "id"
                 ],
-                "description": "The newest finished run of one workflow on master."
+                "description": "The newest finished run of one workflow on the trunk."
               },
               "MeshTopSample": {
                 "type": "object",
@@ -58811,6 +58811,11 @@
                     "description": "This machine's host name, short and lower case.",
                     "default": ""
                   },
+                  "trunk": {
+                    "type": "string",
+                    "description": "The trunk's name (`main`, `master`, ...), derived at collection: `MESHMON_TRUNK`, else\nthe remote's `origin/HEAD`, else GitHub's default branch. Empty in a recording made\nbefore it was recorded, which `Collection::trunk` reads as `master`.",
+                    "default": ""
+                  },
                   "peers": {
                     "description": "`majordomus mesh peers --format json`.",
                     "default": null
@@ -58843,6 +58848,32 @@
                     "description": "The queued workflow runs.",
                     "default": null
                   },
+                  "runners": {
+                    "description": "The repository's self-hosted runners, from `gh api .../actions/runners`: each one's\nname, status, whether it is busy and its labels.",
+                    "default": null
+                  },
+                  "mcp": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The MCP servers running on this machine, `pid executable` each, from `ps`.",
+                    "default": null
+                  },
+                  "decisions": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The recorded decisions, newest first, from `majordomus decision list`.",
+                    "default": null
+                  },
                   "blackboard": {
                     "description": "`majordomus blackboard --format json`.",
                     "default": null
@@ -58854,7 +58885,7 @@
                       "format": "uint64",
                       "minimum": 0
                     },
-                    "description": "The commit times of master's first-parent history over the last seven days.",
+                    "description": "The commit times of the trunk's first-parent history over the last seven days.",
                     "default": []
                   },
                   "coordination": {
@@ -58894,7 +58925,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "master and the last release.",
+                    "description": "The trunk and the last release.",
                     "default": null
                   },
                   "probes": {
@@ -58931,7 +58962,7 @@
                 "properties": {
                   "sha": {
                     "type": "string",
-                    "description": "master's head, abbreviated.",
+                    "description": "The trunk's head, abbreviated.",
                     "default": ""
                   },
                   "at": {
@@ -58958,7 +58989,7 @@
                     ],
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "Commits on master since that tag.",
+                    "description": "Commits on the trunk since that tag.",
                     "default": null
                   },
                   "worktrees": {
@@ -58970,11 +59001,11 @@
                   },
                   "via": {
                     "type": "string",
-                    "description": "`github`, or `git` when GitHub did not answer and the local `origin/master` did.",
+                    "description": "`github`, or `git` when GitHub did not answer and the local `origin/<trunk>` did.",
                     "default": ""
                   }
                 },
-                "description": "master and the last release."
+                "description": "The trunk and the last release."
               },
               "MeshTopProbe": {
                 "type": "object",
@@ -103626,7 +103657,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b6ab16702d04f2608340f76fdc1740570935d3da9244fd4bb1655457b1d3fb8f",
+    "fingerprint": "3de7bbb8703b5d6c78716c7cff875bc819e9d9f0f6d033b797314972132461ef",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110944,7 +110975,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 52803
+        "bytes": 53065
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -111412,7 +111443,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 19534
+        "bytes": 20952
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -111628,7 +111659,7 @@
         "title": "The terminal surface",
         "path": "docs/TUI.md",
         "source_class": "document",
-        "bytes": 10849
+        "bytes": 10902
       },
       {
         "uri": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -142575,11 +142606,11 @@
         "kind": "skill",
         "identity": "mesh-monitor",
         "title": "Watch the whole mesh on one page",
-        "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
+        "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, with the self-hosted runners, the CI queue, the MCP servers and the recorded decisions, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
         "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 6493,
+        "bytes": 7086,
         "tags": [
           "mesh",
           "monitor",
@@ -146942,7 +146973,7 @@
         "identity": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
         "path": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
         "source_class": "case",
-        "bytes": 9507
+        "bytes": 10079
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -174641,7 +174672,7 @@
                   },
                   {
                     "name": "7",
-                    "help": "GitHub: pull requests by merge state, master's runs, run outcomes"
+                    "help": "GitHub: pull requests by merge state, the trunk's runs, run outcomes"
                   },
                   {
                     "name": "8",
@@ -174670,6 +174701,10 @@
                   {
                     "name": "b",
                     "help": "Blackboard: who works on what, every checkout and machine"
+                  },
+                  {
+                    "name": "a",
+                    "help": "Automation: the self-hosted runners against the CI queue, MCP servers, decisions"
                   }
                 ],
                 "defaults": []

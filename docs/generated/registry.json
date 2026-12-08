@@ -58797,12 +58797,12 @@
               },
               "description": "The versions each node's present runtimes run."
             },
-            "master_runs": {
+            "trunk_runs": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/MeshTopMasterRun"
+                "$ref": "#/$defs/MeshTopTrunkRun"
               },
-              "description": "The newest finished run of each workflow on master."
+              "description": "The newest finished run of each workflow on the trunk."
             },
             "history": {
               "type": "array",
@@ -58861,7 +58861,7 @@
             "probe_errors",
             "present",
             "node_versions",
-            "master_runs",
+            "trunk_runs",
             "history",
             "rates",
             "changes",
@@ -59134,7 +59134,7 @@
               },
               "description": "A machine's load, memory, disk and uptime."
             },
-            "MeshTopMasterRun": {
+            "MeshTopTrunkRun": {
               "type": "object",
               "properties": {
                 "name": {
@@ -59166,7 +59166,7 @@
                 "conclusion",
                 "id"
               ],
-              "description": "The newest finished run of one workflow on master."
+              "description": "The newest finished run of one workflow on the trunk."
             },
             "MeshTopSample": {
               "type": "object",
@@ -59289,6 +59289,11 @@
                   "description": "This machine's host name, short and lower case.",
                   "default": ""
                 },
+                "trunk": {
+                  "type": "string",
+                  "description": "The trunk's name (`main`, `master`, ...), derived at collection: `MESHMON_TRUNK`, else\nthe remote's `origin/HEAD`, else GitHub's default branch. Empty in a recording made\nbefore it was recorded, which `Collection::trunk` reads as `master`.",
+                  "default": ""
+                },
                 "peers": {
                   "description": "`majordomus mesh peers --format json`.",
                   "default": null
@@ -59321,6 +59326,32 @@
                   "description": "The queued workflow runs.",
                   "default": null
                 },
+                "runners": {
+                  "description": "The repository's self-hosted runners, from `gh api .../actions/runners`: each one's\nname, status, whether it is busy and its labels.",
+                  "default": null
+                },
+                "mcp": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The MCP servers running on this machine, `pid executable` each, from `ps`.",
+                  "default": null
+                },
+                "decisions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The recorded decisions, newest first, from `majordomus decision list`.",
+                  "default": null
+                },
                 "blackboard": {
                   "description": "`majordomus blackboard --format json`.",
                   "default": null
@@ -59332,7 +59363,7 @@
                     "format": "uint64",
                     "minimum": 0
                   },
-                  "description": "The commit times of master's first-parent history over the last seven days.",
+                  "description": "The commit times of the trunk's first-parent history over the last seven days.",
                   "default": []
                 },
                 "coordination": {
@@ -59372,7 +59403,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "master and the last release.",
+                  "description": "The trunk and the last release.",
                   "default": null
                 },
                 "probes": {
@@ -59409,7 +59440,7 @@
               "properties": {
                 "sha": {
                   "type": "string",
-                  "description": "master's head, abbreviated.",
+                  "description": "The trunk's head, abbreviated.",
                   "default": ""
                 },
                 "at": {
@@ -59436,7 +59467,7 @@
                   ],
                   "format": "uint64",
                   "minimum": 0,
-                  "description": "Commits on master since that tag.",
+                  "description": "Commits on the trunk since that tag.",
                   "default": null
                 },
                 "worktrees": {
@@ -59448,11 +59479,11 @@
                 },
                 "via": {
                   "type": "string",
-                  "description": "`github`, or `git` when GitHub did not answer and the local `origin/master` did.",
+                  "description": "`github`, or `git` when GitHub did not answer and the local `origin/<trunk>` did.",
                   "default": ""
                 }
               },
-              "description": "master and the last release."
+              "description": "The trunk and the last release."
             },
             "MeshTopProbe": {
               "type": "object",

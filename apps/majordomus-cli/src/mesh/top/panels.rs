@@ -1,6 +1,6 @@
 //! The panels of `mesh top`: each a title and lines of plain text drawn from the
 //! [`Overview`], cut to the inner width it is given. A panel's key (`1`–`9`, `0`, `k`, `n`,
-//! `h`, `b`) is in its title and zooms it to the whole page; the registry of panels is
+//! `h`, `b`, `a`) is in its title and zooms it to the whole page; the registry of panels is
 //! [`super::spec`].
 
 use std::collections::BTreeMap;
@@ -79,6 +79,7 @@ pub fn panel(
         'k' => coordination(m, iw),
         'n' => now(m, iw, rows),
         'h' => changes(m, iw),
+        'a' => automation(m, iw),
         _ => blackboard(m, iw),
     };
     (format!("[{key}] {title}"), lines)
@@ -400,7 +401,7 @@ fn github(m: &Overview, iw: usize) -> (String, Vec<String>) {
     let lower: Vec<(String, u64)> = ms.iter().map(|(k, n)| (k.to_lowercase(), *n)).collect();
     lines.extend(bars(&lower, mx, iw, 11));
     let master: Vec<String> = m
-        .master_runs
+        .trunk_runs
         .iter()
         .filter(|r| r.name != "telemetry")
         .take(6)
@@ -413,9 +414,12 @@ fn github(m: &Overview, iw: usize) -> (String, Vec<String>) {
             format!("{mark}{}", r.name)
         })
         .collect();
-    lines.push(clip(&format!("master {}", master.join(" ")), iw));
-    // a failed master run says how old it is and which run to open
-    for r in m.master_runs.iter().filter(|r| r.conclusion == "failure") {
+    lines.push(clip(
+        &format!("{} {}", m.sources.trunk(), master.join(" ")),
+        iw,
+    ));
+    // a failed run on the trunk says how old it is and which run to open
+    for r in m.trunk_runs.iter().filter(|r| r.conclusion == "failure") {
         let age = r.at.map_or_else(
             || "?".to_string(),
             |t| ago(m.at.saturating_sub(t) as f64 * 1000.0),
@@ -424,6 +428,86 @@ fn github(m: &Overview, iw: usize) -> (String, Vec<String>) {
     }
     lines.extend(bars(&rs[..rs.len().min(6)], mx, iw, 11));
     (format!("GITHUB  last {} runs", runs.len()), lines)
+}
+
+/// The labels GitHub gives every self-hosted runner, which say nothing of one in particular.
+const GENERIC_LABELS: [&str; 7] = [
+    "self-hosted",
+    "Linux",
+    "macOS",
+    "Windows",
+    "X64",
+    "ARM64",
+    "ARM",
+];
+
+/// What runs CI and what acts without a person: the self-hosted runners against the queue,
+/// the MCP servers running on this machine and the recorded decisions.
+fn automation(m: &Overview, iw: usize) -> (String, Vec<String>) {
+    let src = &m.sources;
+    let queued = list(&src.queued).len();
+    let busy = |r: &Value| r.get("busy") == Some(&Value::Bool(true));
+    let mut lines = Vec::new();
+    if src.runners.is_none() {
+        lines.push(format!("runners  did not answer · {queued} runs queued"));
+    }
+    let rs = list(&src.runners);
+    if src.runners.is_some() && rs.is_empty() {
+        lines.push(format!("runners  none self-hosted · {queued} runs queued"));
+    }
+    if !rs.is_empty() {
+        let on = rs.iter().filter(|r| text(r, "status") == "online").count();
+        let working = rs.iter().filter(|r| busy(r)).count();
+        lines.push(format!(
+            "runners  {on}/{} online · {working} busy · {queued} runs queued",
+            rs.len()
+        ));
+    }
+    for r in rs {
+        let online = text(r, "status") == "online";
+        let (dot, state) = match (online, busy(r)) {
+            (_, true) => ("●", "busy"),
+            (true, false) => ("●", "idle"),
+            (false, false) => ("○", "offline"),
+        };
+        let labels: Vec<&str> = r
+            .get("labels")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|l| !GENERIC_LABELS.contains(l))
+            .collect();
+        lines.push(format!(
+            "  {dot} {} {state:<8} {}",
+            ljust(text(r, "name"), 12),
+            labels.join(",")
+        ));
+    }
+    match &src.mcp {
+        None => lines.push("MCP      not read on this machine".into()),
+        Some(servers) => lines.push(format!(
+            "MCP      {} servers on this machine{}",
+            servers.len(),
+            if servers.is_empty() {
+                String::new()
+            } else {
+                format!(": {}", servers.join(", "))
+            }
+        )),
+    }
+    match &src.decisions {
+        None => lines.push("decisions did not answer".into()),
+        Some(d) if d.is_empty() => lines.push("decisions none recorded".into()),
+        Some(d) => {
+            lines.push(format!("decisions {} recorded, newest first", d.len()));
+            lines.extend(d.iter().take(3).map(|x| format!("  · {x}")));
+        }
+    }
+    (
+        "AUTOMATION  runners · queue · MCP · decisions".into(),
+        lines.iter().map(|x| clip(x, iw)).collect(),
+    )
 }
 
 fn work(m: &Overview, view: &View, iw: usize) -> (String, Vec<String>) {
@@ -967,6 +1051,8 @@ pub fn header_lines(m: &Overview, inner: usize, tags: &[String]) -> [String; 2] 
     let idle = m.sessions.iter().filter(|s| s.idle).count();
     let present: usize = m.present.values().map(Vec::len).sum();
     let snap = m.history.last().cloned().unwrap_or_default();
+    // the trunk's tile is named as the trunk is: MAIN, MASTER, ...
+    let trunk = m.sources.trunk().to_uppercase();
     let tiles: Vec<(&str, String)> = vec![
         ("MACHINES", m.machines.len().to_string()),
         ("SESSIONS", format!("{}·{idle}z", m.sessions.len() - idle)),
@@ -985,7 +1071,7 @@ pub fn header_lines(m: &Overview, inner: usize, tags: &[String]) -> [String; 2] 
         ("CI", snap.runs_active.unwrap_or(0).to_string()),
         ("PRs", list(&m.sources.prs).len().to_string()),
         (
-            "MASTER",
+            trunk.as_str(),
             if g.sha.is_empty() {
                 "?·?".to_string()
             } else {
@@ -1109,6 +1195,24 @@ mod tests {
         assert!(now.contains("■ CRIT") && now.contains("warnings:"), "{now}");
         assert!(now.contains("· no changes recorded yet"), "{now}");
         assert!(text('h').contains("· nothing recorded yet"));
+        let a = text('a');
+        assert!(
+            a.starts_with("[a] AUTOMATION")
+                && a.contains("runners  2/3 online · 1 busy · 1 runs queued")
+                && a.contains("● bravo-1      busy     large")
+                && a.contains("● bravo-2      idle")
+                && a.contains("○ delta-1      offline  gpu")
+                && a.contains("MCP      1 servers on this machine: 101 majordomus-cli")
+                && a.contains("decisions 2 recorded, newest first")
+                && a.contains(
+                    "  · 2026-12-02 — The aggregate ci job runs on the self-hosted runners"
+                ),
+            "{a}"
+        );
+        assert!(
+            !a.contains("self-hosted,"),
+            "GitHub's own labels are left out: {a}"
+        );
         let b = text('b');
         assert!(
             b.contains("✗ incomplete")
@@ -1153,6 +1257,24 @@ mod tests {
         );
         let v = View::default();
         assert!(all(&empty, &v, 'b').contains("did not answer"));
+        let a = all(&empty, &v, 'a');
+        assert!(
+            a.contains("runners  did not answer · 0 runs queued")
+                && a.contains("MCP      not read on this machine")
+                && a.contains("decisions did not answer"),
+            "{a}"
+        );
+        let mut none = empty.clone();
+        none.sources.runners = Some(serde_json::json!([]));
+        none.sources.mcp = Some(vec![]);
+        none.sources.decisions = Some(vec![]);
+        let a = all(&none, &v, 'a');
+        assert!(
+            a.contains("runners  none self-hosted · 0 runs queued")
+                && a.contains("MCP      0 servers on this machine\n")
+                && a.contains("decisions none recorded"),
+            "{a}"
+        );
         assert!(all(&empty, &v, '9').contains("quiet"));
         assert!(all(&empty, &v, 'k').contains("the coordinator has done nothing yet"));
         assert!(all(&empty, &v, '2').contains("source peers did not answer"));
@@ -1218,7 +1340,7 @@ mod tests {
         m.machines[1].versions.clear();
         m.node_versions.remove(&m.machines[1].node.clone());
         m.sources.runs = Some(serde_json::json!([{"status": "completed", "name": "x"}]));
-        m.master_runs = vec![super::super::model::MasterRun {
+        m.trunk_runs = vec![super::super::model::TrunkRun {
             name: "ci".into(),
             conclusion: "failure".into(),
             id: 7,

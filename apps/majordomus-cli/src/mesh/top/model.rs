@@ -29,8 +29,8 @@ pub const MEM_WARN: f64 = 90.0;
 pub const STALL_MS: f64 = 30.0 * 60.0 * 1000.0;
 /// A task session opened longer ago than this, in seconds, that reports no progress is idle.
 pub const IDLE_S: u64 = 24 * 3600;
-/// A master that has not moved for this long, in seconds, is a warning.
-pub const MASTER_STILL_S: u64 = 3 * 3600;
+/// A trunk that has not moved for this long, in seconds, is a warning.
+pub const TRUNK_STILL_S: u64 = 3 * 3600;
 
 /// The answers of one collection, each `None` when its source did not answer.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -43,6 +43,10 @@ pub struct Collection {
     pub elapsed: f64,
     /// This machine's host name, short and lower case.
     pub hostname: String,
+    /// The trunk's name (`main`, `master`, ...), derived at collection: `MESHMON_TRUNK`, else
+    /// the remote's `origin/HEAD`, else GitHub's default branch. Empty in a recording made
+    /// before it was recorded, which [`Collection::trunk`] reads as `master`.
+    pub trunk: String,
     /// `majordomus mesh peers --format json`.
     pub peers: Option<Value>,
     /// `majordomus mesh nodes --format json`.
@@ -59,9 +63,16 @@ pub struct Collection {
     pub runs: Option<Value>,
     /// The queued workflow runs.
     pub queued: Option<Value>,
+    /// The repository's self-hosted runners, from `gh api .../actions/runners`: each one's
+    /// name, status, whether it is busy and its labels.
+    pub runners: Option<Value>,
+    /// The MCP servers running on this machine, `pid executable` each, from `ps`.
+    pub mcp: Option<Vec<String>>,
+    /// The recorded decisions, newest first, from `majordomus decision list`.
+    pub decisions: Option<Vec<String>>,
     /// `majordomus blackboard --format json`.
     pub blackboard: Option<Value>,
-    /// The commit times of master's first-parent history over the last seven days.
+    /// The commit times of the trunk's first-parent history over the last seven days.
     pub merges: Vec<u64>,
     /// The coordinator's own acts, oldest first, one `HH:MM text` line each.
     pub coordination: Vec<String>,
@@ -69,10 +80,21 @@ pub struct Collection {
     pub tailnet: BTreeMap<String, TailnetNode>,
     /// This machine's counters.
     pub local: Option<HostStats>,
-    /// master and the last release.
+    /// The trunk and the last release.
     pub git: Option<GitFacts>,
     /// Each probed machine's counters, or why there are none, by tailnet name.
     pub probes: BTreeMap<String, Probe>,
+}
+
+impl Collection {
+    /// The trunk's name, `master` when the collection did not record one.
+    pub fn trunk(&self) -> &str {
+        if self.trunk.is_empty() {
+            "master"
+        } else {
+            &self.trunk
+        }
+    }
 }
 
 /// One machine of the tailnet.
@@ -116,12 +138,12 @@ pub struct Probe {
     pub err: Option<String>,
 }
 
-/// master and the last release.
+/// The trunk and the last release.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 #[schemars(rename = "MeshTopGitFacts")]
 pub struct GitFacts {
-    /// master's head, abbreviated.
+    /// The trunk's head, abbreviated.
     pub sha: String,
     /// When it was committed, in Unix seconds.
     pub at: u64,
@@ -129,11 +151,11 @@ pub struct GitFacts {
     pub subject: String,
     /// The last release's tag.
     pub tag: String,
-    /// Commits on master since that tag.
+    /// Commits on the trunk since that tag.
     pub since_tag: Option<u64>,
     /// The worktrees of the repository.
     pub worktrees: u64,
-    /// `github`, or `git` when GitHub did not answer and the local `origin/master` did.
+    /// `github`, or `git` when GitHub did not answer and the local `origin/<trunk>` did.
     pub via: String,
 }
 
@@ -276,10 +298,10 @@ pub struct Sample {
     pub rtt: BTreeMap<String, Option<f64>>,
 }
 
-/// The newest finished run of one workflow on master.
+/// The newest finished run of one workflow on the trunk.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[schemars(rename = "MeshTopMasterRun")]
-pub struct MasterRun {
+#[schemars(rename = "MeshTopTrunkRun")]
+pub struct TrunkRun {
     /// The workflow.
     pub name: String,
     /// How it ended.
@@ -318,8 +340,8 @@ pub struct Overview {
     pub present: BTreeMap<String, Vec<String>>,
     /// The versions each node's present runtimes run.
     pub node_versions: BTreeMap<String, Vec<(String, u64)>>,
-    /// The newest finished run of each workflow on master.
-    pub master_runs: Vec<MasterRun>,
+    /// The newest finished run of each workflow on the trunk.
+    pub trunk_runs: Vec<TrunkRun>,
     /// The samples of the last minutes, this one last.
     pub history: Vec<Sample>,
     /// Envelopes accepted a minute, for each sample.
@@ -727,7 +749,7 @@ impl Overview {
 
     /// What the change log compares from one minute to the next.
     fn facts(&self, c: &Collection) -> Facts {
-        // the local origin/master is only as fresh as the last fetch: it stands in for GitHub
+        // the local origin/<trunk> is only as fresh as the last fetch: it stands in for GitHub
         // on the page and is never compared with what GitHub said a minute ago
         let g = c.git.clone().filter(|g| g.via != "git").unwrap_or_default();
         Facts {
@@ -773,6 +795,7 @@ impl Overview {
             },
             master: (!g.sha.is_empty()).then(|| (g.sha.clone(), g.subject.clone())),
             tag: (!g.tag.is_empty()).then(|| g.tag.clone()),
+            trunk: c.trunk().to_string(),
             named_by: [c.nodes.is_some(), !c.tailnet.is_empty()],
         }
     }
@@ -846,13 +869,14 @@ impl Overview {
                 add(Severity::Warning, format!("memory {host}: {mem:.0}% used"));
             }
         }
-        // each workflow's newest finished run on master (GitHub lists the newest first)
-        let mut master_runs: Vec<MasterRun> = Vec::new();
+        // each workflow's newest finished run on the trunk (GitHub lists the newest first)
+        let trunk = self.sources.trunk().to_string();
+        let mut trunk_runs: Vec<TrunkRun> = Vec::new();
         for r in list(&self.sources.runs) {
-            if text(r, "headBranch") == "master" && text(r, "status") == "completed" {
+            if text(r, "headBranch") == trunk && text(r, "status") == "completed" {
                 let name = text(r, "name").to_string();
-                if !master_runs.iter().any(|m| m.name == name) {
-                    master_runs.push(MasterRun {
+                if !trunk_runs.iter().any(|m| m.name == name) {
+                    trunk_runs.push(TrunkRun {
                         name,
                         conclusion: text(r, "conclusion").to_string(),
                         id: count(r, "databaseId").unwrap_or(0),
@@ -861,7 +885,7 @@ impl Overview {
                 }
             }
         }
-        let fails: BTreeMap<&str, &MasterRun> = master_runs
+        let fails: BTreeMap<&str, &TrunkRun> = trunk_runs
             .iter()
             .filter(|r| r.conclusion == "failure")
             .map(|r| (r.name.as_str(), r))
@@ -883,7 +907,7 @@ impl Overview {
                 .collect();
             add(
                 Severity::Critical,
-                format!("ci     master failed: {}", named.join(", ")),
+                format!("ci     {trunk} failed: {}", named.join(", ")),
             );
         }
         let state = summary(&self.sources).clone();
@@ -1005,13 +1029,35 @@ impl Overview {
                 add(Severity::Warning, format!("source {k} did not answer"));
             }
         }
+        // the self-hosted runners: one that is not online is degraded, and a queue that no
+        // runner is online to take is critical; a repository with none says nothing
+        let runners = list(&src.runners);
+        let online = runners
+            .iter()
+            .filter(|r| text(r, "status") == "online")
+            .count();
+        let queued = list(&src.queued).len();
+        if !runners.is_empty() && online == 0 && queued > 0 {
+            add(
+                Severity::Critical,
+                format!("ci     no runner online, {queued} runs queued"),
+            );
+        }
+        for r in runners.iter().filter(|r| text(r, "status") != "online") {
+            let status = text(r, "status");
+            let status = if status.is_empty() { "unknown" } else { status };
+            add(
+                Severity::Warning,
+                format!("runner {} {status}", text(r, "name")),
+            );
+        }
         if let Some(g) = &src.git {
             let still = self.at.saturating_sub(g.at);
-            if g.at > 0 && still > MASTER_STILL_S {
+            if g.at > 0 && still > TRUNK_STILL_S {
                 add(
                     Severity::Warning,
                     format!(
-                        "master has not moved for {} (head {}: {})",
+                        "{trunk} has not moved for {} (head {}: {})",
                         super::draw::ago(still as f64 * 1000.0),
                         g.sha,
                         g.subject
@@ -1065,7 +1111,7 @@ impl Overview {
             .flat_map(|s| al.iter().filter(move |a| a.severity == *s).cloned())
             .collect();
         self.health = al.first().map_or(Severity::Info, |a| a.severity);
-        self.master_runs = master_runs;
+        self.trunk_runs = trunk_runs;
         self.alerts = al;
     }
 }
@@ -1151,6 +1197,7 @@ pub(crate) mod tests {
             at: crate::peers::parse_rfc3339("2026-12-03T20:00:00Z"),
             elapsed: 1.5,
             hostname: "alpha".into(),
+            trunk: "master".into(),
             peers: j(fixture!("peers.json")),
             nodes: j(fixture!("nodes.json")),
             status: j(fixture!("status.json")),
@@ -1159,6 +1206,9 @@ pub(crate) mod tests {
             prs: j(fixture!("prs.json")),
             runs: j(fixture!("runs.json")),
             queued: j(fixture!("queued.json")),
+            runners: j(fixture!("runners.json")),
+            mcp: Some(super::super::collect::mcp_servers(fixture!("ps.txt"))),
+            decisions: Some(super::super::collect::decisions(fixture!("decisions.txt"))),
             blackboard: j(fixture!("blackboard.json")),
             merges: vec![],
             coordination: vec!["12:00 landed #3400".into()],
@@ -1301,6 +1351,77 @@ pub(crate) mod tests {
         }
     }
 
+    /// A collection whose every source answered empty, with `runs`, `queued` and `runners`
+    /// as given and the trunk named `trunk`.
+    fn answered(trunk: &str, runs: Value, queued: Value, runners: Value) -> Overview {
+        Overview::derive(
+            Collection {
+                at: Some(1),
+                trunk: trunk.into(),
+                peers: Some(serde_json::json!({})),
+                nodes: Some(serde_json::json!({})),
+                status: Some(serde_json::json!({})),
+                state: Some(serde_json::json!({})),
+                monitor: Some(serde_json::json!({})),
+                prs: Some(serde_json::json!([])),
+                runs: Some(runs),
+                queued: Some(queued),
+                runners: Some(runners),
+                ..Collection::default()
+            },
+            &Options::default(),
+            &Store::default(),
+        )
+    }
+
+    #[test]
+    fn the_trunk_is_the_collections_and_never_assumed() {
+        let failed = |branch: &str| serde_json::json!([{"headBranch": branch, "status": "completed", "name": "ci", "conclusion": "failure"}]);
+        let none = || serde_json::json!([]);
+        let main = answered("main", failed("main"), none(), none());
+        assert_eq!(texts(&main), ["■ CRIT ci     main failed: ci (run 0)"]);
+        assert_eq!(main.trunk_runs.len(), 1);
+        let elsewhere = answered("main", failed("master"), none(), none());
+        assert!(
+            texts(&elsewhere).is_empty(),
+            "a run on a branch that is not the trunk is no verdict on it"
+        );
+        assert!(elsewhere.trunk_runs.is_empty());
+        assert_eq!(Collection::default().trunk(), "master");
+        assert_eq!(main.sources.trunk(), "main");
+        let mut c = collection();
+        c.trunk = "main".into();
+        c.git.as_mut().unwrap().at = 1;
+        let still = texts(&Overview::derive(c, &options(), &Store::default())).join("\n");
+        assert!(still.contains("▲ WARN main has not moved for"), "{still}");
+    }
+
+    #[test]
+    fn runners_are_judged_against_the_queue() {
+        let none = || serde_json::json!([]);
+        let queued = serde_json::json!([{"name": "validate"}, {"name": "docs"}]);
+        let down = serde_json::json!([{"name": "r1", "status": "offline"}, {"name": "r2"}]);
+        assert_eq!(
+            texts(&answered("main", none(), queued.clone(), down.clone())),
+            [
+                "■ CRIT ci     no runner online, 2 runs queued",
+                "▲ WARN runner r1 offline",
+                "▲ WARN runner r2 unknown"
+            ]
+        );
+        assert_eq!(
+            texts(&answered("main", none(), none(), down)),
+            ["▲ WARN runner r1 offline", "▲ WARN runner r2 unknown"],
+            "nothing waits: no runner online is not yet critical"
+        );
+        let up = serde_json::json!([{"name": "r1", "status": "online", "busy": true}]);
+        assert!(texts(&answered("main", none(), queued.clone(), up)).is_empty());
+        assert!(
+            texts(&answered("main", none(), queued, none())).is_empty(),
+            "a repository with no self-hosted runner says nothing of them"
+        );
+    }
+
     #[test]
     fn every_health_rule_finds_what_the_fixture_holds() {
         let m = overview();
@@ -1317,6 +1438,7 @@ pub(crate) mod tests {
             "▲ WARN blocked alpha/board-p3: asks the owner a question",
             "▲ WARN stalled 1 sessions hold 3 claims, no progress for 30 min: c3/board-p1",
             "▲ WARN master has not moved for 8h (head abc1234def0: Merge pull request #3400)",
+            "▲ WARN runner delta-1 offline",
             "· info idle   1 task sessions opened over a day ago report no progress: alpha 1",
             "· info stale  1 expired runtimes still in the journal",
             "· info stale  1 superseded runtimes of present nodes",

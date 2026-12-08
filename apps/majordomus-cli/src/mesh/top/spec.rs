@@ -22,7 +22,7 @@ pub struct PanelSpec {
 }
 
 /// Every panel, in the order the help names them.
-pub const PANELS: [PanelSpec; 14] = [
+pub const PANELS: [PanelSpec; 15] = [
     PanelSpec {
         key: '1',
         id: "machines",
@@ -121,6 +121,13 @@ pub const PANELS: [PanelSpec; 14] = [
         priority: 1,
         min: 3,
     },
+    PanelSpec {
+        key: 'a',
+        id: "automation",
+        about: "CI runners and the queue, MCP servers, decisions",
+        priority: 4,
+        min: 3,
+    },
 ];
 
 /// The panel a key zooms.
@@ -154,7 +161,7 @@ pub const SCREENS: [ScreenSpec; 5] = [
     },
     ScreenSpec {
         title: "GitHub",
-        panels: &['7', '6', 'h'],
+        panels: &['7', 'a', '6', 'h'],
     },
     ScreenSpec {
         title: "Signals",
@@ -184,7 +191,7 @@ pub fn badge(i: usize, m: &Overview) -> (String, Severity) {
         ),
         3 => (
             list(&m.sources.prs).len().to_string(),
-            worst(&["ci", "github"]),
+            worst(&["ci", "github", "runner"]),
         ),
         _ => (m.alerts.len().to_string(), m.health),
     }
@@ -313,15 +320,17 @@ pub fn help() -> Vec<String> {
     out.extend(
         [
             "",
-            "Health: ■ critical (a workflow's newest master run failed, conflicted claims, disk < 10",
-            "GiB, load > 2.5x cores), ▲ degraded (disk < 35 GiB, load > 1.2x cores, memory >= 90%, a",
-            "machine with no present runtime, a probe that failed, a blocked session, sessions sitting",
-            "on claims for 30 min, a silent source, an incomplete blackboard, master still for 3 h),",
-            "· info (expired or superseded runtimes, releases older than the last tag, suspended",
-            "claims, task sessions idle for a day).",
+            "Health: ■ critical (a workflow's newest run on the trunk failed, runs queued and no",
+            "runner online, conflicted claims, disk < 10 GiB, load > 2.5x cores), ▲ degraded (disk",
+            "< 35 GiB, load > 1.2x cores, memory >= 90%, a machine with no present runtime, a probe",
+            "that failed, a runner not online, a blocked session, sessions sitting on claims for 30",
+            "min, a silent source, an incomplete blackboard, the trunk still for 3 h), · info",
+            "(expired or superseded runtimes, releases older than the last tag, suspended claims,",
+            "task sessions idle for a day).",
             "",
-            "Sources: majordomus mesh peers/nodes/status/state, monitor and blackboard, gh, git,",
-            "tailscale, this machine's counters, and a batch-mode ssh probe of every online machine.",
+            "Sources: majordomus mesh peers/nodes/status/state, monitor, blackboard and decision",
+            "list, gh, git, tailscale, ps, this machine's counters, and a batch-mode ssh probe of",
+            "every online machine. The trunk is derived: MESHMON_TRUNK, origin/HEAD, else GitHub.",
             "The page is `majordomus mesh top`; its model is the capability mesh.overview.",
         ]
         .map(String::from),
@@ -344,12 +353,26 @@ mod tests {
         }
         assert!(panel('x').is_none());
         assert_eq!(panel('b').map(|p| p.id), Some("blackboard"));
+        assert_eq!(panel('a').map(|p| p.id), Some("automation"));
+    }
+
+    #[test]
+    fn every_panel_is_a_zoom_of_the_command_line_and_no_other() {
+        use clap::ValueEnum;
+        for p in PANELS {
+            let v = crate::cli::MeshTopPanel::from_str(&p.key.to_string(), false);
+            assert_eq!(v.map(crate::cli::MeshTopPanel::key), Ok(p.key), "{}", p.id);
+        }
+        assert_eq!(
+            crate::cli::MeshTopPanel::value_variants().len(),
+            PANELS.len()
+        );
     }
 
     #[test]
     fn the_footer_and_the_help_are_derived_from_the_tables() {
         let f = footer();
-        assert!(f.starts_with("1-9/0 k n h b zoom"), "{f}");
+        assert!(f.starts_with("1-9/0 k n h b a zoom"), "{f}");
         assert!(f.ends_with("q quit"), "{f}");
         let h = help();
         for p in PANELS {
@@ -374,11 +397,15 @@ mod tests {
                     severity: Severity::Critical,
                     text: "ci master failed".into(),
                 },
+                Alert {
+                    severity: Severity::Warning,
+                    text: "runner r1 offline".into(),
+                },
             ],
             health: Severity::Critical,
             ..Overview::default()
         };
-        assert_eq!(badge(0, &m), ("2".into(), Severity::Critical));
+        assert_eq!(badge(0, &m), ("3".into(), Severity::Critical));
         assert_eq!(badge(1, &m), ("0".into(), Severity::Warning));
         assert_eq!(badge(2, &m), ("0".into(), Severity::Info));
         assert_eq!(badge(3, &m), ("0".into(), Severity::Critical));

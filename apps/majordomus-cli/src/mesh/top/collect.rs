@@ -3,14 +3,19 @@
 //! argument vector — never a shell string — and a time bound, in the repository it watches.
 //!
 //! The sources: the installed release (`mesh peers`, `nodes`, `status`, `state`, `monitor`,
-//! `blackboard`), run without `MAJORDOMUS_SHARE` so that a checkout's environment never
-//! points it at another share; `gh` for pull requests, runs, master and the last release
-//! (the local `origin/master` is only as fresh as somebody's last fetch, and a monitor moves
-//! no ref); `git` for master's merges and the worktrees; `tailscale status`; this machine's
-//! counters (`/proc`, or `sysctl` and `memory_pressure` on macOS, and the repository's
-//! file system); and a batch-mode `ssh` probe of every online machine of the mesh and every
-//! one `MESHMON_SSH` names. A source that cannot answer answers `None`, and the probe of a
-//! machine that cannot be read says why.
+//! `blackboard`, `decision list`), run without `MAJORDOMUS_SHARE` so that a checkout's
+//! environment never points it at another share; `gh` for pull requests, runs, the queue,
+//! the self-hosted runners, the trunk and the last release (the local `origin/<trunk>` is
+//! only as fresh as somebody's last fetch, and a monitor moves no ref); `git` for the
+//! trunk's name and merges and the worktrees; `tailscale status`; `ps` for the MCP servers
+//! running here; this machine's counters (`/proc`, or `sysctl` and `memory_pressure` on
+//! macOS, and the repository's file system); and a batch-mode `ssh` probe of every online
+//! machine of the mesh and every one `MESHMON_SSH` names. A source that cannot answer
+//! answers `None`, and the probe of a machine that cannot be read says why.
+//!
+//! The trunk is derived, never assumed: `MESHMON_TRUNK`, else the remote's `origin/HEAD`,
+//! else GitHub's default branch ([`default_branch`]), so a repository whose trunk is `main`
+//! is watched as one.
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -46,6 +51,8 @@ pub struct Config {
     pub ssh_hosts: Vec<String>,
     /// A recorded collection drawn instead of a new one (`MESHMON_REPLAY`).
     pub replay: Option<PathBuf>,
+    /// The trunk's name when `MESHMON_TRUNK` names it; else it is derived at each collection.
+    pub trunk: Option<String>,
     /// Where this machine's counters are read on Linux (`MESHMON_PROC`, else `/proc`).
     pub proc_dir: PathBuf,
     /// Long machine names shown short (`MESHMON_ALIASES=long=short,other=o`).
@@ -91,6 +98,7 @@ impl Config {
                 .map(str::to_string)
                 .collect(),
             replay: set("MESHMON_REPLAY").map(PathBuf::from),
+            trunk: set("MESHMON_TRUNK"),
             proc_dir: set("MESHMON_PROC").map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
             aliases: set("MESHMON_ALIASES")
                 .unwrap_or_default()
@@ -159,8 +167,10 @@ pub fn collect(cfg: &Config) -> Result<Collection, String> {
             .map_err(|e| format!("cannot read {}: {e}", path.display()));
     }
     let t0 = Instant::now();
+    let trunk = cfg.trunk.clone().unwrap_or_else(|| derive_trunk(cfg));
     let mut c = Collection {
         hostname: hostname(),
+        trunk: trunk.clone(),
         ..Collection::default()
     };
     std::thread::scope(|s| {
@@ -223,10 +233,36 @@ pub fn collect(cfg: &Config) -> Result<Collection, String> {
                 40,
             )
         });
-        let merges = s.spawn(|| merges(cfg));
+        let runners = s.spawn(|| {
+            cfg.json(
+                &[
+                    "gh",
+                    "api",
+                    "repos/{owner}/{repo}/actions/runners",
+                    "--jq",
+                    "[.runners[] | {name, status, busy, labels: [.labels[].name]}]",
+                ],
+                20,
+            )
+        });
+        let mcp = s.spawn(|| {
+            cfg.run(&["ps", "-eo", "pid=,args="], Duration::from_secs(10))
+                .ok()
+                .filter(|(_, _, ok)| *ok)
+                .map(|(out, _, _)| mcp_servers(&out))
+        });
+        let decisions = s.spawn(|| {
+            let mut argv = vec![cfg.majordomus.as_str()];
+            argv.extend_from_slice(&["decision", "list", "--limit", "5"]);
+            cfg.run(&argv, Duration::from_secs(20))
+                .ok()
+                .filter(|(_, _, ok)| *ok)
+                .map(|(out, _, _)| decisions(&out))
+        });
+        let merges = s.spawn(|| merges(cfg, &trunk));
         let tailnet = s.spawn(|| tailnet(&cfg.out(&["tailscale", "status"], 8)));
         let local = s.spawn(|| local_stats(cfg));
-        let git = s.spawn(|| git_facts(cfg));
+        let git = s.spawn(|| git_facts(cfg, &trunk));
         let probes = s.spawn(|| probe_all(cfg, &cfg.ssh_hosts));
         c.peers = peers.join().ok().flatten();
         c.nodes = nodes.join().ok().flatten();
@@ -237,6 +273,9 @@ pub fn collect(cfg: &Config) -> Result<Collection, String> {
         c.prs = prs.join().ok().flatten();
         c.runs = runs.join().ok().flatten();
         c.queued = queued.join().ok().flatten();
+        c.runners = runners.join().ok().flatten();
+        c.mcp = mcp.join().ok().flatten();
+        c.decisions = decisions.join().ok().flatten();
         c.merges = merges.join().unwrap_or_default();
         c.tailnet = tailnet.join().unwrap_or_default();
         c.local = local.join().ok();
@@ -421,16 +460,86 @@ pub fn mesh_hosts(c: &Collection) -> Vec<String> {
     out
 }
 
-/// Commit times of master's first-parent history over the last seven days.
-fn merges(cfg: &Config) -> Vec<u64> {
+/// The trunk's name: the remote's `origin/HEAD`, else GitHub's default branch, else `master`.
+fn derive_trunk(cfg: &Config) -> String {
+    let symref = cfg.out(
+        &["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+        5,
+    );
+    let forge = if symref.trim().is_empty() {
+        cfg.out(
+            &[
+                "gh",
+                "repo",
+                "view",
+                "--json",
+                "defaultBranchRef",
+                "--jq",
+                ".defaultBranchRef.name",
+            ],
+            10,
+        )
+    } else {
+        String::new()
+    };
+    default_branch(&symref, &forge)
+}
+
+/// The trunk's name from `git symbolic-ref --short refs/remotes/origin/HEAD` (`origin/main`),
+/// else from GitHub's `defaultBranchRef`, else `master`, the name a repository has when
+/// neither answers.
+pub fn default_branch(symref: &str, forge: &str) -> String {
+    let symref = symref.trim();
+    let from_git = symref.split_once('/').map_or(symref, |(_, b)| b).trim();
+    [from_git, forge.trim()]
+        .into_iter()
+        .find(|b| !b.is_empty() && !b.contains(char::is_whitespace))
+        .unwrap_or("master")
+        .to_string()
+}
+
+/// The MCP servers running on this machine, from `ps -eo pid=,args=`: every process whose
+/// executable is a Majordomus one and that serves MCP (`majordomus-cli mcp`, `majordomus
+/// capabilities mcp`, a `majordomus-mcp`), as `pid executable`.
+pub fn mcp_servers(ps: &str) -> Vec<String> {
+    ps.lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            let pid = words.next()?;
+            let exe = words.next()?;
+            let base = exe.rsplit('/').next().unwrap_or(exe);
+            let mut args = words;
+            let serves = base.starts_with("majordomus")
+                && (base.contains("mcp") || args.any(|a| a == "mcp"));
+            serves.then(|| format!("{pid} {base}"))
+        })
+        .collect()
+}
+
+/// The recorded decisions `majordomus decision list` printed, one title each, newest first:
+/// every `## <date> — <title>` heading.
+pub fn decisions(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("## "))
+        .map(|l| l.trim().to_string())
+        .filter(|l| !l.is_empty())
+        .collect();
+    out.reverse();
+    out
+}
+
+/// Commit times of the trunk's first-parent history over the last seven days.
+fn merges(cfg: &Config, trunk: &str) -> Vec<u64> {
     let repo = cfg.repo.display().to_string();
+    let tip = format!("origin/{trunk}");
     cfg.out(
         &[
             "git",
             "-C",
             &repo,
             "log",
-            "origin/master",
+            &tip,
             "--first-parent",
             "--since=7 days ago",
             "--format=%ct",
@@ -442,14 +551,15 @@ fn merges(cfg: &Config) -> Vec<u64> {
     .collect()
 }
 
-/// master's head and the last release, from GitHub, else from the local `origin/master`.
-fn git_facts(cfg: &Config) -> Option<GitFacts> {
+/// The trunk's head and the last release, from GitHub, else from the local `origin/<trunk>`.
+fn git_facts(cfg: &Config, trunk: &str) -> Option<GitFacts> {
     let worktrees = cfg.out(&["git", "worktree", "list"], 40).lines().count() as u64;
+    let commits = format!("repos/{{owner}}/{{repo}}/commits/{trunk}");
     let head = cfg.out(
         &[
             "gh",
             "api",
-            "repos/{owner}/{repo}/commits/master",
+            &commits,
             "--jq",
             "{sha: .sha[0:11], at: .commit.committer.date, \
              subject: (.commit.message | split(\"\\n\")[0])}",
@@ -467,25 +577,20 @@ fn git_facts(cfg: &Config) -> Option<GitFacts> {
         20,
     );
     // with no tag the comparison names no ref, fails, and says nothing
-    let compare = format!("repos/{{owner}}/{{repo}}/compare/{}...master", tag.trim());
+    let compare = format!("repos/{{owner}}/{{repo}}/compare/{}...{trunk}", tag.trim());
     let ahead = cfg.out(&["gh", "api", &compare, "--jq", ".ahead_by"], 20);
     if let Some(g) = github_facts(&head, &tag, &ahead) {
         return Some(GitFacts { worktrees, ..g });
     }
-    let head = cfg.out(
-        &["git", "log", "-1", "--format=%h|%ct|%s", "origin/master"],
-        40,
-    );
-    let tag = cfg.out(
-        &["git", "describe", "--tags", "--abbrev=0", "origin/master"],
-        40,
-    );
-    let range = format!("{}..origin/master", tag.trim());
+    let tip = format!("origin/{trunk}");
+    let head = cfg.out(&["git", "log", "-1", "--format=%h|%ct|%s", &tip], 40);
+    let tag = cfg.out(&["git", "describe", "--tags", "--abbrev=0", &tip], 40);
+    let range = format!("{}..{tip}", tag.trim());
     let since = cfg.out(&["git", "rev-list", "--count", &range], 40);
     local_facts(&head, &tag, &since).map(|g| GitFacts { worktrees, ..g })
 }
 
-/// master's head and the last release as GitHub answered them: the head as the JSON its
+/// The trunk's head and the last release as GitHub answered them: the head as the JSON its
 /// `--jq` made, the release's tag and how far master is ahead of it.
 pub fn github_facts(head: &str, tag: &str, ahead: &str) -> Option<GitFacts> {
     let head: Value = serde_json::from_str(head).ok()?;
@@ -512,7 +617,7 @@ fn text_of(v: &Value, key: &str) -> String {
         .to_string()
 }
 
-/// master's head and the last release as the local `origin/master` knows them: `git log`'s
+/// The trunk's head and the last release as the local `origin/<trunk>` knows them: `git log`'s
 /// `%h|%ct|%s`, `git describe`'s tag and `git rev-list --count`'s answer.
 pub fn local_facts(head: &str, tag: &str, since: &str) -> Option<GitFacts> {
     let (sha, rest) = head.trim().split_once('|')?;
@@ -681,6 +786,7 @@ mod tests {
             ("MESHMON_ALIASES", "long=l,bad"),
             ("MESHMON_PROC", "/p"),
             ("MESHMON_REPLAY", "/r.json"),
+            ("MESHMON_TRUNK", "main"),
         ];
         let env = |k: &str| {
             pairs
@@ -698,6 +804,7 @@ mod tests {
         assert_eq!(cfg.aliases.get("long").map(String::as_str), Some("l"));
         assert_eq!(cfg.proc_dir, Path::new("/p"));
         assert_eq!(cfg.replay.as_deref(), Some(Path::new("/r.json")));
+        assert_eq!(cfg.trunk.as_deref(), Some("main"));
         let path = cfg.path.to_string_lossy().into_owned();
         assert!(path.starts_with("/bin:/nohome/.local/bin:"), "{path}");
         assert!(!hostname().contains('.'));
@@ -734,6 +841,47 @@ mod tests {
             let p = parse_probe(&lines.join("\n"), "");
             assert_eq!(p.err.as_deref(), Some("unreadable answer"), "{at}: {line}");
         }
+    }
+
+    #[test]
+    fn the_trunk_is_derived_from_the_remote_then_the_forge() {
+        assert_eq!(default_branch("origin/main\n", ""), "main");
+        assert_eq!(default_branch("origin/release/2\n", "x"), "release/2");
+        assert_eq!(default_branch("", "trunk\n"), "trunk");
+        assert_eq!(default_branch("  ", "  "), "master", "neither answered");
+        assert_eq!(default_branch("", "not a name"), "master");
+        assert_eq!(
+            default_branch("main", ""),
+            "main",
+            "a name with no remote prefix"
+        );
+    }
+
+    #[test]
+    fn mcp_servers_are_majordomus_processes_that_serve_mcp() {
+        let ps = "  1 /sbin/launchd\n\
+                  2276 /x/libexec/majordomus-cli mcp\n\
+                  2277 /x/libexec/majordomus-cli serve --port 1\n\
+                  2278 majordomus capabilities mcp --stdio\n\
+                  2279 /usr/bin/majordomus-mcp\n\
+                  2280 node /y/other-mcp-server.js mcp\n\
+                  2281\n";
+        assert_eq!(
+            mcp_servers(ps),
+            [
+                "2276 majordomus-cli",
+                "2278 majordomus",
+                "2279 majordomus-mcp"
+            ]
+        );
+        assert!(mcp_servers("").is_empty());
+    }
+
+    #[test]
+    fn decisions_are_the_headings_newest_first() {
+        let text = "## 2026-12-01 — one\nTask: t\n---\n## 2026-12-03 — two\nWhy: w\n## \n";
+        assert_eq!(decisions(text), ["2026-12-03 — two", "2026-12-01 — one"]);
+        assert!(decisions("(none)\n").is_empty());
     }
 
     #[test]
