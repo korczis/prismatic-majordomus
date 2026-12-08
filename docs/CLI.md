@@ -476,6 +476,15 @@ the next worker nothing. An authored body still says more than a derived one, an
 exists so that the absence of somebody willing to type is no longer the same thing as the
 absence of a record.
 
+A derived body carries every section of the handover prompt, not only the required ones:
+`# Completed` names the commits since the task opened (or, outside a task, those the trunk
+lacks), `# Risks` the uncommitted paths, the commits no remote holds and the distance to the
+trunk, and `# Open Work` everything still owed. `# Next Action` is the one action git says is
+outstanding, in this order: commit uncommitted work, push a branch no remote holds, land a
+pushed branch; only when none applies does it point at `majordomus context`. These facts are
+counted with `rev-list` against refs already on disk, never a fetch, a merge-tree or
+`--contains`, so the SessionEnd hook stays inside its budget on a large history.
+
 **Writes:** one new file `state/handovers/<utc-ts>--<branch-key>--<short-head>--<rand>.md`,
 mode `0600`, created atomically (temp file, then hard link; retry with a new random
 suffix on collision). Front matter is computed from git and from `current.yaml`; a body

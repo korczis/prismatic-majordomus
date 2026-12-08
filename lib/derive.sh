@@ -107,6 +107,41 @@ mj_derive_questions() {
   mj_question_unresolved_any "$f" | sed -e 's/^[0-9]*:- \[unresolved\] /- /'
 }
 
+# Where the work stands, as git alone can say it: how many paths are uncommitted, how many
+# commits no remote holds, and how far the branch is from the trunk. Counted with rev-list
+# against refs already on disk, never with a fetch, a merge-tree or `--contains`: this runs
+# inside a provider's SessionEnd hook, whose budget is a second and a half, and those three
+# take minutes on a large history. An unknown stays empty and is said to be unknown.
+mj_derive_position() {
+  MJ_DV_NDIRTY="$(mj_git_dirty_paths | sed '/^$/d' | wc -l | tr -d ' ')"
+  MJ_DV_UPSTREAM="$(mj_git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
+  MJ_DV_UNPUSHED=""
+  [ -z "$MJ_DV_UPSTREAM" ] || MJ_DV_UNPUSHED="$(mj_git rev-list --count "@{upstream}..HEAD" 2>/dev/null || true)"
+  local t; t="$(mj_git_trunk_ref)"
+  MJ_DV_TRUNK="${t#refs/remotes/}"; MJ_DV_AHEAD=""; MJ_DV_BEHIND=""
+  if [ -n "$t" ]; then
+    MJ_DV_AHEAD="$(mj_git rev-list --count --no-merges "$t..HEAD" 2>/dev/null || true)"
+    MJ_DV_BEHIND="$(mj_git rev-list --count "HEAD..$t" 2>/dev/null || true)"
+  fi
+  return 0
+}
+
+# The one action that unblocks the rest, from git, when no open question comes first:
+# uncommitted work before unpushed work, unpushed work before unlanded work. Empty when git
+# shows nothing outstanding, and the caller then points at the briefing instead.
+mj_derive_git_action() {
+  if [ "${MJ_DV_NDIRTY:-0}" -gt 0 ]; then
+    printf 'Commit the %s uncommitted path(s) named under Current State on %s, or discard them deliberately: a worktree removal loses them.\n' "$MJ_DV_NDIRTY" "$MJ_DV_BRANCH"
+  elif [ -z "$MJ_DV_UPSTREAM" ] && [ "${MJ_DV_AHEAD:-0}" -gt 0 ] && [ "$MJ_DV_BRANCH" != "${MJ_DV_TRUNK#*/}" ]; then
+    printf 'Push %s (`git push -u origin %s`): no remote holds its %s commit(s) that are not on %s.\n' "$MJ_DV_BRANCH" "$MJ_DV_BRANCH" "$MJ_DV_AHEAD" "$MJ_DV_TRUNK"
+  elif [ "${MJ_DV_UNPUSHED:-0}" -gt 0 ]; then
+    printf 'Push %s: %s commit(s) are not on %s yet.\n' "$MJ_DV_BRANCH" "$MJ_DV_UNPUSHED" "$MJ_DV_UPSTREAM"
+  elif [ "${MJ_DV_AHEAD:-0}" -gt 0 ] && [ "$MJ_DV_BRANCH" != "${MJ_DV_TRUNK#*/}" ]; then
+    printf 'Land %s on %s: %s commit(s) are pushed and not on the trunk. Open or follow its pull request.\n' "$MJ_DV_BRANCH" "$MJ_DV_TRUNK" "$MJ_DV_AHEAD"
+  fi
+  return 0
+}
+
 # ---------------------------------------------------------------- section writers
 # One writer per section name. The dispatcher below calls the writer whose name matches the
 # section, so a policy that adds a required section either has a writer here or is refused
@@ -168,7 +203,12 @@ mj_derive_sec_next_action() {
     printf '\nThen run `majordomus check`, and `majordomus context` for the full briefing.\n'
     return 0
   fi
-  printf 'Run `majordomus context` for the briefing this record is a projection of, then `majordomus check` to see whether the task is consistent with its scope and state.\n'
+  local act; act="$(mj_derive_git_action)"
+  if [ -n "$act" ]; then
+    printf '%s\n\n`majordomus context` has the full briefing this record is a projection of.\n' "$act"
+  else
+    printf 'Run `majordomus context` for the briefing this record is a projection of, then `majordomus check` to see whether the task is consistent with its scope and state.\n'
+  fi
   if [ "$MJ_DV_N_CHECK" = 0 ]; then
     printf '\nNothing has been checkpointed in this episode, so the newest evidence of progress is git itself: read the diff named above before trusting any of it.\n'
   fi
@@ -179,6 +219,58 @@ mj_derive_sec_next_action() {
 mj_derive_sec_open_questions() {
   if [ -z "$MJ_DV_QUESTIONS" ]; then printf 'None. Nothing on this branch is blocking acceptance.\n'; return 0; fi
   printf '%s\n' "$MJ_DV_QUESTIONS" | mj_derive_bounded "$(mj_derive_cap)" "question(s)"
+}
+
+# What the work produced, as commits: since the task opened, or, outside a task, what this
+# branch holds that the trunk does not. Subjects only; the diff is one command away.
+mj_derive_sec_completed() {
+  local range="" what
+  if [ "$MJ_DV_START_HEAD" != "$MJ_DV_HEAD" ] && \
+     mj_git merge-base --is-ancestor "$MJ_DV_START_HEAD" HEAD 2>/dev/null; then
+    range="$MJ_DV_START_HEAD..HEAD"; what="since the task opened at $(printf '%.7s' "$MJ_DV_START_HEAD")"
+  elif [ -n "$MJ_DV_TRUNK" ] && [ "${MJ_DV_AHEAD:-0}" -gt 0 ] && [ "$MJ_DV_BRANCH" != "${MJ_DV_TRUNK#*/}" ]; then
+    range="refs/remotes/$MJ_DV_TRUNK..HEAD"; what="on $MJ_DV_BRANCH and not on $MJ_DV_TRUNK"
+  fi
+  if [ -z "$range" ]; then
+    printf 'No commit to name: HEAD %s is where the task opened, or the branch adds nothing to the trunk.\n' "$(printf '%.7s' "$MJ_DV_HEAD")"
+    return 0
+  fi
+  printf 'Commits %s, newest first:\n\n' "$what"
+  mj_git log --no-merges --format='- %h %s' "$range" 2>/dev/null | mj_derive_bounded "$(mj_derive_cap)" "commit(s)"
+}
+
+# What can be lost or go stale, from git and the ledger. Each line is a fact with its count,
+# never an estimate; the section says so when none applies rather than staying empty.
+mj_derive_sec_risks() {
+  local n=0
+  if [ "${MJ_DV_NDIRTY:-0}" -gt 0 ]; then
+    printf -- '- %s uncommitted path(s): removing or resetting this worktree loses them.\n' "$MJ_DV_NDIRTY"; n=$((n + 1)); fi
+  if [ -z "$MJ_DV_UPSTREAM" ] && [ "${MJ_DV_AHEAD:-0}" -gt 0 ] && [ "$MJ_DV_BRANCH" != "${MJ_DV_TRUNK#*/}" ]; then
+    printf -- '- %s has no upstream: its %s commit(s) exist only in this clone.\n' "$MJ_DV_BRANCH" "$MJ_DV_AHEAD"; n=$((n + 1))
+  elif [ "${MJ_DV_UNPUSHED:-0}" -gt 0 ]; then
+    printf -- '- %s commit(s) are not on %s.\n' "$MJ_DV_UNPUSHED" "$MJ_DV_UPSTREAM"; n=$((n + 1)); fi
+  if [ "${MJ_DV_BEHIND:-0}" -gt 0 ]; then
+    printf -- '- %s commit(s) behind %s: what this branch verified was verified against an older trunk.\n' "$MJ_DV_BEHIND" "$MJ_DV_TRUNK"; n=$((n + 1)); fi
+  if [ "$MJ_DV_N_CHECK" = 0 ] && [ "$MJ_DV_TASK_ID" != none ]; then
+    printf -- '- No checkpoint in this episode: git is the only evidence of progress.\n'; n=$((n + 1)); fi
+  [ -n "$MJ_DV_TRUNK" ] || { printf -- '- No trunk is known (no remote HEAD), so nothing here is measured against one.\n'; n=$((n + 1)); }
+  [ "$n" -gt 0 ] || printf 'None that git or the ledger shows: the tree is clean, HEAD is on its upstream and the branch is current with the trunk.\n'
+  return 0
+}
+
+# Everything still owed, not only the next step: open questions, uncommitted and unlanded
+# work. The Next Action is the first of these; this is the rest of the list.
+mj_derive_sec_open_work() {
+  local n=0
+  if [ -n "$MJ_DV_QUESTIONS" ]; then
+    printf -- '- Answer %s open question(s) (listed under Open Questions).\n' "$(mj_derive_nlines "$MJ_DV_QUESTIONS")"; n=$((n + 1)); fi
+  if [ "${MJ_DV_NDIRTY:-0}" -gt 0 ]; then printf -- '- Commit or discard %s uncommitted path(s).\n' "$MJ_DV_NDIRTY"; n=$((n + 1)); fi
+  if [ "${MJ_DV_AHEAD:-0}" -gt 0 ] && [ "$MJ_DV_BRANCH" != "${MJ_DV_TRUNK#*/}" ]; then
+    printf -- '- Land %s commit(s) of %s on %s, then confirm what serves the trunk runs them.\n' "$MJ_DV_AHEAD" "$MJ_DV_BRANCH" "$MJ_DV_TRUNK"; n=$((n + 1)); fi
+  if [ "$MJ_DV_TASK_ID" != none ]; then
+    printf -- '- Close task %s with `majordomus finish` and a verify command once the above holds.\n' "$MJ_DV_TASK_ID"; n=$((n + 1)); fi
+  [ "$n" -gt 0 ] || printf 'None that git or the ledger shows.\n'
+  return 0
 }
 
 mj_derive_sec_decisions() {
@@ -226,6 +318,8 @@ MJ_DV_TASK_ID=""; MJ_DV_TASK_TEXT=""; MJ_DV_PROFILE=""; MJ_DV_SCOPE=""
 MJ_DV_BRANCH=""; MJ_DV_HEAD=""; MJ_DV_START_HEAD=""; MJ_DV_CHANGED=""; MJ_DV_QUESTIONS=""
 MJ_DV_N_CHECK=0; MJ_DV_N_DEC=0; MJ_DV_N_Q=0; MJ_DV_N_HAND=0; MJ_DV_ISSUES=""
 MJ_DV_LAST_CHECKPOINT=""; MJ_DV_LAST_CHECKPOINT_AGE=""; MJ_DV_SESSION=""
+MJ_DV_UPSTREAM=""; MJ_DV_UNPUSHED=""; MJ_DV_TRUNK=""; MJ_DV_AHEAD=""; MJ_DV_BEHIND=""
+MJ_DV_NDIRTY=0
 
 mj_derive_gather() {
   local has_task=0
@@ -254,6 +348,7 @@ mj_derive_gather() {
 
   MJ_DV_CHANGED="$(mj_derive_changed "$MJ_DV_START_HEAD")"
   MJ_DV_QUESTIONS="$(mj_derive_questions)"
+  mj_derive_position
   MJ_DV_N_CHECK="$(mj_derive_count task.checkpoint "$MJ_DV_SESSION" "$MJ_DV_TASK_ID")"
   MJ_DV_N_DEC="$(mj_derive_count decision.recorded "$MJ_DV_SESSION" "$MJ_DV_TASK_ID")"
   MJ_DV_N_Q="$(mj_derive_count question.opened "$MJ_DV_SESSION" "$MJ_DV_TASK_ID")"
@@ -283,7 +378,7 @@ mj_derive_gather() {
 # The sections the policy requires, in the order it names them, followed by the ones this
 # generator can also fill. A required section with no writer is a configuration error
 # reported by name; an optional one with no writer is simply not emitted.
-MJ_DERIVE_OPTIONAL_SECTIONS="Decisions Reasoning Open_Questions Verification"
+MJ_DERIVE_OPTIONAL_SECTIONS="Completed Decisions Reasoning Verification Risks Open_Work Open_Questions"
 
 mj_derive_handover_body() {
   mj_derive_gather "${1:-}"

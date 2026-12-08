@@ -16136,6 +16136,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4990_a_derived_handover_carries_every_section",
+          "path": "test/cases/4990_a_derived_handover_carries_every_section.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -16186,6 +16192,12 @@
           "via": "negative",
           "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
           "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4990_a_derived_handover_carries_every_section",
+          "path": "test/cases/4990_a_derived_handover_carries_every_section.sh",
           "category": "e2e"
         }
       ],
