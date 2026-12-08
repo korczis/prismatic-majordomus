@@ -32,6 +32,9 @@ EXPR="\${{ fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
 # ci, the verdict, may instead run where the owner points vars.MJ_AGGREGATE_RUNNER (master's
 # own rule since 2026-11-02, kept by the trial merge); a fork's pull request is hosted either way
 CI_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
+# a shard matrix may run where the owner points vars.MJ_SHARD_RUNNER (I5074, d2118632424 on
+# master); a fork's pull request is hosted either way
+SHARD_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
 FIRST=" suite coverage evidence site-probe interactions ui cockpit mesh-lab pages ci "
 
 # "<job>\t<runs-on>" for every job
@@ -53,7 +56,7 @@ while IFS="$(printf '\t')" read -r job value; do
     *:macos-latest|*:'${{ matrix.runner }}') ;;
     *) case "$FIRST" in
          *" $job "*) [ "$value" = "$EXPR" ] || { echo "    first-wave job $job runs on '$value', not the planned runner"; fail=1; } ;;
-         *) [ "$value" = ubuntu-latest ] || { echo "    job $job runs on '$value'; only the first wave takes the planned runner"; fail=1; } ;;
+         *) [ "$value" = ubuntu-latest ] || [ "$value" = "$SHARD_EXPR" ] || { echo "    job $job runs on '$value'; only the first wave takes the planned runner"; fail=1; } ;;
        esac ;;
   esac
 done <<EOF
