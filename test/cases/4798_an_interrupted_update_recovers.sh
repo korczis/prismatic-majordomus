@@ -286,11 +286,10 @@ race() { # <label> [more hold rules for both, with @me and @other for the two si
       | sed -e "s#@me#$H/$side#g" -e "s#@other#$H/$other#g" > "$H/$side.rules"
   done
   ( n=0
-    until grep -q "waiting for another installation" "$T/race.a/out" "$T/race.b/out"; do
-      n=$((n + 1)); [ "$n" -lt 600 ] || exit 0
-      sleep 0.1
-    done
-    : > "$H/waits" ) & watch=$!
+    while [ "$n" -lt 600 ]; do
+      if grep -q "waiting for another installation" "$T/race.a/out" "$T/race.b/out"; then : > "$H/waits"; break; fi
+      sleep 0.1; n=$((n + 1))
+    done ) & watch=$!
   LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/a.rules" \
     sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
   LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/b.rules" \

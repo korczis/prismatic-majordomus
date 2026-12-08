@@ -48,3 +48,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I5053` | shares site/templates/index.html with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I5079` | shares docs/MESH.md with I5090; they may not run concurrently |
