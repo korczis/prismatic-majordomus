@@ -228,7 +228,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.agents/skills/rebaser/SKILL.md` | `editors/skill` | markdown | 980 | `70651fbbcd768bfc` |
 | `.agents/skills/repo-review/SKILL.md` | `editors/skill` | markdown | 851 | `5834896926546c8c` |
 | `.agents/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `d42b63cc6774c652` |
-| `.bb/AGENTS.md` | `providers/bb` | markdown | 1448 | `a3896e530f3e90a2` |
+| `.bb/AGENTS.md` | `providers/bb` | markdown | 1448 | `ef286fcb215ef831` |
 | `.claude/skills/assess-before-deleting/SKILL.md` | `editors/skill` | markdown | 963 | `a9f2e74025a4a60e` |
 | `.claude/skills/deploy-site/SKILL.md` | `editors/skill` | markdown | 864 | `c7e06fc9d3c1aeff` |
 | `.claude/skills/evolve/SKILL.md` | `editors/skill` | markdown | 863 | `48bb2510268d4b3b` |
@@ -305,9 +305,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.claude/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `ea05e081ba97eca4` |
 | `.dockerignore` | `deployment` | text | 595 | `84919926eadd46cd` |
 | `.zed/tasks.json` | `editors/zed-tasks` | json | 5504 | `70fe7c63b8f9dbb6` |
-| `AGENTS.md` | `providers/agents` | markdown | 10924 | `4d13ea0a678495ad` |
-| `CLAUDE.md` | `providers/claude-code` | markdown | 10213 | `77ff36cd4f3b1f40` |
-| `GEMINI.md` | `providers/gemini` | markdown | 10431 | `7781b144e0dfbdf2` |
+| `AGENTS.md` | `providers/agents` | markdown | 10924 | `05f1003ec25b8c3e` |
+| `CLAUDE.md` | `providers/claude-code` | markdown | 10213 | `e0d5c69fa08ec352` |
+| `GEMINI.md` | `providers/gemini` | markdown | 10431 | `bd015b11dedef06b` |
 | `apps/majordomus-cli/src/cockpit/logo-mark.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |
 | `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21257 | `1e237a5ea7a32099` |
 | `apps/majordomus-cli/src/ui/icons.toml` | `ui-icons` | text | 9026 | `19a5c8d6371e49af` |
@@ -325,9 +325,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/benchmarks.md` | `benchmarks` | markdown | 29021 | `b4f6b315d03d0f7e` |
 | `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 46932 | `9650ff4634134ef2` |
 | `docs/generated/capabilities.md` | `capabilities` | markdown | 50690 | `3b2dd6f5cc40addb` |
-| `docs/generated/changelog.json` | `changelog` | json | 2224798 | `240a3471ad75c1ce` |
-| `docs/generated/changelog.md` | `changelog` | markdown | 398526 | `c0df490beec55d6b` |
-| `docs/generated/changelog.yaml` | `changelog` | yaml | 1748330 | `508e6a59f5ca7191` |
+| `docs/generated/changelog.json` | `changelog` | json | 2224798 | `515625741d168fca` |
+| `docs/generated/changelog.md` | `changelog` | markdown | 398526 | `bd7ef96d5f41f9bd` |
+| `docs/generated/changelog.yaml` | `changelog` | yaml | 1748330 | `09e53d84fe56f56c` |
 | `docs/generated/cli.json` | `cli` | json | 1446308 | `f65c5776c1521b9b` |
 | `docs/generated/cli.md` | `cli` | markdown | 635431 | `7bdcbab49beb1a4c` |
 | `docs/generated/cli.yaml` | `cli` | yaml | 1134582 | `894d5c9627afc9f7` |
@@ -338,8 +338,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `a990b4054675f546` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
-| `docs/generated/entities.json` | `entities` | json | 760916 | `761c7f5a9b59e393` |
-| `docs/generated/graph.json` | `graph` | json | 7332823 | `cc9800f6d533c0f7` |
+| `docs/generated/entities.json` | `entities` | json | 760916 | `a052c02fbf77a4ae` |
+| `docs/generated/graph.json` | `graph` | json | 7332823 | `8a93897bec49afbc` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -472,7 +472,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 901917 | `aa7d8667f50f3e3c` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `27b3baa7f3fcc7ad` |
 | `site/data/registry/product.json` | `site-product` | json | 794737 | `150728930556f134` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9665813 | `792fd6a3d182c676` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9665813 | `0e84c530f6399554` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |

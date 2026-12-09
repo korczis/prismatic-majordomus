@@ -55,11 +55,13 @@ intent:
 # Who raises the version and by at least how much (ADR 0134). Every eligible integration
 # advances at least a minor; a change one exemption class covers entirely is held to no
 # floor, and to whatever its movement of the public contract still requires. Allocation
-# stays `off` until a pull request stops raising its own version (ADR 0134, slice C):
-# until then `majordomus release next` reports what a landing would raise to, and a pull
-# request still raises its own version.
+# is `landing` (I4844): the integration executor raises the version in the refresh before a
+# head lands and stamps the commit with its Version-Allocated trailer; a pull request never
+# raises its own version (the version-surface gate refuses a hand bump, `release bump`
+# writes only `--allocate`), and version.yml opens no bump pull request. `majordomus
+# release next` says what a landing would raise to.
 release:
-  allocation: off
+  allocation: landing
   floor: minor
   exempt:
     - id: release-record

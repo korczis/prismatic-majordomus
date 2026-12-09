@@ -3,7 +3,7 @@ schema: adr/v1
 id: adr-0134
 kind: adr
 title: The next version is allocated at landing, by the integration executor, from the trunk's version and the change's measured impact under a typed policy floor
-status: proposed
+status: accepted
 date: 2026-10-11
 tags:
   - release
@@ -124,6 +124,10 @@ serialised the choice except people.
   a pull request is not asked to bump by hand and refreshed again for it.
 - Slice C: `version-surface` on a pull request under `allocation: landing` refuses a hand
   bump instead of demanding one; `version.yml` stops opening bump pull requests.
+- The flip (I4844): `.ai/repo/policy.yaml` sets `release.allocation: landing`, landed alone
+  after slice C (I4838 the gate, I4841 version.yml, I4842 `release bump --allocate`, I4843
+  every landing path owes its allocation), which is when this record became accepted. The
+  first landing after it carries the `Version-Allocated` trailer.
 - Slice D: the release lifecycle as one typed state machine over the existing workflow.
 - Slice E: the manifest path from the policy, so an installed repository uses the same
   engine.
