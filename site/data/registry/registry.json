@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "52df1c3251baee5e3b08eaa4d0f4ae579e6976237f723293a74fe6b274394793",
+    "fingerprint": "d26cede319ce3857f0fa1945a9a73782c13a3727dcd46cde34ff09284de2ecd9",
     "summary": {
-      "total": 4363,
+      "total": 4364,
       "builtin": 240,
-      "declarative": 4123,
+      "declarative": 4124,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4123
+        "resource": 4124
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4133
+        "implemented": 4134
       },
       "mcp_tools": 220,
-      "mcp_resources": 4181,
+      "mcp_resources": 4182,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "78c10037bc861b61e94984c5125f4745b4c3f682af10b821bb4206093edb31f8",
+    "fingerprint": "01de15281f6c0885781c59603c2793fc83c0effbdc2f096143ba713ea03dee89",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -146049,6 +146049,14 @@
         "bytes": 12807
       },
       {
+        "uri": "majordomus://test/test/cases/5072_site_check_judges_the_links_the_component_makes.sh",
+        "kind": "test",
+        "identity": "test/cases/5072_site_check_judges_the_links_the_component_makes.sh",
+        "path": "test/cases/5072_site_check_judges_the_links_the_component_makes.sh",
+        "source_class": "case",
+        "bytes": 9963
+      },
+      {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
         "kind": "test",
         "identity": "test/cases/507_evidence_subjects_are_derived.sh",
@@ -148560,7 +148568,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
