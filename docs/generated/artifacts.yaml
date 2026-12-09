@@ -1396,14 +1396,14 @@ artifacts:
     document: providers/agents
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `agents` template, stamped by the projection itself"
-    bytes: 10946
-    sha256: 1ef311f7577526b898c70acc9431f43c363a56d7c9686871019e0b2aab6dc0a7
+    bytes: 10959
+    sha256: 6c281b5bcefab42cd52da0e643ef907dc258aa7a18c078b2b8880d425370740e
   - path: CLAUDE.md
     document: providers/claude-code
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `claude-code` template, stamped by the projection itself"
-    bytes: 10728
-    sha256: 61eaa609c83124058fee83a11d852179ea6387d8945aa7f9fd3c71087d3714c3
+    bytes: 10737
+    sha256: 9484febebd664982211da5d14f7eebe35875298ef727180a8fbed0e6d0db3c98
   - path: GEMINI.md
     document: providers/gemini
     format: markdown
@@ -2419,7 +2419,7 @@ artifacts:
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
     bytes: 9722747
-    sha256: 4805d5427f83cfef2b6c30e9528457c316efc33301468990ff5d7e9866a985d9
+    sha256: 7d9127863ac20b864253238edd5216f00f18f07090347c3d38d851e8610b3349
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

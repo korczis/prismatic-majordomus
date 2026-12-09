@@ -111,7 +111,7 @@ Follow what happens around you in one stream rather than polling each surface: `
 monitor --follow --for <your names>` (MCP `majordomus_monitor`, Cockpit `/cockpit/monitor`)
 shows sessions, claims, handovers, reviews, merges and GitHub runs everywhere, naming you first;
 `--until merged --match '#<pr>'` waits for one event. `majordomus mesh top` draws the whole mesh
-on one page (`--watch`: full screen; skill `mesh-monitor`). The manual is `docs/MONITOR.md`.
+on one page (`--watch`: full screen; `majordomus://skill/mesh-monitor`). The manual is `docs/MONITOR.md`.
 
 Work moves through seats, and a seat is an exclusive mesh claim, never a name: one landing
 seat lands every green head, alone, in combined tops merged pinned to the head CI judged; one
