@@ -34,3 +34,15 @@ validation:
 evidence_required:
   - "evidence_is_written_as_the_reader_reads_it"
 created_at: 2026-12-05
+started_at: 2026-12-07T06:15:16Z
+started_event: sha256:f83a869442e3291a67573bfd929cec5945dcba20042421fd72e60008ec02c74f
+updated_at: 2026-12-07T06:17:13Z
+completed_at: 2026-12-07T06:17:13Z
+completed_event: sha256:b5c748a0dd7e0726d894fcbecc01f9d9c4876e55559b0f33c527ebee5f66d7cb
+evidence:
+  - covers: "evidence_is_written_as_the_reader_reads_it"
+    type: test
+    command: "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it"
+    result: "ok on master 207ceb4ef61 (#3496): refused values write nothing; quotes, backslashes and non-ASCII round-trip through plan show and objects.get"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-07T06:16:30Z
