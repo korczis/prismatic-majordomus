@@ -74722,13 +74722,23 @@
             "site/templates/entity.html",
             "scripts/ci/link-check",
             "scripts/ci/source-pin-check",
-            ".ai/repo/source-pin-baseline.txt"
+            ".ai/repo/source-pin-baseline.txt",
+            "scripts/site-build",
+            "site/templates/milestone.html",
+            "site/templates/doctrine.html",
+            "site/templates/plan-section.html",
+            "test/cases/533_source_links_name_the_built_commit.sh",
+            "test/cases/3103_the_roadmap_draws_every_milestone.sh",
+            "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+            "docs/UI.md"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
           ],
           "slug": "one-forge-link-component-pins-every-reference",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-06T00:14:10Z",
+          "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
+          "updated_at": "2026-12-06T00:14:10Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
@@ -91494,6 +91504,44 @@
           "validation": [
             "scripts/site-check",
             "scripts/ci/homepage-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5056",
+        "kind": "issue",
+        "label": "I5056",
+        "summary": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "route": "/cockpit/objects/issue/i5056",
+        "source": ".ai/repo/project/issues/I5056.yaml",
+        "facts": {
+          "completed_at": "2026-12-05T06:12:55Z",
+          "completed_event": "sha256:ca98b9025ef7847d4e0c1cf7b20f79bcd1bf1d2ff7fcaa84817a8f57b795c3bb",
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "The repair lane scripts themselves; they are right to derive over the staged merge"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5056.yaml",
+            "apps/majordomus-cli/src/release/changelog.rs",
+            "apps/majordomus-cli/tests/changelog_staged_merge.rs"
+          ],
+          "serves": [],
+          "slug": "a-staged-merge-derives-to-a-fixed-point",
+          "started_at": "2026-12-05T06:11:13Z",
+          "started_event": "sha256:7f6afb3bd8539ebf2d3c6469d6087e2962cbbb334ce05dd727da8845fcec343f",
+          "updated_at": "2026-12-05T06:12:55Z",
+          "validation": [
+            "cargo test -p majordomus-cli --test changelog_staged_merge",
+            "majordomus generate --check"
           ]
         }
       },
@@ -122327,6 +122375,13 @@
         "label": "test/cases/5060_a_visitor_checks_another_machine.sh",
         "route": "/cockpit/objects/test/test-cases-5060-a-visitor-checks-another-machine-sh",
         "source": "test/cases/5060_a_visitor_checks_another_machine.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "label": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "route": "/cockpit/objects/test/test-cases-5067-every-forge-reference-is-pinned-and-proven-sh",
+        "source": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh"
       },
       {
         "id": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -167276,6 +167331,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5056",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5056",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5057",
         "target": "kind:issue",
         "kind": "is_a"
@@ -176006,6 +176071,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181102,8 +181172,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10967,
+      "nodes": 4854,
+      "edges": 10970,
       "acyclic": false,
       "truncated": false
     }
