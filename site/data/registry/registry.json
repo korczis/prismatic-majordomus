@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "eef739d4cd3fefb65d595cc2d74e6b3d380330faaaa6f5a94a98ea565650ed4e",
+    "fingerprint": "46cbefcee462e931ab1185a7ec8bf39a5d39742cddda42f79c737c4a476d6c75",
     "summary": {
-      "total": 4363,
+      "total": 4364,
       "builtin": 240,
-      "declarative": 4123,
+      "declarative": 4124,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4123
+        "resource": 4124
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4133
+        "implemented": 4134
       },
       "mcp_tools": 220,
-      "mcp_resources": 4181,
+      "mcp_resources": 4182,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1469,
+        "capabilities": 1470,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "94f2c734e19775c8669089e0263edc7fda851a66e9df174121a74463849f175c",
+    "fingerprint": "13e80b387444ec865ab9d5513b460b2839413c33457a27ec8c9259442ecb6243",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1469,
+      "issue": 1470,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160922
+        "bytes": 161076
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130837,6 +130837,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5123",
+        "kind": "issue",
+        "identity": "I5123",
+        "title": "The fleet's GitHub API use fits the shared hourly budget, and a red gate is never the only way a run ends",
+        "description": "Every machine of the mesh reads GitHub through one poller per machine that revalidates with ETags (304 responses do not count against the limit) and backs off on the remaining budget, so the shared token never reaches 0/5000 in normal operation; and a pull request's validate run that ends cancelled names who or what cancelled it.",
+        "path": ".ai/repo/project/issues/I5123.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3146
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148398,7 +148409,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1469
+      "objects": 1470
     },
     {
       "name": "knowledge",

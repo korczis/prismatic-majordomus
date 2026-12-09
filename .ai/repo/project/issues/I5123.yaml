@@ -1,0 +1,29 @@
+id: I5123
+milestone: ci-critical-path
+title: "The fleet's GitHub API use fits the shared hourly budget, and a red gate is never the only way a run ends"
+slug: the-fleet-fits-the-github-api-budget
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every machine of the mesh reads GitHub through one poller per machine that revalidates with ETags (304 responses do not count against the limit) and backs off on the remaining budget, so the shared token never reaches 0/5000 in normal operation; and a pull request's validate run that ends cancelled names who or what cancelled it."
+why: "Observed on 2026-12-09 by the landing seat (seats-macbook-914f). The one token the fleet shares (user 373331, 5000 core requests an hour) reached 0/5000 at 12:51Z and again at 13:51Z: it drained about 1000 requests every 8 minutes, the whole budget in about 40 minutes, so every gh caller (the monitor's github source, the landing seat, github-sync, the repair lanes, pr-meta tooling) was blind for about 20 minutes of each hour. The seat itself spent about 10 requests a keepalive; most of the use came from the 28 sessions on one machine polling independently. The same day four pull-request validate runs ended cancelled by github-actions[bot] with no gate job red (48185915725 #3475 at 11:41:47Z, 48267262494 #3425 at 11:40:25Z, 48274657592 I5055 at 12:15:54Z, the #3508 run before 13:53Z): no release run, no yield label, no newer run of the pull request, validate's concurrency has cancel-in-progress false, and the cancelled jobs' logs were gone (BlobNotFound), so nothing recorded why. The mesh was asked (r-c62f9e830287, r-875c68a636ce) and nobody objected or claimed either."
+current_state: "Each session calls gh on its own schedule with no shared cache and no look at X-RateLimit-Remaining; the monitor's github source times out or answers 403 when the budget is gone. A validate run cancelled from outside its own gate jobs leaves only \"The run was canceled by @github-actions[bot]\" and a red ci aggregate."
+desired_state: "One poller per machine owns the GitHub reads, revalidates with If-None-Match, slows down below a remaining-budget floor and serves every local session from the journal; a measurement over one busy hour shows the token's remaining budget never under 20 %. The ci aggregate of a run whose jobs were cancelled with no red gate says so in its verdict and names the cancelling run or actor when GitHub lists it."
+scope:
+  - "apps/majordomus-cli/src/monitor"
+  - "scripts/ci/carried-verdict"
+  - "docs/MONITOR.md"
+  - "docs/CI.md"
+  - ".ai/repo/project/issues/I5123.yaml"
+acceptance_criteria:
+  - "The fleet's GitHub reads keep the shared token's remaining core budget above 20 % through a busy hour"
+  - "A pull request's validate run cancelled with no red gate says so in its ci verdict"
+validation:
+  - "gh api rate_limit sampled every 5 minutes over one hour with every machine's sessions running"
+  - "the ci verdict of a validate run cancelled by hand names the cancellation"
+evidence_required:
+  - "github_budget_held"
+  - "silent_cancel_named"
+serves: []
+created_at: 2026-12-09
+updated_at: 2026-12-09

@@ -92742,6 +92742,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5123",
+        "kind": "issue",
+        "label": "I5123",
+        "summary": "The fleet's GitHub API use fits the shared hourly budget, and a red gate is never the only way a run ends",
+        "route": "/cockpit/objects/issue/i5123",
+        "source": ".ai/repo/project/issues/I5123.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The fleet's GitHub reads keep the shared token's remaining core budget above 20 % through a busy hour",
+            "A pull request's validate run cancelled with no red gate says so in its ci verdict"
+          ],
+          "created_at": "2026-12-09",
+          "evidence_required": [
+            "github_budget_held",
+            "silent_cancel_named"
+          ],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/monitor",
+            "scripts/ci/carried-verdict",
+            "docs/MONITOR.md",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I5123.yaml"
+          ],
+          "serves": [],
+          "slug": "the-fleet-fits-the-github-api-budget",
+          "updated_at": "2026-12-09",
+          "validation": [
+            "gh api rate_limit sampled every 5 minutes over one hour with every machine's sessions running",
+            "the ci verdict of a validate run cancelled by hand names the cancellation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167602,6 +167639,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5123",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5123",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181043,8 +181090,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4848,
-      "edges": 10964,
+      "nodes": 4849,
+      "edges": 10966,
       "acyclic": false,
       "truncated": false
     }
