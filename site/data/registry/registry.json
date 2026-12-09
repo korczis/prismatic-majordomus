@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "52df1c3251baee5e3b08eaa4d0f4ae579e6976237f723293a74fe6b274394793",
+    "fingerprint": "a95e26043f3cad766caf5351b2908d1ed41e4007af5e3e225f3560018ddf26bf",
     "summary": {
-      "total": 4363,
+      "total": 4364,
       "builtin": 240,
-      "declarative": 4123,
+      "declarative": 4124,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4123
+        "resource": 4124
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4133
+        "implemented": 4134
       },
       "mcp_tools": 220,
-      "mcp_resources": 4181,
+      "mcp_resources": 4182,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "78c10037bc861b61e94984c5125f4745b4c3f682af10b821bb4206093edb31f8",
+    "fingerprint": "ae6b0076b55b33138baa2a9e5c5de397d74d90eadda6a77d74eb66b18716da6f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110178,7 +110178,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152580
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -113829,7 +113829,7 @@
         "identity": "lib/derive.sh",
         "path": "lib/derive.sh",
         "source_class": "library",
-        "bytes": 34007
+        "bytes": 40139
       },
       {
         "uri": "majordomus://implementation/lib/doctor.sh",
@@ -145937,6 +145937,14 @@
         "bytes": 11477
       },
       {
+        "uri": "majordomus://test/test/cases/4990_a_derived_handover_carries_every_section.sh",
+        "kind": "test",
+        "identity": "test/cases/4990_a_derived_handover_carries_every_section.sh",
+        "path": "test/cases/4990_a_derived_handover_carries_every_section.sh",
+        "source_class": "case",
+        "bytes": 4405
+      },
+      {
         "uri": "majordomus://test/test/cases/49_roadmap_doctrine.sh",
         "kind": "test",
         "identity": "test/cases/49_roadmap_doctrine.sh",
@@ -148560,7 +148568,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
