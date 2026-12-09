@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "e2a55e5e60e7ce2f2568f573d5d4ad30fb8436e4fd997068b46bae3b856573eb",
+    "fingerprint": "d2dbe158be8e51b7a7290ecb27d6d16a0aafa812c7b569e61fe32c7aefc6e42a",
     "summary": {
-      "total": 4365,
+      "total": 4370,
       "builtin": 240,
-      "declarative": 4125,
+      "declarative": 4130,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4125
+        "resource": 4130
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4135
+        "implemented": 4140
       },
       "mcp_tools": 220,
-      "mcp_resources": 4183,
+      "mcp_resources": 4188,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1471,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102046,7 +102046,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 259,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "13f4b47879323d248e60ed31471a5a659b9406e40987257344b011e8cd7c0f90",
+    "fingerprint": "f9fb1b07e64de6f8194f4f41f82a3d83cc809435b4fcdc4a1345d0f3a4a9fbad",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102809,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1471,
-      "knowledge": 256,
+      "issue": 1473,
+      "knowledge": 259,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161269
+        "bytes": 161641
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130859,6 +130859,28 @@
         "bytes": 3370
       },
       {
+        "uri": "majordomus://issue/I5126",
+        "kind": "issue",
+        "identity": "I5126",
+        "title": "The changelog and the evidence page pin every forge link, and link-check walks every built page for an unpinned one",
+        "description": "Every commit, tree and blob link on /changelog/ and /evidence/ is pinned to a 40-hex commit through the forge-link component (I4298), and scripts/ci/link-check refuses an unpinned forge reference on any page of the built site, the pages walked being the ones the build wrote, never a list typed into the check.",
+        "path": ".ai/repo/project/issues/I5126.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3021
+      },
+      {
+        "uri": "majordomus://issue/I5127",
+        "kind": "issue",
+        "identity": "I5127",
+        "title": "The provider deployment is verified after each deploy by a real browser on another host, walking the deployment's own links",
+        "description": "After provider.yml's wait sees /api/v1/live answer the deployed commit, a verify job opens the hosted deployment in Playwright from the runner, which is another host than the deployment. It walks /ui, /ui/idd and /cockpit from their own navigation links, follows one intent and one Cockpit object by a real click, initializes MCP over HTTPS with its session and calls a read tool, and fails on any page error, console error or refused socket.",
+        "path": ".ai/repo/project/issues/I5127.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3291
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -134533,6 +134555,51 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1921,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261209232052-c32e-16b08c413704",
+        "kind": "knowledge",
+        "identity": "s-20261209232052-c32e-16b08c413704",
+        "title": "A site-wide claim was checked only where its gates looked: I4298 says every forge reference on the site is pinned, its gates read templates and the pages they are given, and a walk of majordomus.dev from the homepage's own links found /changelog/ with 3884 short-hex commit links and /evidence/ with 152 /blob/master links, both rendered from data and not from a template (8ce096b, 2026-12-10). A production check derives the pages it walks from the site's links; a hand-typed list (the walk's own first guess, /releases/) misses pages and invents others.",
+        "description": "Observed as defect about site/templates/changelog.html in episode s-20261209232052-c32e.",
+        "path": ".ai/repo/knowledge/curated/s-20261209232052-c32e-16b08c413704.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2620,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261209232052-c32e-186a9d939e26",
+        "kind": "knowledge",
+        "identity": "s-20261209232052-c32e-186a9d939e26",
+        "title": "The hosted deployment stood at 207ceb4e while master moved on, because provider.yml publishes only after a green validate on a master push and four consecutive push validates failed on flaky shards (an interaction-probe shard timing out with exit 124, a site-probe shard, a suite shard). Rerunning only a run's failed jobs (gh run rerun --failed) is the cheap route: the shard jobs follow vars.MJ_SHARD_RUNNER and the aggregators vars.MJ_AGGREGATE_RUNNER, both set to lundra, so the rerun waits for the self-hosted runners, not the hosted pool.",
+        "description": "Observed as friction about .github/workflows/provider.yml in episode s-20261209232052-c32e.",
+        "path": ".ai/repo/knowledge/curated/s-20261209232052-c32e-186a9d939e26.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2703,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261209232052-c32e-732127cf39cf",
+        "kind": "knowledge",
+        "identity": "s-20261209232052-c32e-732127cf39cf",
+        "title": "A hosted deployment was never checked from another host: every UI test runs against a loopback server, where Request::is_remote is false and the router admits the live channel, so the /ui shell named /events to remote readers, who got a 403 on every screen and 'executions reconnecting' for as long as the page stayed open (Gigalixir 1.5.0 at 207ceb4e, 2026-12-10). Fixed on branch fix/I5125-a-remote-page-opens-no-live-channel; the verify owed is I5127.",
+        "description": "Observed as defect about apps/majordomus-cli/src/ui/shell.rs in episode s-20261209232052-c32e.",
+        "path": ".ai/repo/knowledge/curated/s-20261209232052-c32e-732127cf39cf.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2667,
         "tags": [
           "derived",
           "observation"
@@ -148420,7 +148487,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1471
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148430,7 +148497,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 259
     },
     {
       "name": "mesh-declaration",

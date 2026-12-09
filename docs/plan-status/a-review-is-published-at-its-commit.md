@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | ACTIVE | 0/13 | 5 | 7 | 1 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. |
+| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | ACTIVE | 0/14 | 6 | 7 | 1 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. |
 
 ## Issues
 
@@ -28,6 +28,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4309](https://majordomus.dev/plan/i4309/) | READY | 0 | — | A finding carries severity, a verification state and its measured commit, and a critical or high finding without a plan issue is refused by a rule and its gate |
 | [I4314](https://majordomus.dev/plan/i4314/) | BLOCKED | 2 | I4299, I4309 | A security finding shows only its title, severity and status on the site and in every published file |
 | [I4316](https://majordomus.dev/plan/i4316/) | READY | 0 | — | New review surfaces start from a Flowbite Pro block, adapted, with every colour and type value read from the --mj-* tokens and no Pro source in the tree |
+| [I5126](https://majordomus.dev/plan/i5126/) | READY | 0 | — | The changelog and the evidence page pin every forge link, and link-check walks every built page for an unpinned one |
 
 ## Findings
 
@@ -44,6 +45,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/site-build with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares site/templates/source-links.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares site/templates/changelog.html with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares test/cases/533_source_links_name_the_built_commit.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4302` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4321; they may not run concurrently |

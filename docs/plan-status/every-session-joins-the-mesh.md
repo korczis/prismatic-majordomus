@@ -62,6 +62,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I3774` | shares test/cases/3750_every_completed_step_is_announced_on_the_mesh.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MONITOR.md with I4633; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4673; they may not run concurrently |
@@ -77,6 +78,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4587` | shares test/cases/4587_an_owner_decision_reaches_every_session.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
@@ -84,3 +86,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4849` | shares test/cases/1025_the_start_briefs_the_mesh.sh with I5127; they may not run concurrently |

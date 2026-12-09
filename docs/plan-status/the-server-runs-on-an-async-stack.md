@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-server-runs-on-an-async-stack](https://majordomus.dev/plan/the-server-runs-on-an-async-stack/) | PLANNED | 0/16 | 2 | 14 | 0 | 0 | 0 | The server runs on tokio and axum (ADR 0247). Its routes are a projection of the capability registry and the native-surface table, its OpenAPI and Swagger are derived from the same route table, its admission, deadline, origin and remote-caller rules are tower layers with the meaning they have today, and every live stream (executions, blackboard, monitor, dashboard and mesh overview) is a topic of one WebSocket hub that the UI, the Cockpit, the TUI and the CLI followers subscribe to. tiny_http and the hand-written WebSocket are gone. |
+| [the-server-runs-on-an-async-stack](https://majordomus.dev/plan/the-server-runs-on-an-async-stack/) | PLANNED | 0/17 | 3 | 14 | 0 | 0 | 0 | The server runs on tokio and axum (ADR 0247). Its routes are a projection of the capability registry and the native-surface table, its OpenAPI and Swagger are derived from the same route table, its admission, deadline, origin and remote-caller rules are tower layers with the meaning they have today, and every live stream (executions, blackboard, monitor, dashboard and mesh overview) is a topic of one WebSocket hub that the UI, the Cockpit, the TUI and the CLI followers subscribe to. tiny_http and the hand-written WebSocket are gone. |
 
 ## Issues
 
@@ -31,6 +31,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5072](https://majordomus.dev/plan/i5072/) | BLOCKED | 6 | I5070 | tiny_http, the hand-written WebSocket, the deadline sweeper and the stack switch are removed, and the crate boundary refuses tiny_http again |
 | [I5073](https://majordomus.dev/plan/i5073/) | BLOCKED | 1 | I5059 | On axum, /events is upgraded by hyper and served by the unchanged producers through a blocking bridge, so every live channel answers the same frames on both stacks |
 | [I5125](https://majordomus.dev/plan/i5125/) | READY | 0 | — | A /ui page names the live channel only to a caller on this machine, so the hosted IDE opens no socket the router refuses |
+| [I5127](https://majordomus.dev/plan/i5127/) | READY | 0 | — | The provider deployment is verified after each deploy by a real browser on another host, walking the deployment's own links |
 
 ## Findings
 
@@ -38,3 +39,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares docs/generated/cli.md with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I5059` | shares test/cases/360_the_crate_boundary_is_measured.sh with I5127; they may not run concurrently |

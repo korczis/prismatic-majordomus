@@ -46,7 +46,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4873` | shares site/data/homepage.toml with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares scripts/site-build with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4966` | shares site/templates with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4966` | shares test/cases/4942_a_heading_is_named_by_its_text.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I5053` | shares site/templates/index.html with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I5079` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I5079` | shares test/cases/5060_a_visitor_checks_another_machine.sh with I5127; they may not run concurrently |

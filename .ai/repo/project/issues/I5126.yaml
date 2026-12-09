@@ -1,0 +1,37 @@
+id: I5126
+milestone: a-review-is-published-at-its-commit
+title: "The changelog and the evidence page pin every forge link, and link-check walks every built page for an unpinned one"
+slug: the-changelog-and-evidence-pin-their-forge-links
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every commit, tree and blob link on /changelog/ and /evidence/ is pinned to a 40-hex commit through the forge-link component (I4298), and scripts/ci/link-check refuses an unpinned forge reference on any page of the built site, the pages walked being the ones the build wrote, never a list typed into the check."
+why: "On 2026-12-10 a Playwright run against majordomus.dev at 8ce096b228a26894a10b72483af61607c8957450 walked the pages the homepage links to. Fifty-one forge references on /, /cs/, /features/mesh/, /cs/features/mesh/, /docs/mesh/ and /features/ were pinned and resolved to their file and line. /changelog/ carried 3884 /commit/<short hex> links and 47 /tree/<tag> links, and /evidence/ carried 152 /blob/master links. I4298 says the component pins every reference on the site and names site/templates/changelog.html in its scope, yet its gates (source-pin-check over templates, link-check over the pages it is given) passed, because the changelog's links come from rendered Markdown and the evidence page's from data, never from an inline copy in a template."
+current_state: "Measured on production at 8ce096b: /changelog/ 4147 forge references (3884 short-hex commits, 47 tag trees, 168 pinned blobs, 48 pinned commits); /evidence/ 160 (152 /blob/master, 4 pinned commits, 4 pinned blobs). scripts/ci/source-pin-check reads templates only."
+desired_state: "Both pages carry only 40-hex commit, tree and blob links, or text where a reference cannot be proved, and a planted /blob/master or short-hex link on any built page fails link-check, naming the page and the link."
+scope:
+  - ".ai/repo/project/issues/I5126.yaml"
+  - "site/templates/changelog.html"
+  - "site/templates/evidence.html"
+  - "scripts/ci/link-check"
+  - "scripts/site-build"
+  - "apps/majordomus-cli/src/release/changelog.rs"
+non_scope:
+  - "The forge-link component's forms (I4298)"
+  - "Links to the repository root, issues, pull requests or releases, which name no commit"
+acceptance_criteria:
+  - "Every commit, tree and blob link on the built /changelog/ and /evidence/ names a 40-hex commit"
+  - "link-check fails a planted /blob/master link and a planted /commit/<7 hex> link on a built page that no template names, and passes on master"
+  - "A Playwright walk of majordomus.dev from the homepage's links finds no unpinned forge reference after the deploy"
+validation:
+  - "scripts/ci/link-check"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the link-check refusal of the planted links"
+  - "the production walk after the deploy"
+depends_on: []
+serves:
+  - "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
+created_at: 2026-12-10
+updated_at: 2026-12-10

@@ -92830,6 +92830,99 @@
         }
       },
       {
+        "id": "majordomus://issue/I5126",
+        "kind": "issue",
+        "label": "I5126",
+        "summary": "The changelog and the evidence page pin every forge link, and link-check walks every built page for an unpinned one",
+        "route": "/cockpit/objects/issue/i5126",
+        "source": ".ai/repo/project/issues/I5126.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every commit, tree and blob link on the built /changelog/ and /evidence/ names a 40-hex commit",
+            "link-check fails a planted /blob/master link and a planted /commit/<7 hex> link on a built page that no template names, and passes on master",
+            "A Playwright walk of majordomus.dev from the homepage's links finds no unpinned forge reference after the deploy"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the link-check refusal of the planted links",
+            "the production walk after the deploy"
+          ],
+          "milestone": "a-review-is-published-at-its-commit",
+          "non_scope": [
+            "The forge-link component's forms (I4298)",
+            "Links to the repository root, issues, pull requests or releases, which name no commit"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5126.yaml",
+            "site/templates/changelog.html",
+            "site/templates/evidence.html",
+            "scripts/ci/link-check",
+            "scripts/site-build",
+            "apps/majordomus-cli/src/release/changelog.rs"
+          ],
+          "serves": [
+            "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
+          ],
+          "slug": "the-changelog-and-evidence-pin-their-forge-links",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "scripts/ci/link-check",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5127",
+        "kind": "issue",
+        "label": "I5127",
+        "summary": "The provider deployment is verified after each deploy by a real browser on another host, walking the deployment's own links",
+        "route": "/cockpit/objects/issue/i5127",
+        "source": ".ai/repo/project/issues/I5127.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "provider.yml has a verify job that needs the publish job and runs scripts/ci/hosted-verify.mjs against the declared provider URL",
+            "The verify fails against a build whose /ui shell names the live channel to a remote caller (I5125 reverted), naming the refused socket",
+            "The verify fails when MCP is called without the session initialize returned, and passes when it carries it",
+            "The pages it walks are the deployment's own navigation links, and a 404 among them fails it"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "a provider run whose verify job passed on the deployed commit",
+            "the verify job refusing a planted defect"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "What the router lets a remote caller do (ADR 0220 decision 4)",
+            "majordomus.dev, which the pages workflow verifies"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5127.yaml",
+            ".github/workflows/provider.yml",
+            "scripts/ci/hosted-verify.mjs",
+            "test/cases"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+          ],
+          "slug": "the-hosted-deployment-is-verified-from-another-host",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "node scripts/ci/hosted-verify.mjs --url https://prismatic-majordomus.gigalixirapp.com",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -97599,6 +97692,66 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-16b08c413704",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-16b08c413704",
+        "summary": "A site-wide claim was checked only where its gates looked: I4298 says every forge reference on the site is pinned, its gates read templates and the pages they are given, and a walk of majordomus.dev from the homepage's own links found /changelog/ with 3884 short-hex commit links and /evidence/ with 152 /blob/master links, both rendered from data and not from a template (8ce096b, 2026-12-10). A production check derives the pages it walks from the site's links; a hand-typed list (the walk's own first guess, /releases/) misses pages and invents others.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-16b08c413704",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-16b08c413704.md",
+        "status": "verified",
+        "facts": {
+          "about": "site/templates/changelog.html",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-186a9d939e26",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-186a9d939e26",
+        "summary": "The hosted deployment stood at 207ceb4e while master moved on, because provider.yml publishes only after a green validate on a master push and four consecutive push validates failed on flaky shards (an interaction-probe shard timing out with exit 124, a site-probe shard, a suite shard). Rerunning only a run's failed jobs (gh run rerun --failed) is the cheap route: the shard jobs follow vars.MJ_SHARD_RUNNER and the aggregators vars.MJ_AGGREGATE_RUNNER, both set to lundra, so the rerun waits for the self-hosted runners, not the hosted pool.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-186a9d939e26",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-186a9d939e26.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/provider.yml",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-732127cf39cf",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-732127cf39cf",
+        "summary": "A hosted deployment was never checked from another host: every UI test runs against a loopback server, where Request::is_remote is false and the router admits the live channel, so the /ui shell named /events to remote readers, who got a 403 on every screen and 'executions reconnecting' for as long as the page stayed open (Gigalixir 1.5.0 at 207ceb4e, 2026-12-10). Fixed on branch fix/I5125-a-remote-page-opens-no-live-channel; the verify owed is I5127.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-732127cf39cf",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-732127cf39cf.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/ui/shell.rs",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -167710,6 +167863,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5126",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5126",
+        "target": "majordomus://milestone/a-review-is-published-at-its-commit",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5127",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5127",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168926,6 +169099,21 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-16b08c413704",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-186a9d939e26",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-732127cf39cf",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181151,8 +181339,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4850,
-      "edges": 10968,
+      "nodes": 4855,
+      "edges": 10975,
       "acyclic": false,
       "truncated": false
     }
