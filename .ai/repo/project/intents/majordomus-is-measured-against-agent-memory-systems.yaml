@@ -1,0 +1,68 @@
+id: majordomus-is-measured-against-agent-memory-systems
+title: "Majordomus is measured against agent memory systems on their own published benchmarks, before it is optimised, and every claim about it cites a recorded run"
+statement: "The owner decided on 2026-12-02 that how well Majordomus remembers, updates and answers from what agents learned is settled by measurement, not by its architecture: the native knowledge, context and graph layer, frozen at a recorded commit and binary digest, runs the xmemory datasets (github.com/xmemory-ai/datasets, arXiv 2604.27906) at a pinned upstream revision in their published chronological order, with ground truth held where the evaluated system cannot read it; answers are judged by the upstream judge prompt into fact classifications and the scores are computed by deterministic code; xmemory itself and independent baselines (plain retrieval, full context, a deterministic structured store, and other memory systems where they can really be run) run the same workloads or are shown as published references only, never as local measurements; every attempted, failed and unsupported case is reported beside the completed ones; the first native baseline is recorded before any optimisation, and every later change is judged against it; the experiment is a Rhai script over typed capabilities (ADR 0069), runnable locally and through the mesh, and its results reach the CLI, MCP, HTTP, the UI and the site only from recorded evidence. A second, separately versioned suite measures what no memory benchmark measures: superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh. A result that shows Majordomus worse is published as such. On 2026-12-03 the owner made provable efficiency of context and memory work the strategic priority of Majordomus: the first result is attacked from every side before anything is built on it (every variant and baseline repeated, independent datasets such as LongMemEval and LoCoMo, the real xmemory implementation, several models and providers, no leakage and no dependence on one judge, raw data, intervals and exact configurations published); the budget is swept from 16 tokens to the full history to find where accuracy, tokens and cost trade off; only then does an adaptive budget, which asks for as much context as the evidence needs, replace the fixed one, and only then is it wired into proceed, orchestrate, evolve and the mesh and measured on real agent work (cost per resolved issue, tokens per completed intent, time to a correct solution). The aim is to learn where, why and under which conditions Majordomus is better or worse, not to show that it is best; no new subsystem is opened for it."
+invariants:
+  - "A figure about memory or context reaches the CLI, MCP, HTTP, the UI or the site only from a committed run record, with its dataset revision, adapter, budget, synthesis model, judge, methodology version and run count beside it"
+  - "A budgeted figure is published with the share of reads whose whole store fitted the budget, because there the budgeted system is the full history"
+  - "A result on data the design looked at is labelled as such and never stands alone as the headline; the headline is a held-out result"
+  - "Runs of different methodology versions are never pooled or paired"
+  - "A loss to a baseline or a competitor is published in the same table and markup as a win"
+non_goals:
+  - "A new memory subsystem or context budgeter beside the knowledge layer and devcontext; the existing recall is measured, then changed, and devcontext stays the one budgeter"
+  - "Choosing a budget, dataset or judge after seeing its result"
+  - "Typing a figure into a page, a claim or marketing copy"
+  - "Wiring the Mothership or the Intent IDE before either has a consumer in this repository; each gets an issue when it does"
+  - "Wiring the orchestrate command, which lives outside this repository"
+milestones:
+  - "memory-and-context-intelligence"
+satisfaction:
+  - id: the-methodology-survives-its-audit
+    criterion: "Every adapter of the end-to-end and Splitwise suites, baselines and a no-memory arm included, has at least three runs under one methodology version declared before them; every budgeted row carries its fits-budget share; synthesis spans at least two providers and no answer is judged only by its own provider; every judge's agreement with a person-adjudicated sample is reported; and the audit of the 2026-12-03 result marks each claim survived or not (planned proof: a case added by I4977 that reads the committed run records and fails on any of these; precondition I4987)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: independent-datasets-and-real-competitors
+    criterion: "LongMemEval_S and LoCoMo run at pinned revisions beside the xmemory suites with held-out slices sealed by hash and a seed recorded before the first run, and xmemory itself (with any other memory system that can really be run) runs the same workloads locally; a system or variant that could not be run is listed with its reason (planned proof: a case added by I4978 over the run records and the sealed slice digests)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: the-budget-frontier-is-measured
+    criterion: "Knowledge recall and the budgeted baselines are measured at 16, 32, 64, 128, 256, 512, 1024, 2048 and 4096 tokens and at the full history, under a money ceiling and a subsample size declared before the first run, on the xmemory suites and on suites whose histories exceed the largest budget, and the report draws the Pareto frontier of accuracy against tokens (as charged and as the provider counts them) and cost with intervals (planned proof: a case added by I4979 over the frontier the report derives)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: an-adaptive-budget-is-placed-on-the-frontier
+    criterion: "An adaptive recall that widens its budget until a sufficiency rule declared before its runs is met is measured on the same suites and placed on the frontier; it becomes devcontext's budget policy for knowledge only where no fixed budget dominates it (planned proof: a case added by I4980)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: majordomus-uses-its-own-recall
+    criterion: "Knowledge recall is one typed capability projected to CLI, MCP and HTTP and read by devcontext's Knowledge tier under a budget policy declared in .ai/; proceed.step, the evolve skill and mesh handovers take their knowledge through it (planned proof: the cases added by I4988, I4981, I4991 and I4992)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: agent-work-is-measured
+    criterion: "A registered end-to-end agent suite outside the six-test scorecard, computed by the economics calculator, compares the same agents with Majordomus, with Majordomus without recall and without Majordomus on cost per resolved issue, tokens per completed intent, time to a correct solution, resumption of an interrupted session, repetition of solved problems and violations of recorded decisions (planned proof: the suite's registration and runs, read by a case added by I4982)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: token-economics-are-observed
+    criterion: "Every recall served in real work extends the economics context suite's records with its budget, the tokens it handed over and the outcome of the work it served, and the economics report reads them (planned proof: a case added by I4983)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: a-memory-regression-is-refused
+    criterion: "A change to recall, devcontext or the harness runs a deterministic retrieval subset that calls no model and is refused when a declared metric leaves its tolerance against the recorded baseline; the model-judged subset runs nightly and at release (planned proof: a mutation case added by I4984 that degrades recall and is refused)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: the-evidence-is-public-and-raw
+    criterion: "majordomus.dev publishes automatically, derived from the committed records, every run's raw data, configuration, intervals and losses, explorable by dataset, budget, model and judge (planned proof: a production check added by I4985 against the deployed page)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: someone-else-reproduces-it
+    criterion: "A person outside the repository reproduces a published row from the published instructions on their own machine and account, and their run is committed beside ours, agreeing or not (planned proof: the committed outside run, read by a case added by I4986)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: adversarial-memory-is-measured
+    criterion: "A separately versioned suite registered before its first run measures superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus and with Majordomus and the mesh (planned proof: a case added by I4989 over its runs)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+  - id: the-experiment-is-a-script-over-capabilities
+    criterion: "The experiment is a tracked Rhai script over typed capabilities, runnable locally and through the mesh, and a run whose evaluated commit or binary digest is not recorded is refused (planned proof: a case added by I4990)"
+    evidence: command
+    ref: "majordomus intent explain majordomus-is-measured-against-agent-memory-systems"
+created_at: 2026-12-02
+updated_at: 2026-12-03

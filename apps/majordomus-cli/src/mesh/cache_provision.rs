@@ -897,9 +897,16 @@ fn observe_units(policy: &Policy, root: &Path) -> BTreeMap<String, Observed> {
         .collect()
 }
 
+/// The host refused this process a look: a permission, not an absence.
+fn denied(e: &std::io::Error) -> bool {
+    e.kind() == std::io::ErrorKind::PermissionDenied
+}
+
 /// Read the host under `root` for every path of the policy, and every runner unit it holds.
 /// A secret file's content is never kept; a copy is compared in this process and only the
-/// verdict is returned.
+/// verdict is returned. A file whose directory may be entered but whose content may not be
+/// read (root's 0600 file, or a copy of one) is as unobservable as one behind a closed
+/// directory: it is judged by an apply as root, never counted as owed (I5016).
 pub fn observe(policy: &Policy, root: &Path) -> BTreeMap<String, Observed> {
     let mut seen = observe_units(policy, root);
     let all = wants(policy, &runner_units(policy, &seen));
@@ -911,18 +918,20 @@ pub fn observe(policy: &Policy, root: &Path) -> BTreeMap<String, Observed> {
                 o.exists = true;
                 o.mode = mode_of(&p);
                 match &w.content {
-                    Content::Text(_) => o.text = std::fs::read_to_string(&p).ok(),
+                    Content::Text(_) => match std::fs::read_to_string(&p) {
+                        Ok(text) => o.text = Some(text),
+                        Err(e) => o.unreadable = denied(&e),
+                    },
                     Content::Generated => {}
                     Content::CopyOf(from) => {
-                        o.same_as_source =
-                            match (std::fs::read(&p), std::fs::read(physical(root, from))) {
-                                (Ok(a), Ok(b)) => Some(a == b),
-                                _ => None,
-                            };
+                        match (std::fs::read(&p), std::fs::read(physical(root, from))) {
+                            (Ok(a), Ok(b)) => o.same_as_source = Some(a == b),
+                            (Err(e), _) | (_, Err(e)) => o.unreadable = denied(&e),
+                        }
                     }
                 }
             }
-            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => o.unreadable = true,
+            Err(e) if denied(&e) => o.unreadable = true,
             Err(_) => {}
         }
         seen.insert(w.path.clone(), o);
@@ -2014,6 +2023,80 @@ mod tests {
             .files
             .iter()
             .any(|f| f.path == "/etc/docker/daemon.json" && f.state == FileState::Unobservable));
+    }
+
+    #[test]
+    fn a_file_the_process_may_see_but_not_read_is_unobservable_not_owed() {
+        let (root, p) = staged("seen-not-read");
+        let local = &p.local_node;
+        let mut closed: Vec<PathBuf> = p
+            .nodes
+            .iter()
+            .map(|n| physical(&root, &format!("{NODE_DIR}/{n}/env")))
+            .collect();
+        closed.push(physical(&root, &format!("{NODE_DIR}/{local}/credentials")));
+        for f in &closed {
+            std::fs::set_permissions(f, std::fs::Permissions::from_mode(0o000)).unwrap();
+        }
+        let mut seen = observe(&p, &root);
+        for f in &closed {
+            std::fs::set_permissions(f, std::fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        if is_root() {
+            return;
+        }
+        // On the host the credentials are root's 0600 file. This process can only make its
+        // own file unreadable by clearing the mode bits, which root's file keeps, so its
+        // generated (never read) credentials are observed with the mode the host shows.
+        let cred = format!("{NODE_DIR}/{local}/credentials");
+        seen.get_mut(&cred).unwrap().mode = Some(0o600);
+        let planned = plan(&p, &seen);
+        assert_eq!(planned.changes, 0, "nothing unread is owed: {planned:?}");
+        let state = |path: &str| {
+            planned
+                .files
+                .iter()
+                .find(|f| f.path == path)
+                .map(|f| f.state)
+        };
+        for n in &p.nodes {
+            assert_eq!(
+                state(&format!("{NODE_DIR}/{n}/env")),
+                Some(FileState::Unobservable)
+            );
+        }
+        assert_eq!(
+            state(&format!("{}/.config/mesh-build-cache/credentials", p.home)),
+            Some(FileState::Unobservable)
+        );
+        let check = doctor_check(local, &p, &planned, "sudo majordomus").unwrap();
+        assert!(check.ok && check.remediation.is_none(), "{check:?}");
+        assert!(!check.detail.contains("owes"), "{}", check.detail);
+        assert!(
+            check.detail.contains("file(s) this process may not read"),
+            "{}",
+            check.detail
+        );
+    }
+
+    #[test]
+    fn a_copy_the_process_may_not_read_is_unobservable_though_its_source_is_readable() {
+        let (root, p) = staged("copy-not-read");
+        let key = format!("{}/.config/mesh-build-cache/credentials", p.home);
+        let copy = physical(&root, &key);
+        std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let seen = observe(&p, &root);
+        std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o600)).unwrap();
+        if is_root() {
+            return;
+        }
+        assert!(seen[&key].unreadable, "{:?}", seen[&key]);
+        assert_eq!(seen[&key].same_as_source, None);
+        let planned = plan(&p, &seen);
+        assert!(planned
+            .files
+            .iter()
+            .any(|f| f.path == key && f.state == FileState::Unobservable));
     }
 
     #[test]
