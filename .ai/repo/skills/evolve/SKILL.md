@@ -110,7 +110,9 @@ Four things the command refuses, each met by a worker who followed this step:
 - `--evidence` is `file:`, `test:`, `commit:`, `issue:` or `claim:` followed by what it
   names. Only a commit git knows and a file or test the tree tracks become the record's
   provenance; an issue, a claim or a path the tree does not hold stays in its body. So cite
-  a tracked file beside an issue that lives on another branch.
+  a tracked file beside an issue that lives on another branch. Cite a commit by its full
+  40-hex sha: `observe` takes an abbreviated one, but in a promoted record `knowledge check`
+  fails it as resolving to nothing (2026-12-05).
 
 ## 2. Decide each candidate
 
