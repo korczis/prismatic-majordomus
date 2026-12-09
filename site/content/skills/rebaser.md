@@ -5,7 +5,7 @@ weight = 9
 [extra]
 id = "rebaser"
 status = "active"
-version = 1
+version = 2
 source = ".ai/repo/skills/rebaser/SKILL.md"
 +++
 {% raw %}
@@ -68,7 +68,7 @@ hand with `git rebase` dry runs.
 </div>
 
 
-Two rules decide every row:
+Three rules decide every row:
 
 - **A published branch is never rewritten in place.** Bringing master in is a merge commit
   pushed as a fast-forward (`project.land-and-publish`, `never force-push`); a forced push is
@@ -76,6 +76,15 @@ Two rules decide every row:
 - **A head that already contains master is never touched.** Every new commit starts the
   required check again (about four hours at the 2026-11-01 median), so a needless refresh
   costs more than any conflict it avoids.
+- **Master enters a stack at its bottom link.** The forge judges a link's mergeable state
+  against the link's own base branch. The links above can read MERGEABLE while the bottom
+  alone reads DIRTY, and every link's checks then judged a tree without the current master.
+  Master is merged into the bottom link only. Each link above takes the new head of the link
+  below it, one link at a time going up, and never takes master directly: that would stand
+  it on two bases and leave the bottom conflicting. On 2026-12-06 the memory-benchmark stack
+  #3401 → #3491 → #3499 → #3501 stood 63 commits behind master, with #3401 DIRTY and the
+  three links above it MERGEABLE. `majordomus prs trains` names each link's relation to
+  master; the forge's state does not.
 
 ### 3. Respect who owns the branch
 

@@ -150,6 +150,16 @@ named in its evidence, and step 3 links to it and changes nothing else; it is ne
 second time on this branch. A candidate whose remedy was since replaced by another is
 rejected naming what replaced it.
 
+Read the open evolve pull requests before any other in-flight work
+(`gh pr list --search 'head:evolve/'`). They hold lessons that no briefing carries yet. On
+2026-12-06 eleven stood open, and none had landed since #3241 on 12-01. Four of them changed
+the integrator skill, four changed this one, and three of those four wrote the same
+`plan.allocate` paragraph here, each without having read the others. A lesson that an open
+evolve pull request already holds is cited there and not written again. A lesson it states
+wrongly is answered with a mesh review to its author, with the evidence, and not by a second
+version on this branch. The run's report names the open evolve pull requests for the
+landing seat.
+
 ### 3. Put each lesson where it changes behaviour
 
 A promoted note that nothing reads changes nothing. For each one not already in flight, ask

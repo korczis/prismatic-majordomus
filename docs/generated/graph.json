@@ -92742,6 +92742,109 @@
         }
       },
       {
+        "id": "majordomus://issue/I5104",
+        "kind": "issue",
+        "label": "I5104",
+        "summary": "A program the process wrote a moment ago is started only through the busy retry, and a gate refuses a bare start of one",
+        "route": "/cockpit/objects/issue/i5104",
+        "source": ".ai/repo/project/issues/I5104.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture file that writes a program with set_permissions and starts it with Command::new(&path).output() is refused, naming file:line and the identifier",
+            "The same fixture is accepted when the start is wrapped in crate::process::retrying_busy, spawn_group or run_bounded, or in bounded_output",
+            "An exemption without a reason is refused, and so is an exemption naming a site that no longer exists",
+            "On the tree, the gate reports no finding beyond its exemptions once episodes.rs and tests/self_update_follower.rs start through the retry and #3510 has landed",
+            "The gate is a rust-lane gate of .ai/repo/ci/gates.yaml, and a project rule names it"
+          ],
+          "created_at": "2026-12-06",
+          "depends_on": [],
+          "evidence_required": [
+            "the case or test that breaks the shape and watches the gate refuse it"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "The hand_over fix in capability/builtin/self_update.rs, which #3510 (I5103) carries",
+            "The offload host commands of I4593 (#3036)",
+            "Moving all 652 start sites behind crate::process, or a clippy disallowed-methods lint over them",
+            "Platforms other than Linux, where ETXTBSY does not arise"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5104.yaml",
+            "apps/majordomus-cli/src/process.rs",
+            "apps/majordomus-cli/src/episodes.rs",
+            "apps/majordomus-cli/tests/self_update_follower.rs",
+            "apps/majordomus-cli/tests/busy_start.rs",
+            ".ai/repo/ci/gates.yaml",
+            ".ai/repo/rules/project/a-freshly-written-program-is-started-through-the-busy-retry.v1.md",
+            "docs/CI.md"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "a-freshly-written-program-is-started-through-the-busy-retry",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5105",
+        "kind": "issue",
+        "label": "I5105",
+        "summary": "A self-cancelled validate run names the job and the step that ended it",
+        "route": "/cockpit/objects/issue/i5105",
+        "source": ".ai/repo/project/issues/I5105.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A gate job that fails on a pull request annotates '<job> / <step> failed' and writes it to its step summary before its run is cancelled",
+            "The ci job's log and summary start with 'ended at its first red: <job> / <step>' when a step failed in any job, a cancelled one included",
+            "A jobs listing that cannot be read is reported, and fails neither the gate job nor the ci job",
+            "The listing reads every job of the run's own attempt, past the REST API's page of 30",
+            "The integrator skill's 'Read the red job' step points at the run's own naming once it exists"
+          ],
+          "created_at": "2026-12-06",
+          "depends_on": [],
+          "evidence_required": [
+            "the case that drives first-red with jobs-API listings, and a validate run of the pull request that names its own red"
+          ],
+          "milestone": "a-change-is-judged-in-minutes",
+          "non_scope": [
+            "The first-red cancel itself, its condition and its place as each job's last step (I2664, case 3019)",
+            "The verdict's gate table",
+            "Whether a run is rerun, which stays the landing seat's act"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5105.yaml",
+            ".github/workflows/validate.yml",
+            "scripts/ci/first-red",
+            "scripts/ci/verdict",
+            ".ai/repo/automation/inventory.jsonl",
+            "docs/CI.md",
+            ".ai/repo/skills/integrator/SKILL.md",
+            "test/cases/3019_a_failed_branch_run_cancels_itself.sh"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
+          ],
+          "slug": "a-self-cancelled-run-names-its-red",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate",
+            "bash test/run.sh 3019_a_failed_branch_run_cancels_itself 26_ci_wiring"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -97511,6 +97614,186 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-6d2bf6d999bf",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-6d2bf6d999bf",
+        "summary": "the forge judges a stacked link's mergeable state against its own base branch, so on 2026-12-06 the memory-benchmark stack #3401, #3491, #3499, #3501 stood 63 commits behind master with #3401 DIRTY and the three links above it MERGEABLE; master enters a stack at its bottom link, each link above takes the new head of the link below it, and a link that takes master directly stands on two bases and leaves the bottom conflicting",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-6d2bf6d999bf",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-6d2bf6d999bf.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/rebaser/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-85edd25d54c9",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-85edd25d54c9",
+        "summary": "the integrator's Read the red job query (gh api .../runs/<id>/jobs) reads the newest attempt: on 2026-12-06 attempt 3 of validate run 47635150849 was queued and the query answered [], while attempt 2's coverage job, conclusion cancelled, held two failed steps (Text file busy, rust-coverage exit 12). The REST list returns 30 jobs a page against up to 43 in a validate run, and the ci verdict lists every selected gate as cancelled and names no step. Read one named attempt by its steps: gh run view <id> --attempt <n> --json jobs",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-85edd25d54c9",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-85edd25d54c9.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-8603580a5230",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-8603580a5230",
+        "summary": "a program the process wrote a moment ago and started bare failed CI again on 2026-12-06 with Text file busy (os error 26): attempt 2 of validate run 47635150849 (#3502), test self_update::tests::a_server_a_client_owns_is_handed_over_through_the_new_launcher, scripts/rust-coverage exit 12, the coverage job reading cancelled. The fix has gone one call site at a time (I2827, 8ad00b161bb, d55a5af86f3, I4245, I4366, I4565 on master; I4593 open as #3036; hand_over now on another worker's branch), so a source scan for the shape found two more latent sites at 81f2771eba7 (episodes.rs:358, tests/self_update_follower.rs:144); I5104 plans the gate that refuses a bare start of a freshly written program",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-8603580a5230",
+        "source": ".ai/repo/knowledge/candidates/s-20261206123351-9baa-8603580a5230.md",
+        "status": "superseded",
+        "facts": {
+          "about": "apps/majordomus-cli/src/process.rs",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-8656332ceea6",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-8656332ceea6",
+        "summary": "mesh-lab scenario 9 (cli_verify) ran mesh verify once, right after scenario 8 restarted node b while a link was still re-handshaking (code replay), and failed unrelated pull requests whose master was the same (#3506's evidence: runs 47585602385, 47587083411, 47554613988). PR #3506 (I5100) makes it wait up to 30 s like every scenario after a disruption and print the failed checks; #3506's own red (run 47608256238) is suite-shard 3, case 4798_an_interrupted_update_recovers after 332 s, not the lab",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-8656332ceea6",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-8656332ceea6.md",
+        "status": "verified",
+        "facts": {
+          "about": "test/mesh-lab/run",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-8ec3579a7511",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-8ec3579a7511",
+        "summary": "GitHub starts no pull_request workflow for a pull request it calls CONFLICTING (DIRTY): on 2026-12-06 #3508's head a3f1ea1961f0 had three runs, all pr-meta (pull_request_target, which runs on the base), and no validate. Since the forge cannot run the merge=derived driver, nearly every landing makes the open pull requests CONFLICTING, so a missing verdict on such a head means master is not merged in yet, not a stuck queue and not a pass",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-8ec3579a7511",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-8ec3579a7511.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/CI.md",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-bfc644acf099",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-bfc644acf099",
+        "summary": "on 2026-12-06 eleven evolve pull requests stood open and none had landed since #3241 (2026-12-01); four changed the integrator skill and four the evolve skill, and three of those four wrote the same plan.allocate paragraph into the evolve skill, so the lessons they hold reach no briefing and each new run collides with them; step 2 now reads the open evolve pull requests first",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-bfc644acf099",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-bfc644acf099.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-c18a00cf23dc",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-c18a00cf23dc",
+        "summary": "the work that makes a self-cancelled validate run name the job and step that ended it (record I2726, branch fix/a-self-cancelled-run-names-its-red, scripts/ci/first-red and case 3054, 2026-10-15) never reached a pull request, and the misreading it answers recurred on 2026-12-06: evolve PR #3481 calls run 47520628627 a run with no failed step, while its structure-b job (cancelled) holds the failed step 'the structure-b gates of the plan'. I5105 plans its revival under a new id, because I2726.yaml with other bytes also sits on the dead top integration/next-top-20261015 and collision-gate would refuse it",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-c18a00cf23dc",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-c18a00cf23dc.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-e30b0f6293ad",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-e30b0f6293ad",
+        "summary": "one attempt of a self-cancelling validate shows one red: run 47635150849 judged #3502's head 58226897a2f three times on 2026-12-06 and ended in mesh-lab, then coverage, both flakes, before attempt 3 reached the real red, ui-checks' step 'the UI wears the bar the site renders', which the first two had cancelled before it ran. The head added two entries to site/data/nav.toml without regenerating apps/majordomus-cli/src/ui/navbar.html, which the executable compiles in, so a navigation entry is a crate change too",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-e30b0f6293ad",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-e30b0f6293ad.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/project/the-ui-wears-the-sites-navbar.v1.md",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261206123351-9baa-e36e6f457e75",
+        "kind": "knowledge",
+        "label": "s-20261206123351-9baa-e36e6f457e75",
+        "summary": "a program the process wrote a moment ago and started bare failed CI again on 2026-12-06 with Text file busy (os error 26): attempt 2 of validate run 47635150849 (#3502), test self_update::tests::a_server_a_client_owns_is_handed_over_through_the_new_launcher, scripts/rust-coverage exit 12. The fix has gone one call site at a time (I2827, 8ad00b161bb, d55a5af86f3, I4245, I4373, I4565 on master; #3036 and #3510 open), and a source scan at 81f2771eba7 found two more latent sites (episodes.rs:358, tests/self_update_follower.rs:144); I5104 plans the gate that refuses a bare start of a freshly written program",
+        "route": "/cockpit/objects/knowledge/s-20261206123351-9baa-e36e6f457e75",
+        "source": ".ai/repo/knowledge/curated/s-20261206123351-9baa-e36e6f457e75.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/process.rs",
+          "class": "lesson",
+          "date": "2026-12-06",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -167602,6 +167885,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5104",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5104",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5105",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5105",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168818,6 +169121,51 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-6d2bf6d999bf",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-85edd25d54c9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-8603580a5230",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-8656332ceea6",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-8ec3579a7511",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-bfc644acf099",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-c18a00cf23dc",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-e30b0f6293ad",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261206123351-9baa-e36e6f457e75",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181043,8 +181391,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4848,
-      "edges": 10964,
+      "nodes": 4859,
+      "edges": 10977,
       "acyclic": false,
       "truncated": false
     }
