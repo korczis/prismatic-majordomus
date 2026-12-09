@@ -555,6 +555,18 @@ fn tailnet_ingress() -> majordomus_cli::deploy::Ingress {
     .expect("an ingress")
 }
 
+/// A declared ingress and its door, bound. The port was free when it was picked, and a test
+/// running beside this one can take it before the bind: then a fresh one is picked.
+fn bound_door() -> (majordomus_cli::deploy::Ingress, server::Bound) {
+    for _ in 0..20 {
+        let ingress = tailnet_ingress();
+        if let Ok(door) = server::bind_ingress(&ingress) {
+            return (ingress, door);
+        }
+    }
+    panic!("no free loopback port for the ingress door in 20 tries");
+}
+
 /// A proxy as tailscale serve and cloudflared are: it accepts on a loopback port of its own
 /// and relays every connection, byte for byte, to `origin` from 127.0.0.1. Its port.
 fn loopback_proxy(origin: std::net::SocketAddr) -> u16 {
@@ -626,10 +638,8 @@ fn address_of(bound: &server::Running) -> std::net::SocketAddr {
 fn a_write_through_a_loopback_proxy_is_refused() {
     let f = Fixture::new();
     let (_, router, _) = router(&f);
-    let ingress = tailnet_ingress();
-    let door = server::bind_ingress(&ingress)
-        .expect("the ingress door binds")
-        .start(router.clone());
+    let (ingress, door) = bound_door();
+    let door = door.start(router.clone());
     assert_eq!(door.address(), ingress.origin_address());
     let main = server::bind("127.0.0.1", 0)
         .expect("a listen port")
@@ -762,9 +772,7 @@ fn upgrade_head(port: u16, host: &str) -> String {
 fn what_is_local_to_this_machine_stays_closed_through_the_door() {
     let f = Fixture::new();
     let (_, router, _) = router(&f);
-    let door = server::bind_ingress(&tailnet_ingress())
-        .expect("the ingress door binds")
-        .start(router.clone());
+    let door = bound_door().1.start(router.clone());
     let main = server::bind("127.0.0.1", 0)
         .expect("a listen port")
         .start(router);
@@ -888,17 +896,27 @@ fn serve_hub(f: &Fixture) -> (std::process::Child, String) {
 #[test]
 fn serve_binds_the_door_a_coherent_ingress_declares() {
     let f = Fixture::new();
-    let (listen, door) = (free_port(), free_port());
-    hub_deployment(
-        &f,
-        listen,
-        "tailscale_serve",
-        "tailnet",
-        "tailnet_identity",
-        door,
-    );
-    let (mut child, log) = serve_hub(&f);
-    assert!(log.contains("listening on http://"), "{log}");
+    // the ports were free when they were picked; a test beside this one may take one first,
+    // and then the server refuses to start, which is the next test's subject, not this one's
+    let (listen, door, mut child, log) = (0..5)
+        .find_map(|_| {
+            let (listen, door) = (free_port(), free_port());
+            hub_deployment(
+                &f,
+                listen,
+                "tailscale_serve",
+                "tailnet",
+                "tailnet_identity",
+                door,
+            );
+            let (mut child, log) = serve_hub(&f);
+            if log.contains("listening on http://") {
+                return Some((listen, door, child, log));
+            }
+            let _ = child.wait();
+            None
+        })
+        .expect("the server started from the deployment within five tries");
     assert!(
         log.contains(&format!("bound 127.0.0.1:{door}, the door of the ingress 'edge' (tailnet via tailscale_serve, auth tailnet_identity)")),
         "{log}"
