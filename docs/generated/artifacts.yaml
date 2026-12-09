@@ -923,7 +923,7 @@ artifacts:
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `bb` template, stamped by the projection itself"
     bytes: 1448
-    sha256: a3896e530f3e90a29d66b86c3f59053e48dedadb0b50e85927cf3d2736300d1f
+    sha256: ef286fcb215ef831971b1144dd80d069d64a60bcee16f4101f6b8e85fb82fa8d
   - path: .claude/skills/assess-before-deleting/SKILL.md
     document: editors/skill
     format: markdown
@@ -1385,19 +1385,19 @@ artifacts:
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `agents` template, stamped by the projection itself"
     bytes: 10924
-    sha256: 4d13ea0a678495adbd58f454429f98ab1f836defcdc6782bf21b2103674327c5
+    sha256: 05f1003ec25b8c3ead22ff2ed0a5c6f9c6912c53f4780513ac024397160aeef5
   - path: CLAUDE.md
     document: providers/claude-code
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `claude-code` template, stamped by the projection itself"
     bytes: 10213
-    sha256: 77ff36cd4f3b1f40bf306e9748ab5a9ebe572271f947cf483266aa6cd73e9a3b
+    sha256: e0d5c69fa08ec3522a040b4d46fafdda2bc8540733274a2207d4ec6b14102835
   - path: GEMINI.md
     document: providers/gemini
     format: markdown
     source: "the policy `.ai/repo/policy.yaml` and the `gemini` template, stamped by the projection itself"
     bytes: 10431
-    sha256: 7781b144e0dfbdf271f0164e3f665c89092f6710a00f17bdd211ac9fb318fb53
+    sha256: bd015b11dedef06be8265edadd535e5673ba00844373ae0c3fcfdd30816b267d
   - path: apps/majordomus-cli/src/cockpit/logo-mark.svg
     document: design-mark
     format: text
@@ -1507,20 +1507,20 @@ artifacts:
     schema: majordomus/changelog/v1
     source: "the layer's release records, the decisions dated in each release's window, and the commits in its range"
     bytes: 2224798
-    sha256: 240a3471ad75c1cec3f64b6536a9d841a93d1503465379d04795756b23cb8a19
+    sha256: 515625741d168fca7d3da3dc93ec990f26c134b6d7fb94e9c7644ce21d2c38b1
   - path: docs/generated/changelog.md
     document: changelog
     format: markdown
     source: "the layer's release records, the decisions dated in each release's window, and the commits in its range"
     bytes: 398526
-    sha256: c0df490beec55d6b4d8a279c2c1b42c3c84768525def3395e96fef22cbce2aa1
+    sha256: bd7ef96d5f41f9bd99df8df29285edf16cf3c9b450f341231a8cf6e4abcf17db
   - path: docs/generated/changelog.yaml
     document: changelog
     format: yaml
     schema: majordomus/changelog/v1
     source: "the layer's release records, the decisions dated in each release's window, and the commits in its range"
     bytes: 1748330
-    sha256: 508e6a59f5ca7191345456d20960c5dfac2df0642c549f81e1ee4ae92af96d6a
+    sha256: 09e53d84fe56f56cce2da61e53e7b3dad4e1d0f4ca5622aa0df0781f9c56c306
   - path: docs/generated/cli.json
     document: cli
     format: json
@@ -1592,14 +1592,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 760916
-    sha256: 761c7f5a9b59e393fc15036acc86b000b4e298fd18bd3e2bde581d761db4770e
+    sha256: a052c02fbf77a4ae2f14186bc297666cf58e8e317d018df887cf2a610c9bf302
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
     bytes: 7332823
-    sha256: cc9800f6d533c0f79153855c188ef6932aee27d4ec2eeb93d0935b7ac4b35e03
+    sha256: 8a93897bec49afbc136d4f5e39ab7291e7806eb45434cac12310aacd90f6dc73
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2407,7 +2407,7 @@ artifacts:
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
     bytes: 9665813
-    sha256: 792fd6a3d182c6762d117e5b3384a0486d0b33da0a01906f30c51dfd06b6dc78
+    sha256: 0e84c530f63995546ea610f60a6d257b3057989eebdc0391eb3f9070f9560cba
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
