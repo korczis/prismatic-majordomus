@@ -19,7 +19,7 @@
 . "$ROOT/test/lib.sh"
 mj_runs node || skip "$(mj_runs_why node)"
 
-node --test "$ROOT/scripts/lib/share-check.test.mjs" > unit.txt 2>&1 \
+node --test --test-reporter=tap "$ROOT/scripts/lib/share-check.test.mjs" > unit.txt 2>&1 \
   || { echo "    the validator's tests fail"; grep -E '^not ok|error:' unit.txt | head -20; exit 1; }
 grep -q '^# fail 0$' unit.txt || { echo "    the validator's tests did not report"; tail -5 unit.txt; exit 1; }
 
