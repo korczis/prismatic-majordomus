@@ -125,6 +125,9 @@ pub enum SurfaceError {
     #[error("unknown tool: {0}")]
     /// No capability projects this tool name.
     UnknownTool(String),
+    #[error("{0}")]
+    /// The caller may not read it: the refusal as every transport words it.
+    Forbidden(String),
     #[error("internal: {0}")]
     /// The handler itself failed.
     Internal(String),
@@ -351,9 +354,20 @@ impl Surface {
     /// as JSON. The resolution is `objects.get`'s ([`builtin::resolve`]), so the tool, the
     /// HTTP route and this read answer one URI alike.
     pub fn read(&self, uri: &str) -> Result<ResourceContent, SurfaceError> {
-        let ctx = self.context();
+        self.read_from(uri, false)
+    }
+
+    /// Read one resource, saying whether the caller is on another host: what such a caller
+    /// may not run, it may not read as a resource either ([`Context::admit`]).
+    pub(crate) fn read_from(
+        &self,
+        uri: &str,
+        remote: bool,
+    ) -> Result<ResourceContent, SurfaceError> {
+        let ctx = self.context().seen_from(remote);
         let resolved = builtin::resolve(&ctx, uri).map_err(|e| match e {
             CapabilityError::NotFound(_) => SurfaceError::UnknownResource(uri.to_string()),
+            e @ CapabilityError::Forbidden(_) => SurfaceError::Forbidden(e.to_string()),
             other => SurfaceError::Internal(other.to_string()),
         })?;
         Ok(ResourceContent {
@@ -381,27 +395,20 @@ impl Surface {
         self.call_from(name, args, false)
     }
 
-    /// Call a tool by name, saying whether the caller is on another host. A remote caller
-    /// is refused a tool that changes something and does not authenticate its input, with
-    /// the same word and sentence the HTTP route answers (ADR 0126).
+    /// Call a tool by name, saying whether the caller is on another host. The executor
+    /// refuses such a caller what it may not run ([`Context::admit`]), with the same word
+    /// and sentence the HTTP route answers (ADR 0126).
     pub(crate) fn call_from(
         &self,
         name: &str,
         args: &Value,
         remote: bool,
     ) -> Result<ToolOutcome, SurfaceError> {
-        let ctx = self.context();
+        let ctx = self.context().seen_from(remote);
         let c = ctx
             .registry
             .by_mcp_tool(name)
             .ok_or_else(|| SurfaceError::UnknownTool(name.to_string()))?;
-        if remote && !c.execution.admits_remote() {
-            let e = CapabilityError::remote(c.id.as_str());
-            return Ok(ToolOutcome::Refused {
-                code: e.code(),
-                reason: e.to_string(),
-            });
-        }
         match ctx.execute(c.id.as_str(), args.clone()) {
             Ok(v) => Ok(ToolOutcome::Ok(v)),
             Err(CapabilityError::Internal(e)) => Err(SurfaceError::Internal(e)),

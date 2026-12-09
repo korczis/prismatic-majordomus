@@ -1527,6 +1527,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/blackboard.rs
   - id: board.snapshot
     module: board
@@ -2157,6 +2158,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/brief.rs
   - id: capabilities.describe
     module: capabilities
@@ -20265,6 +20267,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/episodes.rs
   - id: evidence.claim
     module: evidence
@@ -27656,6 +27659,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/guard.rs
   - id: health.live
     module: health
@@ -48611,6 +48615,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/observatory.rs
   - id: observatory.events
     module: observatory
@@ -48697,6 +48702,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/observatory.rs
   - id: observatory.replay
     module: observatory
@@ -53515,6 +53521,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/proceed.rs
   - id: proceed.step
     module: proceed
@@ -53811,6 +53818,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     skill:
       alias: proceed
       argument: intent
@@ -70036,6 +70044,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/worktree.rs
   - id: worktree.migration_plan
     module: worktree

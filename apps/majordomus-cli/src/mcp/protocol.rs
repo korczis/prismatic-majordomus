@@ -96,6 +96,9 @@ const INVALID_PARAMS: i64 = -32602;
 const INTERNAL_ERROR: i64 = -32603;
 /// MCP's code for a resource that does not exist.
 const RESOURCE_NOT_FOUND: i64 = -32002;
+/// This server's code for a resource the caller may not read (ADR 0220 decision 4), from the
+/// range JSON-RPC leaves to a server.
+const RESOURCE_FORBIDDEN: i64 = -32003;
 
 #[derive(Debug)]
 /// The protocol state over a surface: whether the client has initialised, who it said it
@@ -127,7 +130,8 @@ impl Server {
     /// knows the caller's address says so before every message, because the next message
     /// of one session may come from somewhere else: a session id is a name, not a proof.
     /// A caller beyond loopback reads; a tool that changes something is refused to it
-    /// unless its input authenticates it (ADR 0126).
+    /// unless its input authenticates it (ADR 0126), and so is a tool or a resource that
+    /// answers this machine only (ADR 0220 decision 4).
     pub(crate) fn set_remote(&mut self, remote: bool) {
         self.remote = remote;
     }
@@ -271,13 +275,14 @@ impl Server {
                     .get("uri")
                     .and_then(Value::as_str)
                     .ok_or_else(|| (INVALID_PARAMS, "params.uri is required".to_string()))?;
-                match self.surface.read(uri) {
+                match self.surface.read_from(uri, self.remote) {
                     Ok(c) => Ok(
                         json!({ "contents": [{ "uri": c.uri, "mimeType": c.media_type, "text": c.text }] }),
                     ),
                     Err(SurfaceError::UnknownResource(u)) => {
                         Err((RESOURCE_NOT_FOUND, format!("resource not found: {u}")))
                     }
+                    Err(SurfaceError::Forbidden(e)) => Err((RESOURCE_FORBIDDEN, e)),
                     Err(SurfaceError::Internal(e)) => Err((INTERNAL_ERROR, e)),
                     Err(e) => Err((INVALID_PARAMS, e.to_string())),
                 }

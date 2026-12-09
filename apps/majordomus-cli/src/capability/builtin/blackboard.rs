@@ -1060,7 +1060,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_blackboard"), http: get("/api/v1/blackboard"), cli: Some(CliExposure { path: vec!["blackboard".into()] }) },
                 tags: ["peers", "mesh", "monitor", "coordination"],
                 handler: snapshot,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
         ],
     }
 }

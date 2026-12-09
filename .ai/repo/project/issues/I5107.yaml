@@ -1,0 +1,39 @@
+id: I5107
+milestone: an-authorised-node-connects-from-anywhere
+title: "A read declared for this machine is refused to another host on every path"
+slug: a-local-read-stays-local
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Decide who may run a capability in one place, the executor every transport and every handler calls, from where the caller is, so that a capability declared `reads_only_locally` answers a caller on this machine and nobody else, whichever projection asks for it. ADR 0220 decision 4, continuing I3842."
+why: "ADR 0220 decision 4 and I3842 state a contract about data: a caller beyond loopback reads the repository and liveness, never the mesh's working state or what this process runs. The contract was held by each transport separately, so a projection added later had to remember it."
+current_state: "The execution policy is asked by each transport, and the pages are held by a list of routes."
+desired_state: "The context a call runs in carries whether its caller is on another host; the executor refuses what the capability's policy does not admit, for the call and for everything the call reads; a cached answer or a page's remembered reading is kept per origin; a public page or read that composes a local one shows that part as refused; a test walks every local-only capability over every read path and fails when a new one is not refused."
+scope:
+  - "apps/majordomus-cli/src/capability"
+  - "apps/majordomus-cli/src/mcp"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+  - "apps/majordomus-cli/src/cockpit/mod.rs"
+  - "docs/MESH.md"
+  - "docs/MCP.md"
+  - ".ai/repo/project/issues/I5107.yaml"
+non_scope:
+  - "Which caller is remote: a request through an ingress is I3196"
+  - "An authenticated remote reader (I1205, ADR 0204)"
+  - "The checkout's own records under .ai/local that ADR 0126 leaves readable"
+acceptance_criteria:
+  - "Every capability declared local-only is refused to a caller on another host by every projection it has, and answers a caller on this machine on each"
+  - "No public read or page answers a caller on another host with a peer's announcement, a mesh claim or an execution, whether or not a caller on this machine asked first"
+  - "/ui, /ui/command, /ui/observatory and /cockpit still answer a caller on another host, with the local-only parts refused in place"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib local_reads"
+evidence_required:
+  - "test_every_local_only_read_is_refused_on_every_path"
+depends_on:
+  - "I3842"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-06
+updated_at: 2026-12-06

@@ -176,7 +176,8 @@ impl Cockpit {
 
         // One reading of the repository for the whole page: the navigation and the page
         // itself must be two views of one generation, never two generations side by side.
-        let ctx = self.live.current();
+        // And one caller: what it may not read, no card of the page reads for it.
+        let ctx = self.live.current().seen_from(req.is_remote());
         let page = self.route(&ctx, req);
         let navigation = nav::build(&ctx, &req.path);
         let scripts = SHELL_SCRIPTS

@@ -485,7 +485,10 @@ handler verifies against the trust policy — the mesh's `link.hello`, `link.syn
 `register`. Every other route, and every MCP tool that changes something, answers that
 caller `forbidden` (HTTP 403) before its handler runs, including `executions.start`, which
 would otherwise run any capability. The decision is per request, not per session: an MCP
-session id is a name, not a proof. Reads are still served to the whole network, unencrypted;
+session id is a name, not a proof. A read declared local-only (the mesh's working state, the
+peer board, the executions) answers this machine alone, whether it is asked for as a route, a
+tool or a resource; `resources/read` answers another host the JSON-RPC error `-32003` (ADR
+0220, I5107). Every other read is still served to the whole network, unencrypted;
 to write from another machine, reach the loopback server through an SSH tunnel
 (`ssh -L 8741:127.0.0.1:8741 <machine>`), whose requests arrive from loopback.
 

@@ -337,7 +337,7 @@ struct Slot {
     done: Condvar,
 }
 
-type Key = (String, String);
+type Key = (String, String, bool);
 
 /// One reading to take: the source, its slot, and the repository it is to be taken in.
 struct Job {
@@ -381,8 +381,8 @@ impl Readings {
 
     /// The slot of a source, made when it is first asked for. Sources nobody has asked for
     /// in [`REMEMBERED`] are forgotten here, and the oldest past [`MAX_SOURCES`].
-    fn slot(&self, id: &str, input: &Value) -> Arc<Slot> {
-        let key = (id.to_string(), canonical_json(input));
+    fn slot(&self, id: &str, input: &Value, remote: bool) -> Arc<Slot> {
+        let key = (id.to_string(), canonical_json(input), remote);
         let mut slots = lock(&self.slots);
         if let Some(slot) = slots.get(&key) {
             return Arc::clone(slot);
@@ -428,10 +428,10 @@ impl Readings {
     }
 
     /// Every remembered source that is not being read and was not read in `world`.
-    fn behind(&self, world: &World) -> Vec<(String, Arc<Slot>)> {
+    fn behind(&self, world: &World) -> Vec<(String, bool, Arc<Slot>)> {
         lock(&self.slots)
             .iter()
-            .filter(|((id, _), slot)| {
+            .filter(|((id, _, _), slot)| {
                 let state = lock(&slot.state);
                 !state.flying
                     && state.asked.elapsed() < REMEMBERED
@@ -440,7 +440,7 @@ impl Readings {
                         .as_ref()
                         .is_some_and(|o| o.world != world.of_source(id))
             })
-            .map(|((id, _), slot)| (id.clone(), Arc::clone(slot)))
+            .map(|((id, _, remote), slot)| (id.clone(), *remote, Arc::clone(slot)))
             .collect()
     }
 }
@@ -493,7 +493,7 @@ pub(crate) fn read_shared(
     let moved = readings.moved_to(&repository);
     // this source's world: the repository's, and the generation it follows if it follows one
     let world = repository.of_source(id);
-    let slot = readings.slot(id, &input);
+    let slot = readings.slot(id, &input, ctx.remote);
 
     let wait = {
         let mut state = lock(&slot.state);
@@ -533,7 +533,7 @@ pub(crate) fn read_shared(
         wait
     };
     if moved {
-        for (other, behind) in readings.behind(&repository) {
+        for (other, remote, behind) in readings.behind(&repository) {
             let mut state = lock(&behind.state);
             if state.flying {
                 continue;
@@ -541,7 +541,8 @@ pub(crate) fn read_shared(
             state.flying = true;
             drop(state);
             let theirs = repository.of_source(&other);
-            work(ctx, &other, behind, theirs, false);
+            // each is read again as the caller it is kept for, never as the one that noticed
+            work(&ctx.at_origin(remote), &other, behind, theirs, false);
         }
     }
 

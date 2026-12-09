@@ -420,7 +420,9 @@ pub fn module() -> ModuleDescriptor {
                 tags: ["worktree", "liveness", "reclamation", "introspection"],
                 cache: CachePolicy::Disabled,
                 handler: worktree_liveness,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
         ],
     }
 }

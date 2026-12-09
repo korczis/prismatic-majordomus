@@ -740,7 +740,7 @@ impl Router {
             },
             Bound::Route(Native::Ui) => match &self.ui {
                 Some(ui) => {
-                    Ui::warm_once(ui);
+                    Ui::warm_once(ui, req.is_remote());
                     ui.handle(req)
                 }
                 None => error_response(
@@ -922,13 +922,16 @@ impl Router {
         ))
     }
 
-    /// The pages that draw the mesh's working state — its sessions, claims, handovers, peers
-    /// and live signals — or this process's executions, and so answer a caller on this
-    /// machine only (ADR 0220 decision 4; the executions since I3842).
-    /// The capabilities behind them say the same through `local_only`; a page reads them
-    /// in-process, so the page says it here.
-    pub const LOCAL_ONLY_PAGES: [&'static str; 5] = [
+    /// The pages that draw nothing but the mesh's working state — its sessions, claims,
+    /// handovers, peers and live signals — or this process's executions, and so answer a
+    /// caller on this machine only (ADR 0220 decision 4; the executions since I3842).
+    ///
+    /// This list decides only that such a page is refused whole rather than drawn empty. What
+    /// a page may read is the executor's decision ([`Context::admit`]): a page that is not
+    /// here answers a remote caller with its local-only sources refused in place (I5107).
+    pub const LOCAL_ONLY_PAGES: [&'static str; 6] = [
         crate::ui::mesh::ROUTE,
+        crate::ui::peers::ROUTE,
         "/cockpit/mesh",
         "/cockpit/peers",
         "/cockpit/monitor",
@@ -1096,8 +1099,10 @@ impl Router {
                 )
             };
         };
-        if req.is_remote() && !c.execution.admits_remote() {
-            let e = CapabilityError::remote(c.id.as_str());
+        // the executor asks the same question; asked here as well so that the refusal comes
+        // before a word about the input
+        let ctx = &ctx.seen_from(req.is_remote());
+        if let Err(e) = ctx.admit(c) {
             return error_response(403, e.code(), &e.to_string());
         }
         let input = match method {

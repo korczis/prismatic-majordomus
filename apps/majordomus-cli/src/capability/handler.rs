@@ -124,7 +124,8 @@ impl CapabilityError {
 
     /// The refusal a caller on another host meets when it asks for a capability that
     /// changes something and does not authenticate its input. One sentence on every
-    /// transport, so the HTTP route and the MCP tool refuse alike.
+    /// transport, so the HTTP route and the MCP tool refuse alike; a read declared for this
+    /// machine is refused with [`CapabilityError::local_read`]. [`Context::admit`] chooses.
     ///
     /// ```
     /// use majordomus_cli::capability::CapabilityError;
@@ -140,7 +141,29 @@ impl CapabilityError {
              that ends on loopback"
         ))
     }
+
+    /// The refusal a caller on another host meets when it asks, on any path, for a read
+    /// declared for this machine ([`crate::capability::ExecutionPolicy::reads_only_locally`]).
+    ///
+    /// ```
+    /// use majordomus_cli::capability::CapabilityError;
+    /// let e = CapabilityError::local_read("mesh.state");
+    /// assert_eq!(e.code(), "forbidden");
+    /// assert!(e.to_string().contains("mesh.state"));
+    /// ```
+    pub fn local_read(id: &str) -> Self {
+        CapabilityError::Forbidden(format!(
+            "'{id}' answers only a caller on this machine, and this request came from another \
+             host: what works and runs here is not the repository's to publish (ADR 0220). \
+             Read it on this machine, or read the mesh through your own trusted node"
+        ))
+    }
 }
+
+/// What a caller on another host is told in place of a source that is not published: the
+/// mesh's claims and links, and what the attached workers announced.
+pub(crate) const WITHHELD: &str =
+    "answered only to a caller on this machine, and this request came from another host (ADR 0220)";
 
 /// What a handler may read: the index of the repository, the registry it belongs to, the
 /// board of peers attached to this process, and, when the call came through an MCP
@@ -204,6 +227,13 @@ pub struct Context {
     /// registry fingerprint covers what is declared and not the git state an index was read
     /// at.
     pub reading: u64,
+    /// Whether the caller this context answers is on another host.
+    ///
+    /// Set once, by the transport that knows the caller's address
+    /// ([`Context::seen_from`]), and carried into everything the call reads: the executor
+    /// asks [`Context::admit`] for every capability it runs, so a handler or a page that
+    /// composes another capability reads what its caller may and nothing more.
+    pub remote: bool,
 }
 
 /// The number the next [`Context::new`] takes as its [`Context::reading`].
@@ -260,7 +290,83 @@ impl Context {
             web,
             mesh: Arc::new(crate::mesh::MeshRuntime::new()),
             reading: READINGS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+            remote: false,
         }
+    }
+
+    /// This context as a caller on this machine (`remote: false`) or on another host
+    /// (`remote: true`) sees it: the one thing a transport says about its caller's address.
+    ///
+    /// ```
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// use serde_json::json;
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let here = repo.context().unwrap();
+    /// let elsewhere = here.seen_from(true);
+    /// assert!(here.execute("executions.list", json!({})).is_ok());
+    /// assert_eq!(elsewhere.execute("executions.list", json!({})).unwrap_err().code(), "forbidden");
+    /// assert!(elsewhere.execute("repository.info", json!({})).is_ok(), "the repository is read");
+    /// ```
+    pub fn seen_from(self: &Arc<Self>, remote: bool) -> Arc<Self> {
+        if self.remote == remote {
+            return Arc::clone(self);
+        }
+        Arc::new(self.at_origin(remote))
+    }
+
+    /// The same view, owned rather than shared.
+    pub(crate) fn at_origin(&self, remote: bool) -> Self {
+        Context {
+            remote,
+            ..self.same()
+        }
+    }
+
+    /// May the caller of this context run `capability`? The one decision (ADR 0126, ADR
+    /// 0220 decision 4): the executor asks it before every handler and every cached answer,
+    /// and a transport that must refuse before it reads an input asks the same.
+    ///
+    /// ```
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let here = repo.context().unwrap();
+    /// let peers = here.registry.get("peers.list").unwrap();
+    /// assert!(here.admit(peers).is_ok());
+    /// assert_eq!(here.seen_from(true).admit(peers).unwrap_err().code(), "forbidden");
+    /// ```
+    pub fn admit(&self, capability: &Capability) -> Result<(), CapabilityError> {
+        if !self.remote || capability.execution.admits_remote() {
+            return Ok(());
+        }
+        let id = capability.id.as_str();
+        Err(if capability.execution.local_only {
+            CapabilityError::local_read(id)
+        } else {
+            CapabilityError::remote(id)
+        })
+    }
+
+    /// The mesh's cooperation as the caller of this context may read it, or why not: it is
+    /// not running here, or the caller is on another host. A public read
+    /// that joins the mesh's claims or links to the repository asks here, never
+    /// `mesh.cooperation()`.
+    ///
+    /// ```
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let here = repo.context().unwrap();
+    /// let why = |ctx: &majordomus_cli::capability::Context| ctx.cooperation().err().unwrap();
+    /// assert!(!why(&here).contains("another host"), "no mesh runs here, and it says so");
+    /// assert!(why(&here.seen_from(true)).contains("another host"));
+    /// ```
+    pub fn cooperation(&self) -> Result<Arc<crate::mesh::cooperation::Cooperation>, String> {
+        if self.remote {
+            return Err(WITHHELD.into());
+        }
+        // an inactive cooperation always says why
+        self.mesh
+            .cooperation()
+            .ok_or_else(|| self.mesh.cooperation_status().reason.unwrap_or_default())
     }
 
     /// This context's reading of the repository, carrying on the in-memory life of an
@@ -348,6 +454,7 @@ impl Context {
             web: Arc::clone(&self.web),
             mesh: Arc::clone(&self.mesh),
             reading: self.reading,
+            remote: self.remote,
         }
     }
 

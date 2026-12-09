@@ -288,7 +288,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_episodes"), http: get("/api/v1/episodes"), cli: None },
                 tags: ["episodes", "session", "coordination"],
                 handler: episodes_list,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
             capability! {
                 id: "episodes.attach",
                 kind: CapabilityKind::Command,

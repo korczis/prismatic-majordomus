@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0d6784b86e67f152146e9c7a857ff9de6a48ae632937f451e08020458a8d62cf",
+    "fingerprint": "5b2cf578d25687b972fd19e69c5c162a92362e4eb1c9ac0eea7f0447dbb7c45c",
     "summary": {
-      "total": 4361,
+      "total": 4363,
       "builtin": 240,
-      "declarative": 4121,
+      "declarative": 4123,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4121
+        "resource": 4123
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4131
+        "implemented": 4133
       },
       "mcp_tools": 220,
-      "mcp_resources": 4179,
+      "mcp_resources": 4181,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -1651,7 +1651,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
       },
@@ -2534,7 +2535,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/brief.rs"
       },
@@ -28033,7 +28035,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/episodes.rs"
       },
@@ -38602,7 +38605,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/guard.rs"
       },
@@ -68304,7 +68308,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
       },
@@ -68417,7 +68422,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
       },
@@ -75026,7 +75032,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/proceed.rs"
       },
@@ -75447,7 +75454,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "skill": {
           "alias": "proceed",
@@ -98323,7 +98331,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/worktree.rs"
       },
@@ -102038,7 +102047,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102046,7 +102055,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 257,
         "capability_ids": []
       },
       {
@@ -102769,7 +102778,7 @@
     ]
   },
   "index": {
-    "fingerprint": "65ea78180f8134f7e063303134802610cd9fd90bc57e88e98b6521fa40914e6a",
+    "fingerprint": "f7b06159467b1c7218a1a4f34dcb9099552f504e48552386f05f6e6b709c4b86",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,8 +102818,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
-      "knowledge": 256,
+      "issue": 1469,
+      "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110511,7 +110520,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 91007
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110520,7 +110529,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118158
+        "bytes": 118950
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110601,7 +110610,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161123
+        "bytes": 161270
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130826,6 +130835,17 @@
         "bytes": 3822
       },
       {
+        "uri": "majordomus://issue/I5107",
+        "kind": "issue",
+        "identity": "I5107",
+        "title": "A read declared for this machine is refused to another host on every path",
+        "description": "Decide who may run a capability in one place, the executor every transport and every handler calls, from where the caller is, so that a capability declared `reads_only_locally` answers a caller on this machine and nobody else, whichever projection asks for it. ADR 0220 decision 4, continuing I3842.",
+        "path": ".ai/repo/project/issues/I5107.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2788
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131471,6 +131491,22 @@
           "decision",
           "mesh",
           "deployment",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-allows-builds-on-lundra-outside-the-queue",
+        "kind": "knowledge",
+        "identity": "owner-allows-builds-on-lundra-outside-the-queue",
+        "title": "Owner answer 2026-12-08: a session may build its own branches on lundra outside the offload queue, while the queue is empty, each build in a directory of its own that is removed afterwards",
+        "description": "When a branch cannot be committed because no executable of its tree can be built under the rules: the Mac below its build floor, and the offload removing the build it made",
+        "path": ".ai/repo/knowledge/curated/owner-allows-builds-on-lundra-outside-the-queue.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3710,
+        "tags": [
+          "decision",
+          "disk",
           "owner-answer"
         ]
       },
@@ -148379,7 +148415,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
@@ -148389,7 +148425,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 257
     },
     {
       "name": "mesh-declaration",

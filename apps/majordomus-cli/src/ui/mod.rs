@@ -272,8 +272,9 @@ pub(crate) struct Ui {
     /// The Cockpit's files, for the modules the UI borrows from it ([`MOVES_LIB`],
     /// [`SOCKET_LIB`]).
     cockpit_assets: Assets,
-    /// Whether this UI's screens have been read once behind its first reader.
-    warmed: std::sync::atomic::AtomicBool,
+    /// Whether this UI's screens have been read once behind its first reader, on this
+    /// machine and on another host: a reading is kept per origin.
+    warmed: [std::sync::atomic::AtomicBool; 2],
 }
 
 impl Ui {
@@ -301,11 +302,12 @@ impl Ui {
             version,
             assets,
             cockpit_assets,
-            warmed: std::sync::atomic::AtomicBool::new(false),
+            warmed: Default::default(),
         }
     }
 
-    /// Read every screen and every panel once, behind the first reader of this UI, so that
+    /// Read every screen and every panel once, behind the first reader of this UI on this
+    /// machine and the first on another host, each as that reader sees them, so that
     /// the screen they open next has its sources read before they ask for it.
     ///
     /// The routes are [`SCREENS`] and [`PANELS`], the lists the navigation and the
@@ -314,12 +316,12 @@ impl Ui {
     /// remembered and kept current (`crate::capability::readings`). A process that runs
     /// every capability without its cache does not warm, and neither do the crate's own
     /// unit tests, whose fixtures are gone before a background reader would finish.
-    pub(crate) fn warm_once(ui: &Arc<Ui>) {
+    pub(crate) fn warm_once(ui: &Arc<Ui>, remote: bool) {
         use std::sync::atomic::Ordering;
         if cfg!(test) || crate::capability::executor::bypassed() {
             return;
         }
-        if ui.warmed.swap(true, Ordering::SeqCst) {
+        if ui.warmed[usize::from(remote)].swap(true, Ordering::SeqCst) {
             return;
         }
         let ui = Arc::clone(ui);
@@ -329,7 +331,7 @@ impl Ui {
                 .map(|s| s.route)
                 .chain(PANELS.iter().copied());
             for route in routes {
-                let _ = ui.handle(&Request::parse_target("GET", route, Vec::new()));
+                let _ = ui.answer(&Request::parse_target("GET", route, Vec::new()), remote);
             }
         };
         if let Err(refused) = std::thread::Builder::new()
@@ -349,6 +351,12 @@ impl Ui {
 
     /// Answer one request under [`PREFIX`].
     pub(crate) fn handle(&self, req: &Request) -> Response {
+        self.answer(req, req.is_remote())
+    }
+
+    /// The same, for a caller on this machine or on another host: what the caller may not
+    /// read, no panel of the screen reads for it.
+    fn answer(&self, req: &Request, remote: bool) -> Response {
         if req.method != "GET" {
             return Response::error(
                 405,
@@ -363,7 +371,7 @@ impl Ui {
         // a wait for the next one (ADR 0142); a screen drawn from a generation the repository
         // has moved past says so, and the page's script reads it again
         let (reading, behind) = self.live.view_without_waiting();
-        let ctx = reading.ctx;
+        let ctx = reading.ctx.seen_from(remote);
         let fragment = req.query.iter().any(|(k, _)| k == FRAGMENT);
         let path = req.path.trim_end_matches('/');
         // an earlier or mistyped name leads to the route it meant, query kept

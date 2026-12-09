@@ -913,17 +913,14 @@ fn plan_flight(ctx: &Context, input: PlanFlightInput) -> Result<PlanFlight, Capa
     let identity = crate::worktree::RepositoryIdentity::discover(root)
         .map_err(|e| CapabilityError::Refused(e.to_string()))?;
     // the claims are the mesh's, and the mesh runs in a server; elsewhere it is unread
-    let claims = match ctx.mesh.cooperation() {
-        Some(c) => Ok(c
-            .state()
+    let claims = ctx.cooperation().map(|c| {
+        c.state()
             .claims
             .into_iter()
             .filter(|c| c.state.is_live())
             .filter_map(|c| c.issue.map(|issue| IssueClaim { issue, key: c.key }))
-            .collect()),
-        // an inactive cooperation always says why
-        None => Err(ctx.mesh.cooperation_status().reason.unwrap_or_default()),
-    };
+            .collect()
+    });
     flight::observe(
         root,
         &plan,
@@ -1001,18 +998,19 @@ impl BenchmarkCases for PlanDriftInput {
 
 /// The live mesh claims that name an issue, by issue, and the source that says so.
 fn issue_claims(ctx: &Context) -> (Option<BTreeMap<String, String>>, DeliverySource) {
-    let Some(c) = ctx.mesh.cooperation() else {
-        // an inactive cooperation always says why
-        let reason = ctx.mesh.cooperation_status().reason.unwrap_or_default();
-        return (
-            None,
-            DeliverySource {
-                name: "claims".into(),
-                state: DeliveryReading::Unread,
-                detail: reason,
-                observed_at: None,
-            },
-        );
+    let c = match ctx.cooperation() {
+        Ok(c) => c,
+        Err(reason) => {
+            return (
+                None,
+                DeliverySource {
+                    name: "claims".into(),
+                    state: DeliveryReading::Unread,
+                    detail: reason,
+                    observed_at: None,
+                },
+            )
+        }
     };
     let mut by_issue: BTreeMap<String, String> = BTreeMap::new();
     let state = c.state();

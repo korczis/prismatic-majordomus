@@ -766,7 +766,9 @@ pub fn module() -> ModuleDescriptor {
                 // the board and the mesh are live memory
                 cache: CachePolicy::Disabled,
                 handler: proceed_plan,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
             capability! {
                 id: "proceed.step",
                 title: "Proceed: the next step, as one work order",
@@ -784,6 +786,8 @@ pub fn module() -> ModuleDescriptor {
                 cache: CachePolicy::Disabled,
                 handler: step::proceed_step,
             }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally()
             .skill("proceed", "intent")
             .follow("Then carry the order out, once: when `done` is true, report the reason and stop. Otherwise announce `report` on the board with `peers.announce`; run `do` with its `input` exactly as given (an order repeated over the same state names the same idempotency key, so it is one execution); start each `fan_out` item in a worker of its own, on the model and effort the item names; and step again at `next_due_at`, with the same intent, until the order is done."),
         ],

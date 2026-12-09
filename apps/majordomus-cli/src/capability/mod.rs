@@ -46,6 +46,9 @@ pub mod registry;
 pub mod rustdoc;
 pub mod schema;
 
+#[cfg(test)]
+mod local_reads;
+
 pub use benchmark::{BenchmarkCases, CaseContext, CaseProvider, NamedCase};
 pub use closure::{Finding, Matrix as ProjectionMatrix, Projection, Row as ProjectionRow};
 pub use executor::CapabilityExecutor;

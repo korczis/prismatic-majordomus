@@ -92694,6 +92694,57 @@
         }
       },
       {
+        "id": "majordomus://issue/I5107",
+        "kind": "issue",
+        "label": "I5107",
+        "summary": "A read declared for this machine is refused to another host on every path",
+        "route": "/cockpit/objects/issue/i5107",
+        "source": ".ai/repo/project/issues/I5107.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every capability declared local-only is refused to a caller on another host by every projection it has, and answers a caller on this machine on each",
+            "No public read or page answers a caller on another host with a peer's announcement, a mesh claim or an execution, whether or not a caller on this machine asked first",
+            "/ui, /ui/command, /ui/observatory and /cockpit still answer a caller on another host, with the local-only parts refused in place"
+          ],
+          "created_at": "2026-12-06",
+          "current_state": "The execution policy is asked by each transport, and the pages are held by a list of routes.",
+          "depends_on": [
+            "I3842"
+          ],
+          "evidence_required": [
+            "test_every_local_only_read_is_refused_on_every_path"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Which caller is remote: a request through an ingress is I3196",
+            "An authenticated remote reader (I1205, ADR 0204)",
+            "The checkout's own records under .ai/local that ADR 0126 leaves readable"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability",
+            "apps/majordomus-cli/src/mcp",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/ui/mod.rs",
+            "apps/majordomus-cli/src/cockpit/mod.rs",
+            "docs/MESH.md",
+            "docs/MCP.md",
+            ".ai/repo/project/issues/I5107.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-local-read-stays-local",
+          "updated_at": "2026-12-06",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib local_reads"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -93464,6 +93515,25 @@
             "decision",
             "mesh",
             "deployment",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-allows-builds-on-lundra-outside-the-queue",
+        "kind": "knowledge",
+        "label": "owner-allows-builds-on-lundra-outside-the-queue",
+        "summary": "Owner answer 2026-12-08: a session may build its own branches on lundra outside the offload queue, while the queue is empty, each build in a directory of its own that is removed afterwards",
+        "route": "/cockpit/objects/knowledge/owner-allows-builds-on-lundra-outside-the-queue",
+        "source": ".ai/repo/knowledge/curated/owner-allows-builds-on-lundra-outside-the-queue.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-08",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "disk",
             "owner-answer"
           ]
         }
@@ -167537,6 +167607,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5107",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5107",
+        "target": "majordomus://issue/I3842",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5107",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -167743,6 +167828,11 @@
       },
       {
         "source": "majordomus://knowledge/owner-accepts-the-connectivity-decisions-2026-12-05",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-allows-builds-on-lundra-outside-the-queue",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -180973,8 +181063,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4846,
-      "edges": 10961,
+      "nodes": 4848,
+      "edges": 10965,
       "acyclic": false,
       "truncated": false
     }

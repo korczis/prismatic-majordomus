@@ -135,8 +135,9 @@ fn pretty_json(v: &Value) -> String {
 
 /// Resolve a URI: the capability the registry projects at it, then the object behind a
 /// resource or the answer of a query. An unknown URI is `NotFound`; a registry naming an
-/// object the index does not hold is `Internal`; a query that refuses passes its refusal
-/// through, and any other failure of the query is `Internal`, naming the capability.
+/// object the index does not hold is `Internal`; a query that refuses, or that the caller may
+/// not run ([`Context::admit`]), passes its refusal through, and any other failure of the
+/// query is `Internal`, naming the capability.
 ///
 /// ```
 /// use majordomus_cli::capability::builtin::{resolve, Resolved, REPOSITORY_URI};
@@ -185,7 +186,7 @@ pub fn resolve<'a>(ctx: &'a Context, uri: &str) -> Result<Resolved<'a>, Capabili
     let value = ctx
         .execute(capability.id.as_str(), json!({}))
         .map_err(|e| match e {
-            CapabilityError::Refused(reason) => CapabilityError::Refused(reason),
+            e @ (CapabilityError::Refused(_) | CapabilityError::Forbidden(_)) => e,
             other => CapabilityError::Internal(format!(
                 "{uri}: {} did not answer: {other}",
                 capability.id

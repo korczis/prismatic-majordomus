@@ -28,6 +28,9 @@
 //! the refs, and every changed or untracked path of the work tree with its size and
 //! modification time. A checkout git cannot fingerprint is not cached.
 //!
+//! An answer is also kept per origin: a caller on another host ([`Context::remote`]) is
+//! refused what it may not read inside the answer too, so its answer is another answer.
+//!
 //! # One handler per key at a time
 //!
 //! Concurrent calls that miss on the same key do not each run the handler: the first runs
@@ -106,6 +109,9 @@ struct CacheKey {
     /// [`CachePolicy::Process`], the context's reading for [`CachePolicy::Generation`], and
     /// the reading with the checkout's fingerprint for [`CachePolicy::Checkout`].
     state: String,
+    /// [`Context::remote`]: an answer composed for a caller on this machine is never the
+    /// answer a caller on another host is given.
+    remote: bool,
 }
 
 /// The environment switch that turns the capability cache off for a process.
@@ -190,6 +196,11 @@ impl CapabilityExecutor {
     ) -> Result<Arc<Value>, CapabilityError> {
         Counters::bump(&COUNTERS.executions);
         let policy = policy.ok_or_else(|| CapabilityError::NotFound(format!("capability {id}")))?;
+        // every transport, page and handler that asks for a capability comes through here, so
+        // this is where a caller on another host is told no, whoever asked on its behalf
+        if let Some(capability) = ctx.registry.get(id).filter(|_| ctx.remote) {
+            ctx.admit(capability)?;
+        }
         let policy = if bypassed() {
             CachePolicy::Disabled
         } else {
@@ -422,6 +433,7 @@ fn key_of(ctx: &Context, id: &str, input: &Value, policy: CachePolicy) -> Option
         input: canonical_json(input),
         fingerprint: ctx.registry.fingerprint().to_string(),
         state,
+        remote: ctx.remote,
     })
 }
 

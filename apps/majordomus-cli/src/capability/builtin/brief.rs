@@ -1116,7 +1116,9 @@ pub fn module() -> ModuleDescriptor {
                 // every source carries its own cache policy, and the board is live memory
                 cache: CachePolicy::Disabled,
                 handler: brief,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
         ],
     }
 }

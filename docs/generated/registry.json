@@ -2129,7 +2129,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
     },
@@ -3012,7 +3013,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/brief.rs"
     },
@@ -28511,7 +28513,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/episodes.rs"
     },
@@ -39080,7 +39083,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/guard.rs"
     },
@@ -68782,7 +68786,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
     },
@@ -68895,7 +68900,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
     },
@@ -75504,7 +75510,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/proceed.rs"
     },
@@ -75925,7 +75932,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "skill": {
         "alias": "proceed",
@@ -98801,7 +98809,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/worktree.rs"
     },

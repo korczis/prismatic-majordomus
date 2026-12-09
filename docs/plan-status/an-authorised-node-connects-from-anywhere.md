@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 4/11 | 6 | 1 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
+| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 4/12 | 7 | 1 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
 
 ## Issues
 
@@ -26,6 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4933](https://majordomus.dev/plan/i4933/) | READY | 2 | I3826 | A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises |
 | [I4934](https://majordomus.dev/plan/i4934/) | READY | 2 | I3826 | The journal a hub holds in memory has a byte budget below its instance's memory |
 | [I4935](https://majordomus.dev/plan/i4935/) | READY | 2 | I3826 | A hub's seed leaves its process environment once read, and no child process inherits it |
+| [I5107](https://majordomus.dev/plan/i5107/) | READY | 3 | I3842 | A read declared for this machine is refused to another host on every path |
 
 ## Findings
 
@@ -40,4 +41,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares docs/MESH.md with I3994; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares share/schemas/majordomus/mesh-declaration with I4001; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
+| WARN | `scope_conflict` | `I3827` | shares docs/MESH.md with I5107; they may not run concurrently |
 | WARN | `scope_conflict` | `I4931` | shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently |

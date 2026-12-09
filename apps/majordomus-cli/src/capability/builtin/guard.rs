@@ -80,7 +80,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_guard_edit"), http: get("/api/v1/guard/edit"), cli: None },
                 tags: ["guard", "mesh", "coordination"],
                 handler: guard_edit,
-            },
+            }
+            // this machine's working state: a loopback caller only (ADR 0220, I5107)
+            .reads_only_locally(),
         ],
     }
 }

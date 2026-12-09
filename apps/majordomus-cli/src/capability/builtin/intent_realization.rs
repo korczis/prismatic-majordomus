@@ -116,9 +116,27 @@ fn derived(ctx: &Context) -> Result<(Plan, Intents, IntentRealization), Capabili
         .map_err(|e| CapabilityError::Internal(e.to_string()))?;
     let intents = Intents::build(&ctx.index, &plan, &evidence);
     let root = PathBuf::from(&ctx.index.repository.root);
-    let (units, skipped) = gather(&root, &ctx.index, &ctx.peers.list());
+    // what the attached workers announced is this machine's to read (ADR 0220 decision 4)
+    let peers = if ctx.remote {
+        Vec::new()
+    } else {
+        ctx.peers.list()
+    };
+    let (units, skipped) = gather(&root, &ctx.index, &peers);
     let first = first_intent_at(&IntentRecord::all(&ctx.index));
     let mut realization = realize(&intents, &plan, units, first.as_deref());
+    if ctx.remote {
+        realization.findings.push(IntentFinding {
+            level: crate::intent::WARN.into(),
+            code: "peer_claims_withheld".into(),
+            subject: "peers.list".into(),
+            message: format!(
+                "the work attached peers announced is not joined: it is {}",
+                crate::capability::handler::WITHHELD
+            ),
+            reproduce: crate::intent_realization::REPRODUCE.into(),
+        });
+    }
     if skipped > 0 {
         realization.findings.push(IntentFinding {
             level: crate::intent::WARN.into(),

@@ -64,8 +64,8 @@ pub const REASONING_URI: &str = "majordomus://reasoning";
 pub(crate) use crate::reasoning::Situation as Setting;
 
 pub(crate) fn setting(ctx: &Context) -> Result<Setting, CapabilityError> {
-    let peers: Vec<LinkedPeer> = match ctx.mesh.cooperation() {
-        Some(coop) => coop
+    let peers: Vec<LinkedPeer> = match ctx.cooperation() {
+        Ok(coop) => coop
             .peers()
             .into_iter()
             .filter(|p| {
@@ -81,7 +81,7 @@ pub(crate) fn setting(ctx: &Context) -> Result<Setting, CapabilityError> {
                 features: p.features,
             })
             .collect(),
-        None => Vec::new(),
+        Err(_) => Vec::new(),
     };
     crate::reasoning::Situation::resolve(
         Path::new(&ctx.index.repository.root),
