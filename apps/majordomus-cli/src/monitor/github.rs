@@ -4,16 +4,21 @@
 //! GitHub keeps the history, so the read is stateless: each pull request and each run says
 //! when it was opened, merged, closed or finished, and a signal is one of those moments
 //! after the cursor's second. Reaching GitHub is the network, so the fetch is bounded in
-//! time, shared by every reader for [`TTL`], and an unreachable or missing `gh` is a source
-//! state with its reason — never a quiet repository.
+//! time, shared by every reader of the same root for [`TTL`], and an unreachable or missing
+//! `gh` is a source state with its reason — never a quiet repository. One server answers for
+//! every worktree of its repository, so each root keeps its own entry: with one slot, two
+//! roots asking in turn evicted each other and every read went to the network (I5123).
 //!
 //! A run that succeeded is news only on the trunk (master's checks, a deploy, a release);
 //! a pull request's green run is the expected and is counted as suppressed. A failed run is
 //! always news, and so is a cancelled one: a person or a newer push stopped it, and nobody
 //! learns which by its silence. A failed deploy workflow is asked for its jobs, because a
 //! Pages run fails when its publisher asks for help even after the deploy job went out:
-//! that is `deploy_needs_help`, not `deploy_failed`.
+//! that is `deploy_needs_help`, not `deploy_failed`. A completed run's jobs never change, so
+//! they are asked once per run and kept: on 2026-12-09 one server asked `gh run view` 28
+//! times a minute for eight finished runs, most of the shared token's hourly budget.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
@@ -27,7 +32,7 @@ use super::{
     MonitorSeverity, MonitorSignal, MonitorSource, MonitorSourceHealth, Reader, SourceRead,
 };
 
-/// How long one fetch is shared by every reader.
+/// How long one fetch is shared by every reader of the same root.
 pub(crate) const TTL: Duration = Duration::from_secs(30);
 
 /// How long one `gh` call may take before the source is reported as unreachable.
@@ -48,7 +53,11 @@ pub(crate) struct Fetched {
 
 type Fetch = Result<Fetched, (MonitorSourceHealth, String)>;
 
-static CACHE: Mutex<Option<(PathBuf, Instant, Fetch)>> = Mutex::new(None);
+/// The last fetch of each root, with when it was made.
+static CACHE: Mutex<Option<HashMap<PathBuf, (Instant, Fetch)>>> = Mutex::new(None);
+
+/// The jobs of each completed run read so far, by root and run id: a finished run is final.
+static JOBS: Mutex<Option<HashMap<(PathBuf, u64), Value>>> = Mutex::new(None);
 
 /// Serialises the tests that read or write [`CACHE`]: it holds one repository's fetch.
 #[cfg(test)]
@@ -59,12 +68,14 @@ pub(crate) static CACHE_TESTS: Mutex<()> = Mutex::new(());
 #[cfg(test)]
 pub(crate) fn seed(root: &Path, fetched: Fetched) {
     if let Ok(mut cache) = CACHE.lock() {
-        *cache = Some((root.to_path_buf(), Instant::now(), Ok(fetched)));
+        cache
+            .get_or_insert_with(HashMap::new)
+            .insert(root.to_path_buf(), (Instant::now(), Ok(fetched)));
     }
 }
 
-/// The pull requests and runs of the repository at `root`, from the cache when it is
-/// younger than [`TTL`].
+/// The pull requests and runs of the repository at `root`, from the cache when this root's
+/// entry is younger than [`TTL`].
 pub(crate) fn fetch(root: &Path) -> Fetch {
     fetch_with("gh", root)
 }
@@ -72,15 +83,17 @@ pub(crate) fn fetch(root: &Path) -> Fetch {
 /// [`fetch`], asking `program` in place of `gh`: the seam a test puts its own program in.
 fn fetch_with(program: &str, root: &Path) -> Fetch {
     if let Ok(cache) = CACHE.lock() {
-        if let Some((at_root, at, fetched)) = cache.as_ref() {
-            if at_root == root && at.elapsed() < TTL {
+        if let Some((at, fetched)) = cache.as_ref().and_then(|c| c.get(root)) {
+            if at.elapsed() < TTL {
                 return fetched.clone();
             }
         }
     }
     let fetched = fetch_now(program, root);
     if let Ok(mut cache) = CACHE.lock() {
-        *cache = Some((root.to_path_buf(), Instant::now(), fetched.clone()));
+        let cache = cache.get_or_insert_with(HashMap::new);
+        cache.retain(|_, (at, _)| at.elapsed() < TTL);
+        cache.insert(root.to_path_buf(), (Instant::now(), fetched.clone()));
     }
     fetched
 }
@@ -119,7 +132,8 @@ fn fetch_now(program: &str, root: &Path) -> Fetch {
 }
 
 /// `runs` with the jobs of every failed deploy run attached under `jobs`, each asked within
-/// [`BUDGET`]; a run whose jobs could not be read keeps its plain verdict.
+/// [`BUDGET`] once and then kept, since a completed run is final; a run whose jobs could not
+/// be read keeps its plain verdict and is asked again next time.
 fn with_deploy_jobs(program: &str, root: &Path, mut runs: Value) -> Value {
     for item in runs.as_array_mut().into_iter().flatten() {
         let failed_deploy = text(item, "status") == "completed"
@@ -128,12 +142,23 @@ fn with_deploy_jobs(program: &str, root: &Path, mut runs: Value) -> Value {
         let Some(id) = item["databaseId"].as_u64().filter(|_| failed_deploy) else {
             continue;
         };
-        if let Ok(view) = run(
+        let key = (root.to_path_buf(), id);
+        let known = JOBS
+            .lock()
+            .ok()
+            .and_then(|jobs| jobs.as_ref().and_then(|j| j.get(&key)).cloned());
+        if let Some(jobs) = known {
+            item["jobs"] = jobs;
+        } else if let Ok(view) = run(
             program,
             root,
             &["run", "view", &id.to_string(), "--json", "jobs"],
         ) {
             item["jobs"] = view["jobs"].clone();
+            if let Ok(mut jobs) = JOBS.lock() {
+                jobs.get_or_insert_with(HashMap::new)
+                    .insert(key, view["jobs"].clone());
+            }
         }
     }
     runs
@@ -540,7 +565,7 @@ mod tests {
 
     #[test]
     #[cfg(unix)]
-    fn a_fetch_asks_twice_and_is_shared_until_it_is_stale_or_another_root_asks() {
+    fn a_fetch_asks_twice_and_is_shared_per_root_until_it_is_stale() {
         let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("mj-gh-fetch-{}", std::process::id()));
         let (one, two) = (dir.join("one"), dir.join("two"));
@@ -571,6 +596,13 @@ mod tests {
             "{reason}"
         );
         assert_eq!(calls(), 4, "another root is asked afresh");
+
+        fetch_with(program, &one).expect("the first root's entry survived the second root");
+        assert_eq!(
+            calls(),
+            4,
+            "a root another root asked after is still answered from the cache (I5123)"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -654,6 +686,17 @@ mod tests {
         }
         let asked = std::fs::read_to_string(dir.path().join("asked")).unwrap();
         assert_eq!(asked.lines().collect::<Vec<_>>(), ["77", "78"]);
+        let again = with_deploy_jobs(program, dir.path(), read.clone());
+        assert_eq!(
+            again[0]["jobs"], read[0]["jobs"],
+            "the kept jobs are the read ones"
+        );
+        let asked = std::fs::read_to_string(dir.path().join("asked")).unwrap();
+        assert_eq!(
+            asked.lines().collect::<Vec<_>>(),
+            ["77", "78", "78"],
+            "a completed run's jobs are asked once; one that failed to read is asked again"
+        );
         assert_eq!(
             with_deploy_jobs(program, dir.path(), json!(null)),
             json!(null),
