@@ -84475,6 +84475,8 @@
             "A start refused over the caller's own task exits 15 and advises finish or handover --close, without calling the task another session's",
             "A start refused over a task whose opener is unknown exits 15 and names both ways forward"
           ],
+          "completed_at": "2026-12-09T17:53:38Z",
+          "completed_event": "sha256:03eb35c9255f2e47e06ede5c9b1da8dfc53502996e44cf760c79e3b93ac6fdb0",
           "created_at": "2026-11-17",
           "depends_on": [],
           "evidence_required": [
@@ -84496,6 +84498,9 @@
           ],
           "serves": [],
           "slug": "start-refusal-names-the-active-task-owner",
+          "started_at": "2026-12-09T17:50:19Z",
+          "started_event": "sha256:293f257f89cb163b734c46ac101a0a640258f162d77ceb4a8ecdd8dab6876b8a",
+          "updated_at": "2026-12-09T17:53:38Z",
           "validation": [
             "bin/majordomus plan validate"
           ]

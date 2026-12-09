@@ -28,3 +28,15 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-17
+started_at: 2026-12-09T17:50:19Z
+started_event: sha256:293f257f89cb163b734c46ac101a0a640258f162d77ceb4a8ecdd8dab6876b8a
+updated_at: 2026-12-09T17:53:38Z
+completed_at: 2026-12-09T17:53:38Z
+completed_event: sha256:03eb35c9255f2e47e06ede5c9b1da8dfc53502996e44cf760c79e3b93ac6fdb0
+evidence:
+  - covers: "start_refusal_names_the_active_task_owner"
+    type: test
+    command: "MAJORDOMUS_BIN=<1.5.0 release libexec/majordomus-cli> bash test/run.sh 4652_start_refusal_names_the_active_task_owner; then the same case with lib/start.sh from 62c0052eddb4^ (before the fix)"
+    result: "at origin/master 8ce096b228a on macOS: tests 1 passed, 0 failed (12.8 s); mutant (lib/start.sh before 62c0052, which delivered the behaviour through #3087, merge 3c0f1b6d663): FAIL 4652, expected 'another session's work', 'worktree of its own: majordomus worktree create <branch>' and 'by session s-20261117100000-556f' absent, so the case refuses a start that does not name the opener"
+    commit: 8ce096b228a26894a10b72483af61607c8957450
+    recorded_at: 2026-12-09T17:53:06Z
