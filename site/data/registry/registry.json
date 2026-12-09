@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5b2cf578d25687b972fd19e69c5c162a92362e4eb1c9ac0eea7f0447dbb7c45c",
+    "fingerprint": "a817899fd64c501be1d11c45e88668aae0c7f4117ee63daa6e4a0773e288a2c6",
     "summary": {
-      "total": 4363,
+      "total": 4365,
       "builtin": 240,
-      "declarative": 4123,
+      "declarative": 4125,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4123
+        "resource": 4125
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4133
+        "implemented": 4135
       },
       "mcp_tools": 220,
-      "mcp_resources": 4181,
+      "mcp_resources": 4183,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102047,7 +102047,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1469,
+        "capabilities": 1470,
         "capability_ids": []
       },
       {
@@ -102684,7 +102684,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 734,
+        "capabilities": 735,
         "capability_ids": []
       },
       {
@@ -102778,7 +102778,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f7b06159467b1c7218a1a4f34dcb9099552f504e48552386f05f6e6b709c4b86",
+    "fingerprint": "7665eb8e8f8265de0a84fe4feaab16f971acf0a3859a656d804693f909aa38f0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102818,7 +102818,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1469,
+      "issue": 1470,
       "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102832,7 +102832,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 734,
+      "test": 735,
       "use-case": 50,
       "workspace": 1
     },
@@ -110610,7 +110610,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161270
+        "bytes": 161069
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110772,7 +110772,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 24304
+        "bytes": 25672
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -126630,7 +126630,7 @@
         "path": ".ai/repo/project/issues/I4298.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6205
+        "bytes": 6673
       },
       {
         "uri": "majordomus://issue/I4299",
@@ -130569,6 +130569,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2113
+      },
+      {
+        "uri": "majordomus://issue/I5056",
+        "kind": "issue",
+        "identity": "I5056",
+        "title": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
+        "path": ".ai/repo/project/issues/I5056.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4370
       },
       {
         "uri": "majordomus://issue/I5057",
@@ -143799,7 +143810,7 @@
         "identity": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "path": "test/cases/3103_the_roadmap_draws_every_milestone.sh",
         "source_class": "case",
-        "bytes": 8798
+        "bytes": 8781
       },
       {
         "uri": "majordomus://test/test/cases/3104_the_ui_roadmap_reads_delivery.sh",
@@ -146058,6 +146069,14 @@
         "bytes": 8601
       },
       {
+        "uri": "majordomus://test/test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "kind": "test",
+        "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
+        "source_class": "case",
+        "bytes": 12761
+      },
+      {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "kind": "test",
         "identity": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -146127,7 +146146,7 @@
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
-        "bytes": 7639
+        "bytes": 9891
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -148415,7 +148434,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1469
+      "objects": 1470
     },
     {
       "name": "knowledge",
@@ -148577,7 +148596,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 734
+      "objects": 735
     },
     {
       "name": "use-case",
