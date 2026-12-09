@@ -130,6 +130,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I3174` | shares test/mesh-lab/run with I5100; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3606; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3608; they may not run concurrently |
