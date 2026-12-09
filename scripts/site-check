@@ -13,6 +13,14 @@
 #                                   check 13h alone, over one built /roadmap/ page and the data it
 #                                   was built from (BUILD_JSON defaults to DATA_DIR/../build.json):
 #                                   the scan a case runs on a fixture. Exit 0, 10 findings, 12 missing.
+#   scripts/site-check --forge-links PUBLIC_DIR DATA_DIR [BUILD_JSON [LOCAL_DIR]]
+#                                   check 15's evidence links and check 16's file links alone,
+#                                   over the command and responsibility pages of PUBLIC_DIR and
+#                                   the commands.json and readme.json of DATA_DIR: each is the
+#                                   link site/templates/source-links.html makes for the build
+#                                   BUILD_JSON records (defaults to DATA_DIR/../build.json), into
+#                                   the forge at its commit, or /build.json when it names none.
+#                                   The scan a case runs on a fixture. Exit 0, 10 findings, 12 missing.
 #   scripts/site-check --nav PUBLIC_DIR CONFIG_TOML
 #                                   check 13d alone, over a built public directory: every
 #                                   navigation and hero link of its homepage resolves, and a link
@@ -408,6 +416,78 @@ article_counterparts() { # content-dir nav-toml config-toml shown
   if [ "$nl" -lt 2 ]; then ok articles "the site declares one language ($langs); none of its $narts article(s) owes a counterpart$related"
   else ok articles "every article the navigation lists ($nlisted of $narts) reads in every language the site declares ($langs), every counterpart names it back, and $fresh translation(s) match their source's digest$related"; fi
 }
+# The ref the built pages' forge links name, read from build.json the way
+# site/templates/source-links.html reads it: the commit site-build recorded, and nothing when it
+# could name none (no build.json, no commit or "unknown", a dirty tree). No branch is ever named
+# (I4298). This answered master there until the component stopped writing master links; every
+# unpinned build then failed hundreds of checks for links the component was right not to make
+# (the suite's case 12 builds a tree its own data generation has just changed, so it is dirty).
+source_ref_of() { # build-json -> the commit, or nothing
+  jq -r '(.commit // "") as $c | if $c != "" and $c != "unknown" and (.dirty | not) then $c else empty end' \
+    "$1" 2>/dev/null || true
+}
+# forge_linked <page> <kind> <path> <label> <ref>: 0 when <page> links <path> the way the
+# component's URL forms (source_blob, source_tree) do for a build at <ref>. With a ref, an href
+# into the forge at <kind>/<ref>/<path> (an empty <kind> matches either). With none there is
+# no forge link to find: the anchor labelled <label> answers the build's own record,
+# /build.json, at whatever origin the build was made for.
+forge_linked() {
+  local page="$1" kind="$2" path="$3" label="$4" ref="$5"
+  if [ -n "$ref" ]; then
+    grep -qF "$kind/$ref/$path\"" "$page"
+  else
+    grep -oE '<a href="[^"]*/build\.json"[^>]*>[^<]*</a>' "$page" | sed 's#^.*>\([^<]*\)</a>$#\1#' | grep -xF -- "$label" >/dev/null
+  fi
+}
+# Check 15's evidence links and check 16's file links as functions, so a case can hold them on
+# pages the real component rendered (--forge-links) and the full run calls the same rule.
+# Each reports through the caller's bad and returns 1 on any finding.
+evidence_linked() { # page commands.json command ref
+  local page="$1" data="$2" n="$3" ref="$4" t ebad=0
+  for t in $(jq -r --arg n "$n" '.commands[] | select(.name==$n) | .tests.behaviour[], .tests.negative[]' "$data" | LC_ALL=C sort -u); do
+    [ -f "$ROOT/test/cases/$t.sh" ] || { bad command "$n: evidence names test/cases/$t.sh, which does not exist"; ebad=1; }
+    forge_linked "$page" blob "test/cases/$t.sh" "$t" "$ref" || { bad command "$n: $t is not linked on the page"; ebad=1; }
+  done
+  return "$ebad"
+}
+# Each path is reached the way git tracks it (a file as blob, a directory as tree), and a path
+# git does not track (the checkout-local state) is named and never linked: the forge has never
+# seen it, so a link 404s. A path under the local half is described, never required: the
+# generator applies the same rule, and a fresh clone has none of them.
+files_linked() { # page readme.json slug ref local-dir
+  local page="$1" data="$2" slug="$3" ref="$4" localdir="$5" f kind fbad=0
+  while IFS="$(printf '\t')" read -r f kind; do
+    [ -n "$f" ] || continue
+    case "$f" in "$localdir"/*) ;; *) [ -e "$ROOT/$f" ] || { bad supervises "$slug: names $f, which does not exist"; fbad=1; } ;; esac
+    case "$kind" in
+      blob|tree) forge_linked "$page" "$kind" "$f" "$f" "$ref" || { bad supervises "$slug: does not link $f as $kind"; fbad=1; } ;;
+      *) grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; fbad=1; }
+         if forge_linked "$page" "" "$f" "$f" "$ref"; then bad supervises "$slug: links $f, which git does not track"; fbad=1; fi ;;
+    esac
+  done <<EOF
+$(jq -r --arg s "$slug" '.does[] | select(.slug==$s) | ((.files[] | [.path, (.forge // "-")]), [.implementation, "blob"]) | @tsv' "$data")
+EOF
+  return "$fbad"
+}
+if [ "${1:-}" = --forge-links ]; then
+  [ -d "${2:-}" ] && [ -f "${3:-}/commands.json" ] && [ -f "${3:-}/readme.json" ] \
+    || { echo "site-check: --forge-links needs a built public directory and a data directory with commands.json and readme.json" >&2; exit 12; }
+  ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+  fails=0; ok() { printf 'OK   %-12s %s\n' "$1" "$2"; }; bad() { printf 'FAIL %-12s %s\n' "$1" "$2"; fails=$((fails + 1)); }
+  ref="$(source_ref_of "${4:-$(dirname "$3")/build.json}")"
+  for n in $(jq -r '.commands[].name' "$3/commands.json"); do
+    if [ -f "$2/commands/$n/index.html" ]; then evidence_linked "$2/commands/$n/index.html" "$3/commands.json" "$n" "$ref" || true
+    else bad command "no page for $n"; fi
+  done
+  for slug in $(jq -r '.does[].slug' "$3/readme.json"); do
+    if [ -f "$2/supervises/$slug/index.html" ]; then files_linked "$2/supervises/$slug/index.html" "$3/readme.json" "$slug" "$ref" "${5:-.ai/local}" || true
+    else bad supervises "no page for $slug"; fi
+  done
+  [ "$fails" = 0 ] || exit 10
+  if [ -n "$ref" ]; then ok forge-links "every evidence and file link points into the forge at ${ref:0:12}"
+  else ok forge-links "the build named no commit, so every evidence and file link answers /build.json"; fi
+  exit 0
+fi
 if [ "${1:-}" = --roadmap ]; then
   [ $# -ge 3 ] || { echo "site-check: --roadmap PAGE DATA_DIR [BUILD_JSON]" >&2; exit 2; }
   [ -f "$2" ] && [ -f "$3/plan.json" ] && [ -f "$3/roadmap.json" ] \
@@ -624,12 +704,10 @@ MJ_VERSION="site"; MJ_BIN_DIR="$ROOT/bin"; MJ_LIB_DIR="$ROOT/lib"; export MJ_VER
 # without the file existing here
 MJ_ROOT="$ROOT"; export MJ_ROOT; mj_resolve_layout
 LOCAL="$(mj_rel "$MJ_AI_LOCAL_DIR")"
-# The ref the built pages' source links name: the commit site-build recorded, or master when it
-# could name none (no build.json, "unknown", a dirty tree). The same decision as
-# site/templates/source-links.html, read from the same file, so a check of a link is a check
-# of what the build meant to write.
-SRC_REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "master" end' \
-  "$SITE/data/build.json" 2>/dev/null || echo master)"
+# The ref the built pages' source links name: the commit site-build recorded, or none when it
+# could name none (source_ref_of). The same decision as site/templates/source-links.html, read
+# from the same file, so a check of a link is a check of what the build meant to write.
+SRC_REF="$(source_ref_of "$SITE/data/build.json")"
 fails=0; ok() { printf 'OK   %-12s %s\n' "$1" "$2"; }; bad() { printf 'FAIL %-12s %s\n' "$1" "$2"; fails=$((fails+1)); }
 # 23. since-deploy (the function; it runs last below). What moved since the previous deployment is a
 # fact of one build — scripts/site-build composes it from the commit that deployment was built from
@@ -1925,10 +2003,7 @@ for n in $(jq -r '.commands[].name' "$SITE/data/generated/commands.json"); do
   done
   grep -q 'role="tablist"' "$page" || { bad command "$n: the demonstration has no tablist"; cmdbad=1; }
   # evidence links resolve to files that exist in this repository
-  for t in $(jq -r --arg n "$n" '.commands[] | select(.name==$n) | .tests.behaviour[], .tests.negative[]' "$SITE/data/generated/commands.json" | LC_ALL=C sort -u); do
-    [ -f "$ROOT/test/cases/$t.sh" ] || { bad command "$n: evidence names test/cases/$t.sh, which does not exist"; cmdbad=1; }
-    grep -qF "test/cases/$t.sh" "$page" || { bad command "$n: $t is not linked on the page"; cmdbad=1; }
-  done
+  evidence_linked "$page" "$SITE/data/generated/commands.json" "$n" "$SRC_REF" || cmdbad=1
 done
 [ "$cmdbad" = 0 ] && ok command "every command page carries syntax, reads, writes, exit codes, a demonstration and resolving evidence"
 
@@ -1944,21 +2019,8 @@ for slug in $(jq -r '.does[].slug' "$SITE/data/generated/readme.json"); do
     grep -qF ">$heading<" "$page" || { bad supervises "$slug: no '$heading' section"; respbad=1; }
   done
   # the files and the implementation it names are linked, and they exist in this repository
-  # each path is reached the way git tracks it (a file as blob, a directory as tree), and a path git does not
-  # track (the checkout-local state) is named and never linked: the forge has never seen it, so a link 404s
-  while IFS="$(printf '\t')" read -r f kind; do
-    [ -n "$f" ] || continue
-    # a path under the local half is described, never required: the generator applies the
-    # same rule, and a fresh clone has none of them
-    case "$f" in "$LOCAL"/*) ;; *) [ -e "$ROOT/$f" ] || { bad supervises "$slug: names $f, which does not exist"; respbad=1; } ;; esac
-    case "$kind" in
-      blob|tree) grep -qF "$kind/$SRC_REF/$f\"" "$page" || { bad supervises "$slug: does not link $f as $kind"; respbad=1; } ;;
-      *) grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; respbad=1; }
-         if grep -qF "/$SRC_REF/$f\"" "$page"; then bad supervises "$slug: links $f, which git does not track"; respbad=1; fi ;;
-    esac
-  done <<EOF
-$(jq -r --arg s "$slug" '.does[] | select(.slug==$s) | ((.files[] | [.path, (.forge // "-")]), [.implementation, "blob"]) | @tsv' "$SITE/data/generated/readme.json")
-EOF
+  # (files_linked: each as git tracks it, the checkout-local state named and never linked)
+  files_linked "$page" "$SITE/data/generated/readme.json" "$slug" "$SRC_REF" "$LOCAL" || respbad=1
   # each deep link resolves to a heading id on the page it points at, not just to the page
   for pair in cli schema; do
     route="$(jq -r --arg s "$slug" --arg k "${pair}_route" '.does[] | select(.slug==$s) | .[$k]' "$SITE/data/generated/readme.json")"
