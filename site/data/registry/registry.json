@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "18e56e69559df7ba82c04a47155f9cc768599b9940c3fd1999c2347167d4cd30",
+    "fingerprint": "dc9d4e23bc74cac93225a408a1fba5ebb2ba12f0e772a966818f44aebdedcd11",
     "summary": {
-      "total": 4369,
+      "total": 4370,
       "builtin": 240,
-      "declarative": 4129,
+      "declarative": 4130,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4129
+        "resource": 4130
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4139
+        "implemented": 4140
       },
       "mcp_tools": 220,
-      "mcp_resources": 4187,
+      "mcp_resources": 4188,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1468,
+        "capabilities": 1469,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c1228d71456e3e4a47d4a5ab13de7c7b149575bfb75ff3ab7334a685bb221a04",
+    "fingerprint": "cda5376badd3d81f74fed1ef58201d5d0a47b89b8e7845bad6d06885ce70d465",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1468,
+      "issue": 1469,
       "knowledge": 263,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160915
+        "bytes": 160922
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130562,6 +130562,17 @@
         "bytes": 2113
       },
       {
+        "uri": "majordomus://issue/I5056",
+        "kind": "issue",
+        "identity": "I5056",
+        "title": "A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
+        "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
+        "path": ".ai/repo/project/issues/I5056.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4370
+      },
+      {
         "uri": "majordomus://issue/I5057",
         "kind": "issue",
         "identity": "I5057",
@@ -143380,7 +143391,7 @@
         "identity": "test/cases/3006_diagrams_are_interactive_and_linkable.sh",
         "path": "test/cases/3006_diagrams_are_interactive_and_linkable.sh",
         "source_class": "case",
-        "bytes": 8859
+        "bytes": 8879
       },
       {
         "uri": "majordomus://test/test/cases/300_a_pipeline_cannot_hide_a_failure.sh",
@@ -144492,7 +144503,7 @@
         "identity": "test/cases/3409_the_cockpit_reconnects_within_a_bound.sh",
         "path": "test/cases/3409_the_cockpit_reconnects_within_a_bound.sh",
         "source_class": "case",
-        "bytes": 1347
+        "bytes": 1367
       },
       {
         "uri": "majordomus://test/test/cases/340_a_brief_is_kept_as_received.sh",
@@ -145932,7 +145943,7 @@
         "identity": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "source_class": "case",
-        "bytes": 4800
+        "bytes": 4820
       },
       {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",
@@ -148492,7 +148503,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1468
+      "objects": 1469
     },
     {
       "name": "knowledge",
