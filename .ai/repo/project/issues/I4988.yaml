@@ -1,0 +1,30 @@
+id: I4988
+milestone: memory-and-context-intelligence
+title: "Knowledge recall becomes one typed capability that feeds devcontext's knowledge tier, unchanged in behaviour"
+slug: knowledge-recall-is-a-typed-capability
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Port knowledge recall from lib/knowledge.sh to a capability of the one registry, projected to CLI, MCP and HTTP, and make devcontext's Knowledge tier read through it; the port must not move any metric: it is gated by the deterministic subset of I4984 against the recall that was measured."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Recall is shell and awk on #3402 and no capability declares it (capability/builtin/knowledge_base.rs declares candidates, record and status only); devcontext already compiles context under a token budget (devcontext/budget.rs) and must stay the one budgeter."
+scope:
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - "apps/majordomus-cli/src/devcontext"
+  - "apps/majordomus-cli/src/capability/builtin"
+  - ".ai/repo/project/issues/I4988.yaml"
+acceptance_criteria:
+  - "One capability serves recall on CLI, MCP and HTTP"
+  - "devcontext's Knowledge tier reads through it"
+  - "The deterministic subset of I4984 reports no change against the shell recall"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "recall_capability_unchanged"
+depends_on:
+  - "I4987"
+  - "I4984"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+created_at: 2026-12-03
+updated_at: 2026-12-03

@@ -1,0 +1,25 @@
+id: I4991
+milestone: memory-and-context-intelligence
+title: "The evolve skill reads past lessons and outcomes through the recall capability within a budget"
+slug: evolve-reads-past-lessons-through-recall
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Make the evolve skill gather the lessons and outcomes it builds on through the recall capability under the adopted policy, instead of reading the knowledge store whole."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). evolve should profit from historical lessons and results without reading everything."
+scope:
+  - ".ai/repo/skills/evolve"
+  - ".ai/repo/project/issues/I4991.yaml"
+acceptance_criteria:
+  - "The skill calls the recall capability with a declared budget"
+  - "A run of the skill records what recall handed it"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "evolve_uses_recall"
+depends_on:
+  - "I4980"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#majordomus-uses-its-own-recall"
+created_at: 2026-12-03
+updated_at: 2026-12-03
