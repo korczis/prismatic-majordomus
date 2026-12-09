@@ -1,5 +1,5 @@
 id: I4995
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "The landing page and the README lead to majordomus mesh top, and its skill, manual and CLI reference link each other"
 slug: the-landing-page-links-mesh-top
 priority: p2
@@ -23,5 +23,7 @@ evidence_required:
   - mesh_top_is_linked_from_the_front
 depends_on:
   - I4993
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#the-terminal-is-documented-and-shown"
 created_at: 2026-12-04
+updated_at: 2026-12-09

@@ -21,7 +21,7 @@ $ majordomus mesh top --watch --interval 30   # collect every 30 s besides every
 $ majordomus mesh top                         # one page, sized to the terminal above it
 $ majordomus mesh top --zoom 8 --colour       # one panel (WORK), with colour
 $ majordomus mesh top --diff-colour           # for a chat: lines marked for a diff block
-$ just mesh-monitor --watch                   # the same command through the justfile
+$ just mesh-top --watch                       # the same command through the justfile
 ```
 
 The flags are the same as before the port: `--watch`, `--interval`, `--width`, `--height`,

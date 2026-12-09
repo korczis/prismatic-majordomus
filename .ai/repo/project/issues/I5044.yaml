@@ -1,5 +1,5 @@
 id: I5044
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "A terminal view is derived from a capability's output schema and fed live by the event stream"
 slug: tui-views-derive-from-output-schemas
 priority: p2
@@ -23,5 +23,7 @@ validation:
 evidence_required: []
 depends_on:
   - I5043
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#views-are-derived-and-live"
 created_at: 2026-12-05
+updated_at: 2026-12-09

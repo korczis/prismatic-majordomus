@@ -44,7 +44,7 @@ names you; the page draws that stream's newest signals as one of its panels.
 ```console
 $ majordomus mesh top --watch                  # refresh every 60 s, redraw every second
 $ MESHMON_SSH=hub-1,hub-2 majordomus mesh top --watch --interval 30
-$ just mesh-monitor --watch
+$ just mesh-top --watch
 ```
 
 It opens the terminal's alternate screen, so leaving it gives the shell back unchanged.

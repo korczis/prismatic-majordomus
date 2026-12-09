@@ -220,7 +220,7 @@ $ majordomus mesh top --watch            # full screen: keys, colours, refresh e
 $ majordomus mesh top                    # one plain page sized to the calling terminal
 $ majordomus mesh top --zoom 2           # one panel as the whole page
 $ majordomus mesh top --record now.json  # one collection, for MESHMON_REPLAY=now.json
-$ just mesh-monitor --watch              # the same command
+$ just mesh-top --watch                  # the same command
 ```
 
 The command line is in [the CLI reference](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/docs/generated/cli.md) (`mesh top`), the skill is

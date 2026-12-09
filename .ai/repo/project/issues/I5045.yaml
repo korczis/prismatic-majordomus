@@ -1,5 +1,5 @@
 id: I5045
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "The terminal is a projection of the registry, enforced by rules and a gate"
 slug: the-terminal-is-an-enforced-projection
 priority: p2
@@ -23,5 +23,7 @@ validation:
 evidence_required: []
 depends_on:
   - I5043
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#the-terminal-is-enforced"
 created_at: 2026-12-05
+updated_at: 2026-12-09

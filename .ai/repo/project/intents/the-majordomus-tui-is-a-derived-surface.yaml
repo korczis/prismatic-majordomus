@@ -2,7 +2,28 @@ id: the-majordomus-tui-is-a-derived-surface
 title: "The Majordomus TUI is a derived, generic, live surface built on the best Rust TUI libraries"
 statement: "Owner, 2026-12-05 (session 3f4395a9, verbatim): \"uz je z toho konecne \"/dashboard\" skill / command / mod / app ? overene? commitnute? pushnute? integrovane? derived ? infered? dynamic? generic? another surface always up to date via .ai/ .. at je to best of the best rust tui, feel free to install best libs, do not reimplemented, it is ascii, but it shoukd have colors, gradients, be responsive, data driven, extensible, samotnej majordomus cli tui best of best - another derived infered / dynamic / generic surface, documented, enforced via .ai, documented, marketed, always up to date\"; and then: \"at je to sexy best of the best derived / infered . dybanucic / generic - best on market reponsible realtime ascii ui, tui\"; and: \"ssoucasat cli, rust, rhai, docs, ...\"; and: \"vse dokumentuj / vse popis na landing README.md / pridej grafiku, interqaktivu, enforce it via .ai / deploy asap\"; and: \"tohle musi byt realtime, mit tbs, proste si nastuduj nejlepsi ui/ux/dx patterns for ascii tui a udelej to komponetne, dokumentovane, infered, derived, dynamic, generic, datadriven, rhai, integrated and deployed asap\"; and, 2026-12-05 ~04:36Z: \"nezapomen na zaverecne /evolve\"; \"vylad to walk an extra mile\"; \"vse dokumentuj, enforce via .ai, make derived / infered / dynamic / generic\"; \"musi byt visible na majordomus.dev, pokryto testy, jinak to neexistuje\"; and, ~04:40Z: \"povoluji mio, tokio a pokrocile web servers, serde, etc, si uloz\"; \"projekt pokrocil\"\n\nWhat must become true: the Majordomus CLI has a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP. It is built on established libraries (ratatui, crossterm and a gradient crate) instead of a hand-rolled terminal layer. It is coloured with gradients from the shared design tokens, responsive to any terminal size, and data-driven and extensible through a declarative registry of screens and panels derived from the capability registry. It is realtime: it updates from the same event stream /ui uses, not from a minute poll, with a frame budget and no flicker. It is measurably best in class against the leading TUIs (btop, bottom, k9s, lazygit, gitui, yazi), with acceptance criteria for start time, idle CPU, input latency, frame time, small-terminal behaviour, colour depths, help, filter and palette, each checked by a test or benchmark. It is built from components (each panel and screen a component with its own state, events and render, composed by a registry) and navigated by tabs, one tab per screen, derived from the registry, with the best UI/UX/DX patterns of the leading TUIs (context help, command palette, filter, zoom, mouse). The mesh page (`majordomus mesh top`, PR #3427) is its first screen. It is part of the CLI executable, written in Rust, and extensible in Rhai: a screen or panel can be declared by a Rhai script under .ai/repo/ running in the one sandboxed engine of ADR 0069 (src/script), reading data only through capabilities and returning a declarative view the Rust side draws, so extending the TUI needs no recompiled code and no other scripting language. It is enforced by .ai rules and gates (generated projection with a --check, snapshot tests per screen, coverage of every changed line), documented (docs and the skill), presented on the landing README.md with figures rendered at build time from fixtures by the TUI's own renderer (refused by a --check gate when stale), presented on the site with an interactive page that replays real frames, every part of it documented, and always current: on master, released, deployed and verified."
 invariants: []
-milestones: []
-satisfaction: []
+milestones:
+  - "the-terminal-is-a-derived-surface"
+satisfaction:
+  - id: the-mesh-is-one-page
+    criterion: "majordomus mesh top draws the whole mesh as one page of exactly the size asked, at every size, zoom and colour depth, from the model the capability mesh.overview serves on the command line, over MCP and over HTTP"
+    evidence: test
+    ref: "test/cases/4943_the_mesh_monitor_draws_one_page.sh"
+  - id: screens-are-one-registry
+    criterion: "majordomus tui opens every screen and panel from one declared registry, built-in or declared by a Rhai script under .ai/repo/ in the sandboxed engine of ADR 0069, with no recompiled code (planned proof: I5043)"
+    evidence: command
+    ref: "majordomus intent explain the-majordomus-tui-is-a-derived-surface"
+  - id: views-are-derived-and-live
+    criterion: "A terminal view is derived from a capability's output schema and is updated from the event stream /ui uses, not from a poll (planned proof: I5044)"
+    evidence: command
+    ref: "majordomus intent explain the-majordomus-tui-is-a-derived-surface"
+  - id: the-terminal-is-enforced
+    criterion: "The terminal is a generated projection of the registry with a --check, and rules and a gate refuse a screen without its snapshot test or a stale projection (planned proof: I5045)"
+    evidence: command
+    ref: "majordomus intent explain the-majordomus-tui-is-a-derived-surface"
+  - id: the-terminal-is-documented-and-shown
+    criterion: "The terminal is documented in docs and its skill, figured in the README from fixtures by its own renderer, and replayed from real frames on the site, each refused by a --check gate when stale (planned proof: I4995, I5046)"
+    evidence: command
+    ref: "majordomus intent explain the-majordomus-tui-is-a-derived-surface"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-09

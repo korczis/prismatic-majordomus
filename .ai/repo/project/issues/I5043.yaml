@@ -1,5 +1,5 @@
 id: I5043
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai"
 slug: majordomus-tui-opens-any-screen
 priority: p2
@@ -26,5 +26,7 @@ validation:
 evidence_required: []
 depends_on:
   - I5042
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#screens-are-one-registry"
 created_at: 2026-12-05
+updated_at: 2026-12-09

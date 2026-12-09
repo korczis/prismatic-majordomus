@@ -1,5 +1,5 @@
 id: I5042
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime"
 slug: mesh-top-is-drawn-with-ratatui
 priority: p1
@@ -46,5 +46,7 @@ evidence_required:
   - mesh_top_draws_one_page
 depends_on:
   - I4993
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#the-mesh-is-one-page"
 created_at: 2026-12-05
+updated_at: 2026-12-09

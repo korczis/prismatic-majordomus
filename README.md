@@ -504,7 +504,7 @@ runs, the self-hosted runners against the CI queue, the MCP servers running and 
 decisions, what changed minute by minute, and a health verdict over them. Nothing on it is
 named by hand: the trunk is derived from `origin/HEAD` or GitHub (`main` and `master` alike),
 the machines from the mesh, the runners from GitHub. `--watch` makes it a
-full-screen view with keys, `just mesh-monitor` runs the same command, its model is the
+full-screen view with keys, `just mesh-top` runs the same command, its model is the
 capability `mesh.overview` (MCP and HTTP too), and the skill
 [`mesh-monitor`](.ai/repo/skills/mesh-monitor/SKILL.md) keeps the page in a chat every
 minute. Its manual is the section "One page of the whole mesh" in `docs/MONITOR.md`, and its

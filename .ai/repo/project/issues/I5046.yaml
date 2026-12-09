@@ -1,5 +1,5 @@
 id: I5046
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README"
 slug: the-terminal-surface-is-documented-and-shown
 priority: p2
@@ -24,5 +24,7 @@ validation:
 evidence_required: []
 depends_on:
   - I5042
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#the-terminal-is-documented-and-shown"
 created_at: 2026-12-05
+updated_at: 2026-12-09

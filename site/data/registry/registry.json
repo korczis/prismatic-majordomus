@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "1bad77e785c3d6f287cac536a497f668d5c88121455117bff6a6f45240a83bb5",
+    "fingerprint": "aecdf03de8ae179d843987d377f0258d45762e01e626b7fbbcb71afb89f51c90",
     "summary": {
-      "total": 4378,
+      "total": 4379,
       "builtin": 241,
-      "declarative": 4137,
+      "declarative": 4138,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4137
+        "resource": 4138
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4147
+        "implemented": 4148
       },
       "mcp_tools": 221,
-      "mcp_resources": 4195,
+      "mcp_resources": 4196,
       "http_routes": 225,
       "cli_commands": 136,
       "modules": 97,
@@ -103072,7 +103072,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -103657,7 +103657,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3de7bbb8703b5d6c78716c7cff875bc819e9d9f0f6d033b797314972132461ef",
+    "fingerprint": "04c661b95cf9f4beba56813a999acb0b011a4bbdd89c947ee33ab704e6e3cbc0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103700,7 +103700,7 @@
       "issue": 1477,
       "knowledge": 257,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -110975,7 +110975,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 53065
+        "bytes": 53061
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -111506,7 +111506,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161066
+        "bytes": 161856
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -115490,7 +115490,7 @@
         "path": ".ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 3838
+        "bytes": 5580
       },
       {
         "uri": "majordomus://intent/the-mesh-is-operated-from-any-device",
@@ -131374,7 +131374,7 @@
         "path": ".ai/repo/project/issues/I4993.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3787
+        "bytes": 3878
       },
       {
         "uri": "majordomus://issue/I4994",
@@ -131396,7 +131396,7 @@
         "path": ".ai/repo/project/issues/I4995.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1569
+        "bytes": 1676
       },
       {
         "uri": "majordomus://issue/I5016",
@@ -131462,7 +131462,7 @@
         "path": ".ai/repo/project/issues/I5042.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3618
+        "bytes": 3709
       },
       {
         "uri": "majordomus://issue/I5043",
@@ -131473,7 +131473,7 @@
         "path": ".ai/repo/project/issues/I5043.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1638
+        "bytes": 1733
       },
       {
         "uri": "majordomus://issue/I5044",
@@ -131484,7 +131484,7 @@
         "path": ".ai/repo/project/issues/I5044.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2335
+        "bytes": 2432
       },
       {
         "uri": "majordomus://issue/I5045",
@@ -131495,7 +131495,7 @@
         "path": ".ai/repo/project/issues/I5045.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1912
+        "bytes": 2007
       },
       {
         "uri": "majordomus://issue/I5046",
@@ -131506,7 +131506,7 @@
         "path": ".ai/repo/project/issues/I5046.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1584
+        "bytes": 1691
       },
       {
         "uri": "majordomus://issue/I5047",
@@ -137017,6 +137017,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 4379
+      },
+      {
+        "uri": "majordomus://milestone/the-terminal-is-a-derived-surface",
+        "kind": "milestone",
+        "identity": "the-terminal-is-a-derived-surface",
+        "title": "The terminal is a derived surface: mesh top first, then one registry of screens drawn with ratatui, enforced, documented and shown",
+        "description": "majordomus mesh top draws the mesh from the model of the capability mesh.overview with ratatui (ADR 0245); majordomus tui opens every screen of one registry, built-in or scripted in Rhai; a view is derived from a capability's output schema and fed live; the terminal is a projection with a --check; docs, the skill, the README and the site show it from real frames.",
+        "path": ".ai/repo/project/milestones/the-terminal-is-a-derived-surface.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 2839
       },
       {
         "uri": "majordomus://milestone/the-ui-implements-through-the-mesh",
@@ -142610,7 +142621,7 @@
         "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7086,
+        "bytes": 7082,
         "tags": [
           "mesh",
           "monitor",
@@ -149483,7 +149494,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",

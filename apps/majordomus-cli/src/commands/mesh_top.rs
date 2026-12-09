@@ -580,7 +580,7 @@ fn pause_here(term: &mut Terminal<CrosstermBackend<std::io::Stdout>>) {
 
 /// Stop as SIGTSTP's default action does, until continued, and the whole process group with
 /// this process, as the terminal's own Ctrl-Z would: the shell waits for the group's leader,
-/// which is `just` under `just mesh-monitor`. The default action, not SIGSTOP
+/// which is `just` under `just mesh-top`. The default action, not SIGSTOP
 /// (which `signal_hook::low_level::emulate_default_handler` raises): in an orphaned process
 /// group the kernel discards a SIGTSTP and this returns at once, where a SIGSTOP would stop
 /// the page with nobody left to continue it.

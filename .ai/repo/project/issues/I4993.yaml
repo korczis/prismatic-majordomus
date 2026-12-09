@@ -1,5 +1,5 @@
 id: I4993
-milestone: the-runtime-supervises-itself
+milestone: the-terminal-is-a-derived-surface
 title: "The whole mesh is drawn on one page by majordomus mesh top, from the model the capability mesh.overview serves"
 slug: the-whole-mesh-is-drawn-by-mesh-top
 priority: p1
@@ -45,5 +45,7 @@ evidence_required:
   - mesh_top_draws_one_page
   - mesh_overview_is_one_capability
 depends_on: []
-serves: []
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#the-mesh-is-one-page"
 created_at: 2026-12-04
+updated_at: 2026-12-09

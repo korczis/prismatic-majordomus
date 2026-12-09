@@ -23929,9 +23929,10 @@
         "facts": {
           "created_at": "2026-12-05",
           "invariants": [],
-          "milestones": [],
-          "satisfaction": [],
-          "updated_at": "2026-12-05"
+          "milestones": [
+            "the-terminal-is-a-derived-surface"
+          ],
+          "updated_at": "2026-12-09"
         }
       },
       {
@@ -91096,7 +91097,7 @@
             "mesh_top_draws_one_page",
             "mesh_overview_is_one_capability"
           ],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [
             "The /ui screen built with Flowbite Pro, Alpine and ECharts over /events; that is I4997",
             "A panel layout written as a Rhai script; that is I4994"
@@ -91123,8 +91124,11 @@
             "docs/MONITOR.md",
             "README.md"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#the-mesh-is-one-page"
+          ],
           "slug": "the-whole-mesh-is-drawn-by-mesh-top",
+          "updated_at": "2026-12-09",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top",
@@ -91195,7 +91199,7 @@
           "evidence_required": [
             "mesh_top_is_linked_from_the_front"
           ],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
@@ -91205,8 +91209,11 @@
             "docs/MONITOR.md",
             ".ai/repo/skills/mesh-monitor/SKILL.md"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#the-terminal-is-documented-and-shown"
+          ],
           "slug": "the-landing-page-links-mesh-top",
+          "updated_at": "2026-12-09",
           "validation": [
             "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
           ],
@@ -91452,7 +91459,7 @@
           "evidence_required": [
             "mesh_top_draws_one_page"
           ],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [
             "The generic majordomus tui and its Screen registry; that is I5043",
             "Views derived from capability output schemas and Rhai panels; that is I5044",
@@ -91474,8 +91481,11 @@
             "docs/SURFACES.md",
             "README.md"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#the-mesh-is-one-page"
+          ],
           "slug": "mesh-top-is-drawn-with-ratatui",
+          "updated_at": "2026-12-09",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- mesh::top commands::mesh_top",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_top",
@@ -91503,7 +91513,7 @@
             "I5042"
           ],
           "evidence_required": [],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [
             "Views derived from output schemas; that is I5044"
           ],
@@ -91516,8 +91526,11 @@
             "apps/majordomus-cli/src/commands",
             "apps/majordomus-cli/src/script"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#screens-are-one-registry"
+          ],
           "slug": "majordomus-tui-opens-any-screen",
+          "updated_at": "2026-12-09",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
           ],
@@ -91545,7 +91558,7 @@
           ],
           "desired_state": "Any capability's answer can be drawn by the terminal from its schema; five screens built that way follow the event stream.",
           "evidence_required": [],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [
             "The Tui projection and its gate; that is I5045"
           ],
@@ -91555,8 +91568,11 @@
           "scope": [
             "apps/majordomus-cli/src/tui"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#views-are-derived-and-live"
+          ],
           "slug": "tui-views-derive-from-output-schemas",
+          "updated_at": "2026-12-09",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- tui"
           ]
@@ -91581,7 +91597,7 @@
           ],
           "desired_state": "majordomus generate projects the terminal like every other surface; the gate refuses an unsnapshotted screen and a literal colour.",
           "evidence_required": [],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [
             "Documentation and the site page; that is I5046"
           ],
@@ -91593,8 +91609,11 @@
             ".ai/repo/rules/project",
             ".ai/repo/ci/gates.yaml"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#the-terminal-is-enforced"
+          ],
           "slug": "the-terminal-is-an-enforced-projection",
+          "updated_at": "2026-12-09",
           "validation": [
             "majordomus generate --check"
           ]
@@ -91619,7 +91638,7 @@
           ],
           "desired_state": "A site page under site/content replays the frames, built on Flowbite Pro and the page contract, tested by Playwright and deployed; the SURFACES table has the terminal column; the tui skill teaches it.",
           "evidence_required": [],
-          "milestone": "the-runtime-supervises-itself",
+          "milestone": "the-terminal-is-a-derived-surface",
           "non_scope": [],
           "parallel_safe": true,
           "priority": "p2",
@@ -91631,8 +91650,11 @@
             "README.md",
             ".ai/repo/skills"
           ],
-          "serves": [],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#the-terminal-is-documented-and-shown"
+          ],
           "slug": "the-terminal-surface-is-documented-and-shown",
+          "updated_at": "2026-12-09",
           "validation": [
             "just verify"
           ],
@@ -103845,6 +103867,54 @@
           ],
           "slug": "the-session-domain-is-written-once",
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://milestone/the-terminal-is-a-derived-surface",
+        "kind": "milestone",
+        "label": "the-terminal-is-a-derived-surface",
+        "summary": "The terminal is a derived surface: mesh top first, then one registry of screens drawn with ratatui, enforced, documented and shown",
+        "route": "/cockpit/objects/milestone/the-terminal-is-a-derived-surface",
+        "source": ".ai/repo/project/milestones/the-terminal-is-a-derived-surface.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "majordomus mesh top prints exactly the page size asked at every size and zoom, from the model mesh.overview serves",
+            "Every screen of majordomus tui comes from one registry, and a Rhai script under .ai/repo/ adds one with no build",
+            "A stale terminal projection, README figure or site replay is refused by its --check gate"
+          ],
+          "created_at": "2026-12-09",
+          "depends_on": [],
+          "desired_state": "Every criterion of the-majordomus-tui-is-a-derived-surface is proved by its test or command, on master, released and deployed.",
+          "evidence_required": [
+            "mesh_top_draws_one_page",
+            "mesh_overview_is_one_capability"
+          ],
+          "non_scope": [
+            "The server's async stack and its WebSocket hub: milestone the-server-runs-on-an-async-stack (I5067 makes the terminal read it).",
+            "Supervision and repair of the runtime: milestone the-runtime-supervises-itself."
+          ],
+          "order": 590,
+          "priority": "p1",
+          "risks": [
+            "The terminal's loop stays on std threads (ADR 0245); a live view waits on the WebSocket hub of the-server-runs-on-an-async-stack."
+          ],
+          "scope": [
+            "apps/majordomus-cli/src/mesh/top",
+            "apps/majordomus-cli/src/commands/mesh_top.rs",
+            "apps/majordomus-cli/tests/mesh_top.rs",
+            "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+            ".ai/repo/skills/mesh-monitor/SKILL.md",
+            "docs/TUI.md",
+            "docs/MONITOR.md",
+            "README.md"
+          ],
+          "slug": "the-terminal-is-a-derived-surface",
+          "updated_at": "2026-12-09",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus-cli intent validate",
+            "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+          ]
         }
       },
       {
@@ -167700,7 +167770,7 @@
       },
       {
         "source": "majordomus://issue/I4993",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167735,7 +167805,7 @@
       },
       {
         "source": "majordomus://issue/I4995",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167805,7 +167875,7 @@
       },
       {
         "source": "majordomus://issue/I5042",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167820,7 +167890,7 @@
       },
       {
         "source": "majordomus://issue/I5043",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167835,7 +167905,7 @@
       },
       {
         "source": "majordomus://issue/I5044",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167850,7 +167920,7 @@
       },
       {
         "source": "majordomus://issue/I5045",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -167865,7 +167935,7 @@
       },
       {
         "source": "majordomus://issue/I5046",
-        "target": "majordomus://milestone/the-runtime-supervises-itself",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "kind": "belongs_to"
       },
       {
@@ -170370,6 +170440,11 @@
       },
       {
         "source": "majordomus://milestone/the-session-domain-is-written-once",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://milestone/the-terminal-is-a-derived-surface",
         "target": "kind:milestone",
         "kind": "is_a"
       },
@@ -181775,8 +181850,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4866,
-      "edges": 11010,
+      "nodes": 4867,
+      "edges": 11011,
       "acyclic": false,
       "truncated": false
     }
