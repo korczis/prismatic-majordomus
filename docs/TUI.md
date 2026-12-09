@@ -73,7 +73,7 @@ flowchart LR
   model --> panels["panels.rs<br/>lines per panel"]
   spec["spec.rs<br/>PANELS, SCREENS, KEYMAP"] --> render["render.rs<br/>Components, layout, Buffer"]
   panels --> render
-  style["style.rs"] --> render
+  styling["style.rs"] --> render
   theme["theme.rs"] --> render
   render --> watch["watching screen<br/>crossterm, synchronized update,<br/>tachyonfx effects, app.rs keys"]
   render --> transcript["transcript<br/>plain, --colour SGR runs,<br/>--diff-colour marks"]
