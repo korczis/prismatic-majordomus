@@ -42,4 +42,18 @@ validation:
 evidence_required:
   - "mesh_server_reachable_on_tailnet_test"
 created_at: 2026-10-10
-updated_at: 2026-11-22
+updated_at: 2026-12-05T02:45:19Z
+started_at: 2026-12-05T02:43:57Z
+started_event: sha256:684e1f3b017e3c290590e8e9c6a93bd8e4e83786a5cebde452fdb2ae37085406
+verified_at: 2026-12-05T02:44:45Z
+verified_event: sha256:afa63961dcf24543609d46afaea11b2d418bf3408b946ab446fe27b265a55641
+completed_at: 2026-12-05T02:45:19Z
+completed_event: sha256:7ec7900cd2c3b7b41740fe5965cf915600c6e39a4f348098d3ad178b0bbd577d
+evidence:
+  - covers: "mesh_server_reachable_on_tailnet_test"
+    type: ci
+    command: "bash test/run.sh 4654_an_enrolled_machine_binds_the_mesh_facing_interface 4655_a_mesh_read_does_not_wait_on_a_build 992_the_local_bind_is_the_machines_to_name"
+    result: "validate run 47286602327: suite-shard (1) job 144886175390 ok 4654 (7 s) and ok 992; suite-shard (2) job 144886175388 ok 4655; criterion 2 (non-loopback write refused) by suite-shard (4) job 144886175463 ok 1086_a_remote_caller_cannot_write; mesh::tailscale::ports unit tests in rust (2) job 144884898144"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:44:29Z

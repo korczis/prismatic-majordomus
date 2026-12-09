@@ -630,6 +630,14 @@ if [ -n "$OUT" ]; then case "$OUT" in /*) PUBLIC="$OUT" ;; *) PUBLIC="$ROOT/$OUT
 )
 echo "== source refs"
 pin_source_refs "$PUBLIC" "$SITE/data/build.json"
+# a forge reference the component made and the build cannot prove (a commit outside the history,
+# a pull request no merged issue names, a line past the end of its file) is published as text,
+# and every such reference is listed in /unresolved-links.json (I4298, site/templates/source-links.html)
+if [ "$PUBLIC" = "$SITE/public" ]; then
+  "$ROOT/scripts/ci/link-check" --settle || { echo "site-build: the forge references could not be settled" >&2; exit 12; }
+else
+  echo "  forge references not settled: link-check reads site/public, and this build wrote $PUBLIC"
+fi
 # The published release, when it is newer than the record, is what this build serves at
 # /releases/latest.json and at its tag's own path: the pages above offer it, so the metadata
 # beside them names it too (see THE RELEASE THIS SITE OFFERS at the top).

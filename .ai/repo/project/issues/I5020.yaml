@@ -1,0 +1,35 @@
+id: I5020
+milestone: a-second-adopter-is-served
+title: "skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking `mesh allocate`"
+slug: a-skill-that-hand-numbers-an-id-is-flagged
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "`majordomus skills verify` reports a finding, naming the skill, the file and the line, when an active skill instructs a worker to derive a new issue, case or ADR number from the files or refs it can see (the highest id plus one, the last file of a sorted listing, the next free number) and does not route the number through `majordomus mesh allocate` or `plan.allocate`; so the prevention reaches the instruction that produces the collision, where I4616 refuses the collision after it is written."
+why: "Two occurrences on 2026-12-04. (1) A client adopter (anonymised): its issue-authoring skill told the worker to take the highest existing issue file plus one. It answered I0101 (synthetic ids) while two open pull requests already held I0101 and I0102 on their branches; the allocator, asked afterwards, answered I0103, two higher. Nothing local refused the skill's number. (2) This repository: a record staged as I4998 and not yet pushed lost its id to pull request #3439, and the record became I5017. A number surveyed by hand is invisible to every other session until a ref carries it, and the allocator's reservation is the only thing that is visible earlier. I4616 makes plan validate and the commit hook refuse an id the allocator reserved for another session; this record removes the instruction that keeps producing such ids, in every repository that vendors or writes a skill."
+current_state: "Read at origin/master 1bec8ef9f83: the skill findings of apps/majordomus-cli/src/skill/mod.rs are contract, untested, failing, unevidenced, undocumented, unenforced and unused; none reads what a skill instructs. This repository's own .ai/repo/project/issues/README.md still describes the id survey as a by-hand `git for-each-ref` and `git log --grep` pass and says the allocator is owed (I3974), while `majordomus mesh allocate --session <s> issue` reserves ids today."
+desired_state: "skills verify carries a finding (code `hand-numbered-id`, a warning first, so adopters see it before it refuses) for a SKILL.md, or a workflow it names, whose text derives a new id from a survey without naming `mesh allocate` or `plan.allocate`; a survey used as the allocator's `--at-least` passes. The finding's remedy names the allocate command. This repository's issues README describes the allocator as the way an id is taken and the manual survey as its fallback."
+scope:
+  - ".ai/repo/project/issues/I5020.yaml"
+  - "apps/majordomus-cli/src/skill/mod.rs"
+  - ".ai/repo/project/issues/README.md"
+  - "test/cases/5020_a_skill_that_hand_numbers_an_id_is_flagged.sh"
+non_scope:
+  - "Refusing the id itself at plan validate and the commit hook, which is I4616"
+  - "Per-prefix id patterns of an adopter, which is I4679"
+acceptance_criteria:
+  - "A fixture skill that says to take the highest issue file plus one yields a `hand-numbered-id` finding naming the skill, the file and the line"
+  - "A fixture skill that takes its number from `majordomus mesh allocate` yields no such finding"
+  - "A fixture skill that surveys the refs and passes the result as `--at-least` to the allocator yields no such finding"
+  - "The finding is a warning and its remedy names the allocate command"
+  - "This repository's active skills and workflows yield no `hand-numbered-id` finding"
+validation:
+  - "bash test/run.sh 5020_a_skill_that_hand_numbers_an_id_is_flagged"
+  - "majordomus skills verify"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_a_skill_that_hand_numbers_an_id_is_flagged"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

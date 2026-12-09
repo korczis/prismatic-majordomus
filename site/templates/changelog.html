@@ -19,6 +19,8 @@
     <span class="mb-2 block font-mono text-xs uppercase tracking-wide text-body-subtle">provenance</span>
     <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
       <dt class="text-body-subtle">current version</dt><dd class="min-w-0 break-all font-mono text-heading">{{ log.current }}</dd>
+      {#- the release pointer this site offers, with the path and the commit it was read at (I4298) -#}
+      <dt class="text-body-subtle">release offered</dt><dd class="min-w-0 break-words text-heading">{{ <release_pointer /> }}</dd>
       <dt class="text-body-subtle">document</dt><dd class="min-w-0 break-all font-mono text-heading">{{ log.source_schema }}</dd>
       {%- if log.generator %}<dt class="text-body-subtle">generator</dt><dd class="min-w-0 break-all font-mono text-heading">{{ log.generator }}</dd>{% endif %}
       <dt class="text-body-subtle">projected from</dt><dd class="min-w-0 break-all font-mono text-heading"><a href="{{ <source_blob path={log.source} /> }}" class="inline-block py-1 text-fg-brand hover:underline">{{ log.source }}</a></dd>
@@ -84,7 +86,7 @@
     <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-body-subtle">
       <span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-heading">{{ s.version }}</span>
       {%- if s.date %}<span class="font-mono">{{ s.date | split(pat="T") | first }}</span>{% endif %}
-      {%- if s.commit %}<span class="break-all font-mono">{{ s.commit | truncate(length=9, end="") }}</span>{% endif %}
+      {%- if s.commit %}{{ <source_commit sha={s.commit} label={s.commit | truncate(length=9, end="")} class="break-all font-mono hover:underline" /> }}{% endif %}
       {#- summed in the template because it is a count of a count; the groups are what the
           document states, and a total is arithmetic over them rather than a fact of its own -#}
       {%- set_global total = 0 -%}
@@ -109,7 +111,9 @@
           <span class="font-mono text-xs text-body-subtle">{{ d.date }}</span>
         </div>
         <p class="mt-2 break-words text-sm leading-relaxed text-body">
-          {%- if d.url %}<a href="{{ d.url }}" class="text-fg-brand hover:underline">{{ d.title }}</a>{% else %}{{ d.title }}{% endif %}
+          {#- the generator writes the decision's file as a forge URL on the default branch; the path in it
+              is linked at the built commit through the component instead (I4298) -#}
+          {%- if d.url and "/blob/" in d.url %}{% set d_ref = d.url | split(pat="/blob/") | last | split(pat="/") | first %}{{ <source_file path={d.url | split(pat="/blob/" ~ d_ref ~ "/") | last} label={d.title} class="text-fg-brand hover:underline" /> }}{% elif d.url %}<a href="{{ d.url }}" class="text-fg-brand hover:underline">{{ d.title }}</a>{% else %}{{ d.title }}{% endif %}
         </p>
       </li>
       {%- endfor %}
@@ -180,8 +184,7 @@
               {%- if c.breaking %}<span class="rounded bg-danger-soft px-1.5 py-0.5 font-mono text-xs font-semibold uppercase text-fg-danger">breaking</span>{% endif %}
               {%- if c.scope %}<span class="font-mono text-xs font-medium text-fg-brand">{{ c.scope }}</span>{% endif %}
               <span class="min-w-0 break-words text-body">{{ c.subject }}</span>
-              {%- if c.url %}<a href="{{ c.url }}" class="break-all font-mono text-xs text-fg-brand hover:underline" title="the commit on GitHub">{{ c.commit | truncate(length=9, end="") }}</a>
-              {%- else %}<code class="break-all font-mono text-xs text-body-subtle">{{ c.commit | truncate(length=9, end="") }}</code>{% endif %}
+              {{ <source_commit sha={c.commit} label={c.commit | truncate(length=9, end="")} class="break-all font-mono text-xs text-fg-brand hover:underline" /> }}
             </div>
             {%- if c.references is defined and c.references | length > 0 %}
             {#- The issues and milestones this commit named in its own text, resolved against
