@@ -92786,6 +92786,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5125",
+        "kind": "issue",
+        "label": "I5125",
+        "summary": "A /ui page names the live channel only to a caller on this machine, so the hosted IDE opens no socket the router refuses",
+        "route": "/cockpit/objects/issue/i5125",
+        "source": ".ai/repo/project/issues/I5125.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A /ui page requested without a peer address or from a loopback address names data-events=\\\"/events\\\"",
+            "A /ui page requested from another host (10.0.0.2, 100.92.246.32, ::ffff:192.168.1.7) names no data-events and still names its socket library",
+            "After deploy, a Playwright run against the hosted deployment's /ui/idd sees no refused WebSocket and no 'executions reconnecting'"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the unit test above passing on this pull request",
+            "a Playwright run of /ui/idd on the hosted deployment after it serves this commit"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Whether a remote caller may follow executions at all: ADR 0220 decision 4 and I3842 stand",
+            "The Cockpit's executions page, which names the channel in its live region (cockpit/pages.rs live_region) and has no request to read: a follow-up for the Cockpit's pages",
+            "The axum stack's hub (I5063-I5067)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5125.yaml",
+            "apps/majordomus-cli/src/ui/shell.rs",
+            "apps/majordomus-cli/src/ui/mod.rs"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "a-remote-page-opens-no-live-channel",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::tests::the_live_channel_is_named_only_to_a_caller_who_may_open_it",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167656,6 +167700,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5125",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5125",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181097,8 +181151,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4850,
+      "edges": 10968,
       "acyclic": false,
       "truncated": false
     }

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63",
+    "fingerprint": "e2a55e5e60e7ce2f2568f573d5d4ad30fb8436e4fd997068b46bae3b856573eb",
     "summary": {
-      "total": 4364,
+      "total": 4365,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4125,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4125
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4135
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4183,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1471,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af9c9dc68083b80d67954f82b49b5bfe331d5ad498953ba0108d4fe76a326d3d",
+    "fingerprint": "13f4b47879323d248e60ed31471a5a659b9406e40987257344b011e8cd7c0f90",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
+      "issue": 1471,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161083
+        "bytes": 161269
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130848,6 +130848,17 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5125",
+        "kind": "issue",
+        "identity": "I5125",
+        "title": "A /ui page names the live channel only to a caller on this machine, so the hosted IDE opens no socket the router refuses",
+        "description": "The /ui shell writes data-events (the live channel's path) only when the request comes from this machine. A caller on another host (a hosted deployment's router, a tailnet peer) gets the same page without it, so share/ui/ui.js opens no WebSocket there, logs no refused handshake and never says 'executions reconnecting'.",
+        "path": ".ai/repo/project/issues/I5125.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3370
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148409,7 +148420,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1471
     },
     {
       "name": "knowledge",

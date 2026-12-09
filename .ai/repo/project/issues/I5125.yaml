@@ -1,0 +1,34 @@
+id: I5125
+milestone: the-server-runs-on-an-async-stack
+title: "A /ui page names the live channel only to a caller on this machine, so the hosted IDE opens no socket the router refuses"
+slug: a-remote-page-opens-no-live-channel
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The /ui shell writes data-events (the live channel's path) only when the request comes from this machine. A caller on another host (a hosted deployment's router, a tailnet peer) gets the same page without it, so share/ui/ui.js opens no WebSocket there, logs no refused handshake and never says 'executions reconnecting'."
+why: "On 2026-12-10 a Playwright run against the hosted deployment (https://prismatic-majordomus.gigalixirapp.com, 1.5.0 at 207ceb4e) found every /ui screen that follows executions logging 'WebSocket connection to wss://prismatic-majordomus.gigalixirapp.com/events failed: Unexpected response code: 403' and the line beside the read time saying 'executions reconnecting' for as long as the page stays open. The router refuses the live channel to every remote caller by design (ADR 0220 decision 4, I3842: 'the live channel answers only a caller on this machine'), but the shell names the channel on every page regardless, so the hosted IDE asks for a socket it can never have and tells the reader it is reconnecting."
+current_state: "Measured at df45c5240d2: apps/majordomus-cli/src/ui/shell.rs writes .attr(\"data-events\", crate::http::events::PATH) on every page; apps/majordomus-cli/src/http/router.rs refuses the upgrade with 403 when req.is_remote(); share/ui/ui.js followExecutions opens the socket whenever data-events is present."
+desired_state: "shell::Frame carries events: bool, which Ui::handle sets to !req.is_remote(); the shell writes data-events only when it is true. A remote caller's page has no data-events and the script, which already returns when the page names no channel, opens nothing; the minute's refresh still reads the screen again."
+scope:
+  - ".ai/repo/project/issues/I5125.yaml"
+  - "apps/majordomus-cli/src/ui/shell.rs"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+non_scope:
+  - "Whether a remote caller may follow executions at all: ADR 0220 decision 4 and I3842 stand"
+  - "The Cockpit's executions page, which names the channel in its live region (cockpit/pages.rs live_region) and has no request to read: a follow-up for the Cockpit's pages"
+  - "The axum stack's hub (I5063-I5067)"
+acceptance_criteria:
+  - "A /ui page requested without a peer address or from a loopback address names data-events=\"/events\""
+  - "A /ui page requested from another host (10.0.0.2, 100.92.246.32, ::ffff:192.168.1.7) names no data-events and still names its socket library"
+  - "After deploy, a Playwright run against the hosted deployment's /ui/idd sees no refused WebSocket and no 'executions reconnecting'"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::tests::the_live_channel_is_named_only_to_a_caller_who_may_open_it"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "the unit test above passing on this pull request"
+  - "a Playwright run of /ui/idd on the hosted deployment after it serves this commit"
+depends_on: []
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+created_at: 2026-12-10
+updated_at: 2026-12-10

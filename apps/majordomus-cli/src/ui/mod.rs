@@ -442,6 +442,8 @@ impl Ui {
                     },
                     moves_lib: self.cockpit_assets.url(MOVES_LIB),
                     socket_lib: self.cockpit_assets.url(SOCKET_LIB),
+                    // the channel is named only to a caller the router lets open it
+                    events: !req.is_remote(),
                     assets_present: self.assets.present(),
                     version: self.version,
                 },
@@ -556,6 +558,34 @@ mod tests {
     /// The graph library is named to the page only when the distribution holds it: a share
     /// directory without `vendor/cytoscape.min.js` serves pages that ask for nothing, so no
     /// 404 and no console error, and one that holds it names it with its digest (I2900).
+    #[test]
+    fn the_live_channel_is_named_only_to_a_caller_who_may_open_it() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ui = Ui::new(repo.context().expect("a context"), "0.0.0-test", None);
+        let page = |remote: Option<&str>| {
+            let req = Request::parse_target("GET", "/ui", Vec::new())
+                .with_remote(remote.map(|a| a.parse().expect("an address")));
+            let r = ui.handle(&req);
+            assert_eq!(r.status, 200);
+            r.body.text().into_owned()
+        };
+        let named = format!("data-events=\"{}\"", crate::http::events::PATH);
+
+        // on this machine the page names the channel, and the router admits the upgrade
+        for local in [None, Some("127.0.0.1"), Some("::1")] {
+            assert!(page(local).contains(&named), "{local:?}: the channel is not named");
+        }
+        // from another host (a hosted deployment's router, a tailnet peer) it names none, so
+        // the script opens no socket the router would refuse
+        for remote in ["10.0.0.2", "100.92.246.32", "::ffff:192.168.1.7"] {
+            let body = page(Some(remote));
+            assert!(!body.contains("data-events"), "{remote}: the channel is named: {body}");
+            // the rest of the page is the same page: its socket library is still there
+            assert!(body.contains("data-socket-lib=\""), "{remote}: {body}");
+        }
+    }
+
     #[test]
     fn the_graph_library_is_named_only_when_the_distribution_holds_it() {
         let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
