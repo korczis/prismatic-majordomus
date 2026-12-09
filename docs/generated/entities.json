@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "docs/generated/graph.json",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: docs/generated/graph.json and site/data/publication.toml; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.4.0",
+  "generator": "majordomus-cli 1.5.0",
   "kinds": [
     {
       "kind": "adr",
@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 170,
+      "count": 175,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 194,
+      "count": 195,
       "dir": "rules",
       "statuses": [
         "active"
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 170
+      "count": 175
     },
     {
       "kind": "application",
@@ -72,7 +72,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 251
+      "count": 252
     },
     {
       "kind": "command",
@@ -96,7 +96,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 44
+      "count": 46
     },
     {
       "kind": "deployment",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 363
+      "count": 364
     },
     {
       "kind": "domain",
@@ -168,7 +168,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 48
+      "count": 50
     },
     {
       "kind": "issue",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1411
+      "count": 1476
     },
     {
       "kind": "knowledge",
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 240
+      "count": 256
     },
     {
       "kind": "mesh-declaration",
@@ -200,7 +200,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 122
+      "count": 124
     },
     {
       "kind": "moment",
@@ -240,7 +240,7 @@
       "route": "/changelog/",
       "title": null,
       "reason": null,
-      "count": 46
+      "count": 47
     },
     {
       "kind": "rule",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 194
+      "count": 195
     },
     {
       "kind": "scope",
@@ -264,7 +264,7 @@
       "route": "/sessions/",
       "title": null,
       "reason": null,
-      "count": 95
+      "count": 96
     },
     {
       "kind": "skill",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 722
+      "count": 735
     },
     {
       "kind": "use-case",
@@ -361,6 +361,13 @@
           "label": "adr-0038",
           "kind": "adr",
           "route": "/adrs/adr-0038/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
           "external": false
         }
       ]
@@ -2133,6 +2140,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0212/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
+          "external": false
         }
       ]
     },
@@ -2301,6 +2315,13 @@
           "label": "adr-0216",
           "kind": "adr",
           "route": "/adrs/adr-0216/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
           "external": false
         }
       ]
@@ -4275,6 +4296,13 @@
           "label": "adr-0221",
           "kind": "adr",
           "route": "/adrs/adr-0221/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
           "external": false
         }
       ]
@@ -7649,6 +7677,20 @@
           "kind": "adr",
           "route": "/adrs/adr-0220/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
         }
       ]
     },
@@ -8562,6 +8604,13 @@
           "label": "adr-0216",
           "kind": "adr",
           "route": "/adrs/adr-0216/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
           "external": false
         }
       ]
@@ -9599,6 +9648,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0209/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0235",
+          "kind": "adr",
+          "route": "/adrs/adr-0235/",
+          "external": false
         }
       ]
     },
@@ -10131,6 +10187,13 @@
           "label": "adr-0197",
           "kind": "adr",
           "route": "/adrs/adr-0197/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
           "external": false
         }
       ]
@@ -12508,7 +12571,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12727,7 +12798,7 @@
       "slug": "adr-0202",
       "cockpit": "/cockpit/objects/adr/adr-0202",
       "title": "The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -12819,7 +12890,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12828,7 +12907,7 @@
       "slug": "adr-0203",
       "cockpit": "/cockpit/objects/adr/adr-0203",
       "title": "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -12892,7 +12971,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -12901,7 +12988,7 @@
       "slug": "adr-0204",
       "cockpit": "/cockpit/objects/adr/adr-0204",
       "title": "The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "mesh-runtime",
         "chatgpt-project"
@@ -12971,6 +13058,13 @@
           "label": "adr-0220",
           "kind": "adr",
           "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
           "external": false
         }
       ]
@@ -14651,7 +14745,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0247",
+          "kind": "adr",
+          "route": "/adrs/adr-0247/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -14843,6 +14945,13 @@
           "label": "adr-0199",
           "kind": "adr",
           "route": "/adrs/adr-0199/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
           "external": false
         }
       ]
@@ -15110,6 +15219,428 @@
           "label": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
           "kind": "test",
           "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0234",
+      "identity": "adr-0234",
+      "slug": "adr-0234",
+      "cockpit": "/cockpit/objects/adr/adr-0234",
+      "title": "An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "mesh-runtime",
+        "launcher"
+      ],
+      "source": ".ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/cli.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/tailscale.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0059",
+          "kind": "adr",
+          "route": "/adrs/adr-0059/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0199",
+          "kind": "adr",
+          "route": "/adrs/adr-0199/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0224",
+          "kind": "adr",
+          "route": "/adrs/adr-0224/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MCP.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "lib/rust_bin.sh",
+          "kind": "implementation",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "majordomus",
+          "kind": "mesh-declaration",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4654_an_enrolled_machine_binds_the_mesh_facing_interface.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0235",
+      "identity": "adr-0235",
+      "slug": "adr-0235",
+      "cockpit": "/cockpit/objects/adr/adr-0235",
+      "title": "A node follows the release only by consent, and hands its server over in order",
+      "status": "proposed",
+      "tags": [
+        "distribution",
+        "release",
+        "mesh",
+        "runtime"
+      ],
+      "source": ".ai/repo/adrs/0235-a-node-follows-the-release-by-consent-and-hands-over-in-order.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/release/follow.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0161",
+          "kind": "adr",
+          "route": "/adrs/adr-0161/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/DISTRIBUTION.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "safe-self-update",
+          "kind": "milestone",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/2720_self_update_wraps_the_installer.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/2721_a_node_follows_the_stable_release.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0246",
+      "identity": "adr-0246",
+      "slug": "adr-0246",
+      "cockpit": "/cockpit/objects/adr/adr-0246",
+      "title": "The mesh decides by consensus; the owner is asked only what no record allows",
+      "status": "accepted",
+      "tags": [
+        "mesh",
+        "governance",
+        "coordination"
+      ],
+      "source": ".ai/repo/adrs/0246-the-mesh-decides-by-consensus.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0167",
+          "kind": "adr",
+          "route": "/adrs/adr-0167/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.an-expedited-landing-is-the-owners-word@1",
+          "kind": "rule",
+          "route": "/rules/project-an-expedited-landing-is-the-owners-word-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "kind": "rule",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/5055_the_mesh_decides_by_consensus.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0247",
+      "identity": "adr-0247",
+      "slug": "adr-0247",
+      "cockpit": "/cockpit/objects/adr/adr-0247",
+      "title": "The server runs on tokio and axum, its routes derived from the registry and every live stream on one WebSocket hub, reached in small slices",
+      "status": "proposed",
+      "tags": [
+        "http",
+        "server",
+        "websocket",
+        "runtime",
+        "performance"
+      ],
+      "source": ".ai/repo/adrs/0247-the-server-runs-on-tokio-and-axum.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/events.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/router.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/server.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/ws.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "scripts/ci/crate-boundary",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0002",
+          "kind": "adr",
+          "route": "/adrs/adr-0002/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0032",
+          "kind": "adr",
+          "route": "/adrs/adr-0032/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0033",
+          "kind": "adr",
+          "route": "/adrs/adr-0033/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0142",
+          "kind": "adr",
+          "route": "/adrs/adr-0142/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-server-is-an-async-web-server-with-websockets-and-routes",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I2488",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5059",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-server-runs-on-an-async-stack",
+          "kind": "milestone",
+          "route": "/plan/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0251",
+      "identity": "adr-0251",
+      "slug": "adr-0251",
+      "cockpit": "/cockpit/objects/adr/adr-0251",
+      "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "mesh-runtime",
+        "browser"
+      ],
+      "source": ".ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0202",
+          "kind": "adr",
+          "route": "/adrs/adr-0202/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0203",
+          "kind": "adr",
+          "route": "/adrs/adr-0203/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0204",
+          "kind": "adr",
+          "route": "/adrs/adr-0204/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5097",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "owner-accepts-the-connectivity-decisions-2026-12-05",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "mesh-connectivity",
+          "kind": "milestone",
+          "route": "/plan/",
           "external": false
         }
       ],
@@ -16115,6 +16646,13 @@
           "label": "majordomus.session-records@1",
           "kind": "rule",
           "route": "/rules/majordomus-session-records-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -18479,6 +19017,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0226/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -18512,6 +19057,13 @@
           "label": "adr-0214",
           "kind": "adr",
           "route": "/adrs/adr-0214/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -18821,6 +19373,13 @@
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -18872,6 +19431,13 @@
           "external": false
         },
         {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
+          "external": false
+        },
+        {
           "edge": "depends_on",
           "label": "project.a-standing-approval-is-written-where-permissions-are-read@1",
           "kind": "rule",
@@ -18883,6 +19449,13 @@
           "label": "project.the-cooperation-model-is-the-owners-word@4",
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -20690,6 +21263,13 @@
           "kind": "rule",
           "route": "/rules/project-entry-converges-2/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -21806,6 +22386,13 @@
           "kind": "rule",
           "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
           "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
         }
       ]
     },
@@ -21872,6 +22459,13 @@
           "label": "project.mesh-cooperation-is-authenticated@2",
           "kind": "rule",
           "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -23409,7 +24003,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
@@ -23977,10 +24579,24 @@
           "external": false
         },
         {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
+          "external": false
+        },
+        {
           "edge": "depends_on",
           "label": "project.a-push-runs-what-ci-would-find-first@3",
           "kind": "rule",
           "route": "/rules/project-a-push-runs-what-ci-would-find-first-3/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-mesh-decides-by-consensus@1",
+          "kind": "rule",
+          "route": "/rules/project-the-mesh-decides-by-consensus-1/",
           "external": false
         }
       ]
@@ -24132,6 +24748,103 @@
           "label": "project.entry-converges@2",
           "kind": "rule",
           "route": "/rules/project-entry-converges-2/",
+          "external": false
+        }
+      ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.the-mesh-decides-by-consensus@1",
+      "identity": "project.the-mesh-decides-by-consensus@1",
+      "slug": "project-the-mesh-decides-by-consensus-1",
+      "cockpit": "/cockpit/objects/rule/project-the-mesh-decides-by-consensus-1",
+      "title": "The mesh carries out the owner's order and decides by consensus, never by asking the owner again",
+      "status": "active",
+      "tags": [
+        "process",
+        "mesh",
+        "governance",
+        "coordination"
+      ],
+      "source": ".ai/repo/rules/project/the-mesh-decides-by-consensus.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "majordomus.externalise-decisions@1",
+          "kind": "rule",
+          "route": "/rules/majordomus-externalise-decisions-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-session-joins-the-cluster-before-it-works@1",
+          "kind": "rule",
+          "route": "/rules/project-a-session-joins-the-cluster-before-it-works-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-standing-approval-is-written-where-permissions-are-read@1",
+          "kind": "rule",
+          "route": "/rules/project-a-standing-approval-is-written-where-permissions-are-read-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.an-exclusive-claim-lives-by-its-holders-progress@1",
+          "kind": "rule",
+          "route": "/rules/project-an-exclusive-claim-lives-by-its-holders-progress-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.an-expedited-landing-is-the-owners-word@1",
+          "kind": "rule",
+          "route": "/rules/project-an-expedited-landing-is-the-owners-word-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.every-wait-is-bounded@2",
+          "kind": "rule",
+          "route": "/rules/project-every-wait-is-bounded-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.mesh-cooperation-is-authenticated@2",
+          "kind": "rule",
+          "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.mesh-is-observation-not-authority@1",
+          "kind": "rule",
+          "route": "/rules/project-mesh-is-observation-not-authority-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.review-is-recorded-not-claimed@1",
+          "kind": "rule",
+          "route": "/rules/project-review-is-recorded-not-claimed-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "kind": "rule",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "external": false
+        }
+      ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0246",
+          "kind": "adr",
+          "route": "/adrs/adr-0246/",
           "external": false
         }
       ]

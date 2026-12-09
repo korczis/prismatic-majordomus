@@ -171,7 +171,10 @@ MJ_RUST_CRATE_INPUTS='apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md si
 # executable for its build would load a whole index (1.5 s) to read one string. In order:
 #   MAJORDOMUS_BIN_COMMIT     when the executable is the one MAJORDOMUS_BIN names
 #   .../majordomus-master-bin/<sha>/...   the shared cache of master builds names its commit
-#   RELEASE.json              the stamp scripts/release-package writes at the root of a
+#   <checkout>/apps/majordomus-cli/target/<profile>/majordomus   a checkout's own build, when it
+#                             is no launcher, not older than its sources, and its crate holds
+#                             nothing uncommitted or untracked: that checkout's HEAD (I5076)
+#   RELEASE.json             the stamp scripts/release-package writes at the root of a
 #                             distribution: beside the executable's bin/, or beside the bin/ of
 #                             the version an installer's launcher execs
 # Prints nothing and fails (1) when none of them names it.
@@ -182,6 +185,22 @@ mj_rust_built_commit() {
   fi
   case "$mj_bc_exe" in */majordomus-master-bin/*/*)
     mj_bc_sha="${mj_bc_exe#*/majordomus-master-bin/}"; printf '%s\n' "${mj_bc_sha%%/*}"; return 0 ;;
+  esac
+  # A checkout's own build output is judged as mj_rust_sibling judges a worktree's. Borrowing
+  # one through MAJORDOMUS_BIN without MAJORDOMUS_BIN_COMMIT used to read as "unknown", and a
+  # derive then built in its place, below the disk floor (two sessions on 2026-12-05).
+  # mj_rust_stale trusts any MAJORDOMUS_BIN, so it is asked in a subshell without it.
+  case "$mj_bc_exe" in */apps/majordomus-cli/target/*/majordomus)
+    mj_bc_co="${mj_bc_exe%%/apps/majordomus-cli/target/*}"
+    # shellcheck disable=SC2086 # the inputs are one space-separated list of literal paths
+    if git -C "$mj_bc_co" rev-parse -q --verify HEAD >/dev/null 2>&1 \
+        && ! mj_rust_is_launcher "$mj_bc_exe" \
+        && ! ( unset MAJORDOMUS_BIN; mj_rust_stale "$mj_bc_co" "$mj_bc_exe" ) \
+        && git -C "$mj_bc_co" diff --quiet HEAD -- $MJ_RUST_CRATE_INPUTS 2>/dev/null \
+        && [ -z "$(git -C "$mj_bc_co" ls-files --others --exclude-standard -- \
+          $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
+      git -C "$mj_bc_co" rev-parse HEAD; return 0
+    fi ;;
   esac
   mj_bc_target="$mj_bc_exe"
   # the installer's launcher is a two-line script that execs the version's bin/majordomus;
@@ -290,7 +309,45 @@ EOF_WT
   return "$mj_sb_found"
 }
 
-# mj_rust_resolve <tool-root> [<prefix>]
+# mj_rust_mesh_read <repository-root> <command words...>
+#
+# Is this command a read of the mesh? True (0) when its first word is `mesh` and the tree's
+# registry projection (docs/generated/registry.json) declares the capability its next words
+# name — `mesh peers` is `mesh.peers`, `mesh build-cache env` is `mesh.build_cache.env` — as a
+# `query`. The answer is read from the projection, never listed here
+# (project.commands-are-projections); a command the projection does not name, a `command`
+# capability (claim, release, verify, enrol, firewall apply, ...), or words after a global
+# option are not reads, which is the direction that refuses.
+#
+# Why a read may be answered by a release of another generation (ADR 0234): it asks the
+# running runtime and the network for what they hold, signs nothing and writes nothing, and
+# the mesh's wire protocol is versioned on its own (a reader of another protocol says so).
+# Nothing it prints is a verdict about this tree's code, which is what ADR 0224 guards.
+mj_rust_mesh_read() {
+  mj_mr_root="$1"; shift
+  [ "${1:-}" = mesh ] || return 1
+  mj_mr_reg="$mj_mr_root/docs/generated/registry.json"
+  [ -f "$mj_mr_reg" ] || return 1
+  mj_mr_id="mesh"
+  shift
+  for mj_mr_w in "${1:-}" "${2:-}"; do
+    case "$mj_mr_w" in ''|-*) break ;; *[!a-z0-9-]*) return 1 ;; esac
+    mj_mr_id="$mj_mr_id.$(printf '%s' "$mj_mr_w" | tr '-' '_')"
+    # the longest name the registry declares wins: `mesh firewall apply` is a command even
+    # though `mesh firewall` is a query
+    mj_mr_kind="$(awk -v want="$mj_mr_id" '
+      /^      "id": "/ { id = $0; sub(/^      "id": "/, "", id); sub(/",?$/, "", id); next }
+      /^      "kind": "/ && id == want { k = $0; sub(/^      "kind": "/, "", k); sub(/",?$/, "", k); print k; exit }
+    ' "$mj_mr_reg")"
+    [ -n "$mj_mr_kind" ] && mj_mr_found="$mj_mr_kind"
+  done
+  [ "${mj_mr_found:-}" = query ]
+  mj_mr_rc=$?
+  unset mj_mr_found mj_mr_kind
+  return "$mj_mr_rc"
+}
+
+# mj_rust_resolve <tool-root> [<prefix>] [<command words...>]
 #
 # The executable a command of this tree runs, never built (ADR 0224). Prints its path on
 # stdout and returns 0, or says why there is none on stderr and returns 12:
@@ -304,9 +361,15 @@ EOF_WT
 #      not used. Nothing here starts cargo, whoever asks: a gate, a hook, a provider hook,
 #      `mcp`, an entry path or a person.
 #
+#   3b. for a read of the mesh (mj_rust_mesh_read), when the command words are given and
+#      neither of the above answered: the installed release of another generation, saying so
+#      on stderr (ADR 0234). A session in a checkout with no build can still see the mesh;
+#      everything else is still refused.
+#
 # The prefix is the caller's own (`majordomus-cli: `, a test harness's four spaces).
 mj_rust_resolve() {
   mj_rv_root="$1"; mj_rv_p="${2:-majordomus-cli: }"
+  [ $# -ge 2 ] && shift 2 || shift $#
   mj_rv_bin="$(mj_rust_bin "$mj_rv_root")"
   if [ -n "${MAJORDOMUS_BIN:-}" ]; then
     [ -x "$mj_rv_bin" ] || { mj_rust_bin_missing "$mj_rv_root" "$mj_rv_bin" "$mj_rv_p"; return 12; }
@@ -338,6 +401,11 @@ mj_rust_resolve() {
     printf '%s%s is %s; answering through %s, built in the worktree %s, whose checked-out crate this tree carries unchanged\n' \
       "$mj_rv_p" "$mj_rv_bin" "$mj_rv_state" "$mj_rv_sib" "$mj_rv_sib_wt" >&2
     printf '%s\n' "$mj_rv_sib"; return 0
+  fi
+  if [ -n "${mj_rv_inst:-}" ] && [ -n "$mj_rv_release" ] && mj_rust_mesh_read "$mj_rv_root" "$@"; then
+    printf '%s%s is %s, and %s; this is a read of the mesh, which asks the running runtime, signs nothing and writes nothing, so that release answers it (ADR 0234); every other command still needs: just build\n' \
+      "$mj_rv_p" "$mj_rv_bin" "$mj_rv_state" "$mj_rv_release" >&2
+    printf '%s\n' "$mj_rv_inst"; return 0
   fi
   {
     printf '%s%s is %s, and no ordinary command builds it (ADR 0224)\n' "$mj_rv_p" "$mj_rv_bin" "$mj_rv_state"
@@ -1970,6 +2038,8 @@ mj_build_cache_start() {
   [ "${MAJORDOMUS_BUILD_CACHE:-}" = off ] && return 0
   command -v sccache >/dev/null 2>&1 || return 0
   [ -z "${RUSTC_WRAPPER+x}" ] && [ -z "${RUSTC_WORKSPACE_WRAPPER+x}" ] || return 0
+  # majordomus-rust-bin-direct: inside a build, which exists to replace the tree's executable;
+  # the previous build only names the cache store, so its staleness is expected here
   mj_bc_bin="$(mj_rust_bin "$1" 2>/dev/null || true)"
   if [ ! -x "$mj_bc_bin" ]; then
     printf 'majordomus: build cache: local-only: no majordomus executable yet (a cold node builds as before)\n' >&2
@@ -2133,7 +2203,7 @@ mj_cargo_bounded() {
 # where they coincide; the shell tool passes "$MJ_ROOT" "$MJ_HOME".
 mj_rust_reasoning_report() {
   mj_rr_root="$1"
-  mj_rr_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_rr_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_rr_bin=""
   [ -x "$mj_rr_bin" ] || return 0
   [ -d "$mj_rr_root/.ai/local/state/reasoning" ] || return 0
   mj_rr_share="$(mj_rust_share "$mj_rr_root")"
@@ -2159,7 +2229,7 @@ mj_rust_reasoning_report() {
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
-  mj_mb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
   mj_mb_out="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
@@ -2175,7 +2245,7 @@ mj_rust_monitor_brief() {
 
 mj_rust_prs_brief() {
   mj_pb_root="$1"
-  mj_pb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_pb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_pb_bin=""
   [ -x "$mj_pb_bin" ] || return 0
   mj_pb_share="$(mj_rust_share "${2:-$1}")"
   ( [ -z "$mj_pb_share" ] || export MAJORDOMUS_SHARE="$mj_pb_share"

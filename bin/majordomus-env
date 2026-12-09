@@ -23,6 +23,9 @@ root="$(unset CDPATH; cd -- "$here/.." && pwd)"
 # shellcheck source=../lib/rust_bin.sh
 . "$root/lib/rust_bin.sh"
 
+# majordomus-rust-bin-direct: runs on every cd, so it reports the state of the tree's own
+# executable (missing, stale) without a process; it execs only `env`, under
+# MAJORDOMUS_RUNTIME=off when stale, and a command run afterwards resolves (ADR 0224)
 bin="$(mj_rust_bin "$root")"
 share="$(mj_rust_share "$root")"
 if [ -n "$share" ]; then

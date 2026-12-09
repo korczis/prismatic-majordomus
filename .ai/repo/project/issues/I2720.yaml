@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "Give every installation one typed command that reports and applies an upgrade to the stable release by running the published install.sh with --version and the installation's own prefix, so the download, verification and swap exist once."
 why: "ADR 0161 (owner decision of 2026-10-14) makes a mesh node follow the published release. docs/DISTRIBUTION.md left open whether a self-update reimplements the installer in Rust or re-runs it; ADR 0161 decides it re-runs it, because the installer's digest and size check and its atomic launcher rename are the tested risky part (case 85)."
-current_state: "There is no self-update command; a person reruns install.sh with --version on each machine."
+current_state: "self update --check and --apply exist (case 2720); --check also reports the follower of ADR 0235 and its last round."
 desired_state: "A capability self.update with --check (current version, the stable pointer's version, whether an upgrade applies, forward-only and stable-only verdict) and --apply (runs the installer the installation's share/distribution.yaml names, with --version <tag> and the installation's prefix, and reports the installed version read back from the new launcher). It refuses a downgrade, a pre-release and a version the metadata does not list."
 scope:
   - "apps/majordomus-cli/src/capability/builtin"
@@ -31,4 +31,25 @@ evidence_required:
   - "self_update_wraps_installer_test"
   - "self_update_refuses_downgrade_test"
 created_at: 2026-10-14
-updated_at: 2026-10-14
+updated_at: 2026-12-05T02:41:41Z
+started_at: 2026-12-05T02:39:35Z
+started_event: sha256:8b5febc4f723a74f0ef45de2debd5b037d368eae19334e51389cee2a20323377
+verified_at: 2026-12-05T02:41:08Z
+verified_event: sha256:e63f71587e6254c98b0529b8d25eca380111c9266eb0cc6e5631a6acf71b0c73
+completed_at: 2026-12-05T02:41:41Z
+completed_event: sha256:080f7df0dce720b16c4b0354935f5105f14a746898bfd14cd2c6dfe07d343cca
+evidence:
+  - covers: "self_update_wraps_installer_test"
+    type: ci
+    command: "MJ_TEST_JOBS=4 bash test/run.sh 85_installer 2720_self_update_wraps_the_installer; same case 2720 (downgrade, pre-release and unlisted version each refused with exit 10 and their reason, installation unchanged, per the case header)"
+    result: "validate run 47286602327: suite-shard (1) job 144886175390 ok 2720_self_update_wraps_the_installer (139 s); suite-shard (4) job 144886175463 ok 85_installer; case 2720 also ok in runs 47120281314 and 47113579011; ok in run 47286602327 suite-shard (1) job 144886175390"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:40:20Z
+  - covers: "self_update_refuses_downgrade_test"
+    type: ci
+    command: "MJ_TEST_JOBS=4 bash test/run.sh 85_installer 2720_self_update_wraps_the_installer; same case 2720 (downgrade, pre-release and unlisted version each refused with exit 10 and their reason, installation unchanged, per the case header)"
+    result: "validate run 47286602327: suite-shard (1) job 144886175390 ok 2720_self_update_wraps_the_installer (139 s); suite-shard (4) job 144886175463 ok 85_installer; case 2720 also ok in runs 47120281314 and 47113579011; ok in run 47286602327 suite-shard (1) job 144886175390"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:40:43Z

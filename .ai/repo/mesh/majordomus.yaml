@@ -20,8 +20,8 @@
 #
 # The rendezvous endpoints are the hubs: servers of this repository on the owner's jetson
 # and lundra, listening beyond loopback on port 8791, each listed by its LAN and its
-# tailnet address, and on the owner's two MacBook Pros, each listed by its tailnet address
-# alone — the hubs the Macs reach when jetson and lundra are off. A Mac's LAN address is
+# tailnet address, and on the owner's two MacBook Pros and rpi4, each listed by its tailnet
+# address alone — the hubs the Macs reach when jetson and lundra are off. A Mac's LAN address is
 # leased by DHCP and moves (641bdb94 was declared at .93 and is now at .91); its tailnet
 # address does not. Multicast cannot cross the tailnet, and the macOS firewall drops it
 # inbound, which is why the hubs exist. Every server registers with every hub it can
@@ -37,6 +37,27 @@
 # commands that admit them, `sudo majordomus mesh firewall apply` admits them, and the
 # doctor's `firewall` check fails on a machine whose firewall observably drops them
 # (docs/MESH.md, "The host firewall"). Nothing here configures a firewall; it is read.
+#
+# Self-update (ADR 0161, ADR 0235): every enrolled node's server checks the stable release
+# every five minutes and applies a newer one to an installed executable, never to a build in
+# a checkout and never over uncommitted changes, then hands its sessions to the new version
+# in order. The section that configures it is deliberately not written below yet: an
+# executable older than the one that knows `self_update` refuses the key and would close
+# that node's mesh, so until every node runs it the defaults hold, which are exactly
+#
+#   self_update:
+#     follow: stable              # stable | pinned | off
+#     check_interval_seconds: 300
+#     dirty: defer                # defer | apply
+#
+# and the line is uncommented once `majordomus mesh peers` shows every runtime on it.
+#
+# The hosted hub (ADR 0220, I3827) is the one public endpoint: the Gigalixir application
+# prismatic-majordomus, reached over https only, its key held there as the secret
+# MAJORDOMUS_MESH_NODE_SEED and listed below by the owner's decision of 2026-12-01
+# (.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md). It is a path
+# from anywhere, never a dependency: a node that cannot reach it backs off and keeps every
+# other path, and a working tree that wants no public rendezvous narrows it out.
 schema: mesh/v1
 kind: mesh-declaration
 id: majordomus
@@ -61,6 +82,10 @@ rendezvous:
     - http://100.120.245.51:8791
     # the owner's second MacBook Pro (5d81b5c9): tailnet
     - http://100.108.237.68:8791
+    # rpi4, the owner's Raspberry Pi 4 (9bf817d5): tailnet (its LAN address is a DHCP lease)
+    - http://100.122.140.61:8791
+    # the hosted hub (Gigalixir prismatic-majordomus, ADR 0220): public, https only
+    - https://prismatic-majordomus.gigalixirapp.com
   interval_seconds: 30
 trust:
   policy: deny_unknown
@@ -75,3 +100,7 @@ trust:
     - f945cae627707f2df99d292285414e40635e2baa5ae3b1a5243ab854334fe6e9
     # 25c9758f — lundra (hub)
     - 7cf4caea612d67ac8b75ea090acd8a9d1c0051d53aac3fcfd18ee59ca8aedf4c
+    # 9bf817d5 — rpi4, the owner's Raspberry Pi 4 (Linux aarch64, hub; owner's order 2026-12-04)
+    - d4b457524f3a53df3ed708730f67bcab621b58d13e3ea9364c31e0a6abecadb2
+    # the hosted hub (Gigalixir prismatic-majordomus; seed in MAJORDOMUS_MESH_NODE_SEED)
+    - 99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e
