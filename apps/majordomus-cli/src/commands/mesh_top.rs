@@ -585,17 +585,26 @@ fn pause_here(term: &mut Terminal<CrosstermBackend<std::io::Stdout>>) {
 /// group the kernel discards a SIGTSTP and this returns at once, where a SIGSTOP would stop
 /// the page with nobody left to continue it.
 fn stop_as_ctrl_z() {
+    raise_by_default(libc::SIGTSTP);
+}
+
+/// Send `sig` to this process group under its default action, and restore the handler that
+/// was installed once that returns. False, and nothing sent, when no default action can be
+/// installed for `sig`.
+fn raise_by_default(sig: libc::c_int) -> bool {
     // SAFETY: both sigaction structs are owned by this frame; the handler signal-hook
     // installed is restored exactly as it was, flags included, once the group continues.
     unsafe {
         let mut old: libc::sigaction = std::mem::zeroed();
         let mut dfl: libc::sigaction = std::mem::zeroed();
         dfl.sa_sigaction = libc::SIG_DFL;
-        if libc::sigaction(libc::SIGTSTP, &dfl, &mut old) == 0 {
-            libc::kill(0, libc::SIGTSTP);
-            libc::sigaction(libc::SIGTSTP, &old, std::ptr::null_mut());
+        if libc::sigaction(sig, &dfl, &mut old) != 0 {
+            return false;
         }
+        libc::kill(0, sig);
+        libc::sigaction(sig, &old, std::ptr::null_mut());
     }
+    true
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -672,6 +681,12 @@ fn follow(cfg: &Config, control: &(Mutex<Control>, Condvar), backlog: Duration, 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_signal_without_a_default_action_is_never_sent() {
+        // 0 is no signal: sigaction refuses it, so nothing is sent to the group
+        assert!(!raise_by_default(0));
+    }
 
     #[test]
     fn a_frame_is_its_size_before_and_after_the_first_collection() {

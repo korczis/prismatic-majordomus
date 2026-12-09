@@ -875,6 +875,8 @@ mod tests {
             ]
         );
         assert!(mcp_servers("").is_empty());
+        // a blank line names no process
+        assert!(mcp_servers("\n   \n").is_empty());
     }
 
     #[test]

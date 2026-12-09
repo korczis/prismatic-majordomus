@@ -813,7 +813,8 @@ fn the_watching_page_answers_every_key_and_signal_and_gives_the_terminal_back() 
         press("s");
         wait_on_screen(&buf, &format!("sort {sort}"), 10);
     }
-    for k in ["x", "c", "c", "r"] {
+    // a new screen with colours off and on: it fades in only where a fade can be shown
+    for k in ["x", "c", "\t", "c", "\t", "r"] {
         press(k);
     }
     press("p");
@@ -994,6 +995,12 @@ fn without_a_terminal_the_page_redraws_until_terminated_and_says_why_it_cannot_c
             }
         });
         let shown = within(60, || strip(&text(&buf)).contains(want));
+        if replay.is_some() {
+            // a frame that does not change is printed once, however many times it is drawn
+            std::thread::sleep(Duration::from_millis(1500));
+            let page = strip(&text(&buf));
+            assert_eq!(page.matches(want).count(), 1, "{page}");
+        }
         unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
         assert!(exit_within(&mut child, 20).success());
         assert!(shown, "{want} is missing:\n{}", strip(&text(&buf)));

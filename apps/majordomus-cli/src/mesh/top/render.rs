@@ -783,6 +783,68 @@ mod tests {
     }
 
     #[test]
+    fn a_screen_whose_worst_finding_is_a_warning_has_a_warning_badge() {
+        use super::super::model::Alert;
+        let m = Overview {
+            alerts: vec![Alert {
+                severity: Severity::Warning,
+                text: "disk alpha 91% used".into(),
+            }],
+            ..Overview::default()
+        };
+        let theme = Theme::new(Depth::Ansi16);
+        let p = Page {
+            tabs: true,
+            ..Page::default()
+        };
+        let buf = page(&m, &p, &theme, 120, 30);
+        let warn = theme.style(Role::Warn, true).fg;
+        assert!(warn.is_some());
+        assert!(
+            (0..120).any(|x| Some(buf[(x, 4)].fg) == warn),
+            "{}",
+            plain(&buf)[4]
+        );
+    }
+
+    #[test]
+    fn a_column_of_no_boxes_draws_nothing() {
+        let (m, view, theme) = (overview(), View::default(), Theme::new(Depth::None));
+        let cx = Cx {
+            m: &m,
+            view: &view,
+            theme: &theme,
+        };
+        let mut buf = Buffer::empty(Rect::new(0, 0, 20, 5));
+        vstack(&cx, &[], buf.area, &mut buf);
+        assert!(plain(&buf).iter().all(|l| l.trim().is_empty()));
+    }
+
+    #[test]
+    fn a_background_and_reverse_video_are_in_the_escapes() {
+        let mut buf = Buffer::empty(Rect::new(0, 0, 2, 1));
+        buf[(0, 0)].set_style(
+            Style::default()
+                .bg(Color::Blue)
+                .add_modifier(Modifier::REVERSED),
+        );
+        let line = &ansi(&buf)[0];
+        assert!(line.contains("\x1b[7;44m"), "{line:?}");
+        assert_eq!(strip(line), "  ");
+    }
+
+    #[test]
+    fn a_grid_too_short_for_its_third_row_leaves_it_out() {
+        let m = overview();
+        let grid_of = |h| text(&m, &Page::default(), 187, h).join("\n");
+        // a body of 28 rows is a grid; rows A and B leave fewer than three for row C
+        let short = grid_of(32);
+        assert!(short.contains("[7] ") && !short.contains("[8] "), "{short}");
+        let tall = grid_of(34);
+        assert!(tall.contains("[7] ") && tall.contains("[8] "), "{tall}");
+    }
+
+    #[test]
     fn a_click_finds_its_tab() {
         let m = overview();
         assert_eq!(tab_at(&m, 0), Some(0));

@@ -264,14 +264,17 @@ pub const KEYMAP: [KeySpec; 10] = [
 
 /// The zoom keys as one word: the digits as a range, the letters one by one.
 fn zoom_keys() -> String {
-    let digits: Vec<char> = PANELS
+    let keys: Vec<char> = PANELS.iter().map(|p| p.key).collect();
+    keys_word(&keys)
+}
+
+/// `keys` as one word: the digits but 0 as a range, `/0` when 0 is one of them, then the
+/// letters one by one.
+fn keys_word(keys: &[char]) -> String {
+    let digits: Vec<char> = keys.iter().copied().filter(char::is_ascii_digit).collect();
+    let letters: Vec<String> = keys
         .iter()
-        .map(|p| p.key)
-        .filter(char::is_ascii_digit)
-        .collect();
-    let letters: Vec<String> = PANELS
-        .iter()
-        .map(|p| p.key)
+        .copied()
         .filter(|k| !k.is_ascii_digit())
         .map(String::from)
         .collect();
@@ -382,6 +385,9 @@ mod tests {
             assert!(h.iter().any(|l| l.starts_with(k.keys)), "{}", k.keys);
         }
         assert!(h.iter().any(|l| l.contains("Overview · Machines")));
+        // without a 0 the range stands alone; 0 alone is only `/0`
+        assert_eq!(keys_word(&['1', '2', '3', 'k']), "1-3 k");
+        assert_eq!(keys_word(&['0', 'a']), "/0 a");
     }
 
     #[test]
