@@ -179,6 +179,18 @@ change frame never shows the blackboard from before it. Its state line says live
 reconnecting or closed, and while the channel is not live the UI's minute refresh reads it
 instead. The UI's published snapshot withholds it (`docs/MAJORDOMUS_UI.md`).
 
+On `/ui/peers` an operator acts on what waits, through the capability that owns each record
+(I2999). An open review is answered through `mesh.review.answer` and an untaken handover taken
+through `mesh.handover.consume`. A claim of this runtime's current run is released through
+`mesh.release`, which refuses any other claim as `not_own`. Each is a form that `share/ui/ui.js`
+posts to the capability's own HTTP route, naming the record. It is offered only where the
+capability's execution policy admits the reader, so a reader on another host is told why
+instead (ADR 0126). A refusal is shown with the capability's reason. An accepted action changes
+nothing on the page: the row stays, marked waiting, until the next frame's reading no longer
+holds the record. `test/cases/5076_blackboard_actions_go_through_capabilities.sh` proves it in a
+real browser, with the frames held back. How the page does it is in `docs/MAJORDOMUS_UI.md`,
+"Acting on the blackboard".
+
 `/cockpit/peers` renders the same answer, asked as the channel's followers ask it (every
 checkout, no signals). It shows every worker with where it was found, whether it is here, its
 client, its intent and its claims, then the claims that meet, what waits, the typed relations,
@@ -220,10 +232,7 @@ These are planned and are not built. The first is planned in milestone
 - the blackboard's public-safe published snapshot, and with it `/ui/peers` on the published
   site (I2984);
 - the Observatory's cooperation scene drawn from the blackboard's workers, conflicts, reviews
-  and handovers instead of its own join of `mesh.state` (I2985);
-- acting from `/ui/peers` on what waits: answering a review, taking a handover, releasing
-  one's own claim, each through its capability and shown only when the blackboard shows it
-  (I2999).
+  and handovers instead of its own join of `mesh.state` (I2985).
 
 Until they exist, nothing on this page claims them.
 

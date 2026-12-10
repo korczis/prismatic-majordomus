@@ -70,7 +70,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | PR Drain | `/ui/prs` | `plan.issues` (one issue, `?issue=`); `integration.queue` (one count per lane it counted) and `integration.events` on its own route (`/ui/panels/drain`), narrowed by `?disposition=`, `?lane=` and `?q=`, one pull request (`?pr=`) in the inspector with what the executor did to it, the lane's recent activity, and its merges per day over the fortnight the trail ends on |
 | Capabilities | `/ui/capabilities` | `repository.info`, `capabilities.list` by kind; one capability (`?id=`) from `capabilities.describe` |
 | Mesh | `/ui/mesh` | `mesh.peers`, `mesh.events`, `mesh.state` (live claims); one machine (`?node=`) in the inspector, and who holds each seat of [rule `project.the-cooperation-model-is-the-owners-word`](../.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md) read from the claims |
-| Peers | `/ui/peers` | `blackboard.snapshot`, read through the live channel's shared read: every worker of every board and linked machine with its intent and claims, the claims that meet, the reviews and handovers that wait, the typed relations and every source; read again when the channel says the blackboard changed ([Followed live](#followed-live)) |
+| Peers | `/ui/peers` | `blackboard.snapshot`, read through the live channel's shared read: every worker of every board and linked machine with its intent and claims, the claims that meet, the reviews and handovers that wait, the typed relations and every source; read again when the channel says the blackboard changed ([Followed live](#followed-live)). A review is answered, a handover taken and a claim of this runtime's current run released from it, each through its capability ([Acting on the blackboard](#acting-on-the-blackboard)) |
 | CI/CD & Releases | `/ui/delivery` | `distribution.releases`, `release.version`, `release.currency` (whether the work landed since the last release is released: current, owed or overdue, how many commits wait and since when, the release it is measured from and the version required next), `deploy.list`, `gates.model`, `integration.timings` (each check's median, 90th percentile and longest run, and the open heads that waited longest, each leading to its pull request) |
 | Deployments | `/ui/deployments` | `deploy.list` (what the layer declares); `deploy.observed` (what the forge recorded: where each environment stands, every deployment to every environment — GitHub Pages among them — and every release, each commit, ref, environment, run and release a link); `delivery.report` on its own route |
 | Trends | `/ui/trends` | `delivery.trends`: the series `scripts/pages trends` wrote to `site/data/trends.json` (schema `trends/v1`, never committed, never derived), read from the checkout when the screen is asked. Coverage as percentage lines (lines, functions, regions: covered over total) and wall and queued minutes per run as inline SVG, the slowest job medians in a table and every run's figures as text. A run that measured no coverage is a gap in the line, never zero. A checkout with no such file, or a file of another schema, answers `no trends recorded in this checkout: the series is written by the pages publication`; the screen writes nothing |
@@ -324,6 +324,33 @@ refresh runs as on every other screen.
 `/ui/peers` is the first such screen. The published snapshot withholds it (I2984): it names
 every worker's intent, worktree and machine as they are now.
 
+### Acting on the blackboard
+
+`/ui/peers` puts the actions the blackboard's records already have beside the records (I2999).
+An open review carries the form of `mesh.review.answer` (a verdict and a note), an untaken
+handover the form of `mesh.handover.consume`, and a claim of this runtime's current run the
+form of `mesh.release`, the only claims that capability lets go of. Each form names the
+capability (`data-mj-act`), its route, the input field that names the record and the record.
+`ui.js` posts it as JSON to the capability's own route, through the Cockpit's JSON client
+(`api.js`). What the server sends back is what any HTTP client gets. The page has no session of
+its own, so the operator names the session to answer or take as once, above the table.
+
+Everything about an action is read from `capabilities.describe`: the route, the title, and the
+execution policy. The policy decides whether this reader is offered the action
+(`ExecutionPolicy::admits_remote`, the router's own test) and whether the page asks before it
+runs (`needs_confirmation`). A reader on another host is offered no form, and each panel says
+why in the words the route would answer (ADR 0126). Buttons are rendered disabled and enabled by
+the script, so a page without it offers nothing it cannot do.
+
+A refusal is shown with the capability's own code and reason, and the row stays. An answer the
+capability accepted changes nothing on the page. The form says it waits, and the row leaves
+only when a reading of the screen no longer holds the record, which the blackboard's next frame
+brings. The line marked `data-mj-acted` then says it is done. Nothing is decided on a timer.
+What an operator typed in a form survives the screen being read again on every frame.
+`test/cases/5076_blackboard_actions_go_through_capabilities.sh` proves it in a real browser at
+desktop and phone width. It holds the frames back to show that the row waits for the blackboard,
+then reads the page from another host and finds no action offered.
+
 ## Relationship graphs
 
 A relationship the source records is drawn as a graph: the dependencies between
@@ -452,7 +479,8 @@ time, naming the event. A recording is a moment; it is replaced by capturing aga
 
 Every screen is complete HTML, and the menu of a narrow screen opens with a checkbox and its
 label. `share/ui/ui.js` is the only script of the UI's own: it pulls in slow panels, refreshes
-the screen, draws graphs, loads `live.js` on a screen that follows the live channel, reveals
+the screen, draws graphs, loads `live.js` on a screen that follows the live channel, wires the
+actions `/ui/peers` offers ([Acting on the blackboard](#acting-on-the-blackboard)), reveals
 the bar's search button and keeps the sidebar beneath the bar. The bar's menus and theme toggle run on the site's own two scripts. The one inline script is the theme
 statement the policy allows by its digest, the same one the Cockpit ships. A served test
 asserts that the UI and the Cockpit carry one identical policy.
