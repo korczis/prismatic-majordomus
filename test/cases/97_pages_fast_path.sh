@@ -111,9 +111,17 @@ awk '/^permissions:/{f=1; next} /^[a-z]/{f=0} f && /^  [a-z]/' "$W" | sed 's/^  
 # CI recorded for the commit it shows, that evidence is an artifact of a validate.yml run, and
 # downloading another run's artifact is read access to Actions. Without it the evidence section
 # can only ever say "unavailable", which is honest and says nothing.
+#
+# `pages: write` and `id-token: write` replaced `pages: read` on 2026-12-10 (I2660): once the
+# repository's Pages setting is `workflow`, the deploy job serves the site itself through
+# actions/deploy-pages, which deploys with the run's OIDC token and a write to Pages. That
+# removes GitHub's own "pages build and deployment", a second workflow on a hosted runner that
+# kept the site on df45c52 for more than three hours that day. `pages: write` still reads the
+# build status the legacy setting needs.
 [ "$(cat perms.txt)" = "actions: read
 contents: write
-pages: read" ] || { echo "    pages.yml asks for more than the gh-pages push, GitHub's own build of it and the CI evidence it publishes need:"; cat perms.txt; exit 1; }
+id-token: write
+pages: write" ] || { echo "    pages.yml asks for more than the gh-pages push, the deployment of that tree, GitHub's own build of it and the CI evidence it publishes need:"; cat perms.txt; exit 1; }
 
 # 5. the heavy gates are not on the publication path, and are still somewhere. Only what the
 #    jobs execute counts: the trigger paths name scripts/site-probe as an input that can change

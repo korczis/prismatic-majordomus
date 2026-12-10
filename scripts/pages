@@ -29,6 +29,11 @@
 #                                         GitHub's own "pages build and deployment" of that commit:
 #                                         0 built, 10 errored, 12 not determinable (no gh, no token,
 #                                         or GitHub has not built it yet)
+#   scripts/pages source [--repo SLUG]    where GitHub Pages publishes from (I2660): prints
+#                                         `workflow` (the deploy job's own artifact, through
+#                                         actions/deploy-pages) or `legacy` (GitHub's own build
+#                                         of the gh-pages branch). 0 read, 12 unreadable (no
+#                                         gh, no token, no pages:read), printing `unknown`
 #   scripts/pages rebuild [--branch B] [--commit SHA]
 #                                         ask GitHub to build that commit of the branch again,
 #                                         when its build errored and nothing is building, or
@@ -1569,6 +1574,33 @@ ui_pages() {
 # Exit: 0 a build was requested, or none was needed; 13 a build is in flight and not hung yet,
 # so asking would preempt a build that may still finish; 12 the state could not be read, or the
 # request was refused. Never 0 for a request that was not made.
+# ---------------------------------------------------------------- source
+# Where GitHub Pages publishes from, read from the setting itself and never from a variable that
+# mirrors it (I2660). With `legacy` the site is GitHub's own "pages build and deployment" of the
+# gh-pages branch: a second workflow, on a hosted runner, queued behind every other job of the
+# account. On 2026-12-10 that run sat queued from 15:57Z for more than three hours while the
+# site served df45c52 and every job of the deploy had finished. With `workflow` the deploy job
+# hands its own tree to actions/deploy-pages and nothing else waits. Each deploy reads the
+# setting, so landing the workflow and switching the setting can be done in either order.
+cmd_source() {
+  local slug="" bt=""
+  while [ $# -gt 0 ]; do case "$1" in
+    --repo) slug="$2"; shift 2 ;;
+    *) echo "pages source: unknown option $1" >&2; exit 2 ;;
+  esac; done
+  [ -n "$slug" ] || slug="${GITHUB_REPOSITORY:-}"
+  [ -n "$slug" ] || slug="$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -n 's|.*[:/]\([^/][^/]*/[^/][^/]*\)$|\1|p' | sed 's|\.git$||')"
+  [ -n "$slug" ] || { echo unknown; echo "pages source: no repository slug (no --repo, no GITHUB_REPOSITORY, no origin)" >&2; return 12; }
+  command -v gh >/dev/null 2>&1 || { echo unknown; echo "pages source: gh is not installed" >&2; return 12; }
+  bt="$(gh api "repos/$slug/pages" --jq '.build_type // empty' 2>/dev/null || true)"
+  case "$bt" in
+    workflow|legacy) echo "$bt" ;;
+    *) echo unknown
+       echo "pages source: the Pages setting of $slug could not be read (no token, no pages:read, or Pages is not enabled)" >&2
+       return 12 ;;
+  esac
+}
+
 cmd_rebuild() {
   local branch="gh-pages" commit="" slug row status newest nstatus since hung age reason=""
   while [ $# -gt 0 ]; do case "$1" in
@@ -2136,6 +2168,7 @@ case "${1:-}" in
   report)      shift; cmd_report "$@" ;;
   built)       shift; cmd_built "$@" ;;
   rebuild)     shift; cmd_rebuild "$@" ;;
+  source)      shift; cmd_source "$@" ;;
   verify)      shift; cmd_verify "$@" ;;
   publication) shift; cmd_publication "$@" ;;
   verify-docs) shift; cmd_verify_docs "$@" ;;
