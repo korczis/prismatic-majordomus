@@ -92829,6 +92829,40 @@
         }
       },
       {
+        "id": "majordomus://issue/I5146",
+        "kind": "issue",
+        "label": "I5146",
+        "summary": "pages-check keeps waiting while GitHub's finished build is not served yet, instead of calling the deploy not coming",
+        "route": "/cockpit/objects/issue/i5146",
+        "source": ".ai/repo/project/issues/I5146.yaml",
+        "facts": {
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the cases above, each failing with the change reverted"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The hosted-runner wait itself (I2660)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5146.yaml",
+            "scripts/ci/pages-check",
+            "test/cases",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "a-finished-pages-build-is-waited-for-until-served",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167714,6 +167748,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5146",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5146",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181155,8 +181199,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4850,
-      "edges": 10969,
+      "nodes": 4851,
+      "edges": 10971,
       "acyclic": false,
       "truncated": false
     }

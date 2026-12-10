@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3b1af258208405f1ef75fa9bd878a533cf1b87c6fb799b2393d4504810830997",
+    "fingerprint": "dff2f93eb0362eca81d0ae4d1e18eb46c3e7c6f49de4064000be272a0245ef80",
     "summary": {
-      "total": 4365,
+      "total": 4366,
       "builtin": 240,
-      "declarative": 4125,
+      "declarative": 4126,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4125
+        "resource": 4126
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4135
+        "implemented": 4136
       },
       "mcp_tools": 220,
-      "mcp_resources": 4183,
+      "mcp_resources": 4184,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1471,
+        "capabilities": 1472,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5ef4504332848791b07efb245414fd9a6109c339472a9458b0ca9bfe494af719",
+    "fingerprint": "66584c39879456d713d9d594af2041f69376801bf8cfdc6efa4439862a98ac42",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1471,
+      "issue": 1472,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161091
+        "bytes": 161255
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130859,6 +130859,17 @@
         "bytes": 3972
       },
       {
+        "uri": "majordomus://issue/I5146",
+        "kind": "issue",
+        "identity": "I5146",
+        "title": "pages-check keeps waiting while GitHub's finished build is not served yet, instead of calling the deploy not coming",
+        "description": "In scripts/ci/pages-check, count GitHub's own Pages build as still in flight when it is built for the gh-pages head that names the commit being checked but production does not serve it yet. Keep waiting, within PAGES_CHECK_DEPLOY_WAIT, until production serves it or the wait ends. Refuse early only when nothing is queued, building or built for that commit.",
+        "path": ".ai/repo/project/issues/I5146.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2834
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148420,7 +148431,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1471
+      "objects": 1472
     },
     {
       "name": "knowledge",
