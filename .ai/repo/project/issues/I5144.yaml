@@ -1,0 +1,41 @@
+id: I5144
+milestone: the-terminal-is-a-derived-surface
+title: "The progress report is a terminal screen: deployed features with their production verification, intent criteria and the landing queue, each a panel declared as data, and a /progress skill that draws it at the terminal's width"
+slug: the-progress-report-is-a-terminal-screen
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Add a delivery screen to the Screen registry (I5043) whose panels are derived views of capabilities that already answer (I5044): deployments.observed and delivery for what production serves and whether it was verified there, intent_realization for each intent's criteria, pull_request_trains and pull_requests for the landing queue and its order, and the blackboard for who carries what. A repository adds panels of its own as data, read from a command's JSON output it declares (for example prismatic-boxer's `node scripts/existence.mjs --json` existence matrix, its integrate/train-* trains and its revision.txt against origin/main). A skill /progress runs `majordomus mesh top --once --width <terminal columns>` with that screen, so a session renders the progress report from data instead of drawing it by hand."
+why: "Owner order, 2026-12-10, verbatim: \"zobraz progress report zde - maximalne a presne vyuzij rozliseni terminalu ... nemuzes z toho udelat skill / mode a pouzivat nejaky top-notch tooling psany v rustu ... napojit to na ecosystem / rhai / cli / reuse existing a hlavne at to nejak vypada a je derived inferd ... nezapomen na zapojeni do ui, visualizaci, ui/ux/dx interaktivity\". Through the night of 2026-12-09/10 the report was drawn by hand from ad-hoc gh, curl and git reads about every five minutes, plus the Python mesh-monitor skill for the mesh page. The same order was relayed by prismatic-boxer-88, which wants its trains, its production revision with verification and its existence matrix in the same screen."
+current_state: "On feature/mesh-monitor-dashboard (PR #3427, head a13c00cb4d92, master df45c52 merged): majordomus mesh top draws the mesh on one page with ratatui (I5042, ADR 0245). The Screen registry and derived views are planned (I5043, I5044). No screen shows deployments, production verification, intent criteria or the landing queue. ~/.claude/skills/mesh-monitor is Python and outside the repository."
+desired_state: "`majordomus mesh top --screen delivery --once --width N` prints the progress report at width N from capability answers only. A repository's declared panel appears with no Rust change. The /progress skill is generated from the capability declaration like every other mj-* skill. The same screen is served to /ui and the Cockpit through the projection I5045 enforces."
+scope:
+  - ".ai/repo/project/issues/I5144.yaml"
+  - "apps/majordomus-cli/src/mesh/top"
+  - "apps/majordomus-cli/src/commands/mesh_top.rs"
+  - "apps/majordomus-cli/src/capability/builtin/"
+  - "apps/majordomus-cli/tests/mesh_top.rs"
+  - ".ai/repo/skills/"
+  - "test/cases"
+  - "docs/"
+  - "site/content/docs/tui.md"
+non_scope:
+  - "The Screen registry itself (I5043) and the schema-derived view (I5044), on which this builds"
+  - "A second dashboard beside mesh top, or keeping the Python mesh-monitor as a parallel source of truth: it becomes a thin wrapper or is retired"
+depends_on:
+  - I5043
+  - I5044
+acceptance_criteria:
+  - "A case renders the delivery screen with `--once --width 146` against a fixture repository and checks each panel's lines come from the named capability's answer, and fails when a panel reads anything else"
+  - "A case declares a repository panel from a command's JSON output and sees it drawn with no change to the executable"
+  - "A case shows a feature that production does not yet serve, or that was not verified in production, as not existing, never as done"
+  - "The /progress skill is derived from the capability declaration and listed by majordomus skills"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+serves:
+  - "the-majordomus-tui-is-a-derived-surface#views-are-derived-and-live"
+created_at: 2026-12-10
+updated_at: 2026-12-10
