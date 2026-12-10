@@ -49,6 +49,11 @@ const OWNERS: &[(&str, usize, &str)] = &[
         "the trunk thresholds a checkout given by its path declares",
     ),
     (
+        "src/monitor/github/settings.rs",
+        1,
+        "the monitor's GitHub policy a repository given by its root declares, read once per cache miss",
+    ),
+    (
         "src/worktree/uncommitted.rs",
         1,
         "the threshold a checkout given by its path declares",

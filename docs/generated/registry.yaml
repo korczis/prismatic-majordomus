@@ -232,7 +232,7 @@ modules:
     description: "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133)."
     stability: experimental
     source: builtin
-    capabilities: 1
+    capabilities: 2
   - id: objects
     title: Objects
     description: "The declarative objects of the repository's AI layer: rules, prompts, profiles, policy, documents, milestones, issues, claims, and whatever kinds the repository adds; listed, read by URI, and searched."
@@ -47204,6 +47204,326 @@ capabilities:
       cancellable: false
       concurrency: unrestricted
     source_path: apps/majordomus-cli/src/capability/builtin/models.rs
+  - id: monitor.github
+    module: monitor
+    kind: query
+    title: How the monitor reads GitHub
+    description: "The monitor's GitHub source in this process: the `monitor.github` policy in force (each value with whether policy, the default or the clone set it), every repository's cached answer (age, TTL, stale or not, pull requests and runs), what it did since the process started (cache hits and misses, single-flight waits, gh calls by kind, rate-limited calls, fetches skipped under the budget floor or during a rate-limit backoff, finished runs' jobs kept), and the shared token's core and GraphQL budget as last read, with the last 120 readings. The floor is a local circuit breaker: the numbers are this process's, never the fleet's. Reads only; makes no GitHub call."
+    input:
+      name: Empty
+      schema:
+        type: object
+        additionalProperties: false
+        description: No input.
+        title: Empty
+    output:
+      name: GithubReport
+      schema:
+        type: object
+        properties:
+          policy:
+            type: array
+            items:
+              "$ref": "#/$defs/GithubPolicyValue"
+            description: "The values in force for this repository, each with where it came from."
+          repositories:
+            type: array
+            items:
+              "$ref": "#/$defs/GithubRepositoryEntry"
+            description: Every repository this process holds an answer for.
+          counters:
+            "$ref": "#/$defs/GithubCounters"
+            description: What it did since the process started.
+          budget:
+            "$ref": "#/$defs/GithubBudget"
+            description: "The shared token, as this process last read it."
+          samples:
+            type: array
+            items:
+              "$ref": "#/$defs/GithubSample"
+            description: "The last readings, oldest first, at most 120."
+          scope:
+            type: string
+            description: "Whose numbers these are: one process (`process`), never the fleet's."
+          pid:
+            type: integer
+            format: uint32
+            minimum: 0
+            description: The process.
+        required:
+          - policy
+          - repositories
+          - counters
+          - budget
+          - samples
+          - scope
+          - pid
+        description: "Everything the GitHub source of this process reads by and did: the `monitor.github`\ncapability's answer."
+        title: GithubReport
+        "$defs":
+          GithubPolicyValue:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "The key under `monitor.github` (or `trunk`)."
+              value:
+                description: The value in force.
+              source:
+                "$ref": "#/$defs/GithubValueSource"
+                description: Where it came from.
+            required:
+              - key
+              - value
+              - source
+            description: "One value the source reads by, as the `monitor.github` capability shows it."
+          GithubValueSource:
+            oneOf:
+              - type: string
+                const: policy
+                description: "`.ai/repo/policy.yaml` declared it (clamped to its bounds if it was outside them)."
+              - type: string
+                const: default
+                description: "Nothing declared it: the executable's default."
+              - type: string
+                const: repository
+                description: "Read from the clone (the trunk, from `origin/HEAD`)."
+            description: Where a value in force came from.
+          GithubRepositoryEntry:
+            type: object
+            properties:
+              key:
+                type: string
+                description: "The repository: git's common directory."
+              state:
+                "$ref": "#/$defs/MonitorSourceHealth"
+                description: "`ok`, `absent` or `error`."
+              reason:
+                type:
+                  - string
+                  - "null"
+                description: "Why it is not ok, or why it is stale."
+              fetched_at:
+                type: string
+                description: "When what it answers with was fetched, RFC 3339."
+              age_seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How old that is, in seconds."
+              ttl_seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long the entry is shared, in seconds (the TTL × the backoff band's factor)."
+              stale:
+                type: boolean
+                description: Whether it is the last good fetch standing in for a failed or skipped one.
+              prs:
+                type: integer
+                format: uint
+                minimum: 0
+                description: Pull requests in it.
+              runs:
+                type: integer
+                format: uint
+                minimum: 0
+                description: Runs in it.
+            required:
+              - key
+              - state
+              - fetched_at
+              - age_seconds
+              - ttl_seconds
+              - stale
+              - prs
+              - runs
+            description: "One repository's entry, as the `monitor.github` capability shows it."
+          MonitorSourceHealth:
+            oneOf:
+              - type: string
+                const: ok
+                description: Read.
+              - type: string
+                const: absent
+                description: "Not there to read: the mesh is not running, there is no trail, `gh` is missing."
+              - type: string
+                const: error
+                description: "There, but reading it failed."
+              - type: string
+                const: skipped
+                description: "Not asked for in `sources`."
+            description: "Whether a source could be read, and what it contributed to the page."
+          GithubCounters:
+            type: object
+            properties:
+              hits:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: Reads answered from the cache.
+              misses:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "Reads that found no fresh entry and fetched, or decided not to."
+              single_flight_waits:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "Reads that waited for another reader's fetch of the same repository."
+              gh_calls:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: uint64
+                  minimum: 0
+                description: "`gh` calls made, by kind (`pr list`, `run list`, `run view`, `api rate_limit`)."
+              rate_limited:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: uint64
+                  minimum: 0
+                description: "Calls GitHub refused for its rate limit, by kind."
+              calls_skipped_floor:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: Fetches not made because the budget was under the floor.
+              calls_skipped_backoff:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "Fetches not made because GitHub's rate limit was still backing off."
+              jobs_kept:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "Finished runs whose jobs are kept, answered without a call."
+            required:
+              - hits
+              - misses
+              - single_flight_waits
+              - gh_calls
+              - rate_limited
+              - calls_skipped_floor
+              - calls_skipped_backoff
+              - jobs_kept
+            description: "What this process's GitHub source did since it started."
+          GithubBudget:
+            type: object
+            properties:
+              core:
+                anyOf:
+                  - "$ref": "#/$defs/GithubLimit"
+                  - type: "null"
+                description: The core budget as last read.
+              graphql:
+                anyOf:
+                  - "$ref": "#/$defs/GithubLimit"
+                  - type: "null"
+                description: The GraphQL budget as last read.
+              read_age_seconds:
+                type:
+                  - integer
+                  - "null"
+                format: uint64
+                minimum: 0
+                description: "How old the reading is, in seconds; absent when it was never read."
+              error:
+                type:
+                  - string
+                  - "null"
+                description: "Why the last reading failed, when it did."
+              floor_percent:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "The floor, in percent of the limit."
+              below_floor:
+                type: boolean
+                description: Whether the lower budget is under the floor now.
+              backoff_until:
+                type:
+                  - string
+                  - "null"
+                description: "No call before this time, RFC 3339: GitHub refused one for its rate limit."
+            required:
+              - floor_percent
+              - below_floor
+            description: "The budget, as the `monitor.github` capability shows it."
+          GithubLimit:
+            type: object
+            properties:
+              remaining:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: Requests left in this window.
+              limit:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: Requests the window holds.
+              reset:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "When the window resets, Unix seconds."
+            required:
+              - remaining
+              - limit
+              - reset
+            description: One budget as GitHub reports it.
+          GithubSample:
+            type: object
+            properties:
+              at:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "When it was read, Unix seconds."
+              core:
+                anyOf:
+                  - "$ref": "#/$defs/GithubLimit"
+                  - type: "null"
+                description: "The core budget, when it was read."
+              graphql:
+                anyOf:
+                  - "$ref": "#/$defs/GithubLimit"
+                  - type: "null"
+                description: "The GraphQL budget, when it was read."
+            required:
+              - at
+            description: "One reading, as the capability's sample ring keeps it."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::monitor
+    exposure:
+      mcp:
+        tool: majordomus_monitor_github
+      http:
+        method: GET
+        path: /api/v1/monitor/github
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - monitor
+      - github
+      - observability
+      - budget
+    benchmark:
+      policy: required
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+      local_only: true
+    source_path: apps/majordomus-cli/src/capability/builtin/monitor.rs
   - id: monitor.stream
     module: monitor
     kind: query
@@ -47408,6 +47728,11 @@ capabilities:
                 format: uint64
                 minimum: 0
                 description: How many of its records were read and folded away as noise.
+              freshness:
+                anyOf:
+                  - "$ref": "#/$defs/GithubFreshness"
+                  - type: "null"
+                description: "How fresh its answer is, for a source that caches one (GitHub): when it was fetched,\nhow old it is, whether it is a last good fetch standing in for a failed one, and the\nshared budget as last read (I5123)."
             required:
               - source
               - state
@@ -47429,6 +47754,35 @@ capabilities:
                 const: skipped
                 description: "Not asked for in `sources`."
             description: "Whether a source could be read, and what it contributed to the page."
+          GithubFreshness:
+            type: object
+            properties:
+              fetched_at:
+                type: string
+                description: "When what it answers with was fetched, RFC 3339."
+              age_seconds:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How old that is, in seconds."
+              stale:
+                type: boolean
+                description: Whether it is the last good fetch standing in for a failed or skipped one.
+              reason:
+                type:
+                  - string
+                  - "null"
+                description: "Why it is stale: the error, or why no call was made."
+              budget:
+                type:
+                  - string
+                  - "null"
+                description: "The lower of the two budgets as last read: `remaining/limit`, when it was read."
+            required:
+              - fetched_at
+              - age_seconds
+              - stale
+            description: "How fresh the GitHub source's answer for a repository is, as the monitor page shows it."
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::monitor

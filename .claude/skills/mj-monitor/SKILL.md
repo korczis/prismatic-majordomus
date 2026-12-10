@@ -1,6 +1,6 @@
 ---
 name: mj-monitor
-description: "Majordomus monitor: Follow everything in one stream."
+description: "Majordomus monitor: How the monitor reads GitHub; Follow everything in one stream."
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -15,6 +15,7 @@ $ARGUMENTS
 
 | Capability | What it is | MCP tool | Command line | Effect |
 |---|---|---|---|---|
+| `monitor.github` | How the monitor reads GitHub | `majordomus_monitor_github` | — | reads |
 | `monitor.stream` | Follow everything in one stream | `majordomus_monitor` | — | reads |
 
 A capability that *changes* something runs only when the person asked for that change: call it once, and if it is refused or its outcome is not known, report that as it is and do not try again by another way. One that *reads* may be called whenever the request needs it.

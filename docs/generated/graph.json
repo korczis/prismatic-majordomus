@@ -1456,6 +1456,15 @@
         "status": "query"
       },
       {
+        "id": "capability:monitor.github",
+        "kind": "capability",
+        "label": "monitor.github",
+        "summary": "How the monitor reads GitHub",
+        "route": "/cockpit/capabilities/monitor.github",
+        "source": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:monitor.stream",
         "kind": "capability",
         "label": "monitor.stream",
@@ -128861,6 +128870,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:monitor.github",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:monitor.github",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:monitor.github",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:monitor.stream",
         "target": "projection:cockpit",
         "kind": "projects"
@@ -180667,6 +180691,11 @@
       },
       {
         "source": "module:monitor",
+        "target": "capability:monitor.github",
+        "kind": "composes"
+      },
+      {
+        "source": "module:monitor",
         "target": "capability:monitor.stream",
         "kind": "composes"
       },
@@ -181097,8 +181126,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4850,
+      "edges": 10970,
       "acyclic": false,
       "truncated": false
     }

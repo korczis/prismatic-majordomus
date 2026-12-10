@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 241 | 190 | 0 | 51 |
+| http | 225 | 188 | 0 | 37 |
+| mcp | 221 | 185 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 701 | 577 | 0 | 124 |
 
 ## Capabilities
 
@@ -173,6 +173,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.who` | mesh | query | — | waived | waived | waived | — |
 | `models.list` | models | query | process, 4 entries, 5s | covered | covered | covered | `default`, `narrowed` |
 | `models.route` | models | query | — | covered | covered | covered | `default` |
+| `monitor.github` | monitor | query | — | covered | covered | covered | `default` |
 | `monitor.stream` | monitor | query | — | covered | covered | covered | `local-first-page`, `local-resumed` |
 | `objects.get` | objects | query | — | covered | covered | covered | `first-object`, `repository` |
 | `objects.list` | objects | query | — | covered | covered | covered | `all`, `first-kind` |

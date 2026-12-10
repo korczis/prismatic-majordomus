@@ -182,6 +182,100 @@ pub struct Policy {
     /// (ADR 0157, I3952). Absent keeps the executable's default.
     #[serde(default)]
     pub build_cache: BuildCachePolicy,
+    /// `monitor:` — how the monitor reads its sources (I5123). Absent keeps the defaults
+    /// `monitor::github` declares.
+    #[serde(default)]
+    pub monitor: MonitorPolicy,
+}
+
+/// `monitor:` — how the monitor reads its sources.
+///
+/// ```
+/// use majordomus_cli::policy::MonitorPolicy;
+/// assert!(MonitorPolicy::default().github.is_none(), "absent keeps the defaults");
+/// let p: MonitorPolicy = serde_json::from_str(r#"{"github": {"ttl_seconds": 60,
+///     "backoff": [{"below_percent": 50, "ttl_factor": 4}],
+///     "families": [{"match": "pages", "family": "deploy"}]}}"#).unwrap();
+/// let g = p.github.unwrap();
+/// assert_eq!(g.ttl_seconds, Some(60));
+/// assert_eq!(g.window, None, "an absent key stays absent: the reader keeps its default");
+/// assert_eq!(g.backoff.unwrap()[0].ttl_factor, 4);
+/// assert_eq!(g.families.unwrap()[0].pattern, "pages");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+pub struct MonitorPolicy {
+    /// `monitor.github:` — the GitHub source.
+    #[serde(default)]
+    pub github: Option<MonitorGithubPolicy>,
+}
+
+/// `monitor.github:` — how the monitor's GitHub source spends the shared token. Every value
+/// is bounded in the schema and clamped by its reader; an absent one keeps the reader's
+/// default.
+///
+/// ```
+/// use majordomus_cli::policy::MonitorGithubPolicy;
+/// let p: MonitorGithubPolicy =
+///     serde_json::from_str(r#"{"ttl_seconds": 600, "budget_floor_percent": 30}"#).unwrap();
+/// assert_eq!((p.ttl_seconds, p.budget_floor_percent), (Some(600), Some(30)));
+/// assert!(p.backoff.is_none() && p.families.is_none(), "absent keeps the defaults");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+pub struct MonitorGithubPolicy {
+    /// How long one fetch is shared by every reader of the same repository.
+    #[serde(default)]
+    pub ttl_seconds: Option<u64>,
+    /// How long one `gh` call may take.
+    #[serde(default)]
+    pub call_budget_seconds: Option<u64>,
+    /// How many pull requests and runs one fetch reads.
+    #[serde(default)]
+    pub window: Option<u64>,
+    /// Below this share of the rate limit the source makes no call.
+    #[serde(default)]
+    pub budget_floor_percent: Option<u64>,
+    /// TTL multipliers by remaining budget.
+    #[serde(default)]
+    pub backoff: Option<Vec<MonitorBackoffBand>>,
+    /// How a workflow's signals are named.
+    #[serde(default)]
+    pub families: Option<Vec<MonitorFamilyRule>>,
+}
+
+/// One band of `monitor.github.backoff`: below `below_percent` of the limit, the TTL is
+/// multiplied by `ttl_factor`.
+///
+/// ```
+/// use majordomus_cli::policy::MonitorBackoffBand;
+/// let b: MonitorBackoffBand =
+///     serde_json::from_str(r#"{"below_percent": 50, "ttl_factor": 4}"#).unwrap();
+/// assert_eq!((b.below_percent, b.ttl_factor), (50, 4));
+/// assert!(serde_json::from_str::<MonitorBackoffBand>(r#"{"below_percent": 50}"#).is_err());
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub struct MonitorBackoffBand {
+    /// The remaining share, in percent of the limit, under which the band applies.
+    pub below_percent: u64,
+    /// What the TTL is multiplied by.
+    pub ttl_factor: u64,
+}
+
+/// One rule of `monitor.github.families`: a workflow whose lower-cased name contains
+/// `match` is named by `family`.
+///
+/// ```
+/// use majordomus_cli::policy::MonitorFamilyRule;
+/// let r: MonitorFamilyRule =
+///     serde_json::from_str(r#"{"match": "pages", "family": "deploy"}"#).unwrap();
+/// assert_eq!((r.pattern.as_str(), r.family.as_str()), ("pages", "deploy"));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MonitorFamilyRule {
+    /// What the lower-cased workflow name must contain.
+    #[serde(rename = "match")]
+    pub pattern: String,
+    /// The family its signals are named by.
+    pub family: String,
 }
 
 /// `build_cache:` — what the machine-wide archive level of `mesh build-cache ensure` may hold.

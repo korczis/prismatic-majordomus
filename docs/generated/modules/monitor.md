@@ -5,7 +5,26 @@
 
 Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).
 
-Stability: experimental. Capabilities: 1.
+Stability: experimental. Capabilities: 2.
+
+## `monitor.github` — How the monitor reads GitHub
+
+The monitor's GitHub source in this process: the `monitor.github` policy in force (each value with whether policy, the default or the clone set it), every repository's cached answer (age, TTL, stale or not, pull requests and runs), what it did since the process started (cache hits and misses, single-flight waits, gh calls by kind, rate-limited calls, fetches skipped under the budget floor or during a rate-limit backoff, finished runs' jobs kept), and the shared token's core and GraphQL budget as last read, with the last 120 readings. The floor is a local circuit breaker: the numbers are this process's, never the fleet's. Reads only; makes no GitHub call.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_monitor_github` |
+| HTTP | `GET /api/v1/monitor/github` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::monitor |
+| tags | monitor, github, observability, budget |
+
+Input: none.
+
+Output: `GithubReport`.
 
 ## `monitor.stream` — Follow everything in one stream
 

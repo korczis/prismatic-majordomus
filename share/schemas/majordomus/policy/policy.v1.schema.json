@@ -580,6 +580,72 @@
         }
       }
     },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the monitor reads its sources (I5123). Absent keeps the executable's defaults.",
+      "properties": {
+        "github": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The monitor's GitHub source: how long one fetch is shared, how long one gh call may take, how much it reads, and when it stops spending the shared token. The executable clamps each value to these bounds too.",
+          "properties": {
+            "ttl_seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 600,
+              "description": "How long one fetch is shared by every reader of the same repository. Default 30."
+            },
+            "call_budget_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "How long one gh call may take before the source is reported as unreachable. Default 4."
+            },
+            "window": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many pull requests and runs one fetch reads. Default 40."
+            },
+            "budget_floor_percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "Below this share of the rate limit (core or graphql, whichever is lower) the source makes no GitHub call and answers from its last good fetch, marked stale. A local circuit breaker, not fleet protection. Default 20."
+            },
+            "backoff": {
+              "type": "array",
+              "maxItems": 10,
+              "description": "TTL multipliers by remaining budget: the band with the lowest below_percent the budget is under wins. Default one band, below 50 % with factor 4.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["below_percent", "ttl_factor"],
+                "properties": {
+                  "below_percent": { "type": "integer", "minimum": 1, "maximum": 100 },
+                  "ttl_factor": { "type": "integer", "minimum": 1, "maximum": 20 }
+                }
+              }
+            },
+            "families": {
+              "type": "array",
+              "maxItems": 50,
+              "description": "How a workflow's signals are named: the first rule whose match its lower-cased name contains gives its family, and no match is `run`. Default: release -> release, pages -> deploy, deploy -> deploy.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["match", "family"],
+                "properties": {
+                  "match": { "type": "string", "minLength": 1 },
+                  "family": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "server": {
       "type": "object",
       "additionalProperties": false,

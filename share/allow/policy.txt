@@ -78,6 +78,14 @@
 ^checkout\.trunk_distance\.warn_behind$
 ^checkout\.trunk_distance\.fail_behind$
 ^build_cache\.local_max_gib$
+^monitor\.github\.ttl_seconds$
+^monitor\.github\.call_budget_seconds$
+^monitor\.github\.window$
+^monitor\.github\.budget_floor_percent$
+^monitor\.github\.backoff\.[0-9]+\.below_percent$
+^monitor\.github\.backoff\.[0-9]+\.ttl_factor$
+^monitor\.github\.families\.[0-9]+\.match$
+^monitor\.github\.families\.[0-9]+\.family$
 ^server\.probe_timeout_seconds$
 ^server\.bind_grace_seconds$
 ^server\.join_timeout_seconds$

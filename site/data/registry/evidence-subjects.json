@@ -814,6 +814,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:monitor.github",
+      "path": "/evidence/capabilities/monitor-github/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:monitor.stream",
       "path": "/evidence/capabilities/monitor-stream/"
     },
@@ -6076,6 +6081,16 @@
       "members": [
         "command:models route"
       ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:monitor.github": {
+      "kind": "capability",
+      "id": "monitor.github",
+      "page": "/evidence/capabilities/monitor-github/",
+      "programs": [],
+      "members": [],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -23074,6 +23089,18 @@
       "programs": [],
       "members": [
         "capability:monitor.stream"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_monitor_github": {
+      "kind": "mcp",
+      "id": "majordomus_monitor_github",
+      "alias_of": "capability:monitor.github",
+      "programs": [],
+      "members": [
+        "capability:monitor.github"
       ],
       "routes": [],
       "mechanisms": [],

@@ -19,6 +19,7 @@ use crate::monitor::{
 };
 use crate::{capability, module};
 
+use super::views::Empty;
 use super::{get, mcp};
 
 /// How many signals a page carries when the caller does not say.
@@ -196,7 +197,7 @@ pub(crate) fn monitor(ctx: &Context, input: MonitorInput) -> Result<MonitorPage,
         github::fetch(root).map(|f| github::fold(&f, previous.github, since, &reader))
     };
 
-    Ok(assemble(
+    let mut page = assemble(
         Reads {
             mesh,
             executor,
@@ -205,7 +206,27 @@ pub(crate) fn monitor(ctx: &Context, input: MonitorInput) -> Result<MonitorPage,
         &previous,
         resuming,
         limit,
-    ))
+    );
+    if let Some(state) = page
+        .sources
+        .iter_mut()
+        .find(|s| s.source == MonitorSource::Github && s.state == MonitorSourceHealth::Ok)
+    {
+        state.freshness = github::freshness(root);
+        if let Some(why) = state.freshness.as_ref().filter(|f| f.stale) {
+            state.reason = why.reason.clone();
+        }
+    }
+    Ok(page)
+}
+
+/// What the monitor's GitHub source of this process reads by and did (I5123): the policy in
+/// force, every repository's cached answer, its counters, and the shared token's budget.
+pub(crate) fn github_read_path(
+    ctx: &Context,
+    _input: Empty,
+) -> Result<github::GithubReport, CapabilityError> {
+    Ok(github::report(Path::new(&ctx.index.repository.root)))
 }
 
 /// The `monitor` module.
@@ -228,6 +249,18 @@ pub fn module() -> ModuleDescriptor {
                 handler: monitor,
             }
             // the mesh's working state, not the repository's: a loopback caller only (ADR 0220)
+            .reads_only_locally(),
+            capability! {
+                id: "monitor.github",
+                title: "How the monitor reads GitHub",
+                description: "The monitor's GitHub source in this process: the `monitor.github` policy in force (each value with whether policy, the default or the clone set it), every repository's cached answer (age, TTL, stale or not, pull requests and runs), what it did since the process started (cache hits and misses, single-flight waits, gh calls by kind, rate-limited calls, fetches skipped under the budget floor or during a rate-limit backoff, finished runs' jobs kept), and the shared token's core and GraphQL budget as last read, with the last 120 readings. The floor is a local circuit breaker: the numbers are this process's, never the fleet's. Reads only; makes no GitHub call.",
+                input: Empty,
+                output: github::GithubReport,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_monitor_github"), http: get("/api/v1/monitor/github"), cli: None },
+                tags: ["monitor", "github", "observability", "budget"],
+                handler: github_read_path,
+            }
             .reads_only_locally(),
         ],
     }
@@ -312,6 +345,7 @@ mod tests {
                              "createdAt": "2026-10-10T20:05:00Z", "headRefName": "fix/x",
                              "author": {"login": "korczis"}}]),
                 runs: json!([]),
+                ..Fetched::default()
             },
         );
 
@@ -434,5 +468,58 @@ mod tests {
             let sources = wanted(case.input.sources.as_deref()).unwrap();
             assert!(!sources.contains(&MonitorSource::Github), "{}", case.name);
         }
+    }
+
+    /// `monitor.github` runs through the registry like any capability, makes no GitHub call,
+    /// and its answer satisfies the output schema it declares; a stale GitHub answer's reason
+    /// reaches the page's source.
+    #[test]
+    fn monitor_github_answers_through_the_registry_within_its_schema() {
+        let _cache = github::CACHE_TESTS
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = context(&repo);
+        let answer = ctx
+            .execute("monitor.github", json!({}))
+            .expect("the capability answers");
+        let schema = &ctx.registry.get("monitor.github").unwrap().output.schema;
+        let validator = jsonschema::validator_for(schema).expect("the output schema compiles");
+        let errors: Vec<String> = validator
+            .iter_errors(&answer)
+            .map(|e| e.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(answer["scope"], "process");
+        assert!(answer["policy"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["key"] == "window"));
+    }
+
+    /// A stale GitHub answer's reason reaches the page's source, so a reader of the page sees
+    /// why the source is answering from an earlier fetch.
+    #[test]
+    fn a_stale_github_answer_names_its_reason_on_the_page() {
+        let _cache = github::CACHE_TESTS
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = context(&repo);
+        github::seed_stale(
+            Path::new(&ctx.index.repository.root),
+            Fetched::default(),
+            "gh pr failed: HTTP 502",
+        );
+        let page = monitor(&ctx, input("github")).unwrap();
+        let source = page
+            .sources
+            .iter()
+            .find(|s| s.source == MonitorSource::Github)
+            .unwrap();
+        assert_eq!(source.state, MonitorSourceHealth::Ok);
+        assert_eq!(source.reason.as_deref(), Some("gh pr failed: HTTP 502"));
+        assert!(source.freshness.as_ref().unwrap().stale);
     }
 }
