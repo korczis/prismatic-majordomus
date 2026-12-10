@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 175,
+      "count": 176,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 175
+      "count": 176
     },
     {
       "kind": "application",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1474
+      "count": 1476
     },
     {
       "kind": "knowledge",
@@ -516,6 +516,13 @@
           "label": "adr-0217",
           "kind": "adr",
           "route": "/adrs/adr-0217/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0255",
+          "kind": "adr",
+          "route": "/adrs/adr-0255/",
           "external": false
         }
       ]
@@ -1757,6 +1764,13 @@
           "label": "adr-0145",
           "kind": "adr",
           "route": "/adrs/adr-0145/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0255",
+          "kind": "adr",
+          "route": "/adrs/adr-0255/",
           "external": false
         }
       ]
@@ -4713,6 +4727,13 @@
           "label": "adr-0184",
           "kind": "adr",
           "route": "/adrs/adr-0184/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0255",
+          "kind": "adr",
+          "route": "/adrs/adr-0255/",
           "external": false
         }
       ]
@@ -15639,6 +15660,88 @@
         {
           "edge": "put_in_force",
           "label": "mesh-connectivity",
+          "kind": "milestone",
+          "route": "/plan/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0255",
+      "identity": "adr-0255",
+      "slug": "adr-0255",
+      "cockpit": "/cockpit/objects/adr/adr-0255",
+      "title": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+      "status": "proposed",
+      "tags": [
+        "automation",
+        "capabilities",
+        "verification",
+        "architecture"
+      ],
+      "source": ".ai/repo/adrs/0255-a-check-is-composed-in-rhai-proven-in-lean-and-exported-as-facts.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0004",
+          "kind": "adr",
+          "route": "/adrs/adr-0004/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0027",
+          "kind": "adr",
+          "route": "/adrs/adr-0027/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0069",
+          "kind": "adr",
+          "route": "/adrs/adr-0069/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "repository-automation-is-typed",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I1801",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5143",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "rhai-is-not-an-os-sandbox",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "rhai-limits-are-not-a-clock",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "automation",
           "kind": "milestone",
           "route": "/plan/",
           "external": false

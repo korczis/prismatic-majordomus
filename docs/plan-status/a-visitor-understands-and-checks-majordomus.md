@@ -57,3 +57,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I5053` | shares site/templates/index.html with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I5079` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I5079` | shares test/cases/5060_a_visitor_checks_another_machine.sh with I5127; they may not run concurrently |
+| WARN | `scope_conflict` | `I5079` | shares docs/MESH.md with I5142; they may not run concurrently |
