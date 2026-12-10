@@ -3790,7 +3790,10 @@ mod tests {
             ("data-carousel-play", 2),
             ("data-carousel-dot", 3),
         ] {
-            assert!(e.contains(&format!("{name} (src/ui/cinerama.ts:{line})")), "{e}");
+            assert!(
+                e.contains(&format!("{name} (src/ui/cinerama.ts:{line})")),
+                "{e}"
+            );
         }
         assert!(
             e.contains("flowbite 4.0.2 defines carousel: data-carousel-interval, data-carousel-item, data-carousel-next, data-carousel-prev, data-carousel-slide-to"),
@@ -3812,11 +3815,16 @@ mod tests {
             );
         });
         assert!(
-            !r.findings.iter().any(|f| f.evidence.contains("does not define")),
+            !r.findings
+                .iter()
+                .any(|f| f.evidence.contains("does not define")),
             "{r:#?}"
         );
         assert!(
-            r.surfaces[0].usage.iter().any(|u| u.contains("data-carousel-item") || u.contains("data-drawer-target")),
+            r.surfaces[0]
+                .usage
+                .iter()
+                .any(|u| u.contains("data-carousel-item") || u.contains("data-drawer-target")),
             "{r:#?}"
         );
 
