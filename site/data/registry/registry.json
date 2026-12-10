@@ -3,31 +3,31 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "3bc98eac352e0ac4325209316cbaab646beaf2bfea2c9dc9866bd1057000652a",
     "summary": {
-      "total": 4367,
-      "builtin": 240,
-      "declarative": 4127,
+      "total": 4383,
+      "builtin": 241,
+      "declarative": 4142,
       "by_kind": {
         "command": 46,
-        "query": 194,
-        "resource": 4127
+        "query": 195,
+        "resource": 4142
       },
       "by_stability": {
         "behaviorally_verified": 156,
-        "experimental": 74,
-        "implemented": 4137
+        "experimental": 75,
+        "implemented": 4152
       },
-      "mcp_tools": 220,
-      "mcp_resources": 4185,
-      "http_routes": 224,
-      "cli_commands": 135,
+      "mcp_tools": 221,
+      "mcp_resources": 4200,
+      "http_routes": 225,
+      "cli_commands": 136,
       "modules": 97,
       "benchmark_required": 189,
-      "benchmark_waived": 51,
+      "benchmark_waived": 52,
       "cached": 55
     },
     "builtin": [
@@ -58193,6 +58193,893 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
       },
       {
+        "id": "mesh.overview",
+        "module": "mesh",
+        "kind": "query",
+        "title": "The whole mesh, at a glance",
+        "description": "One collection of every source the mesh monitor reads, made into the model `majordomus mesh top` draws and the `/ui` screen shows (I4993, I4997): every machine with its runtimes, versions, link delay, sessions and claims and its load, memory, disk and uptime (here, over batch-mode ssh from every online machine of the mesh, or from a session's phase), with the reason when a probe fails; every active session with its age (from its last progress, or for a task session from its start), idle task sessions folded; findings ranked critical, warning and info (master's failed runs with their age and run id, conflicted claims, disk, load, memory, absent machines once each, failed probes, blocked and stalled sessions, a silent source, an incomplete blackboard, a master still for three hours, expired and superseded runtimes, old versions, suspended claims); master and the last release from GitHub; the pull requests, CI runs and queue; the blackboard; and the trends and change log kept in the monitor's state directory (MESHMON_STATE). `record` writes this minute there, as the page does. Sources are the installed release, gh, git, tailscale and ssh, each through the bounded runner with its argument vector, configured by the MESHMON_* environment; a source that cannot answer is a finding, never an error. Reads only, apart from its own state directory.",
+        "input": {
+          "name": "OverviewInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "record": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Record this minute in the state directory, as the page does: its sample for the trends\nand what changed since the last recorded minute (default false: read only)."
+              }
+            },
+            "description": "The input of `mesh.overview`.",
+            "title": "OverviewInput"
+          }
+        },
+        "output": {
+          "name": "MeshTopOverview",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0,
+                "description": "When the collection was made, in Unix seconds."
+              },
+              "health": {
+                "$ref": "#/$defs/MeshTopSeverity",
+                "description": "The worst finding's verdict."
+              },
+              "alerts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MeshTopAlert"
+                },
+                "description": "Every finding, the most serious first."
+              },
+              "machines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MeshTopMachine"
+                },
+                "description": "Every machine, this one first."
+              },
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MeshTopSession"
+                },
+                "description": "Every active session."
+              },
+              "names": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Each node's machine name."
+              },
+              "aliases": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Long machine names shown short (`MESHMON_ALIASES`)."
+              },
+              "local_node": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "This machine's node."
+              },
+              "host_stats": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/MeshTopHostStats"
+                },
+                "description": "Each node's counters."
+              },
+              "probe_errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Each node whose probe failed, and why."
+              },
+              "present": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "Each node's present runtimes."
+              },
+              "node_versions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer",
+                        "format": "uint64",
+                        "minimum": 0
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "description": "The versions each node's present runtimes run."
+              },
+              "trunk_runs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MeshTopTrunkRun"
+                },
+                "description": "The newest finished run of each workflow on the trunk."
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/MeshTopSample"
+                },
+                "description": "The samples of the last minutes, this one last."
+              },
+              "rates": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "description": "Envelopes accepted a minute, for each sample."
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The change log, oldest first, one dated line each."
+              },
+              "change_rate": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "description": "Changes a minute over the last two hours, the newest last."
+              },
+              "changes_10m": {
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0,
+                "description": "Changes in the last ten minutes."
+              },
+              "sources": {
+                "$ref": "#/$defs/MeshTopCollection",
+                "description": "What was collected."
+              }
+            },
+            "required": [
+              "at",
+              "health",
+              "alerts",
+              "machines",
+              "sessions",
+              "names",
+              "aliases",
+              "host_stats",
+              "probe_errors",
+              "present",
+              "node_versions",
+              "trunk_runs",
+              "history",
+              "rates",
+              "changes",
+              "change_rate",
+              "changes_10m",
+              "sources"
+            ],
+            "description": "Everything the page shows, derived once a frame from one collection.",
+            "title": "MeshTopOverview",
+            "$defs": {
+              "MeshTopSeverity": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "info",
+                    "description": "Worth knowing."
+                  },
+                  {
+                    "type": "string",
+                    "const": "warning",
+                    "description": "Degrades the mesh."
+                  },
+                  {
+                    "type": "string",
+                    "const": "critical",
+                    "description": "Needs somebody now."
+                  }
+                ],
+                "description": "How serious a finding is."
+              },
+              "MeshTopAlert": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "$ref": "#/$defs/MeshTopSeverity",
+                    "description": "How serious it is."
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "What it says, its area first."
+                  }
+                },
+                "required": [
+                  "severity",
+                  "text"
+                ],
+                "description": "One finding."
+              },
+              "MeshTopMachine": {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "type": "string",
+                    "description": "Its node id."
+                  },
+                  "host": {
+                    "type": "string",
+                    "description": "Its name as shown."
+                  },
+                  "local": {
+                    "type": "boolean",
+                    "description": "Whether it is this machine."
+                  },
+                  "rt_total": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Its runtimes in the journal."
+                  },
+                  "rt_live": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Those that are live (or this one)."
+                  },
+                  "rtt": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "format": "double"
+                    },
+                    "description": "The round trip of each live link, in milliseconds."
+                  },
+                  "versions": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer",
+                          "format": "uint64",
+                          "minimum": 0
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "description": "The versions its live runtimes run, the most common first, with their counts."
+                  },
+                  "sessions": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Its active sessions."
+                  },
+                  "claims": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The claims its runtimes hold."
+                  }
+                },
+                "required": [
+                  "node",
+                  "host",
+                  "local",
+                  "rt_total",
+                  "rt_live",
+                  "rtt",
+                  "versions",
+                  "sessions",
+                  "claims"
+                ],
+                "description": "One machine of the mesh."
+              },
+              "MeshTopSession": {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "description": "The machine it runs on, as shown."
+                  },
+                  "client": {
+                    "type": "string",
+                    "description": "Its client (`claude-code`, `codex`, `cli`)."
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Its session id."
+                  },
+                  "intent": {
+                    "type": "string",
+                    "description": "What it says it does."
+                  },
+                  "phase": {
+                    "type": "string",
+                    "description": "Its phase."
+                  },
+                  "branch": {
+                    "type": "string",
+                    "description": "Its branch."
+                  },
+                  "progress_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Milliseconds since its last progress."
+                  },
+                  "started": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When a task session (`task-t-YYYYMMDDhhmmss`) was opened, in Unix seconds."
+                  },
+                  "age_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Its age: since its last progress, or since it was opened when it reports none."
+                  },
+                  "claims": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The claims it holds."
+                  },
+                  "blocked": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "What it waits on, when it waits on a person."
+                  },
+                  "idle": {
+                    "type": "boolean",
+                    "description": "A task session opened over a day ago that reports no progress."
+                  },
+                  "stalled": {
+                    "type": "boolean",
+                    "description": "It holds claims and has not moved for `STALL_MS`."
+                  }
+                },
+                "required": [
+                  "host",
+                  "client",
+                  "id",
+                  "intent",
+                  "phase",
+                  "branch",
+                  "claims",
+                  "idle",
+                  "stalled"
+                ],
+                "description": "One active session."
+              },
+              "MeshTopHostStats": {
+                "type": "object",
+                "properties": {
+                  "load": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "The one-minute load average.",
+                    "default": null
+                  },
+                  "ncpu": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Its cores.",
+                    "default": null
+                  },
+                  "mem_used_pct": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Memory used, in percent.",
+                    "default": null
+                  },
+                  "disk_free_g": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Free disk, in GiB.",
+                    "default": null
+                  },
+                  "up_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "format": "double",
+                    "description": "Seconds since it booted.",
+                    "default": null
+                  },
+                  "via": {
+                    "type": "string",
+                    "description": "Where the numbers came from: `local`, `ssh` or `mesh` (a session's phase).",
+                    "default": ""
+                  }
+                },
+                "description": "A machine's load, memory, disk and uptime."
+              },
+              "MeshTopTrunkRun": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The workflow."
+                  },
+                  "conclusion": {
+                    "type": "string",
+                    "description": "How it ended."
+                  },
+                  "id": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Its run id."
+                  },
+                  "at": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When it started, in Unix seconds."
+                  }
+                },
+                "required": [
+                  "name",
+                  "conclusion",
+                  "id"
+                ],
+                "description": "The newest finished run of one workflow on the trunk."
+              },
+              "MeshTopSample": {
+                "type": "object",
+                "properties": {
+                  "t": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When, in Unix seconds.",
+                    "default": 0
+                  },
+                  "sessions": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Active sessions.",
+                    "default": null
+                  },
+                  "rt_live": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Live runtimes.",
+                    "default": null
+                  },
+                  "claims": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Claims held.",
+                    "default": null
+                  },
+                  "accepted": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Mesh envelopes accepted since the server started.",
+                    "default": null
+                  },
+                  "prs": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Open pull requests.",
+                    "default": null
+                  },
+                  "runs_active": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Workflow runs not finished.",
+                    "default": null
+                  },
+                  "load": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "format": "double"
+                    },
+                    "description": "Each machine's load.",
+                    "default": {}
+                  },
+                  "rtt": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "format": "double"
+                    },
+                    "description": "Each machine's slowest link, in milliseconds.",
+                    "default": {}
+                  }
+                },
+                "description": "One minute's sample of the counts the trends draw."
+              },
+              "MeshTopCollection": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When it was collected, in Unix seconds; a replay without it is drawn as of now.",
+                    "default": null
+                  },
+                  "elapsed": {
+                    "type": "number",
+                    "format": "double",
+                    "description": "How long the collection took, in seconds.",
+                    "default": 0.0
+                  },
+                  "hostname": {
+                    "type": "string",
+                    "description": "This machine's host name, short and lower case.",
+                    "default": ""
+                  },
+                  "trunk": {
+                    "type": "string",
+                    "description": "The trunk's name (`main`, `master`, ...), derived at collection: `MESHMON_TRUNK`, else\nthe remote's `origin/HEAD`, else GitHub's default branch. Empty in a recording made\nbefore it was recorded, which `Collection::trunk` reads as `master`.",
+                    "default": ""
+                  },
+                  "peers": {
+                    "description": "`majordomus mesh peers --format json`.",
+                    "default": null
+                  },
+                  "nodes": {
+                    "description": "`majordomus mesh nodes --format json`.",
+                    "default": null
+                  },
+                  "status": {
+                    "description": "`majordomus mesh status --format json`.",
+                    "default": null
+                  },
+                  "state": {
+                    "description": "`majordomus mesh state --format json`.",
+                    "default": null
+                  },
+                  "monitor": {
+                    "description": "`majordomus monitor --since 60m --format json`.",
+                    "default": null
+                  },
+                  "prs": {
+                    "description": "The open pull requests, from `gh pr list`.",
+                    "default": null
+                  },
+                  "runs": {
+                    "description": "The newest workflow runs, from `gh run list`.",
+                    "default": null
+                  },
+                  "queued": {
+                    "description": "The queued workflow runs.",
+                    "default": null
+                  },
+                  "runners": {
+                    "description": "The repository's self-hosted runners, from `gh api .../actions/runners`: each one's\nname, status, whether it is busy and its labels.",
+                    "default": null
+                  },
+                  "mcp": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The MCP servers running on this machine, `pid executable` each, from `ps`.",
+                    "default": null
+                  },
+                  "decisions": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The recorded decisions, newest first, from `majordomus decision list`.",
+                    "default": null
+                  },
+                  "blackboard": {
+                    "description": "`majordomus blackboard --format json`.",
+                    "default": null
+                  },
+                  "merges": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "format": "uint64",
+                      "minimum": 0
+                    },
+                    "description": "The commit times of the trunk's first-parent history over the last seven days.",
+                    "default": []
+                  },
+                  "coordination": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The coordinator's own acts, oldest first, one `HH:MM text` line each.",
+                    "default": []
+                  },
+                  "tailnet": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/MeshTopTailnetNode"
+                    },
+                    "description": "The tailnet: address to machine name and whether it is online.",
+                    "default": {}
+                  },
+                  "local": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/MeshTopHostStats"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "This machine's counters.",
+                    "default": null
+                  },
+                  "git": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/MeshTopGitFacts"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The trunk and the last release.",
+                    "default": null
+                  },
+                  "probes": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/MeshTopProbe"
+                    },
+                    "description": "Each probed machine's counters, or why there are none, by tailnet name.",
+                    "default": {}
+                  }
+                },
+                "description": "The answers of one collection, each `None` when its source did not answer."
+              },
+              "MeshTopTailnetNode": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Its name on the tailnet."
+                  },
+                  "online": {
+                    "type": "boolean",
+                    "description": "Whether the tailnet sees it online."
+                  }
+                },
+                "required": [
+                  "name",
+                  "online"
+                ],
+                "description": "One machine of the tailnet."
+              },
+              "MeshTopGitFacts": {
+                "type": "object",
+                "properties": {
+                  "sha": {
+                    "type": "string",
+                    "description": "The trunk's head, abbreviated.",
+                    "default": ""
+                  },
+                  "at": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "When it was committed, in Unix seconds.",
+                    "default": 0
+                  },
+                  "subject": {
+                    "type": "string",
+                    "description": "Its subject.",
+                    "default": ""
+                  },
+                  "tag": {
+                    "type": "string",
+                    "description": "The last release's tag.",
+                    "default": ""
+                  },
+                  "since_tag": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Commits on the trunk since that tag.",
+                    "default": null
+                  },
+                  "worktrees": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The worktrees of the repository.",
+                    "default": 0
+                  },
+                  "via": {
+                    "type": "string",
+                    "description": "`github`, or `git` when GitHub did not answer and the local `origin/<trunk>` did.",
+                    "default": ""
+                  }
+                },
+                "description": "The trunk and the last release."
+              },
+              "MeshTopProbe": {
+                "type": "object",
+                "properties": {
+                  "stats": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/MeshTopHostStats"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The counters, when the probe answered.",
+                    "default": null
+                  },
+                  "err": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Why there are none: `host key unknown`, `key refused`, `timeout`, `unreachable`,\n`unreadable answer`.",
+                    "default": null
+                  }
+                },
+                "description": "What probing one machine answered: its counters, or why there are none."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::mesh"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_mesh_overview"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/mesh/overview"
+          },
+          "cli": {
+            "path": [
+              "mesh",
+              "top"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "experimental",
+        "tags": [
+          "mesh",
+          "monitor",
+          "observability",
+          "coordination"
+        ],
+        "benchmark": {
+          "policy": "waived",
+          "reason": "external_dependency"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted",
+          "local_only": true
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+      },
+      {
         "id": "mesh.peer",
         "module": "mesh",
         "kind": "query",
@@ -101381,7 +102268,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -101738,7 +102625,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 364,
+        "capabilities": 365,
         "capability_ids": []
       },
       {
@@ -101989,7 +102876,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102038,7 +102925,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102046,7 +102933,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 257,
         "capability_ids": []
       },
       {
@@ -102129,7 +103016,7 @@
         "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
         "stability": "experimental",
         "source": "builtin",
-        "capabilities": 37,
+        "capabilities": 38,
         "capability_ids": [
           "mesh.beat",
           "mesh.build_cache.ensure",
@@ -102153,6 +103040,7 @@
           "mesh.link.hello",
           "mesh.link.sync",
           "mesh.nodes",
+          "mesh.overview",
           "mesh.peer",
           "mesh.peers",
           "mesh.record.write",
@@ -102184,7 +103072,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -102640,7 +103528,7 @@
         "title": "skill",
         "description": "Declarative objects of kind 'skill' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 11,
+        "capabilities": 12,
         "capability_ids": []
       },
       {
@@ -102675,7 +103563,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +103657,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "44590768e65486e979ac4fa6021ca7553f9f77d9294c10d5861e2d75557ed9e1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +103680,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102803,16 +103691,16 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 364,
+      "document": 365,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1472,
-      "knowledge": 256,
+      "intent": 51,
+      "issue": 1480,
+      "knowledge": 257,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -102821,9 +103709,9 @@
       "rule": 195,
       "scope": 1,
       "session": 96,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -103336,7 +104224,7 @@
         "path": ".ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 13353,
+        "bytes": 14595,
         "tags": [
           "architecture",
           "workspace"
@@ -105619,6 +106507,23 @@
           "release",
           "mesh",
           "runtime"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0245",
+        "kind": "adr",
+        "identity": "adr-0245",
+        "title": "The terminal is a surface, drawn with ratatui",
+        "description": "The terminal is a surface, drawn with ratatui",
+        "path": ".ai/repo/adrs/0245-the-terminal-is-a-surface-drawn-with-ratatui.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 5586,
+        "tags": [
+          "tui",
+          "surface",
+          "mesh",
+          "design"
         ]
       },
       {
@@ -110051,7 +110956,7 @@
         "title": "AGENTS.md",
         "path": "AGENTS.md",
         "source_class": "readme",
-        "bytes": 10924
+        "bytes": 10959
       },
       {
         "uri": "majordomus://document/CLAUDE.md",
@@ -110060,7 +110965,7 @@
         "title": "CLAUDE.md",
         "path": "CLAUDE.md",
         "source_class": "readme",
-        "bytes": 10213
+        "bytes": 10737
       },
       {
         "uri": "majordomus://document/CONTRIBUTING.md",
@@ -110087,7 +110992,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 53061
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110555,7 +111460,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10082
+        "bytes": 20952
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -110618,7 +111523,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 162331
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110672,7 +111577,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27969
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -110762,7 +111667,16 @@
         "title": "How Majordomus derives its surfaces — one typed reality, many projections",
         "path": "docs/SURFACES.md",
         "source_class": "document",
-        "bytes": 82736
+        "bytes": 82784
+      },
+      {
+        "uri": "majordomus://document/docs/TUI.md",
+        "kind": "document",
+        "identity": "docs/TUI.md",
+        "title": "The terminal surface",
+        "path": "docs/TUI.md",
+        "source_class": "document",
+        "bytes": 10904
       },
       {
         "uri": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -114583,6 +115497,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4270
+      },
+      {
+        "uri": "majordomus://intent/the-majordomus-tui-is-a-derived-surface",
+        "kind": "intent",
+        "identity": "the-majordomus-tui-is-a-derived-surface",
+        "title": "The Majordomus TUI is a derived, generic, live surface built on the best Rust TUI libraries",
+        "description": "Owner, 2026-12-05 (session 3f4395a9, verbatim): \\\"uz je z toho konecne \\\"/dashboard\\\" skill / command / mod / app ? overene? commitnute? pushnute? integrovane? derived ? infered? dynamic? generic? another surface always up to date via .ai/ .. at je to best of the best rust tui, feel free to install best libs, do not reimplemented, it is ascii, but it shoukd have colors, gradients, be responsive, data driven, extensible, samotnej majordomus cli tui best of best - another derived infered / dynamic / generic surface, documented, enforced via .ai, documented, marketed, always up to date\\\"; and then: \\\"at je to sexy best of the best derived / infered . dybanucic / generic - best on market reponsible realtime ascii ui, tui\\\"; and: \\\"ssoucasat cli, rust, rhai, docs, ...\\\"; and: \\\"vse dokumentuj / vse popis na landing README.md / pridej grafiku, interqaktivu, enforce it via .ai / deploy asap\\\"; and: \\\"tohle musi byt realtime, mit tbs, proste si nastuduj nejlepsi ui/ux/dx patterns for ascii tui a udelej to komponetne, dokumentovane, infered, derived, dynamic, generic, datadriven, rhai, integrated and deployed asap\\\"; and, 2026-12-05 ~04:36Z: \\\"nezapomen na zaverecne /evolve\\\"; \\\"vylad to walk an extra mile\\\"; \\\"vse dokumentuj, enforce via .ai, make derived / infered / dynamic / generic\\\"; \\\"musi byt visible na majordomus.dev, pokryto testy, jinak to neexistuje\\\"; and, ~04:40Z: \\\"povoluji mio, tokio a pokrocile web servers, serde, etc, si uloz\\\"; \\\"projekt pokrocil\\\"\\n\\nWhat must become true: the Majordomus CLI has a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP. It is built on established libraries (ratatui, crossterm and a gradient crate) instead of a hand-rolled terminal layer. It is coloured with gradients from the shared design tokens, responsive to any terminal size, and data-driven and extensible through a declarative registry of screens and panels derived from the capability registry. It is realtime: it updates from the same event stream /ui uses, not from a minute poll, with a frame budget and no flicker. It is measurably best in class against the leading TUIs (btop, bottom, k9s, lazygit, gitui, yazi), with acceptance criteria for start time, idle CPU, input latency, frame time, small-terminal behaviour, colour depths, help, filter and palette, each checked by a test or benchmark. It is built from components (each panel and screen a component with its own state, events and render, composed by a registry) and navigated by tabs, one tab per screen, derived from the registry, with the best UI/UX/DX patterns of the leading TUIs (context help, command palette, filter, zoom, mouse). The mesh page (`majordomus mesh top`, PR #3427) is its first screen. It is part of the CLI executable, written in Rust, and extensible in Rhai: a screen or panel can be declared by a Rhai script under .ai/repo/ running in the one sandboxed engine of ADR 0069 (src/script), reading data only through capabilities and returning a declarative view the Rust side draws, so extending the TUI needs no recompiled code and no other scripting language. It is enforced by .ai rules and gates (generated projection with a --check, snapshot tests per screen, coverage of every changed line), documented (docs and the skill), presented on the landing README.md with figures rendered at build time from fixtures by the TUI's own renderer (refused by a --check gate when stale), presented on the site with an interactive page that replays real frames, every part of it documented, and always current: on master, released, deployed and verified.",
+        "path": ".ai/repo/project/intents/the-majordomus-tui-is-a-derived-surface.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 5580
       },
       {
         "uri": "majordomus://intent/the-mesh-is-operated-from-any-device",
@@ -130458,6 +131383,39 @@
         "bytes": 1291
       },
       {
+        "uri": "majordomus://issue/I4993",
+        "kind": "issue",
+        "identity": "I4993",
+        "title": "The whole mesh is drawn on one page by majordomus mesh top, from the model the capability mesh.overview serves",
+        "description": "Port the mesh monitor (scripts/mesh-monitor, PR #3427) into the Rust executable as majordomus mesh top: one collection of every source made into one model, served as the capability mesh.overview (CLI, MCP, HTTP) so that the /ui screen (I4997) draws the same model, and drawn by the command as one page or a full screen with keys, with the tuning, drawing and revamp notes of PR #3427 carried in.",
+        "path": ".ai/repo/project/issues/I4993.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3878
+      },
+      {
+        "uri": "majordomus://issue/I4994",
+        "kind": "issue",
+        "identity": "I4994",
+        "title": "The panel layout of mesh top is a Rhai script a repository can change, once scripted layouts exist",
+        "description": "Once a capability can be scripted in Rhai (I1801), make the arrangement of mesh top's panels — which panels, in which rows and columns, with which floors — a script of the layer that the page runs, so that a repository changes its page without a build, while the drawing kit, the model and the exact-size invariant stay in Rust.",
+        "path": ".ai/repo/project/issues/I4994.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2311
+      },
+      {
+        "uri": "majordomus://issue/I4995",
+        "kind": "issue",
+        "identity": "I4995",
+        "title": "The landing page and the README lead to majordomus mesh top, and its skill, manual and CLI reference link each other",
+        "description": "Make majordomus mesh top findable from where a newcomer and an operator start: the landing page and README.md link the command, and the skill mesh-monitor, docs/MONITOR.md, the generated CLI reference and the landing page link each other.",
+        "path": ".ai/repo/project/issues/I4995.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1676
+      },
+      {
         "uri": "majordomus://issue/I5016",
         "kind": "issue",
         "identity": "I5016",
@@ -130511,6 +131469,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3742
+      },
+      {
+        "uri": "majordomus://issue/I5042",
+        "kind": "issue",
+        "identity": "I5042",
+        "title": "majordomus mesh top is drawn with ratatui: one buffer renderer, declarative panels, the design's colours, responsive and realtime",
+        "description": "Port majordomus mesh top from its hand-rolled terminal layer to ratatui on crossterm (ADR 0245): one Buffer renderer for the watching screen and the transcript modes, panels declared in one PanelSpec table whose content is a ViewSpec, the theme taken from the design tokens with Oklab gradients and the colour depth decided once, breakpoints for any terminal size, a realtime loop under a frame budget with synchronized output, help derived from the keymap, and value-change effects.",
+        "path": ".ai/repo/project/issues/I5042.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3709
+      },
+      {
+        "uri": "majordomus://issue/I5043",
+        "kind": "issue",
+        "identity": "I5043",
+        "title": "majordomus tui opens any screen of one Screen registry, built-in or scripted in Rhai",
+        "description": "Generalise the ratatui surface of I5042 into src/tui: a Screen trait, a SCREENS registry of built-in and Rhai-declared screens, and the command majordomus tui [screen] whose data comes only through capabilities (ui::source::ask_all).",
+        "path": ".ai/repo/project/issues/I5043.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1733
+      },
+      {
+        "uri": "majordomus://issue/I5044",
+        "kind": "issue",
+        "identity": "I5044",
+        "title": "A terminal view is derived from a capability's output schema and fed live by the event stream",
+        "description": "Derive a generic terminal view (majordomus tui cap <id>) from a capability's declared output schema, and give the board, plan, gates, executions and peers screens, each updated live from the monitor and /events stream.",
+        "path": ".ai/repo/project/issues/I5044.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2432
+      },
+      {
+        "uri": "majordomus://issue/I5045",
+        "kind": "issue",
+        "identity": "I5045",
+        "title": "The terminal is a projection of the registry, enforced by rules and a gate",
+        "description": "Declare Projection::Tui so that every capability states whether the terminal draws it, and enforce the surface with the rules tui-is-a-projection, tui-screens-are-snapshotted and tui-palette-is-the-design and a tui-check gate in .ai/repo/ci/gates.yaml.",
+        "path": ".ai/repo/project/issues/I5045.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2007
+      },
+      {
+        "uri": "majordomus://issue/I5046",
+        "kind": "issue",
+        "identity": "I5046",
+        "title": "The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README",
+        "description": "Document the terminal surface (docs/TUI.md, docs/SURFACES.md, the tui skill, how to write a Rhai panel), show it on the site with an interactive page that replays frames rendered at build time from the fixtures (keys, zoom and resize simulated in the browser, Playwright-tested), and keep the README figure derived by the renderer with a --check gate.",
+        "path": ".ai/repo/project/issues/I5046.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1691
       },
       {
         "uri": "majordomus://issue/I5047",
@@ -134679,6 +135692,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-mesh-is-read-on-one-page",
+        "kind": "knowledge",
+        "identity": "the-mesh-is-read-on-one-page",
+        "title": "The whole mesh fits on one page drawn from what the mesh already publishes",
+        "description": "When building or changing a view of every machine, runtime, session and claim, or when a machine's name, load or disk is needed without a new protocol.",
+        "path": ".ai/repo/knowledge/curated/the-mesh-is-read-on-one-page.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2763,
+        "tags": [
+          "mesh",
+          "monitor",
+          "operators"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-owners-shorthand-names-contracts",
         "kind": "knowledge",
         "identity": "the-owners-shorthand-names-contracts",
@@ -136038,6 +137067,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 4379
+      },
+      {
+        "uri": "majordomus://milestone/the-terminal-is-a-derived-surface",
+        "kind": "milestone",
+        "identity": "the-terminal-is-a-derived-surface",
+        "title": "The terminal is a derived surface: mesh top first, then one registry of screens drawn with ratatui, enforced, documented and shown",
+        "description": "majordomus mesh top draws the mesh from the model of the capability mesh.overview with ratatui (ADR 0245); majordomus tui opens every screen of one registry, built-in or scripted in Rhai; a view is derived from a capability's output schema and fed live; the terminal is a projection with a --check; docs, the skill, the README and the site show it from real frames.",
+        "path": ".ai/repo/project/milestones/the-terminal-is-a-derived-surface.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 2839
       },
       {
         "uri": "majordomus://milestone/the-ui-implements-through-the-mesh",
@@ -141623,6 +142663,24 @@
         ]
       },
       {
+        "uri": "majordomus://skill/mesh-monitor",
+        "kind": "skill",
+        "identity": "mesh-monitor",
+        "title": "Watch the whole mesh on one page",
+        "description": "Keep one page in front of a person that shows every machine, runtime, session, claim, pull request and CI run of the mesh, with the self-hosted runners, the CI queue, the MCP servers and the recorded decisions, refreshed every minute, either full screen with keys and colours or as a plain page sized to a transcript.",
+        "path": ".ai/repo/skills/mesh-monitor/SKILL.md",
+        "section": "skills",
+        "source_class": "skill",
+        "bytes": 7082,
+        "tags": [
+          "mesh",
+          "monitor",
+          "read-only",
+          "terminal",
+          "operators"
+        ]
+      },
+      {
         "uri": "majordomus://skill/pack-for-chatgpt",
         "kind": "skill",
         "identity": "pack-for-chatgpt",
@@ -144648,7 +145706,7 @@
         "identity": "test/cases/360_the_crate_boundary_is_measured.sh",
         "path": "test/cases/360_the_crate_boundary_is_measured.sh",
         "source_class": "case",
-        "bytes": 7655
+        "bytes": 8401
       },
       {
         "uri": "majordomus://test/test/cases/362_a_release_follows_the_ci_verdict.sh",
@@ -145024,7 +146082,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11034
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -145969,6 +147027,14 @@
         "path": "test/cases/4942_a_heading_is_named_by_its_text.sh",
         "source_class": "case",
         "bytes": 5424
+      },
+      {
+        "uri": "majordomus://test/test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "kind": "test",
+        "identity": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "path": "test/cases/4943_the_mesh_monitor_draws_one_page.sh",
+        "source_class": "case",
+        "bytes": 10079
       },
       {
         "uri": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
@@ -148285,7 +149351,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -148391,7 +149457,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 364
+      "objects": 365
     },
     {
       "name": "domain",
@@ -148438,7 +149504,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -148448,7 +149514,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -148458,7 +149524,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 257
     },
     {
       "name": "mesh-declaration",
@@ -148478,7 +149544,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",
@@ -148583,7 +149649,7 @@
       "identity": [
         "id"
       ],
-      "objects": 11
+      "objects": 12
     },
     {
       "name": "taxonomy",
@@ -148610,7 +149676,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
@@ -173568,6 +174634,209 @@
             "path": [
               "majordomus",
               "mesh",
+              "top"
+            ],
+            "route": "/docs/cli/mesh/top/",
+            "executable": true,
+            "usage": "majordomus mesh top [OPTIONS]",
+            "about": "The whole mesh on one page: every machine with its load, memory and disk, runtimes, sessions, claims, pull requests and CI runs, findings ranked by severity, trends and what changed; --watch for the full screen (I4993)",
+            "args": [
+              {
+                "name": "watch",
+                "long": "watch",
+                "positional": false,
+                "help": "Take the full screen: colours, keys, and a redraw in place every second",
+                "value_name": "WATCH",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "interval",
+                "long": "interval",
+                "positional": false,
+                "help": "Seconds between collections when watching",
+                "value_name": "S",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "60"
+                ]
+              },
+              {
+                "name": "width",
+                "long": "width",
+                "positional": false,
+                "help": "Columns of the page (0: the calling terminal's, less the margins of a chat transcript)",
+                "value_name": "W",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "0"
+                ]
+              },
+              {
+                "name": "height",
+                "long": "height",
+                "positional": false,
+                "help": "Rows of the page (0: the calling terminal's, less the margins of a chat transcript)",
+                "value_name": "H",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "0"
+                ]
+              },
+              {
+                "name": "zoom",
+                "long": "zoom",
+                "positional": false,
+                "help": "One panel on the whole page, by the key in its title",
+                "value_name": "K",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [
+                  {
+                    "name": "1",
+                    "help": "Machines: runtimes, versions, round trip, sessions, claims, load, memory, disk, uptime"
+                  },
+                  {
+                    "name": "2",
+                    "help": "Health: every finding, the most serious first"
+                  },
+                  {
+                    "name": "3",
+                    "help": "Network: the discovery providers, trust tallies and refusals"
+                  },
+                  {
+                    "name": "4",
+                    "help": "Trends: mesh events and changes a minute"
+                  },
+                  {
+                    "name": "5",
+                    "help": "Sessions by machine and by client"
+                  },
+                  {
+                    "name": "6",
+                    "help": "Cooperation: sessions, claims, overlaps, open reviews, untaken handovers"
+                  },
+                  {
+                    "name": "7",
+                    "help": "GitHub: pull requests by merge state, the trunk's runs, run outcomes"
+                  },
+                  {
+                    "name": "8",
+                    "help": "Work in flight: what each session does, blocked and stalled first, idle ones folded"
+                  },
+                  {
+                    "name": "9",
+                    "help": "Signals of the last hour"
+                  },
+                  {
+                    "name": "0",
+                    "help": "Sparklines: load and round trip per machine, and the counts"
+                  },
+                  {
+                    "name": "k",
+                    "help": "Coordination: how fast work lands, where it waits, what the coordinator did"
+                  },
+                  {
+                    "name": "n",
+                    "help": "Now: what is critical, the warnings, the newest changes"
+                  },
+                  {
+                    "name": "h",
+                    "help": "Changes: every recorded change, newest first"
+                  },
+                  {
+                    "name": "b",
+                    "help": "Blackboard: who works on what, every checkout and machine"
+                  },
+                  {
+                    "name": "a",
+                    "help": "Automation: the self-hosted runners against the CI queue, MCP servers, decisions"
+                  }
+                ],
+                "defaults": []
+              },
+              {
+                "name": "colour",
+                "long": "colour",
+                "positional": false,
+                "help": "ANSI colours on the one-shot page: 24-bit where COLORTERM says so, else 256",
+                "value_name": "COLOUR",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "diff_colour",
+                "long": "diff-colour",
+                "positional": false,
+                "help": "Mark each line for a ```diff block of a chat transcript: - red, + green, and only a line one box wide",
+                "value_name": "DIFF_COLOUR",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "record",
+                "long": "record",
+                "positional": false,
+                "help": "Write one collection as JSON to FILE and exit; MESHMON_REPLAY=FILE draws it again",
+                "value_name": "FILE",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              }
+            ],
+            "examples": [
+              {
+                "id": "mesh-top-health",
+                "title": "Every finding about the mesh, on one page of a fixed size",
+                "description": "One collection of every source — the installed release's mesh reads, gh, git, tailscale, this machine's counters and a batch-mode ssh probe of every online machine of the mesh — made into the model of `mesh.overview` and drawn as exactly 100 × 30 cells, here with the health panel zoomed to the whole page. A source that cannot answer, as on a machine with no mesh, is a finding on the page and never an error. Without `--zoom` the page is the grid of every panel; `--watch` takes the full screen with keys.",
+                "argv": [
+                  "mesh",
+                  "top",
+                  "--zoom",
+                  "2",
+                  "--width",
+                  "100",
+                  "--height",
+                  "30"
+                ],
+                "command": "majordomus mesh top --zoom 2 --width 100 --height 30",
+                "setup": [],
+                "expectation": "exits 0; prints [2] HEALTH"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "mesh",
               "who"
             ],
             "route": "/docs/cli/mesh/who/",
@@ -188044,6 +189313,23 @@
         "output": "NodeList"
       },
       {
+        "name": "majordomus_mesh_overview",
+        "id": "mesh.overview",
+        "title": "The whole mesh, at a glance",
+        "description": "One collection of every source the mesh monitor reads, made into the model `majordomus mesh top` draws and the `/ui` screen shows (I4993, I4997): every machine with its runtimes, versions, link delay, sessions and claims and its load, memory, disk and uptime (here, over batch-mode ssh from every online machine of the mesh, or from a session's phase), with the reason when a probe fails; every active session with its age (from its last progress, or for a task session from its start), idle task sessions folded; findings ranked critical, warning and info (master's failed runs with their age and run id, conflicted claims, disk, load, memory, absent machines once each, failed probes, blocked and stalled sessions, a silent source, an incomplete blackboard, a master still for three hours, expired and superseded runtimes, old versions, suspended claims); master and the last release from GitHub; the pull requests, CI runs and queue; the blackboard; and the trends and change log kept in the monitor's state directory (MESHMON_STATE). `record` writes this minute there, as the page does. Sources are the installed release, gh, git, tailscale and ssh, each through the bounded runner with its argument vector, configured by the MESHMON_* environment; a source that cannot answer is a finding, never an error. Reads only, apart from its own state directory.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "OverviewInput",
+        "output": "MeshTopOverview"
+      },
+      {
         "name": "majordomus_mesh_peer",
         "id": "mesh.peer",
         "title": "One runtime",
@@ -190898,6 +192184,12 @@
         "method": "GET",
         "path": "/api/v1/mesh/nodes",
         "id": "mesh.nodes",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/mesh/overview",
+        "id": "mesh.overview",
         "kind": "query"
       },
       {
@@ -202527,6 +203819,30 @@
           "cases": 1
         },
         {
+          "subject": "mesh.overview",
+          "module": "mesh",
+          "transport": "direct",
+          "state": "waived",
+          "cases": 0,
+          "reason": "external_dependency"
+        },
+        {
+          "subject": "mesh.overview",
+          "module": "mesh",
+          "transport": "mcp",
+          "state": "waived",
+          "cases": 0,
+          "reason": "external_dependency"
+        },
+        {
+          "subject": "mesh.overview",
+          "module": "mesh",
+          "transport": "http",
+          "state": "waived",
+          "cases": 0,
+          "reason": "external_dependency"
+        },
+        {
           "subject": "mesh.peer",
           "module": "mesh",
           "transport": "direct",
@@ -204793,24 +206109,24 @@
       ],
       "tallies": {
         "direct": {
-          "required": 240,
+          "required": 241,
           "covered": 189,
           "missing": 0,
-          "waived": 51,
+          "waived": 52,
           "inapplicable": 0
         },
         "http": {
-          "required": 224,
+          "required": 225,
           "covered": 187,
           "missing": 0,
-          "waived": 37,
+          "waived": 38,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 220,
+          "required": 221,
           "covered": 184,
           "missing": 0,
-          "waived": 36,
+          "waived": 37,
           "inapplicable": 0
         },
         "system": {
@@ -204821,10 +206137,10 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 698,
+          "required": 701,
           "covered": 574,
           "missing": 0,
-          "waived": 124,
+          "waived": 127,
           "inapplicable": 0
         }
       }

@@ -1,0 +1,45 @@
+{
+ "complete": false,
+ "boards": [
+  {
+   "standing": "ok",
+   "worktree": "/work/example",
+   "this_checkout": true,
+   "branch": "master"
+  },
+  {
+   "standing": "unreachable",
+   "this_checkout": false,
+   "branch": "feature/example"
+  }
+ ],
+ "omitted": {
+  "absent": 1,
+  "stale": 2
+ },
+ "workers": [
+  {
+   "presence": "active",
+   "machine": "a1a1a1a1a1a1a1a1",
+   "origin": "board"
+  },
+  {
+   "presence": "active",
+   "machine": "",
+   "origin": "mesh"
+  },
+  {
+   "presence": "departed",
+   "machine": "",
+   "origin": ""
+  }
+ ],
+ "conflicts_total": 1,
+ "reviews": [
+  {
+   "key": "r1"
+  }
+ ],
+ "handovers": [],
+ "records_total": 4
+}

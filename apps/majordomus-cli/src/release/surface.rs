@@ -639,11 +639,7 @@ impl Sha256 {
         }
         let tail = bits.to_be_bytes();
         self.buffer.extend_from_slice(&tail);
-        let blocks: Vec<[u8; 64]> = self
-            .buffer
-            .chunks_exact(64)
-            .map(|c| c.try_into().expect("64 bytes"))
-            .collect();
+        let blocks: Vec<[u8; 64]> = self.buffer.as_chunks::<64>().0.to_vec();
         self.buffer.clear();
         for b in blocks {
             self.compress(&b);

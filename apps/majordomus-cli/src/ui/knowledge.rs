@@ -424,7 +424,7 @@ mod tests {
             "uri": format!("majordomus://knowledge/s-20261013{n:06}-aaaa-{n:012x}"),
             "class": "lesson",
             "title": format!("lesson {n}"),
-            "branch": if n % 2 == 0 { json!("master") } else { Value::Null },
+            "branch": if n.is_multiple_of(2) { json!("master") } else { Value::Null },
             "freshness": "aging",
             "age_minutes": 90 * n,
             "freshness_reason": "measured from the derivation",

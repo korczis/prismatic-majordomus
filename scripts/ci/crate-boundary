@@ -7,6 +7,11 @@
 #   "majordomus-cli acquires no dependency from this work — not an async runtime, not an
 #    HTTP client, not TLS, not a CDP client — and a gate proves it."
 #
+# ADR 0032's amendment of 2026-12-05 moved a second line: the owner admitted async runtimes
+# (mio, tokio), HTTP server stacks and serde ("povoluji mio, tokio a pokrocile web servers,
+# serde, etc"). HTTP clients, TLS stacks other than rustls over ring and CDP clients stay
+# refused; they were not lifted by name.
+#
 # ADR 0220 moved one line of that boundary, and only one: the mesh client reaches an
 # `https://` rendezvous or seed over TLS (the owner's "TLS first", 2026-10-21; ADR 0032's
 # amendment of that date). The TLS stack it allows is rustls over the ring provider, with
@@ -106,6 +111,11 @@ getrandom             OS entropy for the node's signing key and instance ids
 regex                 applies the leak patterns as the grep gates do; already linked via jsonschema
 tiktoken-rs           the tokenizer economics counts with: o200k_base, embedded, no network
 rhai                  the sandboxed engine a scripted capability runs in (ADR 0069)
+ratatui               the terminal surface's widgets and buffer (ADR 0245); crossterm backend only
+colorgrad             Oklab gradients between the design's colours on the terminal (ADR 0245)
+tachyonfx             the terminal's bounded effects: a changed value fades (ADR 0245)
+termprofile           detects the terminal's colour depth once, from the environment (ADR 0245)
+signal-hook           SIGTERM, SIGHUP and SIGTSTP as flags the terminal loop reads; already via crossterm
 tempfile              tests and benches that need a scratch tree
 criterion             the benchmark harness
 proptest              the property-based harnesses
@@ -130,7 +140,10 @@ forbidden_category() { # crate name -> category, or empty
     tokio-rustls|hyper-tls|hyper-rustls|native-tls|openssl|openssl-sys|aws-lc-rs|aws-lc-sys|aws-lc-fips-sys|boring|boring-sys) printf 'a TLS stack' ;;
     tokio-tungstenite|tungstenite|chromiumoxide|chromiumoxide-*|headless_chrome|fantoccini|thirtyfour|websocket|ws) printf 'a browser/CDP client' ;;
     reqwest|hyper|hyper-*|ureq|curl|curl-sys|isahc|surf|minreq|attohttpc|http-client) printf 'an HTTP client' ;;
-    tokio|tokio-*|async-std|async-io|async-executor|async-global-executor|smol|mio) printf 'an async runtime' ;;
+    # mio, tokio and tokio-* are not here since ADR 0032's amendment of 2026-12-05: the owner
+    # admitted async runtimes, HTTP server stacks and serde. tokio-rustls and
+    # tokio-tungstenite are still refused, by the TLS and browser/CDP lines above.
+    async-std|async-io|async-executor|async-global-executor|smol) printf 'an async runtime' ;;
     *) : ;;
   esac
 }
@@ -191,7 +204,7 @@ locked="$(awk -F'"' '/^name = "/ { print $2 }' "$LOCK" | LC_ALL=C sort -u | grep
 declared_n="$(printf '%s\n' "$declared" | grep -c '[^[:space:]]' || true)"
 
 if [ -z "$grew" ] && [ -z "$crossed" ]; then
-  echo "crate-boundary: the crate declares $declared_n dependency(ies), all argued for, and links no async runtime, HTTP client, CDP client or TLS stack but rustls over ring ($locked package(s) in the lock)"
+  echo "crate-boundary: the crate declares $declared_n dependency(ies), all argued for, and links no HTTP client, CDP client, async runtime but tokio and mio, or TLS stack but rustls over ring ($locked package(s) in the lock)"
   exit 0
 fi
 

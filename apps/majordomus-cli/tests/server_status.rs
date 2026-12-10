@@ -435,7 +435,7 @@ fn a_server_asked_about_itself_by_every_worker_at_once_still_says_ready() {
             .map(|i| {
                 let served = &served;
                 s.spawn(move || {
-                    let target = if i % 2 == 0 {
+                    let target = if i.is_multiple_of(2) {
                         "/api/v1/server?checkouts=this"
                     } else {
                         "/api/v1/peers"

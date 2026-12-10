@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -726,6 +726,11 @@
       "kind": "capability",
       "subject": "capability:mesh.nodes",
       "path": "/evidence/capabilities/mesh-nodes/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.overview",
+      "path": "/evidence/capabilities/mesh-overview/"
     },
     {
       "kind": "capability",
@@ -3226,6 +3231,11 @@
       "kind": "command",
       "subject": "command:mesh status",
       "path": "/evidence/commands/mesh-status/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh top",
+      "path": "/evidence/commands/mesh-top/"
     },
     {
       "kind": "command",
@@ -5879,6 +5889,18 @@
       "page": "/evidence/capabilities/mesh-nodes/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.overview": {
+      "kind": "capability",
+      "id": "mesh.overview",
+      "page": "/evidence/capabilities/mesh-overview/",
+      "programs": [],
+      "members": [
+        "command:mesh top"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -17421,6 +17443,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh top": {
+      "kind": "command",
+      "id": "mesh top",
+      "page": "/evidence/commands/mesh-top/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh verify": {
       "kind": "command",
       "id": "mesh verify",
@@ -22870,6 +22911,18 @@
       "programs": [],
       "members": [
         "capability:mesh.nodes"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_overview": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_overview",
+      "alias_of": "capability:mesh.overview",
+      "programs": [],
+      "members": [
+        "capability:mesh.overview"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30984,6 +31037,7 @@
     "crate:mesh_compaction",
     "crate:mesh_lease_retirement",
     "crate:mesh_sync_bound",
+    "crate:mesh_top",
     "crate:mesh_trust_reload",
     "crate:mesh_trust_root",
     "crate:metadata_contract",
@@ -31264,6 +31318,7 @@
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:4943_the_mesh_monitor_draws_one_page",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

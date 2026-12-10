@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
-  "fingerprint": "9e3e1744ca9a053a4c299e53dd72be85cde3c0bdcda590a90257e0c636bd83f8",
+  "fingerprint": "968e6e546de2a5211fbfd1bf68acc12f6028ee2f8136dc38b10a15ddbd4bb2a2",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 97,
+        "capabilities": 98,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 160,
+        "capabilities": 161,
         "moments": 38
       },
       "evidence": {
@@ -5806,6 +5806,15 @@
               "route": "GET /api/v1/mesh/nodes"
             },
             {
+              "id": "mesh.overview",
+              "title": "The whole mesh, at a glance",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_overview",
+              "route": "GET /api/v1/mesh/overview",
+              "cli": "majordomus mesh top"
+            },
+            {
               "id": "mesh.peer",
               "title": "One runtime",
               "kind": "query",
@@ -6046,11 +6055,11 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 37,
-        "mcp_tools": 29,
+        "capabilities": 38,
+        "mcp_tools": 30,
         "mcp_resources": 2,
-        "http_routes": 31,
-        "cli_paths": 14,
+        "http_routes": 32,
+        "cli_paths": 15,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -7630,15 +7639,15 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 176
+          "objects": 177
         },
         {
           "name": "knowledge",
-          "objects": 256
+          "objects": 257
         },
         {
           "name": "document",
-          "objects": 364
+          "objects": 365
         }
       ],
       "rule_refs": [
@@ -7911,11 +7920,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 799,
+        "mcp_resources": 802,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 796,
+        "objects": 799,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -9955,6 +9964,15 @@
               "route": "GET /api/v1/mesh/nodes"
             },
             {
+              "id": "mesh.overview",
+              "title": "The whole mesh, at a glance",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_overview",
+              "route": "GET /api/v1/mesh/overview",
+              "cli": "majordomus mesh top"
+            },
+            {
               "id": "mesh.peer",
               "title": "One runtime",
               "kind": "query",
@@ -10636,11 +10654,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 77,
-        "mcp_tools": 65,
+        "capabilities": 78,
+        "mcp_tools": 66,
         "mcp_resources": 9,
-        "http_routes": 69,
-        "cli_paths": 30,
+        "http_routes": 70,
+        "cli_paths": 31,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -11282,6 +11300,15 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_nodes",
               "route": "GET /api/v1/mesh/nodes"
+            },
+            {
+              "id": "mesh.overview",
+              "title": "The whole mesh, at a glance",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_overview",
+              "route": "GET /api/v1/mesh/overview",
+              "cli": "majordomus mesh top"
             },
             {
               "id": "mesh.peer",
@@ -12179,11 +12206,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 119,
-        "mcp_tools": 104,
+        "capabilities": 120,
+        "mcp_tools": 105,
         "mcp_resources": 18,
-        "http_routes": 110,
-        "cli_paths": 54,
+        "http_routes": 111,
+        "cli_paths": 55,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13803,15 +13830,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 124
+          "objects": 125
         },
         {
           "name": "issue",
-          "objects": 1472
+          "objects": 1480
         },
         {
           "name": "intent",
-          "objects": 50
+          "objects": 51
         },
         {
           "name": "gap",
@@ -14017,11 +14044,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1701,
+        "mcp_resources": 1711,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1698,
+        "objects": 1708,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14904,7 +14931,7 @@
       "kind_refs": [
         {
           "name": "skill",
-          "objects": 11
+          "objects": 12
         }
       ],
       "rule_refs": [
@@ -14965,11 +14992,11 @@
       "counts": {
         "capabilities": 3,
         "mcp_tools": 3,
-        "mcp_resources": 12,
+        "mcp_resources": 13,
         "http_routes": 3,
         "cli_paths": 3,
         "commands": 1,
-        "objects": 11,
+        "objects": 12,
         "rules": 1,
         "enforced_rules": 1,
         "docs": 1,
@@ -17874,7 +17901,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (176)",
+        "title": "adr (177)",
         "features": [
           "knowledge"
         ]
@@ -17972,21 +17999,21 @@
       },
       {
         "id": "intent",
-        "title": "intent (50)",
+        "title": "intent (51)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1472)",
+        "title": "issue (1480)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (256)",
+        "title": "knowledge (257)",
         "features": [
           "knowledge"
         ]
@@ -18000,7 +18027,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (124)",
+        "title": "milestone (125)",
         "features": [
           "planning"
         ]
@@ -18064,7 +18091,7 @@
       },
       {
         "id": "skill",
-        "title": "skill (11)",
+        "title": "skill (12)",
         "features": [
           "skills"
         ]
@@ -19039,19 +19066,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4367,
-    "builtin": 240,
-    "declarative": 4127,
+    "capabilities": 4383,
+    "builtin": 241,
+    "declarative": 4142,
     "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4185,
-    "http_routes": 224,
-    "cli_commands": 236,
+    "mcp_tools": 221,
+    "mcp_resources": 4200,
+    "http_routes": 225,
+    "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4127,
+    "objects": 4142,
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -19062,16 +19089,16 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 364,
+      "document": 365,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1472,
-      "knowledge": 256,
+      "intent": 51,
+      "issue": 1480,
+      "knowledge": 257,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -19080,9 +19107,9 @@
       "rule": 195,
       "scope": 1,
       "session": 96,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },

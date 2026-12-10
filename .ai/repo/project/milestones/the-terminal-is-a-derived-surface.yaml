@@ -1,0 +1,37 @@
+id: "the-terminal-is-a-derived-surface"
+title: "The terminal is a derived surface: mesh top first, then one registry of screens drawn with ratatui, enforced, documented and shown"
+slug: the-terminal-is-a-derived-surface
+order: 590
+priority: "p1"
+problem: "The owner ordered on 2026-12-05 (intent the-majordomus-tui-is-a-derived-surface) a terminal UI that is a surface of its own beside /ui, the Cockpit, MCP and HTTP: built on established libraries, coloured from the design tokens, responsive, realtime, data-driven and extensible in Rhai, enforced by .ai, documented and shown. The mesh monitor was a Python program of 1152 lines (scripts/mesh-monitor) that nothing in the executable or its registry knew."
+outcome: "majordomus mesh top draws the mesh from the model of the capability mesh.overview with ratatui (ADR 0245); majordomus tui opens every screen of one registry, built-in or scripted in Rhai; a view is derived from a capability's output schema and fed live; the terminal is a projection with a --check; docs, the skill, the README and the site show it from real frames."
+current_state: "PR #3427 ports the monitor into the executable as majordomus mesh top on ratatui, serves mesh.overview on every surface and deletes scripts/mesh-monitor; the generic majordomus tui, derived views, the projection gate and the site replay are planned (I5043 to I5046)."
+desired_state: "Every criterion of the-majordomus-tui-is-a-derived-surface is proved by its test or command, on master, released and deployed."
+scope:
+  - "apps/majordomus-cli/src/mesh/top"
+  - "apps/majordomus-cli/src/commands/mesh_top.rs"
+  - "apps/majordomus-cli/tests/mesh_top.rs"
+  - "test/cases/4943_the_mesh_monitor_draws_one_page.sh"
+  - ".ai/repo/skills/mesh-monitor/SKILL.md"
+  - "docs/TUI.md"
+  - "docs/MONITOR.md"
+  - "README.md"
+non_scope:
+  - "The server's async stack and its WebSocket hub: milestone the-server-runs-on-an-async-stack (I5067 makes the terminal read it)."
+  - "Supervision and repair of the runtime: milestone the-runtime-supervises-itself."
+acceptance_criteria:
+  - "majordomus mesh top prints exactly the page size asked at every size and zoom, from the model mesh.overview serves"
+  - "Every screen of majordomus tui comes from one registry, and a Rhai script under .ai/repo/ adds one with no build"
+  - "A stale terminal projection, README figure or site replay is refused by its --check gate"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus-cli intent validate"
+  - "bash test/run.sh 4943_the_mesh_monitor_draws_one_page"
+evidence_required:
+  - "mesh_top_draws_one_page"
+  - "mesh_overview_is_one_capability"
+depends_on: []
+risks:
+  - "The terminal's loop stays on std threads (ADR 0245); a live view waits on the WebSocket hub of the-server-runs-on-an-async-stack."
+created_at: 2026-12-09
+updated_at: 2026-12-09
