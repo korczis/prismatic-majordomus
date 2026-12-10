@@ -54,7 +54,16 @@
 //! idempotency key), the issues that may run beside it, what to announce and when to step
 //! again; and, for an intent, `done` once its realisation is met. It decides nothing this
 //! module does not: the order is `proceed.plan`'s, read again, and `/proceed` is its skill.
+//!
+//! # Where the plan stands, drawn for a terminal
+//!
+//! `proceed.report` ([`report`]) is what a person watching a loop of steps reads: every
+//! milestone with DONE over its non-cancelled issues, the issues of the milestone in focus
+//! with their delivery stage, the decision with its reason, evidence, scope, what it waits on
+//! and its commands, and every source read or unread — the model, and its rendering at the
+//! size asked, which the command line draws again at the terminal's own size.
 
+pub mod report;
 mod step;
 
 use std::collections::BTreeMap;
@@ -786,6 +795,23 @@ pub fn module() -> ModuleDescriptor {
             }
             .skill("proceed", "intent")
             .follow("Then carry the order out, once: when `done` is true, report the reason and stop. Otherwise announce `report` on the board with `peers.announce`; run `do` with its `input` exactly as given (an order repeated over the same state names the same idempotency key, so it is one execution); start each `fan_out` item in a worker of its own, on the model and effort the item names; and step again at `next_due_at`, with the same intent, until the order is done."),
+            capability! {
+                id: "proceed.report",
+                title: "Where a plan that proceeds stands, drawn for a terminal",
+                description: "The progress of a plan that proceeds, read live and stated whole: a header (the repository, the moment, the trunk and its commit, this checkout's branch and commit, and the commit production serves with how many commits of the trunk it lacks, as the newest `served.show` observation says it); every milestone in the plan's order with DONE over its non-cancelled issues; every issue of the milestone in focus (the selection's, else the asked one, else the active one) with its status and its delivery stage as `plan.delivery` infers it (none, branch, pr_open, merged, released, deployed); the selection `proceed.plan` answers with its reason, its evidence had and needed, its scope, what the loop waits on (unread sources, READY issues held by another worker, unfinished issues by status) and the commands that take it; and every source — plan, board, mesh, each delivery source, production — read or not, an unread one said as unread with its reason and never as empty. `text` is the report drawn at `width` by `height` (80 by 24 when absent) without colour: no line wider, no more lines, every column allotted from the width so that a long id is cut rather than breaking the table; side by side from 140 columns. The command line draws the same model at the terminal's measured size (`--width`, `--height`, `COLUMNS`, `LINES`, then the device), with colour on a terminal unless `NO_COLOR` is set, and `--watch` redraws it in place. Writes nothing.",
+                input: report::ProceedReportInput,
+                output: report::ProceedReport,
+                stability: Stability::BehaviorallyVerified,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_proceed_report"),
+                    http: get("/api/v1/proceed/report"),
+                    cli: Some(CliExposure { path: vec!["proceed".into(), "report".into()] }),
+                },
+                tags: ["proceed", "plan", "progress", "terminal", "loop"],
+                // the board, the mesh, the trunk and the clock are live
+                cache: CachePolicy::Disabled,
+                handler: report::proceed_report,
+            },
         ],
     }
 }
@@ -796,7 +822,9 @@ mod tests {
 
     /// A repository whose plan declares one milestone and the issues given as
     /// `(id, depends_on, scope)`.
-    fn planned(issues: &[(&str, &[&str], &[&str])]) -> crate::synthetic::SyntheticRepository {
+    pub(super) fn planned(
+        issues: &[(&str, &[&str], &[&str])],
+    ) -> crate::synthetic::SyntheticRepository {
         let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
         let sources = repo.root().join(".ai/repo/knowledge/sources.yaml");
         let mut text = std::fs::read_to_string(&sources).unwrap();
@@ -1337,6 +1365,28 @@ mod tests {
         assert_eq!(
             e.capability.exposure.cli.as_ref().unwrap().path,
             ["proceed", "plan"]
+        );
+    }
+
+    #[test]
+    fn the_report_is_declared_on_every_surface_and_writes_nothing() {
+        let m = module();
+        let e = m
+            .capabilities
+            .iter()
+            .find(|e| e.capability.id.as_str() == "proceed.report")
+            .expect("proceed.report is declared");
+        assert!(e.capability.kind.is_read_only());
+        let x = &e.capability.exposure;
+        let http = x.http.as_ref().unwrap();
+        assert_eq!(
+            (http.method.as_str(), http.path.as_str()),
+            ("GET", "/api/v1/proceed/report")
+        );
+        assert_eq!(x.cli.as_ref().unwrap().path, ["proceed", "report"]);
+        assert_eq!(
+            x.mcp.as_ref().and_then(|m| m.tool.as_deref()),
+            Some("majordomus_proceed_report")
         );
     }
 

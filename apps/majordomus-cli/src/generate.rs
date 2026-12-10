@@ -609,6 +609,16 @@ pub fn artifacts(
                     version,
                     &cli_reference(&cli),
                 ));
+                // what `majordomus proceed report` draws, at the owner's terminal and at the
+                // classic one, over a plan made up for it: the pages show this renderer's
+                // own output, and a change to the layout is a change to this file
+                out.push(Artifact::text(
+                    format!("{OUT_DIR}/proceed-report.txt"),
+                    "proceed-report",
+                    "the renderer of proceed.report in apps/majordomus-cli/src/capability/builtin/proceed/report.rs, over its specimen plan",
+                    version,
+                    &crate::capability::builtin::proceed::report::specimen(),
+                ));
                 out.extend(
                     Document::new(
                         "cli",

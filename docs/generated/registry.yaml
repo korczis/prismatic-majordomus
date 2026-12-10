@@ -280,7 +280,7 @@ modules:
     description: "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing."
     stability: behaviorally_verified
     source: builtin
-    capabilities: 2
+    capabilities: 3
   - id: product
     title: Product
     description: "What this repository's product does for a person, as the features under the layer's features section declare it: each feature made of modules, commands, kinds, rules, documents, decisions, claims, use cases, Cockpit areas and web surfaces it names, with the interfaces it is exposed through, every count, the moments it answers and what is guaranteed derived from those references. The matrix of features against interfaces, the providers the tool has an adapter for, and the model's own validation. The homepage is a reader of this module and holds no inventory of its own."
@@ -51533,6 +51533,10 @@ capabilities:
       http:
         method: GET
         path: /api/v1/plan/issues
+      cli:
+        path:
+          - plan
+          - list
     availability: runtime
     visibility: public
     stability: behaviorally_verified
@@ -52810,6 +52814,10 @@ capabilities:
       http:
         method: GET
         path: /api/v1/plan/status
+      cli:
+        path:
+          - plan
+          - status
     availability: runtime
     visibility: public
     stability: behaviorally_verified
@@ -53507,6 +53515,385 @@ capabilities:
       - plan
       - coordination
       - session
+    benchmark:
+      policy: required
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/proceed.rs
+  - id: proceed.report
+    module: proceed
+    kind: query
+    title: "Where a plan that proceeds stands, drawn for a terminal"
+    description: "The progress of a plan that proceeds, read live and stated whole: a header (the repository, the moment, the trunk and its commit, this checkout's branch and commit, and the commit production serves with how many commits of the trunk it lacks, as the newest `served.show` observation says it); every milestone in the plan's order with DONE over its non-cancelled issues; every issue of the milestone in focus (the selection's, else the asked one, else the active one) with its status and its delivery stage as `plan.delivery` infers it (none, branch, pr_open, merged, released, deployed); the selection `proceed.plan` answers with its reason, its evidence had and needed, its scope, what the loop waits on (unread sources, READY issues held by another worker, unfinished issues by status) and the commands that take it; and every source — plan, board, mesh, each delivery source, production — read or not, an unread one said as unread with its reason and never as empty. `text` is the report drawn at `width` by `height` (80 by 24 when absent) without colour: no line wider, no more lines, every column allotted from the width so that a long id is cut rather than breaking the table; side by side from 140 columns. The command line draws the same model at the terminal's measured size (`--width`, `--height`, `COLUMNS`, `LINES`, then the device), with colour on a terminal unless `NO_COLOR` is set, and `--watch` redraws it in place. Writes nothing."
+    input:
+      name: ProceedReportInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          milestone:
+            type:
+              - string
+              - "null"
+            description: "The milestone whose READY issues come first in the decision, and whose issues are listed when nothing is selected; the active milestone when absent."
+          session:
+            type:
+              - string
+              - "null"
+            description: "The mesh session the decision is for, whose own claims are not held against it, as for `proceed.plan`."
+          width:
+            type:
+              - integer
+              - "null"
+            format: uint32
+            minimum: 0
+            description: "The columns `text` is drawn in, 16 to 1000; 80 when absent. The command line passes the width of the terminal it measured."
+          height:
+            type:
+              - integer
+              - "null"
+            format: uint32
+            minimum: 0
+            description: "The rows `text` is drawn in, 4 to 500; 24 when absent."
+        description: "What to ask of `proceed.report`."
+        title: ProceedReportInput
+    output:
+      name: ProceedReport
+      schema:
+        type: object
+        properties:
+          schema:
+            type: integer
+            format: uint32
+            minimum: 0
+            description: The version of this shape.
+          header:
+            "$ref": "#/$defs/ReportHeader"
+            description: "The repository, the moment, the trunk, the checkout and production."
+          focus:
+            type: string
+            description: "The milestone whose issues are listed: the selected issue's, else the asked one, else the active one."
+          milestones:
+            type: array
+            items:
+              "$ref": "#/$defs/ReportMilestone"
+            description: "Every milestone of the plan, in the plan's order."
+          issues:
+            type: array
+            items:
+              "$ref": "#/$defs/ReportIssue"
+            description: "Every issue of the milestone in focus, in the plan's order."
+          selection:
+            "$ref": "#/$defs/ReportSelection"
+            description: "What `proceed.plan` selected, and why."
+          stages:
+            type: array
+            items:
+              type: string
+            description: "The delivery stages in order, the vocabulary `stage` takes; empty when delivery was not read."
+          sources:
+            type: array
+            items:
+              "$ref": "#/$defs/ProceedSource"
+            description: "Every source the report was read from, read or not, each with what was read or why not."
+          canvas:
+            "$ref": "#/$defs/ReportCanvas"
+            description: "The size `text` was drawn at."
+          text:
+            type: string
+            description: "The report drawn at `canvas`, without colour: every line at most `canvas.width` columns, at most `canvas.height` lines."
+        required:
+          - schema
+          - header
+          - focus
+          - milestones
+          - issues
+          - selection
+          - stages
+          - sources
+          - canvas
+          - text
+        description: "Where a plan that proceeds stands: the header, every milestone, the issues of the one in focus, the selection, the sources, and the rendering."
+        title: ProceedReport
+        "$defs":
+          ReportHeader:
+            type: object
+            properties:
+              repository:
+                type: string
+                description: "The repository's name: its primary checkout's directory."
+              at:
+                type: string
+                description: "When the report was composed, RFC 3339 in UTC."
+              branch:
+                type:
+                  - string
+                  - "null"
+                description: "The branch of this checkout, when one is checked out."
+              head:
+                type:
+                  - string
+                  - "null"
+                description: The commit this checkout is at.
+              trunk:
+                type:
+                  - string
+                  - "null"
+                description: "The trunk the delivery stages were read against (`origin/master`), when it was read."
+              trunk_commit:
+                type:
+                  - string
+                  - "null"
+                description: The commit the trunk is at.
+              production:
+                "$ref": "#/$defs/ReportProduction"
+                description: "What production serves, where it was observed."
+            required:
+              - repository
+              - at
+              - production
+            description: The facts above everything else.
+          ReportProduction:
+            type: object
+            properties:
+              state:
+                "$ref": "#/$defs/ProceedSourceState"
+                description: "`read` when an observation names the commit served; `unread` otherwise."
+              deployment:
+                type:
+                  - string
+                  - "null"
+                description: The deployment observed.
+              commit:
+                type:
+                  - string
+                  - "null"
+                description: The commit it serves.
+              behind:
+                type:
+                  - integer
+                  - "null"
+                format: uint32
+                minimum: 0
+                description: "How many commits of the trunk the served commit does not contain, when both are in this clone."
+              observed_at:
+                type:
+                  - string
+                  - "null"
+                description: When it was observed.
+              detail:
+                type: string
+                description: "What was read, or why nothing was."
+            required:
+              - state
+              - detail
+            description: "The commit production serves, as the newest recorded observation says it."
+          ProceedSourceState:
+            oneOf:
+              - type: string
+                const: read
+                description: Read whole.
+              - type: string
+                const: partial
+                description: "Read, with parts that could not be (a board that did not answer)."
+              - type: string
+                const: unread
+                description: "Not read: the decision holds nothing of it."
+              - type: string
+                const: undeclared
+                description: "Nothing to read: the repository declares no enabled mesh."
+            description: How much of a source a decision could read.
+          ReportMilestone:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Its id.
+              title:
+                type: string
+                description: Its title.
+              status:
+                type: string
+                description: Its derived status.
+              done:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: Its DONE issues.
+              total:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: "Its issues that are not cancelled: the denominator its own status is derived over."
+              focus:
+                type: boolean
+                description: Whether it is the milestone in focus.
+            required:
+              - id
+              - title
+              - status
+              - done
+              - total
+              - focus
+            description: One milestone and how much of it is done.
+          ReportIssue:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Its id.
+              title:
+                type: string
+                description: Its title.
+              status:
+                type: string
+                description: Its derived status.
+              stage:
+                type:
+                  - string
+                  - "null"
+                description: Its furthest delivery stage; absent when delivery was not read.
+              settled:
+                type: boolean
+                description: Whether no unread source could have proved a further stage.
+              selected:
+                type: boolean
+                description: Whether it is the selected issue.
+            required:
+              - id
+              - title
+              - status
+              - settled
+              - selected
+            description: One issue of the milestone in focus.
+          ReportSelection:
+            type: object
+            properties:
+              issue:
+                type:
+                  - string
+                  - "null"
+                description: The selected issue.
+              title:
+                type:
+                  - string
+                  - "null"
+                description: Its title.
+              milestone:
+                type:
+                  - string
+                  - "null"
+                description: Its milestone.
+              reason:
+                type: string
+                description: "The decision's one sentence."
+              provisional:
+                type: boolean
+                description: Whether a source the decision needs was not read.
+              objective:
+                type: string
+                description: "The selection's objective."
+              evidence_have:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: The evidence it has.
+              evidence_need:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: The evidence it needs.
+              scope:
+                type: array
+                items:
+                  type: string
+                description: The paths it touches.
+              waits_on:
+                type: array
+                items:
+                  type: string
+                description: "What the loop waits on: the sources the decision could not read, the READY issues passed over with what holds each, and the unfinished issues by status."
+              next:
+                type: array
+                items:
+                  type: string
+                description: The commands that take the selection; empty when nothing is selected or the decision is provisional.
+            required:
+              - reason
+              - provisional
+              - objective
+              - evidence_have
+              - evidence_need
+              - scope
+              - waits_on
+              - next
+            description: "What `proceed.plan` selected, and what the loop waits on."
+          ProceedSource:
+            type: object
+            properties:
+              source:
+                type: string
+                description: "`board` (every checkout's peers) or `mesh` (every linked machine's live claims)."
+              state:
+                "$ref": "#/$defs/ProceedSourceState"
+                description: "Whether it was read whole, in part, or not at all."
+              holds:
+                type: integer
+                format: uint
+                minimum: 0
+                description: How many holds of others it contributed.
+              summary:
+                type: string
+                description: "What was read, or why not."
+            required:
+              - source
+              - state
+              - holds
+              - summary
+            description: One source of holds and whether it could be read.
+          ReportCanvas:
+            type: object
+            properties:
+              width:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: Columns.
+              height:
+                type: integer
+                format: uint32
+                minimum: 0
+                description: Rows.
+            required:
+              - width
+              - height
+            description: The size a rendering was drawn at.
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::proceed
+    exposure:
+      mcp:
+        tool: majordomus_proceed_report
+      http:
+        method: GET
+        path: /api/v1/proceed/report
+      cli:
+        path:
+          - proceed
+          - report
+    availability: runtime
+    visibility: public
+    stability: behaviorally_verified
+    tags:
+      - proceed
+      - plan
+      - progress
+      - terminal
+      - loop
     benchmark:
       policy: required
     cache:

@@ -959,6 +959,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:proceed.report",
+      "path": "/evidence/capabilities/proceed-report/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:proceed.step",
       "path": "/evidence/capabilities/proceed-step/"
     },
@@ -3304,6 +3309,16 @@
     },
     {
       "kind": "command",
+      "subject": "command:plan list",
+      "path": "/evidence/commands/plan-list/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:plan status",
+      "path": "/evidence/commands/plan-status/"
+    },
+    {
+      "kind": "command",
       "subject": "command:plan",
       "path": "/evidence/commands/plan/"
     },
@@ -3311,6 +3326,11 @@
       "kind": "command",
       "subject": "command:proceed plan",
       "path": "/evidence/commands/proceed-plan/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:proceed report",
+      "path": "/evidence/commands/proceed-report/"
     },
     {
       "kind": "command",
@@ -6324,7 +6344,9 @@
       "id": "plan.issues",
       "page": "/evidence/capabilities/plan-issues/",
       "programs": [],
-      "members": [],
+      "members": [
+        "command:plan list"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -6374,7 +6396,9 @@
       "id": "plan.status",
       "page": "/evidence/capabilities/plan-status/",
       "programs": [],
-      "members": [],
+      "members": [
+        "command:plan status"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -6416,6 +6440,18 @@
       "programs": [],
       "members": [
         "command:proceed plan"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:proceed.report": {
+      "kind": "capability",
+      "id": "proceed.report",
+      "page": "/evidence/capabilities/proceed-report/",
+      "programs": [],
+      "members": [
+        "command:proceed report"
       ],
       "routes": [],
       "mechanisms": [],
@@ -17929,10 +17965,67 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:plan list": {
+      "kind": "command",
+      "id": "plan list",
+      "page": "/evidence/commands/plan-list/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:plan status": {
+      "kind": "command",
+      "id": "plan status",
+      "page": "/evidence/commands/plan-status/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:proceed plan": {
       "kind": "command",
       "id": "proceed plan",
       "page": "/evidence/commands/proceed-plan/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:proceed report": {
+      "kind": "command",
+      "id": "proceed report",
+      "page": "/evidence/commands/proceed-report/",
       "programs": [
         "native"
       ],
@@ -23362,6 +23455,18 @@
       "programs": [],
       "members": [
         "capability:proceed.plan"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_proceed_report": {
+      "kind": "mcp",
+      "id": "majordomus_proceed_report",
+      "alias_of": "capability:proceed.report",
+      "programs": [],
+      "members": [
+        "capability:proceed.report"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31271,6 +31376,7 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5201_the_proceed_report_is_drawn_for_the_terminal",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",

@@ -561,7 +561,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure {
                     mcp: mcp("majordomus_plan_status"),
                     http: get("/api/v1/plan/status"),
-                    cli: None,
+                    // its table, fitted to the terminal (src/commands/plan.rs); the shell
+                    // tool hands its text mode here and keeps its own --json
+                    cli: Some(CliExposure { path: vec!["plan".into(), "status".into()] }),
                 },
                 tags: ["plan", "project", "status"],
                 cache: CachePolicy::Generation { max_entries: 16 },
@@ -577,7 +579,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure {
                     mcp: mcp("majordomus_plan_issues"),
                     http: get("/api/v1/plan/issues"),
-                    cli: None,
+                    // its table, fitted to the terminal (src/commands/plan.rs); the shell
+                    // tool hands its text mode here and keeps its own --json
+                    cli: Some(CliExposure { path: vec!["plan".into(), "list".into()] }),
                 },
                 tags: ["plan", "project", "issues"],
                 cache: CachePolicy::Generation { max_entries: 16 },

@@ -19,12 +19,12 @@ $ARGUMENTS
 | `plan.delivery` | How far each issue's work has travelled | `majordomus_plan_delivery` | `majordomus plan delivery` | reads |
 | `plan.drift` | Where the plan's stamps contradict the delivered work | `majordomus_plan_drift` | `majordomus plan drift` | reads |
 | `plan.flight` | Where the work is now | `majordomus_plan_flight` | — | reads |
-| `plan.issues` | The issues, filtered by what the graph derived | `majordomus_plan_issues` | — | reads |
+| `plan.issues` | The issues, filtered by what the graph derived | `majordomus_plan_issues` | `majordomus plan list` | reads |
 | `plan.model` | The whole derived plan | `majordomus_plan` | — | reads |
 | `plan.next` | The one issue to take now | `majordomus_plan_next` | — | reads |
 | `plan.record` | One milestone or issue, with everything derived about it | `majordomus_plan_record` | — | reads |
 | `plan.roadmap` | The milestones in derived order | `majordomus_plan_roadmap` | — | reads |
-| `plan.status` | Where the plan stands | `majordomus_plan_status` | — | reads |
+| `plan.status` | Where the plan stands | `majordomus_plan_status` | `majordomus plan status` | reads |
 | `plan.transition` | Move one issue through the lifecycle | `majordomus_plan_transition` | — | changes |
 | `plan.validate` | What the model refuses | `majordomus_plan_validate` | — | reads |
 | `plan.waves` | What may run at the same time | `majordomus_plan_waves` | — | reads |

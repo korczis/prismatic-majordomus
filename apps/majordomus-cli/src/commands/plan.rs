@@ -2,6 +2,14 @@
 //! stage, and every contradiction between it and the declared status, through the registry's
 //! own `plan.delivery` and `plan.drift` capabilities.
 //!
+//! `majordomus plan status` and `majordomus plan list`: the milestone and the issue tables
+//! of `plan.status` and `plan.issues`, laid out by the width-aware table
+//! ([`crate::terminal::table`]). Each column is as wide as its widest value and its old fixed
+//! width, so a long milestone id widens its column instead of pushing every column after it
+//! out of line; on a terminal the title gives way first, then the milestone id, and nothing is
+//! wider than the window; in a pipe every value is whole. The shell tool hands these two
+//! tables here and keeps their `--json`.
+//!
 //! This file renders; it infers nothing. The stage, its proof and what was left unread are
 //! the capability's output, so the command line cannot call an issue merged that the HTTP
 //! route and the MCP tool would not. An unsettled stage is printed with the sources that
@@ -15,11 +23,24 @@ use crate::app::App;
 use crate::capability::{CapabilityError, Context};
 use crate::cli::{DriftGateArg, OutputFormat, PlanArgs, PlanCommand};
 use crate::error::{Error, Result};
+use crate::terminal::table::{Column, Table};
 
 /// Run `majordomus plan <subcommand>`.
 pub fn run(args: PlanArgs) -> Result<u8> {
     let app = App::load(&args.repo)?;
     let v = match &args.command {
+        PlanCommand::Status { milestone } | PlanCommand::List { milestone } => {
+            let status = matches!(args.command, PlanCommand::Status { .. });
+            let body = table_command(
+                &app.context,
+                status,
+                milestone.as_deref(),
+                args.format,
+                crate::terminal::table_budget(),
+            )?;
+            writeln!(std::io::stdout().lock(), "{body}").map_err(Error::Transport)?;
+            return Ok(0);
+        }
         PlanCommand::Delivery {
             issue,
             at,
@@ -78,6 +99,101 @@ pub fn run(args: PlanArgs) -> Result<u8> {
     } else {
         0
     })
+}
+
+/// `plan status` or `plan list`: the capability's answer as JSON, or its table fitted to
+/// `budget` columns (none: every value whole).
+fn table_command(
+    ctx: &Context,
+    status: bool,
+    milestone: Option<&str>,
+    format: OutputFormat,
+    budget: Option<usize>,
+) -> Result<String> {
+    let mut input = json!({});
+    if let Some(m) = milestone {
+        input["milestone"] = json!(m);
+    }
+    let path: &[&str] = if status {
+        &["plan", "status"]
+    } else {
+        &["plan", "list"]
+    };
+    let v = execute(ctx, path, input)?;
+    if format == OutputFormat::Json {
+        return Ok(format!("{v:#}"));
+    }
+    Ok(if status {
+        status_text(&v, budget)
+    } else {
+        list_text(&v, budget)
+    })
+}
+
+/// The milestone table, then the active milestone and the next READY issue, both as
+/// `plan.status` answers them.
+fn status_text(v: &Value, budget: Option<usize>) -> String {
+    let mut t = Table::new(vec![
+        Column::new("ID").min(6).yielding().floor(6),
+        Column::new("STATUS").min(8),
+        Column::new("DONE").min(5),
+        Column::new("TITLE").flex(),
+    ]);
+    for m in v["milestones"].as_array().into_iter().flatten() {
+        let n = |k: &str| m.pointer(k).and_then(Value::as_u64).unwrap_or(0);
+        t.push(vec![
+            s(m, "/id").to_string(),
+            s(m, "/status").to_string(),
+            format!(
+                "{:>2}/{:<2}",
+                n("/counts/by_status/DONE"),
+                n("/counts/required")
+            ),
+            s(m, "/title").to_string(),
+        ]);
+    }
+    let active = s(v, "/project/active_milestone");
+    let next = match v.get("next_ready").filter(|i| i.is_object()) {
+        Some(i) => format!("next ready issue: {} — {}", s(i, "/id"), s(i, "/title")),
+        None => "next ready issue: none — run: majordomus plan blocked".to_string(),
+    };
+    let mut lines = t.lines(budget, "…");
+    lines.push(String::new());
+    for line in [
+        format!(
+            "active milestone: {}",
+            if active.is_empty() { "none" } else { active }
+        ),
+        next,
+    ] {
+        let line = crate::environment::text::sanitise(&line);
+        lines.push(match budget {
+            Some(b) => crate::environment::text::truncate(&line, b),
+            None => line,
+        });
+    }
+    lines.join("\n")
+}
+
+/// One line per issue: id, status, wave, milestone, title.
+fn list_text(v: &Value, budget: Option<usize>) -> String {
+    let mut t = Table::new(vec![
+        Column::new("ID").min(7),
+        Column::new("STATUS").min(9),
+        Column::new("WAVE").min(4),
+        Column::new("MSTONE").min(6).yielding().floor(6),
+        Column::new("TITLE").flex(),
+    ]);
+    for i in v["issues"].as_array().into_iter().flatten() {
+        t.push(vec![
+            s(i, "/id").to_string(),
+            s(i, "/status").to_string(),
+            i["wave"].as_u64().unwrap_or(0).to_string(),
+            s(i, "/milestone").to_string(),
+            s(i, "/title").to_string(),
+        ]);
+    }
+    t.lines(budget, "…").join("\n")
 }
 
 fn execute(ctx: &Context, path: &[&str], input: Value) -> Result<Value> {
@@ -308,6 +424,99 @@ fn drift_text(v: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn status_of(ids: &[(&str, &str, u64, u64)]) -> Value {
+        let milestones: Vec<Value> = ids
+            .iter()
+            .map(|(id, status, done, required)| {
+                json!({"id": id, "status": status, "title": format!("The title of {id}"),
+                       "counts": {"total": required, "required": required,
+                                  "by_status": {"DONE": done}}})
+            })
+            .collect();
+        json!({"milestones": milestones, "project": {"active_milestone": "M001"},
+               "next_ready": {"id": "I0001", "title": "Audit"}})
+    }
+
+    /// The fault this table exists for: a milestone id longer than the old fixed column
+    /// pushed DONE and TITLE out of line in every row after it.
+    #[test]
+    fn a_long_milestone_id_widens_its_column_and_every_row_stays_aligned() {
+        let v = status_of(&[
+            ("M000", "VERIFY", 1, 1),
+            (
+                "a-bounded-task-is-carried-to-accepted-work",
+                "PLANNED",
+                0,
+                17,
+            ),
+            ("M004", "ACTIVE", 25, 45),
+        ]);
+        let text = status_text(&v, None);
+        let lines: Vec<&str> = text.lines().collect();
+        assert!(lines[1].starts_with("M000 "), "{text}");
+        let title_at = |l: &str| l.find("The title").expect("a title");
+        assert!(
+            lines[1..4]
+                .iter()
+                .all(|l| title_at(l) == title_at(lines[1])),
+            "the titles start in one column:\n{text}"
+        );
+        assert!(text.contains(" 1/1 "), "{text}");
+        assert!(text.ends_with("active milestone: M001\nnext ready issue: I0001 — Audit"));
+        // short ids print as the fixed-width table always printed them
+        let mut one = status_of(&[("M000", "VERIFY", 1, 1)]);
+        one["next_ready"] = Value::Null;
+        let short = status_text(&one, None);
+        assert!(short.starts_with("ID     STATUS   DONE  TITLE\nM000   VERIFY    1/1  The title"));
+        assert!(short.ends_with("next ready issue: none — run: majordomus plan blocked"));
+        let none = status_text(&json!({"milestones": []}), None);
+        assert!(none.contains("active milestone: none"), "{none}");
+        // on a terminal nothing is wider than the window
+        for budget in [10, 20, 40, 80] {
+            for l in status_text(&v, Some(budget)).lines() {
+                assert!(crate::environment::text::width(l) <= budget, "{l:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_issue_list_keeps_the_wave_third_whatever_the_milestone_id() {
+        let v = json!({"issues": [
+            {"id": "I0001", "status": "DONE", "wave": 0, "milestone": "M000", "title": "a"},
+            {"id": "I0002", "status": "READY", "wave": 12,
+             "milestone": "a-very-long-milestone-identifier", "title": "b"}
+        ]});
+        let text = list_text(&v, None);
+        let waves: Vec<&str> = text
+            .lines()
+            .skip(1)
+            .map(|l| l.split_whitespace().nth(2).unwrap())
+            .collect();
+        assert_eq!(waves, ["0", "12"], "{text}");
+        assert!(text.starts_with("ID      STATUS    WAVE MSTONE"), "{text}");
+        for l in list_text(&v, Some(30)).lines() {
+            assert!(crate::environment::text::width(l) <= 30, "{l:?}");
+        }
+    }
+
+    #[test]
+    fn the_tables_answer_through_their_capabilities() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        for status in [true, false] {
+            let text = table_command(&ctx, status, None, OutputFormat::Text, Some(80)).unwrap();
+            assert!(text.starts_with("ID "), "{text}");
+            let json = table_command(&ctx, status, None, OutputFormat::Json, None).unwrap();
+            assert!(serde_json::from_str::<Value>(&json).is_ok(), "{json}");
+        }
+        let text = table_command(&ctx, true, None, OutputFormat::Text, None).unwrap();
+        assert!(text.contains("next ready issue:"), "{text}");
+        assert!(matches!(
+            table_command(&ctx, true, Some("M999"), OutputFormat::Text, None),
+            Err(Error::NotFound { .. })
+        ));
+    }
 
     #[test]
     fn every_stage_names_its_proof_and_unread_sources_are_said() {

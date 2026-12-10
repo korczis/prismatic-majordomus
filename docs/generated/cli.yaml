@@ -23048,6 +23048,188 @@ cli:
         - path:
             - majordomus
             - plan
+            - status
+          route: /docs/cli/plan/status/
+          executable: true
+          usage: "majordomus plan status [OPTIONS]"
+          about: "Milestone progress as a table — id, status, DONE over non-cancelled issues, title — then the active milestone and the next READY issue; columns allotted from the terminal's width (every value whole in a pipe), so a long milestone id never breaks the table"
+          args:
+            - name: milestone
+              long: milestone
+              positional: false
+              help: "Only this milestone's row"
+              value_name: ID
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: plan-status-table
+              title: "Milestone progress, fitted to the terminal"
+              description: "One row per milestone — id, status, DONE over its non-cancelled issues, title — then the active milestone and the next READY issue. Each column is as wide as its widest value, so a long milestone id widens its column instead of pushing the rest out of line; on a terminal the title gives way first and is cut with an ellipsis. `majordomus plan status` hands its table here; `--json` stays the shell tool's."
+              argv:
+                - plan
+                - status
+              command: majordomus plan status
+              setup: []
+              expectation: "exits 0; prints ID, STATUS, DONE, TITLE, next ready issue"
+          subcommands: []
+        - path:
+            - majordomus
+            - plan
+            - list
+          route: /docs/cli/plan/list/
+          executable: true
+          usage: "majordomus plan list [OPTIONS]"
+          about: "One line per issue — id, status, wave, milestone, title — with columns allotted from the terminal's width (every value whole in a pipe)"
+          args:
+            - name: milestone
+              long: milestone
+              positional: false
+              help: "Only this milestone's issues"
+              value_name: ID
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: plan-list-table
+              title: "One line per issue, fitted to the terminal"
+              description: "Id, status, wave, milestone and title of every issue, each column allotted from the widest value it holds, so the third column is always the wave and a reader can split the lines on whitespace."
+              argv:
+                - plan
+                - list
+              command: majordomus plan list
+              setup: []
+              expectation: "exits 0; prints ID, STATUS, WAVE, I0001"
+          subcommands: []
+        - path:
+            - majordomus
+            - plan
             - delivery
           route: /docs/cli/plan/delivery/
           executable: true
@@ -26096,6 +26278,152 @@ cli:
               command: majordomus proceed step --format json
               setup: []
               expectation: exits 0
+          subcommands: []
+        - path:
+            - majordomus
+            - proceed
+            - report
+          route: /docs/cli/proceed/report/
+          executable: true
+          usage: "majordomus proceed report [OPTIONS]"
+          about: "Where the plan stands, drawn at the terminal's exact size and read live: every milestone with DONE over its non-cancelled issues, the issues of the milestone in focus with their status and delivery stage, the selection with its reason, evidence, scope, what it waits on and its commands, and every source read or unread. Colour on a terminal unless NO_COLOR is set; `--format json` is the same model. Exit 0"
+          args:
+            - name: milestone
+              long: milestone
+              positional: false
+              help: The milestone whose READY issues come first and whose issues are listed when nothing is selected; the active one when absent
+              value_name: ID
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: session
+              long: session
+              positional: false
+              help: "The mesh session the decision is for, whose own claims are not held against it"
+              value_name: ID
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: width
+              long: width
+              positional: false
+              help: "Draw this many columns wide instead of the terminal's width (then COLUMNS, then the device: stdout, stderr, /dev/tty)"
+              value_name: COLUMNS
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: height
+              long: height
+              positional: false
+              help: "Draw this many rows high instead of the terminal's height (then LINES, then the device); a measured height leaves its last row to the prompt"
+              value_name: ROWS
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: watch
+              long: watch
+              positional: false
+              help: "Redraw in place every SECONDS (30 when given alone) on the alternate screen, at the size the terminal has at each redraw; Ctrl-C restores the screen and exits 0"
+              value_name: SECONDS
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: proceed-report-sized
+              title: "Where the plan stands, drawn for an 80 by 24 terminal"
+              description: "The report the owner watches while a loop proceeds: a header with the repository, the moment and the size drawn at; the selection `proceed.plan` answers with its reason, evidence, scope, what it waits on and the commands that take it; every milestone with DONE over its non-cancelled issues; the issues of the milestone in focus with their delivery stage; and every source, read or unread. `--width` and `--height` ask for a size instead of measuring the terminal, and no line is wider or the report taller. This fixture is not a repository git can name, so the delivery stages and production are said unread rather than empty, and its one READY issue, I0001, is selected."
+              argv:
+                - proceed
+                - report
+                - "--width"
+                - "80"
+                - "--height"
+                - "24"
+              command: majordomus proceed report --width 80 --height 24
+              setup: []
+              expectation: "exits 0; prints proceed report, I0001, sources"
+            - id: proceed-report-json
+              title: "The same report, as the model every surface returns"
+              description: "The same answer `GET /api/v1/proceed/report`, the MCP tool `majordomus_proceed_report` and `/cockpit/proceed` return: `header`, `focus`, `milestones`, `issues`, `selection`, `stages`, `sources`, `canvas`, and `text`, the report drawn at the canvas without colour."
+              argv:
+                - proceed
+                - report
+                - "--format"
+                - json
+              command: majordomus proceed report --format json
+              setup: []
+              expectation: "exits 0; prints one JSON document carrying /canvas/width, /selection/reason, /sources/0/state, /text"
           subcommands: []
     - path:
         - majordomus

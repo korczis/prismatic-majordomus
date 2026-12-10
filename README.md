@@ -622,6 +622,15 @@ majordomus plan rgraph         # the same graph, as a diagram
 Rendered at [the roadmap](https://majordomus.dev/roadmap/), with the
 current state as a document in [`docs/PLAN_STATUS.md`](docs/PLAN_STATUS.md), one page per milestone.
 
+Where a plan that proceeds stands right now — the issue `proceed.plan` selects and why, every
+milestone's DONE over its non-cancelled issues, each issue's delivery stage, the commit
+production serves and how far behind the trunk it is, and every source read or unread — is
+`majordomus proceed report`, drawn at the terminal's exact size (`--watch` redraws it in
+place), the same model at `/cockpit/proceed`, `GET /api/v1/proceed/report` and the MCP tool
+`majordomus_proceed_report`. [`docs/PROCEED.md`](docs/PROCEED.md) explains it, and
+[`docs/generated/proceed-report.txt`](docs/generated/proceed-report.txt) is what it draws at
+238 by 59 and at 80 by 24.
+
 Each step is gated by the previous one being real, and that is an invariant rather than a
 promise: a milestone whose dependencies are not accepted is blocked, and finishing every
 issue inside it does not release it. [`docs/ROADMAP.md`](docs/ROADMAP.md) explains how the

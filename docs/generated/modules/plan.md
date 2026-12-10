@@ -116,6 +116,7 @@ One record per issue with its derived status, its wave, the dependencies it decl
 | stability | behaviorally_verified |
 | MCP tool | `majordomus_plan_issues` |
 | HTTP | `GET /api/v1/plan/issues` |
+| CLI | `majordomus plan list` |
 | cache | process, 16 entries, per generation |
 | benchmark | required |
 | provenance | builtin majordomus_cli::capability::builtin::plan |
@@ -223,6 +224,7 @@ Every milestone with its derived status and its issues counted by status, the mi
 | stability | behaviorally_verified |
 | MCP tool | `majordomus_plan_status` |
 | HTTP | `GET /api/v1/plan/status` |
+| CLI | `majordomus plan status` |
 | cache | process, 16 entries, per generation |
 | benchmark | required |
 | provenance | builtin majordomus_cli::capability::builtin::plan |

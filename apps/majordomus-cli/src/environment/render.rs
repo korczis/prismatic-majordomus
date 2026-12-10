@@ -133,37 +133,18 @@ fn is_terminal(fd: i32) -> bool {
     unsafe { libc::isatty(fd) == 1 }
 }
 
-/// The terminal's width, from `COLUMNS` when a shell exported it, else from the terminal
-/// itself. `None` when neither answers, which is every non-interactive case.
+/// The terminal's width, from `COLUMNS` when a shell exported it, else from standard error
+/// itself, where the banner is drawn. `None` when neither answers, which is every
+/// non-interactive case. Measured by [`crate::terminal`], the one place a size is read.
 fn terminal_columns() -> Option<usize> {
-    if let Some(columns) = std::env::var("COLUMNS")
-        .ok()
-        .and_then(|c| c.trim().parse::<usize>().ok())
-    {
-        if columns > 0 {
-            return Some(columns);
-        }
-    }
-    let mut size: libc::winsize = unsafe { std::mem::zeroed() };
-    // SAFETY: TIOCGWINSZ writes a winsize into the pointer given; the struct is owned
-    // here, correctly sized, and the call is a no-op returning -1 on a non-terminal.
-    let ok = unsafe { libc::ioctl(libc::STDERR_FILENO, libc::TIOCGWINSZ, &mut size) } == 0;
-    (ok && size.ws_col > 0).then_some(size.ws_col as usize)
+    crate::terminal::dimension(std::env::var("COLUMNS").ok().as_deref())
+        .or_else(|| crate::terminal::device(&[libc::STDERR_FILENO], false).map(|d| d.0))
 }
 
 /// Does the locale say this terminal can render characters outside ASCII?
+/// [`crate::terminal::unicode_locale`] answers.
 fn unicode_locale() -> bool {
-    ["LC_ALL", "LC_CTYPE", "LANG"]
-        .iter()
-        .filter_map(|k| std::env::var(k).ok())
-        .find(|v| !v.is_empty())
-        .map(|v| {
-            v.to_ascii_uppercase().contains("UTF-8") || v.to_ascii_uppercase().contains("UTF8")
-        })
-        // No locale set at all: a terminal that says nothing is assumed to be modern.
-        // Being wrong here costs a few mojibake characters, and being wrong the other way
-        // costs every non-ASCII repository a legible banner.
-        .unwrap_or(true)
+    crate::terminal::unicode_locale()
 }
 
 /// The characters the box is drawn with.

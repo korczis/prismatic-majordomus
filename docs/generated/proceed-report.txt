@@ -1,0 +1,92 @@
+# GENERATED FILE — DO NOT EDIT DIRECTLY
+# Source: the renderer of proceed.report in apps/majordomus-cli/src/capability/builtin/proceed/report.rs, over its specimen plan; regenerate with `majordomus generate`
+# Generator: majordomus-cli 1.5.0
+
+=== 238 x 59 ===
+
+◆ majordomus proceed report ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2026-12-10T12:00:00Z · 238×59
+repository example · trunk origin/master 9f8e7d6c5b4a · head feature/I0105-a-plan-is-drawn-for-its-terminal 5d2c8e1f0a9b
+production pages serves 1a2b3c4d5e6f 3 behind trunk (observed 2026-12-10T11:58:02Z)
+─ selection ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▶ I0105  A plan that proceeds is drawn for the terminal it is read in                                                                                                                                                       a-session-proceeds
+  why     I0105 is the first READY issue that nothing refuses in a-session-proceeds (wave 1, p1); it unblocks 2 issue(s)
+  needs   evidence 1/3 · Render where a plan stands at the terminal's exact size, derived from the live records
+  scope   apps/majordomus-cli/src/terminal, apps/majordomus-cli/src/capability/builtin/proceed
+  waits   1 ACTIVE · 1 BLOCKED
+  next    majordomus mesh claim --issue I0105 --scope apps/majordomus-cli/src/terminal
+          majordomus worktree create feature/I0105-a-plan-is-drawn-for-its-terminal
+─ milestones · 5 open of 67 ──────────────────────────────────────────────────────────────────────────────│─ issues of a-session-proceeds · 4 DONE of 9 ──────────────────────────────────────────────────────────────────────────────────────
+  MILESTONE                                   PROGRESS     DONE STATUS    TITLE                           │   ISSUE STATUS    STAGE    TITLE
+  M000                                        ███████████ 15/15 DONE      Milestone and DAG driven devel… │   I0101 DONE      deployed One decision names the issue to take and why
+  M001                                        ███████████   4/4 DONE      A blocking question survives a… │   I0102 DONE      released A held issue is refused with the hold that refused it
+▶ a-session-proceeds                          █████░░░░░░   4/9 ACTIVE    A session proceeds: one entryp… │   I0103 DONE      merged   An unread source makes the decision provisional
+  a-bounded-task-is-carried-to-accepted-work  ░░░░░░░░░░░  0/17 PLANNED   A bounded task is carried to a… │   I0104 DONE      merged   One step is one idempotent work order
+  a-change-is-judged-in-minutes               ██░░░░░░░░░  2/18 ACTIVE    A change is derived in under a… │ ▶ I0105 READY     branch   A plan that proceeds is drawn for the terminal it is read in
+  a-release-is-proven-end-to-end              ░░░░░░░░░░░   0/4 BLOCKED   Whether a commit may be releas… │   I0106 ACTIVE    pr_open  The decision history updates live from the event stream
+  a-visitor-understands-and-checks-majordomus ███████░░░░ 10/18 ACTIVE    A first-time visitor understan… │   I0107 BLOCKED   none     A finished intent stops the loop and says so
+  M100                                        ███████████   3/3 DONE      An earlier milestone, delivere… │   I0108 READY     none     The Cockpit draws the decision from the same capability
+  M101                                        ███████████   3/3 DONE      An earlier milestone, delivere… │   I0109 CANCELLED none     A second take path, retired
+  M102                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M103                                        ███████████   3/3 CANCELLED An earlier milestone, delivere… │
+  M104                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M105                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M106                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M107                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M108                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M109                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M110                                        ███████████   3/3 CANCELLED An earlier milestone, delivere… │
+  M111                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M112                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M113                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M114                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M115                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M116                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M117                                        ███████████   3/3 CANCELLED An earlier milestone, delivere… │
+  M118                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M119                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M120                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M121                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M122                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M123                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M124                                        ███████████   3/3 CANCELLED An earlier milestone, delivere… │
+  M125                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M126                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M127                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M128                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M129                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M130                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M131                                        ███████████   3/3 CANCELLED An earlier milestone, delivere… │
+  M132                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M133                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M134                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M135                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  M136                                        ███████████   3/3 DONE      An earlier milestone, delivere… │
+  + 23 more milestone(s): 4 CANCELLED · 19 DONE                                                           │
+sources plan ✓ · board ✓ · mesh ✓ · history ✓ · forge ✗ unread · releases ✓ · publication ✓ · production ✓
+
+=== 80 x 24 ===
+
+◆ majordomus proceed report ─────────────────────── 2026-12-10T12:00:00Z · 80×24
+repository example · trunk origin/master 9f8e7d6c5b4a · head feature/I0105-a-pl…
+production pages serves 1a2b3c4d5e6f 3 behind trunk (observed 2026-12-10T11:58:…
+─ selection ────────────────────────────────────────────────────────────────────
+▶ I0105  A plan that proceeds is drawn for the terminal it is read in
+  why     I0105 is the first READY issue that nothing refuses in
+          a-session-proceeds (wave 1, p1); it unblocks 2 issue(s)
+  needs   evidence 1/3 · Render where a plan stands at the terminal's exact siz…
+  scope   apps/majordomus-cli/src/terminal, apps/majordomus-cli/src/capability/…
+─ milestones · 5 open of 67 ────────────────────────────────────────────────────
+  MILESTONE                                  PROGRESS DONE STATUS  TITLE
+▶ a-session-proceeds                         ████░░░░  4/9 ACTIVE  A session pr…
+  a-bounded-task-is-carried-to-accepted-work ░░░░░░░░ 0/17 PLANNED A bounded ta…
+  + 65 more milestone(s): 2 ACTIVE · 1 BLOCKED · 9 CANCELLED · 53 DONE
+─ issues of a-session-proceeds · 4 DONE of 9 ───────────────────────────────────
+  ISSUE STATUS  STAGE    TITLE
+  I0101 DONE    deployed One decision names the issue to take and why
+▶ I0105 READY   branch   A plan that proceeds is drawn for the terminal it is r…
+  I0106 ACTIVE  pr_open  The decision history updates live from the event stream
+  I0107 BLOCKED none     A finished intent stops the loop and says so
+  I0108 READY   none     The Cockpit draws the decision from the same capability
+  + 4 more issue(s): 1 CANCELLED · 3 DONE
+sources plan ✓ · board ✓ · mesh ✓ · history ✓ · forge ✗ unread · releases ✓
+        publication ✓ · production ✓

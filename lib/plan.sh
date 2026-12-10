@@ -17,7 +17,9 @@ usage: majordomus plan <subcommand> [options]
 READ
   validate             schemas, references, the DAG, and status consistency   (read-only)
   status               milestone progress and the next executable issue       (read-only)
+                       columns fitted to the terminal's width; a pipe gets every value whole
   list                 one line per issue: id, status, wave, milestone, title (read-only)
+                       columns fitted to the terminal's width, as status
   show <id>            the full record of one milestone or issue              (read-only)
   roadmap              milestones in derived order, with now and next         (read-only)
   rgraph               the milestone dependency graph as Mermaid                (read-only)
@@ -97,6 +99,20 @@ mj_cmd_plan() {
     2) mj_die "$MJ_EX_CONTRACT" "the canonical project model does not parse; see the errors above" ;;
   esac
   ids="${ids# }"
+
+  # The two tables are laid out by the executable's width-aware table (plan.status and
+  # plan.issues, src/commands/plan.rs): a column is as wide as its widest value, so a long
+  # milestone id no longer pushes every column after it out of line, and on a terminal the
+  # title gives way first. The JSON stays here, the model it is read from is held equal to
+  # this engine's by case 99, and the work tree is read as it stands (--discovery
+  # filesystem), as this engine reads it.
+  # majordomus-on-stale-executable: fallback, else refuse
+  if [ "$MJ_JSON" != 1 ] && { [ "$sub" = status ] || [ "$sub" = list ]; }; then
+    local -a fwd=(--discovery filesystem)
+    [ -z "${MJ_REPO:-}" ] || fwd+=(--repo "$MJ_REPO")
+    [ -z "$m" ] || fwd+=(--milestone "$m")
+    exec "$MJ_BIN_DIR/majordomus-cli" plan "$sub" "${fwd[@]}"
+  fi
 
   case "$sub" in
     validate) mj_plan_validate ;;
@@ -225,62 +241,41 @@ mj_plan_validate() {
 }
 
 # ---------------------------------------------------------------- status
+# JSON only: the table is the executable's (mj_cmd_plan hands it over).
 mj_plan_status() {
-  local only="${1:-}" id row active nxt cj
+  local only="${1:-}" id active cj
   active="$(mj_pj_active)"
-  if [ "$MJ_JSON" = 1 ]; then
-    # the vocabulary travels with the counts: a reader of this output never has to know
-    # which statuses exist, and a status added to the engine appears here by existing
-    printf '{"active_milestone":"%s","next_ready":"%s","statuses":[%s],"milestones":[' \
-      "$active" "$(mj_pj_next_ready "$active")" \
-      "$(mj_pj_statuses issue | tr ' ' '\n' | awk '{ printf "%s\"%s\"", (NR > 1 ? "," : ""), $0 }')"
-    local first=1
-    mj_pj_milestone_ids | while read -r id; do
-      [ -n "$only" ] && [ "$id" != "$only" ] && continue
-      [ "$first" = 1 ] || printf ','; first=0
-      # counts are emitted as the engine keyed them: total, required, then one entry per
-      # declared status. Nothing here names a status, so a new one appears by existing.
-      # The substitution is assigned before it is printed: bash 3.2 brace-expands a
-      # `$(...)` used as a word when the program inside carries `{a,b}`, and this awk
-      # template does; an assignment is never brace-expanded.
-      cj="$(mj_pj_m_counts "$id" | awk -F, '
-           function emit(x,   kv) { split(x, kv, "="); return "\"" kv[1] "\":" (kv[2] + 0) }
-           { t = ""; r = ""; o = ""
-             for (i = 1; i <= NF; i++) {
-               split($i, kv, "=")
-               if (kv[1] == "total") { t = kv[2] + 0 } else if (kv[1] == "required") { r = kv[2] + 0 }
-               else o = o (o == "" ? "" : ",") emit($i) }
-             printf "{\"total\":%d,\"required\":%d,\"by_status\":{%s}}", t, r, o }')"
-      printf '{"id":"%s","status":"%s","title":"%s","counts":%s}' \
-        "$id" "$(mj_pj_m_status "$id")" "$(mj_json_esc "$(mj_pj_m_title "$id")")" "$cj"
-    done
-    printf ']}\n'
-    return 0
-  fi
-  printf '%-6s %-8s %-5s %s\n' ID STATUS DONE TITLE
+  # the vocabulary travels with the counts: a reader of this output never has to know
+  # which statuses exist, and a status added to the engine appears here by existing
+  printf '{"active_milestone":"%s","next_ready":"%s","statuses":[%s],"milestones":[' \
+    "$active" "$(mj_pj_next_ready "$active")" \
+    "$(mj_pj_statuses issue | tr ' ' '\n' | awk '{ printf "%s\"%s\"", (NR > 1 ? "," : ""), $0 }')"
+  local first=1
   mj_pj_milestone_ids | while read -r id; do
     [ -n "$only" ] && [ "$id" != "$only" ] && continue
-    printf '%-6s %-8s %2s/%-2s %s\n' "$id" "$(mj_pj_m_status "$id")" \
-      "$(mj_pj_m_count "$id" DONE)" "$(mj_pj_m_count "$id" required)" "$(mj_pj_m_title "$id")"
+    [ "$first" = 1 ] || printf ','; first=0
+    # counts are emitted as the engine keyed them: total, required, then one entry per
+    # declared status. Nothing here names a status, so a new one appears by existing.
+    # The substitution is assigned before it is printed: bash 3.2 brace-expands a
+    # `$(...)` used as a word when the program inside carries `{a,b}`, and this awk
+    # template does; an assignment is never brace-expanded.
+    cj="$(mj_pj_m_counts "$id" | awk -F, '
+         function emit(x,   kv) { split(x, kv, "="); return "\"" kv[1] "\":" (kv[2] + 0) }
+         { t = ""; r = ""; o = ""
+           for (i = 1; i <= NF; i++) {
+             split($i, kv, "=")
+             if (kv[1] == "total") { t = kv[2] + 0 } else if (kv[1] == "required") { r = kv[2] + 0 }
+             else o = o (o == "" ? "" : ",") emit($i) }
+           printf "{\"total\":%d,\"required\":%d,\"by_status\":{%s}}", t, r, o }')"
+    printf '{"id":"%s","status":"%s","title":"%s","counts":%s}' \
+      "$id" "$(mj_pj_m_status "$id")" "$(mj_json_esc "$(mj_pj_m_title "$id")")" "$cj"
   done
-  printf '\nactive milestone: %s\n' "${active:-none}"
-  nxt="$(mj_pj_next_ready "$active")"
-  if [ -n "$nxt" ]; then printf 'next ready issue: %s — %s\n' "$nxt" "$(mj_pj_i_title "$nxt")"
-  else printf 'next ready issue: none — run: majordomus plan blocked\n'; fi
+  printf ']}\n'
 }
 
 # ---------------------------------------------------------------- list / states
-mj_plan_list() {
-  local only="${1:-}" id row
-  if [ "$MJ_JSON" = 1 ]; then mj_plan_issues_json "$only"; return 0; fi
-  printf '%-7s %-9s %-4s %-6s %s\n' ID STATUS WAVE MSTONE TITLE
-  mj_pj_issue_ids | while read -r id; do
-    row="$(mj_pj_row I "$id")"
-    [ -n "$only" ] && [ "$(printf '%s' "$row" | cut -f3)" != "$only" ] && continue
-    printf '%-7s %-9s %-4s %-6s %s\n' "$id" "$(printf '%s' "$row" | cut -f4)" \
-      "$(printf '%s' "$row" | cut -f5)" "$(printf '%s' "$row" | cut -f3)" "$(printf '%s' "$row" | cut -f9)"
-  done
-}
+# JSON only: the table is the executable's (mj_cmd_plan hands it over).
+mj_plan_list() { mj_plan_issues_json "${1:-}"; }
 mj_plan_issues_json() {
   local only="${1:-}" first=1 id row
   printf '{"issues":['

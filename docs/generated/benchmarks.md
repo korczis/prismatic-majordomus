@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 241 | 190 | 0 | 51 |
+| http | 225 | 188 | 0 | 37 |
+| mcp | 221 | 185 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 701 | 577 | 0 | 124 |
 
 ## Capabilities
 
@@ -202,6 +202,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `plan.validate` | plan | query | — | covered | covered | covered | `default` |
 | `plan.waves` | plan | query | — | covered | covered | covered | `whole-plan`, `one-milestone` |
 | `proceed.plan` | proceed | query | — | covered | covered | covered | `default`, `milestone_and_session` |
+| `proceed.report` | proceed | query | — | covered | covered | covered | `default`, `a-wide-terminal` |
 | `proceed.step` | proceed | query | — | covered | covered | covered | `whole_plan`, `one_intent` |
 | `product.domains` | product | query | process, 4 entries | covered | covered | covered | `stable`, `any` |
 | `product.feature` | product | query | process, 64 entries | covered | covered | covered | `first-feature` |

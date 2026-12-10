@@ -277,7 +277,10 @@ pub fn plan(ctx: &Context, query: &[(String, String)]) -> Page {
 
     let next_card = card_with(
         "What to work on",
-        link("/cockpit/capabilities/plan.next", "plan.next"),
+        el("span")
+            .child(link("/cockpit/capabilities/plan.next", "plan.next"))
+            .text(" · ")
+            .child(link("/cockpit/proceed", "the proceed report")),
         match &next.issue {
             Some(i) => facts(vec![
                 (

@@ -3114,7 +3114,7 @@
     {
       "api_anchor": "/docs/api/plan/#op-plan-issues",
       "claims": [],
-      "cli": null,
+      "cli": "majordomus plan list",
       "id": "plan.issues",
       "kind": "query",
       "module": "plan",
@@ -3199,7 +3199,7 @@
     {
       "api_anchor": "/docs/api/plan/#op-plan-status",
       "claims": [],
-      "cli": null,
+      "cli": "majordomus plan status",
       "id": "plan.status",
       "kind": "query",
       "module": "plan",
@@ -3280,6 +3280,23 @@
       "tests": [],
       "title": "What to proceed with, and why",
       "tool": "majordomus_proceed_plan"
+    },
+    {
+      "api_anchor": "/docs/api/proceed/#op-proceed-report",
+      "claims": [],
+      "cli": "majordomus proceed report",
+      "id": "proceed.report",
+      "kind": "query",
+      "module": "proceed",
+      "module_route": "/registry/modules/proceed/",
+      "resource": null,
+      "route": "/registry/capabilities/proceed-report/",
+      "slug": "proceed-report",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/proceed.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/proceed.rs",
+      "tests": [],
+      "title": "Where a plan that proceeds stands, drawn for a terminal",
+      "tool": "majordomus_proceed_report"
     },
     {
       "api_anchor": "/docs/api/proceed/#op-proceed-step",
@@ -4887,7 +4904,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 241,
     "claims": 93,
     "modules": 63
   },
@@ -6336,6 +6353,11 @@
           "id": "proceed.plan",
           "route": "/registry/capabilities/proceed-plan/",
           "slug": "proceed-plan"
+        },
+        {
+          "id": "proceed.report",
+          "route": "/registry/capabilities/proceed-report/",
+          "slug": "proceed-report"
         },
         {
           "id": "proceed.step",

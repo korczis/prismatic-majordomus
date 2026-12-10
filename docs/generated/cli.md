@@ -235,6 +235,8 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus delivery report`](#majordomus-delivery-report) | `/docs/cli/delivery/report/` | Every feature against every dimension, with the development stage of what does not exist |
 | [`majordomus delivery show`](#majordomus-delivery-show) | `/docs/cli/delivery/show/` | One feature: every dimension with its reason and remediation |
 | [`majordomus plan`](#majordomus-plan) | `/docs/cli/plan/` | How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan` |
+| [`majordomus plan status`](#majordomus-plan-status) | `/docs/cli/plan/status/` | Milestone progress as a table — id, status, DONE over non-cancelled issues, title — then the active milestone and the next READY issue; columns allotted from the terminal's width (every value whole in a pipe), so a long milestone id never breaks the table |
+| [`majordomus plan list`](#majordomus-plan-list) | `/docs/cli/plan/list/` | One line per issue — id, status, wave, milestone, title — with columns allotted from the terminal's width (every value whole in a pipe) |
 | [`majordomus plan delivery`](#majordomus-plan-delivery) | `/docs/cli/plan/delivery/` | Every issue's furthest delivery stage, with the object that proved it and its declared status beside it |
 | [`majordomus plan drift`](#majordomus-plan-drift) | `/docs/cli/plan/drift/` | Every contradiction between an issue's declared status and its delivery — merged_not_recorded, active_without_work, done_without_trace — each with its proof; with --gate, judged against the window .ai/repo/ci/plan.yaml declares |
 | [`majordomus economics`](#majordomus-economics) | `/docs/cli/economics/` | Token economics, measured: matched runs with and without Majordomus, every metric with its measurement class and sample size, the statement the evidence allows, and the check that refuses an unsupported savings claim |
@@ -267,6 +269,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus proceed`](#majordomus-proceed) | `/docs/cli/proceed/` | What this session proceeds with, and why: the READY issue nothing refuses, every one passed over with the claim or exclusive scope that refused it, and the terms of the order, from the plan, every checkout's board and every linked machine's live claims (ADR 0177) |
 | [`majordomus proceed plan`](#majordomus-proceed-plan) | `/docs/cli/proceed/plan/` | The decision, read only: the selected issue and why, the READY issues passed over with what refused each, what the selection unblocks and the commands that take it; asked of the server holding this checkout's lease. Exit 10 when nothing can be selected, 11 when the selection is provisional because the board or a declared mesh could not be read |
 | [`majordomus proceed step`](#majordomus-proceed-step) | `/docs/cli/proceed/step/` | One step, as one work order, read only: `do` (the capability to run next and its input), `fan_out` (what may run beside it), `report` (what to announce) and `next_due_at` (when to step again); for an intent, `done` once its realisation is met. The same state answers the same order and key. Exit 0 when work is ordered or the order is done, 10 when the step waits |
+| [`majordomus proceed report`](#majordomus-proceed-report) | `/docs/cli/proceed/report/` | Where the plan stands, drawn at the terminal's exact size and read live: every milestone with DONE over its non-cancelled issues, the issues of the milestone in focus with their status and delivery stage, the selection with its reason, evidence, scope, what it waits on and its commands, and every source read or unread. Colour on a terminal unless NO_COLOR is set; `--format json` is the same model. Exit 0 |
 | [`majordomus blackboard`](#majordomus-blackboard) | `/docs/cli/blackboard/` | Who works on what in this repository, on every board and every linked machine: each worker with its client, intent, checkout, branch and claims, the claims that meet, the reviews and handovers that wait, typed relations verified only by an explicit identifier, and whether every source could be read — asked of the server holding this checkout's lease |
 | [`majordomus board`](#majordomus-board) | `/docs/cli/board/` | The delivery board's documents, derived: meta, milestones, intents, the pull request queue and the open issues of each lane share/board.yaml declares, with a digest that is equal for equal state; an open milestone in no lane is refused by name |
 | [`majordomus board snapshot`](#majordomus-board-snapshot) | `/docs/cli/board/snapshot/` | Every document of the delivery board by id, each under 250000 bytes, and the digest over them without meta.syncedAt and meta.syncedBy; refused, naming it, when an open milestone is in no lane |
@@ -6770,7 +6773,7 @@ Examples:
 
 How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan`
 
-Subcommands: [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift).
+Subcommands: [`majordomus plan status`](#majordomus-plan-status), [`majordomus plan list`](#majordomus-plan-list), [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift).
 
 ```text
 majordomus plan [OPTIONS] <COMMAND>
@@ -6783,6 +6786,62 @@ majordomus plan [OPTIONS] <COMMAND>
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
 | `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
 | `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+<a id="majordomus-plan-status"></a>
+## `majordomus plan status`
+
+Milestone progress as a table — id, status, DONE over non-cancelled issues, title — then the active milestone and the next READY issue; columns allotted from the terminal's width (every value whole in a pipe), so a long milestone id never breaks the table
+
+```text
+majordomus plan status [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--milestone` | `<ID>` | — | Only this milestone's row |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Milestone progress, fitted to the terminal** — One row per milestone — id, status, DONE over its non-cancelled issues, title — then the active milestone and the next READY issue. Each column is as wide as its widest value, so a long milestone id widens its column instead of pushing the rest out of line; on a terminal the title gives way first and is cut with an ellipsis. `majordomus plan status` hands its table here; `--json` stays the shell tool's.
+
+  ```console
+  $ majordomus plan status
+  ```
+
+  Verified: exits 0; prints ID, STATUS, DONE, TITLE, next ready issue.
+
+<a id="majordomus-plan-list"></a>
+## `majordomus plan list`
+
+One line per issue — id, status, wave, milestone, title — with columns allotted from the terminal's width (every value whole in a pipe)
+
+```text
+majordomus plan list [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--milestone` | `<ID>` | — | Only this milestone's issues |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **One line per issue, fitted to the terminal** — Id, status, wave, milestone and title of every issue, each column allotted from the widest value it holds, so the third column is always the wave and a reader can split the lines on whitespace.
+
+  ```console
+  $ majordomus plan list
+  ```
+
+  Verified: exits 0; prints ID, STATUS, WAVE, I0001.
 
 <a id="majordomus-plan-delivery"></a>
 ## `majordomus plan delivery`
@@ -7596,7 +7655,7 @@ Examples:
 
 What this session proceeds with, and why: the READY issue nothing refuses, every one passed over with the claim or exclusive scope that refused it, and the terms of the order, from the plan, every checkout's board and every linked machine's live claims (ADR 0177)
 
-Subcommands: [`majordomus proceed plan`](#majordomus-proceed-plan), [`majordomus proceed step`](#majordomus-proceed-step).
+Subcommands: [`majordomus proceed plan`](#majordomus-proceed-plan), [`majordomus proceed step`](#majordomus-proceed-step), [`majordomus proceed report`](#majordomus-proceed-report).
 
 ```text
 majordomus proceed [OPTIONS] <COMMAND>
@@ -7669,6 +7728,46 @@ Examples:
   ```
 
   Verified: exits 0.
+
+<a id="majordomus-proceed-report"></a>
+## `majordomus proceed report`
+
+Where the plan stands, drawn at the terminal's exact size and read live: every milestone with DONE over its non-cancelled issues, the issues of the milestone in focus with their status and delivery stage, the selection with its reason, evidence, scope, what it waits on and its commands, and every source read or unread. Colour on a terminal unless NO_COLOR is set; `--format json` is the same model. Exit 0
+
+```text
+majordomus proceed report [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--milestone` | `<ID>` | — | The milestone whose READY issues come first and whose issues are listed when nothing is selected; the active one when absent |
+| `--session` | `<ID>` | — | The mesh session the decision is for, whose own claims are not held against it |
+| `--width` | `<COLUMNS>` | — | Draw this many columns wide instead of the terminal's width (then COLUMNS, then the device: stdout, stderr, /dev/tty) |
+| `--height` | `<ROWS>` | — | Draw this many rows high instead of the terminal's height (then LINES, then the device); a measured height leaves its last row to the prompt |
+| `--watch` | `<SECONDS>` | — | Redraw in place every SECONDS (30 when given alone) on the alternate screen, at the size the terminal has at each redraw; Ctrl-C restores the screen and exits 0 |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Where the plan stands, drawn for an 80 by 24 terminal** — The report the owner watches while a loop proceeds: a header with the repository, the moment and the size drawn at; the selection `proceed.plan` answers with its reason, evidence, scope, what it waits on and the commands that take it; every milestone with DONE over its non-cancelled issues; the issues of the milestone in focus with their delivery stage; and every source, read or unread. `--width` and `--height` ask for a size instead of measuring the terminal, and no line is wider or the report taller. This fixture is not a repository git can name, so the delivery stages and production are said unread rather than empty, and its one READY issue, I0001, is selected.
+
+  ```console
+  $ majordomus proceed report --width 80 --height 24
+  ```
+
+  Verified: exits 0; prints proceed report, I0001, sources.
+
+- **The same report, as the model every surface returns** — The same answer `GET /api/v1/proceed/report`, the MCP tool `majordomus_proceed_report` and `/cockpit/proceed` return: `header`, `focus`, `milestones`, `issues`, `selection`, `stages`, `sources`, `canvas`, and `text`, the report drawn at the canvas without colour.
+
+  ```console
+  $ majordomus proceed report --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /canvas/width, /selection/reason, /sources/0/state, /text.
 
 <a id="majordomus-blackboard"></a>
 ## `majordomus blackboard`

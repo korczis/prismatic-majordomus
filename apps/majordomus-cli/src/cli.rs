@@ -432,7 +432,7 @@ pub struct ProceedArgs {
     pub repo: RepoArgs,
 
     #[command(subcommand)]
-    /// `plan` or `take`. Required: the group runs nothing of its own.
+    /// `plan`, `step` or `report`. Required: the group runs nothing of its own.
     pub command: ProceedCommand,
 
     #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
@@ -460,6 +460,20 @@ pub struct ProceedArgs {
 /// let Command::Proceed(args) = cli.command else { panic!("not the proceed command") };
 /// assert!(matches!(args.command,
 ///     ProceedCommand::Step { intent: Some(ref i), at: Some(_), .. } if i == "i"));
+///
+/// // the report takes the size it is drawn at and redraws in place when asked to watch
+/// let cli = Cli::try_parse_from(["majordomus", "proceed", "report", "--width", "238",
+///     "--height", "59"]).unwrap();
+/// let Command::Proceed(args) = cli.command else { panic!("not the proceed command") };
+/// assert!(matches!(args.command,
+///     ProceedCommand::Report { width: Some(238), height: Some(59), watch: None, .. }));
+/// let cli = Cli::try_parse_from(["majordomus", "proceed", "report", "--watch"]).unwrap();
+/// let Command::Proceed(args) = cli.command else { panic!("not the proceed command") };
+/// assert!(matches!(args.command, ProceedCommand::Report { watch: Some(30), .. }));
+/// let cli = Cli::try_parse_from(["majordomus", "proceed", "report", "--watch", "5"]).unwrap();
+/// let Command::Proceed(args) = cli.command else { panic!("not the proceed command") };
+/// assert!(matches!(args.command, ProceedCommand::Report { watch: Some(5), .. }));
+/// assert!(Cli::try_parse_from(["majordomus", "proceed", "report", "--watch", "0"]).is_err());
 /// ```
 pub enum ProceedCommand {
     /// The decision, read only: the selected issue and why, the READY issues passed over with what refused each, what the selection unblocks and the commands that take it; asked of the server holding this checkout's lease. Exit 10 when nothing can be selected, 11 when the selection is provisional because the board or a declared mesh could not be read
@@ -485,6 +499,25 @@ pub enum ProceedCommand {
         /// The moment the step is taken at, RFC 3339 in UTC to the second; the clock when absent
         #[arg(long, value_name = "TIME")]
         at: Option<String>,
+    },
+    /// Where the plan stands, drawn at the terminal's exact size and read live: every milestone with DONE over its non-cancelled issues, the issues of the milestone in focus with their status and delivery stage, the selection with its reason, evidence, scope, what it waits on and its commands, and every source read or unread. Colour on a terminal unless NO_COLOR is set; `--format json` is the same model. Exit 0
+    Report {
+        /// The milestone whose READY issues come first and whose issues are listed when nothing is selected; the active one when absent
+        #[arg(long, value_name = "ID")]
+        milestone: Option<String>,
+        /// The mesh session the decision is for, whose own claims are not held against it
+        #[arg(long, value_name = "ID")]
+        session: Option<String>,
+        /// Draw this many columns wide instead of the terminal's width (then COLUMNS, then the device: stdout, stderr, /dev/tty)
+        #[arg(long, value_name = "COLUMNS", value_parser = clap::value_parser!(u32).range(1..))]
+        width: Option<u32>,
+        /// Draw this many rows high instead of the terminal's height (then LINES, then the device); a measured height leaves its last row to the prompt
+        #[arg(long, value_name = "ROWS", value_parser = clap::value_parser!(u32).range(1..))]
+        height: Option<u32>,
+        /// Redraw in place every SECONDS (30 when given alone) on the alternate screen, at the size the terminal has at each redraw; Ctrl-C restores the screen and exits 0
+        #[arg(long, value_name = "SECONDS", num_args = 0..=1, default_missing_value = "30",
+              value_parser = clap::value_parser!(u64).range(1..))]
+        watch: Option<u64>,
     },
 }
 
@@ -3660,7 +3693,7 @@ pub struct PlanArgs {
     pub repo: RepoArgs,
 
     #[command(subcommand)]
-    /// `delivery`. Required: the group runs nothing of its own.
+    /// `status`, `list`, `delivery` or `drift`. Required: the group runs nothing of its own.
     pub command: PlanCommand,
 
     #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
@@ -3690,8 +3723,26 @@ pub struct PlanArgs {
 ///     parse(&["majordomus", "plan", "delivery", "I0001"]),
 ///     PlanCommand::Delivery { issue: Some(ref i), at: None, .. } if i == "I0001"
 /// ));
+/// // the two tables, fitted to the terminal by the width-aware table
+/// assert!(matches!(parse(&["majordomus", "plan", "status"]), PlanCommand::Status { milestone: None }));
+/// assert!(matches!(
+///     parse(&["majordomus", "plan", "list", "--milestone", "M001"]),
+///     PlanCommand::List { milestone: Some(ref m) } if m == "M001"
+/// ));
 /// ```
 pub enum PlanCommand {
+    /// Milestone progress as a table — id, status, DONE over non-cancelled issues, title — then the active milestone and the next READY issue; columns allotted from the terminal's width (every value whole in a pipe), so a long milestone id never breaks the table
+    Status {
+        /// Only this milestone's row
+        #[arg(long, value_name = "ID")]
+        milestone: Option<String>,
+    },
+    /// One line per issue — id, status, wave, milestone, title — with columns allotted from the terminal's width (every value whole in a pipe)
+    List {
+        /// Only this milestone's issues
+        #[arg(long, value_name = "ID")]
+        milestone: Option<String>,
+    },
     /// Every issue's furthest delivery stage, with the object that proved it and its declared status beside it
     Delivery {
         /// One issue; default every issue of the plan
@@ -6770,6 +6821,49 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["proceed", "step", "--format", "json"],
             setup: &[],
             expect: Expect::ExitCode(0),
+        }],
+    },
+    CommandExamples {
+        command: "proceed report",
+        examples: &[
+            ExampleDoc {
+                id: "proceed-report-sized",
+                title: "Where the plan stands, drawn for an 80 by 24 terminal",
+                description: "The report the owner watches while a loop proceeds: a header with the repository, the moment and the size drawn at; the selection `proceed.plan` answers with its reason, evidence, scope, what it waits on and the commands that take it; every milestone with DONE over its non-cancelled issues; the issues of the milestone in focus with their delivery stage; and every source, read or unread. `--width` and `--height` ask for a size instead of measuring the terminal, and no line is wider or the report taller. This fixture is not a repository git can name, so the delivery stages and production are said unread rather than empty, and its one READY issue, I0001, is selected.",
+                argv: &["proceed", "report", "--width", "80", "--height", "24"],
+                setup: &[],
+                expect: Expect::StdoutContains(&["proceed report", "I0001", "sources"]),
+            },
+            ExampleDoc {
+                id: "proceed-report-json",
+                title: "The same report, as the model every surface returns",
+                description: "The same answer `GET /api/v1/proceed/report`, the MCP tool `majordomus_proceed_report` and `/cockpit/proceed` return: `header`, `focus`, `milestones`, `issues`, `selection`, `stages`, `sources`, `canvas`, and `text`, the report drawn at the canvas without colour.",
+                argv: &["proceed", "report", "--format", "json"],
+                setup: &[],
+                expect: Expect::Json(&["/canvas/width", "/selection/reason", "/sources/0/state", "/text"]),
+            },
+        ],
+    },
+    CommandExamples {
+        command: "plan status",
+        examples: &[ExampleDoc {
+            id: "plan-status-table",
+            title: "Milestone progress, fitted to the terminal",
+            description: "One row per milestone — id, status, DONE over its non-cancelled issues, title — then the active milestone and the next READY issue. Each column is as wide as its widest value, so a long milestone id widens its column instead of pushing the rest out of line; on a terminal the title gives way first and is cut with an ellipsis. `majordomus plan status` hands its table here; `--json` stays the shell tool's.",
+            argv: &["plan", "status"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["ID", "STATUS", "DONE", "TITLE", "next ready issue"]),
+        }],
+    },
+    CommandExamples {
+        command: "plan list",
+        examples: &[ExampleDoc {
+            id: "plan-list-table",
+            title: "One line per issue, fitted to the terminal",
+            description: "Id, status, wave, milestone and title of every issue, each column allotted from the widest value it holds, so the third column is always the wave and a reader can split the lines on whitespace.",
+            argv: &["plan", "list"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["ID", "STATUS", "WAVE", "I0001"]),
         }],
     },
     CommandExamples {
