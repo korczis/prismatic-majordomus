@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "8ba8b8ba9c4cb5078d7e8fb2870226662e7f9e6d62329101a6d9573ff8b77f1a",
+    "fingerprint": "f48dd84b20742e92f8740f00ff8f761763f6549bc9081dd346c96ffd9049b423",
     "summary": {
       "total": 4366,
       "builtin": 240,
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "760d0aad555d711698a167144646113a8b037b9981be7b3f2e0cd3301debb0b7",
+    "fingerprint": "1c71acc6b38fe06079308c488e4e7948a60c36b39236487b2da85bb236bf4aba",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -130852,11 +130852,11 @@
         "kind": "issue",
         "identity": "I5148",
         "title": "fleet.ui-uses-flowbite-pro is held by a merge-blocking gate in every adopter, which fails when nothing could judge, and a negative control proves it refuses a non-Flowbite component",
-        "description": "Fleet pack v5 binds fleet.ui-uses-flowbite-pro to a check. The rule names `majordomus design kit adopt flowbite-pro`, which already writes the project rule, `ui.kit` and the enforcement entries design-kit-on-push and design-kit. It requires the adopter's CI to run `majordomus design kit --check` from the published installer, and a missing executable fails that step rather than skipping it. The design.kit judge gains a finding for an interactive component in published markup that is neither a Flowbite component nor declared under `ui.exempt` with its reason, so that the carousel class of defect is refused. A negative-control fixture holds that finding.",
+        "description": "Fleet pack v5 binds fleet.ui-uses-flowbite-pro to a check: the rule names `majordomus design kit adopt flowbite-pro` (which already writes the project rule, `ui.kit` and the enforcement entries design-kit-on-push and design-kit) and requires the adopter's CI to run `majordomus design kit --check` from the published installer, where a missing executable fails the step instead of skipping it. design.kit gains the finding that would have refused the shipped carousel: a counterfeit Flowbite attribute, one in a Flowbite component's namespace (data-carousel-*, data-modal-*, data-tabs-* and the rest of `usage.attributes`) that Flowbite does not define. A counterfeit attribute is a finding by file and line and never counts as kit use. The vocabulary is derived from the flowbite package the surface installs (node_modules/flowbite/lib/esm/components/<component>), falling back to a vocabulary the profile records with the Flowbite version it was derived from. `reimplemented` gains carousel, accordion, dial and popover beside the six it names today.",
         "path": ".ai/repo/project/issues/I5148.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4504
+        "bytes": 4938
       },
       {
         "uri": "majordomus://issue/I5149",
