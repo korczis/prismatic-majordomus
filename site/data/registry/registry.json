@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "5a2a2379cfd0459575be63e7131896895739ab43f196cd849ba42cf2156c0f15",
     "summary": {
-      "total": 4367,
+      "total": 4376,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4136,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4136
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4146
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4194,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -101579,7 +101579,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -101989,7 +101989,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102184,7 +102184,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "b89ce66731f061fc2836509ce3997af08546bccfa7ddab9535c6d07ccd27834e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,14 +102792,14 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 252,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 47,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -102808,11 +102808,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1472,
+      "intent": 51,
+      "issue": 1477,
       "knowledge": 256,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -105669,6 +105669,22 @@
           "mesh",
           "mesh-runtime",
           "browser"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0252",
+        "kind": "adr",
+        "identity": "adr-0252",
+        "title": "The definition of done lives in .ai/repo/dod as monotonic scoped layers, each obligation blocking or advisory",
+        "description": "The definition of done lives in .ai/repo/dod as monotonic scoped layers, each obligation blocking or advisory",
+        "path": ".ai/repo/adrs/0252-the-definition-of-done-lives-in-ai-repo-dod-as-monotonic-sco.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 39170,
+        "tags": [
+          "completion",
+          "evidence",
+          "governance"
         ]
       },
       {
@@ -109647,6 +109663,17 @@
         "bytes": 18661
       },
       {
+        "uri": "majordomus://critique/the-completion-policy-composes-in-layers",
+        "kind": "critique",
+        "identity": "the-completion-policy-composes-in-layers",
+        "title": "the-completion-policy-composes-in-layers",
+        "description": "d3c4f7ce4be",
+        "path": ".ai/repo/project/critiques/the-completion-policy-composes-in-layers.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 20203
+      },
+      {
         "uri": "majordomus://critique/the-layer-evolves-when-it-is-due",
         "kind": "critique",
         "identity": "the-layer-evolves-when-it-is-due",
@@ -110618,7 +110645,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 162357
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114572,6 +114599,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 3579
+      },
+      {
+        "uri": "majordomus://intent/the-completion-policy-composes-in-layers",
+        "kind": "intent",
+        "identity": "the-completion-policy-composes-in-layers",
+        "title": "The one definition of done composes in monotonic scoped layers under .ai/repo/dod, each obligation blocking or advisory, and explains every answer on every surface",
+        "description": "Owner, 2026-12-10 ~01:55 CET, in a pasted architecture brief (\\\"Majordomus DoD: Declarative Definition of Done Engine\\\"): completion is not asserted but derived from the requirements that apply and the evidence that holds; no agent, CI job, pull request or dashboard decides on its own what done means; every 'done' answers what was required, why, how it was checked and which evidence confirms it. Owner, 2026-12-10 evening, three decisions not to be reopened: canonical storage is .ai/repo/dod/ with a scoped DOD.md as an alias; inheritance is monotonic and additive; enforcement is blocking or advisory. The repository already has the one definition of done (share/completion.yaml, judged by gates.completion); this intent adds its repository tier under .ai/repo/dod/ rather than a second engine (ADR 0252).",
+        "path": ".ai/repo/project/intents/the-completion-policy-composes-in-layers.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 5986
       },
       {
         "uri": "majordomus://intent/the-layer-evolves-when-it-is-due",
@@ -130865,6 +130903,39 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5131",
+        "kind": "issue",
+        "identity": "I5131",
+        "title": "A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each and its one source",
+        "description": "A generated document lists every rule whose enforced_by includes check or finish (doctrine list), every question of share/completion.yaml (gates.policy), the obligations (obligations.vocabulary), the profile verification keys and the gates that are at-finish or selected by a change, each with the code that answers it, the one file that declares it (ADR 0252 decision 6, the migration table) and every pair that answers the same thing. It is regenerated from those capabilities, and from I5132 on from dod resolve, and checked for drift; it is never written by hand, because a hand-written list would be the second definition of done share/completion.yaml forbids. Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/01_PHASE1_WHERE_DONE_IS_DECIDED.md.",
+        "path": ".ai/repo/project/issues/I5131.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3051
+      },
+      {
+        "uri": "majordomus://issue/I5132",
+        "kind": "issue",
+        "identity": "I5132",
+        "title": "The repository tier of the definition of done lives in .ai/repo/dod/, composes monotonically over the baseline, and every weakening is refused while the baseline verdicts stay unchanged",
+        "description": "Register the kind dod (share/kinds.yaml, the manifest section .ai/repo/dod/, .ai/repo/knowledge/sources.yaml, a feature record so product.matrix shows no gap) with the schema share/schemas/majordomus/dod/dod.v1.schema.json moved from the prompt pack; add the Rust model under apps/majordomus-cli/src/gates/dod/ (types, a pure resolver, the monotonicity check, evaluation through done::answer); give every question of share/completion.yaml an explicit enforcement: advisory (today no question refuses through the report, gates/mod.rs:379-383); show required and at-finish gates as read-only annex rows; make gates.completion judge the baseline, the annex and every entry covering the task's change set, reading the store at the task's base and in the working tree with the higher enforcement winning, a store blocking obligation satisfied only by pass and listed in a new blocking_obligations field, a gate: obligation selecting its gate, and finishable false when blocking, blocking_obligations or the store's violations are non-empty (mj_validate_completion_gates reports both lists); declare gates.dod_resolve, gates.dod_explain and gates.dod_validate in the gates module with CLI path dod, on every transport (no builtin module dod); add the gate dod and the doctor-only doctrine majordomus.dod-is-monotonic. Refusals: duplicate-id, duplicate-source, raised-unknown, unanswerable-blocking, unknown-stage, dual-declared (an at-finish gate), unresolved (any index diagnostic under .ai/repo/dod/), schema (ADR 0252 decisions 1 to 4 and 7 to 11). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/02_PHASE2_THE_STORE_AND_THE_RESOLVER.md.",
+        "path": ".ai/repo/project/issues/I5132.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6102
+      },
+      {
+        "uri": "majordomus://issue/I5133",
+        "kind": "issue",
+        "identity": "I5133",
+        "title": "Every completion answer names its declaring and raising layer, chain, enforcement, source, evidence and verdict on every surface, and a removal against the base needs a recorded reason",
+        "description": "gates.completion answers, for each obligation, declared_by, raised_by, chain (baseline, entries outermost first, task:<id>), enforcement, source, evidence and verdict, and folds rows into blocking, unverified and advisory; GET /api/v1/gates/completion and MCP majordomus_completion carry them from the one declaration; gates.dod_diff (CLI dod diff, GET /api/v1/dod/diff, MCP majordomus_dod_diff) reports what a change adds, raises, removes or lowers per path against a base, and the dod gate refuses an effective removal or lowering unless the change's commits carry a DoD-Removes: <id> <path>: <reason> trailer; the Cockpit page /cockpit/dod projects gates.dod_resolve, gates.dod_validate and gates.completion; the generated provider bootstraps gain one sentence asking to read the completion report before claiming completion (ADR 0252 decisions 3, 10, 11 and 12). Waivers were dropped from this issue: they weaken an inherited obligation, which the owner's decision of 2026-12-10 forbids (ADR 0252, Alternatives rejected). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/04_PHASE4_EVERY_ANSWER_EXPLAINED_ON_EVERY_SURFACE.md.",
+        "path": ".ai/repo/project/issues/I5133.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3846
+      },
+      {
         "uri": "majordomus://issue/I5142",
         "kind": "issue",
         "identity": "I5142",
@@ -130885,6 +130956,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5681
+      },
+      {
+        "uri": "majordomus://issue/I5151",
+        "kind": "issue",
+        "identity": "I5151",
+        "title": "A DOD.md beside the code is a generated alias of .ai/repo/dod/, and a diverged, stale, orphaned or missing alias is refused in check, finish and CI",
+        "description": "An entry with alias: true and a subtree or directory scope owns <dir>/DOD.md, a majordomus generate target (no dod render verb): front matter under share/schemas/majordomus/dod/dod-alias.v1.schema.json (schema, entry, scope, digest of the repository-tier resolution, resolve), the generator's banner, then the repository tier for the directory: inherited entries' rows with their declaring and raising layer, what the entry adds, each obligation's enforcement, why and how it is checked; the baseline and the annex are referred to, not copied, so a tool upgrade leaves aliases current. dod validate refuses alias-diverged, alias-stale, alias-orphan, alias-missing and alias-on-paths; a violation on an alias the task touches makes the store unresolved for check and finish; generate --check (scripts/derive-check) refuses a stale alias in CI. Generation is byte-deterministic: LF, UTF-8, resolver order, no timestamp (ADR 0252 decision 5). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/03_PHASE3_DOD_MD_IS_AN_ALIAS.md.",
+        "path": ".ai/repo/project/issues/I5151.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3476
+      },
+      {
+        "uri": "majordomus://issue/I5152",
+        "kind": "issue",
+        "identity": "I5152",
+        "title": "The finish doctrines appear in the definition of done as read-only annex rows naming the one file that declares each, and a store obligation restating one is refused",
+        "description": "Every rule whose enforced_by contains finish appears in dod resolve, dod explain and gates.completion as an annex row: enforcement blocking, decided_at finish, declared_in its policy key (.ai/repo/policy.yaml verification.finish_requires) or its rule file when it always applies, whether the policy selects it, and, for a doctrine that reads one fixed completion source (completion-gates reads gates), that source, so that duplicate-source refuses a store obligation restating it. The rows are read from the rule files and the policy, never from a list kept here; a read never runs a doctrine, so its verdict there is unknown with decided_at finish, and finish itself is unchanged. docs/COMPLETION.md documents that the owner's fleet pack asserts that dod resolve . contains the blocking publication row (or, until it can read that, that the policy key is present) and never declares one. verification.finish_requires and at-finish stay where they are (ADR 0252 decision 6 and Alternatives rejected: an at-finish gate is never selected and would read Exempt, and no doctrine verdict is recorded for the report to read). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/05_PHASE5_THE_FINISH_TIME_FACTS_ARE_SHOWN_NOT_COPIED.md.",
+        "path": ".ai/repo/project/issues/I5152.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3517
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -135873,6 +135966,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 9891
+      },
+      {
+        "uri": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "milestone",
+        "identity": "the-completion-policy-composes",
+        "title": "The one definition of done composes in monotonic scoped layers under .ai/repo/dod, each obligation blocking or advisory, and explains every answer",
+        "description": "The repository tier of the definition of done lives in .ai/repo/dod/ (owner decision 2026-12-10), composed monotonically over the baseline share/completion.yaml; every obligation is blocking or advisory; DOD.md aliases are generated and refused on divergence; gates.completion explains each answer by layer, inheritance, enforcement, source, evidence and verdict on every surface (ADR 0252; prompt pack campaigns/majordomus-dod-engine-prompt-pack-20261210).",
+        "path": ".ai/repo/project/milestones/the-completion-policy-composes.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 3232
       },
       {
         "uri": "majordomus://milestone/the-corpus-is-registered-before-it-runs",
@@ -148285,7 +148389,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -148355,7 +148459,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "deployment",
@@ -148438,7 +148542,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -148448,7 +148552,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1477
     },
     {
       "name": "knowledge",
@@ -148478,7 +148582,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",

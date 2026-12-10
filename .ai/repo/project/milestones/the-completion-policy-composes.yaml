@@ -1,0 +1,41 @@
+id: the-completion-policy-composes
+title: The one definition of done composes in monotonic scoped layers under .ai/repo/dod, each obligation blocking or advisory, and explains every answer
+slug: the-completion-policy-composes
+order: 590
+priority: p1
+problem: "share/completion.yaml is the one definition of done and gates.completion its one judge, but the policy is a single file: a module cannot add obligations for its area, nothing guarantees that an area's definition of done only tightens, an answer does not say which scope declared it or how hard it binds, and neither the code's own directories nor the Cockpit show what done means there."
+outcome: "The repository tier of the definition of done lives in .ai/repo/dod/ (owner decision 2026-12-10), composed monotonically over the baseline share/completion.yaml; every obligation is blocking or advisory; DOD.md aliases are generated and refused on divergence; gates.completion explains each answer by layer, inheritance, enforcement, source, evidence and verdict on every surface (ADR 0252; prompt pack campaigns/majordomus-dod-engine-prompt-pack-20261210)."
+current_state: "Measured at d3c4f7ce: share/completion.yaml holds the questions and their sources; gates.completion is read by lib/gates.sh for check and finish and served on /api/v1/gates/completion and MCP majordomus_completion; states pass, fail, stale, blocked, queued, exempt, unknown; the only at-finish gate is pages-live; no repository tier, no enforcement field, no alias."
+desired_state: "Every criterion of the-completion-policy-composes-in-layers passes, the baseline verdicts unchanged."
+scope:
+  - share/completion.yaml
+  - share/schemas/majordomus/dod/
+  - share/kinds.yaml
+  - share/standard/majordomus/
+  - apps/majordomus-cli/src/gates/
+  - apps/majordomus-cli/src/capability/builtin/gates.rs
+  - apps/majordomus-cli/src/cockpit/
+  - lib/
+  - .ai/repo/
+  - test/cases
+  - docs/
+non_scope:
+  - "Release, milestone and deployment subjects (I3208 owns release readiness)"
+  - "Changing what an existing baseline question asks or which source answers it"
+  - "Waivers (rejected in ADR 0252)"
+acceptance_criteria:
+  - "I5131's generated map names every finish doctrine, completion question, obligation and finish-time gate with the code that answers it"
+  - "Repository entries compose monotonically with the baseline verdicts unchanged, and every weakening is refused (I5132)"
+  - "DOD.md aliases are generated and every divergence is refused (I5151)"
+  - "The explanation reaches every surface, and a removal against the base needs a recorded reason (I5133)"
+  - "The finish doctrines appear as read-only annex rows with their one declaring file, and a store restatement is refused (I5152)"
+validation:
+  - "majordomus intent explain the-completion-policy-composes-in-layers"
+  - "majordomus plan validate"
+evidence_required: []
+depends_on: []
+risks:
+  - "A second definition of done grows beside share/completion.yaml: ADR 0252 decision 1 makes the two tiers of one definition under one judge"
+  - "A DOD.md is edited by hand and read as authoritative: decision 5 refuses divergence in check, finish and CI, and the file names the command that answers"
+created_at: 2026-12-10
+updated_at: 2026-12-10

@@ -1,0 +1,13 @@
+# .ai/repo/dod/root.yaml — a root entry (valid): one advisory obligation a nearer scope may raise
+id: root
+title: What done means anywhere in this repository, beyond the tool's baseline
+applies_to: { subtree: "." }
+alias: false
+obligations:
+  - id: cockpit-probed
+    stage: validation
+    question: Did the Cockpit probe pass over this change?
+    source: gate:cockpit-probe
+    enforcement: advisory
+    why: Most changes cannot break the Cockpit; where one can, a nearer scope raises this.
+    remediation: scripts/cockpit-probe

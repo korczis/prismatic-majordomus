@@ -1,0 +1,12 @@
+# NEGATIVE (duplicate-id): re-declaring an inherited id, here as advisory, is refused even though it is schema-valid
+id: redefined
+title: tries to restate an inherited obligation as advisory
+applies_to: { subtree: apps/majordomus-cli/src/gates }
+obligations:
+  - id: rust-quality
+    stage: validation
+    question: Does the rust-quality gate pass over this change?
+    source: gate:rust-quality
+    enforcement: advisory
+    why: weaker here
+    remediation: scripts/rust-check --quality

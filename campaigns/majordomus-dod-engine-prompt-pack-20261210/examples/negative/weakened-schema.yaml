@@ -1,0 +1,7 @@
+# NEGATIVE (schema): a raise cannot carry an enforcement; refused before any semantics
+id: weakened-schema
+title: tries to lower an inherited obligation
+applies_to: { subtree: apps/majordomus-cli/src/gates }
+obligations: []
+raises:
+  - { id: rust-quality, why: too slow, enforcement: advisory }

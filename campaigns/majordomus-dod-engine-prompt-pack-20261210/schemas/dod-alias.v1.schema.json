@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://majordomus.dev/schemas/majordomus/dod/dod-alias.v1.schema.json",
+  "x-majordomus-schema": "majordomus.dod-alias/v1",
+  "title": "DOD.md alias front matter",
+  "description": "The front matter of a <dir>/DOD.md, the Markdown projection of the repository tier of the definition of done for that directory (ADR 0252 decision 5). The whole file is a `majordomus generate` target, never written by hand: `majordomus dod validate` refuses a byte that differs from a fresh generation (alias-diverged), a digest that no longer matches the repository-tier resolution (alias-stale), a DOD.md no entry owns (alias-orphan) and an owning entry whose DOD.md is absent (alias-missing), and `generate --check` refuses a stale one. The alias is not a kind and declares nothing; it is applied by the validator that names this identifier. Proposed in campaigns/majordomus-dod-engine-prompt-pack-20261210; it moves to share/schemas/majordomus/dod/ with I5151.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "entry",
+    "scope",
+    "digest",
+    "resolve"
+  ],
+  "properties": {
+    "schema": {
+      "const": "majordomus.dod-alias/v1"
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^\\.ai/repo/dod/[a-z0-9][a-z0-9-]*\\.yaml$",
+      "description": "The canonical entry that owns this alias."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "subtree": {
+          "type": "string"
+        },
+        "directory": {
+          "type": "string"
+        }
+      },
+      "description": "The owning entry's applies_to, copied by the generator; it must name the directory the file sits in."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "The sha256 of the repository-tier resolution for this directory (every covering entry's bytes, in resolution order) that the body was generated from. The baseline and the annex are referred to, not rendered, so a tool upgrade does not make an alias stale."
+    },
+    "resolve": {
+      "type": "string",
+      "pattern": "^majordomus dod resolve ",
+      "description": "The command that gives the authoritative answer for this directory; the alias is a convenience."
+    }
+  }
+}

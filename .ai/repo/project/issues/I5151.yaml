@@ -1,0 +1,42 @@
+id: I5151
+milestone: the-completion-policy-composes
+title: "A DOD.md beside the code is a generated alias of .ai/repo/dod/, and a diverged, stale, orphaned or missing alias is refused in check, finish and CI"
+slug: a-dod-md-is-a-generated-alias
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "An entry with alias: true and a subtree or directory scope owns <dir>/DOD.md, a majordomus generate target (no dod render verb): front matter under share/schemas/majordomus/dod/dod-alias.v1.schema.json (schema, entry, scope, digest of the repository-tier resolution, resolve), the generator's banner, then the repository tier for the directory: inherited entries' rows with their declaring and raising layer, what the entry adds, each obligation's enforcement, why and how it is checked; the baseline and the annex are referred to, not copied, so a tool upgrade leaves aliases current. dod validate refuses alias-diverged, alias-stale, alias-orphan, alias-missing and alias-on-paths; a violation on an alias the task touches makes the store unresolved for check and finish; generate --check (scripts/derive-check) refuses a stale alias in CI. Generation is byte-deterministic: LF, UTF-8, resolver order, no timestamp (ADR 0252 decision 5). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/03_PHASE3_DOD_MD_IS_AN_ALIAS.md."
+why: "Owner, 2026-12-10: a scoped DOD.md is an alias of the canonical store, never a second source. A reader beside the code should see what done means there, and a hand edit must never be mistaken for the definition."
+current_state: "At d3c4f7ce no DOD.md exists; generated provider files (AGENTS.md) are the precedent for a projection with a do-not-edit header; doctor applies a schema named by a validator (lib/doctor.sh:1828)."
+desired_state: "Every alias in the tree equals a fresh generation, and each of the four divergences fails locally and in CI."
+scope:
+  - ".ai/repo/project/issues/I5151.yaml"
+  - "apps/majordomus-cli/src/gates/dod/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "share/schemas/majordomus/dod/"
+  - ".ai/repo/ci/gates.yaml"
+  - "lib/"
+  - "apps/majordomus-cli/src/generate.rs"
+  - "test/cases"
+  - "docs/COMPLETION.md"
+  - "docs/generated/"
+  - "campaigns/majordomus-dod-engine-prompt-pack-20261210/schemas/"
+non_scope:
+  - "Adding DOD.md to context.documents or changing context resolve"
+  - "An authored DOD.md of any kind"
+acceptance_criteria:
+  - "generate writes byte-identical aliases on macOS and Linux for one tree, and two generations give one digest; a change to share/completion.yaml leaves every alias current"
+  - "Negative control: one hand-edited byte in a generated DOD.md makes dod validate exit 10 with alias-diverged and generate --check fail, check and finish refuse when the change touches it, and the dod gate fails"
+  - "Negative controls: an entry edited without regenerating gives alias-stale; a DOD.md no entry owns gives alias-orphan; an alias: true entry without its file gives alias-missing; alias: true on a paths entry is refused"
+  - "Moving an entry's directory moves the alias on the next generation and the old file becomes an orphan"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5132
+serves:
+  - "the-completion-policy-composes-in-layers#an-alias-never-diverges"
+created_at: 2026-12-10
+updated_at: 2026-12-10

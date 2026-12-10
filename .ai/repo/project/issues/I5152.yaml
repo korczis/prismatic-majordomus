@@ -1,0 +1,39 @@
+id: I5152
+milestone: the-completion-policy-composes
+title: "The finish doctrines appear in the definition of done as read-only annex rows naming the one file that declares each, and a store obligation restating one is refused"
+slug: the-finish-time-facts-are-shown-not-copied
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Every rule whose enforced_by contains finish appears in dod resolve, dod explain and gates.completion as an annex row: enforcement blocking, decided_at finish, declared_in its policy key (.ai/repo/policy.yaml verification.finish_requires) or its rule file when it always applies, whether the policy selects it, and, for a doctrine that reads one fixed completion source (completion-gates reads gates), that source, so that duplicate-source refuses a store obligation restating it. The rows are read from the rule files and the policy, never from a list kept here; a read never runs a doctrine, so its verdict there is unknown with decided_at finish, and finish itself is unchanged. docs/COMPLETION.md documents that the owner's fleet pack asserts that dod resolve . contains the blocking publication row (or, until it can read that, that the policy key is present) and never declares one. verification.finish_requires and at-finish stay where they are (ADR 0252 decision 6 and Alternatives rejected: an at-finish gate is never selected and would read Exempt, and no doctrine verdict is recorded for the report to read). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/05_PHASE5_THE_FINISH_TIME_FACTS_ARE_SHOWN_NOT_COPIED.md."
+why: "ADR 0252 decision 6: a fact some existing mechanism enforces at finish keeps its one file, and the definition of done shows it rather than copying it. Without the doctrine rows a reader of dod explain would not see half of what decides done."
+current_state: "At d3c4f7ce finish dispatches every doctrine whose enforced_by contains finish (lib/finish.sh:113), those with a policy_key only when .ai/repo/policy.yaml:17-27 lists it (:229-236); nothing shows them beside the completion questions."
+desired_state: "dod explain . lists every finish doctrine with its one declaring file and whether it is selected; a store restatement is refused; finish behaves exactly as before."
+scope:
+  - ".ai/repo/project/issues/I5152.yaml"
+  - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "lib/gates.sh"
+  - "test/cases"
+  - "docs/COMPLETION.md"
+  - "docs/CI.md"
+  - "docs/generated/"
+non_scope:
+  - "Moving verification.finish_requires or at-finish (ADR 0252 open question 2)"
+  - "Changing what finish runs"
+  - "Editing the owner's fleet pack, which lives outside every repository"
+acceptance_criteria:
+  - "dod explain . lists every doctrine finish dispatches, each with its one declaring file and whether the policy selects it; a planted doctrine with enforced_by [finish] appears with no other edit"
+  - "Negative control: a store obligation whose source is gates is refused as duplicate-source naming the annex row of majordomus.completion-gates, and finish --outcome completed refuses"
+  - "test/cases/275_publication_is_current.sh and the finish cases pass unedited"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5132
+serves:
+  - "the-completion-policy-composes-in-layers#every-done-fact-has-one-source"
+created_at: 2026-12-10
+updated_at: 2026-12-10

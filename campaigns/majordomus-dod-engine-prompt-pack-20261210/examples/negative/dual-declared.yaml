@@ -1,0 +1,13 @@
+# NEGATIVE (dual-declared): pages-live is at-finish in .ai/repo/ci/gates.yaml, an annex fact that stays there;
+# a store obligation on it would be a second declaration (and would always read Exempt, because no plan selects it)
+id: dual-declared
+title: restates the at-finish fact in the store
+applies_to: { subtree: "." }
+obligations:
+  - id: pages-live-again
+    stage: deployment
+    question: Is the published site a projection of the trunk?
+    source: gate:pages-live
+    enforcement: blocking
+    why: duplicate of the at-finish flag
+    remediation: scripts/ci/pages-check

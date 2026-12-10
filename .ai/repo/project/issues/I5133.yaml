@@ -1,0 +1,49 @@
+id: I5133
+milestone: the-completion-policy-composes
+title: "Every completion answer names its declaring and raising layer, chain, enforcement, source, evidence and verdict on every surface, and a removal against the base needs a recorded reason"
+slug: every-completion-answer-is-explained
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "gates.completion answers, for each obligation, declared_by, raised_by, chain (baseline, entries outermost first, task:<id>), enforcement, source, evidence and verdict, and folds rows into blocking, unverified and advisory; GET /api/v1/gates/completion and MCP majordomus_completion carry them from the one declaration; gates.dod_diff (CLI dod diff, GET /api/v1/dod/diff, MCP majordomus_dod_diff) reports what a change adds, raises, removes or lowers per path against a base, and the dod gate refuses an effective removal or lowering unless the change's commits carry a DoD-Removes: <id> <path>: <reason> trailer; the Cockpit page /cockpit/dod projects gates.dod_resolve, gates.dod_validate and gates.completion; the generated provider bootstraps gain one sentence asking to read the completion report before claiming completion (ADR 0252 decisions 3, 10, 11 and 12). Waivers were dropped from this issue: they weaken an inherited obligation, which the owner's decision of 2026-12-10 forbids (ADR 0252, Alternatives rejected). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/04_PHASE4_EVERY_ANSWER_EXPLAINED_ON_EVERY_SURFACE.md."
+why: "The owner's brief of 2026-12-10: every done answers what was required, why, how it was checked and which evidence confirms it, and no agent, CI job, pull request or dashboard decides on its own what done means."
+current_state: "At d3c4f7ce gates.completion names each question's source but not a declaring layer or an enforcement; the Cockpit has no completion page and the continuity page shows only 'Nothing on this branch is refusing completion' (cockpit/pages.rs:2605-2616)."
+desired_state: "The explanation reaches the command line, the API, MCP and the Cockpit from one declaration, and a silent narrowing of a definition of done cannot land."
+scope:
+  - ".ai/repo/project/issues/I5133.yaml"
+  - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "apps/majordomus-cli/src/cockpit/"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/policy.yaml"
+  - ".ai/repo/providers/"
+  - "share/providers/"
+  - "AGENTS.md"
+  - "CLAUDE.md"
+  - "GEMINI.md"
+  - "test/cases"
+  - "docs/COMPLETION.md"
+  - "docs/COCKPIT.md"
+  - "docs/generated/"
+non_scope:
+  - "Release, milestone and deployment subjects"
+  - "Waivers (rejected in ADR 0252)"
+  - "DOD.md aliases (I5151)"
+acceptance_criteria:
+  - "A case proves a blocking obligation added in an entry appears in gates.completion on the command line, the API, MCP and /cockpit/dod with no surface edited, and refuses finish until answered; the Cockpit half runs in the repository's browser job"
+  - "A case proves each row names declared_by, raised_by, chain, enforcement, source, evidence and verdict"
+  - "Negative control: narrowing an entry's applies_to so that an obligation leaves a path it covered at the base is refused by the dod gate, and accepted with a DoD-Removes trailer naming it"
+  - "The generated bootstraps carry one sentence about the completion report and nothing more"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5132
+serves:
+  - "the-completion-policy-composes-in-layers#a-new-question-reaches-every-surface"
+  - "the-completion-policy-composes-in-layers#every-answer-is-explained"
+  - "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+created_at: 2026-12-10
+updated_at: 2026-12-10

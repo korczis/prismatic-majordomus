@@ -1,0 +1,12 @@
+# NEGATIVE (schema): an elsewhere: source is never answered by the report, so it must be advisory
+id: elsewhere-blocking
+title: a blocking obligation nothing can answer
+applies_to: { subtree: docs }
+obligations:
+  - id: docs-reviewed
+    stage: documentation
+    question: Did a person review the docs?
+    source: "elsewhere:majordomus plan status"
+    enforcement: blocking
+    why: wants a review
+    remediation: ask

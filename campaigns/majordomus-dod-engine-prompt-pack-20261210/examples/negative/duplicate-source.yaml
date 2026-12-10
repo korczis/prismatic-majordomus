@@ -1,0 +1,12 @@
+# NEGATIVE (duplicate-source): the same requirement under a new id is refused; raise the existing one instead (root declares gate:cockpit-probe)
+id: duplicate-source
+title: restates cockpit-probed under another name
+applies_to: { subtree: apps/majordomus-cli/src/cockpit }
+obligations:
+  - id: cockpit-renders
+    stage: validation
+    question: Does the Cockpit render?
+    source: gate:cockpit-probe
+    enforcement: blocking
+    why: duplicate; the fix is raises [cockpit-probed]
+    remediation: scripts/cockpit-probe

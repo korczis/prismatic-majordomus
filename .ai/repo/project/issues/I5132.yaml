@@ -1,0 +1,62 @@
+id: I5132
+milestone: the-completion-policy-composes
+title: "The repository tier of the definition of done lives in .ai/repo/dod/, composes monotonically over the baseline, and every weakening is refused while the baseline verdicts stay unchanged"
+slug: completion-layers-compose
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Register the kind dod (share/kinds.yaml, the manifest section .ai/repo/dod/, .ai/repo/knowledge/sources.yaml, a feature record so product.matrix shows no gap) with the schema share/schemas/majordomus/dod/dod.v1.schema.json moved from the prompt pack; add the Rust model under apps/majordomus-cli/src/gates/dod/ (types, a pure resolver, the monotonicity check, evaluation through done::answer); give every question of share/completion.yaml an explicit enforcement: advisory (today no question refuses through the report, gates/mod.rs:379-383); show required and at-finish gates as read-only annex rows; make gates.completion judge the baseline, the annex and every entry covering the task's change set, reading the store at the task's base and in the working tree with the higher enforcement winning, a store blocking obligation satisfied only by pass and listed in a new blocking_obligations field, a gate: obligation selecting its gate, and finishable false when blocking, blocking_obligations or the store's violations are non-empty (mj_validate_completion_gates reports both lists); declare gates.dod_resolve, gates.dod_explain and gates.dod_validate in the gates module with CLI path dod, on every transport (no builtin module dod); add the gate dod and the doctor-only doctrine majordomus.dod-is-monotonic. Refusals: duplicate-id, duplicate-source, raised-unknown, unanswerable-blocking, unknown-stage, dual-declared (an at-finish gate), unresolved (any index diagnostic under .ai/repo/dod/), schema (ADR 0252 decisions 1 to 4 and 7 to 11). Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/02_PHASE2_THE_STORE_AND_THE_RESOLVER.md."
+why: "Owner, 2026-12-10: canonical storage .ai/repo/dod/, inheritance monotonic and additive, enforcement blocking or advisory. A module must be able to tighten what done means for its area without a second definition of done and without any path to loosen what it inherits."
+current_state: "At d3c4f7ce share/completion.yaml is a single file with no enforcement field; gates.completion answers it (gates.rs:713-730, done.rs:120); no dod kind; a declarative kind named like a builtin module fails the registry build (registry.rs:346-354)."
+desired_state: "With no entry, every case that judges completion passes unedited; an entry covering a module adds its obligations only to tasks touching that module; every weakening form is refused by dod validate, the doctrine and finish."
+scope:
+  - ".ai/repo/project/issues/I5132.yaml"
+  - ".ai/manifest.yaml"
+  - ".ai/repo/dod/"
+  - ".ai/repo/knowledge/sources.yaml"
+  - ".ai/repo/features/"
+  - ".ai/repo/ci/gates.yaml"
+  - "share/completion.yaml"
+  - "share/kinds.yaml"
+  - "share/schemas/majordomus/dod/"
+  - "share/allow/"
+  - "share/standard/majordomus/"
+  - ".ai/repo/rules/vendor/majordomus/"
+  - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "lib/gates.sh"
+  - "lib/dod.sh"
+  - "test/cases"
+  - "test/fixtures/commands/"
+  - "docs/COMPLETION.md"
+  - "docs/CONCEPTS.md"
+  - "docs/CLI.md"
+  - "docs/generated/"
+  - "campaigns/majordomus-dod-engine-prompt-pack-20261210/schemas/"
+non_scope:
+  - "DOD.md aliases (I5151)"
+  - "Explanation fields on gates.completion rows, dod diff and its removal ratchet, the Cockpit page (I5133)"
+  - "The doctrine rows of the annex (I5152)"
+  - "A builtin module named dod, a waiver, a third enforcement class"
+acceptance_criteria:
+  - "A golden JSON diff of gates.completion over the existing fixtures, with no .ai/repo/dod/ and with an empty one, differs only by new empty fields; test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited"
+  - "A case proves an entry whose applies_to covers a module adds its obligations to a task touching that module and to no other task"
+  - "Negative controls, each exit 10 naming both files and each making finish --outcome completed refuse: a schema-valid re-declaration of an inherited blocking id as advisory (duplicate-id); the same source under a new id (duplicate-source); a raise from a paths entry that cannot prove containment (raised-unknown); a store obligation on an at-finish gate (dual-declared); remove, disable, override and waive keys, an enforcement inside a raise and a blocking elsewhere: source (schema); one corrupted key in an entry (unresolved, its obligations never silently dropped)"
+  - "Negative control: a task that deletes, in its own change set, the blocking obligation it fails is still refused, because the base's store binds until merge"
+  - "A property test over generated stores that validate proves that for every path the effective ids are a superset of its parent's and every effective enforcement is at least the parent's"
+  - "A case proves a failing advisory obligation is listed under advisory with check's warning text and leaves the task finishable, and raised to blocking is listed under blocking_obligations and makes it unfinishable; a store blocking obligation whose gate never reported refuses"
+  - "dod resolve answers identically on the command line, HTTP and MCP, and the registry builds with a dod entry present"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+  - "scripts/rust-check (through majordomus offload)"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5131
+serves:
+  - "the-completion-policy-composes-in-layers#the-baseline-is-unchanged"
+  - "the-completion-policy-composes-in-layers#a-layer-applies-only-in-its-scope"
+  - "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+created_at: 2026-12-10
+updated_at: 2026-12-10
