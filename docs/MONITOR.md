@@ -147,6 +147,76 @@ session-start briefing and `majordomus context` read only the local sources.
 Executions (`executions.events`) are not a source yet. Their sequences belong to one execution
 of one process, and nothing joins them into one feed.
 
+## The GitHub source and the shared budget
+
+Every machine of the fleet reads GitHub with one token: 5000 REST requests an hour, plus a
+separate GraphQL budget that `gh pr list` spends. On 2026-12-09/10 one server's re-reads
+emptied it in about 40 minutes, every hour, and every `gh` caller went blind for the rest of
+it (I5123). The GitHub source is therefore read by declared rules and watches the budget.
+
+**Policy.** `monitor.github` in `.ai/repo/policy.yaml` declares what it reads by. The
+executable clamps every value to its bounds, so a typo cannot bring the drain back:
+
+| Key | Default | Bounds | What it does |
+| --- | --- | --- | --- |
+| `ttl_seconds` | 30 | 10-600 | How long one fetch is shared by every reader of the same repository |
+| `call_budget_seconds` | 4 | 1-30 | How long one `gh` call may take |
+| `window` | 40 | 1-100 | How many pull requests and runs one fetch reads |
+| `budget_floor_percent` | 20 | 0-90 | Under this share of the limit, no call is made |
+| `backoff` | below 50 %: × 4 | ≤ 10 bands, factor 1-20 | Multiplies the TTL while the budget is under a band; the lowest band that matches wins |
+| `families` | release, pages/deploy | ≤ 50 rules | How a workflow's signals are named: the first `match` its lower-cased name contains wins, else `run` |
+
+The trunk, whose green runs are news, is read from the clone's `origin/HEAD`, never declared.
+The policy is read once per cache miss, never once per call.
+
+**The budget.** `gh api rate_limit` does not count against the limit. The source reads it at
+most once per TTL, one caller at a time, and the lower of the core and GraphQL shares decides:
+- under the floor, no call is made;
+- under a backoff band, the answer is shared for the TTL × the band's factor;
+- with no reading (the read failed), the answer is shared four times as long;
+- a call GitHub refused for its rate limit backs every reader off until the core reset, or
+  for a minute when no reading names one.
+
+The floor is a **local circuit breaker, not fleet protection**: every other process spends
+the same token, and between two readings any of them can cross it. A per-machine poller that
+protects the fleet is I5123's next step.
+
+**Last good.** A fetch that fails, or that the floor or a backoff skipped, answers with the
+repository's last good fetch, marked stale. The page's GitHub source carries `freshness`
+(`fetched_at`, `age_seconds`, `stale`, and the budget as `remaining/limit`), so a stale answer
+never looks current.
+
+**Seeing it.** The read-only capability `monitor.github` (MCP `majordomus_monitor_github`,
+`GET /api/v1/monitor/github`, `majordomus run monitor.github`) shows:
+- the policy in force, each value with where it came from (`policy`, `default`, `repository`);
+- every repository's cached answer, with its age, TTL and stale flag;
+- the counters since the process started: hits, misses, single-flight waits, `gh` calls by
+  kind, rate-limited calls, calls skipped by the floor or a backoff, and finished runs' jobs
+  kept;
+- the budget, with the last 120 readings.
+
+The numbers are this process's (`scope: process`), never the fleet's. Once the script runner
+lands (#3399, #3403), a Rhai script reads it like any read capability:
+`cap("monitor.github", #{})`.
+
+**Runbook: who is draining the token.**
+1. Read the budget twice, a minute apart: `gh api rate_limit --jq .resources.core` (free).
+   More than about 80 a minute empties it within the hour.
+2. Sample the process table at 10 Hz for a minute, and attribute every `gh` call to its
+   parent:
+
+   ```sh
+   end=$((SECONDS+60)); while [ $SECONDS -lt $end ]; do
+     ps -Ao pid=,ppid=,command= | grep -E '(^| )[g]h (api|run|pr) '; sleep 0.1
+   done | sort -u -k1,1 | while read pid ppid rest; do
+     echo "$(ps -o command= -p $ppid | cut -c1-80) || ${rest:0:50}"; done | sort | uniq -c | sort -rn
+   ```
+
+3. A `majordomus serve` at the top is the monitor. Read `monitor.github`'s counters on that
+   server. On 2026-12-10 the top was `gh run view <id> --json jobs`, 28 times a minute for
+   eight finished runs, from one server. The other consumer was a dashboard refreshed every
+   ~8 s.
+
 ## The command
 
 ```

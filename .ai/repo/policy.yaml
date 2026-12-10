@@ -402,6 +402,38 @@ checkout:
 build_cache:
   local_max_gib: 20
 
+# ---------------------------------------------------------------- the monitor's GitHub reads
+# The monitor's GitHub source reads pull requests and runs through `gh`, which spends the one
+# token the fleet shares (5000 REST requests an hour). On 2026-12-09/10 one server's re-reads
+# emptied it in about 40 minutes, every hour (I5123). These values were compiled constants until
+# they were declared here; the values below are those constants, so declaring them changed no
+# behaviour, and the executable clamps each one to its schema bounds. One thing did change: the
+# trunk, whose green runs are news, is now read from the clone's `origin/HEAD` instead of being
+# `master` by code, so a `main` repository's trunk runs are now news too.
+#
+# `budget_floor_percent` is a share of the limit (20 = 1000 of 5000): below it this server makes
+# no GitHub call and answers from its last good fetch, marked stale. It is a local circuit
+# breaker, not fleet protection: other processes spend the same token. `backoff` multiplies the
+# TTL while the remaining budget is under `below_percent` (the lowest band that matches wins).
+# `families` names a workflow's signals: the first `match` its lower-cased name contains wins,
+# and a workflow no rule matches is a `run`.
+monitor:
+  github:
+    ttl_seconds: 30
+    call_budget_seconds: 4
+    window: 40
+    budget_floor_percent: 20
+    backoff:
+      - below_percent: 50
+        ttl_factor: 4
+    families:
+      - match: release
+        family: release
+      - match: pages
+        family: deploy
+      - match: deploy
+        family: deploy
+
 # ---------------------------------------------------------------- the shared server's lease
 # One server serves a checkout, and a lease file decides which process owns it. These four
 # numbers are what a contest between two processes is judged by, and until 2026-09-15 all

@@ -4,26 +4,41 @@
 //! GitHub keeps the history, so the read is stateless: each pull request and each run says
 //! when it was opened, merged, closed or finished, and a signal is one of those moments
 //! after the cursor's second. Reaching GitHub is the network, so the fetch is bounded in
-//! time, shared by every reader of the same root for [`TTL`], and an unreachable or missing
-//! `gh` is a source state with its reason — never a quiet repository. One server answers for
-//! every worktree of its repository, so each root keeps its own entry: with one slot, two
-//! roots asking in turn evicted each other and every read went to the network (I5123).
+//! time, shared by every reader of the same repository for its TTL, and an unreachable or
+//! missing `gh` is a source state with its reason — never a quiet repository. One server
+//! answers for every worktree of its repository, so the cache is keyed by the repository:
+//! with one slot, two roots asking in turn evicted each other and every read went to the
+//! network (I5123).
 //!
-//! A run that succeeded is news only on the trunk (master's checks, a deploy, a release);
-//! a pull request's green run is the expected and is counted as suppressed. A failed run is
-//! always news, and so is a cancelled one: a person or a newer push stopped it, and nobody
-//! learns which by its silence. A failed deploy workflow is asked for its jobs, because a
-//! Pages run fails when its publisher asks for help even after the deploy job went out:
-//! that is `deploy_needs_help`, not `deploy_failed`. A completed run's jobs never change, so
-//! they are asked once per run and kept: on 2026-12-09 one server asked `gh run view` 28
-//! times a minute for eight finished runs, most of the shared token's hourly budget.
+//! A run that succeeded is news only on the trunk (its checks, a deploy, a release); a pull
+//! request's green run is the expected and is counted as suppressed. A failed run is always
+//! news, and so is a cancelled one: a person or a newer push stopped it, and nobody learns
+//! which by its silence. A failed deploy workflow is asked for its jobs, because a Pages run
+//! fails when its publisher asks for help even after the deploy job went out: that is
+//! `deploy_needs_help`, not `deploy_failed`. A completed run's jobs never change, so they are
+//! asked once per run and kept: on 2026-12-09 one server asked `gh run view` 28 times a
+//! minute for eight finished runs, most of the shared token's hourly budget.
+//!
+//! What it reads by is `monitor.github` in policy ([`settings`]); how much of the shared
+//! token is left decides whether it reads at all ([`budget`]); and the `monitor.github`
+//! capability shows all of it ([`report`]). An error after a good fetch answers with that
+//! fetch, marked stale with its age, rather than with nothing.
 
-use std::collections::{HashMap, HashSet};
+mod budget;
+mod settings;
+
+pub use budget::{GithubLimit, GithubSample};
+use settings::GithubPolicyValue;
+pub(crate) use settings::{Rules, Settings};
+
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::peers::parse_rfc3339;
@@ -32,29 +47,46 @@ use super::{
     MonitorSeverity, MonitorSignal, MonitorSource, MonitorSourceHealth, Reader, SourceRead,
 };
 
-/// How long one fetch is shared by every reader of the same root.
-pub(crate) const TTL: Duration = Duration::from_secs(30);
+/// How long one `gh` call may take by default (`monitor.github.call_budget_seconds`).
+#[cfg(test)]
+pub(crate) const BUDGET: Duration = Duration::from_secs(settings::CALL_BUDGET_SECONDS.0);
 
-/// How long one `gh` call may take before the source is reported as unreachable.
-pub(crate) const BUDGET: Duration = Duration::from_secs(4);
-
-/// How many pull requests and runs one fetch asks for.
-const WINDOW: usize = 40;
-
-/// The trunk: a run on it is news even when it succeeds.
-const TRUNK: &str = "master";
-
-/// What one fetch brought back: pull requests and runs as `gh` prints them.
-#[derive(Debug, Clone)]
+/// What one fetch brought back: pull requests and runs as `gh` prints them, and the rules
+/// their signals are named by.
+#[derive(Debug, Clone, Default)]
 pub(crate) struct Fetched {
     pub(crate) prs: Value,
     pub(crate) runs: Value,
+    pub(crate) rules: Rules,
 }
 
 type Fetch = Result<Fetched, (MonitorSourceHealth, String)>;
 
-/// The last fetch of each repository, by [`repository_key`], with when it was made.
-static CACHE: Mutex<Option<HashMap<PathBuf, (Instant, Fetch)>>> = Mutex::new(None);
+/// One repository's cached answer.
+#[derive(Debug, Clone)]
+struct Entry {
+    /// When it was cached, for the TTL.
+    at: Instant,
+    /// When what it answers with was fetched (earlier than `at` for a stale answer).
+    fetched_at: SystemTime,
+    fetch: Fetch,
+    /// How long it is shared: the policy's TTL × the backoff band's factor.
+    ttl: Duration,
+    /// Whether it is the last good fetch standing in for a failed or skipped one.
+    stale: bool,
+    /// Why it is stale: the error, or why no call was made.
+    reason: Option<String>,
+}
+
+/// The last answer of each repository, by [`repository_key`].
+static CACHE: Mutex<Option<HashMap<PathBuf, Entry>>> = Mutex::new(None);
+
+/// The last good fetch of each repository: what an error or a skipped call answers with.
+static LAST_OK: Mutex<Option<HashMap<PathBuf, (SystemTime, Fetched)>>> = Mutex::new(None);
+
+/// The settings each repository's last fetch read: a waiter's wait comes from them, so a
+/// reader that only waits never parses the policy.
+static SETTINGS: Mutex<Option<HashMap<PathBuf, Settings>>> = Mutex::new(None);
 
 /// The repositories a fetch is under way for: a reader of one waits for it instead of asking
 /// `gh` itself, so concurrent readers of an expired entry cost one fetch (single flight).
@@ -71,6 +103,39 @@ static JOBS: Mutex<Option<HashMap<(PathBuf, u64, String), Value>>> = Mutex::new(
 
 /// The repository each root belongs to, as asked of git once per root.
 static KEYS: Mutex<Option<HashMap<PathBuf, PathBuf>>> = Mutex::new(None);
+
+/// What this process's GitHub source did since it started.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct GithubCounters {
+    /// Reads answered from the cache.
+    pub hits: u64,
+    /// Reads that found no fresh entry and fetched, or decided not to.
+    pub misses: u64,
+    /// Reads that waited for another reader's fetch of the same repository.
+    pub single_flight_waits: u64,
+    /// `gh` calls made, by kind (`pr list`, `run list`, `run view`, `api rate_limit`).
+    pub gh_calls: BTreeMap<String, u64>,
+    /// Calls GitHub refused for its rate limit, by kind.
+    pub rate_limited: BTreeMap<String, u64>,
+    /// Fetches not made because the budget was under the floor.
+    pub calls_skipped_floor: u64,
+    /// Fetches not made because GitHub's rate limit was still backing off.
+    pub calls_skipped_backoff: u64,
+    /// Finished runs whose jobs are kept, answered without a call.
+    pub jobs_kept: u64,
+}
+
+static STATS: Mutex<Option<GithubCounters>> = Mutex::new(None);
+
+/// Change the counters.
+pub(crate) fn count(change: impl FnOnce(&mut GithubCounters)) {
+    change(lock(&STATS).get_or_insert_with(GithubCounters::default));
+}
+
+/// The kind a `gh` call is counted by: its first two words.
+pub(crate) fn run_kind(args: &[&str]) -> String {
+    args.iter().take(2).copied().collect::<Vec<_>>().join(" ")
+}
 
 /// A lock that a reader which panicked while holding it does not disable: the data behind a
 /// poisoned lock is a cache, still correct to read, and skipping it would bring back the very
@@ -119,24 +184,49 @@ pub(crate) static CACHE_TESTS: Mutex<()> = Mutex::new(());
 /// a reader of this source hands it instead of the network.
 #[cfg(test)]
 pub(crate) fn seed(root: &Path, fetched: Fetched) {
-    lock(&CACHE)
-        .get_or_insert_with(HashMap::new)
-        .insert(repository_key(root), (Instant::now(), Ok(fetched)));
+    lock(&CACHE).get_or_insert_with(HashMap::new).insert(
+        repository_key(root),
+        Entry {
+            at: Instant::now(),
+            fetched_at: SystemTime::now(),
+            fetch: Ok(fetched),
+            ttl: Settings::default().ttl,
+            stale: false,
+            reason: None,
+        },
+    );
+}
+
+/// Put `fetched` in the cache for `root` as a last good fetch standing in for a failed one,
+/// with `reason` as why: what a test of the stale path of a reader hands it.
+#[cfg(test)]
+pub(crate) fn seed_stale(root: &Path, fetched: Fetched, reason: &str) {
+    lock(&CACHE).get_or_insert_with(HashMap::new).insert(
+        repository_key(root),
+        Entry {
+            at: Instant::now(),
+            fetched_at: SystemTime::now(),
+            fetch: Ok(fetched),
+            ttl: Settings::default().ttl,
+            stale: true,
+            reason: Some(reason.into()),
+        },
+    );
 }
 
 /// The pull requests and runs of the repository at `root`, from the cache when that
-/// repository's entry is younger than [`TTL`].
+/// repository's entry is younger than its TTL.
 pub(crate) fn fetch(root: &Path) -> Fetch {
     fetch_with("gh", root)
 }
 
-/// The cached fetch of `key` while it is younger than [`TTL`].
+/// The cached answer of `key` while it is younger than its TTL.
 fn fresh(key: &Path) -> Option<Fetch> {
     lock(&CACHE)
         .as_ref()
         .and_then(|c| c.get(key))
-        .filter(|(at, _)| at.elapsed() < TTL)
-        .map(|(_, fetched)| fetched.clone())
+        .filter(|e| e.at.elapsed() < e.ttl)
+        .map(|e| e.fetch.clone())
 }
 
 /// Takes the fetch of `key` off [`IN_FLIGHT`] when dropped, even by a panic, and wakes every
@@ -145,8 +235,6 @@ struct Flight(PathBuf);
 
 impl Drop for Flight {
     fn drop(&mut self) {
-        // the set exists: the flight was claimed in it (a loop, not `if let`, so no branch
-        // that cannot happen is left for the changed-line coverage gate to call uncovered)
         for set in lock(&IN_FLIGHT).iter_mut() {
             set.remove(&self.0);
         }
@@ -155,35 +243,48 @@ impl Drop for Flight {
 }
 
 /// [`fetch`], asking `program` in place of `gh`: the seam a test puts its own program in.
-/// A reader waits for another reader's fetch as long as one fetch can take: every `gh` call
-/// is bounded by [`BUDGET`], and one fetch makes two calls and at most one per run of its
-/// window, so a fetch under way always lands before a waiter gives up on it.
+/// A reader waits for another reader's fetch as long as one fetch can take
+/// ([`Settings::wait`]), so a fetch under way always lands before a waiter gives up on it.
 fn fetch_with(program: &str, root: &Path) -> Fetch {
-    fetch_waiting(program, root, BUDGET * (2 + WINDOW as u32))
+    fetch_waiting(program, root, None)
 }
 
-/// [`fetch_with`], waiting at most `wait` for another reader's fetch of the same repository
-/// before asking itself.
-fn fetch_waiting(program: &str, root: &Path, wait: Duration) -> Fetch {
+/// [`fetch_with`], waiting at most `wait` (default: the repository's [`Settings::wait`]) for
+/// another reader's fetch of the same repository before asking itself.
+fn fetch_waiting(program: &str, root: &Path, wait: Option<Duration>) -> Fetch {
     let key = repository_key(root);
     if let Some(fetched) = fresh(&key) {
+        count(|c| c.hits += 1);
         return fetched;
     }
+    let wait = wait.unwrap_or_else(|| {
+        lock(&SETTINGS)
+            .as_ref()
+            .and_then(|s| s.get(&key))
+            .map_or_else(|| Settings::default().wait(), Settings::wait)
+    });
     // one fetch per repository at a time: a reader that finds one under way waits for it, at
     // most `wait`, and then reads what it brought. Checking and claiming happen under one
     // lock (IN_FLIGHT, then CACHE: the only order the two are ever held in), so two readers
     // arriving together cannot both start one.
     let deadline = Instant::now() + wait;
     let mut flights = lock(&IN_FLIGHT);
+    let mut waited = false;
     let claimed = loop {
         // a fetch that landed meanwhile answers, whether or not a marker is still up
         if let Some(fetched) = fresh(&key) {
+            drop(flights);
+            count(|c| c.hits += 1);
             return fetched;
         }
         let set = flights.get_or_insert_with(HashSet::new);
         if !set.contains(&key) {
             set.insert(key.clone());
             break true;
+        }
+        if !waited {
+            waited = true;
+            count(|c| c.single_flight_waits += 1);
         }
         let left = deadline.saturating_duration_since(Instant::now());
         if left.is_zero() {
@@ -192,24 +293,108 @@ fn fetch_waiting(program: &str, root: &Path, wait: Duration) -> Fetch {
         flights = LANDED.wait_timeout(flights, left).unwrap_or_else(recover).0;
     };
     drop(flights);
+    count(|c| c.misses += 1);
     // a reader whose wait ran out fetches without claiming the flight: the one under way
     // keeps its marker, and only its owner takes it off
     let _flight = claimed.then(|| Flight(key.clone()));
     let started = Instant::now();
-    let fetched = fetch_now(program, root, &key);
-    let mut cache = lock(&CACHE);
-    let cache = cache.get_or_insert_with(HashMap::new);
-    cache.retain(|_, (at, _)| at.elapsed() < TTL);
+    let settings = Settings::resolve(root);
+    lock(&SETTINGS)
+        .get_or_insert_with(HashMap::new)
+        .insert(key.clone(), settings.clone());
+    let (reading, backoff_until) = budget::current(program, root, &settings);
+    let entry = match budget::decide(&settings, &reading, backoff_until, budget::now()) {
+        budget::Decision::Fetch { factor } => {
+            let fetched = fetch_now(program, root, &key, &settings);
+            settle(
+                &key,
+                fetched,
+                settings.ttl * factor as u32,
+                settings.max_stale(),
+            )
+        }
+        budget::Decision::Floor(reason) => {
+            count(|c| c.calls_skipped_floor += 1);
+            settle(
+                &key,
+                Err((MonitorSourceHealth::Error, reason)),
+                settings.ttl,
+                settings.max_stale(),
+            )
+        }
+        budget::Decision::Backoff(reason) => {
+            count(|c| c.calls_skipped_backoff += 1);
+            settle(
+                &key,
+                Err((MonitorSourceHealth::Error, reason)),
+                settings.ttl,
+                settings.max_stale(),
+            )
+        }
+    };
+    let answer = entry.fetch.clone();
+    let mut guard = lock(&CACHE);
+    let cache = guard.get_or_insert_with(HashMap::new);
+    cache.retain(|_, e| e.at.elapsed() < e.ttl);
     // an overlapping fetch that landed while this one ran is newer: it is not overwritten
-    if !cache.get(&key).is_some_and(|(at, _)| *at > started) {
-        cache.insert(key, (Instant::now(), fetched.clone()));
+    if !cache.get(&key).is_some_and(|e| e.at > started) {
+        cache.insert(key, entry);
     }
+    drop(guard);
     // wake the waiters now, also for a fetch that claimed no flight (no guard to wake them)
     LANDED.notify_all();
-    fetched
+    answer
 }
 
-fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
+/// The entry a fetch leaves: a good one is kept as the repository's last good fetch; an
+/// error answers with that last good fetch, marked stale with the error as its reason, while
+/// it is younger than `max_stale`; past that, or with none, the error answers.
+fn settle(key: &Path, fetched: Fetch, ttl: Duration, max_stale: Duration) -> Entry {
+    let now = SystemTime::now();
+    match fetched {
+        Ok(good) => {
+            lock(&LAST_OK)
+                .get_or_insert_with(HashMap::new)
+                .insert(key.to_path_buf(), (now, good.clone()));
+            Entry {
+                at: Instant::now(),
+                fetched_at: now,
+                fetch: Ok(good),
+                ttl,
+                stale: false,
+                reason: None,
+            }
+        }
+        Err(error) => {
+            let last = lock(&LAST_OK)
+                .as_ref()
+                .and_then(|l| l.get(key))
+                .cloned()
+                .filter(|(at, _)| at.elapsed().is_ok_and(|age| age <= max_stale));
+            match last {
+                Some((fetched_at, good)) => Entry {
+                    at: Instant::now(),
+                    fetched_at,
+                    fetch: Ok(good),
+                    ttl,
+                    stale: true,
+                    reason: Some(error.1),
+                },
+                None => Entry {
+                    at: Instant::now(),
+                    fetched_at: now,
+                    fetch: Err(error),
+                    ttl,
+                    stale: false,
+                    reason: None,
+                },
+            }
+        }
+    }
+}
+
+fn fetch_now(program: &str, root: &Path, key: &Path, settings: &Settings) -> Fetch {
+    let window = settings.window.to_string();
     let prs = run(
         program,
         root,
@@ -219,10 +404,11 @@ fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
             "--state",
             "all",
             "--limit",
-            &WINDOW.to_string(),
+            &window,
             "--json",
             "number,title,state,createdAt,mergedAt,closedAt,headRefName,author,url",
         ],
+        settings.call_budget,
     )?;
     let runs = run(
         program,
@@ -231,27 +417,35 @@ fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
             "run",
             "list",
             "--limit",
-            &WINDOW.to_string(),
+            &window,
             "--json",
             "databaseId,workflowName,displayTitle,status,conclusion,event,headBranch,updatedAt,url",
         ],
+        settings.call_budget,
     )?;
     Ok(Fetched {
         prs,
-        runs: with_deploy_jobs(program, root, key, runs),
+        runs: with_deploy_jobs(program, root, key, settings, runs),
+        rules: settings.rules.clone(),
     })
 }
 
 /// `runs` with the jobs of every failed deploy run attached under `jobs`, each asked within
-/// [`BUDGET`] once per run and update and then kept, since a completed run is final; a run whose
-/// jobs could not be read keeps its plain verdict and is asked again next time. What is kept
-/// is pruned to the runs of this answer, so it never outgrows one window.
-fn with_deploy_jobs(program: &str, root: &Path, key: &Path, mut runs: Value) -> Value {
+/// the call budget once per run and update and then kept, since a completed run is final; a
+/// run whose jobs could not be read keeps its plain verdict and is asked again next time.
+/// What is kept is pruned to the runs of this answer, so it never outgrows one window.
+fn with_deploy_jobs(
+    program: &str,
+    root: &Path,
+    key: &Path,
+    settings: &Settings,
+    mut runs: Value,
+) -> Value {
     let mut seen = HashSet::new();
     for item in runs.as_array_mut().into_iter().flatten() {
         let failed_deploy = text(item, "status") == "completed"
             && verdict(&text(item, "conclusion")) == Verdict::Failed
-            && family(&text(item, "workflowName")) == "deploy";
+            && settings.rules.family(&text(item, "workflowName")) == "deploy";
         let Some(id) = item["databaseId"].as_u64().filter(|_| failed_deploy) else {
             continue;
         };
@@ -264,6 +458,7 @@ fn with_deploy_jobs(program: &str, root: &Path, key: &Path, mut runs: Value) -> 
             program,
             root,
             &["run", "view", &id.to_string(), "--json", "jobs"],
+            settings.call_budget,
         ) {
             item["jobs"] = view["jobs"].clone();
             lock(&JOBS)
@@ -271,20 +466,27 @@ fn with_deploy_jobs(program: &str, root: &Path, key: &Path, mut runs: Value) -> 
                 .insert(memo, view["jobs"].clone());
         }
     }
-    if let Some(jobs) = lock(&JOBS).as_mut() {
+    for jobs in lock(&JOBS).iter_mut() {
         jobs.retain(|memo, _| memo.0 != key || seen.contains(memo));
     }
     runs
 }
 
-/// One call of `program`, bounded by [`BUDGET`], its stdout parsed as JSON; every failure is
-/// reported as `gh`'s, because `gh` is the only program asked in earnest.
-fn run(program: &str, root: &Path, args: &[&str]) -> Result<Value, (MonitorSourceHealth, String)> {
+/// One call of `program`, bounded by `budget`, its stdout parsed as JSON; every failure is
+/// reported as `gh`'s, because `gh` is the only program asked in earnest. A failure that
+/// names GitHub's rate limit backs every reader off until the reset.
+fn run(
+    program: &str,
+    root: &Path,
+    args: &[&str],
+    budget: Duration,
+) -> Result<Value, (MonitorSourceHealth, String)> {
+    count(|c| *c.gh_calls.entry(run_kind(args)).or_insert(0) += 1);
     // a group of its own, ended with whatever it started at the budget, and its output read
     // while it runs: a `gh run list` longer than a pipe holds is answered, not timed out
     let run = crate::process::run_bounded(
         Command::new(program).args(args).current_dir(root),
-        BUDGET,
+        budget,
         Duration::from_millis(25),
     )
     .map_err(|e| {
@@ -296,7 +498,7 @@ fn run(program: &str, root: &Path, args: &[&str]) -> Result<Value, (MonitorSourc
     let Some(status) = run.status else {
         return Err((
             MonitorSourceHealth::Error,
-            format!("gh {} took longer than {}s", args[0], BUDGET.as_secs()),
+            format!("gh {} took longer than {}s", args[0], budget.as_secs()),
         ));
     };
     let out = String::from_utf8_lossy(&run.stdout);
@@ -308,6 +510,7 @@ fn run(program: &str, root: &Path, args: &[&str]) -> Result<Value, (MonitorSourc
             .unwrap_or("no reason given")
             .trim()
             .to_string();
+        budget::note_failure(program, args, &reason, budget::now());
         return Err((
             MonitorSourceHealth::Error,
             format!("gh {} failed: {reason}", args[0]),
@@ -319,6 +522,185 @@ fn run(program: &str, root: &Path, args: &[&str]) -> Result<Value, (MonitorSourc
             format!("gh {} printed no JSON: {e}", args[0]),
         )
     })
+}
+
+/// How fresh the GitHub source's answer for a repository is, as the monitor page shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct GithubFreshness {
+    /// When what it answers with was fetched, RFC 3339.
+    pub fetched_at: String,
+    /// How old that is, in seconds.
+    pub age_seconds: u64,
+    /// Whether it is the last good fetch standing in for a failed or skipped one.
+    pub stale: bool,
+    /// Why it is stale: the error, or why no call was made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// The lower of the two budgets as last read: `remaining/limit`, when it was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub budget: Option<String>,
+}
+
+/// The freshness of the cached answer for the repository at `root`, if there is one.
+pub(crate) fn freshness(root: &Path) -> Option<GithubFreshness> {
+    freshness_with("gh", root)
+}
+
+/// [`freshness`], with the budget `program` read.
+fn freshness_with(program: &str, root: &Path) -> Option<GithubFreshness> {
+    let key = repository_key(root);
+    let entry = lock(&CACHE).as_ref().and_then(|c| c.get(&key)).cloned()?;
+    let (reading, _, _) = budget::snapshot(program);
+    let lowest = [reading.core, reading.graphql]
+        .into_iter()
+        .flatten()
+        .min_by_key(GithubLimit::percent);
+    Some(GithubFreshness {
+        fetched_at: crate::peers::rfc3339(entry.fetched_at),
+        age_seconds: entry.fetched_at.elapsed().map_or(0, |d| d.as_secs()),
+        stale: entry.stale,
+        reason: entry.reason,
+        budget: lowest.map(|l| format!("{}/{}", l.remaining, l.limit)),
+    })
+}
+
+/// One repository's entry, as the `monitor.github` capability shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct GithubRepositoryEntry {
+    /// The repository: git's common directory.
+    pub key: String,
+    /// `ok`, `absent` or `error`.
+    pub state: MonitorSourceHealth,
+    /// Why it is not ok, or why it is stale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// When what it answers with was fetched, RFC 3339.
+    pub fetched_at: String,
+    /// How old that is, in seconds.
+    pub age_seconds: u64,
+    /// How long the entry is shared, in seconds (the TTL × the backoff band's factor).
+    pub ttl_seconds: u64,
+    /// Whether it is the last good fetch standing in for a failed or skipped one.
+    pub stale: bool,
+    /// Pull requests in it.
+    pub prs: usize,
+    /// Runs in it.
+    pub runs: usize,
+}
+
+/// The budget, as the `monitor.github` capability shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct GithubBudget {
+    /// The core budget as last read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub core: Option<GithubLimit>,
+    /// The GraphQL budget as last read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub graphql: Option<GithubLimit>,
+    /// How old the reading is, in seconds; absent when it was never read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_age_seconds: Option<u64>,
+    /// Why the last reading failed, when it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    /// The floor, in percent of the limit.
+    pub floor_percent: u64,
+    /// Whether the lower budget is under the floor now.
+    pub below_floor: bool,
+    /// No call before this time, RFC 3339: GitHub refused one for its rate limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backoff_until: Option<String>,
+}
+
+/// Everything the GitHub source of this process reads by and did: the `monitor.github`
+/// capability's answer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct GithubReport {
+    /// The values in force for this repository, each with where it came from.
+    pub policy: Vec<GithubPolicyValue>,
+    /// Every repository this process holds an answer for.
+    pub repositories: Vec<GithubRepositoryEntry>,
+    /// What it did since the process started.
+    pub counters: GithubCounters,
+    /// The shared token, as this process last read it.
+    pub budget: GithubBudget,
+    /// The last readings, oldest first, at most 120.
+    pub samples: Vec<GithubSample>,
+    /// Whose numbers these are: one process (`process`), never the fleet's.
+    pub scope: String,
+    /// The process.
+    pub pid: u32,
+}
+
+/// The `monitor.github` capability's answer for the repository at `root`.
+pub(crate) fn report(root: &Path) -> GithubReport {
+    report_with("gh", root)
+}
+
+/// [`report`], with the budget `program` read.
+fn report_with(program: &str, root: &Path) -> GithubReport {
+    let settings = Settings::resolve(root);
+    let entries: Vec<(PathBuf, Entry)> = lock(&CACHE)
+        .as_ref()
+        .map(|c| c.iter().map(|(k, e)| (k.clone(), e.clone())).collect())
+        .unwrap_or_default();
+    let mut repositories: Vec<GithubRepositoryEntry> = entries
+        .into_iter()
+        .map(|(key, e)| {
+            let (state, reason, prs, runs) = match &e.fetch {
+                Ok(f) => (
+                    MonitorSourceHealth::Ok,
+                    e.reason.clone(),
+                    len(&f.prs),
+                    len(&f.runs),
+                ),
+                Err((state, reason)) => (*state, Some(reason.clone()), 0, 0),
+            };
+            GithubRepositoryEntry {
+                key: key.display().to_string(),
+                state,
+                reason,
+                fetched_at: crate::peers::rfc3339(e.fetched_at),
+                age_seconds: e.fetched_at.elapsed().map_or(0, |d| d.as_secs()),
+                ttl_seconds: e.ttl.as_secs(),
+                stale: e.stale,
+                prs,
+                runs,
+            }
+        })
+        .collect();
+    repositories.sort_by(|a, b| a.key.cmp(&b.key));
+    let mut counters = lock(&STATS).clone().unwrap_or_default();
+    counters.jobs_kept = lock(&JOBS).as_ref().map_or(0, |j| j.len() as u64);
+    let (reading, backoff_until, samples) = budget::snapshot(program);
+    let now = budget::now();
+    let below_floor = matches!(
+        budget::decide(&settings, &reading, None, now),
+        budget::Decision::Floor(_)
+    );
+    GithubReport {
+        policy: settings.report(),
+        repositories,
+        counters,
+        budget: GithubBudget {
+            core: reading.core,
+            graphql: reading.graphql,
+            read_age_seconds: reading.read_at.map(|at| at.elapsed().as_secs()),
+            error: reading.error,
+            floor_percent: settings.floor_percent,
+            below_floor,
+            backoff_until: backoff_until
+                .filter(|u| *u > now)
+                .map(|u| crate::peers::rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(u))),
+        },
+        samples,
+        scope: "process".into(),
+        pid: std::process::id(),
+    }
+}
+
+fn len(v: &Value) -> usize {
+    v.as_array().map_or(0, Vec::len)
 }
 
 /// Fold what `gh` printed into signals after `after` (Unix seconds); without a position,
@@ -334,7 +716,7 @@ pub(crate) fn fold(
         moments.extend(pull_request(pr, reader));
     }
     for run in fetched.runs.as_array().into_iter().flatten() {
-        if let Some(moment) = workflow_run(run, reader) {
+        if let Some(moment) = workflow_run(run, reader, &fetched.rules) {
             moments.push(moment);
         }
     }
@@ -426,7 +808,11 @@ fn pull_request(pr: &Value, reader: &Reader) -> Vec<(u64, Option<MonitorSignal>)
 }
 
 /// The moment a workflow run finished, and whether it is news.
-fn workflow_run(run: &Value, reader: &Reader) -> Option<(u64, Option<MonitorSignal>)> {
+fn workflow_run(
+    run: &Value,
+    reader: &Reader,
+    rules: &Rules,
+) -> Option<(u64, Option<MonitorSignal>)> {
     if text(run, "status") != "completed" {
         return None;
     }
@@ -434,12 +820,12 @@ fn workflow_run(run: &Value, reader: &Reader) -> Option<(u64, Option<MonitorSign
     let conclusion = text(run, "conclusion");
     let workflow = text(run, "workflowName");
     let branch = text(run, "headBranch");
-    let trunk = branch == TRUNK;
+    let trunk = branch == rules.trunk;
     let verdict = verdict(&conclusion);
     if verdict == Verdict::Succeeded && !trunk {
         return Some((at, None));
     }
-    let family = family(&workflow);
+    let family = rules.family(&workflow);
     let failed_jobs = failed_jobs(run);
     let deployed = family == "deploy" && verdict == Verdict::Failed && job_succeeded(run, "deploy");
     let (outcome, severity) = match verdict {
@@ -486,18 +872,6 @@ fn verdict(conclusion: &str) -> Verdict {
     }
 }
 
-/// The family a workflow's signals are named by: `release`, `deploy` or `run`.
-fn family(workflow: &str) -> &'static str {
-    let lower = workflow.to_lowercase();
-    if lower.contains("release") {
-        "release"
-    } else if lower.contains("pages") || lower.contains("deploy") {
-        "deploy"
-    } else {
-        "run"
-    }
-}
-
 /// The names of a run's jobs that failed, when its jobs were read.
 fn failed_jobs(run: &Value) -> Vec<String> {
     run["jobs"]
@@ -519,6 +893,7 @@ fn job_succeeded(run: &Value, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::settings::GithubValueSource;
     use super::*;
     use serde_json::json;
 
@@ -548,6 +923,7 @@ mod tests {
                 {"status": "in_progress", "conclusion": "", "workflowName": "Release",
                  "headBranch": "master", "updatedAt": "2026-10-10T20:50:00Z", "displayTitle": "v"}
             ]),
+            ..Fetched::default()
         }
     }
 
@@ -603,6 +979,7 @@ mod tests {
                  "headBranch": "master", "updatedAt": "2026-10-11T14:30:00Z",
                  "displayTitle": "jobs unread"}
             ]),
+            ..Fetched::default()
         };
         let read = fold(&fetched, Some(0), 0, &Reader::named(Some("1b")));
         let seen: Vec<(&str, MonitorSeverity, bool)> = read
@@ -690,6 +1067,7 @@ mod tests {
             std::fs::read_to_string(dir.join("calls"))
                 .unwrap_or_default()
                 .lines()
+                .filter(|l| *l != "api")
                 .count()
         };
 
@@ -730,6 +1108,7 @@ mod tests {
             Fetched {
                 prs: json!([{"number": 9}]),
                 runs: json!([]),
+                ..Fetched::default()
             },
         );
         let poisoner = std::thread::spawn(|| {
@@ -768,6 +1147,7 @@ mod tests {
         std::fs::read_to_string(dir.join("calls"))
             .unwrap_or_default()
             .lines()
+            .filter(|l| *l != "api")
             .count()
     }
 
@@ -819,7 +1199,11 @@ mod tests {
         let reader = {
             let (program, root) = (program.clone(), dir.path().to_path_buf());
             std::thread::spawn(move || {
-                fetch_waiting(program.to_str().unwrap(), &root, Duration::from_millis(150))
+                fetch_waiting(
+                    program.to_str().unwrap(),
+                    &root,
+                    Some(Duration::from_millis(150)),
+                )
             })
         };
         // the other fetch lands while this reader's own (slow) fetch is still running: wait
@@ -833,6 +1217,7 @@ mod tests {
             Fetched {
                 prs: json!([{"number": 9}]),
                 runs: json!([]),
+                ..Fetched::default()
             },
         );
         let own = reader.join().unwrap().expect("it asked for itself");
@@ -949,7 +1334,7 @@ mod tests {
              "workflowName": "Deploy Pages"},
             {"status": "completed", "conclusion": "failure", "workflowName": "Deploy Pages"}
         ]);
-        let read = with_deploy_jobs(program, dir.path(), dir.path(), runs);
+        let read = with_deploy_jobs(program, dir.path(), dir.path(), &Settings::default(), runs);
         assert_eq!(
             read[0]["jobs"],
             json!([{"name": "deploy", "conclusion": "success"},
@@ -971,7 +1356,13 @@ mod tests {
         }
         let asked = std::fs::read_to_string(dir.path().join("asked")).unwrap();
         assert_eq!(asked.lines().collect::<Vec<_>>(), ["77", "78"]);
-        let again = with_deploy_jobs(program, dir.path(), dir.path(), read.clone());
+        let again = with_deploy_jobs(
+            program,
+            dir.path(),
+            dir.path(),
+            &Settings::default(),
+            read.clone(),
+        );
         assert_eq!(
             again[0]["jobs"], read[0]["jobs"],
             "the kept jobs are the read ones"
@@ -983,7 +1374,13 @@ mod tests {
             "a completed run's jobs are asked once; one that failed to read is asked again"
         );
         assert_eq!(
-            with_deploy_jobs(program, dir.path(), dir.path(), json!(null)),
+            with_deploy_jobs(
+                program,
+                dir.path(),
+                dir.path(),
+                &Settings::default(),
+                json!(null)
+            ),
             json!(null),
             "an answer that is no list is passed through"
         );
@@ -1006,12 +1403,31 @@ mod tests {
             std::fs::read_to_string(dir.path().join("asked"))
                 .unwrap()
                 .lines()
+                .filter(|l| *l != "api")
                 .count()
         };
-        with_deploy_jobs(program, dir.path(), dir.path(), attempt(1));
-        with_deploy_jobs(program, dir.path(), dir.path(), attempt(1));
+        with_deploy_jobs(
+            program,
+            dir.path(),
+            dir.path(),
+            &Settings::default(),
+            attempt(1),
+        );
+        with_deploy_jobs(
+            program,
+            dir.path(),
+            dir.path(),
+            &Settings::default(),
+            attempt(1),
+        );
         assert_eq!(asked(), 1, "one attempt is asked once");
-        with_deploy_jobs(program, dir.path(), dir.path(), attempt(2));
+        with_deploy_jobs(
+            program,
+            dir.path(),
+            dir.path(),
+            &Settings::default(),
+            attempt(2),
+        );
         assert_eq!(asked(), 2, "the re-run is a new attempt");
         let kept = |id: u64, n: u64| {
             let updated = format!("2026-12-10T0{n}:00:00Z");
@@ -1023,7 +1439,13 @@ mod tests {
             kept(77, 2) && !kept(77, 1),
             "only the attempt the window lists is kept"
         );
-        with_deploy_jobs(program, dir.path(), dir.path(), json!([]));
+        with_deploy_jobs(
+            program,
+            dir.path(),
+            dir.path(),
+            &Settings::default(),
+            json!([]),
+        );
         assert!(!kept(77, 2), "a run that left the window is forgotten");
     }
 
@@ -1031,7 +1453,8 @@ mod tests {
     fn a_gh_that_outlives_its_budget_is_killed_and_reported() {
         let dir = std::env::temp_dir();
         let started = Instant::now();
-        let (state, reason) = run("sleep", &dir, &["30"]).expect_err("sleep outlives the budget");
+        let (state, reason) =
+            run("sleep", &dir, &["30"], BUDGET).expect_err("sleep outlives the budget");
         assert_eq!(state, MonitorSourceHealth::Error);
         assert_eq!(
             reason,
@@ -1057,6 +1480,7 @@ mod tests {
                 {"status": "completed", "conclusion": "success", "workflowName": "Release",
                  "headBranch": "master", "updatedAt": "2026-10-10T20:00:00Z", "displayTitle": "v1"}
             ]),
+            ..Fetched::default()
         };
         let read = fold(&fetched, Some(0), 0, &Reader::default());
         let kinds: Vec<&str> = read.signals.iter().map(|(_, s)| s.kind.as_str()).collect();
@@ -1085,7 +1509,8 @@ mod tests {
             std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
         }
         let started = Instant::now();
-        let answer = run(program.to_str().unwrap(), dir.path(), &["run"]).expect("gh answers");
+        let answer =
+            run(program.to_str().unwrap(), dir.path(), &["run"], BUDGET).expect("gh answers");
         assert!(
             started.elapsed() < BUDGET,
             "the answer waited out the budget: {:?}",
@@ -1099,15 +1524,630 @@ mod tests {
     fn a_missing_gh_is_absent_and_a_failing_one_is_an_error() {
         let dir = std::env::temp_dir();
         let (state, reason) =
-            run("majordomus-no-such-gh-binary", &dir, &["pr"]).expect_err("no such binary");
+            run("majordomus-no-such-gh-binary", &dir, &["pr"], BUDGET).expect_err("no such binary");
         assert_eq!(state, MonitorSourceHealth::Absent);
         assert!(reason.contains("could not be started"), "{reason}");
-        let (state, reason) = run("false", &dir, &["pr"]).expect_err("false fails");
+        let (state, reason) = run("false", &dir, &["pr"], BUDGET).expect_err("false fails");
         assert_eq!(state, MonitorSourceHealth::Error);
         assert!(reason.starts_with("gh pr failed"), "{reason}");
-        let (state, reason) = run("echo", &dir, &["not json"]).expect_err("echo prints text");
+        let (state, reason) =
+            run("echo", &dir, &["not json"], BUDGET).expect_err("echo prints text");
         assert_eq!(state, MonitorSourceHealth::Error);
         assert!(reason.contains("printed no JSON"), "{reason}");
-        assert_eq!(run("echo", &dir, &["[1]"]).unwrap(), json!([1]));
+        assert_eq!(run("echo", &dir, &["[1]"], BUDGET).unwrap(), json!([1]));
+    }
+
+    /// The budget this process reads by, set by a test, and forgotten when the test ends.
+    struct BudgetIs(String);
+
+    /// Forget the budget `program` reads.
+    fn forget_budget(program: &str) {
+        if let Some(s) = lock(&budget::STATE).as_mut() {
+            s.remove(program);
+        }
+    }
+
+    /// The backoff `program`'s budget holds.
+    fn backoff_of(program: &str) -> Option<u64> {
+        budget::snapshot(program).1
+    }
+
+    impl BudgetIs {
+        fn reading(program: &str, core: Option<GithubLimit>, graphql: Option<GithubLimit>) -> Self {
+            let mut state = lock(&budget::STATE);
+            let b = budget::of(&mut state, program);
+            b.reading = budget::Reading {
+                core,
+                graphql,
+                read_at: Some(Instant::now()),
+                error: None,
+            };
+            b.backoff_until = None;
+            BudgetIs(program.into())
+        }
+    }
+
+    impl BudgetIs {
+        /// No reading: the test starts from an unknown budget and leaves none behind.
+        fn forget(program: &str) -> Self {
+            forget_budget(program);
+            BudgetIs(program.into())
+        }
+    }
+
+    impl Drop for BudgetIs {
+        fn drop(&mut self) {
+            forget_budget(&self.0);
+        }
+    }
+
+    fn core(remaining: u64) -> Option<GithubLimit> {
+        Some(GithubLimit {
+            remaining,
+            limit: 5000,
+            reset: budget::now() + 3600,
+        })
+    }
+
+    /// A `gh` that logs every argument line to `calls`, answers `api rate_limit` from the
+    /// file `budget` (or fails), fails `pr` with the text of `fail` when that file exists,
+    /// and answers `pr`/`run` with one item each.
+    #[cfg(unix)]
+    fn budget_gh(dir: &Path) -> PathBuf {
+        let program = dir.join("budget-gh");
+        std::fs::write(
+            &program,
+            concat!(
+                "#!/bin/sh\nd=\"$(dirname \"$0\")\"\necho \"$*\" >> \"$d/calls\"\n",
+                "case \"$1\" in\n",
+                "  api) [ -e \"$d/slow\" ] && sleep 0.5\n",
+                "       [ -e \"$d/api-fail\" ] && { cat \"$d/api-fail\" >&2; exit 1; }\n",
+                "       [ -e \"$d/budget\" ] && cat \"$d/budget\" && exit 0; echo 'no budget' >&2; exit 1 ;;\n",
+                "  pr) [ -e \"$d/fail\" ] && { cat \"$d/fail\" >&2; exit 1; }\n",
+                "      echo '[{\"number\": 1, \"title\": \"t\", \"state\": \"OPEN\", ",
+                "\"createdAt\": \"2026-10-10T20:00:00Z\", \"headRefName\": \"x\", \"author\": {}}]' ;;\n",
+                "  run) echo '[]' ;;\n",
+                "esac\n"
+            ),
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        program
+    }
+
+    fn work_calls(dir: &Path) -> Vec<String> {
+        std::fs::read_to_string(dir.join("calls"))
+            .unwrap_or_default()
+            .lines()
+            .filter(|l| !l.starts_with("api"))
+            .map(str::to_string)
+            .collect()
+    }
+
+    fn entry_of(root: &Path) -> Entry {
+        lock(&CACHE)
+            .as_ref()
+            .unwrap()
+            .get(&repository_key(root))
+            .cloned()
+            .unwrap()
+    }
+
+    /// Under the floor the source makes no call: with no good fetch yet it answers an error
+    /// naming the budget and the reset; with one, that fetch, marked stale (I5123).
+    #[test]
+    #[cfg(unix)]
+    fn under_the_floor_no_call_is_made_and_the_last_good_fetch_answers_stale() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let skipped = || lock(&STATS).as_ref().map_or(0, |c| c.calls_skipped_floor);
+        let before = skipped();
+        {
+            let _low = BudgetIs::reading(program, core(100), None);
+            let (state, reason) =
+                fetch_with(program, dir.path()).expect_err("no call, no fetch yet");
+            assert_eq!(state, MonitorSourceHealth::Error);
+            assert!(reason.contains("core budget 100/5000 (2 %)"), "{reason}");
+            assert!(
+                work_calls(dir.path()).is_empty(),
+                "no pr, run or jobs call under the floor"
+            );
+            assert_eq!(skipped(), before + 1);
+        }
+        {
+            let _fine = BudgetIs::reading(program, core(4000), None);
+            lock(&CACHE)
+                .as_mut()
+                .unwrap()
+                .remove(&repository_key(dir.path()));
+            fetch_with(program, dir.path()).expect("a good fetch above the floor");
+            assert_eq!(work_calls(dir.path()).len(), 2);
+        }
+        let _low = BudgetIs::reading(program, core(10), None);
+        lock(&CACHE)
+            .as_mut()
+            .unwrap()
+            .remove(&repository_key(dir.path()));
+        let stale = fetch_with(program, dir.path()).expect("the last good fetch answers");
+        assert_eq!(stale.prs[0]["number"], 1);
+        assert_eq!(
+            work_calls(dir.path()).len(),
+            2,
+            "still no call under the floor"
+        );
+        let fresh = freshness_with(program, dir.path()).unwrap();
+        assert!(fresh.stale, "a stand-in answer says so");
+        assert_eq!(fresh.budget.as_deref(), Some("10/5000"));
+    }
+
+    /// A budget under a backoff band stretches how long an answer is shared; an unknown one
+    /// (the reading failed) shares it four times as long, since nothing says it is safe.
+    #[test]
+    #[cfg(unix)]
+    fn the_backoff_band_and_an_unknown_budget_stretch_the_ttl() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        // a repository whose policy gives each gh call 30 s, so a loaded machine (a coverage
+        // run) does not turn a slow stand-in into a timeout
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let policy = repo.root().join(".ai/repo/policy.yaml");
+        let mut text = std::fs::read_to_string(&policy).unwrap();
+        text.push_str("\nmonitor:\n  github:\n    call_budget_seconds: 30\n");
+        std::fs::write(&policy, text).unwrap();
+        let root = repo.root();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        {
+            let _half = BudgetIs::reading(
+                program,
+                core(4500),
+                Some(GithubLimit {
+                    remaining: 2000,
+                    limit: 5000,
+                    reset: budget::now() + 60,
+                }),
+            );
+            fetch_with(program, root).unwrap();
+            assert_eq!(
+                entry_of(root).ttl,
+                Duration::from_secs(120),
+                "40 % is under the 50 % band"
+            );
+        }
+        {
+            let _full = BudgetIs::reading(program, core(4500), None);
+            lock(&CACHE).as_mut().unwrap().remove(&repository_key(root));
+            fetch_with(program, root).unwrap();
+            assert_eq!(entry_of(root).ttl, Duration::from_secs(30));
+        }
+        // no reading held: the source reads it, the fake refuses, and the budget is unknown
+        forget_budget(program);
+        lock(&CACHE).as_mut().unwrap().remove(&repository_key(root));
+        fetch_with(program, root).unwrap();
+        assert_eq!(entry_of(root).ttl, Duration::from_secs(120));
+        let shown_report = report_with(program, root);
+        assert_eq!(
+            shown_report.budget.error.as_deref(),
+            Some("gh api failed: no budget")
+        );
+        assert!(
+            shown_report
+                .counters
+                .gh_calls
+                .get("api rate_limit")
+                .copied()
+                .unwrap_or(0)
+                >= 1
+        );
+        // a reading that names both budgets is parsed from what gh printed
+        std::fs::write(
+            dir.path().join("budget"),
+            r#"{"resources": {"core": {"limit": 5000, "remaining": 4999, "reset": 4102444800},
+                "graphql": {"limit": 5000, "remaining": 4000, "reset": 4102444800}}}"#,
+        )
+        .unwrap();
+        forget_budget(program);
+        lock(&CACHE).as_mut().unwrap().remove(&repository_key(root));
+        fetch_with(program, root).unwrap();
+        let shown = report_with(program, root);
+        assert_eq!(shown.budget.graphql.unwrap().remaining, 4000);
+        assert!(!shown.samples.is_empty() && shown.samples.len() <= budget::SAMPLES);
+        assert_eq!(shown.scope, "process");
+        forget_budget(program);
+    }
+
+    /// GitHub refusing a call for its rate limit backs every reader off until the core
+    /// budget's reset: the next miss makes no call and says until when.
+    #[test]
+    #[cfg(unix)]
+    fn a_rate_limit_refusal_backs_off_until_the_reset() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let _budget = BudgetIs::reading(program, core(4000), core(4000));
+        std::fs::write(
+            dir.path().join("fail"),
+            "API rate limit exceeded for user ID 1.",
+        )
+        .unwrap();
+        let (_, reason) = fetch_with(program, dir.path()).expect_err("the refused call");
+        assert!(reason.contains("rate limit"), "{reason}");
+        let until = backoff_of(program).unwrap();
+        assert!(
+            until > budget::now() + 3000,
+            "a refused pull-request call waits for the GraphQL reset, about an hour away"
+        );
+        lock(&CACHE)
+            .as_mut()
+            .unwrap()
+            .remove(&repository_key(dir.path()));
+        let calls = work_calls(dir.path()).len();
+        let (_, why) = fetch_with(program, dir.path()).expect_err("backing off");
+        assert!(why.contains("no call until"), "{why}");
+        assert_eq!(
+            work_calls(dir.path()).len(),
+            calls,
+            "no call while backing off"
+        );
+        let shown_report = report_with(program, dir.path());
+        assert!(shown_report.budget.backoff_until.is_some());
+        assert!(shown_report.counters.calls_skipped_backoff >= 1);
+        assert!(
+            shown_report
+                .counters
+                .rate_limited
+                .get("pr list")
+                .copied()
+                .unwrap_or(0)
+                >= 1
+        );
+        // a refusal for any other reason backs nobody off
+        budget::note_failure(program, &["pr", "list"], "HTTP 502", budget::now());
+        // with no reading of the reset, a refusal backs off for a minute
+        forget_budget(program);
+        budget::note_failure(program, &["run", "list"], "secondary rate limit", 1000);
+        assert_eq!(backoff_of(program), Some(1060));
+    }
+
+    /// An error after a good fetch answers with that fetch, marked stale with its age, and
+    /// the capability's report lists the repository as such.
+    #[test]
+    #[cfg(unix)]
+    fn an_error_after_a_good_fetch_serves_it_stale_with_its_age() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let _budget = BudgetIs::reading(program, core(4000), None);
+        fetch_with(program, dir.path()).expect("good");
+        assert!(!freshness(dir.path()).unwrap().stale);
+        std::fs::write(dir.path().join("fail"), "HTTP 502: bad gateway").unwrap();
+        lock(&CACHE)
+            .as_mut()
+            .unwrap()
+            .remove(&repository_key(dir.path()));
+        let answer = fetch_with(program, dir.path()).expect("the last good fetch answers");
+        assert_eq!(answer.prs[0]["number"], 1);
+        let shown_report = report(dir.path());
+        let entry = shown_report
+            .repositories
+            .iter()
+            .find(|r| r.key == repository_key(dir.path()).display().to_string())
+            .unwrap();
+        assert!(entry.stale && entry.state == MonitorSourceHealth::Ok && entry.prs == 1);
+        assert!(shown_report.counters.misses >= 2);
+    }
+
+    /// The policy is what the source reads by: a supervised repository's `monitor.github`
+    /// changes the window gh is asked for, and its families name the signals.
+    #[test]
+    #[cfg(unix)]
+    fn the_policy_changes_what_gh_is_asked_and_how_runs_are_named() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let policy = repo.root().join(".ai/repo/policy.yaml");
+        let mut text = std::fs::read_to_string(&policy).unwrap();
+        text.push_str(
+            "\nmonitor:\n  github:\n    ttl_seconds: 600\n    call_budget_seconds: 30\n    window: 7\n    families:\n      - match: validate\n        family: ci\n",
+        );
+        std::fs::write(&policy, text).unwrap();
+        let settings = Settings::resolve(repo.root());
+        assert_eq!(settings.call_budget, Duration::from_secs(30));
+        assert_eq!(settings.ttl, Duration::from_secs(600));
+        assert_eq!(settings.window, 7);
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let _budget = BudgetIs::reading(program, core(4000), None);
+        fetch_with(program, repo.root()).unwrap();
+        assert!(
+            work_calls(dir.path())
+                .iter()
+                .all(|c| c.contains("--limit 7")),
+            "{:?}",
+            work_calls(dir.path())
+        );
+        assert_eq!(entry_of(repo.root()).ttl, Duration::from_secs(600));
+        let shown = report(repo.root());
+        let window = shown.policy.iter().find(|v| v.key == "window").unwrap();
+        assert_eq!(
+            (window.value.clone(), window.source),
+            (7.into(), GithubValueSource::Policy)
+        );
+        let fetched = Fetched {
+            prs: json!([]),
+            runs: json!([{"status": "completed", "conclusion": "failure",
+                          "workflowName": "validate", "headBranch": "x",
+                          "updatedAt": "2026-10-10T20:00:00Z"}]),
+            rules: settings.rules.clone(),
+        };
+        let read = fold(&fetched, None, 0, &Reader::default());
+        assert_eq!(read.signals[0].1.kind, "ci_failed");
+    }
+
+    /// The monitor's page carries the GitHub answer's freshness, and the capability answers
+    /// with what this process holds.
+    #[test]
+    fn the_page_and_the_capability_show_the_freshness() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        assert!(
+            freshness(dir.path()).is_none(),
+            "nothing cached, nothing to show"
+        );
+        seed(dir.path(), Fetched::default());
+        let shown = freshness(dir.path()).unwrap();
+        assert!(!shown.stale && shown.age_seconds < 5);
+        let value = serde_json::to_value(report(dir.path())).unwrap();
+        assert!(value["repositories"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["key"] == repository_key(dir.path()).display().to_string()));
+        assert_eq!(len(&json!(null)), 0);
+    }
+
+    /// The budget read never holds the lock across `gh`: a read GitHub refuses for its rate
+    /// limit goes through `note_failure`, which takes the lock again, and returns instead of
+    /// deadlocking. The refusal backs every reader off.
+    #[test]
+    #[cfg(unix)]
+    fn a_refused_budget_read_records_its_backoff_and_does_not_deadlock() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let _budget = BudgetIs::forget(program.to_str().unwrap());
+        std::fs::write(
+            dir.path().join("api-fail"),
+            "API rate limit exceeded for user ID 1.",
+        )
+        .unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (program2, root) = (program.clone(), dir.path().to_path_buf());
+        std::thread::spawn(move || {
+            let r = budget::current(program2.to_str().unwrap(), &root, &Settings::default());
+            tx.send(r).unwrap();
+        });
+        let (reading, backoff) = rx
+            .recv_timeout(Duration::from_secs(20))
+            .expect("the budget read returned: no self-deadlock");
+        assert!(reading.error.unwrap().contains("rate limit"));
+        assert!(
+            backoff.is_some_and(|u| u > budget::now()),
+            "the refusal backs off"
+        );
+    }
+
+    /// A failed read keeps the limits whose window still lasts and records only the error,
+    /// so one timeout cannot lift the floor; the sample ring holds the last 120 readings.
+    #[test]
+    #[cfg(unix)]
+    fn a_failed_read_keeps_the_last_limits_and_the_ring_holds_120() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let _budget = BudgetIs::reading(program, core(100), None);
+        budget::of(&mut lock(&budget::STATE), program)
+            .reading
+            .read_at = None;
+        let (reading, _) = budget::current(program, dir.path(), &Settings::default());
+        assert_eq!(reading.error.as_deref(), Some("gh api failed: no budget"));
+        assert_eq!(
+            reading.core.unwrap().remaining,
+            100,
+            "the floor still holds"
+        );
+        std::fs::write(
+            dir.path().join("budget"),
+            r#"{"resources": {"graphql": {"limit": 5000, "remaining": 4000, "reset": 4102444800}}}"#,
+        )
+        .unwrap();
+        budget::of(&mut lock(&budget::STATE), program)
+            .reading
+            .read_at = None;
+        let (partial, _) = budget::current(program, dir.path(), &Settings::default());
+        assert_eq!(
+            (
+                partial.core.unwrap().remaining,
+                partial.graphql.unwrap().remaining
+            ),
+            (100, 4000),
+            "an answer that names one budget keeps the other while its window lasts"
+        );
+        assert_eq!(
+            budget::snapshot("a-gh-never-asked").0,
+            budget::Reading::default(),
+            "a program never asked has no reading"
+        );
+        std::fs::write(
+            dir.path().join("budget"),
+            r#"{"resources": {"core": {"limit": 5000, "remaining": 4900, "reset": 4102444800}}}"#,
+        )
+        .unwrap();
+        for _ in 0..budget::SAMPLES + 5 {
+            budget::of(&mut lock(&budget::STATE), program)
+                .reading
+                .read_at = None;
+            budget::current(program, dir.path(), &Settings::default());
+        }
+        let mut state = lock(&budget::STATE);
+        let b = budget::of(&mut state, program);
+        assert_eq!(
+            b.samples.len(),
+            budget::SAMPLES,
+            "the oldest readings fall off"
+        );
+        assert_eq!(b.reading.core.unwrap().remaining, 4900);
+    }
+
+    /// Readers that find the budget stale together cost one read: the others wait for it;
+    /// a waiter whose bounded wait runs out takes the reading it had.
+    #[test]
+    #[cfg(unix)]
+    fn concurrent_budget_reads_cost_one_call_and_a_wait_is_bounded() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let _budget = BudgetIs::forget(program.to_str().unwrap());
+        std::fs::write(dir.path().join("slow"), "").unwrap();
+        std::fs::write(
+            dir.path().join("budget"),
+            r#"{"resources": {"core": {"limit": 5000, "remaining": 4900, "reset": 4102444800}}}"#,
+        )
+        .unwrap();
+        let gate = std::sync::Arc::new(std::sync::Barrier::new(3));
+        let readers: Vec<_> = (0..3)
+            .map(|_| {
+                let (program, root, gate) =
+                    (program.clone(), dir.path().to_path_buf(), gate.clone());
+                std::thread::spawn(move || {
+                    gate.wait();
+                    budget::current(program.to_str().unwrap(), &root, &Settings::default())
+                })
+            })
+            .collect();
+        for r in readers {
+            assert_eq!(r.join().unwrap().0.core.unwrap().remaining, 4900);
+        }
+        let api = std::fs::read_to_string(dir.path().join("calls"))
+            .unwrap()
+            .lines()
+            .filter(|l| l.starts_with("api"))
+            .count();
+        assert_eq!(api, 1, "one budget read for three readers");
+        // a read under way that never ends: a waiter gives up after twice the call budget
+        {
+            let mut state = lock(&budget::STATE);
+            let b = budget::of(&mut state, program.to_str().unwrap());
+            b.refreshing = true;
+            b.reading.read_at = None;
+        }
+        let quick = Settings::from_policy(
+            Some(&serde_json::from_value(json!({"call_budget_seconds": 1})).unwrap()),
+            None,
+        );
+        let started = Instant::now();
+        let (reading, _) = budget::current(program.to_str().unwrap(), dir.path(), &quick);
+        assert!(started.elapsed() >= Duration::from_secs(2), "it waited");
+        assert_eq!(
+            reading.core.unwrap().remaining,
+            4900,
+            "and took the reading it had"
+        );
+    }
+
+    /// A refusal backs off to the reset of the budget that refused: a pull-request call to
+    /// GraphQL's, the others to core's; a secondary rate limit for its Retry-After.
+    #[test]
+    fn a_refusal_backs_off_to_the_budget_that_refused() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let now = budget::now();
+        let graphql = Some(GithubLimit {
+            remaining: 0,
+            limit: 5000,
+            reset: now + 500,
+        });
+        let core = Some(GithubLimit {
+            remaining: 10,
+            limit: 5000,
+            reset: now + 3600,
+        });
+        let program = "refusal-test-gh";
+        let _budget = BudgetIs::reading(program, core, graphql);
+        budget::note_failure(
+            program,
+            &["pr", "list"],
+            "GraphQL: API rate limit exceeded",
+            now,
+        );
+        assert_eq!(backoff_of(program), Some(now + 500));
+        budget::of(&mut lock(&budget::STATE), program).backoff_until = None;
+        budget::note_failure(program, &["run", "list"], "API rate limit exceeded", now);
+        assert_eq!(backoff_of(program), Some(now + 3600), "core's reset");
+        budget::of(&mut lock(&budget::STATE), program).backoff_until = None;
+        budget::note_failure(
+            program,
+            &["run", "view"],
+            "secondary rate limit; retry after 30",
+            now,
+        );
+        assert_eq!(backoff_of(program), Some(now + 30));
+        // a refusal during a backoff keeps whichever ends later
+        budget::note_failure(program, &["run", "list"], "API rate limit exceeded", now);
+        assert_eq!(backoff_of(program), Some(now + 3600));
+        budget::note_failure(program, &["run", "view"], "secondary rate limit", now);
+        assert_eq!(
+            backoff_of(program),
+            Some(now + 3600),
+            "the shorter one does not shorten it"
+        );
+    }
+
+    /// A stale answer carries why it is stale, and a last good fetch older than ten TTLs no
+    /// longer stands in: the error is shown, so a lost login is not reported as working.
+    #[test]
+    #[cfg(unix)]
+    fn a_stale_answer_says_why_and_expires() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = budget_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let _budget = BudgetIs::reading(program, core(4000), None);
+        fetch_with(program, dir.path()).expect("good");
+        std::fs::write(dir.path().join("fail"), "gh auth: not logged in").unwrap();
+        lock(&CACHE)
+            .as_mut()
+            .unwrap()
+            .remove(&repository_key(dir.path()));
+        fetch_with(program, dir.path()).expect("the last good fetch answers");
+        let shown = freshness(dir.path()).unwrap();
+        assert!(shown.stale);
+        assert!(shown.reason.unwrap().contains("not logged in"));
+        let entry = report(dir.path())
+            .repositories
+            .into_iter()
+            .find(|r| r.key == repository_key(dir.path()).display().to_string())
+            .unwrap();
+        assert!(entry.reason.unwrap().contains("not logged in"));
+        // the last good fetch is now older than ten TTLs
+        if let Some((at, _)) = lock(&LAST_OK)
+            .as_mut()
+            .unwrap()
+            .get_mut(&repository_key(dir.path()))
+        {
+            *at = SystemTime::now() - Duration::from_secs(3600);
+        }
+        lock(&CACHE)
+            .as_mut()
+            .unwrap()
+            .remove(&repository_key(dir.path()));
+        let (state, reason) = fetch_with(program, dir.path()).expect_err("too old to stand in");
+        assert_eq!(state, MonitorSourceHealth::Error);
+        assert!(reason.contains("not logged in"), "{reason}");
     }
 }

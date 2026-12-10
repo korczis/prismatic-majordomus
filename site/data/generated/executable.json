@@ -2749,6 +2749,23 @@
       "tool": "majordomus_models_route"
     },
     {
+      "api_anchor": "/docs/api/monitor/#op-monitor-github",
+      "claims": [],
+      "cli": null,
+      "id": "monitor.github",
+      "kind": "query",
+      "module": "monitor",
+      "module_route": "/registry/modules/monitor/",
+      "resource": null,
+      "route": "/registry/capabilities/monitor-github/",
+      "slug": "monitor-github",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/monitor.rs",
+      "tests": [],
+      "title": "How the monitor reads GitHub",
+      "tool": "majordomus_monitor_github"
+    },
+    {
       "api_anchor": "/docs/api/monitor/#op-monitor-stream",
       "claims": [],
       "cli": null,
@@ -4887,7 +4904,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 241,
     "claims": 93,
     "modules": 63
   },
@@ -6096,6 +6113,11 @@
     },
     {
       "capabilities": [
+        {
+          "id": "monitor.github",
+          "route": "/registry/capabilities/monitor-github/",
+          "slug": "monitor-github"
+        },
         {
           "id": "monitor.stream",
           "route": "/registry/capabilities/monitor-stream/",

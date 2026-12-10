@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "090f36aacb82ed3e2cb77dc954cff5d8a0a1c88bf3aa08b344d0d2fa594c47ec",
+  "fingerprint": "595b2bcd13765fef9e77d0c970ff48077e245df1fe049cae4e607dd5bdfcfdd5",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 97,
+        "capabilities": 98,
         "moments": 17
       },
       "evidence": {
@@ -4964,6 +4964,14 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
           "capabilities": [
             {
+              "id": "monitor.github",
+              "title": "How the monitor reads GitHub",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_monitor_github",
+              "route": "GET /api/v1/monitor/github"
+            },
+            {
               "id": "monitor.stream",
               "title": "Follow everything in one stream",
               "kind": "query",
@@ -5232,10 +5240,10 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 21,
-        "mcp_tools": 21,
+        "capabilities": 22,
+        "mcp_tools": 22,
         "mcp_resources": 3,
-        "http_routes": 21,
+        "http_routes": 22,
         "cli_paths": 15,
         "commands": 3,
         "objects": 0,
@@ -19039,13 +19047,13 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4364,
-    "builtin": 240,
+    "capabilities": 4365,
+    "builtin": 241,
     "declarative": 4124,
     "modules": 63,
-    "mcp_tools": 220,
+    "mcp_tools": 221,
     "mcp_resources": 4182,
-    "http_routes": 224,
+    "http_routes": 225,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,

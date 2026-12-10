@@ -186,6 +186,11 @@ pub struct MonitorSourceState {
     pub signals: usize,
     /// How many of its records were read and folded away as noise.
     pub suppressed: u64,
+    /// How fresh its answer is, for a source that caches one (GitHub): when it was fetched,
+    /// how old it is, whether it is a last good fetch standing in for a failed one, and the
+    /// shared budget as last read (I5123).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub freshness: Option<github::GithubFreshness>,
 }
 
 /// A page of the stream.
@@ -530,6 +535,7 @@ fn lane<P>(
                 reason: None,
                 signals: 0,
                 suppressed: read.suppressed,
+                freshness: None,
             });
             let (positions, signals) = read.signals.into_iter().unzip();
             Lane {
@@ -545,6 +551,7 @@ fn lane<P>(
                 reason: Some(reason),
                 signals: 0,
                 suppressed: 0,
+                freshness: None,
             });
             Lane {
                 positions: Vec::new(),

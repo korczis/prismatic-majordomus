@@ -46,7 +46,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `mcp` | MCP projection | experimental | 1 | [`modules/mcp.md`](modules/mcp.md) |
 | `mesh` | Mesh | experimental | 37 | [`modules/mesh.md`](modules/mesh.md) |
 | `models` | Models | experimental | 2 | [`modules/models.md`](modules/models.md) |
-| `monitor` | The monitor | experimental | 1 | [`modules/monitor.md`](modules/monitor.md) |
+| `monitor` | The monitor | experimental | 2 | [`modules/monitor.md`](modules/monitor.md) |
 | `objects` | Objects | behaviorally_verified | 4 | [`modules/objects.md`](modules/objects.md) |
 | `obligations` | Obligations | behaviorally_verified | 2 | [`modules/obligations.md`](modules/obligations.md) |
 | `observatory` | Observatory | behaviorally_verified | 3 | [`modules/observatory.md`](modules/observatory.md) |
@@ -231,6 +231,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `mesh.who` | `mesh` | query | experimental | `majordomus_mesh_who` | — | `GET /api/v1/mesh/who` | `majordomus mesh who` | — | waived (external_dependency) |
 | `models.list` | `models` | query | experimental | `majordomus_models` | `majordomus://models` | `GET /api/v1/models` | `majordomus models list` | process, 4 entries, 5s | required |
 | `models.route` | `models` | query | experimental | `majordomus_models_route` | — | `GET /api/v1/models/route` | `majordomus models route` | — | required |
+| `monitor.github` | `monitor` | query | experimental | `majordomus_monitor_github` | — | `GET /api/v1/monitor/github` | — | — | required |
 | `monitor.stream` | `monitor` | query | experimental | `majordomus_monitor` | — | `GET /api/v1/monitor` | — | — | required |
 | `objects.get` | `objects` | query | behaviorally_verified | `majordomus_get` | — | `GET /api/v1/object` | — | — | required |
 | `objects.list` | `objects` | query | behaviorally_verified | `majordomus_list` | — | `GET /api/v1/objects` | — | — | required |
