@@ -35,6 +35,19 @@
       "type": "integer",
       "minimum": 0
     },
+    "pressure": {
+      "description": "The pressure a host must stay under to take a derive and to keep one running (I5134, ADR 0253). Every limit has a default, so a declaration that names none still guards.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_load_per_core": { "description": "The 1-minute load average per core above which a host takes no new derive (default 3.0).", "type": "number", "exclusiveMinimum": 0 },
+        "max_swap_used_pct": { "description": "The share of swap in use, percent, above which a host takes no new derive (default 80).", "type": "integer", "minimum": 0, "maximum": 100 },
+        "min_mem_available_mib": { "description": "The memory available, MiB, below which a host takes no new derive (default 512).", "type": "integer", "minimum": 0 },
+        "max_job_minutes": { "description": "How long a derive may hold a host's lock before the host is called stalled and takes no new derive (default 120).", "type": "integer", "minimum": 1 },
+        "watch_seconds": { "description": "Seconds between two looks at a host while its derive runs (default 60).", "type": "integer", "minimum": 1 },
+        "sustained": { "description": "How many looks in a row over a limit make a running derive yield (default 3).", "type": "integer", "minimum": 1 }
+      }
+    },
     "queue": {
       "description": "The FIFO queue on every host: one ticket file per waiter, named <arrival>-<pid>-<tag>, served oldest first; the lock is a directory made by mkdir holding one file per process of the derive that holds it.",
       "type": "object",
@@ -73,6 +86,17 @@
           "address": { "description": "user@host, as ssh takes it.", "type": "string", "pattern": "^[^-@\\s][^@\\s]*@[^@\\s]+$" },
           "identity_file": { "description": "The ssh identity file, when the host needs one; ~/ is the invoking user's home.", "type": "string", "minLength": 1 },
           "min_free_gib": { "description": "This host's own free-space minimum in GiB.", "type": "integer", "minimum": 0 },
+          "pressure": {
+            "description": "This host's own pressure limits; a limit it leaves out is the declaration's.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_load_per_core": { "type": "number", "exclusiveMinimum": 0 },
+              "max_swap_used_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "min_mem_available_mib": { "type": "integer", "minimum": 0 },
+              "max_job_minutes": { "type": "integer", "minimum": 1 }
+            }
+          },
           "description": { "description": "What the machine is, for a person.", "type": "string" }
         }
       }

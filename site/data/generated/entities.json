@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 175,
+      "count": 176,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -24,7 +24,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 175
+      "count": 176
     },
     {
       "kind": "application",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1470
+      "count": 1471
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 256
+      "count": 257
     },
     {
       "kind": "mesh-declaration",
@@ -246,7 +246,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 735
+      "count": 737
     },
     {
       "kind": "use-case",
@@ -15645,6 +15645,59 @@
       "referenced_by": []
     },
     {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0253",
+      "identity": "adr-0253",
+      "slug": "adr-0253",
+      "cockpit": "/cockpit/objects/adr/adr-0253",
+      "title": "A pressured host takes no new work, and a derive whose host stays over its limits yields",
+      "status": "proposed",
+      "tags": [
+        "offload",
+        "mesh",
+        "machine"
+      ],
+      "source": ".ai/repo/adrs/0253-a-pressured-host-takes-no-new-work-and-a-running-derive-yields.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "derive",
+          "kind": "derive-offload",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5134",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "lundra-saturated-2026-12-10",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.a-derive-offload-waits-its-turn@1",
+          "kind": "rule",
+          "route": "/rules/project-a-derive-offload-waits-its-turn-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.a-pressured-host-takes-no-new-work@1",
+          "kind": "rule",
+          "route": "/rules/project-a-pressured-host-takes-no-new-work-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
       "kind": "rule",
       "id": "majordomus://rule/majordomus.adr-integrity@1",
       "identity": "majordomus.adr-integrity@1",
@@ -18659,7 +18712,22 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0253",
+          "kind": "adr",
+          "route": "/adrs/adr-0253/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-pressured-host-takes-no-new-work@1",
+          "kind": "rule",
+          "route": "/rules/project-a-pressured-host-takes-no-new-work-1/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
@@ -18894,6 +18962,39 @@
         }
       ],
       "referenced_by": []
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
+      "identity": "project.a-pressured-host-takes-no-new-work@1",
+      "slug": "project-a-pressured-host-takes-no-new-work-1",
+      "cockpit": "/cockpit/objects/rule/project-a-pressured-host-takes-no-new-work-1",
+      "title": "A host over its declared pressure limits takes no new work, and a derive whose host stays over them yields",
+      "status": "active",
+      "tags": [
+        "machine",
+        "coordination",
+        "offload"
+      ],
+      "source": ".ai/repo/rules/project/a-pressured-host-takes-no-new-work.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.a-derive-offload-waits-its-turn@1",
+          "kind": "rule",
+          "route": "/rules/project-a-derive-offload-waits-its-turn-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0253",
+          "kind": "adr",
+          "route": "/adrs/adr-0253/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",

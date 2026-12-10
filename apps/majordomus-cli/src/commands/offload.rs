@@ -148,6 +148,10 @@ fn probe_report(
             for r in reports {
                 let free = r.free_gib.map_or("?".into(), |f| f.to_string());
                 let load = r.load.map_or("?".into(), |l| l.to_string());
+                let per_core = r
+                    .pressure
+                    .and_then(|p| p.load_per_core())
+                    .map_or("?".into(), |l| format!("{l:.1}"));
                 let mark = if r.chosen { "*" } else { " " };
                 let why = r
                     .reason
@@ -156,7 +160,8 @@ fn probe_report(
                     .unwrap_or_default();
                 writeln!(
                     out,
-                    "{mark} {:<12} {:<28} free {free:>4} GiB (min {:>3})  load {load:>2}  {}{why}",
+                    "{mark} {:<12} {:<28} free {free:>4} GiB (min {:>3})  load {load:>2}  \
+                     {per_core:>4}/core  {}{why}",
                     r.id,
                     r.address,
                     r.min_free_gib,
@@ -208,6 +213,7 @@ fn standing(s: Standing) -> &'static str {
         Standing::Unreachable => "unreachable",
         Standing::UnderMinimum => "under its free-space minimum",
         Standing::UnknownSpace => "free space unknown",
+        Standing::Pressured => "over its pressure limits",
     }
 }
 
@@ -357,6 +363,8 @@ mod tests {
             min_free_gib: 10,
             free_gib: (standing != Standing::Unreachable).then_some(50),
             load: (standing != Standing::Unreachable).then_some(1),
+            pressure: None,
+            breaches: Vec::new(),
             standing,
             reason: (standing != Standing::Eligible).then(|| format!("{id} is out")),
             chosen,
@@ -430,6 +438,7 @@ mod tests {
             "under its free-space minimum"
         );
         assert_eq!(standing(Standing::UnknownSpace), "free space unknown");
+        assert_eq!(standing(Standing::Pressured), "over its pressure limits");
     }
 
     #[test]
@@ -452,7 +461,9 @@ mod tests {
             lines[0]
         );
         assert!(lines[1].ends_with("free space unknown  (blind is out)"));
-        assert!(lines[2].starts_with("* roomy ") && lines[2].ends_with("load  1  eligible"));
+        assert!(
+            lines[2].starts_with("* roomy ") && lines[2].ends_with("load  1     ?/core  eligible")
+        );
         assert_eq!(lines[3], "a derive would go to roomy");
 
         let mut out = FailOn::new("\0");

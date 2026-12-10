@@ -247,13 +247,23 @@ pub struct DoctorInput {
     /// [`crate::mesh::cache_provision::observe_build_host`] directly.
     #[serde(default)]
     pub build_host: bool,
+    /// Also measure this machine's pressure (load per core, swap, memory) against the
+    /// offload declaration's limits, or the defaults when it declares none (I5134).
+    #[serde(default)]
+    pub pressure: bool,
 }
 
 impl BenchmarkCases for DoctorInput {
     fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
         // `build_host` is never cased here: true shells to systemctl and writes host
         // state, which a benchmark run must not do.
-        vec![NamedCase::new("default", DoctorInput { build_host: false })]
+        vec![NamedCase::new(
+            "default",
+            DoctorInput {
+                build_host: false,
+                pressure: false,
+            },
+        )]
     }
 }
 
@@ -304,6 +314,18 @@ fn mesh_doctor_on(
         ));
         report.checks.push(crate::mesh::doctor::session_beats_check(
             &cooperation.session_beat_tally(),
+        ));
+    }
+    if input.pressure {
+        // the offload declaration's limits, or the defaults: an invalid declaration is
+        // reported by its own surfaces, and the defaults still guard
+        let limits = crate::offload::from_objects(&ctx.index.objects)
+            .ok()
+            .flatten()
+            .map_or_else(Default::default, |d| d.pressure);
+        report.checks.push(crate::mesh::doctor::pressure_check(
+            &limits,
+            crate::offload::pressure::measure_here().as_ref(),
         ));
     }
     if input.build_host {
@@ -2151,7 +2173,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "mesh.doctor",
                 title: "The mesh self-check",
-                description: "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
+                description: "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343). `pressure` adds this machine's load per core, swap and memory available against the offload declaration's pressure limits, failing while it is over one and naming each (I5134).",
                 input: DoctorInput,
                 output: MeshDoctorReport,
                 stability: Stability::Experimental,
@@ -2978,7 +3000,10 @@ mod tests {
             is_active: &active,
             size_gib: &small,
         };
-        let build_host = DoctorInput { build_host: true };
+        let build_host = DoctorInput {
+            build_host: true,
+            pressure: false,
+        };
         let verdict_of = |report: &MeshDoctorReport| {
             report
                 .checks
@@ -3014,7 +3039,15 @@ mod tests {
             is_active: &inactive,
             ..held
         };
-        let report = mesh_doctor_on(&alone, DoctorInput { build_host: true }, &stopped).unwrap();
+        let report = mesh_doctor_on(
+            &alone,
+            DoctorInput {
+                build_host: true,
+                pressure: false,
+            },
+            &stopped,
+        )
+        .unwrap();
         let check = verdict_of(&report);
         assert!(!check.ok && !report.ok, "{report:?}");
         assert!(

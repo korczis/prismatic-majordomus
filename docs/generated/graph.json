@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -10179,6 +10179,30 @@
         }
       },
       {
+        "id": "majordomus://adr/adr-0253",
+        "kind": "adr",
+        "label": "adr-0253",
+        "summary": "A pressured host takes no new work, and a derive whose host stays over its limits yields",
+        "route": "/cockpit/objects/adr/adr-0253",
+        "source": ".ai/repo/adrs/0253-a-pressured-host-takes-no-new-work-and-a-running-derive-yields.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-10",
+          "related": [
+            "file:.ai/repo/project/issues/I5134.yaml",
+            "file:.ai/repo/rules/project/a-pressured-host-takes-no-new-work.v1.md",
+            "file:.ai/repo/rules/project/a-derive-offload-waits-its-turn.v1.md",
+            "file:.ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md",
+            "file:.ai/repo/offload/derive.yaml"
+          ],
+          "tags": [
+            "offload",
+            "mesh",
+            "machine"
+          ]
+        }
+      },
+      {
         "id": "majordomus://application/ci-gated-project",
         "kind": "application",
         "label": "ci-gated-project",
@@ -17423,7 +17447,7 @@
         "source": ".ai/repo/offload/derive.yaml",
         "facts": {
           "base": "origin/master",
-          "min_free_gib": 10
+          "min_free_gib": 35
         }
       },
       {
@@ -92786,6 +92810,61 @@
         }
       },
       {
+        "id": "majordomus://issue/I5134",
+        "kind": "issue",
+        "label": "I5134",
+        "summary": "A host under memory, swap or load pressure, or holding a job past its budget, takes no new work and says so",
+        "route": "/cockpit/objects/issue/i5134",
+        "source": ".ai/repo/project/issues/I5134.yaml",
+        "facts": {
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the validate run of this pull request passing the rust job and cases 5077 and 5078"
+          ],
+          "milestone": "mesh-peers-execute-assigned-work",
+          "non_scope": [
+            "Killing or signalling any process the offload did not start: a pressured host is reported and refused new work, never cleaned up (the owner has not answered whether lundra's processes may be touched)",
+            "Installing the disk-guard without `mesh build-cache provision --apply` starting lundra-2: decided in ADR 0253, built in a follow-up issue",
+            "The mesh journal's capacity quotas (I4876, PR #3278)",
+            "The mesh-monitor skill, which lives outside the repository: it reads the JSON field this issue exposes"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5134.yaml",
+            ".ai/repo/adrs/0253-a-pressured-host-takes-no-new-work-and-a-running-derive-yields.md",
+            ".ai/repo/rules/project/a-pressured-host-takes-no-new-work.v1.md",
+            ".ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md",
+            ".ai/repo/offload/derive.yaml",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            "apps/majordomus-cli/src/offload",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "apps/majordomus-cli/src/mesh/doctor.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/tests/offload.rs",
+            "test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+            "test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+            "test/cases/3957_every_process_is_traced_to_its_session.sh",
+            "docs/OFFLOAD.md",
+            "docs/MESH.md"
+          ],
+          "serves": [],
+          "slug": "a-pressured-host-takes-no-new-work",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml offload::",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test offload",
+            "test/run test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+            "test/run test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -93443,6 +93522,25 @@
           "tags": [
             "mesh-runtime",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/lundra-saturated-2026-12-10",
+        "kind": "knowledge",
+        "label": "lundra-saturated-2026-12-10",
+        "summary": "A host was chosen by its free space and queue while it was saturated, and a run checked only at its start ran past the floor",
+        "route": "/cockpit/objects/knowledge/lundra-saturated-2026-12-10",
+        "source": ".ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-10",
+          "epistemics": "observed",
+          "tags": [
+            "offload",
+            "machine",
+            "mesh"
           ]
         }
       },
@@ -109257,6 +109355,26 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
+        "kind": "rule",
+        "label": "project.a-pressured-host-takes-no-new-work@1",
+        "summary": "A host over its declared pressure limits takes no new work, and a derive whose host stays over them yields",
+        "route": "/cockpit/objects/rule/project-a-pressured-host-takes-no-new-work-1",
+        "source": ".ai/repo/rules/project/a-pressured-host-takes-no-new-work.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.a-derive-offload-waits-its-turn@1"
+          ],
+          "tags": [
+            "machine",
+            "coordination",
+            "offload"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-producer-declares-what-it-writes@1",
         "kind": "rule",
         "label": "project.a-producer-declares-what-it-writes@1",
@@ -122334,6 +122452,20 @@
         "label": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "route": "/cockpit/objects/test/test-cases-506-a-crate-binary-that-ran-nothing-is-not-a-pass-sh",
         "source": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "kind": "test",
+        "label": "test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "route": "/cockpit/objects/test/test-cases-5077-a-pressured-host-takes-no-new-work-sh",
+        "source": "test/cases/5077_a_pressured_host_takes_no_new_work.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+        "kind": "test",
+        "label": "test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+        "route": "/cockpit/objects/test/test-cases-5078-mesh-doctor-reports-a-machine-over-its-limits-sh",
+        "source": "test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh"
       },
       {
         "id": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
@@ -138478,6 +138610,36 @@
       {
         "source": "majordomus://adr/adr-0251",
         "target": "majordomus://milestone/mesh-connectivity",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "majordomus://derive-offload/derive",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "majordomus://issue/I5134",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "majordomus://knowledge/lundra-saturated-2026-12-10",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0253",
+        "target": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
         "kind": "put_in_force"
       },
       {
@@ -167656,6 +167818,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5134",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5134",
+        "target": "majordomus://milestone/mesh-peers-execute-assigned-work",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -167832,6 +168004,11 @@
       },
       {
         "source": "majordomus://knowledge/lundra-is-the-always-on-hub",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/lundra-saturated-2026-12-10",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -170988,6 +171165,16 @@
       {
         "source": "majordomus://rule/project.a-plan-carries-the-intent-it-serves@1",
         "target": "majordomus://rule/project.work-serves-a-declared-intent@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
+        "target": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "depends_on"
       },
       {
@@ -176002,6 +176189,16 @@
       },
       {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181097,8 +181294,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4855,
+      "edges": 10979,
       "acyclic": false,
       "truncated": false
     }

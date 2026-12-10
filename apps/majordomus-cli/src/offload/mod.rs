@@ -20,6 +20,7 @@
 pub mod declaration;
 pub mod host;
 pub mod owner;
+pub mod pressure;
 pub mod queue;
 pub mod remote;
 pub mod run;

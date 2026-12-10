@@ -250,6 +250,44 @@ pub fn build_host_check(
     )
 }
 
+/// The `pressure` check (I5134): this machine's load per core, swap and memory against the
+/// limits the offload declaration gives. It fails while the machine is over one, naming each
+/// limit with its figure, and passes when a figure could not be measured, saying so.
+pub(crate) fn pressure_check(
+    limits: &crate::offload::pressure::Limits,
+    measured: Option<&crate::offload::pressure::Pressure>,
+) -> DoctorCheck {
+    let Some(p) = measured else {
+        return DoctorCheck::pass("pressure", "this machine's pressure could not be measured");
+    };
+    let breaches = limits.judge(p);
+    if breaches.is_empty() {
+        return DoctorCheck::pass(
+            "pressure",
+            format!(
+                "under every limit: {} per core (max {:.1}), swap {}% (max {}%), {} MiB \
+                 available (min {})",
+                p.load_per_core().map_or("?".into(), |l| format!("{l:.1}")),
+                limits.max_load_per_core,
+                p.swap_used_pct().map_or("?".into(), |s| s.to_string()),
+                limits.max_swap_used_pct,
+                p.mem_available_kib
+                    .map_or("?".into(), |k| (k / 1024).to_string()),
+                limits.min_mem_available_mib
+            ),
+        );
+    }
+    DoctorCheck::fail(
+        "pressure",
+        crate::offload::pressure::describe(&breaches),
+        "this machine takes no new offloaded derive, and a derive running here yields once the \
+         breach is sustained (ADR 0253); work started here by hand keeps it saturated",
+        "let the running work finish or stop your own; never kill another session's process \
+         (`majordomus offload stop` stops only a run you own); `majordomus offload probe` names \
+         a host under its limits",
+    )
+}
+
 /// The `transport` check: how each declared rendezvous endpoint and seed would be reached —
 /// over TLS (`https://`), or in cleartext to an address that is loopback, private or an
 /// overlay's — and every one the client refuses to dial, because it would carry the mesh in
@@ -882,6 +920,48 @@ fn link_probe() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// lundra on 2026-12-10 fails the pressure check naming each limit; a calm machine
+    /// passes with its figures, and an unmeasured one passes saying so.
+    #[test]
+    fn the_pressure_check_names_each_limit_a_machine_is_over() {
+        use crate::offload::pressure::{Limits, Pressure};
+        let saturated = Pressure {
+            cores: Some(8),
+            load1: Some(50.3),
+            swap_total_kib: Some(17_900 * 1024),
+            swap_used_kib: Some(15_500 * 1024),
+            ..Pressure::default()
+        };
+        let check = pressure_check(&Limits::default(), Some(&saturated));
+        assert!(!check.ok);
+        assert!(
+            check.detail.contains("6.3 per core, over 3.0"),
+            "{}",
+            check.detail
+        );
+        assert!(check.detail.contains("86% used"), "{}", check.detail);
+        assert!(check
+            .remediation
+            .unwrap()
+            .contains("never kill another session"));
+        let calm = Pressure {
+            cores: Some(12),
+            load1: Some(4.1),
+            mem_available_kib: Some(8 * 1024 * 1024),
+            ..Pressure::default()
+        };
+        let pass = pressure_check(&Limits::default(), Some(&calm));
+        assert!(pass.ok);
+        assert!(
+            pass.detail.starts_with("under every limit: 0.3 per core"),
+            "{}",
+            pass.detail
+        );
+        assert!(pass.detail.contains("swap ?%"), "{}", pass.detail);
+        let unknown = pressure_check(&Limits::default(), None);
+        assert!(unknown.ok && unknown.detail.contains("could not be measured"));
+    }
 
     /// A build host whose guard holds passes; one whose guard does not fails, naming every
     /// missing item in its detail, and says what it risks and how to reinstall the guard.

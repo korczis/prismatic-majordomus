@@ -50,6 +50,8 @@ if [ ! -d "$h" ] || [ -e "$h/down" ]; then
   echo "ssh: connect to host $addr port 22: Connection refused" >&2
   exit 255
 fi
+# the host's /proc, so its pressure is the test's and never this machine's (I5134)
+[ -d "$h/proc" ] && export MAJORDOMUS_PROC="$h/proc"
 cd "$h/home" || exit 255
 # a test fails the one remote command carrying $OFFLOAD_SSH_FAIL, with its exit code
 if [ -n "$OFFLOAD_SSH_FAIL" ]; then
@@ -154,6 +156,7 @@ impl Cluster {
             std::fs::create_dir_all(h.join("home/dev")).unwrap();
             exec(&h.join("bin/df"), DF_SHIM);
             std::fs::write(h.join("free_kib"), (free_gib * 1_048_576).to_string()).unwrap();
+            c.pressure(addr, 1.0, 0);
             c.git(
                 &h.join("home/dev"),
                 &[
@@ -192,6 +195,25 @@ impl Cluster {
         String::from_utf8_lossy(&out.stdout).into_owned()
     }
 
+    /// Stand a host at this 1-minute load on its 8 cores, with this share of its 16 GiB of
+    /// swap in use and 8 GiB of memory available.
+    fn pressure(&self, addr: &str, load1: f64, swap_used_pct: u64) {
+        let p = self.root.join("hosts").join(addr).join("proc");
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("loadavg"), format!("{load1:.2} 1.00 1.00 1/100 1\n")).unwrap();
+        std::fs::write(p.join("cpuinfo"), "processor\t: 0\n".repeat(8)).unwrap();
+        let total = 16 * 1_048_576u64;
+        std::fs::write(
+            p.join("meminfo"),
+            format!(
+                "MemAvailable: {} kB\nSwapTotal: {total} kB\nSwapFree: {} kB\n",
+                8 * 1_048_576,
+                total * (100 - swap_used_pct) / 100
+            ),
+        )
+        .unwrap();
+    }
+
     fn session(&self) -> PathBuf {
         self.root.join("session")
     }
@@ -216,6 +238,8 @@ impl Cluster {
         for (i, h) in hosts.iter().enumerate() {
             y.push_str(&format!("  - id: h{i}\n    address: {h}\n"));
         }
+        // a running derive's host is looked at every second, and one look over yields
+        y.push_str("pressure:\n  watch_seconds: 1\n  sustained: 1\n");
         let p = self.root.join("derive.yaml");
         std::fs::write(&p, y).unwrap();
         p
@@ -327,6 +351,115 @@ fn the_probe_skips_a_host_that_is_down_or_short_of_space() {
         "no eligible host is not a success"
     );
     assert!(text(&out.stdout).contains("no declared host can take a derive"));
+}
+
+/// lundra on 2026-12-10 (load 50 on 8 cores, swap 86 % used) takes no new work (I5134):
+/// the probe skips it naming each limit and chooses a calm host; with every host over its
+/// limits, the probe and the derive refuse naming every host and its limit, and a host named
+/// with `--host` is refused too.
+#[test]
+fn a_pressured_host_takes_no_new_work_and_the_refusal_names_each_host() {
+    let c = Cluster::new(&[("u@lundra", 50), ("u@imac", 50)]);
+    c.pressure("u@lundra", 50.3, 86);
+    let d = c.declaration(&["u@lundra", "u@imac"]);
+    let probe = |format: &str| {
+        c.offload(
+            &[
+                "probe",
+                "--format",
+                format,
+                "--declaration",
+                d.to_str().unwrap(),
+            ],
+            None,
+        )
+    };
+    let out = probe("json");
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["chosen"], "h1", "{v}");
+    assert_eq!(v["hosts"][0]["standing"], "pressured", "{v}");
+    assert_eq!(v["hosts"][0]["pressure"]["cores"], 8, "{v}");
+    assert_eq!(
+        v["hosts"][0]["breaches"][0]["limit"], "max_load_per_core",
+        "{v}"
+    );
+    assert_eq!(
+        v["hosts"][0]["breaches"][1]["limit"], "max_swap_used_pct",
+        "{v}"
+    );
+    assert_eq!(v["hosts"][1]["standing"], "eligible", "{v}");
+
+    c.pressure("u@imac", 32.0, 10);
+    let out = probe("text");
+    assert_eq!(out.status.code(), Some(12), "{}", text(&out.stdout));
+    let listing = text(&out.stdout);
+    assert!(
+        listing.contains("6.3/core  over its pressure limits"),
+        "{listing}"
+    );
+    assert!(
+        listing.contains("no declared host can take a derive"),
+        "{listing}"
+    );
+
+    std::fs::write(c.session().join("a.txt"), "pressured\n").unwrap();
+    let err = refused(&c.derive(&d, &[], &[]), 12);
+    assert!(
+        err.contains("no declared host can take the derive"),
+        "{err}"
+    );
+    assert!(
+        err.contains("h0: load 50.3 on 8 cores is 6.3 per core, over 3.0"),
+        "{err}"
+    );
+    assert!(err.contains("swap 86% used"), "{err}");
+    assert!(
+        err.contains("h1: load 32.0 on 8 cores is 4.0 per core"),
+        "{err}"
+    );
+    let err = refused(&c.derive(&d, &["--host", "h0"], &[]), 12);
+    assert!(
+        err.contains("h0 is over its pressure limits and takes no new work"),
+        "{err}"
+    );
+}
+
+/// The owner's case (2026-12-10): a host that passes at admission and goes over its limits
+/// while the derive runs is seen by the watch, and the derive yields with exit 15, naming the
+/// host and its limit, instead of running on.
+#[test]
+fn a_derive_yields_when_its_host_goes_over_its_limits_while_it_runs() {
+    let c = Cluster::new(&[("u@lundra", 50)]);
+    let d = c.declaration(&["u@lundra"]);
+    std::fs::write(c.session().join("a.txt"), "watched\n").unwrap();
+    let signal = c.root.join("signal");
+    std::fs::create_dir_all(&signal).unwrap();
+    let mut cmd = common::majordomus();
+    cmd.args(["offload", "derive", ".", "--declaration"])
+        .arg(&d)
+        .current_dir(c.session())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    c.env(&mut cmd);
+    cmd.env("OFFLOAD_SIGNAL", &signal);
+    let derive = cmd.spawn().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(60);
+    while !signal.join("started").exists() {
+        assert!(Instant::now() < deadline, "the derive never started");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    // admitted calm; now the host saturates while the derive runs
+    c.pressure("u@lundra", 50.3, 86);
+    let out = derive.wait_with_output().unwrap();
+    let err = refused(&out, 15);
+    assert!(err.contains("the derive yielded on h0"), "{err}");
+    assert!(err.contains("6.3 per core, over 3.0"), "{err}");
+    assert!(err.contains("h0 is over its pressure limits"), "{err}");
+    assert!(
+        !signal.join("go").exists() && !c.session().join("generated.txt").exists(),
+        "a yielded derive applied nothing"
+    );
 }
 
 /// The round trip: the uncommitted change travels, the host derives it, and the derived
@@ -788,7 +921,7 @@ fn a_host_step_that_fails_is_named_with_its_host() {
     let err = refused(&out, 12);
     assert!(
         err.contains("derive-offload: h0 skipped: ")
-            && err.contains("no declared host answers with its free-space minimum free"),
+            && err.contains("no declared host can take the derive"),
         "{err}"
     );
     let out = c.derive(

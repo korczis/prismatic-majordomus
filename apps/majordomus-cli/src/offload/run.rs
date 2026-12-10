@@ -27,12 +27,14 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
 use super::declaration::{OffloadDeclaration, OffloadHost};
-use super::host::{probe, remote_of, HostReport};
+use super::host::{probe, probe_one, remote_of, HostReport, Standing};
+use super::pressure::{describe, Limits, Pressure, Verdict, Watch};
 use super::queue::{Queue, QueueError};
 use super::remote::Holder;
 
@@ -48,6 +50,12 @@ pub const EXIT_UNAVAILABLE: u8 = 12;
 pub const EXIT_TIMED_OUT: u8 = 75;
 /// The run was stopped with `majordomus offload stop` (I3956).
 pub const EXIT_STOPPED: u8 = 14;
+/// The host went over its pressure limits after it was chosen: before the derive started,
+/// or for long enough while it ran that the derive yielded (I5134).
+pub const EXIT_PRESSURED: u8 = 15;
+
+/// The session name a derive's watch stops it under, so the run's host prints who stopped it.
+pub const PRESSURE_GUARD: &str = "pressure-guard";
 
 /// Why an offload stopped, with the exit code the command answers.
 #[derive(Debug)]
@@ -481,6 +489,18 @@ fn pick_host(
                 ),
             )
         })?;
+        // a named host is still measured: a pressured host takes no new work (I5134)
+        let report = probe_one(d, &host);
+        if report.standing == Standing::Pressured {
+            return Err(refuse(
+                EXIT_UNAVAILABLE,
+                format!(
+                    "{} is over its pressure limits and takes no new work: {}",
+                    host.id,
+                    report.reason.as_deref().unwrap_or("?")
+                ),
+            ));
+        }
         return Ok((host, Vec::new()));
     }
     let reports = probe(d);
@@ -490,10 +510,7 @@ fn pick_host(
         }
     }
     let Some(chosen) = reports.iter().find(|r| r.chosen) else {
-        return Err(refuse(
-            EXIT_UNAVAILABLE,
-            "no declared host answers with its free-space minimum free",
-        ));
+        return Err(refuse(EXIT_UNAVAILABLE, nobody_can_take(&reports)));
     };
     let _ = writeln!(
         log,
@@ -507,6 +524,46 @@ fn pick_host(
         .cloned()
         .expect("a chosen host is declared");
     Ok((host, reports))
+}
+
+/// The refusal when no host can take a derive: every host, and the limit it is at.
+pub fn nobody_can_take(reports: &[HostReport]) -> String {
+    let each: Vec<String> = reports
+        .iter()
+        .map(|r| format!("{}: {}", r.id, r.reason.as_deref().unwrap_or("not chosen")))
+        .collect();
+    format!(
+        "no declared host can take the derive (each needs its free-space minimum free and to \
+         be under its pressure limits): {}",
+        each.join("; ")
+    )
+}
+
+/// Watch a running derive's host every `limits.watch_seconds` until `done` is set; once the
+/// host has been over its limits for `limits.sustained` looks in a row, call `stop` with the
+/// reason and stop watching. Answers the reason it stopped the derive for, if it did.
+pub(crate) fn watch_while_running(
+    limits: Limits,
+    done: &AtomicBool,
+    mut look: impl FnMut() -> Option<Pressure>,
+    mut stop: impl FnMut(&str) -> bool,
+) -> Option<String> {
+    let mut watch = Watch::new(limits);
+    let tick = Duration::from_millis(100);
+    loop {
+        let next = Instant::now() + Duration::from_secs(limits.watch_seconds.max(1));
+        while Instant::now() < next {
+            if done.load(Ordering::SeqCst) {
+                return None;
+            }
+            std::thread::sleep(tick);
+        }
+        if let Verdict::Yield(why) = watch.look(look().as_ref()) {
+            if stop(&why) {
+                return Some(why);
+            }
+        }
+    }
 }
 
 /// Offload one derive. Progress goes to `log`; the answer is the report or a refusal.
@@ -637,6 +694,27 @@ pub fn offload(
         queue: &queue,
         pids: vec![holder.pid],
     };
+    // the last look before the derive starts: the host may have filled up while this one
+    // waited its turn (I5134); the lock is this derive's own now, so its age is not judged
+    let limits = host.limits(d);
+    if let Ok(o) = queue.observe() {
+        let now = Pressure {
+            lock_age_seconds: None,
+            ..o.pressure
+        };
+        let breaches = limits.judge(&now);
+        if !breaches.is_empty() {
+            return Err(refuse(
+                EXIT_PRESSURED,
+                format!(
+                    "{} went over its pressure limits while this derive waited, so it did not \
+                     start: {}",
+                    host.id,
+                    describe(&breaches)
+                ),
+            ));
+        }
+    }
 
     let prefix = d.remote.path.join(":");
     let owner = super::owner::RunOwner::of_this_process(&worktree);
@@ -666,9 +744,50 @@ pub fn offload(
         touch: &d.remote.touch,
     });
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = remote
-        .run_held(script, &args)
-        .map_err(|e| refuse(EXIT_UNAVAILABLE, format!("{}: {e}", host.id)))?;
+    // the watch keeps measuring the host while the derive runs, and stops the derive once
+    // the host stays over its limits: a reading that passed at admission may fail later
+    let done = AtomicBool::new(false);
+    let (out, yielded) = std::thread::scope(|scope| {
+        let watcher = scope.spawn(|| {
+            let guard = super::owner::RunOwner {
+                session: Some(PRESSURE_GUARD.into()),
+                ..Default::default()
+            };
+            watch_while_running(
+                limits,
+                &done,
+                || queue.observe().ok().map(|o| o.pressure),
+                |_why| {
+                    let mut sink = Vec::new();
+                    super::stop::stop_on(
+                        &remote,
+                        &host.id,
+                        &runs,
+                        &super::stop::StopRequest {
+                            tag: tag.clone(),
+                            host: Some(host.id.clone()),
+                            force: true,
+                            grace_seconds: 10,
+                        },
+                        &guard,
+                        &mut sink,
+                    )
+                    .is_ok()
+                },
+            )
+        });
+        let out = remote.run_held(script, &args);
+        done.store(true, Ordering::SeqCst);
+        (out, watcher.join().unwrap_or(None))
+    });
+    let out = out.map_err(|e| refuse(EXIT_UNAVAILABLE, format!("{}: {e}", host.id)))?;
+    if let Some(why) = &yielded {
+        let _ = writeln!(
+            log,
+            "derive-offload: {} is over its pressure limits ({why}); the derive yields",
+            host.id
+        );
+    }
     let _ = log.write_all(out.stderr.as_bytes());
     // the derive's own pid file is dead now; release it with the holder's
     lock.pids.extend(out.stdout.lines().filter_map(|l| {
@@ -695,6 +814,18 @@ pub fn offload(
     };
     match out.code {
         Some(0) => {}
+        Some(14) if yielded.is_some() => {
+            cleanup(true);
+            return Err(refuse(
+                EXIT_PRESSURED,
+                format!(
+                    "the derive yielded on {}: the host stayed over its pressure limits while \
+                     it ran ({}); its worktree is kept there, run it again when a host is free",
+                    host.id,
+                    yielded.as_deref().unwrap_or("?")
+                ),
+            ));
+        }
         Some(14) => {
             cleanup(true);
             return Err(refuse(
@@ -885,6 +1016,100 @@ fn tempfile_dir() -> Result<Scratch, Refusal> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn pressed(load1: f64) -> Pressure {
+        Pressure {
+            cores: Some(8),
+            load1: Some(load1),
+            ..Pressure::default()
+        }
+    }
+
+    fn quick(sustained: u32) -> Limits {
+        Limits {
+            watch_seconds: 1,
+            sustained,
+            ..Limits::default()
+        }
+    }
+
+    /// The owner's case (2026-12-10, a peer's `cargo test` ran on while the disk fell from 34
+    /// to 25 GiB): the host passes at admission and goes over its limits later; the watch
+    /// sees it and stops the derive once the breach is sustained.
+    #[test]
+    fn the_watch_stops_a_derive_whose_host_goes_over_its_limits_later() {
+        let done = AtomicBool::new(false);
+        let mut readings = vec![pressed(4.0), pressed(48.0), pressed(48.0)].into_iter();
+        let mut stops = Vec::new();
+        let why = watch_while_running(
+            quick(2),
+            &done,
+            || readings.next(),
+            |w| {
+                stops.push(w.to_string());
+                true
+            },
+        );
+        let why = why.expect("a sustained breach stops the derive");
+        assert!(why.contains("6.0 per core, over 3.0"), "{why}");
+        assert_eq!(stops.len(), 1, "stopped once");
+    }
+
+    #[test]
+    fn a_stop_that_fails_is_tried_again_at_the_next_look() {
+        let done = AtomicBool::new(false);
+        let mut tries = 0;
+        let why = watch_while_running(
+            quick(1),
+            &done,
+            || Some(pressed(48.0)),
+            |_| {
+                tries += 1;
+                tries == 2
+            },
+        );
+        assert!(why.is_some());
+        assert_eq!(tries, 2);
+    }
+
+    #[test]
+    fn the_watch_ends_with_the_derive_and_stops_nothing() {
+        let done = AtomicBool::new(true);
+        let why = watch_while_running(
+            quick(1),
+            &done,
+            || Some(pressed(48.0)),
+            |_| panic!("a finished derive is never stopped"),
+        );
+        assert_eq!(why, None);
+    }
+
+    #[test]
+    fn the_refusal_names_every_host_and_its_limit() {
+        let r = |id: &str, reason: Option<&str>| HostReport {
+            id: id.into(),
+            address: format!("u@{id}"),
+            min_free_gib: 10,
+            free_gib: Some(50),
+            load: Some(0),
+            pressure: None,
+            breaches: Vec::new(),
+            standing: Standing::Pressured,
+            reason: reason.map(str::to_string),
+            chosen: false,
+        };
+        let why = nobody_can_take(&[
+            r(
+                "lundra",
+                Some("load 50.3 on 8 cores is 6.3 per core, over 3.0"),
+            ),
+            r("imac", Some("swap 91% used (9300 of 10240 MiB), over 80%")),
+            r("odd", None),
+        ]);
+        assert!(why.contains("lundra: load 50.3 on 8 cores"), "{why}");
+        assert!(why.contains("; imac: swap 91% used"), "{why}");
+        assert!(why.ends_with("odd: not chosen"), "{why}");
+    }
 
     fn report() -> OffloadReport {
         OffloadReport {

@@ -8,6 +8,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use schemars::JsonSchema;
+
+use super::pressure::{LimitOverrides, Limits};
 use serde::{Deserialize, Serialize};
 
 use crate::model::Object;
@@ -40,6 +42,10 @@ pub struct OffloadDeclaration {
     /// chosen. A host may raise or lower it for itself.
     #[serde(default = "default_min_free")]
     pub min_free_gib: u64,
+    /// The pressure a host must stay under to take a derive and to keep one running: load
+    /// per core, swap, memory, the age of a held lock, and how the watch looks (I5134).
+    #[serde(default)]
+    pub pressure: Limits,
     /// The FIFO queue and the lock on every host.
     #[serde(default)]
     pub queue: QueueConfig,
@@ -143,6 +149,9 @@ pub struct OffloadHost {
         skip_serializing_if = "Option::is_none"
     )]
     pub own_min_free_gib: Option<u64>,
+    /// This host's own pressure limits; a limit it leaves out is the declaration's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pressure: Option<LimitOverrides>,
     /// What the machine is, for a person.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -152,6 +161,15 @@ impl OffloadHost {
     /// The free-space minimum that applies to this host.
     pub fn min_free_gib(&self, declaration: &OffloadDeclaration) -> u64 {
         self.own_min_free_gib.unwrap_or(declaration.min_free_gib)
+    }
+
+    /// The pressure limits that apply to this host: the declaration's, with its own
+    /// overrides.
+    pub fn limits(&self, declaration: &OffloadDeclaration) -> Limits {
+        match &self.pressure {
+            Some(o) => declaration.pressure.with(o),
+            None => declaration.pressure,
+        }
     }
 }
 
@@ -274,6 +292,26 @@ impl OffloadDeclaration {
         if self.queue.poll_seconds == 0 {
             return Err("queue.poll_seconds of 0 would be a busy loop".into());
         }
+        let limits = std::iter::once(("pressure".to_string(), self.pressure)).chain(
+            self.hosts
+                .iter()
+                .map(|h| (format!("host {}: pressure", h.id), h.limits(self))),
+        );
+        for (name, l) in limits {
+            if l.max_load_per_core.is_nan() || l.max_load_per_core <= 0.0 {
+                return Err(format!("{name}.max_load_per_core must be above 0"));
+            }
+            if l.max_swap_used_pct > 100 {
+                return Err(format!(
+                    "{name}.max_swap_used_pct is a percentage, at most 100"
+                ));
+            }
+            if l.max_job_minutes == 0 || l.watch_seconds == 0 || l.sustained == 0 {
+                return Err(format!(
+                    "{name}: max_job_minutes, watch_seconds and sustained must each be at least 1"
+                ));
+            }
+        }
         let r = &self.remote;
         for (name, p) in [
             ("remote.checkout", &r.checkout),
@@ -386,6 +424,44 @@ mod tests {
         d.queue.poll_seconds = 1;
         d.queue.lock = "/tmp/q".into();
         assert!(d.validate().unwrap_err().contains("same directory"));
+    }
+
+    /// The pressure limits parse with their defaults, a host overrides one, and a limit
+    /// that could never hold is refused naming where it is declared (I5134).
+    #[test]
+    fn pressure_limits_default_override_and_refuse_what_cannot_hold() {
+        let d = declaration(serde_json::json!([
+            { "id": "lundra", "address": "u@l", "pressure": { "max_load_per_core": 1.5 } },
+            { "id": "imac", "address": "u@i" }
+        ]));
+        d.validate().unwrap();
+        assert_eq!(d.pressure, Limits::default());
+        assert_eq!(d.hosts[0].limits(&d).max_load_per_core, 1.5);
+        assert_eq!(d.hosts[0].limits(&d).max_swap_used_pct, 80);
+        assert_eq!(d.hosts[1].limits(&d), Limits::default());
+        let mut bad = d.clone();
+        bad.pressure.max_swap_used_pct = 120;
+        assert!(bad
+            .validate()
+            .unwrap_err()
+            .starts_with("pressure.max_swap_used_pct"));
+        let mut bad = d.clone();
+        bad.hosts[1].pressure = Some(LimitOverrides {
+            max_load_per_core: Some(0.0),
+            ..Default::default()
+        });
+        assert_eq!(
+            bad.validate().unwrap_err(),
+            "host imac: pressure.max_load_per_core must be above 0"
+        );
+        let mut bad = d;
+        bad.pressure.sustained = 0;
+        assert!(bad.validate().unwrap_err().contains("at least 1"));
+        let r: Result<OffloadDeclaration, _> = serde_json::from_value(serde_json::json!({
+            "schema": SCHEMA_VERSION, "kind": KIND, "id": "d",
+            "hosts": [{ "id": "x", "address": "u@h" }], "pressure": { "max_load": 3 }
+        }));
+        assert!(r.is_err(), "an unknown pressure key is refused");
     }
 
     /// Every refusal names what it refused, one field at a time, on a declaration that is

@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63",
+    "fingerprint": "2c3a5e90df612c120dafd3a12b2b84c9b62959cfd3cf2bf1b7f1dbdc25b75b98",
     "summary": {
-      "total": 4364,
+      "total": 4370,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4130,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4130
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4140
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4188,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -54325,7 +54325,7 @@
         "module": "mesh",
         "kind": "query",
         "title": "The mesh self-check",
-        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
+        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343). `pressure` adds this machine's load per core, swap and memory available against the offload declaration's pressure limits, failing while it is over one and naming each (I5134).",
         "input": {
           "name": "DoctorInput",
           "schema": {
@@ -54335,6 +54335,11 @@
               "build_host": {
                 "type": "boolean",
                 "description": "Also observe this build host's own guard (I4343): disk-guard.timer and\nbuild-host-observe.timer active, the ballast present, its state fresh, every\ndeclared critical-service drop-in present and every declared tenant at or under its\nbound. Observed against `/`, never a fixture: a test calls\n`crate::mesh::cache_provision::observe_build_host` directly.",
+                "default": false
+              },
+              "pressure": {
+                "type": "boolean",
+                "description": "Also measure this machine's pressure (load per core, swap, memory) against the\noffload declaration's limits, or the defaults when it declares none (I5134).",
                 "default": false
               }
             },
@@ -101381,7 +101386,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 175,
+        "capabilities": 176,
         "capability_ids": []
       },
       {
@@ -102038,7 +102043,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1471,
         "capability_ids": []
       },
       {
@@ -102046,7 +102051,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 257,
         "capability_ids": []
       },
       {
@@ -102513,7 +102518,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102675,7 +102680,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 737,
         "capability_ids": []
       },
       {
@@ -102769,7 +102774,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af9c9dc68083b80d67954f82b49b5bfe331d5ad498953ba0108d4fe76a326d3d",
+    "fingerprint": "cc3bedf9c22a6c8006031c38aeaa5de172f023033078bc416766edbaeaee5f45",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,7 +102797,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 175,
+      "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -102809,8 +102814,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
-      "knowledge": 256,
+      "issue": 1471,
+      "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -102818,12 +102823,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 737,
       "use-case": 50,
       "workspace": 1
     },
@@ -105669,6 +105674,22 @@
           "mesh",
           "mesh-runtime",
           "browser"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0253",
+        "kind": "adr",
+        "identity": "adr-0253",
+        "title": "A pressured host takes no new work, and a derive whose host stays over its limits yields",
+        "description": "A pressured host takes no new work, and a derive whose host stays over its limits yields",
+        "path": ".ai/repo/adrs/0253-a-pressured-host-takes-no-new-work-and-a-running-derive-yields.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 7531,
+        "tags": [
+          "offload",
+          "mesh",
+          "machine"
         ]
       },
       {
@@ -109757,7 +109778,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 2979
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -110520,7 +110541,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118158
+        "bytes": 119965
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110547,7 +110568,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 24787
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110601,7 +110622,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161083
+        "bytes": 161090
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110655,7 +110676,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27720
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -130848,6 +130869,17 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5134",
+        "kind": "issue",
+        "identity": "I5134",
+        "title": "A host under memory, swap or load pressure, or holding a job past its budget, takes no new work and says so",
+        "description": "`majordomus offload` measures each declared host's pressure (cores, 1-minute load, memory available, swap used, the age of a held derive lock) in the same round trip that measures its free space and queue, and judges it against limits declared in .ai/repo/offload/derive.yaml (`pressure`, with a per-host override). A host over a limit takes no new derive: the probe calls it `pressured` and names each limit with its figure; of the hosts under every limit the one with the fewest derives, then the lowest load per core, is chosen; when none is under, the refusal (exit 12) names every host and the limit it is at, and a host named with --host is refused the same way. The host is looked at again after the queue wait, before the derive starts (exit 15 when it went over), and every `watch_seconds` while the derive runs: a host over a limit for `sustained` looks in a row makes the derive yield through the existing stop path (exit 15), never run on. `majordomus mesh doctor --pressure` reports this machine over its limits, and `offload probe --format json` exposes each host's pressure and breaches for the monitor.",
+        "path": ".ai/repo/project/issues/I5134.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6365
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131398,6 +131430,22 @@
         "tags": [
           "mesh-runtime",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/lundra-saturated-2026-12-10",
+        "kind": "knowledge",
+        "identity": "lundra-saturated-2026-12-10",
+        "title": "A host was chosen by its free space and queue while it was saturated, and a run checked only at its start ran past the floor",
+        "description": "When choosing a machine for a build, a derive or a test, or when a machine stops answering promptly.",
+        "path": ".ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3025,
+        "tags": [
+          "offload",
+          "machine",
+          "mesh"
         ]
       },
       {
@@ -138416,6 +138464,22 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.a-pressured-host-takes-no-new-work@1",
+        "kind": "rule",
+        "identity": "project.a-pressured-host-takes-no-new-work@1",
+        "title": "A host over its declared pressure limits takes no new work, and a derive whose host stays over them yields",
+        "description": "majordomus offload judges every host's load per core, swap, memory and job age against the limits .ai/repo/offload/derive.yaml declares, at admission, before the derive starts and while it runs; a refusal or a yield names each host and each limit with its figure, and nothing kills a process it did not start.",
+        "path": ".ai/repo/rules/project/a-pressured-host-takes-no-new-work.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4946,
+        "tags": [
+          "machine",
+          "coordination",
+          "offload"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.a-producer-declares-what-it-writes@1",
         "kind": "rule",
         "identity": "project.a-producer-declares-what-it-writes@1",
@@ -145105,7 +145169,7 @@
         "identity": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "path": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "source_class": "case",
-        "bytes": 27974
+        "bytes": 28307
       },
       {
         "uri": "majordomus://test/test/cases/3958_no_entry_path_or_gate_builds.sh",
@@ -146058,6 +146122,22 @@
         "path": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "source_class": "case",
         "bytes": 12807
+      },
+      {
+        "uri": "majordomus://test/test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "kind": "test",
+        "identity": "test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "path": "test/cases/5077_a_pressured_host_takes_no_new_work.sh",
+        "source_class": "case",
+        "bytes": 4800
+      },
+      {
+        "uri": "majordomus://test/test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+        "kind": "test",
+        "identity": "test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+        "path": "test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh",
+        "source_class": "case",
+        "bytes": 2889
       },
       {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
@@ -148246,7 +148326,7 @@
       "identity": [
         "id"
       ],
-      "objects": 175
+      "objects": 176
     },
     {
       "name": "application",
@@ -148409,7 +148489,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1471
     },
     {
       "name": "knowledge",
@@ -148419,7 +148499,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 257
     },
     {
       "name": "mesh-declaration",
@@ -148506,7 +148586,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -148571,7 +148651,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 737
     },
     {
       "name": "use-case",
@@ -169208,6 +169288,20 @@
                 "defaults": [
                   "false"
                 ]
+              },
+              {
+                "name": "pressure",
+                "long": "pressure",
+                "positional": false,
+                "help": "Also measure this machine's pressure (load per core, swap, memory) against the limits the offload declaration gives, or the defaults when it gives none; exits non-zero while the machine is over one, naming each (I5134)",
+                "value_name": "PRESSURE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
               }
             ],
             "examples": [
@@ -187855,7 +187949,7 @@
         "name": "majordomus_mesh_doctor",
         "id": "mesh.doctor",
         "title": "The mesh self-check",
-        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343).",
+        "description": "Every prerequisite proved on this machine alone — the declaration parses, the identity loads and, under an allowlist, is on it, the repository has a mesh identity, a UDP socket binds, the multicast group joins, broadcast enables, and the discovery and link protocols sign and verify end to end in memory — and then the server's own verdict: in a shared server, whether an enabled declaration actually activated the mesh and, when it did not, the server's reason, which fails the report. Each failed check names its impact and its remedy. Deterministic, no second node required. `build_host` adds whether this build host's own guard is observed live: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound (I4343). `pressure` adds this machine's load per core, swap and memory available against the offload declaration's pressure limits, failing while it is over one and naming each (I5134).",
         "kind": "query",
         "read_only": true,
         "effect": "read",
