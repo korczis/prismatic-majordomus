@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "2ba872980dc4831adbfd9f89aa9f34972c54c662aeef96cc7ea1aa5eb5fb6e42",
     "summary": {
-      "total": 4367,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102640,7 +102640,7 @@
         "title": "skill",
         "description": "Declarative objects of kind 'skill' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 11,
+        "capabilities": 12,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "24ae12f189aeeca6afc37737a958b2f94eced2c28e3c472e95a90d8ead752d9f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102821,7 +102821,7 @@
       "rule": 195,
       "scope": 1,
       "session": 96,
-      "skill": 11,
+      "skill": 12,
       "taxonomy": 10,
       "test": 735,
       "use-case": 50,
@@ -110032,7 +110032,7 @@
         "path": ".ai/repo/workflows/task-lifecycle.md",
         "section": "workflows",
         "source_class": "workflow",
-        "bytes": 9748
+        "bytes": 9906
       },
       {
         "uri": "majordomus://document/.ai/repo/workflows/use-cases.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161616
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5147",
+        "kind": "issue",
+        "identity": "I5147",
+        "title": "The progress report is drawn from live answers by the progress-report skill, so no line of it is typed from memory and nothing unverified reads as done",
+        "description": "Add the active skill progress-report under .ai/repo/skills, generated into every provider's skills directory. It draws the owner's progress report at the terminal's width from capability answers read at the moment of drawing (served, deploy.observed, integration.queue, integration.trains, integration.timings, release.currency, mesh.peers, blackboard.snapshot, intent_realization) and from the session's production checks, under rules that keep an unverified step from reading as done. The task lifecycle invokes it for every progress report to the owner.",
+        "path": ".ai/repo/project/issues/I5147.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3493
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141656,6 +141667,23 @@
         ]
       },
       {
+        "uri": "majordomus://skill/progress-report",
+        "kind": "skill",
+        "identity": "progress-report",
+        "title": "Draw the progress report from live answers",
+        "description": "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done.",
+        "path": ".ai/repo/skills/progress-report/SKILL.md",
+        "section": "skills",
+        "source_class": "skill",
+        "bytes": 6407,
+        "tags": [
+          "reporting",
+          "evidence",
+          "delivery",
+          "terminal"
+        ]
+      },
+      {
         "uri": "majordomus://skill/project-picture",
         "kind": "skill",
         "identity": "project-picture",
@@ -145024,7 +145052,7 @@
         "identity": "test/cases/391_skills_are_proven_capabilities.sh",
         "path": "test/cases/391_skills_are_proven_capabilities.sh",
         "source_class": "case",
-        "bytes": 11021
+        "bytes": 11037
       },
       {
         "uri": "majordomus://test/test/cases/3932_the_coverage_export_is_its_one_measurement.sh",
@@ -148448,7 +148476,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148583,7 +148611,7 @@
       "identity": [
         "id"
       ],
-      "objects": 11
+      "objects": 12
     },
     {
       "name": "taxonomy",

@@ -92904,6 +92904,51 @@
         }
       },
       {
+        "id": "majordomus://issue/I5147",
+        "kind": "issue",
+        "label": "I5147",
+        "summary": "The progress report is drawn from live answers by the progress-report skill, so no line of it is typed from memory and nothing unverified reads as done",
+        "route": "/cockpit/objects/issue/i5147",
+        "source": ".ai/repo/project/issues/I5147.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "`majordomus skills verify` accepts progress-report as an active, invoked skill that the skill tests name",
+            "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines",
+            "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "case 391 and tests/skills.rs passing with the skill named"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "The delivery screen of mesh top itself (I5144), which replaces this skill's procedure"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5147.yaml",
+            ".ai/repo/skills/progress-report/",
+            ".ai/repo/workflows/task-lifecycle.md",
+            "apps/majordomus-cli/tests/skills.rs",
+            "test/cases/391_skills_are_proven_capabilities.sh",
+            ".claude/skills/progress-report/",
+            ".agents/skills/progress-report/"
+          ],
+          "serves": [
+            "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
+          ],
+          "slug": "the-progress-report-is-drawn-from-live-answers",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus skills verify"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -118474,6 +118519,37 @@
             "review",
             "archive",
             "privacy"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://skill/progress-report",
+        "kind": "skill",
+        "label": "progress-report",
+        "summary": "Draw the progress report from live answers",
+        "route": "/cockpit/objects/skill/progress-report",
+        "source": ".ai/repo/skills/progress-report/SKILL.md",
+        "status": "active",
+        "facts": {
+          "inputs": [
+            "the terminal's width in columns, and the repositories and lanes the owner asked to see",
+            "the capability answers read now — served, deploy.observed, integration.queue, integration.trains, integration.timings, release.currency, mesh.peers, blackboard.snapshot, intent_realization",
+            "the production checks this session ran, each with its served commit before and after and its exit code"
+          ],
+          "outputs": [
+            "one report, every line at most the terminal's width, every fact traceable to the answer or check it came from",
+            "below it, in prose, what changed since the previous report and what waits on whom"
+          ],
+          "related": [
+            "report-verification-state",
+            "integrator",
+            "deploy-site"
+          ],
+          "tags": [
+            "reporting",
+            "evidence",
+            "delivery",
+            "terminal"
           ]
         }
       },
@@ -167849,6 +167925,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5147",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5147",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173415,6 +173501,26 @@
       },
       {
         "source": "majordomus://skill/pack-for-review",
+        "target": "majordomus://skill/report-verification-state",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/progress-report",
+        "target": "kind:skill",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://skill/progress-report",
+        "target": "majordomus://skill/deploy-site",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/progress-report",
+        "target": "majordomus://skill/integrator",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/progress-report",
         "target": "majordomus://skill/report-verification-state",
         "kind": "related_to"
       },
@@ -181290,8 +181396,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4854,
+      "edges": 10987,
       "acyclic": false,
       "truncated": false
     }

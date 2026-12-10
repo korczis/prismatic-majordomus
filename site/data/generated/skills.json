@@ -289,6 +289,39 @@
       "route": "/skills/pack-for-review/"
     },
     {
+      "id": "progress-report",
+      "uri": "majordomus://skill/progress-report",
+      "title": "Draw the progress report from live answers",
+      "description": "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done.",
+      "status": "active",
+      "version": 1,
+      "tags": [
+        "reporting",
+        "evidence",
+        "delivery",
+        "terminal"
+      ],
+      "related": [
+        "report-verification-state",
+        "integrator",
+        "deploy-site"
+      ],
+      "inputs": [
+        "the terminal's width in columns, and the repositories and lanes the owner asked to see",
+        "the capability answers read now — served, deploy.observed, integration.queue, integration.trains, integration.timings, release.currency, mesh.peers, blackboard.snapshot, intent_realization",
+        "the production checks this session ran, each with its served commit before and after and its exit code"
+      ],
+      "outputs": [
+        "one report, every line at most the terminal's width, every fact traceable to the answer or check it came from",
+        "below it, in prose, what changed since the previous report and what waits on whom"
+      ],
+      "path": ".ai/repo/skills/progress-report/SKILL.md",
+      "sha256": "966cef7d66da039d7718c6d6ed0877a2f555d13272bdc646ca16671f26ccb554",
+      "examples": [],
+      "valid": true,
+      "route": "/skills/progress-report/"
+    },
+    {
       "id": "project-picture",
       "uri": "majordomus://skill/project-picture",
       "title": "Project picture",
@@ -482,7 +515,7 @@
       "route": "/skills/report-verification-state/"
     }
   ],
-  "count": 11,
+  "count": 12,
   "by_tag": {
     "cleanup": [
       "assess-before-deleting"
@@ -494,6 +527,7 @@
       "assess-before-deleting",
       "deploy-site",
       "implement",
+      "progress-report",
       "project-picture",
       "repo-review",
       "report-verification-state"
@@ -520,7 +554,8 @@
     ],
     "delivery": [
       "evolve",
-      "integrator"
+      "integrator",
+      "progress-report"
     ],
     "coordination": [
       "evolve"
@@ -563,6 +598,13 @@
     "chatgpt": [
       "pack-for-chatgpt"
     ],
+    "reporting": [
+      "progress-report",
+      "report-verification-state"
+    ],
+    "terminal": [
+      "progress-report"
+    ],
     "orientation": [
       "project-picture"
     ],
@@ -580,9 +622,6 @@
     ],
     "rescue": [
       "rebaser"
-    ],
-    "reporting": [
-      "report-verification-state"
     ],
     "handover": [
       "report-verification-state"
@@ -1087,6 +1126,13 @@
       "description": "Prepare a bounded, reproducible snapshot of the tracked tree for a reviewer who cannot read the repository directly, with the local half and anything secret left out and the questions the review must answer written down."
     },
     {
+      "name": "progress-report",
+      "path": ".claude/skills/progress-report/SKILL.md",
+      "kind": "skill",
+      "source": ".ai/repo/skills/progress-report/SKILL.md",
+      "description": "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done."
+    },
+    {
       "name": "rebaser",
       "path": ".claude/skills/rebaser/SKILL.md",
       "kind": "skill",
@@ -1111,6 +1157,6 @@
   "claude_by_kind": {
     "command": 2,
     "domain": 62,
-    "skill": 10
+    "skill": 11
   }
 }

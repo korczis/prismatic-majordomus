@@ -1524,6 +1524,14 @@
       "sha256": "72b0baa75cff69006a497f4dce5e892ff50254fefcc45b5ea1b63d2efc03e674"
     },
     {
+      "path": ".agents/skills/progress-report/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/progress-report/SKILL.md",
+      "bytes": 1063,
+      "sha256": "bbb67b38d91abe2412fd69856a7a67d8b11565e48ff8343a3d7e7eed28afd46f"
+    },
+    {
       "path": ".agents/skills/rebaser/SKILL.md",
       "document": "editors/skill",
       "format": "markdown",
@@ -2124,6 +2132,14 @@
       "sha256": "d149f5f8deef6106c422586b03982538460bb5b4a2c8717366a242e8dfea91c2"
     },
     {
+      "path": ".claude/skills/progress-report/SKILL.md",
+      "document": "editors/skill",
+      "format": "markdown",
+      "source": ".ai/repo/skills/progress-report/SKILL.md",
+      "bytes": 1063,
+      "sha256": "9880351206e253f7b771e5306ab4edad2a463669b108ea477f47eb7bdd7485be"
+    },
+    {
       "path": ".claude/skills/rebaser/SKILL.md",
       "document": "editors/skill",
       "format": "markdown",
@@ -2442,7 +2458,7 @@
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
       "bytes": 763747,
-      "sha256": "81fa1ecdc8a79998c7804c5e6758dd553128265b985cd21d2b28249377a4ad6e"
+      "sha256": "a8f81845d81cafdb4ca7984bc02009cb5cc0b4bdbe980776197fd0e4c6d1d268"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2450,8 +2466,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 7342815,
-      "sha256": "57995e8563f2ea658a2a8a66f4443b6d252f62c3cc7d70ecfefc8967e40f98ae"
+      "bytes": 7347105,
+      "sha256": "a6f608f36d67140254b53f512530aa7af8d78e881d7ddf85f42f7c794edd5805"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -3507,7 +3523,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 113274,
-      "sha256": "7c7e535c23561bfda15dcf9b3b9c0d7f26a6ecb239a89596d25ede5777e5ed9a"
+      "sha256": "39a338ecdfb4a00e8c64b525dae32adf8f0ddd516f692a8e35b32df9c75d7ae0"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3516,7 +3532,7 @@
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
       "bytes": 794737,
-      "sha256": "d706f4053c8a97ba052a4b2eb7194bfcc01be1bda57dc2b1935ee9c627ecfeaa"
+      "sha256": "ec5de34844247e85608e6b464b4586c63790fc7bca401026c3b84605758e45db"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3524,8 +3540,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 9669798,
-      "sha256": "2dd390bf386ca7246cb2cdeb8dd5f64aaa1a748c9b2a4feb9c9350e9dcbcae14"
+      "bytes": 9671601,
+      "sha256": "b2b301686ad4a6aa14322ec9f48a4e322052e75b3f1f4fa63abc1b367a6c86cb"
     },
     {
       "path": "site/data/registry/why-graph.json",
