@@ -170,7 +170,9 @@ Cockpit a process serves:
 | `/cockpit/continuity` | not in the snapshot, and no link reaches it: it is the one page about a machine |
 
 Every page says that it is a snapshot, with the commit, the time and the executable that
-read it. A page that is about a machine and not withheld (peers, worktrees, health) shows the
+read it, and its "See it live" opens the same route on the deployment the repository declares
+(`provider.url` in `.ai/repo/deployments/*.yaml`; the page about the live Cockpit when none
+does). A page that is about a machine and not withheld (peers, worktrees, health) shows the
 runner that rendered it. For the Cockpit of your own checkout, run `majordomus serve`.
 
 The directory declares itself (`surface.json`) as the surface `cockpit-snapshot`, mounted at

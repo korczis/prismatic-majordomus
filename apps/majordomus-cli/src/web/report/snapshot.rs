@@ -23,7 +23,8 @@
 //!   written, because every page is asked with [`crate::ui::SNAPSHOT_HEADER`]: the published
 //!   screen shows what the live one shows once its script has run, not a link to it;
 //! - **every page says what it is**: read at which commit, when, and by which executable,
-//!   and how to see it live;
+//!   and how to see it live: the same route on the deployment the repository declares
+//!   ([`live_origin`]), or the page about the live surface when it declares none;
 //! - **no page names the machine**: the live surface shows the checkout's root and paths
 //!   under it, which on a publication would be the disk of whoever built it, so every
 //!   spelling of the root and of the home directory reads `<repo>` and `<home>` (I1012).
@@ -173,7 +174,10 @@ pub struct Snapshot {
 ///
 /// `handle` is the surface itself, asked in-process: the same function the server routes a
 /// request to. `seeds` are the pages read first and whatever they cost, in order; what they
-/// link to is read after, until the bound or the budget.
+/// link to is read after, until the bound or the budget. `deployment` is the URL of the
+/// deployment that serves the surface live ([`live_origin`]): given one, every page's banner
+/// leads to the route it was read from there; given none, to the page about the live surface.
+#[allow(clippy::too_many_arguments)]
 pub fn render(
     root: &Path,
     subject: &Subject,
@@ -182,6 +186,7 @@ pub fn render(
     topology: &Topology,
     limit: usize,
     budget_seconds: u64,
+    deployment: Option<&str>,
 ) -> Result<Snapshot> {
     let started = std::time::Instant::now();
     let budget = std::time::Duration::from_secs(budget_seconds);
@@ -204,7 +209,8 @@ pub fn render(
     let mut families: Vec<(String, VecDeque<String>)> = Vec::new();
     let mut turn = 0usize;
     let mut pages: BTreeMap<String, String> = BTreeMap::new();
-    let mut rendered: Vec<(String, String)> = Vec::new();
+    // each page as the target it was read from, the file it is written to and its HTML
+    let mut rendered: Vec<(String, String, String)> = Vec::new();
     let mut assets: BTreeSet<String> = BTreeSet::new();
     while pages.len() < limit.max(1) {
         let target = match seeds.pop_front() {
@@ -261,7 +267,7 @@ pub fn render(
             }
         }
         pages.insert(target.clone(), file.clone());
-        rendered.push((file, html));
+        rendered.push((target, file, html));
     }
 
     // the assets first: a page names only the ones the snapshot holds
@@ -290,7 +296,7 @@ pub fn render(
     let mut left_out: BTreeSet<String> = BTreeSet::new();
     let mut frame: Option<String> = None;
     let home = std::env::var_os("HOME").map(PathBuf::from);
-    for (file, html) in &rendered {
+    for (target, file, html) in &rendered {
         let page = rewrite(
             subject,
             html,
@@ -299,6 +305,7 @@ pub fn render(
             &held,
             &outside,
             &origin,
+            &live_href(deployment, target, file),
             &mut left_out,
         );
         let page = without_machine_paths(&page, root, home.as_deref());
@@ -810,7 +817,8 @@ fn relink(
     }
 }
 
-/// One page of the surface as a file of the snapshot.
+/// One page of the surface as a file of the snapshot, its banner leading to `live`
+/// ([`live_href`]).
 #[allow(clippy::too_many_arguments)]
 fn rewrite(
     subject: &Subject,
@@ -820,6 +828,7 @@ fn rewrite(
     held: &BTreeSet<String>,
     outside: &Outside,
     origin: &Origin,
+    live: &str,
     left_out: &mut BTreeSet<String>,
 ) -> String {
     let attributes = attribute_pattern();
@@ -856,7 +865,7 @@ fn rewrite(
     } else {
         script_pattern().replace_all(&page, "").into_owned()
     };
-    let banner = banner(origin, &format!("{}{LIVE_PAGE}", up(file))).render();
+    let banner = banner(origin, live).render();
     match page.find("<main") {
         Some(start) => match page[start..].find('>') {
             Some(end) => {
@@ -873,6 +882,32 @@ fn rewrite(
 fn script_pattern() -> regex::Regex {
     regex::Regex::new(r#"<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*</script>"#)
         .expect("the script pattern compiles")
+}
+
+/// The URL of the deployment a snapshot's pages send their reader to (I5124): of the
+/// deployment objects the layer declares (`.ai/repo/deployments/*.yaml`, read through
+/// [`crate::deploy::Deployment`]), the first by id that names a hosting provider at an
+/// `https://` URL and is not retired, as that `provider.url` without a trailing slash. A
+/// deployment runs this executable, so it answers every route a snapshot was read from.
+/// `None` when no object names one: the pages then lead to the page about the live surface.
+pub fn live_origin(deployments: &[crate::deploy::Deployment]) -> Option<String> {
+    deployments
+        .iter()
+        .filter(|d| d.status != Some(crate::deploy::Status::Retired))
+        .filter_map(|d| Some((d.id.as_str(), d.provider.as_ref()?)))
+        .filter(|(_, provider)| provider.url.starts_with("https://"))
+        .min_by_key(|(id, _)| *id)
+        .map(|(_, provider)| provider.url.trim_end_matches('/').to_string())
+}
+
+/// Where the banner of the page read from `target`, written to `file`, sends its reader: that
+/// route on the deployment when the repository declares one, the snapshot's page about the
+/// live surface when it does not.
+fn live_href(deployment: Option<&str>, target: &str, file: &str) -> String {
+    match deployment {
+        Some(url) => format!("{url}{target}"),
+        None => format!("{}{LIVE_PAGE}", up(file)),
+    }
 }
 
 /// What every page of a snapshot says about itself.
@@ -1107,6 +1142,7 @@ mod tests {
             &BTreeSet::new(),
             &outside,
             &origin,
+            &live_href(None, "/ui", "index.html"),
             &mut left,
         );
         assert!(
@@ -1130,6 +1166,173 @@ mod tests {
         );
     }
 
+    /// A deployment object as `.ai/repo/deployments/*.yaml` holds one, read through the
+    /// deployment model, with the status and the provider's URL a test gives it.
+    fn deployment(id: &str, status: Option<&str>, url: Option<&str>) -> crate::deploy::Deployment {
+        let mut v = serde_json::json!({
+            "schema": "deployment/v1",
+            "kind": "deployment",
+            "id": id,
+            "title": "A deployment",
+            "application": id,
+            "build": {
+                "package": "majordomus-cli",
+                "binary": "majordomus",
+                "profile": "release",
+                "inputs": ["apps/majordomus-cli"],
+            },
+            "listen": { "port": 8080, "interface": "all" },
+            "health": { "liveness": "/api/v1/live", "readiness": "/api/v1/ready" },
+            "resources": { "cpu_kind": "shared", "cpus": 1, "memory_mb": 256 },
+            "machines": { "count": 1, "min_running": 0, "autostart": true, "autostop": true },
+            "region": "fra",
+        });
+        if let Some(status) = status {
+            v["status"] = status.into();
+        }
+        if let Some(url) = url {
+            v["provider"] = serde_json::json!({
+                "name": "gigalixir", "app": id, "stack": "gigalixir-24", "url": url,
+            });
+        }
+        crate::deploy::Deployment::from_metadata(".ai/repo/deployments/x.yaml", v)
+            .expect("a deployment")
+    }
+
+    #[test]
+    fn the_live_origin_is_the_first_hosted_deployment_by_id() {
+        assert_eq!(live_origin(&[]), None, "no deployment, no URL");
+        assert_eq!(
+            live_origin(&[deployment("bare", None, None)]),
+            None,
+            "a deployment no provider hosts has no URL"
+        );
+        assert_eq!(
+            live_origin(&[deployment(
+                "gone",
+                Some("retired"),
+                Some("https://gone.example")
+            )]),
+            None,
+            "a retired deployment is linked from no page"
+        );
+        assert_eq!(
+            live_origin(&[deployment("plain", None, Some("http://plain.example"))]),
+            None,
+            "a published page links no plain http"
+        );
+        assert_eq!(
+            live_origin(&[
+                deployment("b", Some("active"), Some("https://b.example/")),
+                deployment("a", Some("declared"), Some("https://a.example")),
+            ])
+            .as_deref(),
+            Some("https://a.example"),
+            "the first by id"
+        );
+        assert_eq!(
+            live_origin(&[deployment("b", None, Some("https://b.example/"))]).as_deref(),
+            Some("https://b.example"),
+            "without its trailing slash"
+        );
+    }
+
+    /// "See it live" opens the route a page was read from on the deployment the repository
+    /// declares (I5124), its URL read from a deployment object through the index; with none
+    /// declared it leads to the page about the live surface, as it always did. A banner that
+    /// fell back to that page while a URL is declared fails the first assertion.
+    #[test]
+    fn see_it_live_opens_the_page_on_the_declared_deployment() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        // this repository's own deployment object, in place before the index is read
+        let object = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../.ai/repo/deployments/majordomus.yaml"
+        ))
+        .expect("this repository's deployment");
+        let path = repo.root().join(".ai/repo/deployments/majordomus.yaml");
+        std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
+        std::fs::write(&path, object).expect("the deployment object");
+        let ctx = repo.context().expect("a context");
+        let url = live_origin(&crate::capability::builtin::served::declared_deployments(
+            &ctx,
+        ))
+        .expect("the deployment names its provider's URL");
+        assert!(url.starts_with("https://") && !url.ends_with('/'), "{url}");
+
+        let share = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share");
+        let ui = crate::ui::Ui::new(std::sync::Arc::clone(&ctx), "0.0.0-test", Some(&share));
+        let screens: Vec<String> = crate::ui::SCREENS
+            .iter()
+            .map(|s| s.route.to_string())
+            .collect();
+        let root = tempfile::tempdir().unwrap();
+        let topology =
+            crate::web::discover::discover(root.path(), crate::web::discover::Runtime::full())
+                .expect("a topology");
+        // the href of every "See it live" of one page of a snapshot
+        let see_it_live = |dir: &Path, file: &str| -> Vec<String> {
+            let html = std::fs::read_to_string(dir.join(file)).unwrap();
+            regex::Regex::new(r#"<a [^>]*href="([^"]*)"[^>]*>See it live</a>"#)
+                .unwrap()
+                .captures_iter(&html)
+                .map(|c| unescape(&c[1]))
+                .collect()
+        };
+        let idd = crate::ui::idd::ROUTE;
+
+        let hosted = render(
+            root.path(),
+            &UI,
+            &|request| ui.handle(request),
+            screens.clone(),
+            &topology,
+            60,
+            0,
+            Some(url.as_str()),
+        )
+        .expect("a snapshot");
+        let file = hosted
+            .pages
+            .get(idd)
+            .expect("the IDE is a page of the snapshot");
+        assert_eq!(
+            see_it_live(&hosted.dir, file),
+            vec![format!("{url}{idd}")],
+            "the IDE's page opens the IDE on the deployment"
+        );
+        let mut banners = 0;
+        for (target, file) in &hosted.pages {
+            for href in see_it_live(&hosted.dir, file) {
+                banners += 1;
+                assert_eq!(href, format!("{url}{target}"), "the banner of {file}");
+            }
+        }
+        assert!(banners > 1, "only {banners} banner(s) were read");
+
+        let local = render(
+            root.path(),
+            &UI,
+            &|request| ui.handle(request),
+            screens,
+            &topology,
+            60,
+            0,
+            None,
+        )
+        .expect("a snapshot");
+        let file = local
+            .pages
+            .get(idd)
+            .expect("the IDE is a page of the snapshot");
+        assert_eq!(
+            see_it_live(&local.dir, file),
+            vec![format!("{}{LIVE_PAGE}", up(file))],
+            "with no deployment the banner leads to the page about the live UI"
+        );
+    }
+
     #[test]
     fn the_snapshot_writes_every_screen_with_no_link_to_nothing() {
         let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
@@ -1150,7 +1353,7 @@ mod tests {
             crate::web::discover::discover(root.path(), crate::web::discover::Runtime::full())
                 .expect("a topology");
         let snapshot =
-            render(root.path(), &UI, &ask, seeds(), &topology, 60, 600).expect("a snapshot");
+            render(root.path(), &UI, &ask, seeds(), &topology, 60, 600, None).expect("a snapshot");
         let published = || {
             crate::ui::SCREENS
                 .iter()
@@ -1178,7 +1381,7 @@ mod tests {
         assert!(snapshot.pages.len() <= 60);
         // no budget at all still writes every screen and panel, and says what stopped it
         let hurried =
-            render(root.path(), &UI, &ask, seeds(), &topology, 60, 0).expect("a snapshot");
+            render(root.path(), &UI, &ask, seeds(), &topology, 60, 0, None).expect("a snapshot");
         assert_eq!(hurried.stopped_by, "budget");
         assert_eq!(
             hurried.pages.len(),
@@ -1186,7 +1389,7 @@ mod tests {
             "the screens and panels, and nothing they link to"
         );
         let snapshot =
-            render(root.path(), &UI, &ask, seeds(), &topology, 60, 600).expect("a snapshot");
+            render(root.path(), &UI, &ask, seeds(), &topology, 60, 600, None).expect("a snapshot");
         let dir = &snapshot.dir;
         assert!(dir.join(DECLARATION_FILE).is_file());
         assert!(dir.join(LIVE_PAGE).is_file());
@@ -1291,6 +1494,7 @@ mod tests {
             &topology,
             80,
             600,
+            None,
         )
         .expect("a snapshot");
         assert_eq!(snapshot.mount, "/cockpit");
@@ -1371,6 +1575,7 @@ mod tests {
             &topology,
             40,
             600,
+            None,
         )
         .expect("a snapshot");
         for file in snapshot
@@ -1423,6 +1628,7 @@ mod tests {
             &topology,
             40,
             0,
+            None,
         )
         .expect("the UI's snapshot");
         let cockpit_links =
@@ -1462,6 +1668,7 @@ mod tests {
             &topology,
             400,
             600,
+            None,
         )
         .expect("the Cockpit's snapshot");
 

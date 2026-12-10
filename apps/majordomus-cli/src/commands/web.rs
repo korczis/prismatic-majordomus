@@ -118,6 +118,7 @@ pub fn run(args: WebArgs) -> Result<u8> {
                         &topology,
                         limit,
                         budget_seconds,
+                        live_deployment(&app).as_deref(),
                     )?;
                     said(&mut out, &snapshot)?;
                     snapshot.dir
@@ -140,6 +141,7 @@ pub fn run(args: WebArgs) -> Result<u8> {
                         &topology,
                         limit,
                         budget_seconds,
+                        live_deployment(&app).as_deref(),
                     )?;
                     said(&mut out, &snapshot)?;
                     snapshot.dir
@@ -192,6 +194,14 @@ pub fn run(args: WebArgs) -> Result<u8> {
             Ok(0)
         }
     }
+}
+
+/// The URL of the deployment a snapshot's pages lead to (I5124): the deployment objects the
+/// layer declares, as `served` reads them, given to [`snapshot::live_origin`].
+fn live_deployment(app: &crate::app::App) -> Option<String> {
+    snapshot::live_origin(&crate::capability::builtin::served::declared_deployments(
+        &app.context,
+    ))
 }
 
 /// A selector that names nothing is a mistake, not an empty selection: it silently serves or

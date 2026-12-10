@@ -1,0 +1,36 @@
+id: I5124
+milestone: a-visitor-understands-and-checks-majordomus
+title: "A snapshot page's \"See it live\" opens the same route on the deployment the repository declares"
+slug: snapshot-links-the-live-deployment
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "When a deployment object of the layer (.ai/repo/deployments/*.yaml) names its provider's URL, the banner of every page of the /ui and /cockpit snapshots links \"See it live\" to the route that page was read from on that deployment; with no such URL it keeps leading to the snapshot's page about the live surface."
+why: "Owner order 2026-12-09: the live intent-driven IDE must be deployed and visible. It is deployed: https://prismatic-majordomus.gigalixirapp.com answers /ui/idd, /cockpit and POST /mcp (1.5.0). majordomus.dev publishes only snapshots of /ui and /cockpit, and every snapshot page's \"See it live\" led to live/index.html, a page that explains how to run a server, so no page of majordomus.dev reached the running deployment (checked with curl, 2026-12-09 22:40 CET)."
+current_state: "apps/majordomus-cli/src/web/report/snapshot.rs `banner` takes one href, always `<up>live/index.html`; .ai/repo/deployments/majordomus.yaml declares provider.url https://prismatic-majordomus.gigalixirapp.com, read by deploy::Deployment::parse and served.rs's declared_deployments, and not by the snapshot."
+desired_state: "`web report ui-snapshot` and `cockpit-snapshot` take the URL from the declared deployments through deploy::Deployment (snapshot::live_origin: the first by id that names a provider and is not retired), and each page's banner links <url><route>; a repository that declares none gets today's link to live/index.html."
+scope:
+  - ".ai/repo/project/issues/I5124.yaml"
+  - "apps/majordomus-cli/src/web/report/snapshot.rs"
+  - "apps/majordomus-cli/src/commands/web.rs"
+  - "apps/majordomus-cli/src/capability/builtin/served.rs"
+  - "docs/MAJORDOMUS_UI.md"
+  - "docs/COCKPIT.md"
+non_scope:
+  - "The page about the live surface (live/index.html) and the links a snapshot leaves to it"
+  - "A second reader of .ai/repo/deployments"
+  - "The homepage of majordomus.dev"
+acceptance_criteria:
+  - "With a deployment URL declared, the banner of a page read from /ui/idd links <url>/ui/idd and no banner links live/index.html"
+  - "With none declared, every banner links the snapshot's page about the live surface, as before"
+  - "A retired deployment or one that names no provider gives no URL"
+validation:
+  - "cargo test -p majordomus-cli --lib web::report::snapshot"
+  - "majordomus plan validate"
+evidence_required:
+  - "snapshot_banner_links_the_live_deployment"
+depends_on: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-12-09
+updated_at: 2026-12-09

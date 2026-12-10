@@ -273,8 +273,9 @@ fn configured_base(root: &Path) -> Option<String> {
 }
 
 /// The deployment objects the layer declares, by id. One that does not parse is left out
-/// here: `deploy.check` is where it is refused, with the key and the correction.
-fn declared_deployments(ctx: &Context) -> Vec<crate::deploy::Deployment> {
+/// here: `deploy.check` is where it is refused, with the key and the correction. The
+/// snapshots of the UI and the Cockpit read it too, for the deployment their pages link to.
+pub(crate) fn declared_deployments(ctx: &Context) -> Vec<crate::deploy::Deployment> {
     ctx.index
         .objects
         .iter()

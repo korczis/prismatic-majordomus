@@ -529,7 +529,7 @@ they cost. It renders nothing itself. What it changes is only what a file cannot
 | a link into the served documentation (`/docs/…`) | the same page of the published site |
 | the script reads the screen again every minute and follows the executions of its server | it does neither: the body carries `data-snapshot` |
 | a slow panel is a placeholder (`data-panel-src`) the script fills once the screen has painted | the panel itself, already read: the snapshot asks every page with the `X-Majordomus-Snapshot` header and the UI puts each panel where its placeholder stood |
-| "Read at" in the tool bar | also a notice on every page: the commit, the time, the executable, and a link to the live UI |
+| "Read at" in the tool bar | also a notice on every page: the commit, the time, the executable, and "See it live": the same route on the deployment a deployment object declares (`provider.url` in `.ai/repo/deployments/*.yaml`, the first by id that is not retired), or the snapshot's page about the live UI when none does |
 
 A snapshot knows what the UI could read where it was taken. A Pages runner has no mesh, no
 recorded forge observation and no running execution, so those panels read `none`, `unknown`
