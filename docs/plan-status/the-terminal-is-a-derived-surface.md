@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-terminal-is-a-derived-surface](https://majordomus.dev/plan/the-terminal-is-a-derived-surface/) | PLANNED | 0/7 | 1 | 6 | 0 | 0 | 0 | majordomus mesh top draws the mesh from the model of the capability mesh.overview with ratatui (ADR 0245); majordomus tui opens every screen of one registry, built-in or scripted in Rhai; a view is derived from a capability's output schema and fed live; the terminal is a projection with a --check; docs, the skill, the README and the site show it from real frames. |
+| [the-terminal-is-a-derived-surface](https://majordomus.dev/plan/the-terminal-is-a-derived-surface/) | PLANNED | 0/8 | 1 | 7 | 0 | 0 | 0 | majordomus mesh top draws the mesh from the model of the capability mesh.overview with ratatui (ADR 0245); majordomus tui opens every screen of one registry, built-in or scripted in Rhai; a view is derived from a capability's output schema and fed live; the terminal is a projection with a --check; docs, the skill, the README and the site show it from real frames. |
 
 ## Issues
 
@@ -22,6 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5044](https://majordomus.dev/plan/i5044/) | BLOCKED | 3 | I5043 | A terminal view is derived from a capability's output schema and fed live by the event stream |
 | [I5045](https://majordomus.dev/plan/i5045/) | BLOCKED | 3 | I5043 | The terminal is a projection of the registry, enforced by rules and a gate |
 | [I5046](https://majordomus.dev/plan/i5046/) | BLOCKED | 2 | I5042 | The terminal surface is documented, shown on the site with an interactive replay of real frames, and figured in the README |
+| [I5144](https://majordomus.dev/plan/i5144/) | BLOCKED | 4 | I5043, I5044 | The progress report is a terminal screen: deployed features with their production verification, intent criteria and the landing queue, each a panel declared as data, and a /progress skill that draws it at the terminal's width |
 
 ## Findings
 

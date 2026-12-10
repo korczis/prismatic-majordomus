@@ -93242,6 +93242,52 @@
         }
       },
       {
+        "id": "majordomus://issue/I5144",
+        "kind": "issue",
+        "label": "I5144",
+        "summary": "The progress report is a terminal screen: deployed features with their production verification, intent criteria and the landing queue, each a panel declared as data, and a /progress skill that draws it at the terminal's width",
+        "route": "/cockpit/objects/issue/i5144",
+        "source": ".ai/repo/project/issues/I5144.yaml",
+        "facts": {
+          "created_at": "2026-12-10",
+          "depends_on": [
+            "I5043",
+            "I5044"
+          ],
+          "evidence_required": [
+            "the cases above, each failing with the change reverted"
+          ],
+          "milestone": "the-terminal-is-a-derived-surface",
+          "non_scope": [
+            "The Screen registry itself (I5043) and the schema-derived view (I5044), on which this builds",
+            "A second dashboard beside mesh top, or keeping the Python mesh-monitor as a parallel source of truth: it becomes a thin wrapper or is retired"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5144.yaml",
+            "apps/majordomus-cli/src/mesh/top",
+            "apps/majordomus-cli/src/commands/mesh_top.rs",
+            "apps/majordomus-cli/src/capability/builtin/",
+            "apps/majordomus-cli/tests/mesh_top.rs",
+            ".ai/repo/skills/",
+            "test/cases",
+            "docs/",
+            "site/content/docs/tui.md"
+          ],
+          "serves": [
+            "the-majordomus-tui-is-a-derived-surface#views-are-derived-and-live"
+          ],
+          "slug": "the-progress-report-is-a-terminal-screen",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168428,6 +168474,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5144",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5144",
+        "target": "majordomus://issue/I5043",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5144",
+        "target": "majordomus://issue/I5044",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5144",
+        "target": "majordomus://milestone/the-terminal-is-a-derived-surface",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181904,8 +181970,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4868,
-      "edges": 11013,
+      "nodes": 4869,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
