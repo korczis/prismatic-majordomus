@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "df45c5240d2cfd1cfe806e41c63c6f6ac0079999",
+  "commit": "560220456eb7d9c2d609f2b62f13dfc665208f6f",
   "source_version": "1.5.0",
-  "registry_fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63"
+  "registry_fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a"
  },
  "counts": {
-  "pages": 7044,
-  "capabilities": 4364,
+  "pages": 7050,
+  "capabilities": 4367,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4182,
+  "mcp_resources": 4185,
   "modules": 97
  },
  "kinds": [
@@ -22,7 +22,7 @@
    "route": "/adrs/",
    "title": "Decisions",
    "reason": null,
-   "count": 175
+   "count": 176
   },
   {
    "kind": "application",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1470
+   "count": 1472
   },
   {
    "kind": "knowledge",
@@ -1914,6 +1914,15 @@
    "section": "Decisions"
   },
   {
+   "route": "/adrs/adr-0255/",
+   "title": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+   "description": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+   "kind": "adr",
+   "id": "majordomus://adr/adr-0255",
+   "source": ".ai/repo/adrs/0255-a-check-is-composed-in-rhai-proven-in-lean-and-exported-as-facts.md",
+   "section": "Decisions"
+  },
+  {
    "route": "/applications/",
    "title": "Applications",
    "description": "Where it fits, and where it does not. Every entry declares both, because a catalogue that only lists fits is not a description.",
@@ -3285,6 +3294,12 @@
    "route": "/cs/adrs/adr-0251/",
    "title": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
    "description": "A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/adrs/adr-0255/",
+   "title": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+   "description": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17505,6 +17520,18 @@
    "route": "/cs/plan/i5100/",
    "title": "I5100 — The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
    "description": "Scenario 9 of test/mesh-lab/run (cli_verify) runs majordomus mesh verify on node a inside wait_for 30, the way every scenario after a disruption waits, because it runs right after scenario 8 kills and restarts b. When verify never passes within the bound, the scenario prints verify's JSON (ok, the peer count and every check whose ok is false) before failing, so a red names the check instead of only 'did not pass'.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5142/",
+   "title": "I5142 — What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound",
+   "description": "Derive one reading of what the mesh actually carries: unique events this runtime received from another machine, in total and per peer link, beside the events it pushed and served and the duplicates it absorbed, each duplicate attributed to its cause (an own event relayed back, a tombstoned stream, or a sequence already held). Show it wherever cooperation is read (mesh status, mesh peers, the cooperation HTTP route and its MCP tool, the Cockpit and the Observatory), and declare the owner's goal of 10 000 unique cross-machine events once, in policy, so that progress against it is computed and never typed. Then cut the redundant share against a bound declared beside it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5143/",
+   "title": "I5143 — A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission",
+   "description": "Deliver ADR 0255's first slice on one existing predicate. The host-admission check (may this node take a build or a test now, given disk, memory pressure and load against the declared floors) becomes a contract with five parts kept together: a tracked Rhai script that composes typed capabilities into the verdict (ADR 0069), a Lean 4 model of the decision predicate with its theorems proved under one pinned toolchain, a Prolog-ready export of the facts and the verdict, a criterion benchmark of the composed check, and one capability that projects it to CLI, HTTP, OpenAPI, MCP and the UI. Each part is refused by a gate when it is missing or stale.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36450,6 +36477,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5142/",
+   "title": "I5142 — What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound",
+   "description": "Derive one reading of what the mesh actually carries: unique events this runtime received from another machine, in total and per peer link, beside the events it pushed and served and the duplicates it absorbed, each duplicate attributed to its cause (an own event relayed back, a tombstoned stream, or a sequence already held). Show it wherever cooperation is read (mesh status, mesh peers, the cooperation HTTP route and its MCP tool, the Cockpit and the Observatory), and declare the owner's goal of 10 000 unique cross-machine events once, in policy, so that progress against it is computed and never typed. Then cut the redundant share against a bound declared beside it.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5143/",
+   "title": "I5143 — A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission",
+   "description": "Deliver ADR 0255's first slice on one existing predicate. The host-admission check (may this node take a build or a test now, given disk, memory pressure and load against the declared floors) becomes a contract with five parts kept together: a tracked Rhai script that composes typed capabilities into the verdict (ADR 0069), a Lean 4 model of the decision predicate with its theorems proved under one pinned toolchain, a Prolog-ready export of the facts and the verdict, a criterion benchmark of the composed check, and one capability that projects it to CLI, HTTP, OpenAPI, MCP and the UI. Each part is refused by a gate when it is missing or stale.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40517,7 +40556,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit df45c5240d2cfd1cfe806e41c63c6f6ac0079999: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 560220456eb7d9c2d609f2b62f13dfc665208f6f: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
