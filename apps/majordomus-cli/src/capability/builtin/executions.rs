@@ -94,7 +94,7 @@ impl ExecutionLinks {
     }
 
     /// The links of an execution this node follows on `origin`: its own reads, and no cancel.
-    pub fn relayed(
+    pub(crate) fn relayed(
         ctx: &Context,
         id: &ExecutionId,
         origin: crate::mesh::relay::RelayOrigin,

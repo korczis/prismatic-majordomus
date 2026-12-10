@@ -15,27 +15,37 @@
 //!
 //! - **The origin** answers a [`RelayRequest`], posted to [`RELAY_PATH`] the way a sync round
 //!   is posted to its route and signed by the requesting node's key under its own domain
-//!   ([`Domain::RelayRequest`]). [`Relays::accept`] admits it only when every check of the
+//!   ([`Domain::RelayRequest`]). `Relays::accept` admits it only when every check of the
 //!   handshake that applies to it holds — a well-formed card, the card's key's signature, a
 //!   timestamp within the skew, addressed to this runtime, the same repository, a key the trust
 //!   policy trusts — and a slot is free for the follower among the
 //!   [`MAX_RELAYS_PER_EXECUTION`] one run admits. The first check that fails decides the
 //!   refusal, by the link protocol's own typed codes, counted and listed with every other
-//!   refused link message. The answer is a [`RelayAnswer`] signed by this runtime: the
+//!   refused link message. The answer is a `RelayAnswer` signed by this runtime: the
 //!   execution's snapshot and its events after the follower's cursor, read from the same
 //!   store, through the same replay as the local `/events` (past the memory bound, from the
 //!   journal, I4883). Nothing in a relay request starts, cancels or confirms anything: it is a
 //!   read, and the only state it changes is its own slot.
 //! - **The viewer** follows a run on another runtime when asked (`executions.follow`):
-//!   [`Relays::follow`] resolves the runtime among the linked trusted peers, and a follower
+//!   `Relays::follow` resolves the runtime among the linked trusted peers, and a follower
 //!   thread asks it round after round, from the last sequence the mirror holds, and applies
-//!   what comes back to the [`Mirror`] only when the origin's signature verifies. A transport
+//!   what comes back to the `Mirror` only when the origin's signature verifies. A transport
 //!   failure — the origin restarting — is retried, with the origin's address read again from
 //!   the peer table every round, so a restarted origin is found where it now answers and the
 //!   run resumes from the cursor through I4883's replay.
 //!
 //! Credentials never travel: the events and the snapshot are what the origin's store holds,
 //! already scrubbed (`execution::redact`), and a node's key signs messages and never leaves it.
+//!
+//! What a viewer reads back about a run it follows, and the bound one run's relays are held to:
+//!
+//! ```
+//! use majordomus_cli::mesh::relay::{FollowStanding, Following, MAX_RELAYS_PER_EXECUTION};
+//! let standing: FollowStanding =
+//!     serde_json::from_value(serde_json::json!({ "following": "ended" })).unwrap();
+//! assert!(!standing.following.live(), "an ended run is not asked again");
+//! assert!(MAX_RELAYS_PER_EXECUTION > 1, "a run admits more than one viewer");
+//! ```
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -154,8 +164,10 @@ pub struct RelayOrigin {
 }
 
 impl RelayOrigin {
-    /// The origin a card names.
-    pub fn of(card: &RuntimeCard) -> Self {
+    /// The origin a card names: its runtime key, the node its key digests to, and its display
+    /// name. A card whose key does not parse names an empty runtime and node rather than failing,
+    /// so a viewer's link still says which name it came from.
+    pub(crate) fn of(card: &RuntimeCard) -> Self {
         RelayOrigin {
             runtime: card.runtime_key().unwrap_or_default(),
             node: node_id_of_key(&card.pk)
@@ -169,7 +181,7 @@ impl RelayOrigin {
 /// The origin's answer to a [`RelayRequest`], signed by the origin under
 /// [`Domain::RelayAnswer`]: the execution as it stands and its events after the cursor.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-pub struct RelayAnswer {
+pub(crate) struct RelayAnswer {
     /// The execution.
     pub execution: String,
     /// The runtime that answers: the one that holds the execution.
@@ -225,7 +237,18 @@ pub enum Following {
 }
 
 impl Following {
-    /// Is the follower still asking?
+    /// Whether the follower is still asking the origin: following, or retrying after a failed
+    /// round. An ended or refused follower asks nothing more, and a second request to follow the
+    /// same run may start a new one in its place.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::relay::Following;
+    /// let live: Vec<bool> = [Following::Following, Following::Retrying, Following::Ended]
+    ///     .into_iter()
+    ///     .map(Following::live)
+    ///     .collect();
+    /// assert_eq!(live, [true, true, false]);
+    /// ```
     pub fn live(self) -> bool {
         matches!(self, Following::Following | Following::Retrying)
     }
@@ -233,6 +256,15 @@ impl Following {
 
 /// What a follower says about the run it follows: where it stands, and why when it is not
 /// simply following.
+///
+/// ```
+/// use majordomus_cli::mesh::relay::{FollowStanding, Following};
+/// let wire = serde_json::json!({ "following": "retrying", "detail": "origin restarting" });
+/// let standing: FollowStanding = serde_json::from_value(wire).unwrap();
+/// assert_eq!(standing.following, Following::Retrying);
+/// let quiet = FollowStanding { following: Following::Following, detail: None };
+/// assert!(serde_json::to_value(&quiet).unwrap().get("detail").is_none(), "no detail, no key");
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct FollowStanding {
     /// Where it stands.
@@ -242,7 +274,22 @@ pub struct FollowStanding {
     pub detail: Option<String>,
 }
 
-/// What asking to follow a run answers.
+/// What asking to follow a run answers: `executions.follow` returns it, beside this node's own
+/// links to the run.
+///
+/// ```
+/// use majordomus_cli::mesh::relay::{FollowAnswer, FollowStanding, Following, RelayOrigin};
+/// let answer = FollowAnswer {
+///     execution: "x-20261201T000000Z-0a1b2c3d".into(),
+///     origin: RelayOrigin { runtime: "n-r".into(), node: "n".into(), name: "a".into() },
+///     started: true,
+///     standing: FollowStanding { following: Following::Following, detail: None },
+/// };
+/// let wire = serde_json::to_value(&answer).unwrap();
+/// assert_eq!(wire["origin"]["runtime"], "n-r");
+/// assert_eq!(wire["started"], true);
+/// assert_eq!(wire["standing"]["following"], "following");
+/// ```
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct FollowAnswer {
     /// The execution followed.
@@ -278,7 +325,7 @@ pub enum FollowError {
 /// The relays of one node: the slots of the runs trusted nodes read here, the mirror of the
 /// runs this node follows elsewhere, and its followers.
 #[derive(Default)]
-pub struct Relays {
+pub(crate) struct Relays {
     slots: Mutex<BTreeMap<ExecutionId, BTreeMap<String, Instant>>>,
     mirror: Arc<Mirror>,
     followers: Mutex<BTreeMap<ExecutionId, Arc<Follower>>>,
@@ -287,27 +334,29 @@ pub struct Relays {
 
 impl Relays {
     /// The mirror of the runs this node follows on others.
-    pub fn mirror(&self) -> &Arc<Mirror> {
+    pub(crate) fn mirror(&self) -> &Arc<Mirror> {
         &self.mirror
     }
 
     /// Stop every follower at its next round; nothing new is followed.
-    pub fn stop(&self) {
+    pub(crate) fn stop(&self) {
         self.stopped.store(true, Ordering::SeqCst);
         for follower in self.followers.lock().expect("relay followers").values() {
             follower.stop.store(true, Ordering::SeqCst);
         }
     }
 
-    /// Where the follower of `id` stands, when this node follows it.
-    pub fn standing(&self, id: &ExecutionId) -> Option<FollowStanding> {
+    /// Where the follower of `id` stands, when this node follows it: what a test waits on.
+    /// Every surface reads the standing from the answer that started the follower.
+    #[cfg(test)]
+    pub(crate) fn standing(&self, id: &ExecutionId) -> Option<FollowStanding> {
         let followers = self.followers.lock().expect("relay followers");
         followers.get(id).map(|f| f.standing())
     }
 
     /// Answer a relay request: the origin's half (see the module's documentation for the
     /// order of the checks).
-    pub fn accept(
+    pub(crate) fn accept(
         &self,
         cooperation: &Cooperation,
         store: &ExecutionStore,
@@ -437,7 +486,7 @@ impl Relays {
 
     /// Follow `id` on the linked runtime `node` names — its runtime key, or its node id when
     /// one runtime of that node is linked: the viewer's half.
-    pub fn follow(
+    pub(crate) fn follow(
         self: &Arc<Self>,
         mesh: &Arc<MeshRuntime>,
         node: &str,
@@ -787,7 +836,7 @@ impl Follower {
 /// The runs this node follows on others, as their origins answered them: the snapshot, and
 /// the events exactly as the origin holds them, served to this node's own readers.
 #[derive(Default)]
-pub struct Mirror {
+pub(crate) struct Mirror {
     inner: Mutex<MirrorInner>,
     next: AtomicU64,
 }
@@ -828,17 +877,17 @@ struct MirrorSubscriber {
 
 impl Mirror {
     /// Does the mirror hold `id`?
-    pub fn holds(&self, id: &ExecutionId) -> bool {
+    pub(crate) fn holds(&self, id: &ExecutionId) -> bool {
         self.lock().runs.contains_key(id)
     }
 
     /// The runtime `id` was relayed from.
-    pub fn origin_of(&self, id: &ExecutionId) -> Option<RelayOrigin> {
+    pub(crate) fn origin_of(&self, id: &ExecutionId) -> Option<RelayOrigin> {
         self.lock().runs.get(id).map(|r| r.origin.clone())
     }
 
     /// The snapshot of `id` as its origin last answered it, and where it runs.
-    pub fn get(&self, id: &ExecutionId) -> Option<(Execution, RelayOrigin)> {
+    pub(crate) fn get(&self, id: &ExecutionId) -> Option<(Execution, RelayOrigin)> {
         let inner = self.lock();
         inner
             .runs
@@ -847,7 +896,7 @@ impl Mirror {
     }
 
     /// Every run held, newest first, of `capability` when one is named.
-    pub fn list(&self, capability: Option<&str>) -> Vec<(Execution, RelayOrigin)> {
+    pub(crate) fn list(&self, capability: Option<&str>) -> Vec<(Execution, RelayOrigin)> {
         let inner = self.lock();
         let mut runs: Vec<&Mirrored> = inner
             .runs
@@ -861,13 +910,13 @@ impl Mirror {
     }
 
     /// The last sequence held of `id`: where the next round starts.
-    pub fn cursor(&self, id: &ExecutionId) -> u64 {
+    pub(crate) fn cursor(&self, id: &ExecutionId) -> u64 {
         self.lock().runs.get(id).map_or(0, |r| r.last)
     }
 
     /// Apply an answer of `origin`: its snapshot, and each of its events after what is held,
     /// in order, stopping at a gap (the next round asks from before it). How many were applied.
-    pub fn apply(&self, origin: &RelayOrigin, answer: RelayAnswer) -> usize {
+    pub(crate) fn apply(&self, origin: &RelayOrigin, answer: RelayAnswer) -> usize {
         let (Some(id), Some(snapshot)) = (ExecutionId::parse(&answer.execution), answer.snapshot)
         else {
             return 0;
@@ -910,7 +959,7 @@ impl Mirror {
     }
 
     /// Listen to the mirrored runs `filter` wants, as a reader of the store listens.
-    pub fn subscribe(&self, filter: Filter) -> (u64, Receiver<Delivery>) {
+    pub(crate) fn subscribe(&self, filter: Filter) -> (u64, Receiver<Delivery>) {
         let (tx, rx) = std::sync::mpsc::sync_channel(MIRROR_QUEUE);
         let id = self.next.fetch_add(1, Ordering::Relaxed);
         self.lock().subscribers.push(MirrorSubscriber {
@@ -923,12 +972,12 @@ impl Mirror {
     }
 
     /// Stop listening.
-    pub fn unsubscribe(&self, subscriber: u64) {
+    pub(crate) fn unsubscribe(&self, subscriber: u64) {
         self.lock().subscribers.retain(|s| s.id != subscriber);
     }
 
     /// A page of `id`'s held events after `after`, as the store pages its own.
-    pub fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage> {
+    pub(crate) fn events(&self, id: &ExecutionId, after: u64, limit: usize) -> Option<EventPage> {
         let inner = self.lock();
         let run = inner.runs.get(id)?;
         let all: Vec<Arc<ExecutionEvent>> = run

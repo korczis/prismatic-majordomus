@@ -381,7 +381,7 @@ impl MeshRuntime {
 
     /// The relays of this runtime (I4884, ADR 0244): the runs trusted nodes read here, and
     /// the runs this node follows on them, mirrored for its own `/events`.
-    pub fn relays(&self) -> &Arc<super::relay::Relays> {
+    pub(crate) fn relays(&self) -> &Arc<super::relay::Relays> {
         &self.relays
     }
 

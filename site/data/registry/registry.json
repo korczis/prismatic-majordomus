@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "af00b6626b4097769381f5a8a46aef17494c25b7e61e5239da21563a38b50dd3",
+    "fingerprint": "7f23998abbf549247ebfb755153da09957d162f3a21cdaab6491f3d3369f65ec",
     "summary": {
       "total": 4380,
       "builtin": 248,
@@ -34758,7 +34758,7 @@
                 "required": [
                   "following"
                 ],
-                "description": "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following."
+                "description": "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following.\n\n```\nuse majordomus_cli::mesh::relay::{FollowStanding, Following};\nlet wire = serde_json::json!({ \"following\": \"retrying\", \"detail\": \"origin restarting\" });\nlet standing: FollowStanding = serde_json::from_value(wire).unwrap();\nassert_eq!(standing.following, Following::Retrying);\nlet quiet = FollowStanding { following: Following::Following, detail: None };\nassert!(serde_json::to_value(&quiet).unwrap().get(\"detail\").is_none(), \"no detail, no key\");\n```"
               },
               "Following": {
                 "oneOf": [
@@ -106995,7 +106995,7 @@
     ]
   },
   "index": {
-    "fingerprint": "62a0484668879a2c0a9de1616fe1791020ddb8d893be97c97aa44f3ad4bb75b1",
+    "fingerprint": "a95d502eb2114c8631b29c2cecf1507bff2df5a10aff7f9fb063c1254eef518d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {

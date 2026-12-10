@@ -234,7 +234,7 @@ pub struct Withheld {
 /// This process's own [`ExecutionStore`] is one; the mirror of the runs this node follows on
 /// another node (`crate::mesh::relay::Mirror`, I4884) is the other, so a run relayed from
 /// another computer is served to this node's page over the same protocol, frame for frame.
-pub trait EventSource: Send + Sync {
+pub(crate) trait EventSource: Send + Sync {
     /// Listen to what `filter` wants.
     fn subscribe(&self, filter: Filter) -> (u64, std::sync::mpsc::Receiver<Delivery>);
     /// Stop listening.
@@ -433,7 +433,7 @@ pub(crate) fn accept_follow(
 
 /// The executions a request to [`PATH`] names, those that parse: what the router asks to
 /// tell a run this node follows on another node from one it runs (I4884).
-pub fn named(req: &Request) -> Vec<ExecutionId> {
+pub(crate) fn named(req: &Request) -> Vec<ExecutionId> {
     req.query
         .iter()
         .filter(|(key, _)| key == "execution")
@@ -460,7 +460,7 @@ pub fn accept(
 
 /// [`accept`], reading `source`: what the router hands a request for runs this node follows
 /// on another node, served from the mirror of them (I4884).
-pub fn accept_from(
+pub(crate) fn accept_from(
     source: Arc<dyn EventSource>,
     req: &Request,
     snapshot: &str,

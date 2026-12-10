@@ -26820,7 +26820,7 @@
       "variants": []
     },
     {
-      "description": "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following.",
+      "description": "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following.\n\n```\nuse majordomus_cli::mesh::relay::{FollowStanding, Following};\nlet wire = serde_json::json!({ \"following\": \"retrying\", \"detail\": \"origin restarting\" });\nlet standing: FollowStanding = serde_json::from_value(wire).unwrap();\nassert_eq!(standing.following, Following::Retrying);\nlet quiet = FollowStanding { following: Following::Following, detail: None };\nassert!(serde_json::to_value(&quiet).unwrap().get(\"detail\").is_none(), \"no detail, no key\");\n```",
       "home": "executions",
       "is_enum": false,
       "name": "FollowStanding",
