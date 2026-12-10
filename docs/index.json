@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "8ce096b228a26894a10b72483af61607c8957450",
+  "commit": "df45c5240d2cfd1cfe806e41c63c6f6ac0079999",
   "source_version": "1.5.0",
-  "registry_fingerprint": "eef739d4cd3fefb65d595cc2d74e6b3d380330faaaa6f5a94a98ea565650ed4e"
+  "registry_fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63"
  },
  "counts": {
-  "pages": 7042,
-  "capabilities": 4363,
+  "pages": 7044,
+  "capabilities": 4364,
   "cli_commands": 135,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4181,
+  "mcp_resources": 4182,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1469
+   "count": 1470
   },
   {
    "kind": "knowledge",
@@ -17499,6 +17499,12 @@
    "route": "/cs/plan/i5098/",
    "title": "I5098 — A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL",
    "description": "Add a cloudflare-tunnel provider to the deployment model: a deployment object names the host, the local origin (address and port), the public hostname under a Cloudflare zone, the Access policy reference and the health URL; majordomus plans and, with --apply, ensures by name and idempotently the remote-managed tunnel, its ingress, the proxied CNAME and the Access application through the Cloudflare API (token from the environment, never a file), installs or checks cloudflared as a service of the host, and deployments observed reads the public URL and judges the served commit.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5100/",
+   "title": "I5100 — The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
+   "description": "Scenario 9 of test/mesh-lab/run (cli_verify) runs majordomus mesh verify on node a inside wait_for 30, the way every scenario after a disruption waits, because it runs right after scenario 8 kills and restarts b. When verify never passes within the bound, the scenario prints verify's JSON (ok, the peer count and every check whose ok is false) before failing, so a red names the check instead of only 'did not pass'.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36438,6 +36444,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5100/",
+   "title": "I5100 — The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed",
+   "description": "Scenario 9 of test/mesh-lab/run (cli_verify) runs majordomus mesh verify on node a inside wait_for 30, the way every scenario after a disruption waits, because it runs right after scenario 8 kills and restarts b. When verify never passes within the bound, the scenario prints verify's JSON (ok, the peer count and every check whose ok is false) before failing, so a red names the check instead of only 'did not pass'.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40505,7 +40517,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 8ce096b228a26894a10b72483af61607c8957450: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit df45c5240d2cfd1cfe806e41c63c6f6ac0079999: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
