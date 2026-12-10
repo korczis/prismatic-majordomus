@@ -502,8 +502,14 @@ release's token dispatched. While any of them is queued or running:
   telling each the same way, and force-cancels any of them that still runs after the wait;
 - once the path is clear, `scripts/ci/release-path resume` re-runs the newest validate run of
   each labelled pull request's head when that run is the cancelled one, and removes the label.
-  It is asked at the end of every validate run that is not a pull request's (the record's
-  verdict is one) and every fifteen minutes by `release-path.yml`'s schedule.
+  It also reads the recent cancelled pull-request runs themselves, and re-runs the same way the
+  newest run of each open pull request that is not a draft, not labelled `hold`, and still at the
+  head that run was cancelled at, labelled or not (I5145: on 2026-12-10 five pull requests had a
+  run cancelled while they carried no label, and nothing re-requested them). It is asked at the
+  end of every validate run that is not a pull request's (the record's verdict is one) and every
+  fifteen minutes by `release-path.yml`'s schedule;
+- a run whose pull request cannot be labelled is not cancelled, by `yield` or by `preempt`: it
+  proceeds, and the job says why.
 
 Never cancelled by this: anything of the release path, master's validate, the schedule and a
 dispatch, a run on a record branch, and a run whose pull request GitHub does not name. Nor a
@@ -523,7 +529,10 @@ minutes after the push that also starts that commit's deploy, and on 2026-10-14 
 until production serves that commit or one that carries it — a newer trunk commit, or an older
 one when nothing since changed what the site is built from. It refuses early only when
 production serves an older commit and no deployment is in flight (no pages run queued or
-running, GitHub's own build not building), and otherwise at the bound, naming both commits. A
+running, GitHub's own build neither building nor built-but-not-yet-served for a gh-pages commit
+that names this one), and otherwise at the bound, naming both commits. The built-but-unserved
+case is I5146: on 2026-12-10 the check gave up 65 s into its wait, in the minute between
+GitHub's build finishing and the site serving it. A
 pull request's merge commit is not on master and is not waited for. The job's bound is 35
 minutes to hold the wait and the checks after it; case 3028 holds the wait.
 
