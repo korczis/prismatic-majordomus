@@ -170,6 +170,7 @@
     "op-plan-validate": "docs/api/plan/",
     "op-plan-waves": "docs/api/plan/",
     "op-proceed-plan": "docs/api/proceed/",
+    "op-proceed-report": "docs/api/proceed/",
     "op-proceed-step": "docs/api/proceed/",
     "op-product-domains": "docs/api/product/",
     "op-product-feature": "docs/api/product/",
@@ -998,6 +999,7 @@
     "schema-ProceedDecision": "docs/api/proceed/",
     "schema-ProceedEvidence": "docs/api/proceed/",
     "schema-ProceedRefusal": "docs/api/proceed/",
+    "schema-ProceedReport": "docs/api/proceed/",
     "schema-ProceedSource": "docs/api/proceed/",
     "schema-ProceedSourceState": "docs/api/proceed/",
     "schema-ProceedTerms": "docs/api/proceed/",
@@ -1122,7 +1124,13 @@
     "schema-ReleasesReport": "docs/api/distribution/",
     "schema-Renewal": "docs/api/models/",
     "schema-ReportAnswer": "docs/api/executions/",
+    "schema-ReportCanvas": "docs/api/proceed/",
+    "schema-ReportHeader": "docs/api/proceed/",
     "schema-ReportInput": "docs/api/executions/",
+    "schema-ReportIssue": "docs/api/proceed/",
+    "schema-ReportMilestone": "docs/api/proceed/",
+    "schema-ReportProduction": "docs/api/proceed/",
+    "schema-ReportSelection": "docs/api/proceed/",
     "schema-RepositoryEnvironment": "docs/api/environment/",
     "schema-RepositoryIdentity": "docs/api/environment/",
     "schema-RepositoryInfo": "docs/api/repository/",
@@ -1453,8 +1461,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
+    "operations": 225,
+    "schemas": 1171,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1721,6 +1729,7 @@
     "plan.validate": "plan",
     "plan.waves": "plan",
     "proceed.plan": "proceed",
+    "proceed.report": "proceed",
     "proceed.step": "proceed",
     "product.domains": "product",
     "product.feature": "product",
@@ -2553,6 +2562,7 @@
     "ProceedDecision": "proceed",
     "ProceedEvidence": "proceed",
     "ProceedRefusal": "proceed",
+    "ProceedReport": "proceed",
     "ProceedSource": "proceed",
     "ProceedSourceState": "proceed",
     "ProceedTerms": "proceed",
@@ -2677,7 +2687,13 @@
     "ReleasesReport": "distribution",
     "Renewal": "models",
     "ReportAnswer": "executions",
+    "ReportCanvas": "proceed",
+    "ReportHeader": "proceed",
     "ReportInput": "executions",
+    "ReportIssue": "proceed",
+    "ReportMilestone": "proceed",
+    "ReportProduction": "proceed",
+    "ReportSelection": "proceed",
     "RepositoryEnvironment": "environment",
     "RepositoryIdentity": "environment",
     "RepositoryInfo": "repository",
@@ -22616,6 +22632,7 @@
         "plan.validate",
         "plan.waves",
         "proceed.plan",
+        "proceed.report",
         "proceed.step",
         "product.domains",
         "product.feature",
@@ -46011,6 +46028,103 @@
       "variants": []
     },
     {
+      "description": "Where a plan that proceeds stands: the header, every milestone, the issues of the one in focus, the selection, the sources, and the rendering.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ProceedReport",
+      "properties": [
+        {
+          "description": "The version of this shape.",
+          "name": "schema",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "The repository, the moment, the trunk, the checkout and production.",
+          "name": "header",
+          "refs": [
+            "ReportHeader"
+          ],
+          "required": true,
+          "type": "ReportHeader"
+        },
+        {
+          "description": "The milestone whose issues are listed: the selected issue's, else the asked one, else the active one.",
+          "name": "focus",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Every milestone of the plan, in the plan's order.",
+          "name": "milestones",
+          "refs": [
+            "ReportMilestone"
+          ],
+          "required": true,
+          "type": "array of ReportMilestone"
+        },
+        {
+          "description": "Every issue of the milestone in focus, in the plan's order.",
+          "name": "issues",
+          "refs": [
+            "ReportIssue"
+          ],
+          "required": true,
+          "type": "array of ReportIssue"
+        },
+        {
+          "description": "What `proceed.plan` selected, and why.",
+          "name": "selection",
+          "refs": [
+            "ReportSelection"
+          ],
+          "required": true,
+          "type": "ReportSelection"
+        },
+        {
+          "description": "The delivery stages in order, the vocabulary `stage` takes; empty when delivery was not read.",
+          "name": "stages",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Every source the report was read from, read or not, each with what was read or why not.",
+          "name": "sources",
+          "refs": [
+            "ProceedSource"
+          ],
+          "required": true,
+          "type": "array of ProceedSource"
+        },
+        {
+          "description": "The size `text` was drawn at.",
+          "name": "canvas",
+          "refs": [
+            "ReportCanvas"
+          ],
+          "required": true,
+          "type": "ReportCanvas"
+        },
+        {
+          "description": "The report drawn at `canvas`, without colour: every line at most `canvas.width` columns, at most `canvas.height` lines.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "proceed.report"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One source of holds and whether it could be read.",
       "home": "proceed",
       "is_enum": false,
@@ -46051,6 +46165,7 @@
       "used_by": [],
       "used_by_schemas": [
         "ProceedDecision",
+        "ProceedReport",
         "WorkOrder"
       ],
       "values": [],
@@ -46065,7 +46180,8 @@
       "type": "\"read\" | \"partial\" | \"unread\" | \"undeclared\"",
       "used_by": [],
       "used_by_schemas": [
-        "ProceedSource"
+        "ProceedSource",
+        "ReportProduction"
       ],
       "values": [
         {
@@ -53584,6 +53700,101 @@
       "variants": []
     },
     {
+      "description": "The size a rendering was drawn at.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportCanvas",
+      "properties": [
+        {
+          "description": "Columns.",
+          "name": "width",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "Rows.",
+          "name": "height",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ProceedReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The facts above everything else.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportHeader",
+      "properties": [
+        {
+          "description": "The repository's name: its primary checkout's directory.",
+          "name": "repository",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When the report was composed, RFC 3339 in UTC.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The branch of this checkout, when one is checked out.",
+          "name": "branch",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The commit this checkout is at.",
+          "name": "head",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The trunk the delivery stages were read against (`origin/master`), when it was read.",
+          "name": "trunk",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The commit the trunk is at.",
+          "name": "trunk_commit",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What production serves, where it was observed.",
+          "name": "production",
+          "refs": [
+            "ReportProduction"
+          ],
+          "required": true,
+          "type": "ReportProduction"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ProceedReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The input of `executions.report`: what a process that runs an execution says about it to\nthe server serving the same checkout.",
       "home": "executions",
       "is_enum": false,
@@ -53646,6 +53857,271 @@
         "executions.report"
       ],
       "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One issue of the milestone in focus.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportIssue",
+      "properties": [
+        {
+          "description": "Its id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its derived status.",
+          "name": "status",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its furthest delivery stage; absent when delivery was not read.",
+          "name": "stage",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Whether no unread source could have proved a further stage.",
+          "name": "settled",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether it is the selected issue.",
+          "name": "selected",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ProceedReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One milestone and how much of it is done.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportMilestone",
+      "properties": [
+        {
+          "description": "Its id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its derived status.",
+          "name": "status",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its DONE issues.",
+          "name": "done",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "Its issues that are not cancelled: the denominator its own status is derived over.",
+          "name": "total",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "Whether it is the milestone in focus.",
+          "name": "focus",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ProceedReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The commit production serves, as the newest recorded observation says it.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportProduction",
+      "properties": [
+        {
+          "description": "`read` when an observation names the commit served; `unread` otherwise.",
+          "name": "state",
+          "refs": [
+            "ProceedSourceState"
+          ],
+          "required": true,
+          "type": "ProceedSourceState"
+        },
+        {
+          "description": "The deployment observed.",
+          "name": "deployment",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The commit it serves.",
+          "name": "commit",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How many commits of the trunk the served commit does not contain, when both are in this clone.",
+          "name": "behind",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "When it was observed.",
+          "name": "observed_at",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What was read, or why nothing was.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ReportHeader"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What `proceed.plan` selected, and what the loop waits on.",
+      "home": "proceed",
+      "is_enum": false,
+      "name": "ReportSelection",
+      "properties": [
+        {
+          "description": "The selected issue.",
+          "name": "issue",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Its milestone.",
+          "name": "milestone",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The decision's one sentence.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether a source the decision needs was not read.",
+          "name": "provisional",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The selection's objective.",
+          "name": "objective",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The evidence it has.",
+          "name": "evidence_have",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "The evidence it needs.",
+          "name": "evidence_need",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        },
+        {
+          "description": "The paths it touches.",
+          "name": "scope",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "What the loop waits on: the sources the decision could not read, the READY issues passed over with what holds each, and the unfinished issues by status.",
+          "name": "waits_on",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The commands that take the selection; empty when nothing is selected or the decision is provisional.",
+          "name": "next",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ProceedReport"
+      ],
       "values": [],
       "variants": []
     },
@@ -79904,7 +80380,7 @@
           "body_schema": "",
           "cache": "generation",
           "cache_detail": "max_entries=16",
-          "cli": "",
+          "cli": "plan list",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/plan/issues?milestone=M000&status=READY\"",
           "description": "One record per issue with its derived status, its wave, the dependencies it declares, the ones that are not DONE (plus `milestone:<id>` when the gate holds the whole outcome back), the issues that depend on it, the paths it touches and its evidence tally. Filtering by `status: READY` is the ready set and by `status: BLOCKED` the blocked set; nothing here is a separate derivation.",
           "home": "plan",
@@ -80182,7 +80658,7 @@
           "body_schema": "",
           "cache": "generation",
           "cache_detail": "max_entries=16",
-          "cli": "",
+          "cli": "plan status",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/plan/status?milestone=M000\"",
           "description": "Every milestone with its derived status and its issues counted by status, the milestone a worker is executing now, the next ready issue in full, and the plan's own totals. The counts are keyed by the declared vocabulary, which travels with the answer, so a status added to the engine appears here without anything being edited.",
           "home": "plan",
@@ -80533,6 +81009,99 @@
           "result_schema": "ProceedDecision",
           "stability": "behaviorally_verified",
           "summary": "What to proceed with, and why"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "proceed report",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/proceed/report?width=238&height=59\"",
+          "description": "The progress of a plan that proceeds, read live and stated whole: a header (the repository, the moment, the trunk and its commit, this checkout's branch and commit, and the commit production serves with how many commits of the trunk it lacks, as the newest `served.show` observation says it); every milestone in the plan's order with DONE over its non-cancelled issues; every issue of the milestone in focus (the selection's, else the asked one, else the active one) with its status and its delivery stage as `plan.delivery` infers it (none, branch, pr_open, merged, released, deployed); the selection `proceed.plan` answers with its reason, its evidence had and needed, its scope, what the loop waits on (unread sources, READY issues held by another worker, unfinished issues by status) and the commands that take it; and every source — plan, board, mesh, each delivery source, production — read or not, an unread one said as unread with its reason and never as empty. `text` is the report drawn at `width` by `height` (80 by 24 when absent) without colour: no line wider, no more lines, every column allotted from the width so that a long id is cut rather than breaking the table; side by side from 140 columns. The command line draws the same model at the terminal's measured size (`--width`, `--height`, `COLUMNS`, `LINES`, then the device), with colour on a terminal unless `NO_COLOR` is set, and `--watch` redraws it in place. Writes nothing.",
+          "home": "proceed",
+          "id": "proceed.report",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_proceed_report",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "The milestone whose READY issues come first in the decision, and whose issues are listed when nothing is selected; the active milestone when absent.",
+              "examples": [],
+              "name": "milestone",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "The mesh session the decision is for, whose own claims are not held against it, as for `proceed.plan`.",
+              "examples": [],
+              "name": "session",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "The columns `text` is drawn in, 16 to 1000; 80 when absent. The command line passes the width of the terminal it measured.",
+              "examples": [
+                {
+                  "case": "a-wide-terminal",
+                  "value": "238"
+                }
+              ],
+              "name": "width",
+              "required": false,
+              "type": "integer (uint32)"
+            },
+            {
+              "description": "The rows `text` is drawn in, 4 to 500; 24 when absent.",
+              "examples": [
+                {
+                  "case": "a-wide-terminal",
+                  "value": "59"
+                }
+              ],
+              "name": "height",
+              "required": false,
+              "type": "integer (uint32)"
+            }
+          ],
+          "path": "/api/v1/proceed/report",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::proceed",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Where a plan that proceeds stands, drawn for a terminal: the result.",
+              "schema": "ProceedReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ProceedReport",
+          "stability": "behaviorally_verified",
+          "summary": "Where a plan that proceeds stands, drawn for a terminal"
         },
         {
           "benchmark": "required",

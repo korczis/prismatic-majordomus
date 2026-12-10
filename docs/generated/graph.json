@@ -1717,6 +1717,15 @@
         "status": "query"
       },
       {
+        "id": "capability:proceed.report",
+        "kind": "capability",
+        "label": "proceed.report",
+        "summary": "Where a plan that proceeds stands, drawn for a terminal",
+        "route": "/cockpit/capabilities/proceed.report",
+        "source": "apps/majordomus-cli/src/capability/builtin/proceed.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:proceed.step",
         "kind": "capability",
         "label": "proceed.step",
@@ -122357,6 +122366,13 @@
         "source": "test/cases/51_derived_artifacts_committed.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5201_the_proceed_report_is_drawn_for_the_terminal.sh",
+        "kind": "test",
+        "label": "test/cases/5201_the_proceed_report_is_drawn_for_the_terminal.sh",
+        "route": "/cockpit/objects/test/test-cases-5201-the-proceed-report-is-drawn-for-the-terminal-sh",
+        "source": "test/cases/5201_the_proceed_report_is_drawn_for_the_terminal.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -129167,6 +129183,11 @@
       },
       {
         "source": "capability:plan.issues",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.issues",
         "target": "projection:cockpit",
         "kind": "projects"
       },
@@ -129238,6 +129259,11 @@
       {
         "source": "capability:plan.roadmap",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.status",
+        "target": "projection:cli",
         "kind": "projects"
       },
       {
@@ -129317,6 +129343,26 @@
       },
       {
         "source": "capability:proceed.plan",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:proceed.report",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:proceed.report",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:proceed.report",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:proceed.report",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -176021,6 +176067,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5201_the_proceed_report_is_drawn_for_the_terminal.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180812,6 +180863,11 @@
       },
       {
         "source": "module:proceed",
+        "target": "capability:proceed.report",
+        "kind": "composes"
+      },
+      {
+        "source": "module:proceed",
         "target": "capability:proceed.step",
         "kind": "composes"
       },
@@ -181097,8 +181153,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4851,
+      "edges": 10974,
       "acyclic": false,
       "truncated": false
     }

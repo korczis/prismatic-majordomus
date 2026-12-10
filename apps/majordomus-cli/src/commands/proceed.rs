@@ -10,15 +10,24 @@
 //! starts nothing. `proceed take` (I2974), a second composition of claim, worktree and start
 //! that held a caller-side claim and a record of its own, is retired by the owner's decision
 //! of 2026-11-02 (ADR 0177, decision 3 amended): one path acts, and it is the execution's.
+//!
+//! `proceed report`: where the plan stands, drawn at the terminal's exact size. The
+//! capability composes the model and draws it at the size it is asked; this command measures
+//! the terminal ([`crate::terminal::measure`]), asks at that size, and draws the model again
+//! with colour when standard output is a terminal and `NO_COLOR` is unset. `--watch` redraws
+//! it in place on the alternate screen ([`crate::terminal::screen`]).
 
 use std::io::Write;
+use std::time::Duration;
 
 use serde_json::{json, Value};
 
 use crate::app::App;
+use crate::capability::builtin::proceed::report::{self, Paint, ProceedReport};
 use crate::capability::Context;
 use crate::cli::{OutputFormat, ProceedArgs, ProceedCommand};
 use crate::error::{Error, Result};
+use crate::terminal::{self, Size};
 
 /// The exit code when nothing can be selected: the code `dashboard overview` and `quality
 /// report` use for an answer that is not satisfied.
@@ -56,7 +65,159 @@ pub fn run(args: ProceedArgs) -> Result<u8> {
             args.format,
             out,
         ),
+        ProceedCommand::Report {
+            milestone,
+            session,
+            width,
+            height,
+            watch,
+        } => {
+            let asked = Asked {
+                milestone: milestone.as_deref(),
+                session: session.as_deref(),
+                width: *width,
+                height: *height,
+            };
+            match watch {
+                Some(every) => watch_report(&app.context, &asked, *every, args.format, out),
+                None => report_once(&app.context, &asked, args.format, out),
+            }
+        }
     }
+}
+
+/// What `proceed report` was asked for on the command line.
+#[derive(Debug, Clone, Copy, Default)]
+struct Asked<'a> {
+    milestone: Option<&'a str>,
+    session: Option<&'a str>,
+    width: Option<u32>,
+    height: Option<u32>,
+}
+
+impl Asked<'_> {
+    /// The size to draw at: the flags, then `COLUMNS` and `LINES`, then the device.
+    fn measure(&self) -> terminal::Measured {
+        let n = |v: Option<u32>| v.and_then(|v| usize::try_from(v).ok());
+        terminal::measure(n(self.width), n(self.height))
+    }
+}
+
+/// How the report is painted on this process's standard output.
+fn paint() -> Paint {
+    Paint {
+        colour: terminal::colour_on_stdout(),
+        unicode: terminal::unicode_locale(),
+    }
+}
+
+/// Ask the capability exposed as `majordomus proceed report` for its model at `size`.
+fn ask_report(ctx: &Context, asked: &Asked<'_>, size: Size) -> Result<ProceedReport> {
+    let id = ctx
+        .registry
+        .by_cli(&["proceed".to_string(), "report".to_string()])
+        .map(|c| c.id.as_str().to_string())
+        .ok_or_else(|| Error::Protocol {
+            reason: "no capability is exposed as `majordomus proceed report`".into(),
+        })?;
+    let mut input = json!({
+        "width": u32::try_from(size.width).unwrap_or(u32::MAX),
+        "height": u32::try_from(size.height).unwrap_or(u32::MAX),
+    });
+    if let Some(m) = asked.milestone {
+        input["milestone"] = json!(m);
+    }
+    if let Some(s) = asked.session {
+        input["session"] = json!(s);
+    }
+    let v = ctx.execute(&id, input).map_err(|e| match e {
+        crate::capability::CapabilityError::NotFound(reason) => Error::NotFound { reason },
+        other => Error::Protocol {
+            reason: other.to_string(),
+        },
+    })?;
+    serde_json::from_value(v).map_err(|e| Error::Protocol {
+        reason: format!("{id} answered a report this executable cannot read: {e}"),
+    })
+}
+
+/// `proceed report`, once: the model at the measured size, as JSON or drawn. A height read
+/// from the terminal leaves its last row to the prompt that follows; an asked one is drawn
+/// whole.
+fn report_once(
+    ctx: &Context,
+    asked: &Asked<'_>,
+    format: OutputFormat,
+    out: &mut impl Write,
+) -> Result<u8> {
+    let measured = asked.measure();
+    let size = measured.size;
+    let r = ask_report(ctx, asked, size)?;
+    let text = if format == OutputFormat::Json {
+        format!("{}\n", serde_json::to_string_pretty(&r).unwrap_or_default())
+    } else {
+        let rows = if measured.height_from.is_measured() {
+            size.height.saturating_sub(1)
+        } else {
+            size.height
+        };
+        format!("{}\n", report::render(&r, size, rows, paint()))
+    };
+    out.write_all(text.as_bytes()).map_err(Error::Transport)?;
+    Ok(0)
+}
+
+/// How often a watch looks for a stop or a resize between redraws.
+const TICK: Duration = Duration::from_millis(100);
+
+/// `proceed report --watch`: redrawn in place every `every` seconds, and at once when the
+/// terminal is resized, until Ctrl-C; the screen is restored and the command exits 0.
+fn watch_report(
+    ctx: &Context,
+    asked: &Asked<'_>,
+    every: u64,
+    format: OutputFormat,
+    out: &mut impl Write,
+) -> Result<u8> {
+    if format == OutputFormat::Json {
+        return Err(Error::Protocol {
+            reason: "--watch redraws a report for a person; --format json answers once, without it"
+                .into(),
+        });
+    }
+    let interrupts = terminal::screen::Interrupts::install();
+    watch_until(
+        ctx,
+        asked,
+        Duration::from_secs(every),
+        &|| interrupts.requested(),
+        out,
+    )
+}
+
+/// The watch, with its stop given: what the tests drive.
+fn watch_until(
+    ctx: &Context,
+    asked: &Asked<'_>,
+    every: Duration,
+    stop: &dyn Fn() -> bool,
+    out: &mut impl Write,
+) -> Result<u8> {
+    let paint = paint();
+    terminal::screen::watch(
+        out,
+        every,
+        TICK,
+        stop,
+        &mut || asked.measure().size,
+        &mut |size| {
+            ask_report(ctx, asked, size)
+                .map(|r| report::render(&r, size, size.height, paint))
+                .map_err(|e| e.to_string())
+        },
+    )
+    .map_err(Error::Transport)?;
+    Ok(0)
 }
 
 /// Ask the capability exposed as `majordomus proceed plan` for `milestone` and `session`, and
@@ -332,6 +493,102 @@ mod tests {
             a.format,
             out,
         )
+    }
+
+    #[test]
+    fn the_report_is_drawn_at_the_size_asked_and_its_json_is_the_model() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = repo.context().unwrap();
+        let asked = Asked {
+            width: Some(90),
+            height: Some(20),
+            ..Asked::default()
+        };
+        let mut out = Vec::new();
+        assert_eq!(
+            report_once(&ctx, &asked, OutputFormat::Text, &mut out).unwrap(),
+            0
+        );
+        let text = String::from_utf8(out).unwrap();
+        assert!(text.contains("proceed report"), "{text}");
+        assert!(text.lines().count() <= 20, "{text}");
+        assert!(text.lines().all(|l| crate::environment::text::width(
+            &crate::environment::text::sanitise(l)
+        ) <= 90));
+        let mut out = Vec::new();
+        report_once(&ctx, &asked, OutputFormat::Json, &mut out).unwrap();
+        let v: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["canvas"], json!({"width": 90, "height": 20}));
+        assert!(v["text"].as_str().unwrap().contains("proceed report"));
+
+        // a milestone the plan does not declare is the capability's refusal
+        let asked = Asked {
+            milestone: Some("M999"),
+            session: Some("s"),
+            ..asked
+        };
+        assert!(matches!(
+            report_once(&ctx, &asked, OutputFormat::Text, &mut Vec::new()),
+            Err(Error::NotFound { .. })
+        ));
+        // a measured height leaves the prompt its row; the flags are not measured
+        let m = Asked::default().measure();
+        assert!(m.size.width > 0);
+    }
+
+    #[test]
+    fn a_watch_redraws_until_it_is_stopped_and_refuses_json() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = repo.context().unwrap();
+        let asked = Asked {
+            width: Some(100),
+            height: Some(30),
+            ..Asked::default()
+        };
+        let frames = std::cell::Cell::new(0);
+        let mut out = Vec::new();
+        let stop = || {
+            // asked once while the first frame waits its interval, once after it
+            frames.set(frames.get() + 1);
+            frames.get() > 2
+        };
+        assert_eq!(
+            watch_until(&ctx, &asked, Duration::from_millis(1), &stop, &mut out).unwrap(),
+            0
+        );
+        let text = String::from_utf8(out).unwrap();
+        assert!(text.starts_with(terminal::screen::ENTER), "{text:?}");
+        assert!(text.ends_with(terminal::screen::LEAVE));
+        assert_eq!(text.matches(terminal::screen::HOME).count(), 2);
+        assert!(text.contains("proceed report"));
+        assert!(matches!(
+            watch_report(&ctx, &asked, 1, OutputFormat::Json, &mut Vec::new()),
+            Err(Error::Protocol { .. })
+        ));
+        // a registry without the command is an error drawn in the frame, not a crash
+        let bare = Context::new(
+            std::sync::Arc::new(repo.index().unwrap()),
+            std::sync::Arc::new(
+                crate::capability::CapabilityRegistry::builder()
+                    .build()
+                    .unwrap(),
+            ),
+        );
+        let mut out = Vec::new();
+        watch_until(&bare, &asked, Duration::ZERO, &|| true, &mut out).unwrap();
+        assert!(String::from_utf8(out)
+            .unwrap()
+            .contains("no capability is exposed as `majordomus proceed report`"));
+        let parsed = args(&["report", "--width", "80", "--height", "24"]);
+        assert!(matches!(
+            parsed.command,
+            ProceedCommand::Report {
+                width: Some(80),
+                height: Some(24),
+                watch: None,
+                ..
+            }
+        ));
     }
 
     fn args(argv: &[&str]) -> ProceedArgs {

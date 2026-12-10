@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "090f36aacb82ed3e2cb77dc954cff5d8a0a1c88bf3aa08b344d0d2fa594c47ec",
+  "fingerprint": "167f6efaa5be2867cbe37ce9a52b06ae29ce7b7e847c22d64a199e305c82468e",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -10125,7 +10125,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_issues",
-              "route": "GET /api/v1/plan/issues"
+              "route": "GET /api/v1/plan/issues",
+              "cli": "majordomus plan list"
             },
             {
               "id": "plan.model",
@@ -10166,7 +10167,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_status",
-              "route": "GET /api/v1/plan/status"
+              "route": "GET /api/v1/plan/status",
+              "cli": "majordomus plan status"
             },
             {
               "id": "plan.transition",
@@ -10640,7 +10642,7 @@
         "mcp_tools": 65,
         "mcp_resources": 9,
         "http_routes": 69,
-        "cli_paths": 30,
+        "cli_paths": 32,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -10959,7 +10961,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_issues",
-              "route": "GET /api/v1/plan/issues"
+              "route": "GET /api/v1/plan/issues",
+              "cli": "majordomus plan list"
             },
             {
               "id": "plan.model",
@@ -11000,7 +11003,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_status",
-              "route": "GET /api/v1/plan/status"
+              "route": "GET /api/v1/plan/status",
+              "cli": "majordomus plan status"
             },
             {
               "id": "plan.transition",
@@ -12183,7 +12187,7 @@
         "mcp_tools": 104,
         "mcp_resources": 18,
         "http_routes": 110,
-        "cli_paths": 54,
+        "cli_paths": 56,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13563,7 +13567,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_issues",
-              "route": "GET /api/v1/plan/issues"
+              "route": "GET /api/v1/plan/issues",
+              "cli": "majordomus plan list"
             },
             {
               "id": "plan.model",
@@ -13604,7 +13609,8 @@
               "kind": "query",
               "stability": "behaviorally_verified",
               "tool": "majordomus_plan_status",
-              "route": "GET /api/v1/plan/status"
+              "route": "GET /api/v1/plan/status",
+              "cli": "majordomus plan status"
             },
             {
               "id": "plan.transition",
@@ -14019,7 +14025,7 @@
         "mcp_tools": 29,
         "mcp_resources": 1699,
         "http_routes": 29,
-        "cli_paths": 14,
+        "cli_paths": 16,
         "commands": 1,
         "objects": 1696,
         "rules": 3,
@@ -19039,17 +19045,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4364,
-    "builtin": 240,
-    "declarative": 4124,
+    "capabilities": 4366,
+    "builtin": 241,
+    "declarative": 4125,
     "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4182,
-    "http_routes": 224,
-    "cli_commands": 236,
+    "mcp_tools": 221,
+    "mcp_resources": 4183,
+    "http_routes": 225,
+    "cli_commands": 239,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4124,
+    "objects": 4125,
     "by_kind": {
       "adr": 175,
       "application": 5,
@@ -19082,7 +19088,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },

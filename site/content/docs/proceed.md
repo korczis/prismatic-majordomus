@@ -12,8 +12,9 @@ How a session that is told only to proceed finds its work, takes it once, and kn
 stop. Behaviour as implemented and tested; where this page and the executable disagree, the
 page is wrong and changes in the same commit. The decision is
 [ADR 0177](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/adrs/0177-a-session-proceeds-through-one-entrypoint-that-composes-the-capabilities.md);
-the module is [`proceed.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/capability/builtin/proceed.rs) and the
-step is [`proceed/step.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/capability/builtin/proceed/step.rs).
+the module is [`proceed.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/capability/builtin/proceed.rs), the
+step is [`proceed/step.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/capability/builtin/proceed/step.rs) and
+the report is [`proceed/report.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/capability/builtin/proceed/report.rs).
 
 ## Two capabilities, one order
 
@@ -23,6 +24,7 @@ step is [`proceed/step.rs`](https://github.com/korczis/prismatic-majordomus/blob
 |---|---|---|
 | `proceed.plan` | `majordomus proceed plan` | the decision: the READY issue nothing refuses, every READY issue passed over with the claim that refused it, and the sources read |
 | `proceed.step` | `majordomus proceed step [--intent <id>]` | the step: one work order a loop acts on |
+| `proceed.report` | `majordomus proceed report [--width N] [--height N] [--watch [S]]` | where the plan stands, drawn for the terminal of the person watching the loop |
 
 </div>
 
@@ -105,4 +107,69 @@ own; a hand edit of either fails `majordomus generate --check`. The text typed a
 ```
 
 The evidence is `test/cases/4005_proceed_step_is_one_idempotent_work_order.sh`.
+
+## Where the plan stands: `proceed.report`
+
+A person who runs `/loop` with `/proceed` watches a loop that does not stop to explain itself.
+`proceed.report` is what that person reads, composed from live records each time it is asked
+and from nothing typed by hand:
+
+- **the header**: the repository, the moment, the size it was drawn at, the trunk and its
+  commit, this checkout's branch and commit, and the commit production serves with how many
+  commits of the trunk it lacks (the newest `served.show` observation, counted with
+  `git rev-list`);
+- **the selection** `proceed.plan` answers: the issue, its reason, its evidence had and needed,
+  its scope, what the loop waits on (an unread or partial source, a READY issue another worker
+  holds, the unfinished issues by status) and the commands that take it;
+- **every milestone** in the plan's order with a bar of DONE over its non-cancelled issues, the
+  one in focus marked (the selection's milestone, else `--milestone`, else the active one);
+- **every issue of that milestone** with its status, its delivery stage as `plan.delivery`
+  infers it (`none`, `branch`, `pr_open`, `merged`, `released`, `deployed`) and its title, the
+  selected one marked;
+- **every source**, read or not: the plan, the board, the mesh, each delivery source (forge,
+  deployments, releases) and production. An unread source is said unread with its reason and
+  never drawn as empty.
+
+The capability answers the model and `text`, the model drawn at `width` by `height` (80 by 24
+when absent) without colour. One registry projects it to every surface: `majordomus proceed
+report`, `GET /api/v1/proceed/report`, the MCP tool `majordomus_proceed_report`, and
+[`/cockpit/proceed`](@/docs/cockpit.md), which shows the same model as cards and draws `text` at the
+size its URL asks (`?width=238&height=59`). It writes nothing.
+
+```bash
+majordomus proceed report --width 80 --height 24
+majordomus proceed report --format json
+```
+
+**The size.** The command line draws at the terminal's exact size: `--width` and `--height`
+first, then `COLUMNS` and `LINES`, then the device (`TIOCGWINSZ` on standard output, standard
+error, then `/dev/tty`), then 80 by 24. A height read from the terminal leaves its last row to
+the prompt that follows. Every column is allotted from the width — the title gives way first,
+an id is cut with an ellipsis rather than pushed out of line — so no line is wider and the
+report is never taller; from 140 columns the milestones and the issues sit side by side. The
+same width-aware table lays out `majordomus plan status` and `majordomus plan list`, where a
+long milestone id used to break every row after it.
+
+**Colour** only when standard output is a terminal and `NO_COLOR` is unset; box characters
+only under a UTF-8 locale, ASCII otherwise. `--format json` is the model, the same document
+every other surface returns.
+
+**`--watch [SECONDS]`** redraws the report in place on the alternate screen every 30 seconds
+(or every `SECONDS`), and at once when the terminal is resized; Ctrl-C, `TERM` or `HUP` restores
+the screen the person had and exits 0. A redraw that fails draws what went wrong in its place
+and tries again at the next one.
+
+<!-- majordomus:unrun it holds the alternate screen until it is interrupted; its loop is driven by the unit tests of terminal/screen.rs and commands/proceed.rs, which stop it after two frames -->
+```bash
+majordomus proceed report --watch 10
+```
+
+What it draws, at the owner's 238 by 59 and at the classic 80 by 24, over a plan made up for
+it, is [`docs/generated/proceed-report.txt`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/docs/generated/proceed-report.txt): `majordomus
+generate` writes it from this renderer, so the specimen cannot drift from the drawing.
+
+**Why Rust and not Rhai.** The report measures the terminal with an `ioctl`, reads the
+delivery inference and the production observation the executable already holds, restores the
+screen from a signal handler, and is shared by three projections and the Cockpit; a Rhai
+module can do none of the first three and would be a second reader of the plan.
 {% endraw %}

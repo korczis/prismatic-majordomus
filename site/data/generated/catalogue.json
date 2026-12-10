@@ -6490,7 +6490,7 @@
             "stdin": null,
             "exit": 0,
             "expected_exit": 0,
-            "output": "ID     STATUS   DONE  TITLE\nM000   PLANNED   0/2  Milestone M000\n\nactive milestone: M000\nnext ready issue: I0001 — Issue I0001",
+            "output": "<date>T04:32:32.893309Z  INFO repository found repository_root=<repo>\n<date>T04:32:32.893598Z  INFO share directory share=<home>/dev/prismatic-majordomus-wt/offload-050f6a1baf/share origin=\"MAJORDOMUS_SHARE\"\n<date>T04:32:33.003636Z  INFO scope origin=Repository path=\".ai/repo/scope.yaml\"\n<date>T04:32:33.222623Z  INFO index built objects=108 diagnostics=2 state=Ok\n<date>T04:32:33.225482Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"CLAUDE.md\"\n<date>T04:32:33.225677Z  WARN discovered by class 'readme' but out of the repository scope (undeclared); not read code=out_of_scope source_path=\"GEMINI.md\"\n<date>T04:32:33.858691Z  INFO registry built capabilities=349\nID     STATUS   DONE  TITLE\nM000   PLANNED   0/2  Milestone M000\n\nactive milestone: M000\nnext ready issue: I0001 — Issue I0001",
             "assertions": [
               {
                 "kind": "exit",
@@ -15854,6 +15854,15 @@
       },
       {
         "class": "mcp_tool",
+        "id": "majordomus_proceed_report",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
         "id": "majordomus_proceed_step",
         "use_cases": 0,
         "executable": 0,
@@ -16411,7 +16420,7 @@
         "policy": "advisory"
       }
     ],
-    "total": 378,
+    "total": 379,
     "covered": 149,
     "partial": 3,
     "gaps_required": 0

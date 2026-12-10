@@ -5,7 +5,7 @@
 
 The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.
 
-Stability: behaviorally_verified. Capabilities: 2.
+Stability: behaviorally_verified. Capabilities: 3.
 
 ## `proceed.plan` — What to proceed with, and why
 
@@ -30,6 +30,31 @@ The READY issues in the plan's hand-out order (the asked milestone first, then w
 | `local` | boolean | no | Compose in the process that answers and never ask the checkout's leaseholder: what a forwarded request says, so that it is never forwarded again. |
 
 Output: `ProceedDecision`.
+
+## `proceed.report` — Where a plan that proceeds stands, drawn for a terminal
+
+The progress of a plan that proceeds, read live and stated whole: a header (the repository, the moment, the trunk and its commit, this checkout's branch and commit, and the commit production serves with how many commits of the trunk it lacks, as the newest `served.show` observation says it); every milestone in the plan's order with DONE over its non-cancelled issues; every issue of the milestone in focus (the selection's, else the asked one, else the active one) with its status and its delivery stage as `plan.delivery` infers it (none, branch, pr_open, merged, released, deployed); the selection `proceed.plan` answers with its reason, its evidence had and needed, its scope, what the loop waits on (unread sources, READY issues held by another worker, unfinished issues by status) and the commands that take it; and every source — plan, board, mesh, each delivery source, production — read or not, an unread one said as unread with its reason and never as empty. `text` is the report drawn at `width` by `height` (80 by 24 when absent) without colour: no line wider, no more lines, every column allotted from the width so that a long id is cut rather than breaking the table; side by side from 140 columns. The command line draws the same model at the terminal's measured size (`--width`, `--height`, `COLUMNS`, `LINES`, then the device), with colour on a terminal unless `NO_COLOR` is set, and `--watch` redraws it in place. Writes nothing.
+
+| | |
+|---|---|
+| kind | query |
+| stability | behaviorally_verified |
+| MCP tool | `majordomus_proceed_report` |
+| HTTP | `GET /api/v1/proceed/report` |
+| CLI | `majordomus proceed report` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::proceed |
+| tags | proceed, plan, progress, terminal, loop |
+
+| input | type | required | description |
+|---|---|---|---|
+| `milestone` | string or null | no | The milestone whose READY issues come first in the decision, and whose issues are listed when nothing is selected; the active milestone when absent. |
+| `session` | string or null | no | The mesh session the decision is for, whose own claims are not held against it, as for `proceed.plan`. |
+| `width` | integer or null | no | The columns `text` is drawn in, 16 to 1000; 80 when absent. The command line passes the width of the terminal it measured. |
+| `height` | integer or null | no | The rows `text` is drawn in, 4 to 500; 24 when absent. |
+
+Output: `ProceedReport`.
 
 ## `proceed.step` — Proceed: the next step, as one work order
 

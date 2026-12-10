@@ -29,6 +29,7 @@ pub(crate) mod monitor;
 pub(crate) mod nav;
 pub(crate) mod pages;
 pub(crate) mod plan;
+pub(crate) mod proceed;
 pub(crate) mod reasoning;
 pub(crate) mod trains;
 pub(crate) mod view;
@@ -93,6 +94,7 @@ const PAGES_WITHOUT_AN_AREA: &[&str] = &[
     "/cockpit/monitor",
     "/cockpit/search",
     "/cockpit/activity",
+    "/cockpit/proceed",
 ];
 
 /// Every route the dispatcher answers without an identifier in the path, and the area each
@@ -251,6 +253,7 @@ impl Cockpit {
             "/cockpit/continuity" => pages::continuity(ctx),
             "/cockpit/intents" => intents::list(ctx),
             "/cockpit/plan" => plan::plan(ctx, query),
+            "/cockpit/proceed" => proceed::page(ctx, query),
             "/cockpit/worktrees" => pages::worktrees(ctx),
             "/cockpit/peers" => pages::peers(ctx),
             "/cockpit/integration" => pages::integration(ctx),
