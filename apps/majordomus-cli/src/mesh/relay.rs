@@ -827,8 +827,12 @@ impl Follower {
             return Round::Unknown;
         };
         let more = answer.more;
+        let last = answer.snapshot.as_ref().map_or(0, |s| s.last_sequence);
         mirror.apply(&self.origin, answer);
-        let ended = state.is_final() && !more;
+        // the origin reads the snapshot after the page: a run that ended between the two
+        // reads is answered final with a page that stops before its last event, and `more`
+        // false. It is over here only once the mirror holds the snapshot's last event.
+        let ended = state.is_final() && !more && mirror.cursor(id) >= last;
         Round::Applied { ended }
     }
 }
@@ -1495,6 +1499,65 @@ mod tests {
         assert!(
             matches!(unlinked.round(&p.viewer, &mirror, &p.run), Round::Retry(why) if why.contains("not linked"))
         );
+    }
+
+    /// A run that ends between the origin's read of its page and of its snapshot is answered
+    /// final with a page short of the last event: the follower asks again rather than ending
+    /// with a mirror that never shows the run complete.
+    #[test]
+    fn a_page_older_than_its_snapshot_does_not_end_the_follower() {
+        let p = pair();
+        let follower = Follower::new(RelayOrigin::of(p.origin.own_card()));
+        let mirror = Mirror::default();
+        p.store.publish(&p.run, EventPayload::Started);
+        p.store
+            .publish(&p.run, EventPayload::Completed { output: json!(1) });
+        let snapshot = p.store.get(&p.run).unwrap();
+        assert!(snapshot.state.is_final() && snapshot.last_sequence == 3);
+        let early: Vec<ExecutionEvent> = p.store.events(&p.run, 0, 2).unwrap().events[..2]
+            .iter()
+            .map(|e| (**e).clone())
+            .collect();
+        // the script is cleared below, so the origin it holds is not kept alive by its net
+        let (origin, run) = (Arc::clone(&p.origin), p.run.to_string());
+        let card = RelayOrigin::of(p.origin.own_card());
+        *p.net.script.lock().unwrap() = Some(Box::new(move |request: &Signed| {
+            let answer = RelayAnswer {
+                execution: run.clone(),
+                origin: card.clone(),
+                nonce: request.body["nonce"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+                ts: 0,
+                snapshot: Some(snapshot.clone()),
+                events: early.clone(),
+                last_sequence: 2,
+                more: false,
+                truncated: false,
+                dropped: None,
+                relays: 1,
+            };
+            let body = serde_json::to_value(answer).unwrap();
+            Ok(LinkReply::accepted(sign(
+                origin.identity(),
+                Domain::RelayAnswer,
+                body,
+            )))
+        }));
+        assert_eq!(
+            follower.round(&p.viewer, &mirror, &p.run),
+            Round::Applied { ended: false },
+            "final, but the mirror lacks the last event"
+        );
+        assert_eq!(mirror.cursor(&p.run), 2);
+        *p.net.script.lock().unwrap() = None;
+        assert_eq!(
+            follower.round(&p.viewer, &mirror, &p.run),
+            Round::Applied { ended: true },
+            "the next round brings it, and ends"
+        );
+        assert_eq!(mirror.cursor(&p.run), 3);
     }
 
     #[test]

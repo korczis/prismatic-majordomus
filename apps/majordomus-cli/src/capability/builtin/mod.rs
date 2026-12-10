@@ -351,6 +351,9 @@ mod tests {
                 // creates an issue's worktree and starts its run, through worktree.create and
                 // executions.start (I4003)
                 "devtask.implement",
+                // a page's confirmed Implement: one devtask.implement per admitted issue,
+                // local only (I4880)
+                "devtask.start",
                 // runs any executable capability, writers included (ADR 0126)
                 "executions.start",
                 // writes one new intent record, never a stage (ADR 0144)
