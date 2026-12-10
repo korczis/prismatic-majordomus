@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 243 | 189 | 0 | 54 |
+| http | 225 | 187 | 0 | 38 |
+| mcp | 221 | 184 | 0 | 37 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 703 | 574 | 0 | 129 |
 
 ## Capabilities
 
@@ -167,6 +167,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.review.withdraw` | mesh | command | — | waived | waived | waived | — |
 | `mesh.session.close` | mesh | command | — | waived | waived | waived | — |
 | `mesh.session.open` | mesh | command | — | waived | waived | waived | — |
+| `mesh.ssh` | mesh | query | — | waived | waived | waived | — |
+| `mesh.ssh.apply` | mesh | command | — | waived | — | — | — |
+| `mesh.ssh.enrol` | mesh | command | — | waived | — | — | — |
 | `mesh.state` | mesh | query | — | covered | covered | covered | `summary`, `full` |
 | `mesh.status` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.verify` | mesh | command | — | waived | waived | waived | — |

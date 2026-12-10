@@ -549,6 +549,93 @@ fn mesh_firewall_apply(
     Ok(crate::mesh::firewall::apply(firewall_report(ctx, &input)))
 }
 
+// ---------------------------------------------------------------- mesh.ssh
+
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.ssh` and `mesh.ssh.apply`.
+pub struct SshInput {
+    /// Fetch the trunk from origin first, updating its remote-tracking branch, so what is
+    /// read is what the forge holds.
+    #[serde(default)]
+    pub fetch: bool,
+    /// A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root: Option<String>,
+}
+
+impl BenchmarkCases for SshInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "staged",
+            SshInput {
+                fetch: false,
+                root: Some("tmp/ssh-home".into()),
+            },
+        )]
+    }
+}
+
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.ssh.enrol`.
+pub struct SshEnrolInput {
+    /// The name this machine is dialled by; omitted, its tailnet name, else its host name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The public key file to grant; omitted, the first default key under `~/.ssh`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+}
+
+impl BenchmarkCases for SshEnrolInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new("defaults", SshEnrolInput::default())]
+    }
+}
+
+/// The home whose `.ssh` a `mesh.ssh` call reads or writes: the input's stand-in, else
+/// `$HOME`.
+fn ssh_home(root: Option<&str>) -> Result<std::path::PathBuf, CapabilityError> {
+    root.map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(std::path::PathBuf::from))
+        .ok_or_else(|| CapabilityError::Refused("no HOME: no ~/.ssh to read".into()))
+}
+
+fn mesh_ssh_run(
+    ctx: &Context,
+    input: SshInput,
+    apply: bool,
+) -> Result<crate::mesh::ssh::SshReport, CapabilityError> {
+    let home = ssh_home(input.root.as_deref())?;
+    let root = std::path::Path::new(&ctx.index.repository.root);
+    Ok(crate::mesh::ssh::run(root, &home, input.fetch, apply))
+}
+
+fn mesh_ssh(
+    ctx: &Context,
+    input: SshInput,
+) -> Result<crate::mesh::ssh::SshReport, CapabilityError> {
+    mesh_ssh_run(ctx, input, false)
+}
+
+fn mesh_ssh_apply(
+    ctx: &Context,
+    input: SshInput,
+) -> Result<crate::mesh::ssh::SshReport, CapabilityError> {
+    mesh_ssh_run(ctx, input, true)
+}
+
+fn mesh_ssh_enrol(
+    ctx: &Context,
+    input: SshEnrolInput,
+) -> Result<crate::mesh::ssh::SshEnrolment, CapabilityError> {
+    let home = ssh_home(None)?;
+    let root = std::path::Path::new(&ctx.index.repository.root);
+    let facts = crate::mesh::ssh::gather(&home, input.name, input.key.map(Into::into));
+    Ok(crate::mesh::ssh::enrol(root, &facts))
+}
+
 /// Put the declaration's trust in force on a running cooperation runtime, ending the links of
 /// every key it no longer trusts (I2134). The server calls this with each new generation of the
 /// repository it reads, so a key withdrawn from `trust.allow` and committed loses its links
@@ -2276,6 +2363,62 @@ pub fn module() -> ModuleDescriptor {
                 handler: mesh_firewall_apply,
             },
             capability! {
+                id: "mesh.ssh",
+                title: "SSH between the mesh's machines, from the repository",
+                description: "The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing.",
+                input: SshInput,
+                output: crate::mesh::ssh::SshReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_mesh_ssh"),
+                    http: get("/api/v1/mesh/ssh"),
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "ssh".into()] }),
+                },
+                tags: ["mesh", "ssh", "diagnostics"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
+                handler: mesh_ssh,
+            }
+            // this machine's home, not the repository's: a loopback caller only (ADR 0220)
+            .reads_only_locally(),
+            capability! {
+                id: "mesh.ssh.apply",
+                kind: CapabilityKind::Command,
+                title: "Put the repository's SSH access in force on this machine",
+                description: "Write what mesh.ssh plans into this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts replaced (or added), config.d/majordomus-mesh rewritten, and one Include line at the top of config; every line outside the managed blocks stays as it was, a file keeps its mode (a new one is 0600), and a block opened and never closed is refused rather than guessed at. The hub's hourly update runs it with `fetch` after its own step, so a key merged to the trunk reaches every node within the hour. Offered on the command line alone: it writes the files that decide who logs in here.",
+                input: SshInput,
+                output: crate::mesh::ssh::SshReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "ssh".into(), "apply".into()] }),
+                },
+                tags: ["mesh", "ssh"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_ssh_apply,
+            },
+            capability! {
+                id: "mesh.ssh.enrol",
+                kind: CapabilityKind::Command,
+                title: "Declare this machine's SSH access in the repository",
+                description: "Write this machine's host file — the name it is dialled by (its tailnet name unless given), its tailnet address, its other private addresses, its login, its mesh node id and its host public keys from /etc/ssh — and its operator public key (given, or the first default key under ~/.ssh) under .ai/repo/mesh/ssh, each checked as the trunk would read it before it is written; a key already declared under another label is not declared twice. Nothing is granted until the files are committed and merged. Offered on the command line alone: it reads this machine's host keys and writes the working tree.",
+                input: SshEnrolInput,
+                output: crate::mesh::ssh::SshEnrolment,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "ssh".into(), "enrol".into()] }),
+                },
+                tags: ["mesh", "ssh", "trust"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_ssh_enrol,
+            }
+            .writes_repository(),
+            capability! {
                 id: "mesh.hub",
                 title: "The hub as a service of this host",
                 description: "Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.",
@@ -2699,6 +2842,10 @@ mod tests {
             ),
             // the one command served nowhere over HTTP: it runs a privileged host tool
             ("mesh.firewall.apply", None, ""),
+            ("mesh.ssh", Some("majordomus_mesh_ssh"), "/api/v1/mesh/ssh"),
+            // SSH access is written on the command line alone: it decides who logs in here
+            ("mesh.ssh.apply", None, ""),
+            ("mesh.ssh.enrol", None, ""),
             ("mesh.hub", Some("majordomus_mesh_hub"), "/api/v1/mesh/hub"),
             // the hub's service is installed, removed and updated on the command line alone
             ("mesh.hub.install", None, ""),
@@ -2842,6 +2989,7 @@ mod tests {
             "mesh.build_cache.key",
             "mesh.who",
             "mesh.firewall",
+            "mesh.ssh",
             "mesh.hub",
             "mesh.cooperation",
             "mesh.peers",
@@ -2877,6 +3025,8 @@ mod tests {
                             "mesh.hub.install",
                             "mesh.hub.uninstall",
                             "mesh.hub.update",
+                            "mesh.ssh.apply",
+                            "mesh.ssh.enrol",
                         ]
                         .contains(&c.id.as_str()),
                         "{}: a command without an HTTP route must run a host or caller command",
@@ -2884,11 +3034,12 @@ mod tests {
                     ),
                 }
             }
-            // one tracked file is written, by one capability: the declaration's trust list,
-            // by `mesh.enrol` (ADR 0137); nothing the mesh hears ever writes the repository
+            // tracked files are written by enrolment alone: the declaration's trust list by
+            // `mesh.enrol` (ADR 0137), the SSH host and key files by `mesh.ssh.enrol` (I5130);
+            // nothing the mesh hears ever writes the repository
             assert_eq!(
                 c.execution.effect == crate::capability::model::Effect::RepositoryMutation,
-                c.id.as_str() == "mesh.enrol",
+                ["mesh.enrol", "mesh.ssh.enrol"].contains(&c.id.as_str()),
                 "{}: only enrolment writes a tracked file",
                 c.id
             );

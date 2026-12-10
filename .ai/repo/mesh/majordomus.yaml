@@ -84,6 +84,10 @@ rendezvous:
     - http://100.108.237.68:8791
     # rpi4, the owner's Raspberry Pi 4 (9bf817d5): tailnet (its LAN address is a DHCP lease)
     - http://100.122.140.61:8791
+    # imac-4, the owner's iMac (aaba18ea): LAN, tailnet (its tailnet name since 2026-12; without
+    # it `mesh hub install` refused the iMac and its hourly update unit was missing, I5130)
+    - http://192.168.100.50:8791
+    - http://100.122.86.48:8791
     # the hosted hub (Gigalixir prismatic-majordomus, ADR 0220): public, https only
     - https://prismatic-majordomus.gigalixirapp.com
   interval_seconds: 30

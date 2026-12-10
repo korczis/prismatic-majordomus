@@ -66,6 +66,7 @@ pub mod registry;
 pub mod rendezvous;
 pub mod repository;
 pub mod root;
+pub(crate) mod ssh;
 pub mod state;
 pub mod tailscale;
 pub mod trust;

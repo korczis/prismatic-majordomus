@@ -1,6 +1,6 @@
 +++
 title = "Sessions on several machines work one repository without colliding"
-description = "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network."
+description = "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network. SSH between the machines is declared once in the repository: push a public key or a node's host file to the trunk and every node puts it in force within the hour."
 weight = 45
 [extra]
 id = "mesh"
@@ -32,6 +32,17 @@ declared expiry, its claims stop excluding, and when it comes back it reconnects
 runtime. `majordomus mesh peers`, `mesh state`, `mesh verify`, `/api/v1/mesh/*`, the MCP
 tools and the Cockpit's Mesh page show machines, runtimes, sessions, claims, links and why
 anything was refused.
+
+## SSH between the machines, from the repository
+
+The people and tools that operate the mesh reach a machine with `ssh`. The keys that may log
+in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and each node's names, addresses and host
+keys (`.ai/repo/mesh/ssh/hosts/*.yaml`) live in the repository. `majordomus mesh ssh` reads
+them from the trunk alone and says whether this machine's `~/.ssh` holds them; `mesh ssh
+apply` writes managed blocks of `authorized_keys` and `known_hosts`, a generated client
+configuration and its `Include`, and touches nothing else. The hub's hourly update runs it,
+so pushing a public key is all it takes; `mesh ssh enrol` declares a new machine. The Mesh
+screen draws the keys and nodes as a graph and a matrix you can drill into.
 
 ## Which situation is yours?
 

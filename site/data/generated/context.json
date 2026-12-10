@@ -938,6 +938,31 @@
         "site/templates/domains-section.html",
         "site/templates/partials/domain-map.html"
       ]
+    },
+    {
+      "id": "ai.repo.mesh.ssh",
+      "path": ".ai/repo/mesh/ssh/README.md",
+      "dir": ".ai/repo/mesh/ssh",
+      "depth": 3,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 110,
+      "status": "active",
+      "title": "Mesh SSH access",
+      "description": "The public keys that may log in to every node of the mesh and the nodes with their names, addresses and host keys; the trunk's copy is put in force on every node by `majordomus mesh ssh apply`, which the hub's hourly update runs.",
+      "children_require_contract": false,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": [
+        "apps/majordomus-cli/src/mesh/ssh.rs",
+        "docs/MESH.md"
+      ]
     }
   ],
   "directories": [
@@ -1719,6 +1744,60 @@
         "paths": [],
         "sha256": "3ea03425dbff0a9670bbfb37f8f7763e005037152f7519469ccbe17b5bfc9f32"
       }
+    },
+    {
+      "dir": ".ai/repo/mesh/ssh",
+      "document": "ai.repo.mesh.ssh",
+      "requires_contract": false,
+      "governed_by": ".ai/repo/mesh/ssh/README.md",
+      "depth": 3,
+      "name": "ssh",
+      "contract": {
+        "index": 40,
+        "id": "ai.repo.mesh.ssh",
+        "path": ".ai/repo/mesh/ssh/README.md",
+        "dir": ".ai/repo/mesh/ssh",
+        "depth": 3,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 110,
+        "status": "active",
+        "title": "Mesh SSH access",
+        "description": "The public keys that may log in to every node of the mesh and the nodes with their names, addresses and host keys; the trunk's copy is put in force on every node by `majordomus mesh ssh apply`, which the hub's hourly update runs.",
+        "children_require_contract": false,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [
+          "apps/majordomus-cli/src/mesh/ssh.rs",
+          "docs/MESH.md"
+        ],
+        "paths": [],
+        "sha256": "7562905fdca6a488aa8501e0d01919b80a1d56626ad0cea3640f9dfd6be4c66d"
+      }
+    },
+    {
+      "dir": ".ai/repo/mesh/ssh/hosts",
+      "document": null,
+      "requires_contract": false,
+      "governed_by": ".ai/repo/mesh/ssh/README.md",
+      "depth": 4,
+      "name": "hosts",
+      "contract": null
+    },
+    {
+      "dir": ".ai/repo/mesh/ssh/keys",
+      "document": null,
+      "requires_contract": false,
+      "governed_by": ".ai/repo/mesh/ssh/README.md",
+      "depth": 4,
+      "name": "keys",
+      "contract": null
     },
     {
       "dir": ".ai/repo/observatory",
@@ -2642,8 +2721,8 @@
     }
   ],
   "counts": {
-    "directories": 76,
-    "documented": 39,
-    "exempt": 37
+    "directories": 79,
+    "documented": 40,
+    "exempt": 39
   }
 }

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "090f36aacb82ed3e2cb77dc954cff5d8a0a1c88bf3aa08b344d0d2fa594c47ec",
+  "fingerprint": "d19be935b70d71fe6b7c0b952c6a89f8379e56acbc080d3a365f649bb56e1fea",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1160,9 +1160,9 @@
         "claims": 41,
         "tested": 40,
         "use_cases": 6,
-        "rules": 13,
-        "enforced_rules": 11,
-        "capabilities": 97,
+        "rules": 14,
+        "enforced_rules": 12,
+        "capabilities": 100,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 160,
+        "capabilities": 163,
         "moments": 38
       },
       "evidence": {
@@ -5559,7 +5559,7 @@
       "title": "Sessions on several machines work one repository without colliding",
       "short_title": "Mesh",
       "headline": "Majordomus runtimes of one repository — on one machine or several — discover each other, link through a signed handshake, and share sessions, claims, handovers and reviews through one replicated journal that survives disconnects, crashes and partitions.",
-      "summary": "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network.",
+      "summary": "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network. SSH between the machines is declared once in the repository: push a public key or a node's host file to the trunk and every node puts it in force within the hour.",
       "status": "stable",
       "weight": 45,
       "featured": true,
@@ -5577,7 +5577,8 @@
       ],
       "rules": [
         "project.mesh-is-observation-not-authority",
-        "project.mesh-cooperation-is-authenticated"
+        "project.mesh-cooperation-is-authenticated",
+        "project.mesh-ssh-access-is-declared-once"
       ],
       "docs": [
         "docs/MESH.md"
@@ -5894,6 +5895,29 @@
               "route": "POST /api/v1/mesh/sessions"
             },
             {
+              "id": "mesh.ssh",
+              "title": "SSH between the mesh's machines, from the repository",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_ssh",
+              "route": "GET /api/v1/mesh/ssh",
+              "cli": "majordomus mesh ssh"
+            },
+            {
+              "id": "mesh.ssh.apply",
+              "title": "Put the repository's SSH access in force on this machine",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh apply"
+            },
+            {
+              "id": "mesh.ssh.enrol",
+              "title": "Declare this machine's SSH access in the repository",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh enrol"
+            },
+            {
               "id": "mesh.state",
               "title": "The state every linked runtime converges on",
               "kind": "query",
@@ -5953,6 +5977,14 @@
           "class": "blocking",
           "enforced": true,
           "path": ".ai/repo/rules/project/mesh-cooperation-is-authenticated.v2.md"
+        },
+        {
+          "id": "project.mesh-ssh-access-is-declared-once",
+          "identity": "project.mesh-ssh-access-is-declared-once@1",
+          "title": "SSH between the mesh's machines is declared once in the repository and applied from the trunk alone",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/mesh-ssh-access-is-declared-once.v1.md"
         }
       ],
       "doc_refs": [
@@ -6046,15 +6078,15 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 37,
-        "mcp_tools": 29,
+        "capabilities": 40,
+        "mcp_tools": 30,
         "mcp_resources": 2,
-        "http_routes": 31,
-        "cli_paths": 14,
+        "http_routes": 32,
+        "cli_paths": 17,
         "commands": 0,
         "objects": 1,
-        "rules": 2,
-        "enforced_rules": 2,
+        "rules": 3,
+        "enforced_rules": 3,
         "docs": 1,
         "adrs": 2,
         "claims": 9,
@@ -8150,7 +8182,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 195
+          "objects": 196
         }
       ],
       "rule_refs": [
@@ -8526,11 +8558,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 197,
+        "mcp_resources": 198,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 195,
+        "objects": 196,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -10043,6 +10075,29 @@
               "route": "POST /api/v1/mesh/sessions"
             },
             {
+              "id": "mesh.ssh",
+              "title": "SSH between the mesh's machines, from the repository",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_ssh",
+              "route": "GET /api/v1/mesh/ssh",
+              "cli": "majordomus mesh ssh"
+            },
+            {
+              "id": "mesh.ssh.apply",
+              "title": "Put the repository's SSH access in force on this machine",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh apply"
+            },
+            {
+              "id": "mesh.ssh.enrol",
+              "title": "Declare this machine's SSH access in the repository",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh enrol"
+            },
+            {
               "id": "mesh.state",
               "title": "The state every linked runtime converges on",
               "kind": "query",
@@ -10636,11 +10691,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 77,
-        "mcp_tools": 65,
+        "capabilities": 80,
+        "mcp_tools": 66,
         "mcp_resources": 9,
-        "http_routes": 69,
-        "cli_paths": 30,
+        "http_routes": 70,
+        "cli_paths": 33,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -11370,6 +11425,29 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_session_open",
               "route": "POST /api/v1/mesh/sessions"
+            },
+            {
+              "id": "mesh.ssh",
+              "title": "SSH between the mesh's machines, from the repository",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_ssh",
+              "route": "GET /api/v1/mesh/ssh",
+              "cli": "majordomus mesh ssh"
+            },
+            {
+              "id": "mesh.ssh.apply",
+              "title": "Put the repository's SSH access in force on this machine",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh apply"
+            },
+            {
+              "id": "mesh.ssh.enrol",
+              "title": "Declare this machine's SSH access in the repository",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh ssh enrol"
             },
             {
               "id": "mesh.state",
@@ -12179,11 +12257,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 119,
-        "mcp_tools": 104,
+        "capabilities": 122,
+        "mcp_tools": 105,
         "mcp_resources": 18,
-        "http_routes": 110,
-        "cli_paths": 54,
+        "http_routes": 111,
+        "cli_paths": 57,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13807,7 +13885,7 @@
         },
         {
           "name": "issue",
-          "objects": 1470
+          "objects": 1471
         },
         {
           "name": "intent",
@@ -14017,11 +14095,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1699,
+        "mcp_resources": 1700,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1696,
+        "objects": 1697,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14258,7 +14336,7 @@
       "kind_refs": [
         {
           "name": "context",
-          "objects": 39
+          "objects": 40
         },
         {
           "name": "scope",
@@ -14551,11 +14629,11 @@
       "counts": {
         "capabilities": 9,
         "mcp_tools": 9,
-        "mcp_resources": 45,
+        "mcp_resources": 46,
         "http_routes": 9,
         "cli_paths": 6,
         "commands": 1,
-        "objects": 41,
+        "objects": 42,
         "rules": 6,
         "enforced_rules": 5,
         "docs": 2,
@@ -17916,7 +17994,7 @@
       },
       {
         "id": "context",
-        "title": "context (39)",
+        "title": "context (40)",
         "features": [
           "context"
         ]
@@ -17979,7 +18057,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1470)",
+        "title": "issue (1471)",
         "features": [
           "planning"
         ]
@@ -18042,7 +18120,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (195)",
+        "title": "rule (196)",
         "features": [
           "doctrine"
         ]
@@ -18703,6 +18781,14 @@
       "path": ".ai/repo/rules/project/mesh-is-observation-not-authority.v1.md"
     },
     {
+      "id": "project.mesh-ssh-access-is-declared-once",
+      "identity": "project.mesh-ssh-access-is-declared-once@1",
+      "title": "SSH between the mesh's machines is declared once in the repository and applied from the trunk alone",
+      "class": "blocking",
+      "enforced": true,
+      "path": ".ai/repo/rules/project/mesh-ssh-access-is-declared-once.v1.md"
+    },
+    {
       "id": "project.native-cli-documented",
       "identity": "project.native-cli-documented@1",
       "title": "A native command line command exists only with its documentation and its executable examples",
@@ -19039,17 +19125,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4364,
-    "builtin": 240,
-    "declarative": 4124,
+    "capabilities": 4371,
+    "builtin": 243,
+    "declarative": 4128,
     "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4182,
-    "http_routes": 224,
-    "cli_commands": 236,
+    "mcp_tools": 221,
+    "mcp_resources": 4186,
+    "http_routes": 225,
+    "cli_commands": 239,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4124,
+    "objects": 4128,
     "by_kind": {
       "adr": 175,
       "application": 5,
@@ -19057,7 +19143,7 @@
       "audience": 8,
       "claim": 252,
       "command": 32,
-      "context": 39,
+      "context": 40,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
@@ -19068,7 +19154,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
+      "issue": 1471,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -19077,12 +19163,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },

@@ -40,6 +40,7 @@ $ARGUMENTS
 | `mesh.review.withdraw` | Withdraw a review request | `majordomus_mesh_review_withdraw` | — | changes |
 | `mesh.session.close` | Close a session on the mesh | `majordomus_mesh_session_close` | — | changes |
 | `mesh.session.open` | Open or update a session on the mesh | `majordomus_mesh_session_open` | — | changes |
+| `mesh.ssh` | SSH between the mesh's machines, from the repository | `majordomus_mesh_ssh` | `majordomus mesh ssh` | reads |
 | `mesh.state` | The state every linked runtime converges on | `majordomus_mesh_state` | — | reads |
 | `mesh.status` | The mesh, at a glance | `majordomus_mesh` | — | reads |
 | `mesh.verify` | Prove cooperation now | `majordomus_mesh_verify` | — | changes |

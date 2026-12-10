@@ -1135,6 +1135,8 @@ pub enum MeshCommand {
     Firewall(MeshFirewallArgs),
     /// The hub as a service of this host: its units, its manager, its answer, its versions and its update; `install`, `uninstall` and `update` change it
     Hub(MeshHubArgs),
+    /// SSH between the mesh's machines, declared under .ai/repo/mesh/ssh on the trunk: what it implies for this machine's ~/.ssh and whether it is in force; `apply` writes it, `enrol` declares this machine
+    Ssh(MeshSshArgs),
     /// Every machine and runtime this checkout's server cooperates with, each link's state, and the active sessions; --full for every session and claim
     Peers(MeshViewArgs),
     /// One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here
@@ -1439,6 +1441,122 @@ pub struct MeshFirewallApplyArgs {
     #[arg(long)]
     /// The port this checkout's server listens on beyond loopback, when it does
     pub port: Option<u16>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `mesh ssh`: the keys and nodes the trunk declares under `.ai/repo/mesh/ssh`, what they
+/// imply for this machine's `~/.ssh` (a managed block in `authorized_keys` and in
+/// `known_hosts`, a generated `config.d/majordomus-mesh` and its `Include`), and whether it is
+/// in force; exit 10 on drift or a refused file (I5130). `apply` writes it, `enrol` writes
+/// this machine's host file and key into the working tree for a commit.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshSshArgs, MeshSshCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "--fetch"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// let ssh: MeshSshArgs = ssh;
+/// assert!(ssh.fetch && ssh.command.is_none());
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "apply", "--root", "h"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// assert!(matches!(ssh.command, Some(MeshSshCommand::Apply(ref a)) if a.root.as_deref() == Some("h")));
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "enrol", "--name", "n"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// assert!(matches!(ssh.command, Some(MeshSshCommand::Enrol(ref e)) if e.name.as_deref() == Some("n")));
+/// ```
+pub struct MeshSshArgs {
+    #[command(subcommand)]
+    /// `apply`, `enrol`, or nothing for the plan.
+    pub command: Option<MeshSshCommand>,
+    #[arg(long)]
+    /// Fetch the trunk from origin first, so what is read is what the forge holds
+    pub fetch: bool,
+    #[arg(long)]
+    /// A directory that stands for the home whose `.ssh` is compared
+    pub root: Option<String>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Subcommand)]
+/// The `mesh ssh` subcommands; both are offered on the command line alone, because each
+/// writes files (the home's `.ssh`, or the working tree).
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshSshCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "apply", "--fetch"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// assert!(matches!(ssh.command, Some(MeshSshCommand::Apply(ref a)) if a.fetch));
+/// assert!(Cli::try_parse_from(["majordomus", "mesh", "ssh", "remove"]).is_err());
+/// ```
+pub enum MeshSshCommand {
+    /// Write what the trunk implies into this machine's ~/.ssh, touching nothing outside the managed blocks; exits 10 when a file is refused or could not be written
+    Apply(MeshSshApplyArgs),
+    /// Write this machine's host file (names, addresses, host keys) and its public key under .ai/repo/mesh/ssh for a commit; a merge grants it on every node
+    Enrol(MeshSshEnrolArgs),
+}
+
+#[derive(Debug, Args)]
+/// `mesh ssh apply`: the plan's arguments, because it writes the plan.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshSshApplyArgs, MeshSshCommand};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "apply"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// let Some(MeshSshCommand::Apply(apply)) = ssh.command else { panic!("expected `apply`") };
+/// let apply: MeshSshApplyArgs = apply;
+/// assert!(!apply.fetch && apply.root.is_none());
+/// ```
+pub struct MeshSshApplyArgs {
+    #[arg(long)]
+    /// Fetch the trunk from origin first, so what is applied is what the forge holds
+    pub fetch: bool,
+    #[arg(long)]
+    /// A directory that stands for the home whose `.ssh` is written
+    pub root: Option<String>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `mesh ssh enrol`: the name this machine is dialled by and the public key it grants,
+/// each found when not given (the tailnet's name, `~/.ssh/id_ed25519.pub`).
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshSshCommand, MeshSshEnrolArgs};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "ssh", "enrol", "--key", "k.pub"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Ssh(ssh) = mesh.command else { panic!("expected `ssh`") };
+/// let Some(MeshSshCommand::Enrol(enrol)) = ssh.command else { panic!("expected `enrol`") };
+/// let enrol: MeshSshEnrolArgs = enrol;
+/// assert_eq!(enrol.key.as_deref(), Some("k.pub"));
+/// ```
+pub struct MeshSshEnrolArgs {
+    #[arg(long)]
+    /// The name this machine is dialled by; default its tailnet name, else its host name
+    pub name: Option<String>,
+    #[arg(long)]
+    /// The public key to grant; default the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub, id_rsa.pub
+    pub key: Option<String>,
     #[command(flatten)]
     /// Where the repository is and how to answer.
     pub query: MeshQueryArgs,
@@ -8825,6 +8943,39 @@ pub const EXAMPLES: &[CommandExamples] = &[
             title: "Admit the mesh through the host firewall, as root",
             description: "Runs the commands `mesh firewall` renders — one allow per rule and source network on ufw or nftables, the executable admitted on the macOS application firewall — and asks the firewall again, so the verdict is its own. It refuses, running nothing, without root or without a backend, and exits 10, as here, where nothing is declared and the example does not run as root.",
             argv: &["mesh", "firewall", "apply"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh ssh",
+        examples: &[ExampleDoc {
+            id: "mesh-ssh",
+            title: "The SSH access the trunk declares, and whether it is in force on this machine",
+            description: "Reads `.ai/repo/mesh/ssh` from the trunk — the keys that may log in to every node and the nodes with their names, addresses and host keys — checks each file, and compares what they imply with this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts, config.d/majordomus-mesh and its Include. Files of the working tree that differ from the trunk are pending: a merge grants them. Here the repository declares no access, so nothing is managed, the verdict says so and the next step names `mesh ssh enrol`; drift or a refused file exits 10.",
+            argv: &["mesh", "ssh", "--root", "ssh-home"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["verdict", "next"]),
+        }],
+    },
+    CommandExamples {
+        command: "mesh ssh apply",
+        examples: &[ExampleDoc {
+            id: "mesh-ssh-apply",
+            title: "Put the trunk's SSH access in force in a home",
+            description: "Writes what `mesh ssh` plans: the managed blocks replaced or added, the generated configuration rewritten and its Include put at the top of config, nothing outside the blocks touched. The hub's hourly update runs it with `--fetch`, so a merged key reaches every node within the hour. Here, against a stand-in home and a repository that declares nothing, nothing is written.",
+            argv: &["mesh", "ssh", "apply", "--root", "ssh-home"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["verdict"]),
+        }],
+    },
+    CommandExamples {
+        command: "mesh ssh enrol",
+        examples: &[ExampleDoc {
+            id: "mesh-ssh-enrol",
+            title: "Declare this machine's SSH access for a commit",
+            description: "Writes this machine's host file — its tailnet name and address, its other private addresses, its login and its host keys — and its public key under `.ai/repo/mesh/ssh`, each checked as the trunk would read it first. Here the name given is not a plain host name, so it is refused before anything is written and the command exits 10.",
+            argv: &["mesh", "ssh", "enrol", "--name", "not plain"],
             setup: &[],
             expect: Expect::ExitCode(10),
         }],

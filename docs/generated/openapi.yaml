@@ -8860,6 +8860,79 @@ paths:
       x-majordomus-effect: process_state
       x-majordomus-mcp:
         tool: majordomus_mesh_session_close
+  "/api/v1/mesh/ssh":
+    get:
+      operationId: mesh.ssh
+      summary: "SSH between the mesh's machines, from the repository"
+      description: "The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing."
+      tags:
+        - mesh
+      parameters:
+        - name: fetch
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: "Fetch the trunk from origin first, updating its remote-tracking branch, so what is\nread is what the forge holds."
+          examples:
+            staged:
+              value: false
+        - name: root
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`."
+          examples:
+            staged:
+              value: tmp/ssh-home
+      responses:
+        "200":
+          description: "SSH between the mesh's machines, from the repository: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/SshReport"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: mesh.ssh
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::mesh
+      x-majordomus-benchmark:
+        policy: waived
+        reason: external_dependency
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_mesh_ssh
+      x-majordomus-cli: mesh ssh
   "/api/v1/mesh/state":
     get:
       operationId: mesh.state
@@ -47051,6 +47124,190 @@ components:
           const: canonical
           description: "This executable's own canonical digest, computed rather than read."
       description: "Which store a recorded identity was read from, kept beside the value.\n\nThe point is not to choose between `mj_git_repo_id` and `mj_repository_id`, or between\n`worktree:` and `worktree_id:`. It is to stop pretending they are one value. A reader\nthat knows a string is the *local* spelling can compare it with other local spellings\nand can refuse to compare it with a shared one, which is precisely the comparison that\nproduced \"these two records are about different repositories\" for records of the same\nrepository written four minutes apart.\n\n```\nuse majordomus_cli::session::Spelling;\n// the two halves are different answers to one question, and are never compared\nassert_ne!(Spelling::Local, Spelling::Shared);\nassert_eq!(Spelling::Canonical.as_str(), \"canonical\");\n```"
+    SshFile:
+      type: object
+      properties:
+        role:
+          type: string
+          description: "`authorized_keys`, `known_hosts`, `config` (the Include line) or `config.d`."
+        path:
+          type: string
+          description: The file.
+        state:
+          type: string
+          description: "`current`, `drifted` or `missing`; after an apply, `written` or `failed: <why>`."
+        lines:
+          type: integer
+          format: uint
+          minimum: 0
+          description: How many lines the managed part holds.
+      required:
+        - role
+        - path
+        - state
+        - lines
+      description: "One file of `~/.ssh` and how it stands against what the repository implies."
+    SshHost:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "The name it is dialled by: its tailnet name."
+        aliases:
+          type: array
+          items:
+            type: string
+          description: Further names that reach it.
+        node:
+          type:
+            - string
+            - "null"
+          description: "Its mesh node id, when the file names it."
+        address:
+          type: string
+          description: The address it is dialled at.
+        addresses:
+          type: array
+          items:
+            type: string
+          description: "Its other addresses, each trusted with the same host keys."
+        user:
+          type:
+            - string
+            - "null"
+          description: "The login, when the file names one."
+        port:
+          type: integer
+          format: uint16
+          minimum: 0
+          maximum: 65535
+          description: "The port, 22 when the file names none."
+        host_keys:
+          type: array
+          items:
+            type: string
+          description: "Each host key's type and fingerprint."
+        path:
+          type: string
+          description: "The file, repository-relative."
+        this_machine:
+          type: boolean
+          description: "Whether one of its addresses is this machine's."
+      required:
+        - name
+        - aliases
+        - address
+        - addresses
+        - port
+        - host_keys
+        - path
+        - this_machine
+      description: One declared node.
+    SshKey:
+      type: object
+      properties:
+        label:
+          type: string
+          description: "The file's stem: who or what the key is."
+        path:
+          type: string
+          description: "The file, repository-relative."
+        kind:
+          type: string
+          description: "The key's type, e.g. `ssh-ed25519`."
+        fingerprint:
+          type: string
+          description: "`SHA256:` and the unpadded base64 digest of the key, as `ssh-keygen -l` prints it."
+      required:
+        - label
+        - path
+        - kind
+        - fingerprint
+      description: One declared key that may log in to every node.
+    SshReport:
+      type: object
+      properties:
+        mode:
+          type: string
+          description: "`plan` or `apply`."
+        source:
+          anyOf:
+            - "$ref": "#/components/schemas/SshSource"
+            - type: "null"
+          description: "The tree read, when the repository has a trunk to read."
+        declared:
+          type: boolean
+          description: Whether the trunk declares SSH access at all; without it nothing is managed.
+        keys:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshKey"
+          description: The keys that may log in to every node.
+        hosts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshHost"
+          description: The nodes.
+        identity_files:
+          type: array
+          items:
+            type: string
+          description: "This machine's private keys whose public half is declared: what the generated\nconfiguration logs in with."
+        pending:
+          type: array
+          items:
+            type: string
+          description: "Files of the working tree that differ from the trunk: what a commit and a merge\nwould grant or revoke."
+        refused:
+          type: array
+          items:
+            type: string
+          description: "Declared files that were not admitted, each with why."
+        files:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshFile"
+          description: "This machine's files."
+        verdict:
+          type: string
+          description: One line for the whole answer.
+        next:
+          type: string
+          description: The command or step that moves it on.
+        ok:
+          type: boolean
+          description: "Nothing refused, and every file as the repository implies."
+      required:
+        - mode
+        - declared
+        - keys
+        - hosts
+        - identity_files
+        - pending
+        - refused
+        - files
+        - verdict
+        - next
+        - ok
+      description: "The answer of `mesh ssh`, `mesh ssh apply` and the hub's update step."
+    SshSource:
+      type: object
+      properties:
+        reference:
+          type: string
+          description: "The reference read: the trunk's remote-tracking branch when there is one, else the\nlocal trunk."
+        commit:
+          type: string
+          description: The commit it named.
+        fetched:
+          type:
+            - string
+            - "null"
+          description: "What a `--fetch` said, when one ran."
+      required:
+        - reference
+        - commit
+      description: Which tree was read.
     Stability:
       oneOf:
         - type: string

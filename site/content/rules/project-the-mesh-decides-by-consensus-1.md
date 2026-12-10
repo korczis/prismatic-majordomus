@@ -1,7 +1,7 @@
 +++
 title = "The mesh carries out the owner's order and decides by consensus, never by asking the owner again"
 description = "The mesh carries out the owner's order and decides by consensus, never by asking the owner again"
-weight = 175
+weight = 176
 [extra]
 kind = "rule"
 slug = "project-the-mesh-decides-by-consensus-1"

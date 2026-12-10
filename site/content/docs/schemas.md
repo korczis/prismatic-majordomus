@@ -512,6 +512,36 @@ distribution package without applying it.
 
 ---
 
+## `.ai/repo/mesh/ssh/` — SSH access between the mesh's machines
+
+One file per key and one per node (I5130, rule `project.mesh-ssh-access-is-declared-once`).
+Read from the trunk by `mesh::ssh`; the working tree's difference is reported as pending.
+
+`keys/<label>.pub`: exactly one OpenSSH public key line (`<type> <base64> [comment]`) with no
+options; the type is one of `ssh-ed25519`, `sk-ssh-ed25519@openssh.com`,
+`ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521`,
+`sk-ecdsa-sha2-nistp256@openssh.com`, `ssh-rsa`, and the body must decode to that type.
+Lines starting with `#` are comments. The label is the file's stem.
+
+`hosts/<name>.yaml`, schema `mesh-ssh-host/v1` (unknown keys are refused):
+
+```yaml
+schema: mesh-ssh-host/v1
+name: imac-4                 # required; the file's stem; the first Host pattern
+aliases: [imac]              # further names
+node: "aaba18ea"             # the mesh node id, informative
+address: "100.122.86.48"     # required; HostName
+addresses: ["192.168.100.50"]  # further addresses known_hosts lists with the same keys
+user: korczis                # User
+port: 22                     # Port, default 22
+host_keys:                   # required, at least one: "<type> <base64>"
+  - "ssh-ed25519 AAAAC3Nza..."
+```
+
+Names, aliases and addresses are `[A-Za-z0-9._:-]+`; a login is `[A-Za-z0-9._-]+`.
+
+---
+
 ## `.ai/repo/project/project.yaml`
 
 The canonical project model's root. Present only in a repository that plans through

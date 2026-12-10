@@ -443,7 +443,7 @@
       "id": "feature:mesh",
       "kind": "feature",
       "label": "Mesh",
-      "summary": "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network.",
+      "summary": "Each runtime is a key-authenticated participant; discovery (multicast, broadcast, rendezvous, seeds) only finds candidates, and a signed handshake admits a link only for the same repository, a compatible protocol and a trusted key. Linked runtimes replicate one signed event journal every heartbeat and fold it into the same state everywhere, so an exclusive claim on one machine refuses an overlapping claim on another, a handover published on one is consumed on another, and a runtime that crashes expires everywhere on its own. The CLI, HTTP, OpenAPI, MCP and the Cockpit render the same state, and every guarantee is held by tests over real processes and a container lab on a real network. SSH between the machines is declared once in the repository: push a public key or a node's host file to the trunk and every node puts it in force within the hour.",
       "route": "/features/mesh/",
       "source": ".ai/repo/features/mesh.md",
       "status": "featured"
@@ -593,7 +593,7 @@
       "id": "kind:context",
       "kind": "kind",
       "label": "context",
-      "summary": "39 object(s) of the layer",
+      "summary": "40 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -663,7 +663,7 @@
       "id": "kind:issue",
       "kind": "kind",
       "label": "issue",
-      "summary": "1470 object(s) of the layer",
+      "summary": "1471 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -726,7 +726,7 @@
       "id": "kind:rule",
       "kind": "kind",
       "label": "rule",
-      "summary": "195 object(s) of the layer",
+      "summary": "196 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {

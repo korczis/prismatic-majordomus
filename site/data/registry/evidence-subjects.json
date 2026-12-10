@@ -784,6 +784,21 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:mesh.ssh.apply",
+      "path": "/evidence/capabilities/mesh-ssh-apply/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.ssh.enrol",
+      "path": "/evidence/capabilities/mesh-ssh-enrol/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.ssh",
+      "path": "/evidence/capabilities/mesh-ssh/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:mesh.state",
       "path": "/evidence/capabilities/mesh-state/"
     },
@@ -3216,6 +3231,21 @@
       "kind": "command",
       "subject": "command:mesh session open",
       "path": "/evidence/commands/mesh-session-open/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh ssh apply",
+      "path": "/evidence/commands/mesh-ssh-apply/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh ssh enrol",
+      "path": "/evidence/commands/mesh-ssh-enrol/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh ssh",
+      "path": "/evidence/commands/mesh-ssh/"
     },
     {
       "kind": "command",
@@ -5989,6 +6019,42 @@
       "page": "/evidence/capabilities/mesh-session-open/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.ssh": {
+      "kind": "capability",
+      "id": "mesh.ssh",
+      "page": "/evidence/capabilities/mesh-ssh/",
+      "programs": [],
+      "members": [
+        "command:mesh ssh"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.ssh.apply": {
+      "kind": "capability",
+      "id": "mesh.ssh.apply",
+      "page": "/evidence/capabilities/mesh-ssh-apply/",
+      "programs": [],
+      "members": [
+        "command:mesh ssh apply"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.ssh.enrol": {
+      "kind": "capability",
+      "id": "mesh.ssh.enrol",
+      "page": "/evidence/capabilities/mesh-ssh-enrol/",
+      "programs": [],
+      "members": [
+        "command:mesh ssh enrol"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -17383,6 +17449,63 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh ssh": {
+      "kind": "command",
+      "id": "mesh ssh",
+      "page": "/evidence/commands/mesh-ssh/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh ssh apply": {
+      "kind": "command",
+      "id": "mesh ssh apply",
+      "page": "/evidence/commands/mesh-ssh-apply/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:mesh ssh enrol": {
+      "kind": "command",
+      "id": "mesh ssh enrol",
+      "page": "/evidence/commands/mesh-ssh-enrol/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh state": {
       "kind": "command",
       "id": "mesh state",
@@ -21219,7 +21342,8 @@
         "claim:mesh-repository-isolation",
         "claim:mesh-three-runtime-convergence",
         "rule:project.mesh-cooperation-is-authenticated",
-        "rule:project.mesh-is-observation-not-authority"
+        "rule:project.mesh-is-observation-not-authority",
+        "rule:project.mesh-ssh-access-is-declared-once"
       ],
       "routes": [],
       "mechanisms": [],
@@ -23002,6 +23126,18 @@
       "programs": [],
       "members": [
         "capability:mesh.session.open"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_ssh": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_ssh",
+      "alias_of": "capability:mesh.ssh",
+      "programs": [],
+      "members": [
+        "capability:mesh.ssh"
       ],
       "routes": [],
       "mechanisms": [],
@@ -27641,6 +27777,18 @@
       ],
       "findings": []
     },
+    "rule:project.mesh-ssh-access-is-declared-once": {
+      "kind": "rule",
+      "id": "project.mesh-ssh-access-is-declared-once",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [
+        "apps/majordomus-cli/src/mesh/ssh.rs"
+      ],
+      "findings": []
+    },
     "rule:project.native-cli-documented": {
       "kind": "rule",
       "id": "project.native-cli-documented",
@@ -31271,6 +31419,7 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5075_ssh_access_is_applied_from_the_trunk",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",

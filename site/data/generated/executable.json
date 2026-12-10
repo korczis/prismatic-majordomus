@@ -2647,6 +2647,57 @@
       "tool": "majordomus_mesh_session_open"
     },
     {
+      "api_anchor": "/docs/api/mesh/#op-mesh-ssh",
+      "claims": [],
+      "cli": "majordomus mesh ssh",
+      "id": "mesh.ssh",
+      "kind": "query",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-ssh/",
+      "slug": "mesh-ssh",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "SSH between the mesh's machines, from the repository",
+      "tool": "majordomus_mesh_ssh"
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus mesh ssh apply",
+      "id": "mesh.ssh.apply",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-ssh-apply/",
+      "slug": "mesh-ssh-apply",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Put the repository's SSH access in force on this machine",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus mesh ssh enrol",
+      "id": "mesh.ssh.enrol",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-ssh-enrol/",
+      "slug": "mesh-ssh-enrol",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Declare this machine's SSH access in the repository",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/mesh/#op-mesh-state",
       "claims": [],
       "cli": null,
@@ -4887,7 +4938,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 243,
     "claims": 93,
     "modules": 63
   },
@@ -6043,6 +6094,21 @@
           "id": "mesh.session.open",
           "route": "/registry/capabilities/mesh-session-open/",
           "slug": "mesh-session-open"
+        },
+        {
+          "id": "mesh.ssh",
+          "route": "/registry/capabilities/mesh-ssh/",
+          "slug": "mesh-ssh"
+        },
+        {
+          "id": "mesh.ssh.apply",
+          "route": "/registry/capabilities/mesh-ssh-apply/",
+          "slug": "mesh-ssh-apply"
+        },
+        {
+          "id": "mesh.ssh.enrol",
+          "route": "/registry/capabilities/mesh-ssh-enrol/",
+          "slug": "mesh-ssh-enrol"
         },
         {
           "id": "mesh.state",

@@ -1402,6 +1402,33 @@
         "status": "command"
       },
       {
+        "id": "capability:mesh.ssh",
+        "kind": "capability",
+        "label": "mesh.ssh",
+        "summary": "SSH between the mesh's machines, from the repository",
+        "route": "/cockpit/capabilities/mesh.ssh",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:mesh.ssh.apply",
+        "kind": "capability",
+        "label": "mesh.ssh.apply",
+        "summary": "Put the repository's SSH access in force on this machine",
+        "route": "/cockpit/capabilities/mesh.ssh.apply",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.ssh.enrol",
+        "kind": "capability",
+        "label": "mesh.ssh.enrol",
+        "summary": "Declare this machine's SSH access in the repository",
+        "route": "/cockpit/capabilities/mesh.ssh.enrol",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:mesh.state",
         "kind": "capability",
         "label": "mesh.state",
@@ -3604,6 +3631,14 @@
         "label": "repository.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/mesh/repository.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/mesh/ssh.rs",
+        "kind": "file",
+        "label": "ssh.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/ssh.rs",
         "external": true
       },
       {
@@ -16371,6 +16406,31 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.mesh.ssh",
+        "kind": "context",
+        "label": "ai.repo.mesh.ssh",
+        "summary": "Mesh SSH access",
+        "route": "/cockpit/objects/context/ai-repo-mesh-ssh",
+        "source": ".ai/repo/mesh/ssh/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 110,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree",
+          "tracks": [
+            "apps/majordomus-cli/src/mesh/ssh.rs",
+            "docs/MESH.md"
+          ]
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.observatory",
         "kind": "context",
         "label": "ai.repo.observatory",
@@ -21653,7 +21713,8 @@
           ],
           "rules": [
             "project.mesh-is-observation-not-authority",
-            "project.mesh-cooperation-is-authenticated"
+            "project.mesh-cooperation-is-authenticated",
+            "project.mesh-ssh-access-is-declared-once"
           ],
           "short_title": "Mesh",
           "tags": [
@@ -92786,6 +92847,61 @@
         }
       },
       {
+        "id": "majordomus://issue/I5130",
+        "kind": "issue",
+        "label": "I5130",
+        "summary": "SSH between the mesh's machines is declared in the repository and put in force on every node by `majordomus mesh ssh`",
+        "route": "/cockpit/objects/issue/i5130",
+        "source": ".ai/repo/project/issues/I5130.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A key or host file on the trunk is applied; one only in the working tree is reported as pending and not applied",
+            "A file that does not parse, a key with options, a wildcard or space in a name, or a host without host keys is refused and named",
+            "Apply leaves every line outside the managed blocks as it was and a second apply writes nothing",
+            "The hub's update step runs `mesh ssh apply --fetch`",
+            "mesh.ssh is served on HTTP (GET /api/v1/mesh/ssh) and MCP (majordomus_mesh_ssh); apply and enrol on the command line alone"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "`majordomus mesh ssh` exiting 0 on each of the six nodes after the release that carries it"
+          ],
+          "milestone": "the-mesh-works-out-of-the-box",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5130.yaml",
+            ".ai/repo/mesh/ssh/README.md",
+            ".ai/repo/mesh/ssh/keys",
+            ".ai/repo/mesh/ssh/hosts",
+            ".ai/repo/mesh/majordomus.yaml",
+            "apps/majordomus-cli/src/mesh/ssh.rs",
+            "apps/majordomus-cli/src/mesh/mod.rs",
+            "apps/majordomus-cli/src/mesh/hub_service.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/commands/mesh.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/ui/mesh.rs",
+            "docs/MESH.md",
+            "docs/SCHEMAS.md",
+            ".ai/repo/rules/project/mesh-ssh-access-is-declared-once.v1.md",
+            ".ai/repo/features/mesh.md",
+            "test/cases/5075_ssh_access_is_applied_from_the_trunk.sh",
+            "site/content-src/push-a-key-every-machine-opens.md",
+            "site/content-src/pushni-klic-otevrou-se-vsechny-stroje.md"
+          ],
+          "slug": "mesh-ssh-keys-from-the-repository",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --lib mesh::ssh",
+            "cargo test --lib capability::builtin::mesh",
+            "test/run.sh 5075_ssh_access_is_applied_from_the_trunk",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -110440,6 +110556,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.mesh-ssh-access-is-declared-once@1",
+        "kind": "rule",
+        "label": "project.mesh-ssh-access-is-declared-once@1",
+        "summary": "SSH between the mesh's machines is declared once in the repository and applied from the trunk alone",
+        "route": "/cockpit/objects/rule/project-mesh-ssh-access-is-declared-once-1",
+        "source": ".ai/repo/rules/project/mesh-ssh-access-is-declared-once.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.mesh-is-observation-not-authority@1"
+          ],
+          "tags": [
+            "mesh",
+            "ssh",
+            "security",
+            "operations"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.native-cli-documented@1",
         "kind": "rule",
         "label": "project.native-cli-documented@1",
@@ -122336,6 +122473,13 @@
         "source": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5075_ssh_access_is_applied_from_the_trunk.sh",
+        "kind": "test",
+        "label": "test/cases/5075_ssh_access_is_applied_from_the_trunk.sh",
+        "route": "/cockpit/objects/test/test-cases-5075-ssh-access-is-applied-from-the-trunk-sh",
+        "source": "test/cases/5075_ssh_access_is_applied_from_the_trunk.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
         "kind": "test",
         "label": "test/cases/507_evidence_subjects_are_derived.sh",
@@ -128753,6 +128897,46 @@
       {
         "source": "capability:mesh.session.open",
         "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh.apply",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh.apply",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh.enrol",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.ssh.enrol",
+        "target": "projection:cockpit",
         "kind": "projects"
       },
       {
@@ -143967,6 +144151,21 @@
       },
       {
         "source": "majordomus://context/ai.repo.mesh",
+        "target": "majordomus://document/docs/MESH.md",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.mesh.ssh",
+        "target": "file:apps/majordomus-cli/src/mesh/ssh.rs",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.mesh.ssh",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.mesh.ssh",
         "target": "majordomus://document/docs/MESH.md",
         "kind": "tracks"
       },
@@ -167656,6 +167855,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5130",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5130",
+        "target": "majordomus://milestone/the-mesh-works-out-of-the-box",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -171724,6 +171933,16 @@
         "source": "majordomus://rule/project.mesh-is-observation-not-authority@1",
         "target": "kind:rule",
         "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.mesh-ssh-access-is-declared-once@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.mesh-ssh-access-is-declared-once@1",
+        "target": "majordomus://rule/project.mesh-is-observation-not-authority@1",
+        "kind": "depends_on"
       },
       {
         "source": "majordomus://rule/project.native-cli-documented@1",
@@ -176002,6 +176221,11 @@
       },
       {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5075_ssh_access_is_applied_from_the_trunk.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -180637,6 +180861,21 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.ssh",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.ssh.apply",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.ssh.enrol",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.state",
         "kind": "composes"
       },
@@ -181097,8 +181336,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4857,
+      "edges": 10985,
       "acyclic": false,
       "truncated": false
     }

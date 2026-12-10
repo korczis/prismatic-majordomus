@@ -220,7 +220,7 @@ modules:
     description: "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here."
     stability: experimental
     source: builtin
-    capabilities: 37
+    capabilities: 40
   - id: models
     title: Models
     description: "The model catalogue the distribution declares — vendors, canonical model references, typed capabilities, context windows, lifecycle — and the explainable routing over it: what a stated need selects, what stands behind it, and why every excluded model fell out. Declared data; nothing here calls a model or reads a credential's value."
@@ -44612,6 +44612,558 @@ capabilities:
       policy: disabled
     execution:
       effect: process_state
+      cancellable: false
+      concurrency: serial
+    source_path: apps/majordomus-cli/src/capability/builtin/mesh.rs
+  - id: mesh.ssh
+    module: mesh
+    kind: query
+    title: "SSH between the mesh's machines, from the repository"
+    description: "The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing."
+    input:
+      name: SshInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          fetch:
+            type: boolean
+            description: "Fetch the trunk from origin first, updating its remote-tracking branch, so what is\nread is what the forge holds."
+            default: false
+          root:
+            type:
+              - string
+              - "null"
+            description: "A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`."
+        description: "The input of `mesh.ssh` and `mesh.ssh.apply`."
+        title: SshInput
+    output:
+      name: SshReport
+      schema:
+        type: object
+        properties:
+          mode:
+            type: string
+            description: "`plan` or `apply`."
+          source:
+            anyOf:
+              - "$ref": "#/$defs/SshSource"
+              - type: "null"
+            description: "The tree read, when the repository has a trunk to read."
+          declared:
+            type: boolean
+            description: Whether the trunk declares SSH access at all; without it nothing is managed.
+          keys:
+            type: array
+            items:
+              "$ref": "#/$defs/SshKey"
+            description: The keys that may log in to every node.
+          hosts:
+            type: array
+            items:
+              "$ref": "#/$defs/SshHost"
+            description: The nodes.
+          identity_files:
+            type: array
+            items:
+              type: string
+            description: "This machine's private keys whose public half is declared: what the generated\nconfiguration logs in with."
+          pending:
+            type: array
+            items:
+              type: string
+            description: "Files of the working tree that differ from the trunk: what a commit and a merge\nwould grant or revoke."
+          refused:
+            type: array
+            items:
+              type: string
+            description: "Declared files that were not admitted, each with why."
+          files:
+            type: array
+            items:
+              "$ref": "#/$defs/SshFile"
+            description: "This machine's files."
+          verdict:
+            type: string
+            description: One line for the whole answer.
+          next:
+            type: string
+            description: The command or step that moves it on.
+          ok:
+            type: boolean
+            description: "Nothing refused, and every file as the repository implies."
+        required:
+          - mode
+          - declared
+          - keys
+          - hosts
+          - identity_files
+          - pending
+          - refused
+          - files
+          - verdict
+          - next
+          - ok
+        description: "The answer of `mesh ssh`, `mesh ssh apply` and the hub's update step."
+        title: SshReport
+        "$defs":
+          SshSource:
+            type: object
+            properties:
+              reference:
+                type: string
+                description: "The reference read: the trunk's remote-tracking branch when there is one, else the\nlocal trunk."
+              commit:
+                type: string
+                description: The commit it named.
+              fetched:
+                type:
+                  - string
+                  - "null"
+                description: "What a `--fetch` said, when one ran."
+            required:
+              - reference
+              - commit
+            description: Which tree was read.
+          SshKey:
+            type: object
+            properties:
+              label:
+                type: string
+                description: "The file's stem: who or what the key is."
+              path:
+                type: string
+                description: "The file, repository-relative."
+              kind:
+                type: string
+                description: "The key's type, e.g. `ssh-ed25519`."
+              fingerprint:
+                type: string
+                description: "`SHA256:` and the unpadded base64 digest of the key, as `ssh-keygen -l` prints it."
+            required:
+              - label
+              - path
+              - kind
+              - fingerprint
+            description: One declared key that may log in to every node.
+          SshHost:
+            type: object
+            properties:
+              name:
+                type: string
+                description: "The name it is dialled by: its tailnet name."
+              aliases:
+                type: array
+                items:
+                  type: string
+                description: Further names that reach it.
+              node:
+                type:
+                  - string
+                  - "null"
+                description: "Its mesh node id, when the file names it."
+              address:
+                type: string
+                description: The address it is dialled at.
+              addresses:
+                type: array
+                items:
+                  type: string
+                description: "Its other addresses, each trusted with the same host keys."
+              user:
+                type:
+                  - string
+                  - "null"
+                description: "The login, when the file names one."
+              port:
+                type: integer
+                format: uint16
+                minimum: 0
+                maximum: 65535
+                description: "The port, 22 when the file names none."
+              host_keys:
+                type: array
+                items:
+                  type: string
+                description: "Each host key's type and fingerprint."
+              path:
+                type: string
+                description: "The file, repository-relative."
+              this_machine:
+                type: boolean
+                description: "Whether one of its addresses is this machine's."
+            required:
+              - name
+              - aliases
+              - address
+              - addresses
+              - port
+              - host_keys
+              - path
+              - this_machine
+            description: One declared node.
+          SshFile:
+            type: object
+            properties:
+              role:
+                type: string
+                description: "`authorized_keys`, `known_hosts`, `config` (the Include line) or `config.d`."
+              path:
+                type: string
+                description: The file.
+              state:
+                type: string
+                description: "`current`, `drifted` or `missing`; after an apply, `written` or `failed: <why>`."
+              lines:
+                type: integer
+                format: uint
+                minimum: 0
+                description: How many lines the managed part holds.
+            required:
+              - role
+              - path
+              - state
+              - lines
+            description: "One file of `~/.ssh` and how it stands against what the repository implies."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::mesh
+    exposure:
+      mcp:
+        tool: majordomus_mesh_ssh
+      http:
+        method: GET
+        path: /api/v1/mesh/ssh
+      cli:
+        path:
+          - mesh
+          - ssh
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - mesh
+      - ssh
+      - diagnostics
+    benchmark:
+      policy: waived
+      reason: external_dependency
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+      local_only: true
+    source_path: apps/majordomus-cli/src/capability/builtin/mesh.rs
+  - id: mesh.ssh.apply
+    module: mesh
+    kind: command
+    title: "Put the repository's SSH access in force on this machine"
+    description: "Write what mesh.ssh plans into this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts replaced (or added), config.d/majordomus-mesh rewritten, and one Include line at the top of config; every line outside the managed blocks stays as it was, a file keeps its mode (a new one is 0600), and a block opened and never closed is refused rather than guessed at. The hub's hourly update runs it with `fetch` after its own step, so a key merged to the trunk reaches every node within the hour. Offered on the command line alone: it writes the files that decide who logs in here."
+    input:
+      name: SshInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          fetch:
+            type: boolean
+            description: "Fetch the trunk from origin first, updating its remote-tracking branch, so what is\nread is what the forge holds."
+            default: false
+          root:
+            type:
+              - string
+              - "null"
+            description: "A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`."
+        description: "The input of `mesh.ssh` and `mesh.ssh.apply`."
+        title: SshInput
+    output:
+      name: SshReport
+      schema:
+        type: object
+        properties:
+          mode:
+            type: string
+            description: "`plan` or `apply`."
+          source:
+            anyOf:
+              - "$ref": "#/$defs/SshSource"
+              - type: "null"
+            description: "The tree read, when the repository has a trunk to read."
+          declared:
+            type: boolean
+            description: Whether the trunk declares SSH access at all; without it nothing is managed.
+          keys:
+            type: array
+            items:
+              "$ref": "#/$defs/SshKey"
+            description: The keys that may log in to every node.
+          hosts:
+            type: array
+            items:
+              "$ref": "#/$defs/SshHost"
+            description: The nodes.
+          identity_files:
+            type: array
+            items:
+              type: string
+            description: "This machine's private keys whose public half is declared: what the generated\nconfiguration logs in with."
+          pending:
+            type: array
+            items:
+              type: string
+            description: "Files of the working tree that differ from the trunk: what a commit and a merge\nwould grant or revoke."
+          refused:
+            type: array
+            items:
+              type: string
+            description: "Declared files that were not admitted, each with why."
+          files:
+            type: array
+            items:
+              "$ref": "#/$defs/SshFile"
+            description: "This machine's files."
+          verdict:
+            type: string
+            description: One line for the whole answer.
+          next:
+            type: string
+            description: The command or step that moves it on.
+          ok:
+            type: boolean
+            description: "Nothing refused, and every file as the repository implies."
+        required:
+          - mode
+          - declared
+          - keys
+          - hosts
+          - identity_files
+          - pending
+          - refused
+          - files
+          - verdict
+          - next
+          - ok
+        description: "The answer of `mesh ssh`, `mesh ssh apply` and the hub's update step."
+        title: SshReport
+        "$defs":
+          SshSource:
+            type: object
+            properties:
+              reference:
+                type: string
+                description: "The reference read: the trunk's remote-tracking branch when there is one, else the\nlocal trunk."
+              commit:
+                type: string
+                description: The commit it named.
+              fetched:
+                type:
+                  - string
+                  - "null"
+                description: "What a `--fetch` said, when one ran."
+            required:
+              - reference
+              - commit
+            description: Which tree was read.
+          SshKey:
+            type: object
+            properties:
+              label:
+                type: string
+                description: "The file's stem: who or what the key is."
+              path:
+                type: string
+                description: "The file, repository-relative."
+              kind:
+                type: string
+                description: "The key's type, e.g. `ssh-ed25519`."
+              fingerprint:
+                type: string
+                description: "`SHA256:` and the unpadded base64 digest of the key, as `ssh-keygen -l` prints it."
+            required:
+              - label
+              - path
+              - kind
+              - fingerprint
+            description: One declared key that may log in to every node.
+          SshHost:
+            type: object
+            properties:
+              name:
+                type: string
+                description: "The name it is dialled by: its tailnet name."
+              aliases:
+                type: array
+                items:
+                  type: string
+                description: Further names that reach it.
+              node:
+                type:
+                  - string
+                  - "null"
+                description: "Its mesh node id, when the file names it."
+              address:
+                type: string
+                description: The address it is dialled at.
+              addresses:
+                type: array
+                items:
+                  type: string
+                description: "Its other addresses, each trusted with the same host keys."
+              user:
+                type:
+                  - string
+                  - "null"
+                description: "The login, when the file names one."
+              port:
+                type: integer
+                format: uint16
+                minimum: 0
+                maximum: 65535
+                description: "The port, 22 when the file names none."
+              host_keys:
+                type: array
+                items:
+                  type: string
+                description: "Each host key's type and fingerprint."
+              path:
+                type: string
+                description: "The file, repository-relative."
+              this_machine:
+                type: boolean
+                description: "Whether one of its addresses is this machine's."
+            required:
+              - name
+              - aliases
+              - address
+              - addresses
+              - port
+              - host_keys
+              - path
+              - this_machine
+            description: One declared node.
+          SshFile:
+            type: object
+            properties:
+              role:
+                type: string
+                description: "`authorized_keys`, `known_hosts`, `config` (the Include line) or `config.d`."
+              path:
+                type: string
+                description: The file.
+              state:
+                type: string
+                description: "`current`, `drifted` or `missing`; after an apply, `written` or `failed: <why>`."
+              lines:
+                type: integer
+                format: uint
+                minimum: 0
+                description: How many lines the managed part holds.
+            required:
+              - role
+              - path
+              - state
+              - lines
+            description: "One file of `~/.ssh` and how it stands against what the repository implies."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::mesh
+    exposure:
+      cli:
+        path:
+          - mesh
+          - ssh
+          - apply
+    availability: runtime
+    visibility: developer
+    stability: experimental
+    tags:
+      - mesh
+      - ssh
+    benchmark:
+      policy: waived
+      reason: destructive
+    cache:
+      policy: disabled
+    execution:
+      effect: process_state
+      cancellable: false
+      concurrency: serial
+    source_path: apps/majordomus-cli/src/capability/builtin/mesh.rs
+  - id: mesh.ssh.enrol
+    module: mesh
+    kind: command
+    title: "Declare this machine's SSH access in the repository"
+    description: "Write this machine's host file — the name it is dialled by (its tailnet name unless given), its tailnet address, its other private addresses, its login, its mesh node id and its host public keys from /etc/ssh — and its operator public key (given, or the first default key under ~/.ssh) under .ai/repo/mesh/ssh, each checked as the trunk would read it before it is written; a key already declared under another label is not declared twice. Nothing is granted until the files are committed and merged. Offered on the command line alone: it reads this machine's host keys and writes the working tree."
+    input:
+      name: SshEnrolInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          name:
+            type:
+              - string
+              - "null"
+            description: "The name this machine is dialled by; omitted, its tailnet name, else its host name."
+          key:
+            type:
+              - string
+              - "null"
+            description: "The public key file to grant; omitted, the first default key under `~/.ssh`."
+        description: "The input of `mesh.ssh.enrol`."
+        title: SshEnrolInput
+    output:
+      name: SshEnrolment
+      schema:
+        type: object
+        properties:
+          files:
+            type: array
+            items:
+              type: string
+            description: "The files written, repository-relative, each with `written` or `unchanged`."
+          next:
+            type: string
+            description: What to do next.
+          ok:
+            type: boolean
+            description: Nothing was refused.
+          refused:
+            type:
+              - string
+              - "null"
+            description: "Why not, when not."
+        required:
+          - files
+          - next
+          - ok
+        description: "The answer of `mesh ssh enrol`."
+        title: SshEnrolment
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::mesh
+    exposure:
+      cli:
+        path:
+          - mesh
+          - ssh
+          - enrol
+    availability: runtime
+    visibility: developer
+    stability: experimental
+    tags:
+      - mesh
+      - ssh
+      - trust
+    benchmark:
+      policy: waived
+      reason: destructive
+    cache:
+      policy: disabled
+    execution:
+      effect: repository_mutation
       cancellable: false
       concurrency: serial
     source_path: apps/majordomus-cli/src/capability/builtin/mesh.rs

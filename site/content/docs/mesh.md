@@ -1311,6 +1311,84 @@ directory path hit for registry crates and miss for the workspace's own crates. 
 nodes holds for registry dependencies when their target directory has the same path (not measured here
 for ADR 0139's shared build directory) and for workspace crates only at the same checkout path; `--remap-path-prefix` does not change that.
 
+## SSH between the nodes
+
+The mesh's links are signed by node keys, but the people and tools that operate the mesh reach
+a machine with `ssh`: the monitor's probe, an offloaded build, a hub upgrade. Until I5130 that
+access lived in each machine's hand-edited `~/.ssh`. On 2026-12-10 the mesh monitor showed
+`host key unknown` for one MacBook and `key refused` for the iMac while both were up, linked
+and accepted the shared key: the monitor dialled their tailnet names, and this Mac's `~/.ssh`
+knew neither. The repository now declares SSH access once, under `.ai/repo/mesh/ssh/`, and
+every node puts it in force by itself.
+
+<div class="overflow-x-auto" tabindex="0">
+
+| file | holds | effect |
+|---|---|---|
+| `keys/<label>.pub` | one OpenSSH public key, no options | every node accepts it; deleting the file revokes it |
+| `hosts/<name>.yaml` (`mesh-ssh-host/v1`) | the node's tailnet name, aliases, node id, address, other addresses, login and host public keys | every node knows its host keys under every name and address, and `ssh <name>` reaches it |
+
+</div>
+
+
+<pre class="mermaid">
+flowchart LR
+  enrol["mesh ssh enrol&lt;br/&gt;on the new machine"] --&gt; pr["commit + pull request"]
+  pr --&gt; trunk["master&lt;br/&gt;.ai/repo/mesh/ssh"]
+  trunk --&gt;|hourly hub update&lt;br/&gt;mesh ssh apply --fetch| n1["node: ~/.ssh"]
+  trunk --&gt; n2["node: ~/.ssh"]
+  trunk --&gt; n3["node: ~/.ssh"]
+</pre>
+
+
+`majordomus mesh ssh` (`mesh.ssh`, `GET /api/v1/mesh/ssh`, MCP `majordomus_mesh_ssh`) reads
+the declared files **from the trunk** — the remote-tracking `origin/master` when the checkout
+has one, else the local `master` — and never from the working tree, the same rule the trust
+root applies to the declaration: a branch or an uncommitted file grants nothing. Each file is
+checked: a key must be one key of an accepted type whose body decodes to that type, with no
+options; a host's names and addresses may hold no wildcard, space or anything a configuration
+line could be broken out of with, and it must declare at least one host key. A refused file is
+named with why and applies nothing. The working tree's difference from the trunk is reported
+as `pending`, so what a merge would grant or revoke is visible before it is merged.
+
+What the trunk implies for this machine's `~/.ssh` is four files, each `current`, `drifted` or
+`missing`:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| file | managed part |
+|---|---|
+| `authorized_keys` | a block between `# >>> majordomus mesh ssh` and `# <<< majordomus mesh ssh <<<`, one line per key, its comment replaced by `majordomus-mesh:<label>` |
+| `known_hosts` | a block with one line per host key, listing the node's name, aliases and addresses |
+| `config.d/majordomus-mesh` | the whole file: one `Host` per node with `HostName`, `User`, and the private keys of this machine whose public half is declared |
+| `config` | a block at the top holding `Include config.d/majordomus-mesh` |
+
+</div>
+
+
+`majordomus mesh ssh apply` writes them. Every line outside the managed blocks stays as it
+was; a file keeps its mode and a new one is `0600`; a block that is opened and never closed is
+refused rather than guessed at; a second apply writes nothing. The hub's hourly update
+(`mesh hub update --apply`, the unit `mesh hub install` renders) runs `mesh ssh apply --fetch`
+as its last step on every run, so a key or node merged to master reaches every node within the
+hour with nobody logging in anywhere. Its output is that step's; a failure there never fails
+the update.
+
+To add a machine, run `majordomus mesh ssh enrol` on it: it writes `hosts/<name>.yaml` from
+the tailnet's name and address, the machine's other private addresses, its login, its node id
+and its host keys under `/etc/ssh`, and `keys/<login>@<name>.pub` from `--key` or the first
+default public key under `~/.ssh`, each checked as the trunk would read it before it is
+written. Commit both files and merge them. A key already declared under another label is not
+declared twice.
+
+The Mesh screen (`/ui/mesh`) draws the declaration as a graph of keys and nodes with the
+keys-by-nodes matrix under it, this machine's files and their state, what is pending or
+refused and the next step; `?ssh=<node or key>` drills into one, with the command that reaches
+a node. Everything under `.ai/repo/mesh/ssh` is public. A private key never belongs there, and
+nothing here reads one: the identity files are found by matching each `~/.ssh/*.pub` to a
+declared key. SSH access grants nothing on the mesh itself; its links stay admitted by
+`trust.allow` alone.
+
 ## The host firewall
 
 The declaration says who may link; the host firewall says what reaches the socket at all, and
@@ -1437,6 +1515,15 @@ majordomus mesh handover consume <id> --session s2
 majordomus mesh review request feature/x --session s1 --reviewer <runtime>
 majordomus mesh review answer <request-key> --session s2 --verdict approved
 majordomus mesh review withdraw <request-key> --session s1 --note 'superseded by the rebuilt head'
+```
+
+SSH access between the nodes reads and writes this machine's `~/.ssh`:
+
+<!-- majordomus:unrun they read the trunk and write this machine's ~/.ssh; the command-line examples run each with --root against a fixture, and case 5075 runs the plan and the apply end to end -->
+```sh
+majordomus mesh ssh               # the SSH access the trunk declares and whether ~/.ssh holds it; exits 10 on drift or a refused file
+majordomus mesh ssh apply --fetch # put it in force here (the hub's hourly update runs this)
+majordomus mesh ssh enrol         # declare this machine's host keys and public key under .ai/repo/mesh/ssh for a commit
 ```
 
 Every command has `--format json`, which prints the capability's answer unchanged.
