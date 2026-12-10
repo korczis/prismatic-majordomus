@@ -409,12 +409,12 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      # The shellcheck scripts/ci/shell-lint declares, not the runner image's package (I2639):
+      # The shellcheck .shellcheck-version pins, not the runner image's package (I2639):
       # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
       - name: pinned shellcheck
         run: |
-          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
-          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          v="$(tr -d '[:space:]' < .shellcheck-version)"
+          [ -n "$v" ] || { echo ".shellcheck-version pins no shellcheck" >&2; exit 1; }
           curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
             | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
           shellcheck --version
@@ -504,12 +504,12 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      # The shellcheck scripts/ci/shell-lint declares, not the runner image's package (I2639):
+      # The shellcheck .shellcheck-version pins, not the runner image's package (I2639):
       # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
       - name: pinned shellcheck
         run: |
-          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
-          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          v="$(tr -d '[:space:]' < .shellcheck-version)"
+          [ -n "$v" ] || { echo ".shellcheck-version pins no shellcheck" >&2; exit 1; }
           curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
             | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
           shellcheck --version

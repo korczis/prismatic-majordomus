@@ -3,17 +3,19 @@
 # the tool, the library, the harness and every case; shellcheck -x -s bash -S warning over
 # the tool, the scripts and every case. Exit 0 clean, non-zero on the first finding, 12
 # when shellcheck is not installed (the gate needs it; a missing linter is not a pass), 13 in
-# CI when the installed shellcheck is not the one declared below.
+# CI when the installed shellcheck is not the one .shellcheck-version pins.
 #
 #   scripts/ci/shell-lint            lint everything
 #   scripts/ci/shell-lint --list     print what it would lint, one path per line
 set -eu
-# The shellcheck this gate is written against, and the one CI installs: the structure jobs of
-# .github/workflows/validate.yml read this line, so the number is written once (I2639). Two
-# versions judge the same file differently (0.10.0 reports an SC2015 shape 0.11.0 does not),
-# so a local run with another version warns by name of both, and a run in CI refuses to lint.
-SHELLCHECK_VERSION=0.11.0
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# The shellcheck this gate is written against, and the one CI installs, is pinned once in
+# .shellcheck-version at the root (I2639), as rust-toolchain.toml pins Rust: the structure
+# jobs of .github/workflows/validate.yml read the same file. Two versions judge one file
+# differently (0.10.0 reports an SC2015 shape 0.11.0 does not), so a local run with another
+# version warns by name of both, and a run in CI refuses to lint.
+SHELLCHECK_VERSION="$(tr -d '[:space:]' < "$ROOT/.shellcheck-version" 2>/dev/null || true)"
+[ -n "$SHELLCHECK_VERSION" ] || { echo "shell-lint: .shellcheck-version is missing or empty" >&2; exit 1; }
 cd "$ROOT"
 # What is linted is discovered, not listed: every tracked file under bin/, lib/, scripts/
 # and the harness whose first line says it is a shell script, or whose name ends in .sh. A

@@ -216,14 +216,15 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
-`scripts/ci/shell-lint` declares the shellcheck it is written against (`SHELLCHECK_VERSION`)
-and prints the installed version beside it before the first finding, because two versions
-judge one file differently. The structure jobs install exactly that version from shellcheck's
-own release, reading the number from shell-lint, never the runner image's package; in CI
-any other version is refused before linting (exit 13), and a local run with another version
-warns by both names. To match CI locally, install the declared release (`brew install
-shellcheck` while its formula is that version). Case 26 holds the pin and refuses an unpinned
-install (I2639).
+`.shellcheck-version` at the root pins the shellcheck the repository is linted with, as
+`rust-toolchain.toml` pins Rust. `scripts/ci/shell-lint` reads it and prints the installed
+version beside it before the first finding, because two versions judge one file differently.
+Both structure jobs install exactly that version from shellcheck's own release, reading the same
+file, never the runner image's package. In CI any other version is refused before linting
+(exit 13), and a local run with another version warns by both names. To match CI locally,
+install the pinned release (`brew install shellcheck` while its formula is that version). Case 26
+holds the pin and refuses an unpinned install (I2639). The number lives outside `scripts/`
+because a version written there by hand is refused by `release version` (`version-stated-by-hand`).
 
 The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
 hand-written document names, and every relative link and fragment it carries, resolves
