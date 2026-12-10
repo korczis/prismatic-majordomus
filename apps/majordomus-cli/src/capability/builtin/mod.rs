@@ -96,6 +96,7 @@ pub(crate) mod shell;
 pub mod skills;
 pub mod trace;
 mod views;
+pub(crate) mod watchdog;
 pub mod web;
 pub(crate) mod worktree;
 
@@ -210,6 +211,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         executions,
         mesh,
         monitor,
+        watchdog,
         models,
         reasoning,
         episodes,

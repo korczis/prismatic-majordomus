@@ -161,6 +161,11 @@ pub const LOCAL: &[LocalCommand] = &[
         reason: LocalReason::ProcessLifecycle,
         note: "ends the server this checkout's lease names by signalling the process, which nothing served by that process could do to itself.",
     },
+    LocalCommand {
+        command: "watchdog carry",
+        reason: LocalReason::ProcessLifecycle,
+        note: "runs a carrier's command as a child of the invoking process and supervises it — beats, deadline, escalation — until it exits; a request over a socket that started an arbitrary command on the server would be a remote shell, so only the state it records (`watchdog.carrier`) is a capability.",
+    },
     // ---------------------------------------------------------------- writers
     LocalCommand {
         command: "generate",

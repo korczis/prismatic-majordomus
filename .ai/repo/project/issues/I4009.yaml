@@ -10,7 +10,7 @@ serves:
   - a-session-proceeds-through-the-mesh#a-stall-is-signalled
 objective: "/watchdog: the session-side verb that reads the liveness signals of I3990-I3994 (suspended claims, phase beats, overdue) and runs wake, then handover, then reap; reap only by the owner or a seat and only after assess-before-deleting."
 why: "A stuck, silent or dead loop is found by a person; nothing wakes it, hands its work over or reaps what it left."
-current_state: "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists."
+current_state: "Core built on feature/I4009-stall-watchdog (owner's order of 2026-12-04, after the 20 h validate queue and the 18 h v1.5.0 carrier stall): the watchdog capability module (watchdog.status, watchdog.act, watchdog.carrier) and `majordomus watchdog carry`. A typed stall model judges a queued or running run on master, a carrier state, a suspended exclusive claim and the release currency, each against its own deadline (docs/WATCHDOG.md); progress, not a heartbeat, proves liveness. The only recovery is one rerun-failed-jobs of a trunk check that publishes nothing; every other stall is escalated once per state on the GitHub issue labelled watchdog (stalled label while anything is stalled) and into the mesh as a review request. It runs durably from .github/workflows/watchdog.yml and the hub's systemd or launchd unit (apps/majordomus-cli/assets/watchdog/). monitor emits run_overdue for unfinished runs. Case 4950 replays the stalls of 2026-12-03. Not built yet: wake as a recorded board or mesh message with a deadline, handover and reap, which still wait on ADR 0200 and I4005; the overdue signal is computed by whichever process runs the watchdog, not yet by the server that holds the claim."
 desired_state: "The acceptance criteria below hold and case 4009 proves them."
 scope:
   - "apps/majordomus-cli/src/capability/builtin"
@@ -19,6 +19,15 @@ scope:
   - "docs/PROCEED.md"
   - "test/cases/4009_watchdog_wakes_hands_over_and_reaps.sh"
   - ".ai/repo/project/issues/I4009.yaml"
+  - "apps/majordomus-cli/src/watchdog"
+  - "apps/majordomus-cli/src/commands/watchdog.rs"
+  - "apps/majordomus-cli/src/monitor/github.rs"
+  - "apps/majordomus-cli/assets/watchdog"
+  - ".github/workflows/watchdog.yml"
+  - ".ai/repo/ci/watchdog.yaml"
+  - "docs/WATCHDOG.md"
+  - "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh"
+  - "test/fixtures/watchdog"
 depends_on:
   - "I4005"
   - "I3182"
@@ -31,7 +40,9 @@ acceptance_criteria:
   - "Wake is a board or mesh message to the holder with a recorded deadline; nothing is signalled to a process the watchdog does not own, and the overdue signal is emitted by the server that holds the claim, not by a client polling"
 validation:
   - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4950_the_watchdog_finds_the_stalls_of_december"
+  - "cargo test --lib watchdog"
 evidence_required:
   - "case_4009_watchdog_wakes_hands_over_and_reaps"
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-04

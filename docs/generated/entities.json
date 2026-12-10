@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "docs/generated/graph.json",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: docs/generated/graph.json and site/data/publication.toml; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "kinds": [
     {
       "kind": "adr",
@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 175,
+      "count": 176,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 175
+      "count": 176
     },
     {
       "kind": "application",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 364
+      "count": 365
     },
     {
       "kind": "domain",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1470
+      "count": 1471
     },
     {
       "kind": "knowledge",
@@ -272,7 +272,7 @@
       "route": "/skills/",
       "title": null,
       "reason": null,
-      "count": 11
+      "count": 12
     },
     {
       "kind": "taxonomy",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 735
+      "count": 739
     },
     {
       "kind": "use-case",
@@ -4575,6 +4575,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0220/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
+          "external": false
         }
       ]
     },
@@ -7683,6 +7690,13 @@
           "label": "adr-0234",
           "kind": "adr",
           "route": "/adrs/adr-0234/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
           "external": false
         },
         {
@@ -14748,6 +14762,13 @@
       "referenced_by": [
         {
           "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "adr-0247",
           "kind": "adr",
           "route": "/adrs/adr-0247/",
@@ -15397,6 +15418,130 @@
           "kind": "test",
           "route": null,
           "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0244",
+      "identity": "adr-0244",
+      "slug": "adr-0244",
+      "cockpit": "/cockpit/objects/adr/adr-0244",
+      "title": "A trusted node reads another node's executions through a signed, read-only relay, and a person on another computer follows a run through their own node",
+      "status": "proposed",
+      "tags": [
+        "mesh",
+        "security",
+        "executions",
+        "http"
+      ],
+      "source": ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/events.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/http/router.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/link.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/mesh/relay.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0067",
+          "kind": "adr",
+          "route": "/adrs/adr-0067/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/EXECUTIONS.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/MESH.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I4884",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.mesh-cooperation-is-authenticated@2",
+          "kind": "rule",
+          "route": "/rules/project-mesh-cooperation-is-authenticated-2/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/tests/remote_callers.rs",
+          "kind": "test",
+          "route": null,
+          "external": true
         }
       ],
       "referenced_by": []
@@ -22350,6 +22495,13 @@
           "label": "adr-0167",
           "kind": "adr",
           "route": "/adrs/adr-0167/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0244",
+          "kind": "adr",
+          "route": "/adrs/adr-0244/",
           "external": false
         },
         {

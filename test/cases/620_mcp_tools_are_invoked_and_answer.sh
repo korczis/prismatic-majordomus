@@ -108,6 +108,15 @@ jq -e '.result.isError == true and (.error | not)' "$S/cancel.json" >/dev/null \
 jq -e '[.result.content[].text] | join(" ") | test("execution id")' "$S/cancel.json" >/dev/null \
   || bad "the refusal does not say what an execution id looks like:" "$S/cancel.json"
 
+# ---------------------------------------------------------------- 4a. executions.reconcile
+# The one way out of an outcome that is not known (I4885), asked of an execution this process
+# does not hold: refused as a result, naming the id, never a transport error.
+call majordomus_execution_reconcile '{"id":"x-20261201T000000Z-0a1b2c3d"}' > "$S/reconcile.json"
+jq -e '.result.isError == true and (.error | not)' "$S/reconcile.json" >/dev/null \
+  || bad "majordomus_execution_reconcile does not refuse an execution it does not hold as a result:" "$S/reconcile.json"
+jq -e '[.result.content[].text] | join(" ") | test("x-20261201T000000Z-0a1b2c3d")' "$S/reconcile.json" >/dev/null \
+  || bad "the refusal does not name the execution:" "$S/reconcile.json"
+
 # ---------------------------------------------------------------- 4b. mesh.review.withdraw
 # A write on the mesh, asked where no shared server activated the mesh: it refuses, as a
 # result that names why, and never as a transport error. A requester who withdraws a review
@@ -347,7 +356,8 @@ rc=0; bash "$GATE" > "$S/real.log" 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "    the gate does not pass on this repository, exit $rc"; cat "$S/real.log"; exit 1; }
 for tool in majordomus_artifacts majordomus_completion_policy majordomus_deployment \
             majordomus_devcontext_policy \
-            majordomus_execution_cancel majordomus_install_status majordomus_mesh_identity \
+            majordomus_execution_cancel majordomus_execution_reconcile majordomus_install_status \
+            majordomus_mesh_identity \
             majordomus_mesh_record_write majordomus_mesh_records \
             majordomus_plan_issues majordomus_product_domains majordomus_product_validate majordomus_rules \
             majordomus_skill_explain majordomus_web_surfaces; do

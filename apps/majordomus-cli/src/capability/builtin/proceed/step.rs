@@ -432,6 +432,7 @@ fn item(f: &StepFacts<'_>, c: &ProceedCandidate) -> WorkItem {
         issue: c.issue.clone(),
         idempotency_key: Some(default_key(&c.issue)),
         deadline_minutes: None,
+        again: false,
     };
     WorkItem {
         capability: IMPLEMENT.into(),

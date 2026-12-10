@@ -1,0 +1,31 @@
+version: 1
+
+# ---------------------------------------------------------------- what this workflow is for
+# Every mechanism that acted before it was limited to its own surface: a claim lapsed without
+# progress (I3990), a lease followed queue progress (I3991), a case or a job timed out. Nothing
+# turned a long silence into an alert to the owner. On 2026-12-03 master's validate run waited
+# about twenty hours in the queue, and the v1.5.0 release carrier sat eighteen hours in
+# `waiting for master ci`; each was found by a person.
+#
+# `majordomus watchdog act` judges each kind of waiting work against its own deadline
+# (docs/WATCHDOG.md) and responds within a bound: one rerun of the failed jobs of a trunk check
+# that was never retried and publishes nothing, then escalation — a comment on the open issue
+# labelled `watchdog`, once per state of each piece of work, with the `stalled` label on that
+# issue while anything is stalled.
+#
+# WHAT IT DELIBERATELY DOES NOT DO. It never reruns a release or a deploy (a second publish is
+# worse than a stall), never cancels or kills anything, and never merges. It cannot see GitHub's
+# own queue starve, because it waits in that queue: the hub's service watches that half from
+# off GitHub (apps/majordomus-cli/assets/watchdog/).
+trigger:
+  branch: master
+  schedule: '3,18,33,48 * * * *'
+  # four minutes before release-path's own schedule (7,22,37,52), never on the same minute:
+  # two scheduled workflows queued together add to the very queue the watchdog watches
+
+report:
+  command: majordomus watchdog act --mention "$GITHUB_REPOSITORY_OWNER"
+  # exit 10 means an action could not be delivered — the escalation itself failed — and fails
+  # the job, because that is the one outcome nobody else would hear about. A stall that was
+  # escalated is the job working, not failing.
+  fails_on: undelivered

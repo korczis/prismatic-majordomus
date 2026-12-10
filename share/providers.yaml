@@ -80,6 +80,15 @@
 #            which is how preflight sees that a machine has it, and what a person does once
 #            to install it. A project cannot install it; preflight names the step.
 #
+# worker — how the provider runs headless as a worker adapter, so that a confirmed Implement
+# placed on a node that asked for work runs it in the issue's worktree (I4881): the program,
+# its arguments (`{prompt}` is replaced by the assignment's prompt; with none the prompt comes
+# last), the seam its token and cost figures are read from (`usage: stream-json`), which is
+# what lets the run's bounds be enforced, and where the invocation was verified. A node asks
+# for work by naming the adapter in MAJORDOMUS_WORKER_ADAPTER; a provider without a `worker`
+# block is never run headless. The provider's credentials stay in the environment of the node
+# that runs it, never in this file, an input, an event or a journal.
+#
 # A key this file gains is a key every older executable refuses: the offers block is read with
 # unknown keys refused, so that a typo never reads as `none`. Adding `browser` (I3829) made an
 # executable built before it fail on this file with "unknown field `browser`"; the remedy is the
@@ -170,6 +179,18 @@ providers:
       browser_setup: "in Claude Code: /chrome, choose Enabled by default, sign the extension in to the organization /status names, then restart Chrome"
       usage: ["otel", "stream-json"]
       usage_evidence: "https://code.claude.com/docs/en/monitoring-usage — opt-in with CLAUDE_CODE_ENABLE_TELEMETRY=1 and OTEL_LOGS_EXPORTER/OTEL_METRICS_EXPORTER; the event claude_code.api_request is 'Logged for each API request to Claude' with model, cost_usd ('Estimated cost in USD'), input_tokens ('excluding tokens read from or written to the prompt cache'), output_tokens, cache_read_tokens and cache_creation_tokens, and the metric claude_code.token.usage carries type input, output, cacheRead, cacheCreation. https://code.claude.com/docs/en/headless — with --output-format json or stream-json the run reports usage and total_cost_usd in its final result message, and the docs call both figures 'client-side estimates' that 'can differ from your actual bill'. Verified 2026-10-22. Cost is an estimate on both seams, never a bill."
+    worker:
+      program: "claude"
+      args:
+        - "-p"
+        - "{prompt}"
+        - "--output-format"
+        - "stream-json"
+        - "--verbose"
+        - "--permission-mode"
+        - "acceptEdits"
+      usage: "stream-json"
+      evidence: "https://code.claude.com/docs/en/headless — `claude -p` runs non-interactively; --output-format stream-json (with --verbose) writes one JSON message per line, whose assistant messages carry usage and whose final result message carries usage and total_cost_usd; --permission-mode acceptEdits lets it edit files in its working directory without asking. Read 2026-12-01 against the I3982 adapter (a8ff99d9694)."
   codex:
     title: Codex
     client_config: .codex/config.toml

@@ -580,6 +580,17 @@
         }
       }
     },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The token and cost bounds of a worker adapter's run of a confirmed Implement (I4881): devtask.start's preview shows them before anything starts, and the run is stopped, naming the bound, when the usage its adapter reports reaches one. Absent bounds nothing, and the preview says so.",
+      "properties": {
+        "max_tokens_per_run": { "type": "integer", "minimum": 1, "description": "The tokens one worker run may use." },
+        "max_cost_cents_per_run": { "type": "integer", "minimum": 1, "description": "The estimated cost one worker run may reach, in US cents." },
+        "max_tokens_per_fan_out": { "type": "integer", "minimum": 1, "description": "The tokens every run of one fan-out (a milestone's or an intent's Implement) may use together; each of n runs is bounded by this divided by n when that is smaller than its own bound." },
+        "max_cost_cents_per_fan_out": { "type": "integer", "minimum": 1, "description": "The estimated cost of every run of one fan-out together, in US cents; each of n runs is bounded by this divided by n when that is smaller than its own bound." }
+      }
+    },
     "server": {
       "type": "object",
       "additionalProperties": false,

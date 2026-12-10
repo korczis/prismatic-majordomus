@@ -291,6 +291,14 @@ impl SharedServer {
         // threads, and a declaration that is absent, disabled or malformed leaves the
         // runtime inactive with the reason `mesh.status` reports.
         activate_mesh(&ctx_for_mesh, version, &url, hosting);
+        // The executions an earlier server of this checkout accepted (I4480), read back
+        // before the first request, so that a client that asks after a restart is answered
+        // `unknown_outcome` for one that had not finished rather than told it never existed.
+        // A journal that cannot be opened leaves the store in memory, said once.
+        let root = std::path::Path::new(&ctx_for_mesh.index.repository.root);
+        if let Err(e) = ctx_for_mesh.executions.store().open_journal(root) {
+            tracing::warn!(error = %e, "the execution journal could not be opened; executions are kept in memory only");
+        }
         // what it serves is read off the resolution, so this line cannot name a route the
         // process does not have or miss one it does
         let surfaces = router.served()?.summary(&url);
@@ -320,6 +328,7 @@ impl SharedServer {
             let claimed = Arc::clone(&claimed);
             let owner_answers = Arc::clone(&owner_answers);
             let mesh = ctx_for_mesh.mesh.clone();
+            let executions = Arc::clone(ctx_for_mesh.executions.store());
             let path = lease.path().to_path_buf();
             let token = lease.token().to_string();
             let _ = std::thread::Builder::new()
@@ -361,6 +370,12 @@ impl SharedServer {
                             mesh.begin_stop();
                             mesh.stop();
                             mesh.decline("the server no longer holds its checkout lease");
+                            // the journal is the successor's now, which read it when it
+                            // started: this server stops writing it, and says so on every
+                            // run it still holds (I4885)
+                            executions.close_journal(
+                                "the server no longer holds its checkout lease; another process took it over",
+                            );
                             tracing::warn!(
                                 lease = %path.display(),
                                 "the lease is no longer this server's: another process took it over; this server leaves the mesh, serves the peers it has and ends with them"
@@ -415,7 +430,7 @@ impl SharedServer {
         let ctx = self.live.current();
         crate::idle::Activity {
             peers: self.peers_attached().max(ctx.peers.len()),
-            executions: ctx.executions.store().active(),
+            executions: ctx.executions.store().working(),
             channels: server::open_channels(),
             client_request: server::used_within(window),
         }
@@ -718,6 +733,57 @@ mod tests {
             LeaseFile::read(&lease),
             LeaseFile::Absent,
             "the lease is released"
+        );
+    }
+
+    /// A server whose lease another process took stops writing the execution journal, which
+    /// is the successor's now, and says so on the runs it holds and in the journal's status
+    /// (I4885). In a process of its own, because losing the lease is said process-wide.
+    #[cfg(unix)]
+    #[test]
+    fn a_server_that_lost_its_lease_stops_writing_the_journal() {
+        if std::env::var_os(CHILD).is_none() {
+            passes_in_a_process_of_its_own(
+                "a_server_that_lost_its_lease_stops_writing_the_journal",
+            );
+            return;
+        }
+        let (_fixture, shared) = a_shared_server();
+        let ctx = shared.live.current();
+        let store = Arc::clone(ctx.executions.store());
+        assert_eq!(
+            store.journal_status().unwrap().closed,
+            None,
+            "written while it is held"
+        );
+        let id = crate::execution::ExecutionId::fresh();
+        store.create(
+            id.clone(),
+            "executions.demonstrate",
+            "Demo",
+            serde_json::json!({}),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(&ctx),
+        );
+        // the lease is no longer this server's: what another process taking it leaves
+        std::fs::remove_file(shared.lease.path()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while store.journal_status().unwrap().closed.is_none() && Instant::now() < deadline {
+            std::thread::sleep(REAP_INTERVAL / 5);
+        }
+        let closed = store.journal_status().unwrap().closed;
+        assert!(
+            closed
+                .as_deref()
+                .is_some_and(|c| c.contains("no longer holds its checkout lease")),
+            "{closed:?}"
+        );
+        let said = store.get(&id).unwrap().diagnostics;
+        assert!(said.iter().any(|d| d.code == "journal_closed"), "{said:?}");
+        assert!(
+            store.worker_file(&id).is_none(),
+            "no worker is named in a journal it left"
         );
     }
 

@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -254,6 +254,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:devtask.deliver",
+      "path": "/evidence/capabilities/devtask-deliver/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:devtask.implement",
       "path": "/evidence/capabilities/devtask-implement/"
     },
@@ -271,6 +276,11 @@
       "kind": "capability",
       "subject": "capability:devtask.run",
       "path": "/evidence/capabilities/devtask-run/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:devtask.start",
+      "path": "/evidence/capabilities/devtask-start/"
     },
     {
       "kind": "capability",
@@ -414,6 +424,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:executions.follow",
+      "path": "/evidence/capabilities/executions-follow/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:executions.get",
       "path": "/evidence/capabilities/executions-get/"
     },
@@ -426,6 +441,11 @@
       "kind": "capability",
       "subject": "capability:executions.protocol",
       "path": "/evidence/capabilities/executions-protocol/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:executions.reconcile",
+      "path": "/evidence/capabilities/executions-reconcile/"
     },
     {
       "kind": "capability",
@@ -716,6 +736,11 @@
       "kind": "capability",
       "subject": "capability:mesh.link.hello",
       "path": "/evidence/capabilities/mesh-link-hello/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.link.relay",
+      "path": "/evidence/capabilities/mesh-link-relay/"
     },
     {
       "kind": "capability",
@@ -1166,6 +1191,21 @@
       "kind": "capability",
       "subject": "capability:trace.report",
       "path": "/evidence/capabilities/trace-report/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.act",
+      "path": "/evidence/capabilities/watchdog-act/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.carrier",
+      "path": "/evidence/capabilities/watchdog-carrier/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:watchdog.status",
+      "path": "/evidence/capabilities/watchdog-status/"
     },
     {
       "kind": "capability",
@@ -3639,6 +3679,26 @@
     },
     {
       "kind": "command",
+      "subject": "command:watchdog act",
+      "path": "/evidence/commands/watchdog-act/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog carrier",
+      "path": "/evidence/commands/watchdog-carrier/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog carry",
+      "path": "/evidence/commands/watchdog-carry/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:watchdog status",
+      "path": "/evidence/commands/watchdog-status/"
+    },
+    {
+      "kind": "command",
       "subject": "command:web compose",
       "path": "/evidence/commands/web-compose/"
     },
@@ -4707,6 +4767,16 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:devtask.deliver": {
+      "kind": "capability",
+      "id": "devtask.deliver",
+      "page": "/evidence/capabilities/devtask-deliver/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:devtask.implement": {
       "kind": "capability",
       "id": "devtask.implement",
@@ -4752,6 +4822,16 @@
       "kind": "capability",
       "id": "devtask.run",
       "page": "/evidence/capabilities/devtask-run/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:devtask.start": {
+      "kind": "capability",
+      "id": "devtask.start",
+      "page": "/evidence/capabilities/devtask-start/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -5095,6 +5175,16 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:executions.follow": {
+      "kind": "capability",
+      "id": "executions.follow",
+      "page": "/evidence/capabilities/executions-follow/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:executions.get": {
       "kind": "capability",
       "id": "executions.get",
@@ -5149,6 +5239,16 @@
           "category": "e2e"
         }
       ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:executions.reconcile": {
+      "kind": "capability",
+      "id": "executions.reconcile",
+      "page": "/evidence/capabilities/executions-reconcile/",
+      "programs": [],
+      "members": [],
+      "routes": [],
       "mechanisms": [],
       "findings": []
     },
@@ -5857,6 +5957,16 @@
       "kind": "capability",
       "id": "mesh.link.hello",
       "page": "/evidence/capabilities/mesh-link-hello/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.link.relay": {
+      "kind": "capability",
+      "id": "mesh.link.relay",
+      "page": "/evidence/capabilities/mesh-link-relay/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -6916,6 +7026,42 @@
       "page": "/evidence/capabilities/trace-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.act": {
+      "kind": "capability",
+      "id": "watchdog.act",
+      "page": "/evidence/capabilities/watchdog-act/",
+      "programs": [],
+      "members": [
+        "command:watchdog act"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.carrier": {
+      "kind": "capability",
+      "id": "watchdog.carrier",
+      "page": "/evidence/capabilities/watchdog-carrier/",
+      "programs": [],
+      "members": [
+        "command:watchdog carrier"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:watchdog.status": {
+      "kind": "capability",
+      "id": "watchdog.status",
+      "page": "/evidence/capabilities/watchdog-status/",
+      "programs": [],
+      "members": [
+        "command:watchdog status"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -20013,6 +20159,82 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:watchdog act": {
+      "kind": "command",
+      "id": "watchdog act",
+      "page": "/evidence/commands/watchdog-act/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog carrier": {
+      "kind": "command",
+      "id": "watchdog carrier",
+      "page": "/evidence/commands/watchdog-carrier/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog carry": {
+      "kind": "command",
+      "id": "watchdog carry",
+      "page": "/evidence/commands/watchdog-carry/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:watchdog status": {
+      "kind": "command",
+      "id": "watchdog status",
+      "page": "/evidence/commands/watchdog-status/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:web": {
       "kind": "command",
       "id": "web",
@@ -22059,6 +22281,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_devtask_start": {
+      "kind": "mcp",
+      "id": "majordomus_devtask_start",
+      "alias_of": "capability:devtask.start",
+      "programs": [],
+      "members": [
+        "capability:devtask.start"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_directories": {
       "kind": "mcp",
       "id": "majordomus_directories",
@@ -22275,6 +22509,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_execution_follow": {
+      "kind": "mcp",
+      "id": "majordomus_execution_follow",
+      "alias_of": "capability:executions.follow",
+      "programs": [],
+      "members": [
+        "capability:executions.follow"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_execution_protocol": {
       "kind": "mcp",
       "id": "majordomus_execution_protocol",
@@ -22282,6 +22528,18 @@
       "programs": [],
       "members": [
         "capability:executions.protocol"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_execution_reconcile": {
+      "kind": "mcp",
+      "id": "majordomus_execution_reconcile",
+      "alias_of": "capability:executions.reconcile",
+      "programs": [],
+      "members": [
+        "capability:executions.reconcile"
       ],
       "routes": [],
       "mechanisms": [],
@@ -23926,6 +24184,42 @@
       "programs": [],
       "members": [
         "capability:objects.verify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_act": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_act",
+      "alias_of": "capability:watchdog.act",
+      "programs": [],
+      "members": [
+        "capability:watchdog.act"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_carrier": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_carrier",
+      "alias_of": "capability:watchdog.carrier",
+      "programs": [],
+      "members": [
+        "capability:watchdog.carrier"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_watchdog_status": {
+      "kind": "mcp",
+      "id": "majordomus_watchdog_status",
+      "alias_of": "capability:watchdog.status",
+      "programs": [],
+      "members": [
+        "capability:watchdog.status"
       ],
       "routes": [],
       "mechanisms": [],
@@ -30945,10 +31239,15 @@
     "crate:dashboard",
     "crate:directories",
     "crate:discovery_has_its_owners",
+    "crate:dispatch_place",
     "crate:economics",
     "crate:editors",
     "crate:engine",
     "crate:environment",
+    "crate:execution_event_journal",
+    "crate:execution_output_stream",
+    "crate:execution_remote_viewers",
+    "crate:execution_resilience",
     "crate:external_extension",
     "crate:generate_check",
     "crate:generated_documents",
@@ -31018,6 +31317,7 @@
     "crate:ui_idd_evidence",
     "crate:ui_idd_live",
     "crate:ui_idd_moves",
+    "crate:ui_implement_action",
     "crate:ui_links",
     "crate:ui_roadmap",
     "crate:ui_shared_scope",
@@ -31081,6 +31381,7 @@
     "suite:278_the_gate_runner_clears_the_share",
     "suite:279_the_publication_age_is_the_oldest_debt",
     "suite:280_capture_status_states_its_denominator",
+    "suite:2910_a_published_move_reads_live_only",
     "suite:2978_an_intent_is_proposed_by_a_capability",
     "suite:2981_the_cockpit_snapshot_holds_its_routes",
     "suite:2982_two_snapshots_link_what_the_other_holds",
@@ -31261,9 +31562,12 @@
     "suite:4783_the_hub_service_is_written_by_a_capability",
     "suite:4798_an_interrupted_update_recovers",
     "suite:47_mutation",
+    "suite:4873_the_ui_implement_walk_reads_an_issue",
+    "suite:4874_the_browser_coverage_gate_refuses_an_unrun_line",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:4950_the_watchdog_finds_the_stalls_of_december",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",

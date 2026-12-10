@@ -35,4 +35,15 @@ evidence_required:
 serves:
   - "intent-planning#critique-precedes-execution"
 created_at: 2026-10-28
-updated_at: 2026-10-28
+updated_at: 2026-12-04T16:27:32Z
+started_at: 2026-12-04T16:25:27Z
+started_event: sha256:678a0522d8c7ec6dbb4c0f47d27cc2dfc2f7b0eadfc5dd57db2040710d84581e
+verified_at: 2026-12-04T16:27:32Z
+verified_event: sha256:884251193089cede65d5776cd3f36dad7806400e443b2b89e8f98b9505d8ea2c
+evidence:
+  - covers: "invalid_critique_is_named"
+    type: test
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib intent_review:: && cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test intent_plan && MJ_TEST_JOBS=4 bash test/run.sh 386_a_plan_is_held_to_its_intent && cargo clippy --locked --manifest-path apps/majordomus-cli/Cargo.toml --all-targets -- -D warnings && cargo fmt --manifest-path apps/majordomus-cli/Cargo.toml --check"
+    result: "Before the fix (review() ignoring the invalid records): intent_review::tests::an_invalid_critique_is_named_and_never_read_as_no_critique FAILED with: an invalid critique is not a missing one: [(\"plan_not_critiqued\", \"x\")]; an_invalid_gap_is_named_against_the_intent_it_declares_or_its_stem FAILED (left: [] right: gap_invalid x twice); intent_plan an_invalid_critique_or_gap_is_named_and_never_read_as_missing FAILED: [(\"plan_not_critiqued\", \"fixture-intent\")]. After: intent_review:: 13 passed; intent_plan 5 passed (critique_invalid and gap_invalid named with file and schema path through CLI and MCP intent validate, no plan_not_critiqued; required-binding plan transition start refused naming critique_invalid); case 386 ok; clippy -D warnings clean; fmt --check clean; intent_review doctests 18 passed; lib intent 125 passed."
+    commit: 1bec8ef9f8369f62c4da33b2735f087bd5d10ed6
+    recorded_at: 2026-12-04T16:27:04Z

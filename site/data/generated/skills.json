@@ -42,6 +42,44 @@
       "route": "/skills/assess-before-deleting/"
     },
     {
+      "id": "decompose-a-brief",
+      "uri": "majordomus://skill/decompose-a-brief",
+      "title": "Decompose a brief into the plan",
+      "description": "Keep a pasted or handed-over brief as a campaign in one canonical byte form, map every requirement it holds onto the intents, milestones and issues that already exist, draft only what is new under a critique by a reviewer that did not write it, derive and validate the records, and offer the first wave on the mesh without claiming it.",
+      "status": "active",
+      "version": 1,
+      "tags": [
+        "planning",
+        "intent",
+        "campaign",
+        "provenance",
+        "review",
+        "coordination"
+      ],
+      "related": [
+        "implement",
+        "report-verification-state",
+        "repo-review",
+        "evolve"
+      ],
+      "inputs": [
+        "the brief as the person handed it over (a pasted text, a Markdown document or a pack), or the refusal of intents.propose that names this skill with the brief's byte length and digest",
+        "a worktree of its own made from origin/master, with the tool's task open",
+        "the board and master's plan, read before anything is drafted"
+      ],
+      "outputs": [
+        "the brief kept as a campaign under campaigns/ whose manifest digest is the digest of its canonical text, or a workspace reference, or a recorded question to the person, and never a copy of a conversation",
+        "every item of the brief classified, and every requirement mapped to an existing record or drafted as a new one",
+        "new or amended intents, milestones and issues that cite the campaign, a critique of them with every finding resolved, and plan validate, intent validate and campaigns-check passing",
+        "one pull request carrying the campaign, the records, the critique and their derived files; one announced issue taken and the rest offered by a handover that claims no scope"
+      ],
+      "path": ".ai/repo/skills/decompose-a-brief/SKILL.md",
+      "sha256": "f33ac272588b09e39c490cead3c37c68376eec4282204d707b937cfdb2f9fe25",
+      "examples": [],
+      "valid": true,
+      "route": "/skills/decompose-a-brief/"
+    },
+    {
       "id": "deploy-site",
       "uri": "majordomus://skill/deploy-site",
       "title": "Deploy the site by hand",
@@ -203,7 +241,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
+      "sha256": "c2fe20f306d3412f4bfba4487857070e914e2ff101d2ee48ec8d4d1af577ff6e",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -482,7 +520,7 @@
       "route": "/skills/report-verification-state/"
     }
   ],
-  "count": 11,
+  "count": 12,
   "by_tag": {
     "cleanup": [
       "assess-before-deleting"
@@ -502,6 +540,29 @@
       "assess-before-deleting",
       "rebaser"
     ],
+    "planning": [
+      "decompose-a-brief"
+    ],
+    "intent": [
+      "decompose-a-brief"
+    ],
+    "campaign": [
+      "decompose-a-brief"
+    ],
+    "provenance": [
+      "decompose-a-brief"
+    ],
+    "review": [
+      "decompose-a-brief",
+      "evolve",
+      "pack-for-chatgpt",
+      "pack-for-review",
+      "repo-review"
+    ],
+    "coordination": [
+      "decompose-a-brief",
+      "evolve"
+    ],
     "site": [
       "deploy-site"
     ],
@@ -512,18 +573,9 @@
       "evolve",
       "project-picture"
     ],
-    "review": [
-      "evolve",
-      "pack-for-chatgpt",
-      "pack-for-review",
-      "repo-review"
-    ],
     "delivery": [
       "evolve",
       "integrator"
-    ],
-    "coordination": [
-      "evolve"
     ],
     "implementation": [
       "implement"
@@ -706,7 +758,7 @@
       "path": ".claude/skills/mj-devtask/SKILL.md",
       "kind": "domain",
       "source": "module:devtask",
-      "description": "Majordomus devtask: Implement an issue: readiness, preflight, claim, worktree and one run; One issue as an executable development task; One milestone as an executable dependency graph."
+      "description": "Majordomus devtask: Implement an issue: readiness, preflight, claim, worktree and one run; One issue as an executable development task; One milestone as an executable dependency graph; Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each."
     },
     {
       "name": "mj-directories",
@@ -769,7 +821,7 @@
       "path": ".claude/skills/mj-executions/SKILL.md",
       "kind": "domain",
       "source": "module:executions",
-      "description": "Majordomus executions: Ask an execution to stop; Demonstrate an execution; An execution's event history; One execution; List executions; The live channel's contract; Start a capability as an execution."
+      "description": "Majordomus executions: Ask an execution to stop; Demonstrate an execution; An execution's event history; Follow an execution another node runs; One execution; List executions; The live channel's contract; Reconcile an outcome that is not known; Start a capability as an execution."
     },
     {
       "name": "mj-gates",
@@ -1017,6 +1069,13 @@
       "description": "Majordomus trace: What contract this commit served; What realised this issue; The whole work graph above the branch."
     },
     {
+      "name": "mj-watchdog",
+      "path": ".claude/skills/mj-watchdog/SKILL.md",
+      "kind": "domain",
+      "source": "module:watchdog",
+      "description": "Majordomus watchdog: Recover what is safe to repeat, escalate the rest; Record the state a carrier is in; Which waiting work is stalled."
+    },
+    {
       "name": "mj-web",
       "path": ".claude/skills/mj-web/SKILL.md",
       "kind": "domain",
@@ -1043,6 +1102,13 @@
       "kind": "skill",
       "source": ".ai/repo/skills/assess-before-deleting/SKILL.md",
       "description": "Remove a file, branch, worktree, record or process only after each candidate has been classified by what depends on it and what would be lost, and the reversible step has been taken first."
+    },
+    {
+      "name": "decompose-a-brief",
+      "path": ".claude/skills/decompose-a-brief/SKILL.md",
+      "kind": "skill",
+      "source": ".ai/repo/skills/decompose-a-brief/SKILL.md",
+      "description": "Keep a pasted or handed-over brief as a campaign in one canonical byte form, map every requirement it holds onto the intents, milestones and issues that already exist, draft only what is new under a critique by a reviewer that did not write it, derive and validate the records, and offer the first wave on the mesh without claiming it."
     },
     {
       "name": "deploy-site",
@@ -1110,7 +1176,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
-    "skill": 10
+    "domain": 63,
+    "skill": 11
   }
 }

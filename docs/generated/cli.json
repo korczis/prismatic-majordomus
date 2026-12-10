@@ -1,8 +1,8 @@
 {
   "schema": "majordomus/cli/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
-  "version": "1.5.0",
+  "generator": "majordomus-cli 1.6.0",
+  "version": "1.6.0",
   "source": "apps/majordomus-cli/src/cli.rs",
   "route_prefix": "/docs/cli",
   "cli": {
@@ -33032,6 +33032,807 @@
                 "command": "majordomus shell check --format json",
                 "setup": [],
                 "expectation": "exits 10"
+              }
+            ],
+            "subcommands": []
+          }
+        ]
+      },
+      {
+        "path": [
+          "majordomus",
+          "watchdog"
+        ],
+        "route": "/docs/cli/watchdog/",
+        "executable": false,
+        "usage": "majordomus watchdog [OPTIONS] <COMMAND>",
+        "about": "Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh",
+        "args": [
+          {
+            "name": "repo",
+            "long": "repo",
+            "positional": false,
+            "help": "Start the search for the repository root here (default: the current directory)",
+            "value_name": "PATH",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "discovery",
+            "long": "discovery",
+            "positional": false,
+            "help": "How declarative files are enumerated",
+            "value_name": "DISCOVERY",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "vcs",
+                "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+              },
+              {
+                "name": "filesystem",
+                "help": "A walk of the work tree with the same glob semantics; untracked files included"
+              }
+            ],
+            "defaults": [
+              "vcs"
+            ]
+          },
+          {
+            "name": "strict",
+            "long": "strict",
+            "positional": false,
+            "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+            "value_name": "STRICT",
+            "takes_value": false,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "share",
+            "long": "share",
+            "positional": false,
+            "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+            "value_name": "DIR",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "format",
+            "long": "format",
+            "positional": false,
+            "help": "Output shape",
+            "value_name": "FORMAT",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "text",
+                "help": "Lines for a person"
+              },
+              {
+                "name": "json",
+                "help": "One JSON document, deterministic"
+              }
+            ],
+            "defaults": [
+              "text"
+            ]
+          }
+        ],
+        "examples": [],
+        "subcommands": [
+          {
+            "path": [
+              "majordomus",
+              "watchdog",
+              "status"
+            ],
+            "route": "/docs/cli/watchdog/status/",
+            "executable": true,
+            "usage": "majordomus watchdog status [OPTIONS]",
+            "about": "Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read",
+            "args": [
+              {
+                "name": "observed",
+                "long": "observed",
+                "positional": false,
+                "help": "Judge this snapshot (a file inside the repository) instead of the live sources",
+                "value_name": "OBSERVED",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "watchdog-status-outside",
+                "title": "A snapshot is replayed only from inside the repository",
+                "description": "`--observed` replays a snapshot of what the watchdog judges — the trunk's runs, the carriers, the claims and the release currency — instead of reading them live, which is how case 4950 replays the stalls of 2026-12-03. A path that leaves the repository is refused as invalid input before anything is read. Without `--observed` the command reads GitHub, this machine's carrier records, the mesh and the release currency, and exits 10 when something is stalled and 12 when a source could not be read.",
+                "argv": [
+                  "watchdog",
+                  "status",
+                  "--observed",
+                  "../snapshot.json"
+                ],
+                "command": "majordomus watchdog status --observed ../snapshot.json",
+                "setup": [],
+                "expectation": "exits 13"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "watchdog",
+              "act"
+            ],
+            "route": "/docs/cli/watchdog/act/",
+            "executable": true,
+            "usage": "majordomus watchdog act [OPTIONS]",
+            "about": "Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered",
+            "args": [
+              {
+                "name": "dry_run",
+                "long": "dry-run",
+                "positional": false,
+                "help": "Say what would be done and do nothing",
+                "value_name": "DRY_RUN",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "mention",
+                "long": "mention",
+                "positional": false,
+                "help": "The GitHub login an escalation names, so its owner is notified",
+                "value_name": "MENTION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "observed",
+                "long": "observed",
+                "positional": false,
+                "help": "Act on this snapshot (with --dry-run only)",
+                "value_name": "OBSERVED",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "watchdog-act-dry-run",
+                "title": "What the watchdog would do, and nothing done",
+                "description": "Reads as `watchdog status` does and says, for each stalled finding, whether it would rerun the failed jobs of a trunk check once or escalate it on the `watchdog` issue and the mesh, as `/acts` beside `/findings` and `/sources`. A dry run asks GitHub nothing that writes, keeps no ledger and exits 0; a source it could not read is listed with its reason.",
+                "argv": [
+                  "watchdog",
+                  "act",
+                  "--dry-run",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus watchdog act --dry-run --format json",
+                "setup": [],
+                "expectation": "exits 0; prints one JSON document carrying /summary, /findings, /sources, /deadlines"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "watchdog",
+              "carrier"
+            ],
+            "route": "/docs/cli/watchdog/carrier/",
+            "executable": true,
+            "usage": "majordomus watchdog carrier [OPTIONS]",
+            "about": "Record the state a release or landing carrier is in; a repeated state keeps when it was entered",
+            "args": [
+              {
+                "name": "name",
+                "long": "name",
+                "positional": false,
+                "help": "The carrier's name: release-v1.5.0, landing-3430",
+                "value_name": "NAME",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "state",
+                "long": "state",
+                "positional": false,
+                "help": "The state it enters or is in",
+                "value_name": "STATE",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "deadline",
+                "long": "deadline",
+                "positional": false,
+                "help": "How long it may stay in that state: 30, 90s, 45m, 4h (default 3h)",
+                "value_name": "DEADLINE",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "pid",
+                "long": "pid",
+                "positional": false,
+                "help": "The process that carries it",
+                "value_name": "PID",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "session",
+                "long": "session",
+                "positional": false,
+                "help": "The mesh session it beats and claims under",
+                "value_name": "SESSION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "done",
+                "long": "done",
+                "positional": false,
+                "help": "It has finished",
+                "value_name": "DONE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "watchdog-carrier-state",
+                "title": "A carrier records the state it enters",
+                "description": "Records the carrier `example-carrier` in the state `waiting for master ci` with a four-hour deadline in this user's state directory, where `watchdog status` reads it. Recording the same state again keeps the moment it was entered, so `/progressed` is true only when the state changes: a beat is not progress.",
+                "argv": [
+                  "watchdog",
+                  "carrier",
+                  "--name",
+                  "example-carrier",
+                  "--state",
+                  "waiting for master ci",
+                  "--deadline",
+                  "4h",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus watchdog carrier --name example-carrier --state 'waiting for master ci' --deadline 4h --format json",
+                "setup": [],
+                "expectation": "exits 0; prints one JSON document carrying /record/entered, /record/deadline, /progressed, /path"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "watchdog",
+              "carry"
+            ],
+            "route": "/docs/cli/watchdog/carry/",
+            "executable": true,
+            "usage": "majordomus watchdog carry [OPTIONS] <COMMAND>",
+            "about": "Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command's code",
+            "args": [
+              {
+                "name": "name",
+                "long": "name",
+                "positional": false,
+                "help": "The carrier's name: release-v1.5.0, landing-3430",
+                "value_name": "NAME",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "state",
+                "long": "state",
+                "positional": false,
+                "help": "The state this command is: `waiting for master ci`",
+                "value_name": "STATE",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "deadline",
+                "long": "deadline",
+                "positional": false,
+                "help": "How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so",
+                "value_name": "DEADLINE",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "session",
+                "long": "session",
+                "positional": false,
+                "help": "The mesh session it beats and claims under (default `carrier-<name>`)",
+                "value_name": "SESSION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "claim",
+                "long": "claim",
+                "positional": false,
+                "help": "Paths to claim exclusively on the mesh while it runs (the landing claim)",
+                "value_name": "CLAIM",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "kill_after",
+                "long": "kill-after",
+                "positional": false,
+                "help": "End the command when it has run this long: 30, 90s, 45m, 12h",
+                "value_name": "KILL_AFTER",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "last",
+                "long": "last",
+                "positional": false,
+                "help": "The last state: record the carrier done when the command succeeds, and release the claim",
+                "value_name": "LAST",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "mention",
+                "long": "mention",
+                "positional": false,
+                "help": "The GitHub login an escalation names",
+                "value_name": "MENTION",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "command",
+                "positional": true,
+                "help": "The command, after `--`",
+                "value_name": "COMMAND",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "watchdog-carry-step",
+                "title": "One state of a carrier run under the watchdog",
+                "description": "Records the state, runs the command after `--`, beats on the mesh while it runs and exits with its code; a command that outlasts `--deadline` is escalated to the owner while it keeps running, and one that fails is escalated with its exit code. `--claim` would hold the landing claim; here the step succeeds at once and nothing is escalated.",
+                "argv": [
+                  "watchdog",
+                  "carry",
+                  "--name",
+                  "example-carry",
+                  "--state",
+                  "a quick step",
+                  "--deadline",
+                  "1h",
+                  "--",
+                  "true"
+                ],
+                "command": "majordomus watchdog carry --name example-carry --state 'a quick step' --deadline 1h -- true",
+                "setup": [],
+                "expectation": "exits 0"
               }
             ],
             "subcommands": []

@@ -213,6 +213,25 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let mut grid = el("div").class("mj-ui-grid");
     if let (Some(id), Some(issues)) = (&intent, answers.get(&ISSUES)) {
         grid = grid.child(wide(super::intent::inspector(intents, issues, id)));
+        // what the work of each of its milestones has reached, and its one action (I4880)
+        let milestones: Vec<String> = list(intents, "/intents")
+            .iter()
+            .find(|i| text(i, "id") == *id)
+            .and_then(|i| i.get("milestones").and_then(Value::as_array).cloned())
+            .unwrap_or_default()
+            .iter()
+            .filter(|m| m.get("resolved").and_then(Value::as_bool) == Some(true))
+            .map(|m| text(m, "id"))
+            .collect();
+        for m in &milestones {
+            let flight = ask_input(
+                ctx,
+                FLIGHT.capability,
+                serde_json::json!({ "milestone": m }),
+            );
+            grid = grid.child(wide(delivery_panel(&flight, m)));
+        }
+        grid = grid.child(wide(super::implement::action(ctx, "intent", id)));
     }
     if let (Some(id), Some(issues)) = (&picked, answers.get(&ISSUES)) {
         // the milestone's own record, for the prose no plan summary carries
@@ -225,6 +244,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
             roadmap, issues, &record, id,
         )));
         grid = grid.child(wide(delivery_panel(flight, id)));
+        grid = grid.child(wide(super::implement::action(ctx, "milestone", id)));
     }
     let grid = grid
         .child(wide(now_panel(flight)))
@@ -310,6 +330,38 @@ fn delivery_panel(flight: &Answer, id: &str) -> El {
         &format!("Delivery of {id}"),
         "Each issue's declared status beside how far its work has travelled, and what proves \
          it.",
+        body,
+        &[flight],
+    )
+}
+
+/// What one issue's work has reached, as `plan.flight` derives it for the issue's milestone:
+/// its declared status beside its inferred stage and the objects that prove it, and the latest
+/// release (I4880).
+pub(super) fn issue_delivery(flight: &Answer, issue: &str) -> El {
+    let body = unanswered(flight).unwrap_or_else(|| {
+        let row = flight
+            .ok()
+            .and_then(|v| v.pointer("/inspected/issues"))
+            .and_then(Value::as_array)
+            .and_then(|issues| issues.iter().find(|i| text(i, "issue") == issue))
+            .cloned();
+        match row {
+            Some(row) => el("div")
+                .child(issue_table(&serde_json::json!({ "issues": [row] }), false))
+                .child(el("p").class("mj-ui-line").text(format!(
+                    "Latest release {} (from {})",
+                    shown(&flight.read("/release/latest")),
+                    shown(&flight.read("/release/source")),
+                )))
+                .children(unread_sources(flight)),
+            None => nothing(&format!("{issue} is not among its milestone's issues.")),
+        }
+    });
+    panel(
+        &format!("Delivery of {issue}"),
+        "Its declared status beside how far its work has travelled — branch, pull request, \
+         merge, release — and what proves it.",
         body,
         &[flight],
     )

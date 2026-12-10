@@ -13,8 +13,13 @@ current_state: "Verified on ce920ad21fc: Playwright is pinned in package.json an
 desired_state: "Every pull request of the milestone is refused when a changed line of browser JavaScript or Rust is run by no test, and the walk case passes with every step the landed issues added."
 scope:
   - "scripts/js-coverage"
+  - "scripts/lib/js-coverage.mjs"
+  - "scripts/lib/js-coverage.test.mjs"
+  - "scripts/lib/browser-coverage.mjs"
   - "scripts/lib/browser.mjs"
   - "test/fixtures/ui-implement"
+  - "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh"
+  - "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh"
   - ".ai/repo/ci/gates.yaml"
   - ".github/workflows/validate.yml"
   - ".ai/repo/project/issues/I4888.yaml"
@@ -28,7 +33,8 @@ acceptance_criteria:
   - "The walk case opens a fixture issue's /ui page and reads its details, and its structure lets each later issue add one step"
   - "The case and gate numbers are allocated with plan.allocate, announced before they are written, and added to this record's scope"
 validation:
-  - "scripts/js-coverage"
+  - "bash test/run.sh 4874_the_browser_coverage_gate_refuses_an_unrun_line"
+  - "bash test/run.sh --no-skips --runs-in ui 4873_the_ui_implement_walk_reads_an_issue"
   - "scripts/ui test"
   - "majordomus plan validate"
 evidence_required:

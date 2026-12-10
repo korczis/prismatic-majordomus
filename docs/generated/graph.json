@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -448,6 +448,15 @@
         "status": "query"
       },
       {
+        "id": "capability:devtask.deliver",
+        "kind": "capability",
+        "label": "devtask.deliver",
+        "summary": "Open the pull request of a run's pushed branch",
+        "route": "/cockpit/capabilities/devtask.deliver",
+        "source": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:devtask.implement",
         "kind": "capability",
         "label": "devtask.implement",
@@ -480,6 +489,15 @@
         "label": "devtask.run",
         "summary": "A worker's run on an issue's worktree",
         "route": "/cockpit/capabilities/devtask.run",
+        "source": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:devtask.start",
+        "kind": "capability",
+        "label": "devtask.start",
+        "summary": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+        "route": "/cockpit/capabilities/devtask.start",
         "source": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
         "status": "command"
       },
@@ -736,6 +754,15 @@
         "status": "query"
       },
       {
+        "id": "capability:executions.follow",
+        "kind": "capability",
+        "label": "executions.follow",
+        "summary": "Follow an execution another node runs",
+        "route": "/cockpit/capabilities/executions.follow",
+        "source": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:executions.get",
         "kind": "capability",
         "label": "executions.get",
@@ -761,6 +788,15 @@
         "route": "/cockpit/capabilities/executions.protocol",
         "source": "apps/majordomus-cli/src/capability/builtin/executions.rs",
         "status": "query"
+      },
+      {
+        "id": "capability:executions.reconcile",
+        "kind": "capability",
+        "label": "executions.reconcile",
+        "summary": "Reconcile an outcome that is not known",
+        "route": "/cockpit/capabilities/executions.reconcile",
+        "source": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "status": "command"
       },
       {
         "id": "capability:executions.report",
@@ -1281,6 +1317,15 @@
         "label": "mesh.link.hello",
         "summary": "Open a link (the handshake)",
         "route": "/cockpit/capabilities/mesh.link.hello",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:mesh.link.relay",
+        "kind": "capability",
+        "label": "mesh.link.relay",
+        "summary": "Relay one execution to a trusted node",
+        "route": "/cockpit/capabilities/mesh.link.relay",
         "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
         "status": "command"
       },
@@ -2092,6 +2137,33 @@
         "summary": "The whole work graph above the branch",
         "route": "/cockpit/capabilities/trace.report",
         "source": "apps/majordomus-cli/src/capability/builtin/trace.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:watchdog.act",
+        "kind": "capability",
+        "label": "watchdog.act",
+        "summary": "Recover what is safe to repeat, escalate the rest",
+        "route": "/cockpit/capabilities/watchdog.act",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:watchdog.carrier",
+        "kind": "capability",
+        "label": "watchdog.carrier",
+        "summary": "Record the state a carrier is in",
+        "route": "/cockpit/capabilities/watchdog.carrier",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+        "status": "command"
+      },
+      {
+        "id": "capability:watchdog.status",
+        "kind": "capability",
+        "label": "watchdog.status",
+        "summary": "Which waiting work is stalled",
+        "route": "/cockpit/capabilities/watchdog.status",
+        "source": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
         "status": "query"
       },
       {
@@ -3575,6 +3647,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/mesh/link.rs",
+        "kind": "file",
+        "label": "link.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/link.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/mesh/manager.rs",
         "kind": "file",
         "label": "manager.rs",
@@ -3588,6 +3668,14 @@
         "label": "registry.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/mesh/registry.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/mesh/relay.rs",
+        "kind": "file",
+        "label": "relay.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/mesh/relay.rs",
         "external": true
       },
       {
@@ -10089,6 +10177,41 @@
             "release",
             "mesh",
             "runtime"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0244",
+        "kind": "adr",
+        "label": "adr-0244",
+        "summary": "A trusted node reads another node's executions through a signed, read-only relay, and a person on another computer follows a run through their own node",
+        "route": "/cockpit/objects/adr/adr-0244",
+        "source": ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-01",
+          "related": [
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md",
+            "file:.ai/repo/project/issues/I4884.yaml",
+            "rule:project.mesh-cooperation-is-authenticated",
+            "file:apps/majordomus-cli/src/mesh/relay.rs",
+            "file:apps/majordomus-cli/src/mesh/link.rs",
+            "file:apps/majordomus-cli/src/http/router.rs",
+            "file:apps/majordomus-cli/src/http/events.rs",
+            "file:apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "file:docs/MESH.md",
+            "file:docs/EXECUTIONS.md",
+            "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "test:apps/majordomus-cli/tests/remote_callers.rs",
+            "test:test/cases/4873_the_ui_implement_walk_reads_an_issue.sh"
+          ],
+          "tags": [
+            "mesh",
+            "security",
+            "executions",
+            "http"
           ]
         }
       },
@@ -18304,6 +18427,14 @@
         "summary": "Executable use cases",
         "route": "/cockpit/objects/document/docs-use-cases-md",
         "source": "docs/USE_CASES.md"
+      },
+      {
+        "id": "majordomus://document/docs/WATCHDOG.md",
+        "kind": "document",
+        "label": "docs/WATCHDOG.md",
+        "summary": "The watchdog",
+        "route": "/cockpit/objects/document/docs-watchdog-md",
+        "source": "docs/WATCHDOG.md"
       },
       {
         "id": "majordomus://document/docs/WEB.md",
@@ -47660,7 +47791,9 @@
             "the-owner-directs-work-from-the-ui#workspace-is-derived"
           ],
           "slug": "the-workspace-prefers-stages-by-intentstage",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-28T08:04:20Z",
+          "started_event": "sha256:6fb116332a7b89ed55ed120ebc72ed3a55abc744bacc2a0c9f6d374ec14f57b7",
+          "updated_at": "2026-11-28T08:04:20Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib ui::idd::"
@@ -47835,7 +47968,9 @@
             "the-owner-directs-work-from-the-ui#the-workspace-reads-at-a-glance"
           ],
           "slug": "stage-and-verdict-wear-one-badge",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-28T07:59:39Z",
+          "started_event": "sha256:90f69b488ddf415c67633c02f0c691653ea1809b80fd9306a229adfff93d81c4",
+          "updated_at": "2026-11-28T07:59:39Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib ui::idd::",
@@ -47875,7 +48010,9 @@
             "the-owner-directs-work-from-the-ui#the-workspace-reads-at-a-glance"
           ],
           "slug": "an-empty-panel-is-one-sentence",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-28T06:33:21Z",
+          "started_event": "sha256:64ecb9ff1b2c99ad9637c078b055039ba01cde79103bb34e53d5de39dbb2bbcb",
+          "updated_at": "2026-11-28T06:33:21Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib ui::idd::",
@@ -47916,7 +48053,9 @@
             "the-owner-directs-work-from-the-ui#the-workspace-reads-at-a-glance"
           ],
           "slug": "a-published-move-reads-live-only",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-11-28T07:25:34Z",
+          "started_event": "sha256:758d2da155339af9a06a64a99b534d9207f52cd06cabc0ea04052fd0faadab55",
+          "updated_at": "2026-11-28T07:25:34Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --test ui_idd"
@@ -55182,7 +55321,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
           ],
           "slug": "supervision-is-one-read",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-04",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib capability::builtin::health",
@@ -63449,7 +63588,7 @@
             "a-brief-is-reconciled-into-the-plan#a-decomposed-paste-passes-the-plan-checks"
           ],
           "slug": "a-brief-is-decomposed-by-a-skill",
-          "updated_at": "2026-10-19",
+          "updated_at": "2026-11-07T19:20:33Z",
           "validation": [
             "majordomus skills check",
             "majordomus skills verify",
@@ -72561,7 +72700,6 @@
         "source": ".ai/repo/project/issues/I4009.yaml",
         "facts": {
           "created_at": "2026-10-23",
-          "current_state": "Not built: this issue is planned by the milestone a-session-proceeds-through-the-mesh and nothing of it exists.",
           "depends_on": [
             "I4005",
             "I3182"
@@ -72580,16 +72718,27 @@
             ".ai/repo/skills",
             "docs/PROCEED.md",
             "test/cases/4009_watchdog_wakes_hands_over_and_reaps.sh",
-            ".ai/repo/project/issues/I4009.yaml"
+            ".ai/repo/project/issues/I4009.yaml",
+            "apps/majordomus-cli/src/watchdog",
+            "apps/majordomus-cli/src/commands/watchdog.rs",
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/assets/watchdog",
+            ".github/workflows/watchdog.yml",
+            ".ai/repo/ci/watchdog.yaml",
+            "docs/WATCHDOG.md",
+            "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+            "test/fixtures/watchdog"
           ],
           "serves": [
             "a-session-proceeds-through-the-mesh#a-dead-loop-resumes",
             "a-session-proceeds-through-the-mesh#a-stall-is-signalled"
           ],
           "slug": "watchdog-wakes-hands-over-and-reaps",
-          "updated_at": "2026-10-23",
+          "updated_at": "2026-12-04",
           "validation": [
-            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps"
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4009_watchdog_wakes_hands_over_and_reaps",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4950_the_watchdog_finds_the_stalls_of_december",
+            "cargo test --lib watchdog"
           ],
           "why": "A stuck, silent or dead loop is found by a person; nothing wakes it, hands its work over or reaps what it left."
         }
@@ -75858,12 +76007,16 @@
             "intent-planning#critique-precedes-execution"
           ],
           "slug": "an-invalid-critique-is-named-not-missing",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-04T16:25:27Z",
+          "started_event": "sha256:678a0522d8c7ec6dbb4c0f47d27cc2dfc2f7b0eadfc5dd57db2040710d84581e",
+          "updated_at": "2026-12-04T16:27:32Z",
           "validation": [
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib intent_review::",
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test intent_plan",
             "MJ_TEST_JOBS=4 bash test/run.sh 386_a_plan_is_held_to_its_intent"
-          ]
+          ],
+          "verified_at": "2026-12-04T16:27:32Z",
+          "verified_event": "sha256:884251193089cede65d5776cd3f36dad7806400e443b2b89e8f98b9505d8ea2c"
         }
       },
       {
@@ -79514,6 +79667,12 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
+            "apps/majordomus-cli/src/execution/durable.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/tests/execution_output_stream.rs",
+            ".ai/repo/project/issues/I4924.yaml",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
             "apps/majordomus-cli/src/execution/store.rs",
             "apps/majordomus-cli/src/execution/model.rs",
             "apps/majordomus-cli/src/execution/event.rs",
@@ -79533,7 +79692,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
           ],
           "slug": "an-execution-survives-a-restart-as-a-record",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution",
@@ -89153,7 +89312,9 @@
             "any-work-is-implemented-from-the-ui-through-the-mesh#a-work-page-offers-implement"
           ],
           "slug": "a-work-page-offers-implement",
-          "updated_at": "2026-11-30",
+          "started_at": "2026-11-30T21:20:53Z",
+          "started_event": "sha256:a40b231ec16a4e2d328ab2b2929bb33d585e63c1141612a9526421e5b6ec7540",
+          "updated_at": "2026-11-30T21:20:53Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test ui_implement_action",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::devtask",
@@ -89199,13 +89360,22 @@
             ".ai/repo/policy.yaml",
             "test/fixtures/forge",
             "apps/majordomus-cli/tests/dispatch_place.rs",
-            ".ai/repo/project/issues/I4881.yaml"
+            ".ai/repo/project/issues/I4881.yaml",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/store.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/lib.rs",
+            "apps/majordomus-cli/src/share.rs",
+            "apps/majordomus-cli/src/policy.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "docs/EXECUTIONS.md",
+            "docs/MESH.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
           ],
           "slug": "the-click-is-placed-on-the-mesh",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test dispatch_place",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worker",
@@ -89251,13 +89421,18 @@
             "apps/majordomus-cli/src/ui/prs.rs",
             "share/ui",
             "apps/majordomus-cli/tests/execution_output_stream.rs",
-            ".ai/repo/project/issues/I4882.yaml"
+            ".ai/repo/project/issues/I4882.yaml",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+            "docs/EXECUTIONS.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
           ],
           "slug": "the-output-streams-to-the-browser",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_output_stream",
             "majordomus plan validate"
@@ -89300,13 +89475,22 @@
             "apps/majordomus-cli/src/execution/store.rs",
             "share/ui/socket.js",
             "apps/majordomus-cli/tests/execution_event_journal.rs",
-            ".ai/repo/project/issues/I4883.yaml"
+            ".ai/repo/project/issues/I4883.yaml",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement/steps",
+            "docs/EXECUTIONS.md",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "apps/majordomus-cli/src/http/follow.rs"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
           ],
           "slug": "the-output-is-persisted-and-replayed",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_event_journal",
             "majordomus plan validate"
@@ -89326,7 +89510,10 @@
             "A caller that is neither loopback nor a trusted node identity is refused on /events and on the executions reads with the router's named reason",
             "A start, cancel or confirmation sent through a relay is refused",
             "The number of subscribers per run is bounded and a refused subscriber is told why",
-            "The decision admitting trusted nodes' reads is recorded before the code admits them"
+            "The decision admitting trusted nodes' reads is recorded before the code admits them",
+            "A remote cancel is not admitted: a relayed run's links carry no cancel, and the viewer's node refuses executions.cancel of it naming the runtime that runs it (ADR 0244 decision 3)",
+            "A viewer keeps following while the node that runs the work is killed and restarted, and resumes from its cursor through that node's replay to the same history",
+            "A second node's /ui page follows the run in a real browser, event for event with the origin's page (case 4873, step 70)"
           ],
           "created_at": "2026-11-30",
           "current_state": "Verified on ce920ad21fc: mesh nodes authenticate each other for claims, handovers and reviews (docs/MESH.md); no node relays another node's executions; I1205 (web sign-in) is planned and not built.",
@@ -89335,7 +89522,9 @@
             "I4883"
           ],
           "evidence_required": [
-            "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+            "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "test/fixtures/ui-implement/steps/70-a-second-node-s-page-follows-the-run.mjs",
+            ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md"
           ],
           "milestone": "the-ui-implements-through-the-mesh",
           "non_scope": [
@@ -89349,18 +89538,26 @@
             "apps/majordomus-cli/src/http/router.rs",
             "apps/majordomus-cli/src/http/events.rs",
             "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
             "apps/majordomus-cli/src/mesh",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
             ".ai/repo/adrs",
             "apps/majordomus-cli/tests/execution_remote_viewers.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "test/fixtures/ui-implement/steps",
+            "docs/MESH.md",
+            "docs/EXECUTIONS.md",
             ".ai/repo/project/issues/I4884.yaml"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
           ],
           "slug": "several-computers-watch-one-run",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::relay",
             "majordomus plan validate"
           ]
         }
@@ -89404,13 +89601,25 @@
             "share/ui/socket.js",
             "share/ui/live.js",
             "apps/majordomus-cli/tests/execution_resilience.rs",
-            ".ai/repo/project/issues/I4885.yaml"
+            ".ai/repo/project/issues/I4885.yaml",
+            "apps/majordomus-cli/src/execution/durable.rs",
+            "apps/majordomus-cli/src/execution/engine.rs",
+            "apps/majordomus-cli/src/execution/mod.rs",
+            "apps/majordomus-cli/src/worker/mod.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/http/events.rs",
+            "apps/majordomus-cli/src/capability/builtin/executions.rs",
+            "apps/majordomus-cli/src/capability/builtin/proceed/step.rs",
+            "apps/majordomus-cli/src/ui/implement.rs",
+            "share/cockpit/moves.js",
+            "test/fixtures/ui-implement/steps",
+            "docs/EXECUTIONS.md"
           ],
           "serves": [
             "any-work-is-implemented-from-the-ui-through-the-mesh#nothing-is-lost-silently"
           ],
           "slug": "nothing-is-lost-silently",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-01",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_resilience",
             "majordomus plan validate"
@@ -89540,8 +89749,13 @@
           "profile": "implementation",
           "scope": [
             "scripts/js-coverage",
+            "scripts/lib/js-coverage.mjs",
+            "scripts/lib/js-coverage.test.mjs",
+            "scripts/lib/browser-coverage.mjs",
             "scripts/lib/browser.mjs",
             "test/fixtures/ui-implement",
+            "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+            "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
             ".ai/repo/ci/gates.yaml",
             ".github/workflows/validate.yml",
             ".ai/repo/project/issues/I4888.yaml"
@@ -89552,7 +89766,8 @@
           "slug": "it-is-proved-in-a-real-browser",
           "updated_at": "2026-11-30",
           "validation": [
-            "scripts/js-coverage",
+            "bash test/run.sh 4874_the_browser_coverage_gate_refuses_an_unrun_line",
+            "bash test/run.sh --no-skips --runs-in ui 4873_the_ui_implement_walk_reads_an_issue",
             "scripts/ui test",
             "majordomus plan validate"
           ]
@@ -89917,6 +90132,51 @@
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4914_a_launcher_named_as_the_executable_is_refused 3958_no_entry_path_or_gate_builds"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I4924",
+        "kind": "issue",
+        "label": "I4924",
+        "summary": "A forge that answers 201 with a chunked body opens a pull request devtask.deliver reads, not one it calls \\\"not a pull request\\\"",
+        "route": "/cockpit/objects/issue/i4924",
+        "source": ".ai/repo/project/issues/I4924.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A forge answering 201 with Transfer-Encoding: chunked and the pull request's JSON split over several chunks is read as that pull request, and devtask.deliver reports its number and URL",
+            "A chunked body past ReplyBound.bytes is refused as oversized, as a Content-Length body is",
+            "A malformed chunk size is refused with a message that names it, never fed to the JSON reader"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [
+            "I4881"
+          ],
+          "evidence_required": [
+            "apps/majordomus-cli/src/mcp/bridge.rs"
+          ],
+          "milestone": "the-ui-implements-through-the-mesh",
+          "non_scope": [
+            "Any other change to devtask.deliver",
+            "HTTP/2 or a client library in place of the bridge's own HTTP/1.1"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/tests/mcp_bridge_resend.rs",
+            "test/fixtures/forge",
+            ".ai/repo/project/issues/I4924.yaml"
+          ],
+          "serves": [
+            "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-streams-to-the-browser"
+          ],
+          "slug": "a-chunked-forge-reply-is-read-whole",
+          "updated_at": "2026-12-01",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mcp::bridge",
+            "majordomus plan validate"
           ]
         }
       },
@@ -118175,6 +118435,36 @@
         }
       },
       {
+        "id": "majordomus://skill/decompose-a-brief",
+        "kind": "skill",
+        "label": "decompose-a-brief",
+        "summary": "Decompose a brief into the plan",
+        "route": "/cockpit/objects/skill/decompose-a-brief",
+        "source": ".ai/repo/skills/decompose-a-brief/SKILL.md",
+        "status": "active",
+        "facts": {
+          "inputs": [
+            "the brief as the person handed it over (a pasted text, a Markdown document or a pack), or the refusal of intents.propose that names this skill with the brief's byte length and digest",
+            "a worktree of its own made from origin/master, with the tool's task open",
+            "the board and master's plan, read before anything is drafted"
+          ],
+          "related": [
+            "implement",
+            "report-verification-state",
+            "repo-review",
+            "evolve"
+          ],
+          "tags": [
+            "planning",
+            "intent",
+            "campaign",
+            "provenance",
+            "review",
+            "coordination"
+          ]
+        }
+      },
+      {
         "id": "majordomus://skill/deploy-site",
         "kind": "skill",
         "label": "deploy-site",
@@ -119807,6 +120097,13 @@
         "label": "test/cases/28_no_hardcoded_values.sh",
         "route": "/cockpit/objects/test/test-cases-28-no-hardcoded-values-sh",
         "source": "test/cases/28_no_hardcoded_values.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/2910_a_published_move_reads_live_only.sh",
+        "kind": "test",
+        "label": "test/cases/2910_a_published_move_reads_live_only.sh",
+        "route": "/cockpit/objects/test/test-cases-2910-a-published-move-reads-live-only-sh",
+        "source": "test/cases/2910_a_published_move_reads_live_only.sh"
       },
       {
         "id": "majordomus://test/test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
@@ -122161,6 +122458,20 @@
         "source": "test/cases/486_rustdoc_composition.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "kind": "test",
+        "label": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "route": "/cockpit/objects/test/test-cases-4873-the-ui-implement-walk-reads-an-issue-sh",
+        "source": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "kind": "test",
+        "label": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "route": "/cockpit/objects/test/test-cases-4874-the-browser-coverage-gate-refuses-an-unrun-line-sh",
+        "source": "test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/487_rustdoc_staleness.sh",
         "kind": "test",
         "label": "test/cases/487_rustdoc_staleness.sh",
@@ -122229,6 +122540,13 @@
         "label": "test/cases/494_the_mesh_is_declared_and_held.sh",
         "route": "/cockpit/objects/test/test-cases-494-the-mesh-is-declared-and-held-sh",
         "source": "test/cases/494_the_mesh_is_declared_and_held.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "kind": "test",
+        "label": "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
+        "route": "/cockpit/objects/test/test-cases-4950-the-watchdog-finds-the-stalls-of-december-sh",
+        "source": "test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh"
       },
       {
         "id": "majordomus://test/test/cases/495_the_firewall_admits_the_mesh.sh",
@@ -126161,6 +126479,11 @@
         "label": "trace"
       },
       {
+        "id": "module:watchdog",
+        "kind": "module",
+        "label": "watchdog"
+      },
+      {
         "id": "module:web",
         "kind": "module",
         "label": "web"
@@ -126213,6 +126536,14 @@
         "label": "dashboard.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/tests/dashboard.rs",
+        "external": true
+      },
+      {
+        "id": "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+        "kind": "test",
+        "label": "execution_remote_viewers.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/tests/execution_remote_viewers.rs",
         "external": true
       },
       {
@@ -127001,6 +127332,11 @@
         "kind": "projects"
       },
       {
+        "source": "capability:devtask.deliver",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
         "source": "capability:devtask.implement",
         "target": "projection:cockpit",
         "kind": "projects"
@@ -127061,6 +127397,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:devtask.start",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:devtask.start",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:devtask.start",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:directories.list",
         "target": "projection:cockpit",
         "kind": "projects"
@@ -127556,6 +127907,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:executions.follow",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.follow",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.follow",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:executions.get",
         "target": "projection:cli",
         "kind": "projects"
@@ -127612,6 +127978,21 @@
       },
       {
         "source": "capability:executions.protocol",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:executions.reconcile",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -128562,6 +128943,16 @@
       },
       {
         "source": "capability:mesh.link.hello",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.link.relay",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.link.relay",
         "target": "projection:http",
         "kind": "projects"
       },
@@ -130062,6 +130453,66 @@
       },
       {
         "source": "capability:trace.report",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.act",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.carrier",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:watchdog.status",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -138331,6 +138782,86 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/capability/builtin/executions.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/http/events.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/http/router.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/mesh/link.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "file:apps/majordomus-cli/src/mesh/relay.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0067",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://document/docs/EXECUTIONS.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://document/docs/MESH.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://issue/I4884",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "test:apps/majordomus-cli/tests/execution_remote_viewers.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0244",
+        "target": "test:apps/majordomus-cli/tests/remote_callers.rs",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://adr/adr-0246",
         "target": "kind:adr",
         "kind": "is_a"
@@ -145012,6 +145543,11 @@
       },
       {
         "source": "majordomus://document/docs/USE_CASES.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/WATCHDOG.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -166766,6 +167302,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4924",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4924",
+        "target": "majordomus://issue/I4881",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4924",
+        "target": "majordomus://milestone/the-ui-implements-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4927",
         "target": "kind:issue",
         "kind": "is_a"
@@ -173126,6 +173677,31 @@
         "kind": "related_to"
       },
       {
+        "source": "majordomus://skill/decompose-a-brief",
+        "target": "kind:skill",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://skill/decompose-a-brief",
+        "target": "majordomus://skill/evolve",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/decompose-a-brief",
+        "target": "majordomus://skill/implement",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/decompose-a-brief",
+        "target": "majordomus://skill/repo-review",
+        "kind": "related_to"
+      },
+      {
+        "source": "majordomus://skill/decompose-a-brief",
+        "target": "majordomus://skill/report-verification-state",
+        "kind": "related_to"
+      },
+      {
         "source": "majordomus://skill/deploy-site",
         "target": "kind:skill",
         "kind": "is_a"
@@ -174197,6 +174773,11 @@
       },
       {
         "source": "majordomus://test/test/cases/28_no_hardcoded_values.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/2910_a_published_move_reads_live_only.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -175881,6 +176462,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/487_rustdoc_staleness.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -175927,6 +176518,11 @@
       },
       {
         "source": "majordomus://test/test/cases/494_the_mesh_is_declared_and_held.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -180107,6 +180703,11 @@
       },
       {
         "source": "module:devtask",
+        "target": "capability:devtask.deliver",
+        "kind": "composes"
+      },
+      {
+        "source": "module:devtask",
         "target": "capability:devtask.implement",
         "kind": "composes"
       },
@@ -180123,6 +180724,11 @@
       {
         "source": "module:devtask",
         "target": "capability:devtask.run",
+        "kind": "composes"
+      },
+      {
+        "source": "module:devtask",
+        "target": "capability:devtask.start",
         "kind": "composes"
       },
       {
@@ -180267,6 +180873,11 @@
       },
       {
         "source": "module:executions",
+        "target": "capability:executions.follow",
+        "kind": "composes"
+      },
+      {
+        "source": "module:executions",
         "target": "capability:executions.get",
         "kind": "composes"
       },
@@ -180278,6 +180889,11 @@
       {
         "source": "module:executions",
         "target": "capability:executions.protocol",
+        "kind": "composes"
+      },
+      {
+        "source": "module:executions",
+        "target": "capability:executions.reconcile",
         "kind": "composes"
       },
       {
@@ -180568,6 +181184,11 @@
       {
         "source": "module:mesh",
         "target": "capability:mesh.link.hello",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
+        "target": "capability:mesh.link.relay",
         "kind": "composes"
       },
       {
@@ -181021,6 +181642,21 @@
         "kind": "composes"
       },
       {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.act",
+        "kind": "composes"
+      },
+      {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.carrier",
+        "kind": "composes"
+      },
+      {
+        "source": "module:watchdog",
+        "target": "capability:watchdog.status",
+        "kind": "composes"
+      },
+      {
         "source": "module:web",
         "target": "capability:web.surfaces",
         "kind": "composes"
@@ -181097,8 +181733,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4869,
+      "edges": 11027,
       "acyclic": false,
       "truncated": false
     }

@@ -715,6 +715,23 @@
       "tool": "majordomus_devcontext_policy"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "devtask.deliver",
+      "kind": "command",
+      "module": "devtask",
+      "module_route": "/registry/modules/devtask/",
+      "resource": null,
+      "route": "/registry/capabilities/devtask-deliver/",
+      "slug": "devtask-deliver",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "tests": [],
+      "title": "Open the pull request of a run's pushed branch",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/devtask/#op-devtask-implement",
       "claims": [],
       "cli": null,
@@ -781,6 +798,23 @@
       "tests": [],
       "title": "A worker's run on an issue's worktree",
       "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/devtask/#op-devtask-start",
+      "claims": [],
+      "cli": null,
+      "id": "devtask.start",
+      "kind": "command",
+      "module": "devtask",
+      "module_route": "/registry/modules/devtask/",
+      "resource": null,
+      "route": "/registry/capabilities/devtask-start/",
+      "slug": "devtask-start",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/devtask.rs",
+      "tests": [],
+      "title": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+      "tool": "majordomus_devtask_start"
     },
     {
       "api_anchor": "/docs/api/directories/#op-directories-list",
@@ -1309,6 +1343,23 @@
       "tool": "majordomus_execution_events"
     },
     {
+      "api_anchor": "/docs/api/executions/#op-executions-follow",
+      "claims": [],
+      "cli": null,
+      "id": "executions.follow",
+      "kind": "command",
+      "module": "executions",
+      "module_route": "/registry/modules/executions/",
+      "resource": null,
+      "route": "/registry/capabilities/executions-follow/",
+      "slug": "executions-follow",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "tests": [],
+      "title": "Follow an execution another node runs",
+      "tool": "majordomus_execution_follow"
+    },
+    {
       "api_anchor": "/docs/api/executions/#op-executions-get",
       "claims": [],
       "cli": "majordomus executions show",
@@ -1358,6 +1409,23 @@
       "tests": [],
       "title": "The live channel's contract",
       "tool": "majordomus_execution_protocol"
+    },
+    {
+      "api_anchor": "/docs/api/executions/#op-executions-reconcile",
+      "claims": [],
+      "cli": null,
+      "id": "executions.reconcile",
+      "kind": "command",
+      "module": "executions",
+      "module_route": "/registry/modules/executions/",
+      "resource": null,
+      "route": "/registry/capabilities/executions-reconcile/",
+      "slug": "executions-reconcile",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/executions.rs",
+      "tests": [],
+      "title": "Reconcile an outcome that is not known",
+      "tool": "majordomus_execution_reconcile"
     },
     {
       "api_anchor": "/docs/api/executions/#op-executions-report",
@@ -2423,6 +2491,23 @@
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
       "tests": [],
       "title": "Open a link (the handshake)",
+      "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/mesh/#op-mesh-link-relay",
+      "claims": [],
+      "cli": null,
+      "id": "mesh.link.relay",
+      "kind": "command",
+      "module": "mesh",
+      "module_route": "/registry/modules/mesh/",
+      "resource": null,
+      "route": "/registry/capabilities/mesh-link-relay/",
+      "slug": "mesh-link-relay",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/mesh.rs",
+      "tests": [],
+      "title": "Relay one execution to a trusted node",
       "tool": null
     },
     {
@@ -3996,6 +4081,57 @@
       "tool": "majordomus_traceability"
     },
     {
+      "api_anchor": "/docs/api/watchdog/#op-watchdog-act",
+      "claims": [],
+      "cli": "majordomus watchdog act",
+      "id": "watchdog.act",
+      "kind": "command",
+      "module": "watchdog",
+      "module_route": "/registry/modules/watchdog/",
+      "resource": null,
+      "route": "/registry/capabilities/watchdog-act/",
+      "slug": "watchdog-act",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "tests": [],
+      "title": "Recover what is safe to repeat, escalate the rest",
+      "tool": "majordomus_watchdog_act"
+    },
+    {
+      "api_anchor": "/docs/api/watchdog/#op-watchdog-carrier",
+      "claims": [],
+      "cli": "majordomus watchdog carrier",
+      "id": "watchdog.carrier",
+      "kind": "command",
+      "module": "watchdog",
+      "module_route": "/registry/modules/watchdog/",
+      "resource": null,
+      "route": "/registry/capabilities/watchdog-carrier/",
+      "slug": "watchdog-carrier",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "tests": [],
+      "title": "Record the state a carrier is in",
+      "tool": "majordomus_watchdog_carrier"
+    },
+    {
+      "api_anchor": "/docs/api/watchdog/#op-watchdog-status",
+      "claims": [],
+      "cli": "majordomus watchdog status",
+      "id": "watchdog.status",
+      "kind": "query",
+      "module": "watchdog",
+      "module_route": "/registry/modules/watchdog/",
+      "resource": null,
+      "route": "/registry/capabilities/watchdog-status/",
+      "slug": "watchdog-status",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "tests": [],
+      "title": "Which waiting work is stalled",
+      "tool": "majordomus_watchdog_status"
+    },
+    {
       "api_anchor": "/docs/api/web/#op-web-surfaces",
       "claims": [],
       "cli": null,
@@ -4887,11 +5023,11 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 248,
     "claims": 93,
-    "modules": 63
+    "modules": 64
   },
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "capabilities": [
@@ -5260,6 +5396,11 @@
     {
       "capabilities": [
         {
+          "id": "devtask.deliver",
+          "route": "/registry/capabilities/devtask-deliver/",
+          "slug": "devtask-deliver"
+        },
+        {
           "id": "devtask.implement",
           "route": "/registry/capabilities/devtask-implement/",
           "slug": "devtask-implement"
@@ -5278,6 +5419,11 @@
           "id": "devtask.run",
           "route": "/registry/capabilities/devtask-run/",
           "slug": "devtask-run"
+        },
+        {
+          "id": "devtask.start",
+          "route": "/registry/capabilities/devtask-start/",
+          "slug": "devtask-start"
         }
       ],
       "claims": [],
@@ -5527,6 +5673,11 @@
           "slug": "executions-events"
         },
         {
+          "id": "executions.follow",
+          "route": "/registry/capabilities/executions-follow/",
+          "slug": "executions-follow"
+        },
+        {
           "id": "executions.get",
           "route": "/registry/capabilities/executions-get/",
           "slug": "executions-get"
@@ -5540,6 +5691,11 @@
           "id": "executions.protocol",
           "route": "/registry/capabilities/executions-protocol/",
           "slug": "executions-protocol"
+        },
+        {
+          "id": "executions.reconcile",
+          "route": "/registry/capabilities/executions-reconcile/",
+          "slug": "executions-reconcile"
         },
         {
           "id": "executions.report",
@@ -5978,6 +6134,11 @@
           "id": "mesh.link.hello",
           "route": "/registry/capabilities/mesh-link-hello/",
           "slug": "mesh-link-hello"
+        },
+        {
+          "id": "mesh.link.relay",
+          "route": "/registry/capabilities/mesh-link-relay/",
+          "slug": "mesh-link-relay"
         },
         {
           "id": "mesh.link.sync",
@@ -6709,6 +6870,32 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/trace.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/trace.rs",
       "title": "Traceability"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "watchdog.act",
+          "route": "/registry/capabilities/watchdog-act/",
+          "slug": "watchdog-act"
+        },
+        {
+          "id": "watchdog.carrier",
+          "route": "/registry/capabilities/watchdog-carrier/",
+          "slug": "watchdog-carrier"
+        },
+        {
+          "id": "watchdog.status",
+          "route": "/registry/capabilities/watchdog-status/",
+          "slug": "watchdog-status"
+        }
+      ],
+      "claims": [],
+      "id": "watchdog",
+      "route": "/registry/modules/watchdog/",
+      "slug": "watchdog",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/watchdog.rs",
+      "title": "The watchdog"
     },
     {
       "capabilities": [
