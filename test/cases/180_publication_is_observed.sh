@@ -284,5 +284,6 @@ WF="$ROOT/.github/workflows/pages.yml"
 grep -q 'scripts/pages built' "$WF" || {
   echo "    the pages workflow never reads GitHub's own build of what it pushed;"
   echo "    an errored build would still end in a green tick"; exit 1; }
-grep -q 'pages: read' "$WF" || {
+# `pages: write` includes the read (I2660 needs the write to deploy the tree itself)
+grep -qE '^  pages: (read|write)$' "$WF" || {
   echo "    the pages workflow reads the Pages build API without asking for pages: read"; exit 1; }

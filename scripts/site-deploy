@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # site-deploy — publish the built site to the gh-pages branch, from this machine or from CI.
 #
-# GitHub Pages serves the gh-pages branch (source: branch, path /). Whoever pushes that
-# branch deploys; GitHub's own "pages build and deployment" then takes under a minute. The
-# Pages workflow and a person at a terminal run this same script, so there is one deploy
-# path, and the person's is the fast one: no Actions queue in front of it.
+# The gh-pages branch is the record of every publication: the built site, the releases
+# directory, the release documents kept by ADR 0131. The Pages workflow and a person at a
+# terminal run this same script to write it, so there is one deploy path.
+#
+# What serves the branch depends on the repository's Pages setting (`scripts/pages source`,
+# I2660). With `legacy`, GitHub's own "pages build and deployment" serves whatever is pushed
+# here, on a hosted runner, behind every other queued job of the account. With `workflow`,
+# only the deploy job of .github/workflows/pages.yml serves it (actions/deploy-pages, from the
+# tree this script pushed), and a push from a terminal publishes nothing by itself: this script
+# says so after the push and names the one command that serves it,
+# `gh workflow run pages.yml --ref master`. That is what a hand deploy cannot do under
+# `workflow`: serve the site without the Actions queue.
 #
 #   scripts/site-deploy                 gate, build, check, publish
 #   scripts/site-deploy --dry-run       everything but the push; prints what would be pushed
@@ -14,7 +22,9 @@
 #                                       unmerged work; the footer names the commit, so it is visible)
 #   scripts/site-deploy --allow-dirty   publish from a working tree with uncommitted changes
 #   scripts/site-deploy --configure-pages
-#                                       one-time: point GitHub Pages at the gh-pages branch (needs gh)
+#                                       one-time: point GitHub Pages at the gh-pages branch (needs gh);
+#                                       refused once Pages publishes from the workflow, which this
+#                                       would silently undo (I2660)
 #   scripts/site-deploy --release-metadata <tag>
 #                                       publish only releases/<tag>.json and releases/latest.json
 #                                       (for a pre-release tag, releases/<tag>.json alone)
@@ -44,7 +54,7 @@ while [ $# -gt 0 ]; do
     --release-metadata)
       [ $# -ge 2 ] && [ -n "$2" ] || { echo "site-deploy: --release-metadata needs a tag" >&2; exit 2; }
       RELEASE_TAG="$2"; shift ;;
-    -h|--help) sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR > 1 && /^set -eu$/ { exit } NR > 1' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "site-deploy: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -53,6 +63,23 @@ BRANCH="${SITE_DEPLOY_BRANCH:-gh-pages}"
 REMOTE="${SITE_DEPLOY_REMOTE:-origin}"
 step() { printf '==> %s\n' "$*"; }
 refuse() { printf 'REFUSE %s\n' "$*" >&2; exit 10; }
+# What serves the branch just pushed (I2660), said after every push: under `legacy` GitHub's own
+# build does, under `workflow` only the Pages workflow's deploy job does, and a push from a
+# terminal is then a record and not yet a publication. Unreadable is said as unreadable.
+served_by() {
+  local src
+  src="$(scripts/pages source 2>/dev/null || true)"
+  case "$src" in
+    workflow)
+      if [ -n "${GITHUB_ACTIONS:-}" ]; then
+        echo "site-deploy: Pages publishes from the workflow; this run's deploy job serves the tree it pushed"
+      else
+        echo "site-deploy: Pages publishes from the workflow (I2660): this push is recorded on $BRANCH and serves nothing until the Pages workflow deploys it; start it with: gh workflow run pages.yml --ref master"
+      fi ;;
+    legacy) echo "site-deploy: GitHub's own build of $BRANCH serves it, in about a minute when a hosted runner is free" ;;
+    *) echo "site-deploy: where Pages publishes from could not be read (scripts/pages source); if it is the workflow, start it with: gh workflow run pages.yml --ref master" ;;
+  esac
+}
 # Whether version $1 is newer than version $2, numerically per dot-separated field; anything
 # after a `-` or `+` is ignored, and a missing field counts as 0. An empty or unreadable side is
 # never newer, and nothing is newer than an empty side: no answer keeps what is there.
@@ -74,6 +101,8 @@ cd "$ROOT"
 if [ "$CONFIGURE" = 1 ]; then
   command -v gh >/dev/null || refuse "configure-pages needs the gh CLI"
   repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+  [ "$(scripts/pages source --repo "$repo" 2>/dev/null || true)" != workflow ] \
+    || refuse "GitHub Pages of $repo publishes from the workflow (I2660); pointing it back at $BRANCH would put every deploy behind GitHub's own build again"
   step "pointing GitHub Pages of $repo at branch $BRANCH, path /"
   if gh api "repos/$repo/pages" >/dev/null 2>&1; then
     gh api -X PUT "repos/$repo/pages" -f build_type=legacy -f "source[branch]=$BRANCH" -f "source[path]=/" >/dev/null
@@ -150,6 +179,7 @@ if [ -n "$RELEASE_TAG" ]; then
     step "push $REMOTE $BRANCH"
     git push -q "$REMOTE" "HEAD:refs/heads/$BRANCH"
     echo "site-deploy: pushed $(git rev-parse --short HEAD) to $REMOTE/$BRANCH: $msg"
+    cd "$ROOT" && served_by
   )
   exit 0
 fi
@@ -324,5 +354,6 @@ msg="deploy: site from ${HEAD_SHA:0:7}${fp:+ (registry $fp)}, $routes routes${ke
 )
 if [ "$DRY" != 1 ]; then
   url="$(sed -n 's/^base_url = "\(.*\)"/\1/p' site/config.toml)"
-  echo "site-deploy: GitHub serves it in about a minute; verify with: curl -s ${url%/}/ | grep -c /commit/${HEAD_SHA:0:7}"
+  served_by
+  echo "site-deploy: verify with: curl -s ${url%/}/ | grep -c /commit/${HEAD_SHA:0:7}"
 fi

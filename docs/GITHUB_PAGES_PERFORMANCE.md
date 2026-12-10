@@ -474,6 +474,35 @@ gh run list --workflow "pages-build-deployment" --limit 20 \
 If the queue ever stops being the dominant term and that becomes the binding constraint, the
 trade is worth revisiting — with the measurement, not with the preference.
 
+### The measurement that revisited it (I2660, 2026-12-10)
+
+On 2026-12-10 GitHub's own "pages build and deployment" of gh-pages a07d4ef (run 48586618899)
+was created at 15:57Z and was still queued for a hosted runner more than three hours later,
+while every job of our own deploy had finished and the site served df45c52. The branch source
+does not take the queue away; it adds a second run to it, and that run waits behind every
+other job of the account: the free plan's twenty concurrent hosted jobs are shared by every
+repository of the owner, and hosted job starts ran at 40 to 85 an hour all day.
+
+So `pages.yml` now supports both sources and reads which one is in force on every run
+(`scripts/pages source`, from the repository's Pages setting, never from a variable that
+mirrors it):
+
+- **`legacy`** (the branch): unchanged. The deploy job pushes gh-pages and GitHub's own build
+  serves it; a hand deploy is served the same way.
+- **`workflow`**: the deploy job still pushes gh-pages, which stays the record of every
+  publication (the release documents, the deployed stage's reader), then uploads that exact
+  tree with `actions/upload-pages-artifact` and serves it with `actions/deploy-pages` in the
+  same job, before the public probe. No second workflow exists. The scheduled remedy deploys
+  rather than asking GitHub to rebuild, because there is no build to ask for.
+
+What a hand deploy cannot do under `workflow` is serve the site without the Actions queue:
+`scripts/site-deploy` still pushes gh-pages, says that the push serves nothing until the Pages
+workflow deploys it, and names `gh workflow run pages.yml --ref master`.
+`scripts/site-deploy --configure-pages` refuses to point Pages back at the branch once it
+publishes from the workflow. The switch itself is one recorded act on the repository's
+setting (`gh api -X PUT repos/<owner>/<repo>/pages -f build_type=workflow`), made with who made
+it; the workflow can land before or after it.
+
 ## Remaining bottlenecks, by expected benefit
 
 1. **`build` and `check` with the Czech copy: 270 and 504 s, median, of a 1011 s controlled
@@ -491,8 +520,8 @@ trade is worth revisiting — with the measurement, not with the preference.
    inside its budget and the queue is what keeps `T_public` over a minute, is a warm
    self-hosted runner labelled for this job only — evaluated on measurements, with its own
    security, isolation and maintenance cost stated, and not before.
-3. **GitHub's own Pages build of `gh-pages`.** Removable only by giving up the hand deploy
-   path, as above.
+3. **GitHub's own Pages build of `gh-pages`.** Removed by the `workflow` source (I2660, above),
+   at the cost of the hand deploy's queue-free path.
 4. **`npm ci` on a cold cache.** Bounded by the `node_modules` cache; the cold path is what
    the cold budget covers.
 

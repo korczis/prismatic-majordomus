@@ -119794,6 +119794,13 @@
         "source": "test/cases/25_continuity_lifecycle.sh"
       },
       {
+        "id": "majordomus://test/test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "kind": "test",
+        "label": "test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "route": "/cockpit/objects/test/test-cases-2660-the-site-is-published-by-the-run-that-built-it-sh",
+        "source": "test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/26_ci_wiring.sh",
         "kind": "test",
         "label": "test/cases/26_ci_wiring.sh",
@@ -174299,6 +174306,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/26_ci_wiring.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181290,8 +181302,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10982,
       "acyclic": false,
       "truncated": false
     }

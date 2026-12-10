@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "ba1ab7d4be2027524af951443d2ef61490dcb55c11129b3de30e706f53f40430",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "2a81e8c77f38fb7a41b90d66a9f416e886d59babb7aa5bdfbd222abbc50dc952",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110186,7 +110186,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 54011
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110438,7 +110438,7 @@
         "title": "GitHub Pages performance",
         "path": "docs/GITHUB_PAGES_PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 30392
+        "bytes": 32391
       },
       {
         "uri": "majordomus://document/docs/GUIDE.md",
@@ -142832,7 +142832,7 @@
         "identity": "test/cases/180_publication_is_observed.sh",
         "path": "test/cases/180_publication_is_observed.sh",
         "source_class": "case",
-        "bytes": 17814
+        "bytes": 17912
       },
       {
         "uri": "majordomus://test/test/cases/181_local_is_never_published.sh",
@@ -143057,6 +143057,14 @@
         "path": "test/cases/25_continuity_lifecycle.sh",
         "source_class": "case",
         "bytes": 9253
+      },
+      {
+        "uri": "majordomus://test/test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "kind": "test",
+        "identity": "test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "path": "test/cases/2660_the_site_is_published_by_the_run_that_built_it.sh",
+        "source_class": "case",
+        "bytes": 11754
       },
       {
         "uri": "majordomus://test/test/cases/26_ci_wiring.sh",
@@ -147552,7 +147560,7 @@
         "identity": "test/cases/97_pages_fast_path.sh",
         "path": "test/cases/97_pages_fast_path.sh",
         "source_class": "case",
-        "bytes": 26003
+        "bytes": 26556
       },
       {
         "uri": "majordomus://test/test/cases/97_product_features.sh",
@@ -148610,7 +148618,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

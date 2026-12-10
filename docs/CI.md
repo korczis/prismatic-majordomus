@@ -542,6 +542,15 @@ callers: `pages.yml` fails the run on an errored build at the moment it happens,
 that could not be read at all is a note and exit 12, not determined: never a failure, and never
 the pass it used to be, when the gate printed the whole guarantee over the half it had not seen.
 
+**GitHub's own build waits for a runner.** That second step is a workflow of its own, on a hosted
+runner of the account's shared pool: on 2026-12-10 it sat queued for more than three hours over
+a finished deploy. With the repository's Pages setting at `workflow` it does not exist (I2660):
+the deploy job uploads the gh-pages tree it pushed with `actions/upload-pages-artifact` and serves
+it with `actions/deploy-pages`, before the public probe, and the build reading above is skipped.
+`scripts/pages source` reads the setting on every run, so the workflow serves either way and
+the setting is one recorded act; the full trade, and what a hand deploy can no longer do under
+`workflow`, is in [`GITHUB_PAGES_PERFORMANCE.md`](GITHUB_PAGES_PERFORMANCE.md).
+
 ## Where a gate cannot reach
 
 A gate that never fires is worse than one that fails, because the verdict still reads

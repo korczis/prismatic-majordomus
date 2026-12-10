@@ -105,15 +105,20 @@ on:
       - test/cases/638_a_documented_command_is_run.sh
   workflow_dispatch:
 
-# Only what the deploy needs: the push to gh-pages. GitHub's own "pages build and deployment"
-# serves that branch and needs no permission here.
+# Only what the deploy needs: the push to gh-pages, which stays the record of every publication
+# (the release documents, the deployed stage's reader), and the deployment of that same tree.
 permissions:
   contents: write
-  # The second half of publishing, and the half this repository does not own: GitHub's own
-  # "pages build and deployment" of the branch pushed below. Its status is a fact with an API,
-  # and until 2026-09-11 this run could not read it — which is why an errored build was the one
-  # failure mode of the three that left a green tick.
-  pages: read
+  # Pages is published one of two ways, and `scripts/pages source` reads which (I2660). With the
+  # setting at `legacy`, GitHub's own "pages build and deployment" of the gh-pages branch serves
+  # it: a second workflow, on a hosted runner, queued behind every job of the account (on
+  # 2026-12-10 for more than three hours while the site served df45c52). Its status is a fact
+  # with an API, and until 2026-09-11 this run could not read it — which is why an errored build
+  # was the one failure mode of the three that left a green tick. With the setting at
+  # `workflow`, the deploy job hands the tree it pushed to actions/deploy-pages itself, which
+  # needs `pages: write` and the run's OIDC token, and no second workflow exists.
+  pages: write
+  id-token: write
   # The evidence the site publishes beside its claims: `scripts/pages evidence` downloads the
   # `evidence` artifact validate.yml kept for this commit or its nearest ancestor, and reading
   # another run's artifact is this permission. Nothing here writes to Actions.
@@ -225,8 +230,12 @@ jobs:
         # deploy.build_hung_after and otherwise waits on it (exit 13). Before this, a hung
         # build of the right tree chose `deploy`: forty minutes of rustdoc, UI and Cockpit
         # snapshots to push an identical tree, every thirty minutes.
+        #
+        # With Pages publishing from the workflow (I2660) GitHub builds nothing of gh-pages, so
+        # there is no build to ask for again: a deploy is the one remedy, and it serves the tree.
         run: |
           state="$(scripts/pages built --porcelain 2>/dev/null | cut -f1)"
+          if [ "$(scripts/pages source 2>/dev/null || true)" = workflow ]; then state="published by the workflow, no GitHub build"; fi
           published="$(git show origin/gh-pages:build.json 2>/dev/null | sed -n 's/^  "commit": *"\([0-9a-f]*\)".*/\1/p')"
           head="$(git rev-parse HEAD)"
           case "$state" in errored|building|queued) right_tree_build=1 ;; *) right_tree_build=0 ;; esac
@@ -270,10 +279,19 @@ jobs:
     timeout-minutes: 20
     outputs:
       seconds: ${{ steps.done.outputs.seconds }}
+      # where Pages publishes from (I2660), read here because the deploy job's `environment`
+      # is decided before its first step runs: `workflow`, `legacy`, or `unknown`
+      pages_source: ${{ steps.source.outputs.build_type }}
     steps:
       - id: t
         run: echo "start=$(date -u +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+      - id: source
+        name: where Pages publishes from
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "build_type=$(scripts/pages source || true)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/rustdoc
       - uses: actions/upload-artifact@v4
         with:
@@ -496,11 +514,17 @@ jobs:
   # a cold runner, and leaves the job's bound where it belongs: as the last resort behind every
   # step's own. No sum is written here, because a step's bound changes without this comment:
   # test/cases/26_ci_wiring.sh computes it and holds the job strictly above it.
+  #
+  # The job is a deployment of the `github-pages` environment only when Pages publishes from
+  # the workflow (I2660): actions/deploy-pages deploys into it. With the setting at `legacy` it
+  # names no environment, so it records no deployment of its own beside GitHub's, and the
+  # deployed stage keeps reading the gh-pages commits it reads today.
   deploy:
     needs: [owed, rustdoc, ui-snapshot]
     if: ${{ !cancelled() && needs.rustdoc.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    environment: ${{ needs.rustdoc.outputs.pages_source == 'workflow' && 'github-pages' || '' }}
+    timeout-minutes: 92
     steps:
       # when the push was accepted, so that queue and runner allocation are measured as what
       # they are — GitHub's latency, reported beside this repository's and never mixed into it
@@ -739,6 +763,40 @@ jobs:
           scripts/site-deploy --skip-build
           printf 'pages\tpublish\t%s\n' "$(( $(date -u +%s) - t0 ))" >> "$MJ_PAGES_TIMINGS"
 
+      # I2660: with Pages publishing from the workflow, this run serves the site itself. The tree
+      # is gh-pages as just pushed, not site/public: it is the whole publication — the releases
+      # directory and installer metadata the release workflow writes there, and the release
+      # documents site-deploy kept (ADR 0131) — so what is served is exactly what the branch
+      # records. The concurrency group above serialises the runs, so the branch's tip is this
+      # run's push or a release's metadata pushed after it, and both belong in the site. With
+      # the setting at `legacy` these three steps are skipped and GitHub's own build serves the
+      # branch, as before; the setting is read, so landing this and switching the setting can be
+      # done in either order.
+      - name: the published tree, as a Pages artifact
+        id: tree
+        if: needs.rustdoc.outputs.pages_source == 'workflow' && steps.publish.outcome == 'success'
+        timeout-minutes: 2
+        run: |
+          timeout --kill-after=10 60 git fetch -q origin gh-pages
+          dir="$RUNNER_TEMP/pages-artifact"; rm -rf "$dir"; mkdir -p "$dir"
+          git archive FETCH_HEAD | tar -x -C "$dir"
+          grep -q "\"commit\": *\"$GITHUB_SHA\"" "$dir/build.json" \
+            || { echo "::error title=Not this commit's tree::gh-pages names $(sed -n 's/^  "commit": *"\([0-9a-f]*\)".*/\1/p' "$dir/build.json") in build.json, not $GITHUB_SHA"; exit 1; }
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "gh-pages $(git rev-parse --short FETCH_HEAD) carries $GITHUB_SHA: $(find "$dir" -name index.html | wc -l | tr -d ' ') page(s)"
+      - name: the artifact Pages serves
+        if: steps.tree.outcome == 'success'
+        timeout-minutes: 4
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.tree.outputs.dir }}
+          retention-days: 1
+      - name: Pages serves this run's artifact
+        id: deploy-pages
+        if: steps.tree.outcome == 'success'
+        timeout-minutes: 5
+        uses: actions/deploy-pages@v4
+
       # Publication, not workflow success: the site serves the commit it was built from at
       # /build.json, so this waits for that file to name this commit and measures the wait.
       # The wait is over GitHub's Pages build and its CDN, neither of which this repository
@@ -882,8 +940,10 @@ jobs:
       # GitHub's build has either finished or errored long before that returns. This step is
       # the reading, not the wait — which is also what keeps the sum of the step bounds below
       # the job's own, the invariant test/cases/26_ci_wiring.sh holds this file to.
+      # With Pages publishing from the workflow (I2660) there is no such build to read: the step
+      # above deployed the tree, and the probe has already judged what it serves.
       - name: GitHub's own build of what we pushed
-        if: always() && steps.publish.outcome == 'success'
+        if: always() && steps.publish.outcome == 'success' && needs.rustdoc.outputs.pages_source != 'workflow'
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
