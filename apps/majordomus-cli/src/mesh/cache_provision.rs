@@ -373,6 +373,13 @@ pub struct Plan {
     pub unobservable: usize,
 }
 
+/// The observe unit as installed: a system unit cannot use `%h`, so the asset names the build
+/// user's home as `@HOME@` and the declared home is put in its place. The asset itself names
+/// no machine, so a pack of the repository never carries one (pack.leak, I4343).
+fn observe_service(policy: &Policy) -> String {
+    OBSERVE_SERVICE.replace("@HOME@", &policy.home)
+}
+
 fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
     let declared = |path: String, mode: u32, text: &str, src: &str| Want {
         path,
@@ -403,7 +410,7 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
         declared(
             "/etc/systemd/system/build-host-observe.service".into(),
             0o644,
-            OBSERVE_SERVICE,
+            &observe_service(policy),
             "build-host-observe.service",
         ),
         declared(
@@ -2883,6 +2890,16 @@ mod tests {
             .files
             .iter()
             .any(|f| f.path == "/etc/systemd/system/build-host-observe.service"));
+        let unit = observe_service(&p);
+        assert!(
+            unit.contains(&format!("ExecStart={}/.local/bin/majordomus ", p.home)),
+            "the unit runs the declared home's majordomus: {unit}"
+        );
+        assert!(!unit.contains("@HOME@"), "no placeholder is installed");
+        assert!(
+            OBSERVE_SERVICE.contains("@HOME@") && !OBSERVE_SERVICE.contains("/home/"),
+            "the asset names no machine's home"
+        );
         assert!(planned
             .files
             .iter()
