@@ -85924,6 +85924,10 @@
                   "type": "string",
                   "description": "The abbreviated commit."
                 },
+                "sha": {
+                  "type": "string",
+                  "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
+                },
                 "url": {
                   "type": [
                     "string",
@@ -86306,6 +86310,10 @@
                 "commit": {
                   "type": "string",
                   "description": "The abbreviated commit."
+                },
+                "sha": {
+                  "type": "string",
+                  "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
                 },
                 "url": {
                   "type": [
@@ -86817,6 +86825,10 @@
                 "commit": {
                   "type": "string",
                   "description": "The abbreviated commit."
+                },
+                "sha": {
+                  "type": "string",
+                  "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
                 },
                 "url": {
                   "type": [

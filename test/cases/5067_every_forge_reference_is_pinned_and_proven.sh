@@ -15,7 +15,9 @@
 #   3. the real templates, rendered by Zola: a clean build links commits, pull requests and files
 #      at the built commit; a dirty build emits no blob/ or tree/ link at all and renders the
 #      references as text with the reason; the changelog names the release pointer's path and
-#      the commit it was read at, from the published branch or from the release record.
+#      the commit it was read at, from the published branch or from the release record; the
+#      changelog links every commit and release tree by its whole name, and the data /evidence/
+#      and /docs/schemas/ render names no branch, only the placeholder site-build pins.
 . "$ROOT/test/lib.sh"
 mj_runs python3 || skip "$(mj_runs_why python3)"
 CHECK="$ROOT/scripts/ci/link-check"
@@ -153,11 +155,23 @@ grep -rqE "data-forge=\"commit\" href=\"$SITE_REPO/commit/" clean/sessions \
 # (the changelog's decisions arrive as blob/master URLs and are linked at the built commit)
 on_master="$(cd clean && grep -rlE "$SITE_REPO/(blob|tree)/master/" roadmap changelog plan sessions rules adrs doctrines --include=index.html | head -3 || true)"
 [ -z "$on_master" ] || { echo "    a converted page links a source file on master: $on_master"; exit 1; }
+# production at 56022045 still printed 3884 abbreviated /commit/ links and 46 /tree/<tag> links
+# on /changelog/, and 152 /blob/master links on /evidence/ (2026-12-10): the changelog links each
+# commit by its whole name and a release's tree at its commit, and the data /evidence/ and
+# /docs/schemas/ render hands its files to site-build's pin (@source-ref@), never to master
+short="$(cd clean && grep -hoE "$SITE_REPO/(commit|tree)/[^/\"#?]+" changelog/index.html \
+  | grep -vE "/(commit|tree)/[0-9a-f]{40}\$" | sort -u | head -3 || true)"
+[ -z "$short" ] || { echo "    the changelog links a commit or a tree by less than its whole name: $short"; exit 1; }
+expect_grep "<a data-forge=\"commit\" href=\"$SITE_REPO/commit/[0-9a-f]{40}\"" clean/changelog/index.html || exit 1
+on_master="$(cd clean && grep -rlE "$SITE_REPO/(blob|tree)/master/" evidence docs/schemas --include=index.html | head -3 || true)"
+[ -z "$on_master" ] || { echo "    a page links a source file on master: $on_master"; exit 1; }
+grep -qE "$SITE_REPO/blob/@source-ref@/" clean/evidence/index.html \
+  || { echo "    /evidence/ hands no test file to the site-build pin"; exit 1; }
 
 render dirty true "$REL_REC"
 # a dirty build emits no blob/ or tree/ link from a converted template: only committed content's
-# placeholder, which scripts/site-build pins (I2656), is left in the pages Zola wrote. Pages whose
-# data hands them a forge URL of its own (/evidence/, the UI audit) are other records' work.
+# placeholder, which scripts/site-build pins (I2656), is left in the pages Zola wrote. A page whose
+# data hands it a forge URL of its own (the UI audit) is another record's work.
 left="$(cd dirty && grep -rhoE "$SITE_REPO/(blob|tree)/[^/\"]+/" roadmap changelog plan sessions rules adrs doctrines --include=index.html | grep -v '/@source-ref@/' | sort -u | head -5 || true)"
 [ -z "$left" ] || { echo "    a dirty build still links into the forge at a ref: $left"; exit 1; }
 expect_grep "data-forge=\"file\" data-unresolved-link=\"blob/\\.ai/repo/project/issues/$ISSUE\\.yaml\" title=\"not linked: this site was built with uncommitted changes, which no commit holds\"" "dirty/plan/$ILOW/index.html" || exit 1

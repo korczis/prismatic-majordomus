@@ -260,7 +260,7 @@ readme_links() {
     print
   }'
 }
-LINKSED='s#\](\.\./AGENTS\.md)#](@/docs/contract.md)#g; s#\](AGENTS\.md)#](@/docs/contract.md)#g; s#\](\.\./CONTRIBUTING\.md)#](https://github.com/korczis/prismatic-majordomus/blob/master/CONTRIBUTING.md)#g; s#\](\.\./SECURITY\.md)#](https://github.com/korczis/prismatic-majordomus/blob/master/SECURITY.md)#g; s#\](CLAIMS\.yaml)#](@/guarantees.md)#g; s#\](docs/CLAIMS\.yaml)#](@/guarantees.md)#g; s#\](README\.md)#](@/docs/_index.md)#g; s#\]((\.\./)?test/cases/)#](https://github.com/korczis/prismatic-majordomus/tree/master/test/cases/)#g'
+LINKSED='s#\](\.\./AGENTS\.md)#](@/docs/contract.md)#g; s#\](AGENTS\.md)#](@/docs/contract.md)#g; s#\](\.\./CONTRIBUTING\.md)#](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/CONTRIBUTING.md)#g; s#\](\.\./SECURITY\.md)#](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/SECURITY.md)#g; s#\](CLAIMS\.yaml)#](@/guarantees.md)#g; s#\](docs/CLAIMS\.yaml)#](@/guarantees.md)#g; s#\](README\.md)#](@/docs/_index.md)#g; s#\]((\.\./)?test/cases/)#](https://github.com/korczis/prismatic-majordomus/tree/@source-ref@/test/cases/)#g'
 
 flat() { local t; t="$(mktemp "${TMPDIR:-/tmp}/mj.f.XXXXXX")"; mj_yaml_flatten "$1" > "$t" || { echo "generate-site-data: $1 does not parse" >&2; exit 10; }; printf '%s' "$t"; }
 # yload turns a flat file into variables once (mj_yload); yv and ylist read a loaded file
@@ -1575,7 +1575,7 @@ jq '{schema: 1,
              + ([.claims[] | {id: ("source:" + .source), kind: "source", label: .source, route: .source_route, external: false}]
                 + [.claims[] | select(.implementation) | {id: ("impl:" + .implementation), kind: "implementation", label: .implementation, route: null, external: false}]
                 + [.claims[] | select(.test) | {id: ("test:" + .test), kind: "test", label: .test, external: true,
-                                                route: ("https://github.com/korczis/prismatic-majordomus/blob/master/" + .test)}]
+                                                route: ("https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/" + .test)}]
                 | unique_by(.id))),
      edges: ([.claims[] | {source: ("claim:" + .id), target: ("source:" + .source), kind: "specified_by"}]
              + [.claims[] | select(.implementation) | {source: ("claim:" + .id), target: ("impl:" + .implementation), kind: "implemented_by"}]
@@ -1686,7 +1686,7 @@ printf '%s\n' $INPUTS | grep '^share/schemas/' \
   | jq -Rn --arg repo "$LINK_REPO" --arg doc "docs/SCHEMAS.md" '
     {schema: 1, document: $doc, source: "share/schemas",
      files: ([inputs | select(. != "") | . as $p | ($p | split("/")) as $s | ($s | last) as $f
-              | {path: $p, url: "\($repo)/blob/master/\($p)", file: $f, vendor: $s[2],
+              | {path: $p, url: "\($repo)/blob/@source-ref@/\($p)", file: $f, vendor: $s[2],
                  format: (if ($f | endswith(".proto")) then "protobuf" else "json-schema" end),
                  id: (if ($s | length) == 5 and ($f | test("^" + $s[3] + "[.]v[0-9]+[.]"))
                       then "\($s[2]).\($s[3])/v\($f | capture("^[^.]+[.]v(?<n>[0-9]+)[.]").n)"

@@ -1598,6 +1598,7 @@ mod tests {
             subject: "x".into(),
             breaking,
             commit: "abc1234".into(),
+            sha: String::new(),
             url: None,
             references: Vec::new(),
         }
