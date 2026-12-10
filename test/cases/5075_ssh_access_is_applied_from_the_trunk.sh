@@ -11,7 +11,8 @@
 #   1. a repository that declares nothing manages nothing: `mesh ssh` exits 0 and names
 #      `mesh ssh enrol`;
 #   2. a committed key and node plan four files of the home as missing (exit 10); `apply`
-#      writes them, keeping the home's own lines; a second `mesh ssh` finds them current;
+#      writes them, keeping the home's own lines; a second `mesh ssh` finds them current, and
+#      so does a tools/call to majordomus_mesh_ssh over MCP;
 #   3. a key in the working tree only is pending and not applied;
 #   4. a committed host file that does not parse is refused and named (exit 10).
 . "$ROOT/test/lib.sh"
@@ -77,6 +78,16 @@ tail -2 "$H/.ssh/config" | grep -q "User x" || { echo "    apply lost the home's
 grep -q "^Host node-a a$" "$H/.ssh/config.d/majordomus-mesh" \
   || { echo "    the node has no Host block"; cat "$H/.ssh/config.d/majordomus-mesh"; exit 1; }
 mssh --root "$H" > "$T/again.txt" 2>&1 || { echo "    a second plan is not current"; cat "$T/again.txt"; exit 1; }
+
+# The same answer over MCP: a client sends majordomus_mesh_ssh a tools/call and reads it typed.
+{ printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"case5075","version":"0"}}}\n'
+  printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
+  printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"majordomus_mesh_ssh","arguments":{"root":"%s"}}}\n' "$H"
+} | "$RB" mcp --standalone --repo "$R" 2> "$T/mcp.err" | sed -n 2p > "$T/mcp.json"
+jq -e '.result.structuredContent | .ok and .declared and ([.files[].state] | all(. == "current"))' \
+  "$T/mcp.json" >/dev/null \
+  || { echo "    majordomus_mesh_ssh over MCP did not answer current:"; head -c 800 "$T/mcp.json"; echo
+       sed 's/^/    | /' "$T/mcp.err" | head -5; exit 1; }
 
 # ---------------------------------------------------------------- 3. the working tree is pending
 ssh-keygen -q -t ed25519 -N '' -C new -f "$T/new" >/dev/null
