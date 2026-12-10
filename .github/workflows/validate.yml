@@ -409,7 +409,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      # The shellcheck .shellcheck-version pins, not the runner image's package (I2639):
+      # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
+      - name: pinned shellcheck
+        run: |
+          v="$(tr -d '[:space:]' < .shellcheck-version)"
+          [ -n "$v" ] || { echo ".shellcheck-version pins no shellcheck" >&2; exit 1; }
+          curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
+            | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
+          shellcheck --version
       # `generation-converges` runs the generator, and the editor projection is one of its
       # targets: it reads the tracked justfile's recipes through `just --dump` (ADR 0140) and
       # refuses without it, so this job owes `just` exactly as the jobs that set Rust up do.
@@ -496,7 +504,15 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      # The shellcheck .shellcheck-version pins, not the runner image's package (I2639):
+      # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
+      - name: pinned shellcheck
+        run: |
+          v="$(tr -d '[:space:]' < .shellcheck-version)"
+          [ -n "$v" ] || { echo ".shellcheck-version pins no shellcheck" >&2; exit 1; }
+          curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
+            | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
+          shellcheck --version
       - uses: taiki-e/install-action@v2
         with:
           tool: just

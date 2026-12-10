@@ -137,6 +137,22 @@ grep -q 'test/cases/\*\.sh > "\$lint_dir/files"' "$LINT" \
   || { echo "    shell-lint does not list test/cases for shellcheck"; exit 1; }
 grep -q 'xargs -0 shellcheck' "$LINT" \
   || { echo "    shell-lint does not shellcheck the files it listed"; exit 1; }
+# A local run and CI judge with the same shellcheck (I2639): .shellcheck-version pins it once,
+# shell-lint reads and compares against it, CI installs that version and no runner package.
+grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' "$ROOT/.shellcheck-version" \
+  || { echo "    .shellcheck-version pins no shellcheck: a local run and CI may lint with different versions"; exit 1; }
+grep -q '\.shellcheck-version' "$LINT" \
+  || { echo "    shell-lint does not read the pin in .shellcheck-version"; exit 1; }
+grep -q '"\$found_version" != "\$SHELLCHECK_VERSION"' "$LINT" \
+  || { echo "    shell-lint does not compare the installed shellcheck with the pinned one"; exit 1; }
+if grep -rqE 'apt-get install[^#]*shellcheck|brew install[^#]*shellcheck' "$ROOT/.github/workflows"; then
+  echo "    a workflow installs an unpinned shellcheck:"
+  grep -rnE 'apt-get install[^#]*shellcheck|brew install[^#]*shellcheck' "$ROOT/.github/workflows" | sed 's/^/    | /'
+  exit 1
+fi
+pinned="$(grep -c "< .shellcheck-version" "$W" || true)"
+[ "$pinned" -ge 2 ] \
+  || { echo "    validate.yml's structure jobs do not both install the shellcheck .shellcheck-version pins"; exit 1; }
 
 # 8. the enforcement the policy declares is the enforcement the hooks run. doctor proves this
 #    for the repository; here we prove doctor itself is invoked by both hooks and by CI.
