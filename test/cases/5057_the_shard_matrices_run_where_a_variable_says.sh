@@ -22,6 +22,10 @@
 #   4  each of those holds is refused on a mutated copy: a shard without the fork guard, a
 #      shard whose fallback is not ubuntu-latest, a new matrix job left on a plain runner, a
 #      macOS job reading the variable, and a ci job moved to the shard variable
+#   5  pages.yml's publication jobs (owed, rustdoc, ui-snapshot, deploy) run on exactly
+#      vars.MJ_PAGES_RUNNER, otherwise ubuntu-latest, with no fork guard because the
+#      workflow has no pull_request trigger (owner decision 2026-12-09, "Deploys and PR
+#      shards"); one of them back on a plain runner, or a pull_request trigger added, is refused
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
@@ -100,4 +104,35 @@ refused "the macos job reading the shard variable" "$T/macos.yml"
 awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
 cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
 refused "the ci job on the shard variable" "$T/ci.yml"
+# 5. the publication jobs of pages.yml run where vars.MJ_PAGES_RUNNER says. pages.yml runs on
+# a push to master, the schedule and a dispatch, never on a pull request, so it runs no
+# pull request's code and needs no fork guard; a pull_request trigger would end that.
+PAGES_JOBS="owed rustdoc ui-snapshot deploy"
+PAGES_EXPR="\${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}"
+pages_holds() {
+  local p="${MJ_5057_PAGES_YML:-$ROOT/.github/workflows/pages.yml}" rows job r
+  [ -f "$p" ] || { echo "    no workflow at $p"; return 1; }
+  if awk '/^jobs:/ { exit } { print }' "$p" | grep -qE '^  pull_request(_target)?:'; then
+    echo "    pages.yml runs on pull requests, so vars.MJ_PAGES_RUNNER would need a fork guard"
+    return 1
+  fi
+  rows="$(jobs_of "$p")"
+  for job in $PAGES_JOBS; do
+    r="$(awk -F'\t' -v j="$job" '$1 == j { print $3 }' <<<"$rows")"
+    [ "$r" = "$PAGES_EXPR" ] || { echo "    pages job $job runs on '$r', not on '$PAGES_EXPR'"; return 1; }
+  done
+  return 0
+}
+pages_holds || exit 1
+P="$ROOT/.github/workflows/pages.yml"
+pages_refused() { # <label> <copy>
+  if MJ_5057_PAGES_YML="$2" pages_holds >/dev/null; then
+    echo "    a pages.yml copy with $1 was accepted"; exit 1
+  fi
+}
+awk '/^  deploy:$/{f=1} f && /^    runs-on: /{print "    runs-on: ubuntu-latest"; f=0; next} {print}' "$P" > "$T/pages-plain.yml"
+cmp -s "$P" "$T/pages-plain.yml" && { echo "    the pages deploy mutation changed nothing"; exit 1; }
+pages_refused "the deploy job back on a plain runner" "$T/pages-plain.yml"
+awk '{print} /^on:$/{print "  pull_request:"}' "$P" > "$T/pages-pr.yml"
+pages_refused "a pull_request trigger" "$T/pages-pr.yml"
 exit 0
