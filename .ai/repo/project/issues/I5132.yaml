@@ -1,0 +1,42 @@
+id: I5132
+milestone: the-completion-policy-composes
+title: "Completion layers inside .ai add questions to the one policy for the paths they cover, and the baseline verdicts stay unchanged"
+slug: completion-layers-compose
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "A repository adds completion questions in layer documents under .ai/repo/, each scoped by the context resolver's paths and tracks and composed by that resolver (cycle and illegal-override reported). gates.completion evaluates the baseline policy plus the layers that cover the task's change set. A layer only adds questions; removing or weakening an inherited one is refused with the provenance of both (ADR 0252 decisions 1 to 4)."
+why: "The owner's brief of 2026-12-10 asks that a module, profile or environment tighten what done means for its area without a second definition of done. The critique of ADR 0252's first draft placed the layers inside .ai/ and kept today's verdicts as the baseline."
+current_state: "At df45c5240d2 share/completion.yaml is a single file; the context resolver composes layer documents by paths and tracks but completion does not read it."
+desired_state: "With no layer, every case that judges completion passes unedited; a layer covering a module adds its questions only to tasks touching that module."
+scope:
+  - ".ai/repo/project/issues/I5132.yaml"
+  - "share/completion.yaml"
+  - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "apps/majordomus-cli/src/context/"
+  - "lib/gates.sh"
+  - "lib/check.sh"
+  - "lib/finish.sh"
+  - "test/cases"
+  - "docs/COMPLETION.md"
+non_scope:
+  - "Waivers and the explanation of answers (I5133)"
+  - "A new kind, section or command namespace"
+acceptance_criteria:
+  - "test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited"
+  - "A case proves a layer whose paths cover a module adds its questions to a task touching that module and to no other task"
+  - "A case proves a layer that removes or weakens an inherited question is refused with both provenances"
+  - "A case proves the registry still builds with a layer present"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5131
+serves:
+  - "the-completion-policy-composes-in-layers#the-baseline-is-unchanged"
+  - "the-completion-policy-composes-in-layers#a-layer-applies-only-in-its-scope"
+created_at: 2026-12-10
+updated_at: 2026-12-10

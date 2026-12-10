@@ -1,0 +1,42 @@
+id: I5133
+milestone: the-completion-policy-composes
+title: "A refusing completion answer can be waived on the record with an expiry, and every answer names its layer, source, evidence and verdict on every surface"
+slug: completion-waivers-and-explanation
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Waivers are records (question, task or scope, author, reason, expiry) that turn a refusing answer into waived; an expired waiver refuses, and a question the baseline marks unwaivable refuses every waiver. gates.completion answers for each question the layer that declared it, its inheritance chain, its source, its evidence and its verdict, and the Cockpit projects that answer from the capability declaration. The generated provider bootstraps gain one sentence asking to read the completion report before claiming completion (ADR 0252 decisions 5 and 7)."
+why: "The owner's brief of 2026-12-10: every done answers what was required, why, how it was checked and which evidence confirms it, and an exception is an audited waiver, not an edit to the policy or a bypass."
+current_state: "At df45c5240d2 there is no waiver; gates.completion names each question's source but not a declaring layer; the Cockpit shows only 'Nothing on this branch is refusing completion' when nothing refuses."
+desired_state: "A waiver's effect and expiry are proven by cases; the explanation reaches the command line, API, MCP and the Cockpit from one declaration."
+scope:
+  - ".ai/repo/project/issues/I5133.yaml"
+  - "share/completion.yaml"
+  - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/capability/builtin/gates.rs"
+  - "apps/majordomus-cli/src/cockpit/pages.rs"
+  - "lib/finish.sh"
+  - ".ai/repo/providers/"
+  - "share/providers/"
+  - "test/cases"
+  - "docs/COMPLETION.md"
+non_scope:
+  - "Release, milestone and deployment subjects"
+acceptance_criteria:
+  - "A case proves a waiver turns a refusing answer into waived, an expired waiver refuses, and an unwaivable baseline question refuses a waiver"
+  - "A case proves a refusing question added in a layer appears in gates.completion on the command line, the API, MCP and the Cockpit with no surface edited, and refuses finish until answered"
+  - "A case proves each answer names its declaring layer, inheritance chain, source, evidence and verdict"
+  - "The generated bootstraps carry one sentence about the completion report and nothing more"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+depends_on:
+  - I5132
+serves:
+  - "the-completion-policy-composes-in-layers#a-new-question-reaches-every-surface"
+  - "the-completion-policy-composes-in-layers#a-waiver-is-a-record-that-expires"
+  - "the-completion-policy-composes-in-layers#every-answer-is-explained"
+created_at: 2026-12-10
+updated_at: 2026-12-10

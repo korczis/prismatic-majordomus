@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 175,
+      "count": 176,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 175
+      "count": 176
     },
     {
       "kind": "application",
@@ -96,7 +96,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 46
+      "count": 47
     },
     {
       "kind": "deployment",
@@ -168,7 +168,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 50
+      "count": 51
     },
     {
       "kind": "issue",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1470
+      "count": 1473
     },
     {
       "kind": "knowledge",
@@ -200,7 +200,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 124
+      "count": 125
     },
     {
       "kind": "moment",
@@ -1998,6 +1998,13 @@
           "label": "adr-0041",
           "kind": "adr",
           "route": "/adrs/adr-0041/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
           "external": false
         }
       ]
@@ -4327,6 +4334,13 @@
           "label": "adr-0188",
           "kind": "adr",
           "route": "/adrs/adr-0188/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
           "external": false
         }
       ]
@@ -7133,6 +7147,13 @@
           "label": "adr-0182",
           "kind": "adr",
           "route": "/adrs/adr-0182/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
           "external": false
         }
       ]
@@ -13381,7 +13402,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15641,6 +15670,87 @@
           "label": "mesh-connectivity",
           "kind": "milestone",
           "route": "/plan/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0252",
+      "identity": "adr-0252",
+      "slug": "adr-0252",
+      "cockpit": "/cockpit/objects/adr/adr-0252",
+      "title": "The completion policy composes in scoped layers inside .ai and admits audited waivers",
+      "status": "proposed",
+      "tags": [
+        "completion",
+        "evidence",
+        "governance"
+      ],
+      "source": ".ai/repo/adrs/0252-the-completion-policy-composes-in-scoped-layers-and-admits-audited-waivers.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "share/completion.yaml",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0030",
+          "kind": "adr",
+          "route": "/adrs/adr-0030/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0061",
+          "kind": "adr",
+          "route": "/adrs/adr-0061/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0107",
+          "kind": "adr",
+          "route": "/adrs/adr-0107/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0208",
+          "kind": "adr",
+          "route": "/adrs/adr-0208/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-completion-policy-composes-in-layers",
+          "kind": "critique",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-completion-policy-composes-in-layers",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.completion-never-decides-satisfaction@2",
+          "kind": "rule",
+          "route": "/rules/project-completion-never-decides-satisfaction-2/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.context-locality@1",
+          "kind": "rule",
+          "route": "/rules/project-context-locality-1/",
           "external": false
         }
       ],
@@ -19863,6 +19973,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0107/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
         }
       ]
     },
@@ -19880,7 +19997,15 @@
       ],
       "source": ".ai/repo/rules/project/context-locality.v1.md",
       "references": [],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",

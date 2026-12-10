@@ -1,0 +1,34 @@
+id: the-completion-policy-composes
+title: The one definition of done composes in scoped layers, admits audited waivers and explains every answer
+slug: the-completion-policy-composes
+order: 590
+priority: p1
+problem: "share/completion.yaml is the one definition of done and gates.completion its one judge, but the policy is a single file: a module, profile or environment cannot add questions, a refusing answer cannot be waived on the record, an answer does not say which layer declared it, and the Cockpit and the provider bootstraps do not show the verdict."
+outcome: "Completion layers inside .ai/ (scoped by paths and tracks through the context resolver) add questions to the one policy; waivers are records with an expiry; gates.completion explains each answer by layer, inheritance, source, evidence and verdict, and every surface projects it (ADR 0252)."
+current_state: "Measured at df45c5240d2: share/completion.yaml holds the questions and their sources; gates.completion is read by lib/gates.sh for check and finish and served on /api/v1/gates/completion and MCP majordomus_completion; states pass, fail, stale, blocked, queued, exempt, unknown; no layers, no waivers."
+desired_state: "The five criteria of the-completion-policy-composes-in-layers pass, the baseline verdicts unchanged."
+scope:
+  - share/completion.yaml
+  - apps/majordomus-cli/src/gates/
+  - apps/majordomus-cli/src/capability/builtin/gates.rs
+  - apps/majordomus-cli/src/context/
+  - lib/
+  - .ai/repo/
+  - test/cases
+  - docs/
+non_scope:
+  - "Release, milestone and deployment subjects (I3208 owns release readiness)"
+  - "Changing what an existing question asks or which source answers it"
+acceptance_criteria:
+  - "I5131's generated map names every finish doctrine, completion question, obligation and finish-time gate with the code that answers it"
+  - "Layers compose additively with the baseline verdicts unchanged"
+  - "Waivers and explanation reach every surface"
+validation:
+  - "majordomus intent explain the-completion-policy-composes-in-layers"
+  - "majordomus plan validate"
+evidence_required: []
+depends_on: []
+risks:
+  - "A second definition of done grows beside share/completion.yaml: decision 1 of ADR 0252 and the critique forbid it"
+created_at: 2026-12-10
+updated_at: 2026-12-10

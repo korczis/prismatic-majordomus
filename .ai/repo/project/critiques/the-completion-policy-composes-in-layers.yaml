@@ -1,0 +1,94 @@
+intent: the-completion-policy-composes-in-layers
+reviewed_at: df45c5240d2
+reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author) dispatched by session bc51a175 over the staged first draft of branch plan/the-completion-contract-engine (ADR 0252 'Completion is derived from applicable contracts and verified evidence', intent completion-is-derived-from-applicable-contracts, I5131-I5133); the author verified finding 1 against share/completion.yaml:5-8 and capability/builtin/gates.rs:714-731 before rewriting"
+findings:
+  - id: existing-completion-engine-ignored
+    class: unnecessary_work
+    subject: "adr-0252"
+    finding: "share/completion.yaml:5-8 is 'the one definition of done'; gates.completion (capability/builtin/gates.rs:714-731) is read by check and finish (lib/gates.sh:20-25,131) and served on /api/v1/gates/completion and MCP majordomus_completion; the draft named none of it and proposed a second engine."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. The draft is withdrawn; ADR 0252 now extends share/completion.yaml and gates.completion in place and adds no kind, section, namespace or command."
+  - id: unknown-refuses-finish-reverses-finishable
+    class: regression_risk
+    subject: "I5133"
+    finding: "The draft made UNKNOWN refuse a blocking requirement; gates/mod.rs:262-268 keeps finishable true over a queued gate and the elsewhere: questions are always Unknown (gates/done.rs:33-37), so every finish would be refused."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. ADR 0252 decision 3 keeps today's verdicts as the baseline (queued is unverified, not a refusal), keeps the GateStatus words and adds only waived; I5132's first acceptance criterion runs cases 131, 578, 895 and 275 and the gates unit tests unedited."
+  - id: stale-by-commit-contradicts-input-hash-staleness
+    class: regression_risk
+    subject: "the-completion-policy-composes-in-layers"
+    finding: "The draft defined STALE as evidence of an older commit; ADR 0030:76-80 and evidence/freshness.rs:805-812 define staleness as changed inputs and accept InputsUnchanged."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. ADR 0252 decision 4 keeps recomputation over declared inputs; the commit-bound criterion is gone."
+  - id: subjects-beyond-task-collide-with-existing-authorities
+    class: unproven_assumption
+    subject: "adr-0252"
+    finding: "ADR 0107 and rule completion-never-decides-satisfaction forbid completion deciding an intent; I3208 owns release readiness; deploy and verify obligations are established_by none."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5133
+      because: "Accepted. Decision 6 limits the first version to the task, lets a layer only read the intent engine's derived state, and leaves release readiness to I3208; ADR 0107 and the rule are cited."
+  - id: dod-and-contract-collide-with-the-vocabulary
+    class: unproven_assumption
+    subject: "adr-0252"
+    finding: "docs/CONCEPTS.md:38 defines finish contract and share/completion.yaml calls itself the completion policy; 'dod' and a new sense of 'contract' would be new nouns under project.no-new-nouns."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. The rewrite uses only completion policy and finish contract; the intent and milestone were renamed."
+  - id: i5133-scope-misses-check-and-finish
+    class: missed_requirement
+    subject: "I5133"
+    finding: "capability/builtin/lifecycle.rs is the episode-lifecycle reader; check and finish live in lib/ (finish.sh, check.sh, gates.sh) and apps/majordomus-cli/src/gates/, none in scope."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5133
+      because: "Accepted. I5132 and I5133 now scope lib/gates.sh, lib/check.sh, lib/finish.sh, apps/majordomus-cli/src/gates/, capability/builtin/gates.rs and share/completion.yaml; the milestone scopes lib/."
+  - id: new-kind-unregistered-and-module-collision
+    class: regression_risk
+    subject: "I5132"
+    finding: "A dod kind would need share/kinds.yaml, the manifest and sources.yaml, and a kind and a builtin module of the same name fail the registry build (capability/registry.rs:348-354)."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. No kind is added; I5132 adds a case that the registry builds with a layer present."
+  - id: scoped-dod-md-outside-ai-contradicts-the-context-model
+    class: unproven_assumption
+    subject: "the-completion-policy-composes-in-layers#a-layer-applies-only-in-its-scope"
+    finding: "docs/CONTEXT.md:16,53 and project.context-locality keep layer documents under .ai/ and attach outside paths through paths and tracks; a DOD.md in apps/ would be the second source the draft rejected for the root."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. Layers live under .ai/repo/, scoped by paths and tracks through the context resolver; the DOD.md alias is dropped."
+  - id: measured-inventory-is-wrong
+    class: unproven_assumption
+    subject: "I5131"
+    finding: "gates.yaml has no completion set; finish dispatches twelve doctrines, not eight."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5131
+      because: "Accepted. I5131 now generates the map from doctrine list, gates.policy and obligations.vocabulary with the corrected input set, and checks it for drift."
+  - id: criterion-links-and-missing-proofs
+    class: delivery_verification
+    subject: "I5131"
+    finding: "I5131 served the explain criterion it does not prove; the milestone counted three acceptance tests of four criteria; waivers and the CI surface had no acceptance."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5133
+      because: "Accepted. I5131 serves the-baseline-is-unchanged; I5133 carries cases for a waiver, an expired waiver and an unwaivable question; the milestone no longer counts."

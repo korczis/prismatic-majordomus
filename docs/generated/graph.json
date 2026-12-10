@@ -4695,6 +4695,14 @@
         "external": true
       },
       {
+        "id": "file:share/completion.yaml",
+        "kind": "file",
+        "label": "completion.yaml",
+        "summary": "named by the layer; not an object of this index",
+        "source": "share/completion.yaml",
+        "external": true
+      },
+      {
         "id": "file:share/design/figure.css",
         "kind": "file",
         "label": "figure.css",
@@ -10175,6 +10183,34 @@
             "mesh",
             "mesh-runtime",
             "browser"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0252",
+        "kind": "adr",
+        "label": "adr-0252",
+        "summary": "The completion policy composes in scoped layers inside .ai and admits audited waivers",
+        "route": "/cockpit/objects/adr/adr-0252",
+        "source": ".ai/repo/adrs/0252-the-completion-policy-composes-in-scoped-layers-and-admits-audited-waivers.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-10",
+          "related": [
+            "file:share/completion.yaml",
+            "file:.ai/repo/adrs/0030-a-task-owes-obligations-and-evidence-goes-stale.md",
+            "file:.ai/repo/adrs/0061-a-gate-s-verdict-is-evidence-and-a-rule-the-repository-enfor.md",
+            "file:.ai/repo/adrs/0107-completion-discharges-obligations-and-never-decides-whether-an-intent-is-satisfied.md",
+            "file:.ai/repo/adrs/0208-the-product-s-value-is-stated-as-the-false-dones-its-finish-caug.md",
+            "file:.ai/repo/rules/project/completion-never-decides-satisfaction.v2.md",
+            "file:.ai/repo/rules/project/context-locality.v1.md",
+            "file:.ai/repo/project/intents/the-completion-policy-composes-in-layers.yaml",
+            "file:.ai/repo/project/critiques/the-completion-policy-composes-in-layers.yaml"
+          ],
+          "tags": [
+            "completion",
+            "evidence",
+            "governance"
           ]
         }
       },
@@ -17280,6 +17316,18 @@
         }
       },
       {
+        "id": "majordomus://critique/the-completion-policy-composes-in-layers",
+        "kind": "critique",
+        "label": "the-completion-policy-composes-in-layers",
+        "summary": "the-completion-policy-composes-in-layers",
+        "route": "/cockpit/objects/critique/the-completion-policy-composes-in-layers",
+        "source": ".ai/repo/project/critiques/the-completion-policy-composes-in-layers.yaml",
+        "facts": {
+          "intent": "the-completion-policy-composes-in-layers",
+          "reviewed_at": "df45c5240d2"
+        }
+      },
+      {
         "id": "majordomus://critique/the-layer-evolves-when-it-is-due",
         "kind": "critique",
         "label": "the-layer-evolves-when-it-is-due",
@@ -23829,6 +23877,33 @@
             "A new shell interpreter"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/the-completion-policy-composes-in-layers",
+        "kind": "intent",
+        "label": "the-completion-policy-composes-in-layers",
+        "summary": "The one definition of done composes in scoped layers, admits audited waivers and explains every answer on every surface",
+        "route": "/cockpit/objects/intent/the-completion-policy-composes-in-layers",
+        "source": ".ai/repo/project/intents/the-completion-policy-composes-in-layers.yaml",
+        "facts": {
+          "created_at": "2026-12-10",
+          "invariants": [
+            "share/completion.yaml stays the one definition of done and gates.completion its one judge; no kind, section, namespace or second command-line answer is added (ADR 0252 decision 1)",
+            "A layer lives inside .ai/, is scoped by the context resolver's paths and tracks, and only adds questions",
+            "With no repository layer every task gets exactly today's verdict: queued is reported as unverified and does not refuse",
+            "Staleness is recomputation over declared inputs (ADR 0030): a head that moved outside the inputs leaves evidence current",
+            "Completion never decides whether an intent is satisfied (ADR 0107)"
+          ],
+          "milestones": [
+            "the-completion-policy-composes"
+          ],
+          "non_goals": [
+            "A dod/v1 kind, a .ai/repo/dod/ section, a DOD.md outside .ai/ or a majordomus dod namespace (rejected by the critique)",
+            "Judging releases, milestones or deployments in the first version: release readiness is I3208",
+            "Copying the policy into the provider bootstraps: they gain one sentence"
+          ],
+          "updated_at": "2026-12-10"
         }
       },
       {
@@ -92786,6 +92861,158 @@
         }
       },
       {
+        "id": "majordomus://issue/I5131",
+        "kind": "issue",
+        "label": "I5131",
+        "summary": "A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each",
+        "route": "/cockpit/objects/issue/i5131",
+        "source": ".ai/repo/project/issues/I5131.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The map is generated from doctrine list, gates.policy and obligations.vocabulary and lists each entry once with the code that answers it",
+            "A planted question in share/completion.yaml appears in the regenerated map, and a stale map fails the drift check"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "desired_state": "docs/generated holds the map, majordomus generate writes it, and its drift check runs in CI.",
+          "evidence_required": [
+            "the drift check refusing a stale map"
+          ],
+          "milestone": "the-completion-policy-composes",
+          "non_scope": [
+            "Changing any doctrine, question, obligation or gate"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5131.yaml",
+            "apps/majordomus-cli/src/gates/",
+            "docs/generated/",
+            "docs/COMPLETION.md"
+          ],
+          "serves": [
+            "the-completion-policy-composes-in-layers#the-baseline-is-unchanged"
+          ],
+          "slug": "where-done-is-decided-is-mapped",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5132",
+        "kind": "issue",
+        "label": "I5132",
+        "summary": "Completion layers inside .ai add questions to the one policy for the paths they cover, and the baseline verdicts stay unchanged",
+        "route": "/cockpit/objects/issue/i5132",
+        "source": ".ai/repo/project/issues/I5132.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited",
+            "A case proves a layer whose paths cover a module adds its questions to a task touching that module and to no other task",
+            "A case proves a layer that removes or weakens an inherited question is refused with both provenances",
+            "A case proves the registry still builds with a layer present"
+          ],
+          "created_at": "2026-12-10",
+          "current_state": "At df45c5240d2 share/completion.yaml is a single file; the context resolver composes layer documents by paths and tracks but completion does not read it.",
+          "depends_on": [
+            "I5131"
+          ],
+          "desired_state": "With no layer, every case that judges completion passes unedited; a layer covering a module adds its questions only to tasks touching that module.",
+          "evidence_required": [
+            "the cases above, each failing with the change reverted"
+          ],
+          "milestone": "the-completion-policy-composes",
+          "non_scope": [
+            "Waivers and the explanation of answers (I5133)",
+            "A new kind, section or command namespace"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5132.yaml",
+            "share/completion.yaml",
+            "apps/majordomus-cli/src/gates/",
+            "apps/majordomus-cli/src/capability/builtin/gates.rs",
+            "apps/majordomus-cli/src/context/",
+            "lib/gates.sh",
+            "lib/check.sh",
+            "lib/finish.sh",
+            "test/cases",
+            "docs/COMPLETION.md"
+          ],
+          "serves": [
+            "the-completion-policy-composes-in-layers#the-baseline-is-unchanged",
+            "the-completion-policy-composes-in-layers#a-layer-applies-only-in-its-scope"
+          ],
+          "slug": "completion-layers-compose",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5133",
+        "kind": "issue",
+        "label": "I5133",
+        "summary": "A refusing completion answer can be waived on the record with an expiry, and every answer names its layer, source, evidence and verdict on every surface",
+        "route": "/cockpit/objects/issue/i5133",
+        "source": ".ai/repo/project/issues/I5133.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case proves a waiver turns a refusing answer into waived, an expired waiver refuses, and an unwaivable baseline question refuses a waiver",
+            "A case proves a refusing question added in a layer appears in gates.completion on the command line, the API, MCP and the Cockpit with no surface edited, and refuses finish until answered",
+            "A case proves each answer names its declaring layer, inheritance chain, source, evidence and verdict",
+            "The generated bootstraps carry one sentence about the completion report and nothing more"
+          ],
+          "created_at": "2026-12-10",
+          "current_state": "At df45c5240d2 there is no waiver; gates.completion names each question's source but not a declaring layer; the Cockpit shows only 'Nothing on this branch is refusing completion' when nothing refuses.",
+          "depends_on": [
+            "I5132"
+          ],
+          "desired_state": "A waiver's effect and expiry are proven by cases; the explanation reaches the command line, API, MCP and the Cockpit from one declaration.",
+          "evidence_required": [
+            "the cases above, each failing with the change reverted"
+          ],
+          "milestone": "the-completion-policy-composes",
+          "non_scope": [
+            "Release, milestone and deployment subjects"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5133.yaml",
+            "share/completion.yaml",
+            "apps/majordomus-cli/src/gates/",
+            "apps/majordomus-cli/src/capability/builtin/gates.rs",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "lib/finish.sh",
+            ".ai/repo/providers/",
+            "share/providers/",
+            "test/cases",
+            "docs/COMPLETION.md"
+          ],
+          "serves": [
+            "the-completion-policy-composes-in-layers#a-new-question-reaches-every-surface",
+            "the-completion-policy-composes-in-layers#a-waiver-is-a-record-that-expires",
+            "the-completion-policy-composes-in-layers#every-answer-is-explained"
+          ],
+          "slug": "completion-waivers-and-explanation",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -102744,6 +102971,50 @@
             "cargo test --workspace --all-features",
             "majordomus generate --check",
             "scripts/ci/pages-check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "milestone",
+        "label": "the-completion-policy-composes",
+        "summary": "The one definition of done composes in scoped layers, admits audited waivers and explains every answer",
+        "route": "/cockpit/objects/milestone/the-completion-policy-composes",
+        "source": ".ai/repo/project/milestones/the-completion-policy-composes.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "I5131's generated map names every finish doctrine, completion question, obligation and finish-time gate with the code that answers it",
+            "Layers compose additively with the baseline verdicts unchanged",
+            "Waivers and explanation reach every surface"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "desired_state": "The five criteria of the-completion-policy-composes-in-layers pass, the baseline verdicts unchanged.",
+          "evidence_required": [],
+          "non_scope": [
+            "Release, milestone and deployment subjects (I3208 owns release readiness)",
+            "Changing what an existing question asks or which source answers it"
+          ],
+          "order": 590,
+          "priority": "p1",
+          "risks": [
+            "A second definition of done grows beside share/completion.yaml: decision 1 of ADR 0252 and the critique forbid it"
+          ],
+          "scope": [
+            "share/completion.yaml",
+            "apps/majordomus-cli/src/gates/",
+            "apps/majordomus-cli/src/capability/builtin/gates.rs",
+            "apps/majordomus-cli/src/context/",
+            "lib/",
+            ".ai/repo/",
+            "test/cases",
+            "docs/"
+          ],
+          "slug": "the-completion-policy-composes",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "majordomus intent explain the-completion-policy-composes-in-layers",
+            "majordomus plan validate"
           ]
         }
       },
@@ -138481,6 +138752,56 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0252",
+        "target": "file:share/completion.yaml",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://adr/adr-0030",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://adr/adr-0061",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://adr/adr-0107",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://adr/adr-0208",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://critique/the-completion-policy-composes-in-layers",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://intent/the-completion-policy-composes-in-layers",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://rule/project.completion-never-decides-satisfaction@2",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0252",
+        "target": "majordomus://rule/project.context-locality@1",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -144406,6 +144727,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/the-completion-policy-composes-in-layers",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/the-layer-evolves-when-it-is-due",
         "target": "kind:critique",
         "kind": "is_a"
@@ -146962,6 +147288,11 @@
       },
       {
         "source": "majordomus://intent/repository-automation-is-typed",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/the-completion-policy-composes-in-layers",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -167656,6 +167987,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5131",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5131",
+        "target": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5132",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5132",
+        "target": "majordomus://issue/I5131",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5132",
+        "target": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5133",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5133",
+        "target": "majordomus://issue/I5132",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5133",
+        "target": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169617,6 +169988,11 @@
       },
       {
         "source": "majordomus://milestone/test-evidence",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://milestone/the-completion-policy-composes",
         "target": "kind:milestone",
         "kind": "is_a"
       },
@@ -181097,8 +181473,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4857,
+      "edges": 10987,
       "acyclic": false,
       "truncated": false
     }

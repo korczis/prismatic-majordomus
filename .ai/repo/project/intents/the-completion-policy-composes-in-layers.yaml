@@ -1,0 +1,38 @@
+id: the-completion-policy-composes-in-layers
+title: "The one definition of done composes in scoped layers, admits audited waivers and explains every answer on every surface"
+statement: "Owner, 2026-12-10 ~01:55 CET, in a pasted architecture brief (\"Majordomus DoD: Declarative Definition of Done Engine\"): completion is not asserted but derived from the requirements that apply and the evidence that holds; no agent, CI job, pull request or dashboard decides on its own what done means; every 'done' answers what was required, why, how it was checked and which evidence confirms it. The repository already has the one definition of done (share/completion.yaml, judged by gates.completion); this intent extends it with scoped layers, waivers and explanation rather than building a second one (ADR 0252, after its critique)."
+invariants:
+  - "share/completion.yaml stays the one definition of done and gates.completion its one judge; no kind, section, namespace or second command-line answer is added (ADR 0252 decision 1)"
+  - "A layer lives inside .ai/, is scoped by the context resolver's paths and tracks, and only adds questions"
+  - "With no repository layer every task gets exactly today's verdict: queued is reported as unverified and does not refuse"
+  - "Staleness is recomputation over declared inputs (ADR 0030): a head that moved outside the inputs leaves evidence current"
+  - "Completion never decides whether an intent is satisfied (ADR 0107)"
+non_goals:
+  - "A dod/v1 kind, a .ai/repo/dod/ section, a DOD.md outside .ai/ or a majordomus dod namespace (rejected by the critique)"
+  - "Judging releases, milestones or deployments in the first version: release readiness is I3208"
+  - "Copying the policy into the provider bootstraps: they gain one sentence"
+milestones:
+  - "the-completion-policy-composes"
+satisfaction:
+  - id: the-baseline-is-unchanged
+    criterion: "With no repository layer, check and finish give the verdicts they give today: test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited (planned proof: I5132)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: a-layer-applies-only-in-its-scope
+    criterion: "A completion layer under .ai/repo/ whose paths cover a module adds its questions to a task whose change set touches that module and to no other task, and the baseline stays whole for both (planned proof: a case of I5132)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: a-new-question-reaches-every-surface
+    criterion: "A refusing question added in a layer appears in gates.completion on the command line, the API, MCP and the Cockpit and refuses finish until answered, with no surface edited (planned proof: a case of I5133)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: a-waiver-is-a-record-that-expires
+    criterion: "A waiver with author, reason, scope and expiry turns a refusing answer into waived; an expired waiver refuses; an unwaivable baseline question refuses any waiver (planned proof: a case of I5133)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: every-answer-is-explained
+    criterion: "gates.completion names for each question the layer that declared it, its inheritance chain, its source, its evidence and its verdict (planned proof: a case of I5133)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+created_at: 2026-12-10
+updated_at: 2026-12-10

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63",
+    "fingerprint": "94f1a2da08ba352e9d38aa01f7134f6fb193f3343f77b68000cdf22e26d44d7e",
     "summary": {
-      "total": 4364,
+      "total": 4371,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4131,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4131
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4141
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4189,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101381,7 +101381,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 175,
+        "capabilities": 176,
         "capability_ids": []
       },
       {
@@ -101579,7 +101579,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -101989,7 +101989,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102184,7 +102184,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af9c9dc68083b80d67954f82b49b5bfe331d5ad498953ba0108d4fe76a326d3d",
+    "fingerprint": "456c5fe923c0252cee4e584c7e61fc4f9418a65bade3ae54ba93bf69b2f47afc",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102792,14 +102792,14 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 175,
+      "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 252,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 47,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -102808,11 +102808,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1470,
+      "intent": 51,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -105669,6 +105669,22 @@
           "mesh",
           "mesh-runtime",
           "browser"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0252",
+        "kind": "adr",
+        "identity": "adr-0252",
+        "title": "The completion policy composes in scoped layers inside .ai and admits audited waivers",
+        "description": "The completion policy composes in scoped layers inside .ai and admits audited waivers",
+        "path": ".ai/repo/adrs/0252-the-completion-policy-composes-in-scoped-layers-and-admits-audited-waivers.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 6878,
+        "tags": [
+          "completion",
+          "evidence",
+          "governance"
         ]
       },
       {
@@ -109630,6 +109646,17 @@
         "bytes": 18661
       },
       {
+        "uri": "majordomus://critique/the-completion-policy-composes-in-layers",
+        "kind": "critique",
+        "identity": "the-completion-policy-composes-in-layers",
+        "title": "the-completion-policy-composes-in-layers",
+        "description": "df45c5240d2",
+        "path": ".ai/repo/project/critiques/the-completion-policy-composes-in-layers.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 6177
+      },
+      {
         "uri": "majordomus://critique/the-layer-evolves-when-it-is-due",
         "kind": "critique",
         "identity": "the-layer-evolves-when-it-is-due",
@@ -110601,7 +110628,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161083
+        "bytes": 161842
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114555,6 +114582,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 3579
+      },
+      {
+        "uri": "majordomus://intent/the-completion-policy-composes-in-layers",
+        "kind": "intent",
+        "identity": "the-completion-policy-composes-in-layers",
+        "title": "The one definition of done composes in scoped layers, admits audited waivers and explains every answer on every surface",
+        "description": "Owner, 2026-12-10 ~01:55 CET, in a pasted architecture brief (\\\"Majordomus DoD: Declarative Definition of Done Engine\\\"): completion is not asserted but derived from the requirements that apply and the evidence that holds; no agent, CI job, pull request or dashboard decides on its own what done means; every 'done' answers what was required, why, how it was checked and which evidence confirms it. The repository already has the one definition of done (share/completion.yaml, judged by gates.completion); this intent extends it with scoped layers, waivers and explanation rather than building a second one (ADR 0252, after its critique).",
+        "path": ".ai/repo/project/intents/the-completion-policy-composes-in-layers.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 3751
       },
       {
         "uri": "majordomus://intent/the-layer-evolves-when-it-is-due",
@@ -130848,6 +130886,39 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5131",
+        "kind": "issue",
+        "identity": "I5131",
+        "title": "A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each",
+        "description": "A generated document lists every rule whose enforced_by includes check or finish (doctrine list), every question of share/completion.yaml (gates.policy), the obligations (obligations.vocabulary), the profile verification keys and the gates that are at-finish or selected by a change, each with the code that answers it and every pair that answers the same thing. It is regenerated from those capabilities and checked for drift, never written by hand, because a hand-written list would be the second definition of done share/completion.yaml forbids.",
+        "path": ".ai/repo/project/issues/I5131.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2343
+      },
+      {
+        "uri": "majordomus://issue/I5132",
+        "kind": "issue",
+        "identity": "I5132",
+        "title": "Completion layers inside .ai add questions to the one policy for the paths they cover, and the baseline verdicts stay unchanged",
+        "description": "A repository adds completion questions in layer documents under .ai/repo/, each scoped by the context resolver's paths and tracks and composed by that resolver (cycle and illegal-override reported). gates.completion evaluates the baseline policy plus the layers that cover the task's change set. A layer only adds questions; removing or weakening an inherited one is refused with the provenance of both (ADR 0252 decisions 1 to 4).",
+        "path": ".ai/repo/project/issues/I5132.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2667
+      },
+      {
+        "uri": "majordomus://issue/I5133",
+        "kind": "issue",
+        "identity": "I5133",
+        "title": "A refusing completion answer can be waived on the record with an expiry, and every answer names its layer, source, evidence and verdict on every surface",
+        "description": "Waivers are records (question, task or scope, author, reason, expiry) that turn a refusing answer into waived; an expired waiver refuses, and a question the baseline marks unwaivable refuses every waiver. gates.completion answers for each question the layer that declared it, its inheritance chain, its source, its evidence and its verdict, and the Cockpit projects that answer from the capability declaration. The generated provider bootstraps gain one sentence asking to read the completion report before claiming completion (ADR 0252 decisions 5 and 7).",
+        "path": ".ai/repo/project/issues/I5133.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2898
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135834,6 +135905,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 9891
+      },
+      {
+        "uri": "majordomus://milestone/the-completion-policy-composes",
+        "kind": "milestone",
+        "identity": "the-completion-policy-composes",
+        "title": "The one definition of done composes in scoped layers, admits audited waivers and explains every answer",
+        "description": "Completion layers inside .ai/ (scoped by paths and tracks through the context resolver) add questions to the one policy; waivers are records with an expiry; gates.completion explains each answer by layer, inheritance, source, evidence and verdict, and every surface projects it (ADR 0252).",
+        "path": ".ai/repo/project/milestones/the-completion-policy-composes.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 2276
       },
       {
         "uri": "majordomus://milestone/the-corpus-is-registered-before-it-runs",
@@ -148246,7 +148328,7 @@
       "identity": [
         "id"
       ],
-      "objects": 175
+      "objects": 176
     },
     {
       "name": "application",
@@ -148316,7 +148398,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "deployment",
@@ -148399,7 +148481,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -148409,7 +148491,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148439,7 +148521,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",
