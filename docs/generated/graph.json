@@ -92517,6 +92517,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5077",
+        "kind": "issue",
+        "label": "I5077",
+        "summary": "The reconciliation dates an absence by the record's own projection, not by the newest creation of any record",
+        "route": "/cockpit/objects/issue/i5077",
+        "source": ".ai/repo/project/issues/I5077.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case reproduces 2026-12-05: a record lands, its create fails, another record is created after it, and --check reports the first as never-created and --apply creates it",
+            "A case keeps I4290's distinction: a record GitHub carried and a person deleted still reads deleted-remotely and --apply refuses it without MJ_GH_RECREATE",
+            "--check names, for each deleted-remotely record, the evidence that GitHub carried it"
+          ],
+          "created_at": "2026-12-05",
+          "depends_on": [],
+          "evidence_required": [
+            "absence_dated_per_record_case"
+          ],
+          "milestone": "work-graph-github",
+          "non_scope": [
+            "Recreating a record a person really deleted: MJ_GH_RECREATE keeps that decision a person's.",
+            "The projection of pull requests (--prs)."
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/github-sync",
+            "test/cases",
+            "docs/claims/github-projection.md",
+            ".ai/repo/project/issues/I5077.yaml"
+          ],
+          "serves": [
+            "merging-and-referencing-are-enforced#issues-come-from-the-projection"
+          ],
+          "slug": "an-absence-is-dated-per-record",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bash test/run.sh <n>_an_absence_is_dated_per_record (n from scripts/case-numbers next)",
+            "scripts/github-sync --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5079",
         "kind": "issue",
         "label": "I5079",
@@ -92809,6 +92852,143 @@
           "validation": [
             "bash -n test/mesh-lab/run",
             "test/mesh-lab/run",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5125",
+        "kind": "issue",
+        "label": "I5125",
+        "summary": "A /ui page names the live channel only to a caller on this machine, so the hosted IDE opens no socket the router refuses",
+        "route": "/cockpit/objects/issue/i5125",
+        "source": ".ai/repo/project/issues/I5125.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A /ui page requested without a peer address or from a loopback address names data-events=\\\"/events\\\"",
+            "A /ui page requested from another host (10.0.0.2, 100.92.246.32, ::ffff:192.168.1.7) names no data-events and still names its socket library",
+            "After deploy, a Playwright run against the hosted deployment's /ui/idd sees no refused WebSocket and no 'executions reconnecting'"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the unit test above passing on this pull request",
+            "a Playwright run of /ui/idd on the hosted deployment after it serves this commit"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "Whether a remote caller may follow executions at all: ADR 0220 decision 4 and I3842 stand",
+            "The Cockpit's executions page, which names the channel in its live region (cockpit/pages.rs live_region) and has no request to read: a follow-up for the Cockpit's pages",
+            "The axum stack's hub (I5063-I5067)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5125.yaml",
+            "apps/majordomus-cli/src/ui/shell.rs",
+            "apps/majordomus-cli/src/ui/mod.rs"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+          ],
+          "slug": "a-remote-page-opens-no-live-channel",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::tests::the_live_channel_is_named_only_to_a_caller_who_may_open_it",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5126",
+        "kind": "issue",
+        "label": "I5126",
+        "summary": "The changelog and the evidence page pin every forge link, and link-check walks every built page for an unpinned one",
+        "route": "/cockpit/objects/issue/i5126",
+        "source": ".ai/repo/project/issues/I5126.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every commit, tree and blob link on the built /changelog/ and /evidence/ names a 40-hex commit",
+            "link-check fails a planted /blob/master link and a planted /commit/<7 hex> link on a built page that no template names, and passes on master",
+            "A Playwright walk of majordomus.dev from the homepage's links finds no unpinned forge reference after the deploy"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "the link-check refusal of the planted links",
+            "the production walk after the deploy"
+          ],
+          "milestone": "a-review-is-published-at-its-commit",
+          "non_scope": [
+            "The forge-link component's forms (I4298)",
+            "Links to the repository root, issues, pull requests or releases, which name no commit"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5126.yaml",
+            "site/templates/changelog.html",
+            "site/templates/evidence.html",
+            "scripts/ci/link-check",
+            "scripts/site-build",
+            "apps/majordomus-cli/src/release/changelog.rs"
+          ],
+          "serves": [
+            "a-review-is-seen-at-its-commit#every-forge-link-is-pinned-and-proven"
+          ],
+          "slug": "the-changelog-and-evidence-pin-their-forge-links",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "scripts/ci/link-check",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5127",
+        "kind": "issue",
+        "label": "I5127",
+        "summary": "The provider deployment is verified after each deploy by a real browser on another host, walking the deployment's own links",
+        "route": "/cockpit/objects/issue/i5127",
+        "source": ".ai/repo/project/issues/I5127.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "provider.yml has a verify job that needs the publish job and runs scripts/ci/hosted-verify.mjs against the declared provider URL",
+            "The verify fails against a build whose /ui shell names the live channel to a remote caller (I5125 reverted), naming the refused socket",
+            "The verify fails when MCP is called without the session initialize returned, and passes when it carries it",
+            "The pages it walks are the deployment's own navigation links, and a 404 among them fails it"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "a provider run whose verify job passed on the deployed commit",
+            "the verify job refusing a planted defect"
+          ],
+          "milestone": "the-server-runs-on-an-async-stack",
+          "non_scope": [
+            "What the router lets a remote caller do (ADR 0220 decision 4)",
+            "majordomus.dev, which the pages workflow verifies"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5127.yaml",
+            ".github/workflows/provider.yml",
+            "scripts/ci/hosted-verify.mjs",
+            "test/cases"
+          ],
+          "serves": [
+            "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+          ],
+          "slug": "the-hosted-deployment-is-verified-from-another-host",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "node scripts/ci/hosted-verify.mjs --url https://prismatic-majordomus.gigalixirapp.com",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
           ]
@@ -97673,6 +97853,66 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-16b08c413704",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-16b08c413704",
+        "summary": "A site-wide claim was checked only where its gates looked: I4298 says every forge reference on the site is pinned, its gates read templates and the pages they are given, and a walk of majordomus.dev from the homepage's own links found /changelog/ with 3884 short-hex commit links and /evidence/ with 152 /blob/master links, both rendered from data and not from a template (8ce096b, 2026-12-10). A production check derives the pages it walks from the site's links; a hand-typed list (the walk's own first guess, /releases/) misses pages and invents others.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-16b08c413704",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-16b08c413704.md",
+        "status": "verified",
+        "facts": {
+          "about": "site/templates/changelog.html",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-186a9d939e26",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-186a9d939e26",
+        "summary": "The hosted deployment stood at 207ceb4e while master moved on, because provider.yml publishes only after a green validate on a master push and four consecutive push validates failed on flaky shards (an interaction-probe shard timing out with exit 124, a site-probe shard, a suite shard). Rerunning only a run's failed jobs (gh run rerun --failed) is the cheap route: the shard jobs follow vars.MJ_SHARD_RUNNER and the aggregators vars.MJ_AGGREGATE_RUNNER, both set to lundra, so the rerun waits for the self-hosted runners, not the hosted pool.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-186a9d939e26",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-186a9d939e26.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/provider.yml",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261209232052-c32e-732127cf39cf",
+        "kind": "knowledge",
+        "label": "s-20261209232052-c32e-732127cf39cf",
+        "summary": "A hosted deployment was never checked from another host: every UI test runs against a loopback server, where Request::is_remote is false and the router admits the live channel, so the /ui shell named /events to remote readers, who got a 403 on every screen and 'executions reconnecting' for as long as the page stayed open (Gigalixir 1.5.0 at 207ceb4e, 2026-12-10). Fixed on branch fix/I5125-a-remote-page-opens-no-live-channel; the verify owed is I5127.",
+        "route": "/cockpit/objects/knowledge/s-20261209232052-c32e-732127cf39cf",
+        "source": ".ai/repo/knowledge/curated/s-20261209232052-c32e-732127cf39cf.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/ui/shell.rs",
+          "class": "lesson",
+          "date": "2026-12-09",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -167754,6 +167994,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5077",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5077",
+        "target": "majordomus://milestone/work-graph-github",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5079",
         "target": "kind:issue",
         "kind": "is_a"
@@ -167821,6 +168071,36 @@
       {
         "source": "majordomus://issue/I5100",
         "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5125",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5125",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5126",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5126",
+        "target": "majordomus://milestone/a-review-is-published-at-its-commit",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5127",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5127",
+        "target": "majordomus://milestone/the-server-runs-on-an-async-stack",
         "kind": "belongs_to"
       },
       {
@@ -169065,6 +169345,21 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-16b08c413704",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-186a9d939e26",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261209232052-c32e-732127cf39cf",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181290,8 +181585,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4859,
+      "edges": 10992,
       "acyclic": false,
       "truncated": false
     }
