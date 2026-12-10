@@ -10233,6 +10233,35 @@
         }
       },
       {
+        "id": "majordomus://adr/adr-0255",
+        "kind": "adr",
+        "label": "adr-0255",
+        "summary": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+        "route": "/cockpit/objects/adr/adr-0255",
+        "source": ".ai/repo/adrs/0255-a-check-is-composed-in-rhai-proven-in-lean-and-exported-as-facts.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-10",
+          "related": [
+            "file:.ai/repo/adrs/0069-a-capability-may-be-scripted.md",
+            "file:.ai/repo/adrs/0004-canonical-architecture-and-performance-truth.md",
+            "file:.ai/repo/adrs/0027-a-command-is-declared-once-and-every-surface-is-a-projection.md",
+            "file:.ai/repo/project/milestones/automation.yaml",
+            "file:.ai/repo/project/intents/repository-automation-is-typed.yaml",
+            "file:.ai/repo/knowledge/curated/rhai-is-not-an-os-sandbox.md",
+            "file:.ai/repo/knowledge/curated/rhai-limits-are-not-a-clock.md",
+            "file:.ai/repo/project/issues/I1801.yaml",
+            "file:.ai/repo/project/issues/I5143.yaml"
+          ],
+          "tags": [
+            "automation",
+            "capabilities",
+            "verification",
+            "architecture"
+          ]
+        }
+      },
+      {
         "id": "majordomus://application/ci-gated-project",
         "kind": "application",
         "label": "ci-gated-project",
@@ -93242,6 +93271,95 @@
         }
       },
       {
+        "id": "majordomus://issue/I5142",
+        "kind": "issue",
+        "label": "I5142",
+        "summary": "What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound",
+        "route": "/cockpit/objects/issue/i5142",
+        "source": ".ai/repo/project/issues/I5142.yaml",
+        "facts": {
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "test_mesh_transfer_counts_unique_events_per_link_and_cause",
+            "live_mesh_duplicate_ratio_under_the_declared_bound"
+          ],
+          "milestone": "mesh-journal-converges",
+          "non_scope": [
+            "Failed sync rounds per link (I3772)",
+            "Journaling dashboard telemetry for every surface (I5057)",
+            "Changing the link protocol's version or the event format"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5142.yaml",
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "apps/majordomus-cli/tests/mesh_cooperation.rs",
+            ".ai/repo/policy.yaml",
+            "docs/MESH.md"
+          ],
+          "slug": "mesh-transfer-is-measured-and-its-duplicates-attributed",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_cooperation",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::journal",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5143",
+        "kind": "issue",
+        "label": "I5143",
+        "summary": "A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission",
+        "route": "/cockpit/objects/issue/i5143",
+        "source": ".ai/repo/project/issues/I5143.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The Lean build passes under the pinned toolchain with the three theorems, and the gate refuses a planted sorry, a planted axiom and a compiler of another version",
+            "The parity test passes on 10 000 generated inputs and fails on a planted off-by-one in the Rhai floor comparison",
+            "The Prolog export of a fixture loads in SWI-Prolog with no warning, and a query for refused nodes returns exactly the fixture's refused nodes",
+            "The bench case runs in CI's bench job and its budget is read from the benchmark policy",
+            "The capability appears in the generated CLI, OpenAPI and MCP surfaces and the UI shows the verdict for each node of a two-node fixture"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [
+            "I1801"
+          ],
+          "evidence_required": [
+            "lean_host_admission_proved_under_the_pin",
+            "test_host_admission_rhai_agrees_with_the_lean_model",
+            "bench_host_admission_within_budget"
+          ],
+          "milestone": "automation",
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5143.yaml",
+            ".ai/repo/scripts/host-admission.rhai",
+            "proofs",
+            "lean-toolchain",
+            "apps/majordomus-cli/src/script",
+            "apps/majordomus-cli/src/capability/builtin",
+            "apps/majordomus-cli/benches",
+            "docs/CONTRACTS.md"
+          ],
+          "slug": "a-check-is-a-composed-proven-contract",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script",
+            "lake build",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -139123,6 +139241,56 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0255",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://adr/adr-0004",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://adr/adr-0027",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://adr/adr-0069",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://intent/repository-automation-is-typed",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://issue/I1801",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://issue/I5143",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://knowledge/rhai-is-not-an-os-sandbox",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://knowledge/rhai-limits-are-not-a-clock",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0255",
+        "target": "majordomus://milestone/automation",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -168428,6 +168596,31 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5142",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5142",
+        "target": "majordomus://milestone/mesh-journal-converges",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5143",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5143",
+        "target": "majordomus://issue/I1801",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5143",
+        "target": "majordomus://milestone/automation",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181904,8 +182097,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4868,
-      "edges": 11013,
+      "nodes": 4871,
+      "edges": 11028,
       "acyclic": false,
       "truncated": false
     }

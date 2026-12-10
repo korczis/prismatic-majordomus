@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "8c4ed69bb539c6a82888d56ef61fb186b572adf9420893b8200b4a2eb511e4ad",
+    "fingerprint": "3bc98eac352e0ac4325209316cbaab646beaf2bfea2c9dc9866bd1057000652a",
     "summary": {
-      "total": 4380,
+      "total": 4383,
       "builtin": 241,
-      "declarative": 4139,
+      "declarative": 4142,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4139
+        "resource": 4142
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4149
+        "implemented": 4152
       },
       "mcp_tools": 221,
-      "mcp_resources": 4197,
+      "mcp_resources": 4200,
       "http_routes": 225,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -102925,7 +102925,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1478,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -103657,7 +103657,7 @@
     ]
   },
   "index": {
-    "fingerprint": "6a71e8368b637170b003baf494853a35a4e1b71e4c3eb837fd754ff9854c7ed6",
+    "fingerprint": "44590768e65486e979ac4fa6021ca7553f9f77d9294c10d5861e2d75557ed9e1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103680,7 +103680,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -103697,7 +103697,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 51,
-      "issue": 1478,
+      "issue": 1480,
       "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 125,
@@ -106574,6 +106574,23 @@
           "mesh",
           "mesh-runtime",
           "browser"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0255",
+        "kind": "adr",
+        "identity": "adr-0255",
+        "title": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+        "description": "A check is a contract: composed in Rhai over typed capabilities, its predicate modelled and proved in Lean 4, its facts exported Prolog-ready, benchmarked, and projected to every surface",
+        "path": ".ai/repo/adrs/0255-a-check-is-composed-in-rhai-proven-in-lean-and-exported-as-facts.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 8073,
+        "tags": [
+          "automation",
+          "capabilities",
+          "verification",
+          "architecture"
         ]
       },
       {
@@ -111506,7 +111523,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162017
+        "bytes": 162331
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131861,6 +131878,28 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5142",
+        "kind": "issue",
+        "identity": "I5142",
+        "title": "What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound",
+        "description": "Derive one reading of what the mesh actually carries: unique events this runtime received from another machine, in total and per peer link, beside the events it pushed and served and the duplicates it absorbed, each duplicate attributed to its cause (an own event relayed back, a tombstoned stream, or a sequence already held). Show it wherever cooperation is read (mesh status, mesh peers, the cooperation HTTP route and its MCP tool, the Cockpit and the Observatory), and declare the owner's goal of 10 000 unique cross-machine events once, in policy, so that progress against it is computed and never typed. Then cut the redundant share against a bound declared beside it.",
+        "path": ".ai/repo/project/issues/I5142.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5600
+      },
+      {
+        "uri": "majordomus://issue/I5143",
+        "kind": "issue",
+        "identity": "I5143",
+        "title": "A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission",
+        "description": "Deliver ADR 0255's first slice on one existing predicate. The host-admission check (may this node take a build or a test now, given disk, memory pressure and load against the declared floors) becomes a contract with five parts kept together: a tracked Rhai script that composes typed capabilities into the verdict (ADR 0069), a Lean 4 model of the decision predicate with its theorems proved under one pinned toolchain, a Prolog-ready export of the facts and the verdict, a criterion benchmark of the composed check, and one capability that projects it to CLI, HTTP, OpenAPI, MCP and the UI. Each part is refused by a gate when it is missing or stale.",
+        "path": ".ai/repo/project/issues/I5143.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5681
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149312,7 +149351,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -149475,7 +149514,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1478
+      "objects": 1480
     },
     {
       "name": "knowledge",

@@ -33,3 +33,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I5046` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I4993` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4993` | shares .ai/repo/providers with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I4993` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I5142; they may not run concurrently |
