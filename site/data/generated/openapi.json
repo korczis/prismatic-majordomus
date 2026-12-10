@@ -135,6 +135,7 @@
     "op-mesh-review-withdraw": "docs/api/mesh/",
     "op-mesh-session-close": "docs/api/mesh/",
     "op-mesh-session-open": "docs/api/mesh/",
+    "op-mesh-ssh": "docs/api/mesh/",
     "op-mesh-state": "docs/api/mesh/",
     "op-mesh-status": "docs/api/mesh/",
     "op-mesh-verify": "docs/api/mesh/",
@@ -1248,6 +1249,11 @@
     "schema-SourceFile": "docs/api/devcontext/",
     "schema-SourceRelation": "docs/api/continuity/",
     "schema-Spelling": "docs/api/session-domain/",
+    "schema-SshFile": "docs/api/mesh/",
+    "schema-SshHost": "docs/api/mesh/",
+    "schema-SshKey": "docs/api/mesh/",
+    "schema-SshReport": "docs/api/mesh/",
+    "schema-SshSource": "docs/api/mesh/",
     "schema-Stability": "docs/api/shared/",
     "schema-StageDecl": "docs/api/gates/",
     "schema-StageReport": "docs/api/gates/",
@@ -1453,8 +1459,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
+    "operations": 225,
+    "schemas": 1169,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1489,7 +1495,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.0",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1504,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -1686,6 +1692,7 @@
     "mesh.review.withdraw": "mesh",
     "mesh.session.close": "mesh",
     "mesh.session.open": "mesh",
+    "mesh.ssh": "mesh",
     "mesh.state": "mesh",
     "mesh.status": "mesh",
     "mesh.verify": "mesh",
@@ -2803,6 +2810,11 @@
     "SourceFile": "devcontext",
     "SourceRelation": "continuity",
     "Spelling": "session-domain",
+    "SshFile": "mesh",
+    "SshHost": "mesh",
+    "SshKey": "mesh",
+    "SshReport": "mesh",
+    "SshSource": "mesh",
     "Stability": "shared",
     "StageDecl": "gates",
     "StageReport": "gates",
@@ -22583,6 +22595,7 @@
         "mesh.review.withdraw",
         "mesh.session.open",
         "mesh.session.close",
+        "mesh.ssh",
         "mesh.state",
         "mesh.verify",
         "mesh.who",
@@ -60731,6 +60744,320 @@
       "variants": []
     },
     {
+      "description": "One file of `~/.ssh` and how it stands against what the repository implies.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "SshFile",
+      "properties": [
+        {
+          "description": "`authorized_keys`, `known_hosts`, `config` (the Include line) or `config.d`.",
+          "name": "role",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The file.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`current`, `drifted` or `missing`; after an apply, `written` or `failed: <why>`.",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many lines the managed part holds.",
+          "name": "lines",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SshReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One declared node.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "SshHost",
+      "properties": [
+        {
+          "description": "The name it is dialled by: its tailnet name.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Further names that reach it.",
+          "name": "aliases",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Its mesh node id, when the file names it.",
+          "name": "node",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The address it is dialled at.",
+          "name": "address",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its other addresses, each trusted with the same host keys.",
+          "name": "addresses",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The login, when the file names one.",
+          "name": "user",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The port, 22 when the file names none.",
+          "name": "port",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint16)"
+        },
+        {
+          "description": "Each host key's type and fingerprint.",
+          "name": "host_keys",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The file, repository-relative.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether one of its addresses is this machine's.",
+          "name": "this_machine",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SshReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One declared key that may log in to every node.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "SshKey",
+      "properties": [
+        {
+          "description": "The file's stem: who or what the key is.",
+          "name": "label",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The file, repository-relative.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The key's type, e.g. `ssh-ed25519`.",
+          "name": "kind",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`SHA256:` and the unpadded base64 digest of the key, as `ssh-keygen -l` prints it.",
+          "name": "fingerprint",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SshReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `mesh ssh`, `mesh ssh apply` and the hub's update step.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "SshReport",
+      "properties": [
+        {
+          "description": "`plan` or `apply`.",
+          "name": "mode",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The tree read, when the repository has a trunk to read.",
+          "name": "source",
+          "refs": [
+            "SshSource"
+          ],
+          "required": false,
+          "type": "SshSource | null"
+        },
+        {
+          "description": "Whether the trunk declares SSH access at all; without it nothing is managed.",
+          "name": "declared",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The keys that may log in to every node.",
+          "name": "keys",
+          "refs": [
+            "SshKey"
+          ],
+          "required": true,
+          "type": "array of SshKey"
+        },
+        {
+          "description": "The nodes.",
+          "name": "hosts",
+          "refs": [
+            "SshHost"
+          ],
+          "required": true,
+          "type": "array of SshHost"
+        },
+        {
+          "description": "This machine's private keys whose public half is declared: what the generated\nconfiguration logs in with.",
+          "name": "identity_files",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Files of the working tree that differ from the trunk: what a commit and a merge\nwould grant or revoke.",
+          "name": "pending",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Declared files that were not admitted, each with why.",
+          "name": "refused",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "This machine's files.",
+          "name": "files",
+          "refs": [
+            "SshFile"
+          ],
+          "required": true,
+          "type": "array of SshFile"
+        },
+        {
+          "description": "One line for the whole answer.",
+          "name": "verdict",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The command or step that moves it on.",
+          "name": "next",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Nothing refused, and every file as the repository implies.",
+          "name": "ok",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.ssh"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Which tree was read.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "SshSource",
+      "properties": [
+        {
+          "description": "The reference read: the trunk's remote-tracking branch when there is one, else the\nlocal trunk.",
+          "name": "reference",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The commit it named.",
+          "name": "commit",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What a `--fetch` said, when one ran.",
+          "name": "fetched",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SshReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Where a capability stands, in the repository's own vocabulary for claims. A capability\nthat is `Planned` or `Unsupported` may be listed but is never executable through any\nprojection; the registry refuses to build otherwise.",
       "home": "shared",
       "is_enum": true,
@@ -77924,6 +78251,85 @@
           "result_schema": "Written",
           "stability": "experimental",
           "summary": "Close a session on the mesh"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "external_dependency",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "mesh ssh",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/mesh/ssh?fetch=false&root=tmp%2Fssh-home\"",
+          "description": "The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing.",
+          "home": "mesh",
+          "id": "mesh.ssh",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_ssh",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Fetch the trunk from origin first, updating its remote-tracking branch, so what is\nread is what the forge holds.",
+              "examples": [
+                {
+                  "case": "staged",
+                  "value": "false"
+                }
+              ],
+              "name": "fetch",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "description": "A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`.",
+              "examples": [
+                {
+                  "case": "staged",
+                  "value": "\"tmp/ssh-home\""
+                }
+              ],
+              "name": "root",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "path": "/api/v1/mesh/ssh",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "SSH between the mesh's machines, from the repository: the result.",
+              "schema": "SshReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "SshReport",
+          "stability": "experimental",
+          "summary": "SSH between the mesh's machines, from the repository"
         },
         {
           "benchmark": "required",

@@ -1,0 +1,13 @@
+schema: mesh-ssh-host/v1
+# host keys read from /etc/ssh on the node over a verified connection, 2026-12-10
+name: tomass-macbook-pro
+aliases: [mbp, macbook-2]
+node: "5d81b5c9"
+address: "100.108.237.68"
+addresses:
+  - "192.168.100.110"
+user: korczis
+host_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOF9mVrPLrZBHZxKSoePphu/F47W+hO5LDjw4Q9ndMmP"
+  - "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGfacOYC6bbe4YlJ0GS0X/TdR3jo95UUWCW/TjiYGaWqDzS97VTNyd51jvoZWAB50YPraom4vqkUTfvbmkUqS0M="
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDU9ArHxOh0zxhZQKqbRrRE2yt+MB77+NdnOWXP2L7bNtU+Tg9DJB+aKX068CwyrEQIDCEKaux9fBinpVguehYDVIdpyzCHLMtMx+5tbBthDZDanzeHtzl0ReGjD8wUSv9o9tUt5mrwTQkGjZBHalMzavl+Uxa64J/ek8F1UwYPKKl4848UXlQ75b35TZI7l4e2SDzkts+YhFvQfFCsiTA1kqycK6eYxFQxingb4Mt2qlsIfj84JpkYwDb/NnMF1L1qXqmoZ+1Q+Ws9k+omUsT0S9OGRSCq8um1Pq3B7fJt7oC/hsubBrbiK8PQdOMh3z/O93lT8rxe5oDOHqX0zLP4yFZy73wSxb70aTAt1UTLV+M7jerLCOYP6NUMjuO5M0gOTayany5XIl4YPyruCqgBUJYjYi8Vp+nay++eECf4fxVFaeIEVV+WRvliXZRrWeOwNCQx5ShRyVAnBLemzIHE7m+B1FyT4JK4LxfkipPnpZeqFUHviPFqWNaZfldLfa8="

@@ -1,11 +1,11 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.0
+# Generator: majordomus-cli 1.6.0
 openapi: "3.1.0"
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: Majordomus
-  version: "1.5.0"
+  version: "1.6.0"
   summary: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry."
   description: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document."
   license:
@@ -8860,6 +8860,79 @@ paths:
       x-majordomus-effect: process_state
       x-majordomus-mcp:
         tool: majordomus_mesh_session_close
+  "/api/v1/mesh/ssh":
+    get:
+      operationId: mesh.ssh
+      summary: "SSH between the mesh's machines, from the repository"
+      description: "The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing."
+      tags:
+        - mesh
+      parameters:
+        - name: fetch
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: "Fetch the trunk from origin first, updating its remote-tracking branch, so what is\nread is what the forge holds."
+          examples:
+            staged:
+              value: false
+        - name: root
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`."
+          examples:
+            staged:
+              value: tmp/ssh-home
+      responses:
+        "200":
+          description: "SSH between the mesh's machines, from the repository: the result."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/SshReport"
+        "400":
+          description: "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "404":
+          description: "`not_found`: The input names something the repository does not hold."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        "500":
+          description: "`internal`: The capability failed for a reason of its own; the message names it."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+        default:
+          description: "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ErrorBody"
+      x-majordomus-id: mesh.ssh
+      x-majordomus-kind: query
+      x-majordomus-stability: experimental
+      x-majordomus-provenance:
+        source: builtin
+        module: majordomus_cli::capability::builtin::mesh
+      x-majordomus-benchmark:
+        policy: waived
+        reason: external_dependency
+      x-majordomus-cache:
+        policy: disabled
+      x-majordomus-effect: read
+      x-majordomus-mcp:
+        tool: majordomus_mesh_ssh
+      x-majordomus-cli: mesh ssh
   "/api/v1/mesh/state":
     get:
       operationId: mesh.state
@@ -47051,6 +47124,190 @@ components:
           const: canonical
           description: "This executable's own canonical digest, computed rather than read."
       description: "Which store a recorded identity was read from, kept beside the value.\n\nThe point is not to choose between `mj_git_repo_id` and `mj_repository_id`, or between\n`worktree:` and `worktree_id:`. It is to stop pretending they are one value. A reader\nthat knows a string is the *local* spelling can compare it with other local spellings\nand can refuse to compare it with a shared one, which is precisely the comparison that\nproduced \"these two records are about different repositories\" for records of the same\nrepository written four minutes apart.\n\n```\nuse majordomus_cli::session::Spelling;\n// the two halves are different answers to one question, and are never compared\nassert_ne!(Spelling::Local, Spelling::Shared);\nassert_eq!(Spelling::Canonical.as_str(), \"canonical\");\n```"
+    SshFile:
+      type: object
+      properties:
+        role:
+          type: string
+          description: "`authorized_keys`, `known_hosts`, `config` (the Include line) or `config.d`."
+        path:
+          type: string
+          description: The file.
+        state:
+          type: string
+          description: "`current`, `drifted` or `missing`; after an apply, `written` or `failed: <why>`."
+        lines:
+          type: integer
+          format: uint
+          minimum: 0
+          description: How many lines the managed part holds.
+      required:
+        - role
+        - path
+        - state
+        - lines
+      description: "One file of `~/.ssh` and how it stands against what the repository implies."
+    SshHost:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "The name it is dialled by: its tailnet name."
+        aliases:
+          type: array
+          items:
+            type: string
+          description: Further names that reach it.
+        node:
+          type:
+            - string
+            - "null"
+          description: "Its mesh node id, when the file names it."
+        address:
+          type: string
+          description: The address it is dialled at.
+        addresses:
+          type: array
+          items:
+            type: string
+          description: "Its other addresses, each trusted with the same host keys."
+        user:
+          type:
+            - string
+            - "null"
+          description: "The login, when the file names one."
+        port:
+          type: integer
+          format: uint16
+          minimum: 0
+          maximum: 65535
+          description: "The port, 22 when the file names none."
+        host_keys:
+          type: array
+          items:
+            type: string
+          description: "Each host key's type and fingerprint."
+        path:
+          type: string
+          description: "The file, repository-relative."
+        this_machine:
+          type: boolean
+          description: "Whether one of its addresses is this machine's."
+      required:
+        - name
+        - aliases
+        - address
+        - addresses
+        - port
+        - host_keys
+        - path
+        - this_machine
+      description: One declared node.
+    SshKey:
+      type: object
+      properties:
+        label:
+          type: string
+          description: "The file's stem: who or what the key is."
+        path:
+          type: string
+          description: "The file, repository-relative."
+        kind:
+          type: string
+          description: "The key's type, e.g. `ssh-ed25519`."
+        fingerprint:
+          type: string
+          description: "`SHA256:` and the unpadded base64 digest of the key, as `ssh-keygen -l` prints it."
+      required:
+        - label
+        - path
+        - kind
+        - fingerprint
+      description: One declared key that may log in to every node.
+    SshReport:
+      type: object
+      properties:
+        mode:
+          type: string
+          description: "`plan` or `apply`."
+        source:
+          anyOf:
+            - "$ref": "#/components/schemas/SshSource"
+            - type: "null"
+          description: "The tree read, when the repository has a trunk to read."
+        declared:
+          type: boolean
+          description: Whether the trunk declares SSH access at all; without it nothing is managed.
+        keys:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshKey"
+          description: The keys that may log in to every node.
+        hosts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshHost"
+          description: The nodes.
+        identity_files:
+          type: array
+          items:
+            type: string
+          description: "This machine's private keys whose public half is declared: what the generated\nconfiguration logs in with."
+        pending:
+          type: array
+          items:
+            type: string
+          description: "Files of the working tree that differ from the trunk: what a commit and a merge\nwould grant or revoke."
+        refused:
+          type: array
+          items:
+            type: string
+          description: "Declared files that were not admitted, each with why."
+        files:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SshFile"
+          description: "This machine's files."
+        verdict:
+          type: string
+          description: One line for the whole answer.
+        next:
+          type: string
+          description: The command or step that moves it on.
+        ok:
+          type: boolean
+          description: "Nothing refused, and every file as the repository implies."
+      required:
+        - mode
+        - declared
+        - keys
+        - hosts
+        - identity_files
+        - pending
+        - refused
+        - files
+        - verdict
+        - next
+        - ok
+      description: "The answer of `mesh ssh`, `mesh ssh apply` and the hub's update step."
+    SshSource:
+      type: object
+      properties:
+        reference:
+          type: string
+          description: "The reference read: the trunk's remote-tracking branch when there is one, else the\nlocal trunk."
+        commit:
+          type: string
+          description: The commit it named.
+        fetched:
+          type:
+            - string
+            - "null"
+          description: "What a `--fetch` said, when one ran."
+      required:
+        - reference
+        - commit
+      description: Which tree was read.
     Stability:
       oneOf:
         - type: string
@@ -51282,7 +51539,7 @@ components:
         - lamport
       description: "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```"
 x-majordomus:
-  generator: majordomus-cli 1.5.0
+  generator: majordomus-cli 1.6.0
   infrastructure:
     - id: home
       path: /
@@ -51334,4 +51591,4 @@ x-majordomus:
       code: internal
       reason: The capability failed for a reason of its own; the message names it.
 x-majordomus-generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`"
-x-majordomus-generator: majordomus-cli 1.5.0
+x-majordomus-generator: majordomus-cli 1.6.0

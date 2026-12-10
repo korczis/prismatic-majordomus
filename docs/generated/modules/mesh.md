@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `mesh` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `mesh` — Mesh
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 37.
+Stability: experimental. Capabilities: 40.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -829,6 +829,73 @@ session once that process has ended (I3810). |
 | `client_started` | string or null | no | When that process started, as this machine's process table reports it. |
 
 Output: `Written`.
+
+## `mesh.ssh` — SSH between the mesh's machines, from the repository
+
+The keys that may log in to every node (`.ai/repo/mesh/ssh/keys/*.pub`) and the nodes with their names, addresses, logins and host keys (`.ai/repo/mesh/ssh/hosts/*.yaml`, mesh-ssh-host/v1), read from the trunk and never from the working tree (I5130); each declared file checked, a refused one named with why; what they imply for this machine's ~/.ssh — a managed block in authorized_keys and in known_hosts, a generated config.d/majordomus-mesh and the Include that reads it — and whether each file is current, drifted or missing; this machine's private keys whose public half is declared; the working tree's files that differ from the trunk, as pending; and the next step. Fails on a refused file or a file not current. With `fetch`, updates the trunk's remote-tracking branch first; otherwise changes nothing.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_ssh` |
+| HTTP | `GET /api/v1/mesh/ssh` |
+| CLI | `majordomus mesh ssh` |
+| cache | — |
+| benchmark | waived (external_dependency) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, ssh, diagnostics |
+
+| input | type | required | description |
+|---|---|---|---|
+| `fetch` | boolean | no | Fetch the trunk from origin first, updating its remote-tracking branch, so what is
+read is what the forge holds. |
+| `root` | string or null | no | A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`. |
+
+Output: `SshReport`.
+
+## `mesh.ssh.apply` — Put the repository's SSH access in force on this machine
+
+Write what mesh.ssh plans into this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts replaced (or added), config.d/majordomus-mesh rewritten, and one Include line at the top of config; every line outside the managed blocks stays as it was, a file keeps its mode (a new one is 0600), and a block opened and never closed is refused rather than guessed at. The hub's hourly update runs it with `fetch` after its own step, so a key merged to the trunk reaches every node within the hour. Offered on the command line alone: it writes the files that decide who logs in here.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| CLI | `majordomus mesh ssh apply` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, ssh |
+
+| input | type | required | description |
+|---|---|---|---|
+| `fetch` | boolean | no | Fetch the trunk from origin first, updating its remote-tracking branch, so what is
+read is what the forge holds. |
+| `root` | string or null | no | A directory that stands for the home whose `.ssh` is compared; omitted, `$HOME`. |
+
+Output: `SshReport`.
+
+## `mesh.ssh.enrol` — Declare this machine's SSH access in the repository
+
+Write this machine's host file — the name it is dialled by (its tailnet name unless given), its tailnet address, its other private addresses, its login, its mesh node id and its host public keys from /etc/ssh — and its operator public key (given, or the first default key under ~/.ssh) under .ai/repo/mesh/ssh, each checked as the trunk would read it before it is written; a key already declared under another label is not declared twice. Nothing is granted until the files are committed and merged. Offered on the command line alone: it reads this machine's host keys and writes the working tree.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| CLI | `majordomus mesh ssh enrol` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, ssh, trust |
+
+| input | type | required | description |
+|---|---|---|---|
+| `name` | string or null | no | The name this machine is dialled by; omitted, its tailnet name, else its host name. |
+| `key` | string or null | no | The public key file to grant; omitted, the first default key under `~/.ssh`. |
+
+Output: `SshEnrolment`.
 
 ## `mesh.state` — The state every linked runtime converges on
 

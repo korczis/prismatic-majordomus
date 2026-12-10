@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Command line of the Rust executable
 
 Majordomus control plane: a data-driven MCP server over the repository's .ai/ layer
@@ -166,6 +166,9 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus mesh hub install`](#majordomus-mesh-hub-install) | `/docs/cli/mesh/hub/install/` | Write the hub's launchd agent or systemd user unit and its hourly update from the declaration, and load them; a second install does nothing; exits 10 when it refuses |
 | [`majordomus mesh hub uninstall`](#majordomus-mesh-hub-uninstall) | `/docs/cli/mesh/hub/uninstall/` | Stop the hub and its update and remove their units |
 | [`majordomus mesh hub update`](#majordomus-mesh-hub-update) | `/docs/cli/mesh/hub/update/` | Bring the hub to the published release: install it, move the hub checkout to its tag, restart, and roll back when the hub does not answer |
+| [`majordomus mesh ssh`](#majordomus-mesh-ssh) | `/docs/cli/mesh/ssh/` | SSH between the mesh's machines, declared under .ai/repo/mesh/ssh on the trunk: what it implies for this machine's ~/.ssh and whether it is in force; `apply` writes it, `enrol` declares this machine |
+| [`majordomus mesh ssh apply`](#majordomus-mesh-ssh-apply) | `/docs/cli/mesh/ssh/apply/` | Write what the trunk implies into this machine's ~/.ssh, touching nothing outside the managed blocks; exits 10 when a file is refused or could not be written |
+| [`majordomus mesh ssh enrol`](#majordomus-mesh-ssh-enrol) | `/docs/cli/mesh/ssh/enrol/` | Write this machine's host file (names, addresses, host keys) and its public key under .ai/repo/mesh/ssh for a commit; a merge grants it on every node |
 | [`majordomus mesh peers`](#majordomus-mesh-peers) | `/docs/cli/mesh/peers/` | Every machine and runtime this checkout's server cooperates with, each link's state, and the active sessions; --full for every session and claim |
 | [`majordomus mesh peer`](#majordomus-mesh-peer) | `/docs/cli/mesh/peer/` | One runtime: its machine, liveness, link, sessions and claims; exits 10 when it is not known here |
 | [`majordomus mesh state`](#majordomus-mesh-state) | `/docs/cli/mesh/state/` | The state every linked runtime converges on, summarised with its digest; --full for every session, claim, handover and review |
@@ -4507,7 +4510,7 @@ Examples:
 
 The mesh: the nodes this repository's running server has discovered on the network, this machine's node identity, and the self-check that proves the prerequisites on this machine alone
 
-Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh who`](#majordomus-mesh-who).
+Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh ssh`](#majordomus-mesh-ssh), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh who`](#majordomus-mesh-who).
 
 ```text
 majordomus mesh <COMMAND>
@@ -4835,6 +4838,95 @@ Examples:
 
   ```console
   $ majordomus mesh hub update --root hub-home --release-base http://127.0.0.1:9 --executable /nonexistent/majordomus
+  ```
+
+  Verified: exits 10.
+
+<a id="majordomus-mesh-ssh"></a>
+## `majordomus mesh ssh`
+
+SSH between the mesh's machines, declared under .ai/repo/mesh/ssh on the trunk: what it implies for this machine's ~/.ssh and whether it is in force; `apply` writes it, `enrol` declares this machine
+
+Subcommands: [`majordomus mesh ssh apply`](#majordomus-mesh-ssh-apply), [`majordomus mesh ssh enrol`](#majordomus-mesh-ssh-enrol).
+
+```text
+majordomus mesh ssh [OPTIONS] [COMMAND]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--fetch` | flag | — | Fetch the trunk from origin first, so what is read is what the forge holds |
+| `--root` | `<ROOT>` | — | A directory that stands for the home whose `.ssh` is compared |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | `text` for a person, `json` for a machine; both render the same answer — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **The SSH access the trunk declares, and whether it is in force on this machine** — Reads `.ai/repo/mesh/ssh` from the trunk — the keys that may log in to every node and the nodes with their names, addresses and host keys — checks each file, and compares what they imply with this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts, config.d/majordomus-mesh and its Include. Files of the working tree that differ from the trunk are pending: a merge grants them. Here the repository declares no access, so nothing is managed, the verdict says so and the next step names `mesh ssh enrol`; drift or a refused file exits 10.
+
+  ```console
+  $ majordomus mesh ssh --root ssh-home
+  ```
+
+  Verified: exits 0; prints verdict, next.
+
+<a id="majordomus-mesh-ssh-apply"></a>
+## `majordomus mesh ssh apply`
+
+Write what the trunk implies into this machine's ~/.ssh, touching nothing outside the managed blocks; exits 10 when a file is refused or could not be written
+
+```text
+majordomus mesh ssh apply [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--fetch` | flag | — | Fetch the trunk from origin first, so what is applied is what the forge holds |
+| `--root` | `<ROOT>` | — | A directory that stands for the home whose `.ssh` is written |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | `text` for a person, `json` for a machine; both render the same answer — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Put the trunk's SSH access in force in a home** — Writes what `mesh ssh` plans: the managed blocks replaced or added, the generated configuration rewritten and its Include put at the top of config, nothing outside the blocks touched. The hub's hourly update runs it with `--fetch`, so a merged key reaches every node within the hour. Here, against a stand-in home and a repository that declares nothing, nothing is written.
+
+  ```console
+  $ majordomus mesh ssh apply --root ssh-home
+  ```
+
+  Verified: exits 0; prints verdict.
+
+<a id="majordomus-mesh-ssh-enrol"></a>
+## `majordomus mesh ssh enrol`
+
+Write this machine's host file (names, addresses, host keys) and its public key under .ai/repo/mesh/ssh for a commit; a merge grants it on every node
+
+```text
+majordomus mesh ssh enrol [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--name` | `<NAME>` | — | The name this machine is dialled by; default its tailnet name, else its host name |
+| `--key` | `<KEY>` | — | The public key to grant; default the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub, id_rsa.pub |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | `text` for a person, `json` for a machine; both render the same answer — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Declare this machine's SSH access for a commit** — Writes this machine's host file — its tailnet name and address, its other private addresses, its login and its host keys — and its public key under `.ai/repo/mesh/ssh`, each checked as the trunk would read it first. Here the name given is not a plain host name, so it is refused before anything is written and the command exits 10.
+
+  ```console
+  $ majordomus mesh ssh enrol --name 'not plain'
   ```
 
   Verified: exits 10.

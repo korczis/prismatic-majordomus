@@ -18,8 +18,8 @@ use super::dashboard::ROWS;
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
-    graph, hero, kpi, kpi_count, kpi_not_observed, list, not_observed, nothing, panel, table, text,
-    unanswered, wide, GraphNode, Layout,
+    command, graph, hero, kpi, kpi_count, kpi_not_observed, list, not_observed, nothing, panel,
+    table, text, unanswered, wide, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -34,6 +34,9 @@ const CLAIMS: Source = Source::with(
     "mesh.state",
     r#"{"view":"full","kind":"claims","open":true}"#,
 );
+/// SSH between the nodes as the trunk declares it, and how this machine's ~/.ssh stands
+/// against it (I5130).
+const SSH: Source = Source::of("mesh.ssh");
 
 /// A seat of the cooperation model and the claim scope that holds it
 /// (`project.the-cooperation-model-is-the-owners-word`, ADR 0167). A `*` stands for one or
@@ -151,17 +154,211 @@ pub(crate) fn unobserved(peers: &Answer) -> Option<String> {
 
 /// The Mesh screen; `query` may select one machine (`node`).
 pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
-    let answers = ask_all(ctx, &[PEERS, EVENTS, CLAIMS]);
+    let answers = ask_all(ctx, &[PEERS, EVENTS, CLAIMS, SSH]);
     let selected = query
         .iter()
         .find(|(k, _)| k == "node")
         .map(|(_, v)| v.as_str());
-    render(
+    let host = query
+        .iter()
+        .find(|(k, _)| k == "ssh")
+        .map(|(_, v)| v.as_str());
+    let mut view = render(
         &answers[&PEERS],
         &answers[&EVENTS],
         &answers[&CLAIMS],
         selected,
-    )
+    );
+    view.main = view.main.child(
+        el("div").class("mj-ui-grid").child(wide(panel(
+            "SSH access",
+            "Who may log in to every node and which node is which, declared under .ai/repo/mesh/ssh on the trunk and put in force by `majordomus mesh ssh apply` (the hub's hourly update runs it). Select a node or a key to drill in; the selection is in the URL.",
+            ssh(&answers[&SSH], host),
+            &[&answers[&SSH]],
+        ))),
+    );
+    view
+}
+
+/// Where selecting a node or a key of the SSH panel leads: this screen, with it in the URL.
+fn ssh_select(name: &str) -> String {
+    format!("{ROUTE}?ssh={name}#ssh")
+}
+
+/// The SSH panel: a graph of the declared keys and nodes (every key may log in to every
+/// node), the keys-by-nodes matrix with this machine's files under it, and, when one is
+/// selected, the node or key drilled into.
+fn ssh(answer: &Answer, selected: Option<&str>) -> El {
+    unanswered(answer).unwrap_or_else(|| {
+        let keys = list(answer, "/keys");
+        let hosts = list(answer, "/hosts");
+        if answer
+            .ok()
+            .and_then(|v| v.get("declared"))
+            .and_then(Value::as_bool)
+            != Some(true)
+        {
+            return el("div")
+                .child(nothing(&text(
+                    answer.ok().unwrap_or(&Value::Null),
+                    "verdict",
+                )))
+                .child(command("majordomus mesh ssh enrol"));
+        }
+        let mut nodes: Vec<GraphNode> = Vec::new();
+        let mut edges: Vec<(String, String)> = Vec::new();
+        for h in &hosts {
+            let name = text(h, "name");
+            nodes.push(GraphNode {
+                id: format!("host:{name}"),
+                label: if h.get("this_machine").and_then(Value::as_bool) == Some(true) {
+                    format!("{name} (this machine)")
+                } else {
+                    name.clone()
+                },
+                tone: "cyan",
+                href: ssh_select(&name),
+                kind: "node",
+            });
+        }
+        for k in &keys {
+            let label = text(k, "label");
+            nodes.push(GraphNode {
+                id: format!("key:{label}"),
+                label: label.clone(),
+                tone: "violet",
+                href: ssh_select(&label),
+                kind: "leaf",
+            });
+            for h in &hosts {
+                edges.push((format!("key:{label}"), format!("host:{}", text(h, "name"))));
+            }
+        }
+        let header: Vec<String> = std::iter::once("Node".to_string())
+            .chain(keys.iter().map(|k| text(k, "label")))
+            .collect();
+        let header: Vec<&str> = header.iter().map(String::as_str).collect();
+        let rows: Vec<El> = hosts
+            .iter()
+            .map(|h| {
+                let name = text(h, "name");
+                el("tr")
+                    .child(
+                        el("td").child(
+                            el("a")
+                                .class("mj-ui-row-link")
+                                .attr("href", ssh_select(&name))
+                                .child(
+                                    el("span")
+                                        .class("mj-ui-mono mj-ui-cell-title")
+                                        .text(name.clone()),
+                                ),
+                        ),
+                    )
+                    .children(keys.iter().map(|_| el("td").child(word_badge("granted"))))
+            })
+            .collect();
+        let matrix = table(&header, rows, "No node is declared.");
+        let mut body = el("div").child(graph(
+            "SSH: the declared keys and the nodes each may log in to",
+            Layout::Force,
+            &nodes,
+            &edges,
+            matrix,
+        ));
+        if let Some(name) = selected {
+            body = body.child(ssh_inspector(name, &hosts, &keys));
+        }
+        let files: Vec<El> = list(answer, "/files")
+            .iter()
+            .map(|f| {
+                el("tr")
+                    .child(el("td").text(text(f, "role")))
+                    .child(el("td").class("mj-ui-mono").text(text(f, "path")))
+                    .child(el("td").child(word_badge(&text(f, "state"))))
+            })
+            .collect();
+        let v = answer.ok().unwrap_or(&Value::Null);
+        body.child(table(&["This machine's file", "Path", "State"], files, ""))
+            .children(list(answer, "/pending").iter().map(|p| {
+                el("p")
+                    .class("mj-ui-dim")
+                    .text(format!("pending: {}", p.as_str().unwrap_or_default()))
+            }))
+            .children(list(answer, "/refused").iter().map(|r| {
+                el("p")
+                    .class("mj-ui-dim")
+                    .text(format!("refused: {}", r.as_str().unwrap_or_default()))
+            }))
+            .child(el("p").text(text(v, "verdict")))
+            .child(
+                el("p")
+                    .class("mj-ui-dim")
+                    .text(format!("next: {}", text(v, "next"))),
+            )
+    })
+}
+
+/// One node or key of the SSH panel drilled into: a node's names, addresses, login and host
+/// key fingerprints with the command that reaches it; a key's fingerprint and the nodes it
+/// opens. A name the answer does not hold is said to be unknown.
+fn ssh_inspector(name: &str, hosts: &[Value], keys: &[Value]) -> El {
+    let card = el("div").attr("id", "ssh").class("mj-ui-card");
+    if let Some(h) = hosts.iter().find(|h| text(h, "name") == name) {
+        let names = std::iter::once(name.to_string())
+            .chain(list_strings(h, "aliases"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let addresses = std::iter::once(text(h, "address"))
+            .chain(list_strings(h, "addresses"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        return card
+            .child(el("h3").text(format!("Node {name}")))
+            .child(el("p").text(format!("names: {names}")))
+            .child(
+                el("p")
+                    .class("mj-ui-mono")
+                    .text(format!("addresses: {addresses}")),
+            )
+            .child(el("p").text(format!("login: {}", text(h, "user"))))
+            .children(
+                list_strings(h, "host_keys")
+                    .into_iter()
+                    .map(|k| el("p").class("mj-ui-mono").text(format!("host key {k}"))),
+            )
+            .child(command(&format!("ssh {name}")));
+    }
+    if let Some(k) = keys.iter().find(|k| text(k, "label") == name) {
+        return card
+            .child(el("h3").text(format!("Key {name}")))
+            .child(el("p").class("mj-ui-mono").text(format!(
+                "{} {}",
+                text(k, "kind"),
+                text(k, "fingerprint")
+            )))
+            .child(el("p").text(format!(
+                "opens {} node(s): {}",
+                hosts.len(),
+                hosts.iter().map(|h| text(h, "name")).collect::<Vec<_>>().join(", ")
+            )))
+            .child(el("p").class("mj-ui-dim").text(text(k, "path")));
+    }
+    card.child(nothing(&format!("{name} is not a declared node or key")))
+}
+
+/// The strings of one array field of an entry.
+fn list_strings(entry: &Value, key: &str) -> Vec<String> {
+    entry
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The screen drawn from the three answers it reads, with `selected` the machine to inspect.
@@ -726,6 +923,55 @@ mod tests {
     /// A `mesh.peers` answer in the shape `MachineNode`/`RuntimeNode`/`SessionNode` serialise
     /// to: this machine with an own and an expired runtime, a remote machine that beats, one
     /// whose only runtime is gone, and one that says neither where it is nor what it runs.
+    fn ssh_answer(declared: bool) -> Answer {
+        answer(
+            SSH,
+            Ok(serde_json::json!({
+                "declared": declared,
+                "keys": [{"label": "cluster", "kind": "ssh-ed25519", "fingerprint": "SHA256:abc", "path": ".ai/repo/mesh/ssh/keys/cluster.pub"}],
+                "hosts": [
+                    {"name": "imac-4", "aliases": ["imac"], "address": "100.122.86.48", "addresses": ["192.168.100.50"],
+                     "user": "korczis", "host_keys": ["ssh-ed25519 SHA256:h"], "this_machine": true},
+                    {"name": "rpi4", "aliases": [], "address": "100.122.140.61", "addresses": [], "host_keys": []}
+                ],
+                "files": [{"role": "known_hosts", "path": "/h/.ssh/known_hosts", "state": "current", "lines": 3}],
+                "pending": ["p"], "refused": ["r"],
+                "verdict": if declared { "1 key(s) and 2 host(s) from origin/master are in force here" } else { "master declares no SSH access" },
+                "next": "nothing"
+            })),
+        )
+    }
+
+    /// The SSH panel draws every declared node and key, the matrix, this machine's files,
+    /// what is pending or refused and the next step; a selection drills into a node or a key,
+    /// and a repository that declares nothing says so and names enrolment.
+    #[test]
+    fn the_ssh_panel_draws_the_declaration_and_drills_into_a_node_or_a_key() {
+        let html = ssh(&ssh_answer(true), None).render();
+        for part in [
+            "imac-4 (this machine)",
+            "cluster",
+            "/ui/mesh?ssh=rpi4#ssh",
+            "known_hosts",
+            "pending: p",
+            "refused: r",
+            "next: nothing",
+            "in force here",
+        ] {
+            assert!(html.contains(part), "{part}");
+        }
+        let node = ssh(&ssh_answer(true), Some("imac-4")).render();
+        assert!(node.contains("Node imac-4") && node.contains("192.168.100.50"));
+        assert!(node.contains("ssh imac-4") && node.contains("host key ssh-ed25519 SHA256:h"));
+        let key = ssh(&ssh_answer(true), Some("cluster")).render();
+        assert!(key.contains("Key cluster") && key.contains("opens 2 node(s): imac-4, rpi4"));
+        let unknown = ssh(&ssh_answer(true), Some("ghost")).render();
+        assert!(unknown.contains("ghost is not a declared node or key"));
+        let none = ssh(&ssh_answer(false), None).render();
+        assert!(none.contains("declares no SSH access") && none.contains("mesh ssh enrol"));
+        assert_eq!(ssh_select("a"), "/ui/mesh?ssh=a#ssh");
+    }
+
     fn peers() -> Answer {
         answer(
             PEERS,

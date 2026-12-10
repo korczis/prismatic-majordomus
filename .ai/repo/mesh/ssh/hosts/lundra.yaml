@@ -1,0 +1,12 @@
+schema: mesh-ssh-host/v1
+# host keys read from /etc/ssh on the node over a verified connection, 2026-12-10
+name: lundra
+node: "25c9758f"
+address: "100.65.22.118"
+addresses:
+  - "192.168.100.10"
+user: korczis
+host_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTzO20PUHtXCyARTTz/RAP2oTSpGwlaTiH1Kbhu5oKb"
+  - "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPNud+jQTAvObp3UGZ604GJctrkr96eTng/sPzgc7RXRukIxjRGTHEp8n+NmPlaHB9Tc+PP2BdHN9yTBXMbSm4s="
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDQaGVD17rsYatvgF5+TUhOMd9dtyOy75gWRSigaGEdvvYHCex013DlD5WtX6si+DZkYFMqJeMX0oOLm7uPQoft15glc4Suw3FrpMtItorjvfH5ScBL8joEUK/tNZs6KOCMfyb8E3glTIDesejEBiU45kh6cmSGj8fmlX6yOaTF/xuKw5LEX/Swh784XkdYu9TEOv3yVXmninsb2wyihOezqPjGo8NYuPgNHdLeObZ0sEZETgstMQIsHlf+mYXONUFaC7xmKCKdo5nIXCKf5KUCAvHLjphN8OXS0loIH/tjaY0YNonu02dBswfFvsgGk+uvaVKoQ52tRS0vTP7mIqpBH8StYJl2mkLWKncjgxM10D9J2AVebOTf4XTrsylppGGrwSFvVgcQTYYl7eLF0wRQ6j4PJSppiuK5kWkuT7RNvtHjLZWYDf+npQwqykXx2xShXZK1dNLEMfF7/w+UwSphx8iDc8AR+EETX9TdlzEWrV7H5Dg6RhbsZ2Wz0k7G6YU="

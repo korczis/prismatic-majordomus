@@ -21,4 +21,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I5090` | shares apps/majordomus-cli/src/mesh/hub_service.rs with I5130; they may not run concurrently |

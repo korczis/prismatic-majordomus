@@ -1635,6 +1635,21 @@ pub(crate) fn update(
         ]));
         run.run(words);
     }
+    // SSH access follows the trunk, not the release: every run fetches the trunk and puts
+    // the keys and nodes declared under .ai/repo/mesh/ssh in force here (I5130). Its own
+    // report is the step's output; a failure there is the step's, never the update's.
+    if !host.staging {
+        let mut words = vec![spec.executable.display().to_string()];
+        words.extend(argv(&[
+            "mesh",
+            "ssh",
+            "apply",
+            "--fetch",
+            "--repo",
+            &spec.repo.display().to_string(),
+        ]));
+        run.run(words);
+    }
     let _ = std::fs::remove_file(lock_path(&spec.home));
     out.steps = run.steps;
     out.result = result.to_string();

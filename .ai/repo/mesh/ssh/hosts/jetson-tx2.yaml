@@ -1,0 +1,13 @@
+schema: mesh-ssh-host/v1
+# host keys read from /etc/ssh on the node over a verified connection, 2026-12-10
+name: jetson-tx2
+aliases: [jetson]
+node: "9d652b2c"
+address: "100.92.246.32"
+addresses:
+  - "192.168.100.30"
+user: korczis
+host_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC7gVv6EfnEC0AgCUKhVGJGlZKJY1cZsJvSgCJN9IIBe"
+  - "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBN5X6W7qB1MaB9ApunrsOSmhsSujiaiBVvy+oaXmZ+udH9nuumoghkSHDzVQhxja7cgTTbyQKL6jnalvbqq46qs="
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDhmGdw8B+a1EAo+ToTYxhR/E5pcz14NAXNEtd6/JyKv60bYNoRsXFk7hNG6J7IsyWL6jodQW+8dEwEuJNg3QnKxtBhZYIuwY1rcTaXl/LPnvqrnquJ965zX6FlqSQHaG+duzObnqVjwx6N8gfsG+hqmiowlYgHKR/owLVtFy0Ns3GLnwm06ULfKH7zz8MQMZ2dEDELyj3O0nuyJKWpXGRRy4ZqunezVUmGIhGUT8fDIzqr4sCeABXiL7bNVesoLmLZhBQ5dMvWt7XC3h7dcQ9ac/nSy9riuN2ElCNTRv/wD2zrYd/tItfXNqIC+L6IxjNWjn7Ewht9d6qUlv2WARYD"

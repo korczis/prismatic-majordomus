@@ -1,10 +1,10 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.0
+# Generator: majordomus-cli 1.6.0
 schema: majordomus/cli/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.5.0
-version: "1.5.0"
+generator: majordomus-cli 1.6.0
+version: "1.6.0"
 source: apps/majordomus-cli/src/cli.rs
 route_prefix: /docs/cli
 cli:
@@ -16040,6 +16040,321 @@ cli:
                     - "--executable"
                     - /nonexistent/majordomus
                   command: majordomus mesh hub update --root hub-home --release-base http://127.0.0.1:9 --executable /nonexistent/majordomus
+                  setup: []
+                  expectation: exits 10
+              subcommands: []
+        - path:
+            - majordomus
+            - mesh
+            - ssh
+          route: /docs/cli/mesh/ssh/
+          executable: true
+          usage: "majordomus mesh ssh [OPTIONS] [COMMAND]"
+          about: "SSH between the mesh's machines, declared under .ai/repo/mesh/ssh on the trunk: what it implies for this machine's ~/.ssh and whether it is in force; `apply` writes it, `enrol` declares this machine"
+          args:
+            - name: fetch
+              long: fetch
+              positional: false
+              help: "Fetch the trunk from origin first, so what is read is what the forge holds"
+              value_name: FETCH
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: root
+              long: root
+              positional: false
+              help: "A directory that stands for the home whose `.ssh` is compared"
+              value_name: ROOT
+              takes_value: true
+              required: false
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: "`text` for a person, `json` for a machine; both render the same answer"
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: false
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: mesh-ssh
+              title: "The SSH access the trunk declares, and whether it is in force on this machine"
+              description: "Reads `.ai/repo/mesh/ssh` from the trunk — the keys that may log in to every node and the nodes with their names, addresses and host keys — checks each file, and compares what they imply with this machine's ~/.ssh: the managed blocks of authorized_keys and known_hosts, config.d/majordomus-mesh and its Include. Files of the working tree that differ from the trunk are pending: a merge grants them. Here the repository declares no access, so nothing is managed, the verdict says so and the next step names `mesh ssh enrol`; drift or a refused file exits 10."
+              argv:
+                - mesh
+                - ssh
+                - "--root"
+                - ssh-home
+              command: majordomus mesh ssh --root ssh-home
+              setup: []
+              expectation: "exits 0; prints verdict, next"
+          subcommands:
+            - path:
+                - majordomus
+                - mesh
+                - ssh
+                - apply
+              route: /docs/cli/mesh/ssh/apply/
+              executable: true
+              usage: "majordomus mesh ssh apply [OPTIONS]"
+              about: "Write what the trunk implies into this machine's ~/.ssh, touching nothing outside the managed blocks; exits 10 when a file is refused or could not be written"
+              args:
+                - name: fetch
+                  long: fetch
+                  positional: false
+                  help: "Fetch the trunk from origin first, so what is applied is what the forge holds"
+                  value_name: FETCH
+                  takes_value: false
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: root
+                  long: root
+                  positional: false
+                  help: "A directory that stands for the home whose `.ssh` is written"
+                  value_name: ROOT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: repo
+                  long: repo
+                  positional: false
+                  help: "Start the search for the repository root here (default: the current directory)"
+                  value_name: PATH
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: discovery
+                  long: discovery
+                  positional: false
+                  help: How declarative files are enumerated
+                  value_name: DISCOVERY
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values:
+                    - name: vcs
+                      help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                    - name: filesystem
+                      help: A walk of the work tree with the same glob semantics; untracked files included
+                  defaults:
+                    - vcs
+                - name: strict
+                  long: strict
+                  positional: false
+                  help: Refuse to proceed when any file of the layer carries an error diagnostic
+                  value_name: STRICT
+                  takes_value: false
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: share
+                  long: share
+                  positional: false
+                  help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+                  value_name: DIR
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: format
+                  long: format
+                  positional: false
+                  help: "`text` for a person, `json` for a machine; both render the same answer"
+                  value_name: FORMAT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values:
+                    - name: text
+                      help: Lines for a person
+                    - name: json
+                      help: "One JSON document, deterministic"
+                  defaults:
+                    - text
+              examples:
+                - id: mesh-ssh-apply
+                  title: "Put the trunk's SSH access in force in a home"
+                  description: "Writes what `mesh ssh` plans: the managed blocks replaced or added, the generated configuration rewritten and its Include put at the top of config, nothing outside the blocks touched. The hub's hourly update runs it with `--fetch`, so a merged key reaches every node within the hour. Here, against a stand-in home and a repository that declares nothing, nothing is written."
+                  argv:
+                    - mesh
+                    - ssh
+                    - apply
+                    - "--root"
+                    - ssh-home
+                  command: majordomus mesh ssh apply --root ssh-home
+                  setup: []
+                  expectation: exits 0; prints verdict
+              subcommands: []
+            - path:
+                - majordomus
+                - mesh
+                - ssh
+                - enrol
+              route: /docs/cli/mesh/ssh/enrol/
+              executable: true
+              usage: "majordomus mesh ssh enrol [OPTIONS]"
+              about: "Write this machine's host file (names, addresses, host keys) and its public key under .ai/repo/mesh/ssh for a commit; a merge grants it on every node"
+              args:
+                - name: name
+                  long: name
+                  positional: false
+                  help: "The name this machine is dialled by; default its tailnet name, else its host name"
+                  value_name: NAME
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: key
+                  long: key
+                  positional: false
+                  help: "The public key to grant; default the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub, id_rsa.pub"
+                  value_name: KEY
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values: []
+                  defaults: []
+                - name: repo
+                  long: repo
+                  positional: false
+                  help: "Start the search for the repository root here (default: the current directory)"
+                  value_name: PATH
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: discovery
+                  long: discovery
+                  positional: false
+                  help: How declarative files are enumerated
+                  value_name: DISCOVERY
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values:
+                    - name: vcs
+                      help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                    - name: filesystem
+                      help: A walk of the work tree with the same glob semantics; untracked files included
+                  defaults:
+                    - vcs
+                - name: strict
+                  long: strict
+                  positional: false
+                  help: Refuse to proceed when any file of the layer carries an error diagnostic
+                  value_name: STRICT
+                  takes_value: false
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults:
+                    - "false"
+                - name: share
+                  long: share
+                  positional: false
+                  help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+                  value_name: DIR
+                  takes_value: true
+                  required: false
+                  global: true
+                  possible_values: []
+                  defaults: []
+                - name: format
+                  long: format
+                  positional: false
+                  help: "`text` for a person, `json` for a machine; both render the same answer"
+                  value_name: FORMAT
+                  takes_value: true
+                  required: false
+                  global: false
+                  possible_values:
+                    - name: text
+                      help: Lines for a person
+                    - name: json
+                      help: "One JSON document, deterministic"
+                  defaults:
+                    - text
+              examples:
+                - id: mesh-ssh-enrol
+                  title: "Declare this machine's SSH access for a commit"
+                  description: "Writes this machine's host file — its tailnet name and address, its other private addresses, its login and its host keys — and its public key under `.ai/repo/mesh/ssh`, each checked as the trunk would read it first. Here the name given is not a plain host name, so it is refused before anything is written and the command exits 10."
+                  argv:
+                    - mesh
+                    - ssh
+                    - enrol
+                    - "--name"
+                    - not plain
+                  command: "majordomus mesh ssh enrol --name 'not plain'"
                   setup: []
                   expectation: exits 10
               subcommands: []

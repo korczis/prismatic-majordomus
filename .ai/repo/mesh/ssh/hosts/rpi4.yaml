@@ -1,0 +1,12 @@
+schema: mesh-ssh-host/v1
+# host keys read from /etc/ssh on the node over a verified connection, 2026-12-10
+name: rpi4
+node: "9bf817d5"
+address: "100.122.140.61"
+addresses:
+  - "192.168.100.82"
+user: korczis
+host_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEdGmnvGEoRSq4iWZoSpNeZALo1SfD2wGPnP5JLZewt4"
+  - "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBInppeMfRAR6S8urrbmTFaihGiyJXskIlZd8YCR4V8IhadtZOoE/nB03SYoKdajePtvURBD7KX2eSuliiaPYvxI="
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCwYwc3muicwqtymTLXM65r0cT83QX7466BivW1k2GBjNpCB0U3zVZCYY8kpHeBLpqLbiQo82qTDvOhAmhzzOEHfpvjnTEiJL5o2lay6Ez6BshOdEoBctvPzQy7+8u/FIhABvEtfWhizgKjNuUUdll34XYrtwCOIyEhf+rt4OqHu3A7iCF6tJRY4JdaV03030q9CoF7PM3IAu8bMpW8CfZT6jX9AfV/3fa8WhB1H+EBsX0uX4gwsz99O6pcVQ1+cmx+uOz4eyLTITXpbZufu+liAk8/EajYqFxELEqMQsCrs8DhNuJjoG0ydO8hfE1BE6bfb2FItOo1dwQy4AKuLxFKrR2I4URn2U71DNEDNYmavHEoszRiX6NJSohZaTk1Hys6eR+dkE3jODImbADi3l++1DyLSDMCO2dagxM74tQ5S+bQQBKaTCQjNGt7qJfzgp688kMDbnjJ/DX6vzOZ3gb4Ch7eupqXywCkhy3UM6KGDglKbDKYq81VXV7RrfxtQoc="

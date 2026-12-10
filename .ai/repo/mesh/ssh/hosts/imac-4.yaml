@@ -1,0 +1,13 @@
+schema: mesh-ssh-host/v1
+# host keys read from /etc/ssh on the node over a verified connection, 2026-12-10
+name: imac-4
+aliases: [imac]
+node: "aaba18ea"
+address: "100.122.86.48"
+addresses:
+  - "192.168.100.50"
+user: korczis
+host_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC6WvnfzeKzbHV+tswETAFNCDEfv8lXYAv3P+ukOGeCX"
+  - "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMGG/BR+Y8QEBSpw+yO/+vaX4hGc8ZSSqZS9cKDgLbrXa0oD4mZT+ewb561ar6ZBnrKhAm/4Sw6PTTEwf9He010="
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDPnlIBo105tLX/Gn48kRVkFNf6Eo5ZBcjkReRLSPS210JAmohkj7fJloJOcfo7OC0Z605H/LQyNV9gLntxQlg5wwgl0u4FkTaEJRpsqr2143Go0OqDgj8zU+kGwnLI2gzd35+Ygys3r5oikL+BYUR+F9p7ULvnbHNWeIKMbSynLgH4tL9LmP9ZsqNtrAEh8ZcQQGl7AkrJyOuz8flqtM6URK0OEBsoTNabvWD0PPQQxHQ23EcJHXvvkQxrvlnzpQ6RC6BRvm6DChiaiw3dlpMmVD/6cfP+o/vm9wwxKAR3Z5pjGiYrhu0JYZcTEydsDT4+3XILhs11EOMjYc7zkPoFbKAS57p0k4Dbf0qODcVFPZiCxkOg5UYyX9r6PSg1ezuuu5usHWpjLHrt6cRo7aJEP8ZDgHaBG0GpdZYkEncJyVIt6GUJ02EB1ym2t5eZsGozcgxCthDKTzodv3jE2CmFQPjoDuxyl1Gd6w/Uka9cSV8EDCin+KY9tIpyLPiW/mE="

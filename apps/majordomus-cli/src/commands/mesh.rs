@@ -27,7 +27,7 @@ use crate::capability::CapabilityError;
 use crate::cli::{
     MeshArgs, MeshBuildCacheCommand, MeshBuildCacheEnsureArgs, MeshBuildCacheEnvArgs, MeshCommand,
     MeshDoctorArgs, MeshFirewallCommand, MeshHandoverCommand, MeshHubCommand, MeshQueryArgs,
-    MeshReviewCommand, MeshSessionCommand, OutputFormat,
+    MeshReviewCommand, MeshSessionCommand, MeshSshCommand, OutputFormat,
 };
 use crate::error::{Error, Result};
 
@@ -115,6 +115,31 @@ pub fn run(args: MeshArgs) -> Result<u8> {
                     not_ok,
                 )
             }
+        },
+        // SSH access is a fact of this machine's home, read against the trunk: answered in
+        // this process; `apply` and `enrol` write files and are offered nowhere else.
+        MeshCommand::Ssh(a) => match a.command {
+            None => in_process(
+                a.query,
+                &["mesh", "ssh"],
+                json!({ "fetch": a.fetch, "root": a.root }),
+                render_ssh,
+                not_ok,
+            ),
+            Some(MeshSshCommand::Apply(x)) => in_process(
+                x.query,
+                &["mesh", "ssh", "apply"],
+                json!({ "fetch": x.fetch, "root": x.root }),
+                render_ssh,
+                not_ok,
+            ),
+            Some(MeshSshCommand::Enrol(x)) => in_process(
+                x.query,
+                &["mesh", "ssh", "enrol"],
+                json!({ "name": x.name, "key": x.key }),
+                render_ssh_enrol,
+                not_ok,
+            ),
         },
         // A process is a fact of the machine it runs on, the board is gathered from every
         // checkout's server: answered in this process, like the identity.
@@ -1138,6 +1163,79 @@ fn render_firewall_apply(v: &Value) -> String {
             "the host firewall does not admit the mesh (see above)"
         }
     ));
+    out
+}
+
+/// `mesh ssh` and `mesh ssh apply`: where the trunk was read, the keys and nodes it
+/// declares, what is pending or refused, each file of `~/.ssh`, the verdict and the next step.
+fn render_ssh(v: &Value) -> String {
+    let mut out = String::new();
+    if let Some(src) = v.get("source").filter(|s| s.is_object()) {
+        out.push_str(&format!(
+            "source      {} at {}\n",
+            s(src, "reference"),
+            s(src, "commit")
+        ));
+        if let Some(f) = src["fetched"].as_str() {
+            out.push_str(&format!("fetch       {f}\n"));
+        }
+    }
+    for k in v["keys"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "key         {:<28} {}\n",
+            s(k, "label"),
+            s(k, "fingerprint")
+        ));
+    }
+    for h in v["hosts"].as_array().into_iter().flatten() {
+        let here = if h["this_machine"] == json!(true) {
+            " (this machine)"
+        } else {
+            ""
+        };
+        out.push_str(&format!(
+            "host        {:<20} {:<16} {} host key(s){here}\n",
+            s(h, "name"),
+            s(h, "address"),
+            h["host_keys"].as_array().map_or(0, Vec::len)
+        ));
+    }
+    for i in strings(&v["identity_files"]) {
+        out.push_str(&format!("identity    {i}\n"));
+    }
+    for p in strings(&v["pending"]) {
+        out.push_str(&format!("pending     {p}\n"));
+    }
+    for r in strings(&v["refused"]) {
+        out.push_str(&format!("refused     {r}\n"));
+    }
+    for f in v["files"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "file        {:<9} {:<16} {} ({} line(s))\n",
+            s(f, "state"),
+            s(f, "role"),
+            s(f, "path"),
+            f["lines"].as_u64().unwrap_or(0)
+        ));
+    }
+    out.push_str(&format!(
+        "verdict     {}\nnext        {}",
+        s(v, "verdict"),
+        s(v, "next")
+    ));
+    out
+}
+
+/// `mesh ssh enrol`: each file written or unchanged, or why nothing was, and the next step.
+fn render_ssh_enrol(v: &Value) -> String {
+    let mut out = String::new();
+    if let Some(r) = v["refused"].as_str() {
+        out.push_str(&format!("refused     {r}\n"));
+    }
+    for f in strings(&v["files"]) {
+        out.push_str(&format!("file        {f}\n"));
+    }
+    out.push_str(&format!("next        {}", s(v, "next")));
     out
 }
 
@@ -2794,6 +2892,45 @@ mod tests {
             s(&json!({ "a": 1 }), "a"),
             "",
             "a value that is not a string reads as empty"
+        );
+    }
+
+    /// `mesh ssh` prints where it read, each key, host, identity, pending and refused file,
+    /// each file of ~/.ssh, then the verdict and the next step.
+    #[test]
+    fn the_ssh_report_names_every_part_and_the_next_step() {
+        let v = json!({
+            "source": {"reference": "origin/master", "commit": "abc", "fetched": "fetched origin master"},
+            "keys": [{"label": "me", "fingerprint": "SHA256:x"}],
+            "hosts": [{"name": "a", "address": "100.64.0.1", "host_keys": ["k"], "this_machine": true},
+                      {"name": "b", "address": "100.64.0.2", "host_keys": []}],
+            "identity_files": ["~/.ssh/k"],
+            "pending": ["p added"],
+            "refused": ["r bad"],
+            "files": [{"state": "current", "role": "known_hosts", "path": "/h/.ssh/known_hosts", "lines": 2}],
+            "verdict": "v", "next": "n", "ok": false
+        });
+        let text = render_ssh(&v);
+        for part in [
+            "source      origin/master at abc",
+            "fetch       fetched origin master",
+            "key         me",
+            "(this machine)",
+            "identity    ~/.ssh/k",
+            "pending     p added",
+            "refused     r bad",
+            "file        current   known_hosts",
+            "(2 line(s))",
+            "verdict     v\nnext        n",
+        ] {
+            assert!(text.contains(part), "{part}: {text}");
+        }
+        assert!(render_ssh(&json!({"verdict": "v", "next": "n"})).starts_with("verdict"));
+        let enrol =
+            render_ssh_enrol(&json!({"refused": "no", "files": ["f written"], "next": "x"}));
+        assert_eq!(
+            enrol,
+            "refused     no\nfile        f written\nnext        x"
         );
     }
 

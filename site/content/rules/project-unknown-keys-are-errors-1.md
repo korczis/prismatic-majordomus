@@ -1,7 +1,7 @@
 +++
 title = "Unknown configuration keys are errors"
 description = "Unknown configuration keys are errors"
-weight = 187
+weight = 188
 [extra]
 kind = "rule"
 slug = "project-unknown-keys-are-errors-1"

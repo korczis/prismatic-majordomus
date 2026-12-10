@@ -1,0 +1,52 @@
+id: I5130
+milestone: the-mesh-works-out-of-the-box
+title: "SSH between the mesh's machines is declared in the repository and put in force on every node by `majordomus mesh ssh`"
+slug: mesh-ssh-keys-from-the-repository
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The public keys that may log in to every node live under .ai/repo/mesh/ssh/keys/*.pub and the nodes, with their names, addresses, logins and host keys, under .ai/repo/mesh/ssh/hosts/*.yaml (mesh-ssh-host/v1). `majordomus mesh ssh` reads them from the trunk, checks each, and compares what they imply with this machine's ~/.ssh (managed blocks in authorized_keys and known_hosts, a generated config.d/majordomus-mesh and its Include); `mesh ssh apply` writes it, touching nothing outside the managed blocks; `mesh ssh enrol` writes this machine's files for a commit. The hub's hourly update runs `mesh ssh apply --fetch`, so a merged key reaches every node within the hour. Projected on HTTP, MCP, the Mesh screen, docs/MESH.md and the site."
+why: "On 2026-12-10 the owner's mesh monitor showed `host key unknown` for tomass-macbook-pro and `key refused` for imac-4 although both machines were up, linked and accepted the shared cluster key: the monitor dialled their tailnet names, for which this Mac's ~/.ssh had no entry. SSH access lived in each machine's hand-edited ~/.ssh, so every rename, new machine or rotated key broke one machine at a time. The owner's order that day (verbatim, Czech): \"proc klice nejsou v nejake ~/dev/prismatic-majordomus .... nekde, proste pub klice primo v repo a tight integrovane s mesh cli at se nacitaji automaticky a staci jen pushnout public kli\" and \"walk an extra mile, fix and reploy asap\". The same day imac-4's tailnet address was missing from rendezvous.endpoints, so `mesh hub install` refused the iMac and its hourly update unit was never written."
+current_state: "Measured on master df45c5240d2: no SSH data in the repository and no `mesh ssh` command; six live nodes (tomass-macbook-pro-2, tomass-macbook-pro, imac-4, lundra, jetson-tx2, rpi4) each with a differently hand-edited ~/.ssh; imac-4 (100.122.86.48, 192.168.100.50) absent from rendezvous.endpoints. scripts/ci/version-matches-surface refused the branch (\"the contract requires a minor release and the version declares none\"): mesh.ssh adds to the public contract after v1.5.0. The owner was asked on 2026-12-10, session 32b7c1e9-be52-44e9-b391-9e1ec2f0c040, whether to run `majordomus release bump --level minor` in branch #3586, re-derive and push, and answered (verbatim) \"Ano, bump na 1.6.0 (Recommended)\"; the branch declares 1.6.0."
+desired_state: "The six nodes' host keys and the operator keys they share are declared under .ai/repo/mesh/ssh; `majordomus mesh ssh` exits 0 on every node after an apply; a key file merged to master is in every node's authorized_keys after the next hourly hub update; imac-4 is a declared hub."
+scope:
+  - ".ai/repo/project/issues/I5130.yaml"
+  - ".ai/repo/mesh/ssh/README.md"
+  - ".ai/repo/mesh/ssh/keys"
+  - ".ai/repo/mesh/ssh/hosts"
+  - ".ai/repo/mesh/majordomus.yaml"
+  - "apps/majordomus-cli/src/mesh/ssh.rs"
+  - "apps/majordomus-cli/src/mesh/mod.rs"
+  - "apps/majordomus-cli/src/mesh/hub_service.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/commands/mesh.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/ui/mesh.rs"
+  - "docs/MESH.md"
+  - "docs/SCHEMAS.md"
+  - ".ai/repo/rules/project/mesh-ssh-access-is-declared-once.v1.md"
+  - ".ai/repo/features/mesh.md"
+  - "test/cases/5075_ssh_access_is_applied_from_the_trunk.sh"
+  - "site/content-src/push-a-key-every-machine-opens.md"
+  - "site/content-src/pushni-klic-otevrou-se-vsechny-stroje.md"
+non_scope:
+  - "The mesh's own link trust (trust.allow and node keys): SSH access grants nothing on the mesh"
+  - "Private keys: none is ever read into, written to or named in the repository"
+  - "Removing a stale device from the tailnet, which needs the tailnet's admin console"
+  - "Follow-up, not built here: `mesh ssh` or `mesh doctor` comparing each declared address with the node's live tailnet address (tailscale, MagicDNS) and printing `declared X, live Y` with the command to run; imac-4 changed its tailnet address silently on 2026-12-10"
+acceptance_criteria:
+  - "A key or host file on the trunk is applied; one only in the working tree is reported as pending and not applied"
+  - "A file that does not parse, a key with options, a wildcard or space in a name, or a host without host keys is refused and named"
+  - "Apply leaves every line outside the managed blocks as it was and a second apply writes nothing"
+  - "The hub's update step runs `mesh ssh apply --fetch`"
+  - "mesh.ssh is served on HTTP (GET /api/v1/mesh/ssh) and MCP (majordomus_mesh_ssh); apply and enrol on the command line alone"
+validation:
+  - "cargo test --lib mesh::ssh"
+  - "cargo test --lib capability::builtin::mesh"
+  - "test/run.sh 5075_ssh_access_is_applied_from_the_trunk"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "`majordomus mesh ssh` exiting 0 on each of the six nodes after the release that carries it"
+depends_on: []
+created_at: 2026-12-10
+updated_at: 2026-12-10
