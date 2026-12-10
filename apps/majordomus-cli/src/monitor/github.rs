@@ -67,7 +67,10 @@ static LANDED: Condvar = Condvar::new();
 /// `updatedAt`: a finished run is final, and a re-run keeps its id but moves its
 /// `updatedAt`, so it is asked again. `updatedAt` rather than `attempt`: `gh` 2.48, on one
 /// mesh host, has no `attempt` field, and asking for it would fail the whole run list.
-static JOBS: Mutex<Option<HashMap<(PathBuf, u64, String), Value>>> = Mutex::new(None);
+static JOBS: Mutex<Option<HashMap<JobKey, Value>>> = Mutex::new(None);
+
+/// One completed run's place in [`JOBS`]: its repository, run id and `updatedAt`.
+type JobKey = (PathBuf, u64, String);
 
 /// The repository each root belongs to, as asked of git once per root.
 static KEYS: Mutex<Option<HashMap<PathBuf, PathBuf>>> = Mutex::new(None);
