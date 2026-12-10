@@ -9,15 +9,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-completion-policy-composes](https://majordomus.dev/plan/the-completion-policy-composes/) | PLANNED | 0/3 | 1 | 2 | 0 | 0 | 0 | Completion layers inside .ai/ (scoped by paths and tracks through the context resolver) add questions to the one policy; waivers are records with an expiry; gates.completion explains each answer by layer, inheritance, source, evidence and verdict, and every surface projects it (ADR 0252). |
+| [the-completion-policy-composes](https://majordomus.dev/plan/the-completion-policy-composes/) | PLANNED | 0/5 | 1 | 4 | 0 | 0 | 0 | The repository tier of the definition of done lives in .ai/repo/dod/ (owner decision 2026-12-10), composed monotonically over the baseline share/completion.yaml; every obligation is blocking or advisory; DOD.md aliases are generated and refused on divergence; gates.completion explains each answer by layer, inheritance, enforcement, source, evidence and verdict on every surface (ADR 0252; prompt pack campaigns/majordomus-dod-engine-prompt-pack-20261210). |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I5131](https://majordomus.dev/plan/i5131/) | READY | 0 | — | A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each |
-| [I5132](https://majordomus.dev/plan/i5132/) | BLOCKED | 1 | I5131 | Completion layers inside .ai add questions to the one policy for the paths they cover, and the baseline verdicts stay unchanged |
-| [I5133](https://majordomus.dev/plan/i5133/) | BLOCKED | 2 | I5132 | A refusing completion answer can be waived on the record with an expiry, and every answer names its layer, source, evidence and verdict on every surface |
+| [I5131](https://majordomus.dev/plan/i5131/) | READY | 0 | — | A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each and its one source |
+| [I5132](https://majordomus.dev/plan/i5132/) | BLOCKED | 1 | I5131 | The repository tier of the definition of done lives in .ai/repo/dod/, composes monotonically over the baseline, and every weakening is refused while the baseline verdicts stay unchanged |
+| [I5133](https://majordomus.dev/plan/i5133/) | BLOCKED | 2 | I5132 | Every completion answer names its declaring and raising layer, chain, enforcement, source, evidence and verdict on every surface, and a removal against the base needs a recorded reason |
+| [I5151](https://majordomus.dev/plan/i5151/) | BLOCKED | 2 | I5132 | A DOD.md beside the code is a generated alias of .ai/repo/dod/, and a diverged, stale, orphaned or missing alias is refused in check, finish and CI |
+| [I5152](https://majordomus.dev/plan/i5152/) | BLOCKED | 2 | I5132 | The finish doctrines appear in the definition of done as read-only annex rows naming the one file that declares each, and a store obligation restating one is refused |
 
 ## Findings
 

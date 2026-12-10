@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1475
+      "count": 1477
     },
     {
       "kind": "knowledge",
@@ -741,7 +741,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -4216,7 +4224,15 @@
       ],
       "source": ".ai/repo/adrs/0056-every-object-of-the-layer-has-a-derived-address-both-directi.md",
       "references": [],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -5931,6 +5947,13 @@
           "label": "adr-0189",
           "kind": "adr",
           "route": "/adrs/adr-0189/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
           "external": false
         }
       ]
@@ -15702,21 +15725,49 @@
       "identity": "adr-0252",
       "slug": "adr-0252",
       "cockpit": "/cockpit/objects/adr/adr-0252",
-      "title": "The completion policy composes in scoped layers inside .ai and admits audited waivers",
+      "title": "The definition of done lives in .ai/repo/dod as monotonic scoped layers, each obligation blocking or advisory",
       "status": "proposed",
       "tags": [
         "completion",
         "evidence",
         "governance"
       ],
-      "source": ".ai/repo/adrs/0252-the-completion-policy-composes-in-scoped-layers-and-admits-audited-waivers.md",
+      "source": ".ai/repo/adrs/0252-the-definition-of-done-lives-in-ai-repo-dod-as-monotonic-sco.md",
       "references": [
+        {
+          "edge": "put_in_force",
+          "label": ".ai/repo/ci/gates.yaml",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "campaigns/majordomus-dod-engine-prompt-pack-20261210/README.md",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
         {
           "edge": "put_in_force",
           "label": "share/completion.yaml",
           "kind": "file",
           "route": null,
           "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "share/obligations.yaml",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0011",
+          "kind": "adr",
+          "route": "/adrs/adr-0011/",
+          "external": false
         },
         {
           "edge": "put_in_force",
@@ -15727,9 +15778,23 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0056",
+          "kind": "adr",
+          "route": "/adrs/adr-0056/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "adr-0061",
           "kind": "adr",
           "route": "/adrs/adr-0061/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0087",
+          "kind": "adr",
+          "route": "/adrs/adr-0087/",
           "external": false
         },
         {
@@ -15748,6 +15813,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0255",
+          "kind": "adr",
+          "route": "/adrs/adr-0255/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "the-completion-policy-composes-in-layers",
           "kind": "critique",
           "route": null,
@@ -15762,6 +15834,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": ".ai/repo/policy.yaml",
+          "kind": "policy",
+          "route": "/policy/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "project.completion-never-decides-satisfaction@2",
           "kind": "rule",
           "route": "/rules/project-completion-never-decides-satisfaction-2/",
@@ -15772,6 +15851,13 @@
           "label": "project.context-locality@1",
           "kind": "rule",
           "route": "/rules/project-context-locality-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.no-new-nouns@1",
+          "kind": "rule",
+          "route": "/rules/project-no-new-nouns-1/",
           "external": false
         }
       ],
@@ -15857,7 +15943,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "rule",
@@ -23455,6 +23549,13 @@
           "label": "adr-0217",
           "kind": "adr",
           "route": "/adrs/adr-0217/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0252",
+          "kind": "adr",
+          "route": "/adrs/adr-0252/",
           "external": false
         },
         {
