@@ -82865,9 +82865,6 @@
         "route": "/cockpit/objects/issue/i4573",
         "source": ".ai/repo/project/issues/I4573.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A case commits in a supervised fixture with no open task and reads the advisory finding; with a task open it does not appear; neither commit is refused"
-          ],
           "created_at": "2026-11-10",
           "current_state": "At origin/master 25f0f3827ce: the hooks run doctor and the before-push plan; neither reports the absence of an open task in the checkout.",
           "depends_on": [],
