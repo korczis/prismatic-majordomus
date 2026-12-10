@@ -225,6 +225,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.agents/skills/pack-for-chatgpt/SKILL.md` | `editors/skill` | markdown | 999 | `93b65ea6db8c6948` |
 | `.agents/skills/pack-for-review/SKILL.md` | `editors/skill` | markdown | 974 | `9c37fe471aad5b7c` |
 | `.agents/skills/proceed/SKILL.md` | `editors/command` | markdown | 1678 | `72b0baa75cff6900` |
+| `.agents/skills/progress-report/SKILL.md` | `editors/skill` | markdown | 1063 | `bbb67b38d91abe24` |
 | `.agents/skills/rebaser/SKILL.md` | `editors/skill` | markdown | 980 | `70651fbbcd768bfc` |
 | `.agents/skills/repo-review/SKILL.md` | `editors/skill` | markdown | 851 | `5834896926546c8c` |
 | `.agents/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `d42b63cc6774c652` |
@@ -300,6 +301,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.claude/skills/pack-for-chatgpt/SKILL.md` | `editors/skill` | markdown | 999 | `675b4b91640a26bd` |
 | `.claude/skills/pack-for-review/SKILL.md` | `editors/skill` | markdown | 974 | `6e9fd77202360faa` |
 | `.claude/skills/proceed/SKILL.md` | `editors/command` | markdown | 1690 | `d149f5f8deef6106` |
+| `.claude/skills/progress-report/SKILL.md` | `editors/skill` | markdown | 1063 | `9880351206e253f7` |
 | `.claude/skills/rebaser/SKILL.md` | `editors/skill` | markdown | 980 | `32a51a27763e71df` |
 | `.claude/skills/repo-review/SKILL.md` | `editors/skill` | markdown | 851 | `fe4b11a2dff7ff66` |
 | `.claude/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `ea05e081ba97eca4` |
@@ -338,8 +340,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `a990b4054675f546` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
-| `docs/generated/entities.json` | `entities` | json | 760916 | `4c56b80190b4c144` |
-| `docs/generated/graph.json` | `graph` | json | 7335000 | `6939fe9b6732905a` |
+| `docs/generated/entities.json` | `entities` | json | 760916 | `034ce8dc26220845` |
+| `docs/generated/graph.json` | `graph` | json | 7339290 | `a1759722853e04e2` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -470,9 +472,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 901917 | `aa7d8667f50f3e3c` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `c65e9089467ab273` |
-| `site/data/registry/product.json` | `site-product` | json | 794737 | `1b39021d5d2bb2e6` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9666632 | `aaf5091d2c03fc6b` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `cb4b3cc2b703a480` |
+| `site/data/registry/product.json` | `site-product` | json | 794737 | `db0167cae8ab72ae` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9668435 | `696e7ddd8e5f673e` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |
