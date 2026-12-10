@@ -35,6 +35,9 @@
 // An issue's move form is wired by the Cockpit's `moves.js`, and a screen that follows the
 // executions this server runs holds one channel through the Cockpit's `socket.js`: both are
 // loaded only where the screen needs them, from the URLs the page names, never in a snapshot.
+//
+// A record the blackboard shows carries the form of the capability that owns it
+// (`data-mj-act`, I2999), posted to that capability's own route; below.
 
 // The site's search button opens the site's search; here the search a reader wants is the
 // UI's, so the button, the slash and Ctrl/Cmd+K lead to the UI's search field.
@@ -1027,6 +1030,138 @@ async function wireMoves() {
   }
 }
 
+// Acting on the blackboard (I2999). /ui/peers draws, beside a record, the form of the capability
+// that owns it (`data-mj-act`): an open review is answered through mesh.review.answer, an untaken
+// handover taken through mesh.handover.consume, a claim of this runtime's current run released
+// through mesh.release. The form names the capability, its route (`data-mj-path`), the input
+// field that names the record and the record; the server drew it only where the capability's
+// declaration admits this reader, with its button disabled, so a page this script does not run
+// on offers nothing it cannot do. Never in a snapshot, which no server stands behind.
+//
+// A submission asks the question the form carries (`data-mj-confirm`, from the capability's
+// execution policy), then posts the record, the session named once on the screen (when the form
+// says the capability records one) and the form's controls, as JSON, to the capability's own
+// route, through the Cockpit's one JSON client (`api.js`, beside the moves module the page
+// names). A refusal is shown with the capability's own code and reason. An answer it accepted
+// changes nothing the page shows: the form says it waits, and the row stays until a reading of
+// the screen that holds the blackboard (`data-mj-acts`) no longer holds the record, which the
+// blackboard's next frame brings. Only then is it said to be done. Nothing is decided on a timer.
+//
+// The screen is read again on every frame, so what a reader typed in a control that asks to be
+// kept (`data-mj-keep`), and which of them had the focus, is remembered by the record and the
+// control's name, and given back to the same control of every new reading.
+const acts = new Map(); // record -> { state: 'sending' | 'accepted' | 'refused', said, done }
+let actedSaid = null; // the last action the blackboard showed done, said again after a reading
+let actApi = null;
+const typedIn = new Map(); // record and control name -> what the reader typed there
+let typingIn = null; // the record and control name that had the focus
+function keyOf(control) {
+  const form = control.closest('[data-mj-record]');
+  return (form ? form.dataset.mjRecord : '') + ' ' + control.name;
+}
+function kept(event) {
+  return event.target.closest && event.target.closest('[data-mj-keep]');
+}
+document.addEventListener('input', (event) => {
+  const control = kept(event);
+  if (control) typedIn.set(keyOf(control), control.value);
+});
+document.addEventListener('focusin', (event) => {
+  const control = kept(event);
+  typingIn = control ? keyOf(control) : null;
+});
+function giveBack(root) {
+  for (const control of root.querySelectorAll('[data-mj-keep]')) {
+    const key = keyOf(control);
+    if (typedIn.has(key)) control.value = typedIn.get(key);
+    if (key !== typingIn || root.contains(document.activeElement)) continue;
+    control.focus();
+    const end = control.value.length;
+    if (control.type === 'text') control.setSelectionRange(end, end);
+  }
+}
+function sayAct(line, tone, words) {
+  if (!line) return;
+  line.className = 'mj-alert mj-alert--' + tone;
+  line.setAttribute('role', tone === 'fail' ? 'alert' : 'status');
+  line.textContent = words;
+  line.hidden = false;
+}
+async function wireActs() {
+  const holder = document.querySelector('#main [data-mj-acts]');
+  if (!holder) return;
+  giveBack(holder);
+  if (!actApi) {
+    const lib = document.body.dataset.movesLib;
+    try {
+      actApi = (await import(new URL('api.js', new URL(lib, window.location.href)).href)).api;
+    } catch (e) {
+      return; // the buttons stay disabled, as drawn
+    }
+  }
+  const shown = new Set();
+  for (const form of holder.querySelectorAll('form[data-mj-act]')) {
+    const record = form.dataset.mjRecord;
+    shown.add(record);
+    if (!form.dataset.mjWired) {
+      form.dataset.mjWired = 'true';
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        act(form);
+      });
+    }
+    const state = acts.get(record);
+    const busy = Boolean(state) && state.state !== 'refused';
+    for (const control of form.querySelectorAll('button, select, input')) control.disabled = busy;
+    if (state) sayAct(form.querySelector('[data-mj-act-said]'), busy ? 'info' : 'fail', state.said);
+  }
+  for (const [record, state] of acts) {
+    if (shown.has(record) || state.state === 'sending') continue;
+    acts.delete(record);
+    if (state.state === 'accepted') actedSaid = state.done;
+  }
+  if (actedSaid) sayAct(holder.querySelector('[data-mj-acted]'), 'ok', actedSaid);
+}
+async function act(form) {
+  const capability = form.dataset.mjAct;
+  const record = form.dataset.mjRecord;
+  const input = { [form.dataset.mjField]: record };
+  if ('mjSession' in form.dataset) {
+    const as = document.querySelector('#main [data-mj-act-as]');
+    input.session = as.value.trim();
+    if (!input.session) {
+      sayAct(form.querySelector('[data-mj-act-said]'), 'warn',
+        'Name the session to act as, above: ' + capability + ' records who answers or takes it.');
+      as.focus();
+      return;
+    }
+  }
+  for (const control of form.querySelectorAll('select[name], input[name]')) {
+    if (control.value.trim()) input[control.name] = control.value.trim();
+  }
+  if (form.dataset.mjConfirm && !window.confirm(form.dataset.mjConfirm)) return;
+  const sending = 'Sent to ' + capability + '; waiting for its answer.';
+  acts.set(record, { state: 'sending', said: sending });
+  wireActs();
+  const answer = await actApi(form.dataset.mjPath, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  if (answer.ok) {
+    acts.set(record, {
+      state: 'accepted',
+      said: capability + ' accepted it; it stays here until the blackboard shows the change.',
+      done: capability + ' accepted ' + record + ', and the blackboard no longer shows it.',
+    });
+  } else {
+    const error = answer.body && answer.body.error;
+    const why = error ? error.code + ': ' + error.message : 'HTTP ' + answer.status;
+    acts.set(record, { state: 'refused', said: capability + ' refused: ' + why });
+  }
+  wireActs();
+}
+
 // A screen that follows the executions this server runs (`data-follows-executions`) holds one
 // channel to the stream the page names (`data-events`), through the Cockpit's one WebSocket
 // client (`data-socket-lib`). When an execution ends — completed, failed, cancelled or
@@ -1128,6 +1263,7 @@ function enhance() {
       fillPanel(placeholder);
     }
     wireMoves();
+    wireActs();
     followExecutions();
   }
   drawGraphs();

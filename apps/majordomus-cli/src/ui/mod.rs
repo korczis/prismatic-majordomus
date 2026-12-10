@@ -384,7 +384,10 @@ impl Ui {
         // the kiosk is the Observatory's screen under a second name, never a second screen
         let kiosk = path == observatory::KIOSK;
         let path = if kiosk { observatory::ROUTE } else { path };
-        let mut screen = self.view(&ctx, path, &req.query, kiosk);
+        // whether the reader is on this machine: the one fact a screen may not read from its
+        // context, and the one an action on the blackboard is offered by (I2999)
+        let remote = req.is_remote();
+        let mut screen = self.view(&ctx, path, &req.query, kiosk, remote);
         // A snapshot has no script to fetch a slow panel after the screen has painted, so the
         // panel is read now and stands where its placeholder stood, as the script would have
         // put it: a published screen carries what the live one shows (ADR 0141).
@@ -394,7 +397,7 @@ impl Ui {
                 let route = panel.path.trim_end_matches('/');
                 PANELS
                     .contains(&route)
-                    .then(|| self.view(&ctx, route, &panel.query, false).main)
+                    .then(|| self.view(&ctx, route, &panel.query, false, remote).main)
             });
         }
         if behind {
@@ -461,13 +464,15 @@ impl Ui {
     }
 
     /// The view a route answers with: a screen, a panel, or the page that says the route is
-    /// not one.
+    /// not one. `remote` says the reader is on another host, which a screen that offers an
+    /// action needs, because what a capability admits depends on it (ADR 0126).
     fn view(
         &self,
         ctx: &crate::capability::Context,
         path: &str,
         query: &[(String, String)],
         kiosk: bool,
+        remote: bool,
     ) -> shell::View {
         match path {
             "" | PREFIX => dashboard::screen(ctx),
@@ -477,7 +482,7 @@ impl Ui {
             issues::ROUTE => issues::screen(ctx, query),
             prs::ROUTE => prs::screen(ctx, query),
             mesh::ROUTE => mesh::screen(ctx, query),
-            peers::ROUTE => peers::screen(ctx, &self.assets.url(peers::LIB)),
+            peers::ROUTE => peers::screen(ctx, &self.assets.url(peers::LIB), remote),
             delivery::ROUTE => delivery::screen(ctx),
             deployments::ROUTE => deployments::screen(ctx),
             command::ROUTE => command::screen(ctx, query),
@@ -819,7 +824,10 @@ mod tests {
                 mesh::ROUTE,
                 mesh::screen(&ctx, &[("node".into(), "nowhere".into())]),
             ),
-            (peers::ROUTE, peers::screen(&ctx, "/ui/assets/live.js")),
+            (
+                peers::ROUTE,
+                peers::screen(&ctx, "/ui/assets/live.js", false),
+            ),
             (delivery::ROUTE, delivery::screen(&ctx)),
             (
                 evidence::ROUTE,
