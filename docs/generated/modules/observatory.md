@@ -9,7 +9,7 @@ Stability: behaviorally_verified. Capabilities: 3.
 
 ## `observatory.capture` — Observatory capture
 
-The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, sessions and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.
+The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.
 
 | | |
 |---|---|

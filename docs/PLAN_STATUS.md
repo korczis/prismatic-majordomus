@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `3c1c859d9792`.
+Generated from canonical inputs `7f0eafa04703`.
 
 ## Milestones
 
@@ -102,7 +102,7 @@ Generated from canonical inputs `3c1c859d9792`.
 | [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. | [`plan-status/one-kit-on-every-surface.md`](plan-status/one-kit-on-every-surface.md) |
 | [operation-convergence](https://majordomus.dev/plan/operation-convergence/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | Intent-to-verified-done, interventions, replans, governance time and rework are derived per intent from git history and the evidence ledger, and the with/without comparison is read from matched benchmark runs behind ADR 0082's rule. | [`plan-status/operation-convergence.md`](plan-status/operation-convergence.md) |
 | [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 1/4 | 3 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
-| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 4 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
+| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 3 | 0 | 1 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
 | [prismatic-lumen](https://majordomus.dev/plan/prismatic-lumen/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | Lumen is a declared term naming one composed view over the runtime: a page that reads blackboard, peers, mesh and monitor with freshness and reconnect recovery, offers one authorised action whose result comes from the journal, and has measured latency before any is claimed. | [`plan-status/prismatic-lumen.md`](plan-status/prismatic-lumen.md) |
 | [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. | [`plan-status/public-proof.md`](plan-status/public-proof.md) |
 | [recovery-from-injected-faults-is-proven](https://majordomus.dev/plan/recovery-from-injected-faults-is-proven/) | PLANNED | 0/5 | 1 | 4 | 0 | 0 | 0 | A conservation reading counts completions per issue, unreachable commits, stranded claims and multiply-consumed handovers; the T5 protocol registers three fault kinds; mesh lab scenarios and live single-host trials inject them; the T5 row publishes every trial. | [`plan-status/recovery-from-injected-faults-is-proven.md`](plan-status/recovery-from-injected-faults-is-proven.md) |
@@ -239,7 +239,6 @@ Generated from canonical inputs `3c1c859d9792`.
 - `I2919` (idd-reads-at-a-glance, wave 0) — The graph and the intent list respond to a hand and a keyboard
 - `I2978` (a-session-proceeds, wave 1) — The UI shows what proceeding chose, what it refused and why
 - `I2984` (peer-blackboard, wave 4) — The published site shows a public-safe blackboard, labelled as the snapshot it is
-- `I2985` (peer-blackboard, wave 4) — The Observatory's cooperation scene draws the blackboard, not a second join of the journal
 - `I2999` (peer-blackboard, wave 4) — From /ui/peers an operator answers a review, takes a handover or releases a claim, through its capability
 - `I3003` (idd-reads-at-a-glance, wave 0) — The workspace's prose is set for reading
 - `I3004` (idd-reads-at-a-glance, wave 0) — No raw markdown reaches a /ui page

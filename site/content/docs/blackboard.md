@@ -215,6 +215,18 @@ live, reconnecting or offline, and says so when the last reading failed. The pag
 poll: while its channel is not live it is the reading it last made. The Cockpit's published
 snapshot carries no script, so there the page is the reading it was rendered from.
 
+The Observatory's cooperation scene (`/ui/observatory?scene=coop`, and `/ui/kiosk` on a wall)
+draws the same answer as a picture (I2985). It asks `blackboard.snapshot` exactly as `/ui/peers`
+asks it and joins nothing of its own, follows the same `frames=snapshot` channel through the
+same client, and reads its page again on every snapshot frame, a connection's first one too,
+again shortly while the reading is still catching up with the change. A dancer is a worker; its
+ribbons are the claims it holds, conflicted ones marked; a line joins two workers whose claims
+meet, as the blackboard's conflicts; a thread carries a review between the two workers it joins,
+and what waits for anyone (an untaken handover, a review asked of nobody found) sparks at the
+centre. The scene carries a worker's key, a short name, origin, presence, client and the kind of
+each claim, and never an intent, a scope, a path, a worktree, a branch or a machine. How it is
+drawn is `docs/MAJORDOMUS_UI.md`, "The Observatory"; case 5074 shows it in a real browser.
+
 ## On the published site
 
 The published site is files, read once at the commit it was built from, and it follows no
@@ -242,8 +254,6 @@ These are planned and are not built. The first is planned in milestone
   today and nothing of the blackboard (I3230);
 - the blackboard's public-safe published snapshot, and with it `/ui/peers` on the published
   site (I2984);
-- the Observatory's cooperation scene drawn from the blackboard's workers, conflicts, reviews
-  and handovers instead of its own join of `mesh.state` (I2985);
 - acting from `/ui/peers` on what waits: answering a review, taking a handover, releasing
   one's own claim, each through its capability and shown only when the blackboard shows it
   (I2999).
