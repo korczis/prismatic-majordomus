@@ -163,7 +163,8 @@ trigger_specs() {
 # COMMIT or a commit that carries it: COMMIT itself, a newer commit of the trunk, or an older
 # one when nothing COMMIT added changes what the site is built from (then no deploy is owed).
 # It refuses early only when production serves an older commit and no deployment is in flight
-# (no pages run queued or running, GitHub's own build not building): that deploy is not coming.
+# (no pages run queued or running, GitHub's own build neither building nor built-but-unserved for
+# a gh-pages commit that names COMMIT): that deploy is not coming.
 # A commit that is not on the trunk (a pull request's merge commit) has no deployment to wait
 # for, and is said to be so.
 pages_in_flight() { # prints what is in flight, nothing when nothing is; exit 2 when unreadable
@@ -178,8 +179,24 @@ pages_in_flight() { # prints what is in flight, nothing when nothing is; exit 2 
     [ -z "$first" ] || { printf '%s' "$first"; return 0; }
   done
   if [ -x scripts/pages ]; then
-    st="$(scripts/pages built --porcelain 2>/dev/null | cut -f1 || true)"
+    local reading bc subject src
+    reading="$(scripts/pages built --porcelain 2>/dev/null | head -n 1 || true)"
+    st="$(printf '%s' "$reading" | cut -f1)"
     case "$st" in queued|building) printf "GitHub's own Pages build (%s)" "$st"; return 0 ;; esac
+    # A build that is done is still in flight while production does not serve it yet, when the
+    # gh-pages commit it built names the commit waited for (I5146: the gap between "built" and
+    # served is a minute or so, and a check that polls inside it must not call the deploy lost).
+    bc="$(printf '%s' "$reading" | cut -f2)"
+    if [ "$st" = built ] && [ -n "$bc" ] && [ -n "${FOR_SHA:-}" ]; then
+      git cat-file -e "$bc^{commit}" 2>/dev/null || git fetch -q "$REMOTE" "$BRANCH" 2>/dev/null || true
+      subject="$(git log -1 --format=%s "$bc" 2>/dev/null || true)"
+      src="$(printf '%s' "$subject" | sed -n 's/^deploy: site from \([0-9a-f][0-9a-f]*\).*/\1/p')"
+      if [ -n "$src" ] && git cat-file -e "$src^{commit}" 2>/dev/null \
+         && { case "$FOR_SHA" in "$src"*) true ;; *) false ;; esac \
+              || git merge-base --is-ancestor "$FOR_SHA" "$src" 2>/dev/null; }; then
+        printf "GitHub's own Pages build of %s (built, not yet served)" "${bc:0:12}"; return 0
+      fi
+    fi
   fi
   return 0
 }
