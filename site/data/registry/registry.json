@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d2dbe158be8e51b7a7290ecb27d6d16a0aafa812c7b569e61fe32c7aefc6e42a",
+    "fingerprint": "ab7d93af933d684830cc4fec00809b86fe9763161635e0bd37dccc9e658268d1",
     "summary": {
-      "total": 4370,
+      "total": 4371,
       "builtin": 240,
-      "declarative": 4130,
+      "declarative": 4131,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4130
+        "resource": 4131
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4140
+        "implemented": 4141
       },
       "mcp_tools": 220,
-      "mcp_resources": 4188,
+      "mcp_resources": 4189,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1473,
+        "capabilities": 1474,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f9fb1b07e64de6f8194f4f41f82a3d83cc809435b4fcdc4a1345d0f3a4a9fbad",
+    "fingerprint": "53db8e124f3809804380df180e76e7c5848d614040f989e6dcd908c4f922330a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1473,
+      "issue": 1474,
       "knowledge": 259,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161641
+        "bytes": 161864
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130782,6 +130782,17 @@
         "bytes": 4040
       },
       {
+        "uri": "majordomus://issue/I5077",
+        "kind": "issue",
+        "identity": "I5077",
+        "title": "The reconciliation dates an absence by the record's own projection, not by the newest creation of any record",
+        "description": "scripts/github-sync tells never-created from deleted-remotely (I4290) by evidence about the record itself. A canonical record whose create never succeeded reads never-created however many other records GitHub created after it reached the trunk, so a failed or skipped create is retried by the next apply instead of being refused as if a person had deleted it.",
+        "path": ".ai/repo/project/issues/I5077.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4557
+      },
+      {
         "uri": "majordomus://issue/I5079",
         "kind": "issue",
         "identity": "I5079",
@@ -148487,7 +148498,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1473
+      "objects": 1474
     },
     {
       "name": "knowledge",
