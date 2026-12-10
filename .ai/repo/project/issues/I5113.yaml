@@ -1,0 +1,33 @@
+id: I5113
+milestone: ci-critical-path
+title: "A Pages deploy does not end green while the site does not serve its commit, and a build is called hung only past what builds measurably take"
+slug: a-deploy-does-not-end-green-unserved
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Make the deploy job of .github/workflows/pages.yml end red, naming the commit the site still serves, when after its wait the public site does not serve the commit it published. Derive deploy.build_hung_after in .ai/repo/ci/pages.yaml from the durations of GitHub's successful Pages builds, above their p95, instead of a fixed number, so that scripts/pages rebuild never preempts a build that is merely slow. No automatic rebuild is added."
+why: "On 2026-12-08 Pages run 48022751775 pushed gh-pages with master 407278ef977d at 11:14Z and ended green, while the site served 055031aec82d for another 82 minutes. The publication probe (step id public) is continue-on-error and only warned 'after the probe's window the public site serves 055031aec82d...'; pages-live refuses it only on a later validation run. A session then ran scripts/pages rebuild at 11:47Z because the build had been 'building' for 1989 s, past deploy.build_hung_after (1500 s). GitHub's own durations for this site's last successful builds were 2030, 65, 56, 1375, 1428, 4958, 1227, 943 and 1282 s: the fixed bound sits below three of nine, so the rebuild most likely preempted a build that was slow, not hung, and the replacement took another 26 minutes (built at 12:13:29Z, served at 12:36Z). The comment above build_hung_after says it is 'the longest finished build plus a quarter', which the durations since then no longer satisfy."
+current_state: "The publication probe of the deploy job is continue-on-error, so a deploy whose commit is never served ends green and nobody is told until pages-live runs. deploy.build_hung_after is a fixed 1500 s, and scripts/pages rebuild replaces any build older than that."
+desired_state: "A deploy whose site, after the probe's wait, does not serve its commit fails by name. build_hung_after is computed from the recorded durations of successful Pages builds (above their p95, with the sample it was computed from named), and a case fails when a recorded successful duration exceeds it. scripts/pages rebuild still refuses to preempt a build younger than that bound."
+scope:
+  - ".ai/repo/project/issues/I5113.yaml"
+  - ".github/workflows/pages.yml"
+  - ".ai/repo/ci/pages.yaml"
+  - "scripts/pages"
+  - "test/cases/26_ci_wiring.sh"
+non_scope:
+  - "An automatic rebuild of a slow GitHub build: with a bound below real durations it preempts builds that would have finished"
+  - "Making GitHub's Pages build faster"
+depends_on: []
+acceptance_criteria:
+  - "A deploy run whose public site does not serve its commit after the probe's wait ends red and names the commit the site serves"
+  - "build_hung_after is derived from recorded successful build durations and is above every one of them in the sample, and a case fails when a recorded duration exceeds it"
+  - "scripts/pages rebuild refuses to replace a build younger than build_hung_after, as it does today"
+validation:
+  - "test/run.sh 26_ci_wiring"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "case_26_ci_wiring"
+created_at: 2026-12-08
+updated_at: 2026-12-08
