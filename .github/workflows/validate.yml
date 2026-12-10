@@ -122,7 +122,11 @@ jobs:
   # pull request labelled ci:full, runs the full plan. The plan is the artifact ci-plan.
   plan:
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    # I4242: hosted unless MJ_PLAN_RUNNER names a runner label (e.g. lundra). It cannot read its
+    # own `runner` output, so it reads the variable directly, behind the same fork guard as the
+    # shards. An unset variable is GitHub-hosted, so the remedy for an offline pool is to unset
+    # MJ_PLAN_RUNNER (the lundra pressure guard deletes it). Case 4242.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}
     outputs:
       runner: ${{ steps.runner.outputs.runner }}
       mode: ${{ steps.plan.outputs.mode }}
@@ -289,9 +293,9 @@ jobs:
       # is routed off them, because this repository is public and they are machines of the fleet;
       # an unset or unreadable variable means GitHub-hosted. This is routing, not the control:
       # a fork's run executes the pull request's own workflow file, so what keeps it off the
-      # fleet is the fork approval policy all_external_contributors (docs/CI.md). This job stays
-      # hosted so that a verdict is planned even when the pool is offline; the remedy for an
-      # offline pool is to unset MJ_RUNNER. Every job reads `needs.plan.outputs.runner || "ubuntu-latest"`, so a
+      # fleet is the fork approval policy all_external_contributors (docs/CI.md). This job is
+      # hosted unless MJ_PLAN_RUNNER is set, so a verdict is planned even when the pool is
+      # offline; the remedy for an offline pool is to unset MJ_RUNNER and MJ_PLAN_RUNNER. Every job reads `needs.plan.outputs.runner || "ubuntu-latest"`, so a
       # plan that failed still lets `ci` report. Case 4242 drives this step.
       - id: runner
         env:
@@ -1921,7 +1925,8 @@ jobs:
     if: needs.plan.outputs.ui_audit == 'true'
     # the bounded steps add up to 40 + 10 + 10 + 15 minutes, and the setup is about 13
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    # I4242: with the UI shards, on MJ_SHARD_RUNNER when it is set; GitHub-hosted otherwise
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv

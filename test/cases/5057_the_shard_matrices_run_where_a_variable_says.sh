@@ -13,7 +13,9 @@
 #      shard expression: a fork's pull request on ubuntu-latest, otherwise
 #      vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest — so unset, nothing moves. Derived from
 #      the workflow, not from a list, so a new Linux matrix cannot be added without it.
-#   2  the jobs that read the variable are exactly the five named below, each a matrix job;
+#   2  the jobs that read the variable are exactly the five named below, each a matrix job,
+#      plus ui-checks (owner order 2026-12-10: it runs with the UI shards), the one non-matrix
+#      reader;
 #      the install matrix (ubuntu-latest and macos-latest from matrix.runner, proving the
 #      published installer on clean hosted runners) and the macOS jobs (bench, macos) never
 #      read it: a self-hosted Linux label cannot stand in for them
@@ -25,9 +27,12 @@
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
+# the one job outside the matrices that follows the shards (owner order 2026-12-10)
+SINGLES="ui-checks"
 GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
 SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
-AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
+# the aggregate falls back to the runner the plan chose (I4242), never to the shard variable
+AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
 
 # job name, matrix (1 or 0) and runs-on of every job, one tab-separated line each
 jobs_of() {
@@ -57,7 +62,11 @@ holds() {
   n=0
   while IFS="$(printf '\t')" read -r job m r; do
     case "$r" in *MJ_SHARD_RUNNER*) ;; *) continue ;; esac
-    case " $SHARDS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_SHARD_RUNNER and is not one of the shard matrices ($SHARDS)"; return 1 ;; esac
+    case " $SINGLES " in *" $job "*)
+      [ "$r" = "$SHARD_EXPR" ] || { echo "    $job runs on '$r', not on the shard expression '$SHARD_EXPR'"; return 1; }
+      continue ;;
+    esac
+    case " $SHARDS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_SHARD_RUNNER and is not one of the shard matrices ($SHARDS) or $SINGLES"; return 1 ;; esac
     [ "$m" = 1 ] || { echo "    $job reads vars.MJ_SHARD_RUNNER and is not a matrix job"; return 1; }
     n=$((n + 1))
   done <<<"$rows"
@@ -65,6 +74,10 @@ holds() {
     grep -q "^$job	" <<<"$rows" || { echo "    the shard matrix $job is gone from $v; its minutes moved, so this case's list must follow"; return 1; }
   done
   [ "$n" = 5 ] || { echo "    $n jobs read vars.MJ_SHARD_RUNNER, not the five shard matrices"; return 1; }
+  for job in $SINGLES; do
+    r="$(awk -F'\t' -v j="$job" '$1 == j { print $3 }' <<<"$rows")"
+    [ "$r" = "$SHARD_EXPR" ] || { echo "    $job runs on '$r', not on the shard expression '$SHARD_EXPR'"; return 1; }
+  done
   if grep -qE "^(install|bench|macos)	.*MJ_SHARD_RUNNER" <<<"$rows"; then
     echo "    a macOS or install job reads vars.MJ_SHARD_RUNNER; a self-hosted Linux label cannot stand in for it"; return 1
   fi
@@ -100,4 +113,11 @@ refused "the macos job reading the shard variable" "$T/macos.yml"
 awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
 cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
 refused "the ci job on the shard variable" "$T/ci.yml"
+# ui-checks without the fork guard: a fork's pull request would reach the repository's machines
+awk '/^  ui-checks:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_SHARD_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/ui-checks.yml"
+cmp -s "$V" "$T/ui-checks.yml" && { echo "    the ui-checks mutation changed nothing"; exit 1; }
+refused "ui-checks without the fork guard" "$T/ui-checks.yml"
+# ui-checks back on a plain hosted runner: the owner's routing would silently stop applying
+awk '/^  ui-checks:$/{f=1} f && /^    runs-on: /{print "    runs-on: ubuntu-latest"; f=0; next} {print}' "$V" > "$T/ui-checks-plain.yml"
+refused "ui-checks on a plain runner" "$T/ui-checks-plain.yml"
 exit 0

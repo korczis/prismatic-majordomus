@@ -6,7 +6,9 @@
 # machines of the fleet. What must stay true, each a line somebody could change without
 # meaning to change this:
 #
-#   1  the plan job runs on ubuntu-latest, so a verdict is planned while the pool is offline;
+#   1  the plan job runs on ubuntu-latest unless vars.MJ_PLAN_RUNNER names a runner, behind
+#      the fork guard, so a verdict is planned while the pool is offline once the variable is
+#      unset (owner order 2026-12-10); a plan without the guard or the hosted default fails;
 #   2  the first wave (FIRST below) takes exactly
 #      `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')`, so a failed plan still
 #      lets `ci` report; every other Linux job stays on ubuntu-latest. The first wave is the
@@ -35,6 +37,9 @@ CI_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.h
 # a shard matrix may run where the owner points vars.MJ_SHARD_RUNNER (I5074, d2118632424 on
 # master); a fork's pull request is hosted either way
 SHARD_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
+# the plan job itself may run where the owner points vars.MJ_PLAN_RUNNER; it cannot read its own
+# output, so it carries the guarded expression, never the planned runner
+PLAN_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}"
 FIRST=" suite coverage evidence site-probe interactions ui cockpit mesh-lab pages ci "
 
 # "<job>\t<runs-on>" for every job
@@ -50,8 +55,7 @@ runs_on() {
 fail=0
 while IFS="$(printf '\t')" read -r job value; do
   case "$job:$value" in
-    plan:ubuntu-latest) ;;
-    plan:*) echo "    the plan job runs on '$value', not ubuntu-latest"; fail=1 ;;
+    plan:*) [ "$value" = "$PLAN_EXPR" ] || { echo "    the plan job runs on '$value', not the guarded MJ_PLAN_RUNNER with its hosted default"; fail=1; } ;;
     ci:*) [ "$value" = "$CI_EXPR" ] || { echo "    the ci job runs on '$value', not the aggregate runner or the planned one"; fail=1; } ;;
     *:macos-latest|*:'${{ matrix.runner }}') ;;
     *) case "$FIRST" in
@@ -65,6 +69,15 @@ EOF
 [ "$(runs_on "$W" | wc -l)" -gt 10 ] || { echo "    fewer than ten jobs were read from the workflow"; fail=1; }
 [ "$fail" = 0 ] || exit 1
 echo "    the first wave takes the planned runner; every other job stays hosted or names its platform"
+# 1 refuses a plan that lost its fork guard or its hosted default
+plan_on() { runs_on "$1" | awk -F'\t' '$1 == "plan" { print $2 }'; }
+awk '/^  plan:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_PLAN_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$W" > "$T/plan-no-guard.yml"
+[ "$(plan_on "$T/plan-no-guard.yml")" != "$PLAN_EXPR" ] || { echo "    a plan without the fork guard was accepted"; exit 1; }
+sed '/^  plan:$/,/^    runs-on:/ s/vars.MJ_PLAN_RUNNER || .ubuntu-latest./vars.MJ_PLAN_RUNNER || '"'"'lundra'"'"'/' "$W" > "$T/plan-lundra.yml"
+cmp -s "$W" "$T/plan-lundra.yml" && { echo "    the plan fallback mutation changed nothing"; exit 1; }
+[ "$(plan_on "$T/plan-lundra.yml")" != "$PLAN_EXPR" ] || { echo "    a plan falling back to lundra was accepted"; exit 1; }
+[ "$(plan_on "$W")" = "$PLAN_EXPR" ] || { echo "    the plan expression is not the tracked one"; exit 1; }
+echo "    the plan runs on MJ_PLAN_RUNNER behind the fork guard, hosted when it is unset"
 
 # 4: "<job>" for every job given Node on a self-hosted runner
 with_node() {

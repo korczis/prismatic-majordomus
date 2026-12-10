@@ -374,10 +374,14 @@ The plan job decides, once, the runner of the first wave, and each first-wave jo
 as `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')` (I4242). The first wave is
 the jobs that run once per run, and the cheap unions of the sharded ones: suite, coverage,
 evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which an owner may
-instead point at `MJ_AGGREGATE_RUNNER`). Everything else stays on `ubuntu-latest`: build,
-rustdoc-surface, rust, site, the suite, site-probe, interaction-probe and ui shards and
-ui-checks, because three runners of one machine serialise a full run's thirty jobs into
-hours (run 40407809503) while GitHub-hosted runners take the shards twenty at once; and
+instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
+shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
+`MJ_PLAN_RUNNER` points (owner order 2026-12-10), each behind the fork guard and each
+GitHub-hosted while its variable is unset: three runners of one machine serialise a full run's
+thirty jobs into hours (run 40407809503) while GitHub-hosted runners take the shards twenty at
+once, so the owner sets them when the hosted pool starves and the lundra pressure guard
+deletes them when the machine is past its limits. Build, rustdoc-surface and site stay on
+`ubuntu-latest`, and so do
 structure and structure-b, whose gates took 3214 s on lundra-3 against 36-48 minutes hosted,
 past the job's 55-minute bound (run 40613243708). The pool is the
 repository's own machines: the repository variable `MJ_RUNNER` names them, as a
@@ -390,7 +394,8 @@ validate runs exhausted on 2026-10-26.
 | push, schedule, a pull request from a branch of this repository | `MJ_RUNNER`, else `ubuntu-latest` |
 | a dispatch | its `runner` input, else `MJ_RUNNER`, else `ubuntu-latest` |
 | a pull request from a fork | `ubuntu-latest`, whatever `MJ_RUNNER` says: the repository is public and the pool is machines of the fleet |
-| the plan job itself; macOS and the install matrix | as written: the plan stays hosted so a verdict is planned while the pool is offline |
+| the plan job itself | `MJ_PLAN_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. It cannot read its own output; unset the variable and a verdict is planned while the pool is offline |
+| macOS and the install matrix | as written |
 
 The plan's fork rule is routing, not the security control. A fork's `pull_request` run
 executes the workflow file of the pull request, so its author could name

@@ -24,6 +24,7 @@ scope:
   - ".github/actions/setup-site/action.yml"
   - "test/cases/94_ci_plan.sh"
   - ".ai/repo/automation/inventory.jsonl"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
 non_scope:
   - "pages.yml and release.yml: the deploy and the release hold secrets and stay on GitHub-hosted runners"
   - "The macOS jobs and the install matrix, which name their platform"
@@ -34,6 +35,7 @@ acceptance_criteria:
   - "A pull request whose head repository is not this one is planned onto ubuntu-latest whatever MJ_RUNNER says, and the case drives the plan's runner step with a fork's event to show it"
   - "A dispatch with runner=lundra on this branch runs its jobs on lundra runners and reaches its ci verdict"
   - "Every first-wave job checks the fleet's disk floor first (35 GiB, 45 for suite, coverage, cockpit and mesh-lab) and exits 75 with the reason under it; coverage on a self-hosted runner builds in a private directory under RUNNER_TEMP and always removes it (case 3345, after run 41976073596 filled lundra)"
+  - "The plan job runs where vars.MJ_PLAN_RUNNER points and ui-checks where vars.MJ_SHARD_RUNNER points, each behind the fork guard and GitHub-hosted while its variable is unset (owner order 2026-12-10), and cases 4242 and 5057 fail when either loses the guard or the hosted default"
   - "The cockpit job serves the executable the build job made (majordomus-bin), the probe says before it builds one and bounds its first request, and the mesh lab waits MESH_LAB_START_WAIT (240 s) for a node and names a late node's container state"
 validation:
   - "majordomus plan validate"
