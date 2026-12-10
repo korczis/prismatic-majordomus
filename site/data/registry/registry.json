@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63",
+    "fingerprint": "8ba8b8ba9c4cb5078d7e8fb2870226662e7f9e6d62329101a6d9573ff8b77f1a",
     "summary": {
-      "total": 4364,
+      "total": 4366,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4126,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4126
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4136
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4184,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1472,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af9c9dc68083b80d67954f82b49b5bfe331d5ad498953ba0108d4fe76a326d3d",
+    "fingerprint": "760d0aad555d711698a167144646113a8b037b9981be7b3f2e0cd3301debb0b7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
+      "issue": 1472,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161083
+        "bytes": 161516
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130848,6 +130848,28 @@
         "bytes": 3209
       },
       {
+        "uri": "majordomus://issue/I5148",
+        "kind": "issue",
+        "identity": "I5148",
+        "title": "fleet.ui-uses-flowbite-pro is held by a merge-blocking gate in every adopter, which fails when nothing could judge, and a negative control proves it refuses a non-Flowbite component",
+        "description": "Fleet pack v5 binds fleet.ui-uses-flowbite-pro to a check. The rule names `majordomus design kit adopt flowbite-pro`, which already writes the project rule, `ui.kit` and the enforcement entries design-kit-on-push and design-kit. It requires the adopter's CI to run `majordomus design kit --check` from the published installer, and a missing executable fails that step rather than skipping it. The design.kit judge gains a finding for an interactive component in published markup that is neither a Flowbite component nor declared under `ui.exempt` with its reason, so that the carousel class of defect is refused. A negative-control fixture holds that finding.",
+        "path": ".ai/repo/project/issues/I5148.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4504
+      },
+      {
+        "uri": "majordomus://issue/I5149",
+        "kind": "issue",
+        "identity": "I5149",
+        "title": "The fleet pack every adopter vendors is versioned and reviewable: its source is a git repository, and the vendored MANIFEST names the commit it came from",
+        "description": "Move the source of the owner's fleet pack from a plain directory into a git repository whose changes are reviewed like any other. `~/.config/majordomus/fleet` becomes a checkout of it, or `fleet.source` names it. lib/fleet.sh stamps the source commit into each adopter's .ai/repo/rules/vendor/fleet/MANIFEST beside the pack version, so an adopter can tell which reviewed revision it carries.",
+        "path": ".ai/repo/project/issues/I5149.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2567
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148409,7 +148431,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1472
     },
     {
       "name": "knowledge",

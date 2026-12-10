@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 20/32 | 6 | 5 | 1 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
+| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 20/34 | 8 | 5 | 1 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
 
 ## Issues
 
@@ -47,6 +47,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4618](https://majordomus.dev/plan/i4618/) | DONE | 0 | — | The executable resolver borrows a same-generation executable another worktree built, before it refuses |
 | [I4627](https://majordomus.dev/plan/i4627/) | DONE | 0 | — | scripts/derive borrows MAJORDOMUS_BIN over a merged crate only when it is of the tree's generation, and otherwise builds its own and says why |
 | [I5050](https://majordomus.dev/plan/i5050/) | ACTIVE | 0 | — | plan done, and every shell caller of the executable, answers through the resolver: the installed release of the tree's generation or a sibling's build |
+| [I5148](https://majordomus.dev/plan/i5148/) | READY | 0 | — | fleet.ui-uses-flowbite-pro is held by a merge-blocking gate in every adopter, which fails when nothing could judge, and a negative control proves it refuses a non-Flowbite component |
+| [I5149](https://majordomus.dev/plan/i5149/) | READY | 0 | — | The fleet pack every adopter vendors is versioned and reviewable: its source is a git repository, and the vendored MANIFEST names the commit it came from |
 
 ## Findings
 
@@ -283,6 +285,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I1980` | shares test/cases with I5148; they may not run concurrently |
+| WARN | `scope_conflict` | `I1980` | shares lib/doctor.sh with I5149; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2654; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2700; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2704; they may not run concurrently |
@@ -549,6 +553,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I1990` | shares test/cases with I5148; they may not run concurrently |
+| WARN | `scope_conflict` | `I1990` | shares docs/CLI.md with I5149; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |
@@ -847,6 +853,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5148; they may not run concurrently |
+| WARN | `scope_conflict` | `I1999` | shares lib with I5149; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4416; they may not run concurrently |
@@ -882,4 +890,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4336` | shares apps/majordomus-cli/src/design/licence.rs with I5148; they may not run concurrently |
+| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I5149; they may not run concurrently |
 | WARN | `scope_conflict` | `I5050` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
+| WARN | `scope_conflict` | `I5050` | shares lib/doctor.sh with I5149; they may not run concurrently |
+| WARN | `scope_conflict` | `I5148` | shares test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh with I5149; they may not run concurrently |
