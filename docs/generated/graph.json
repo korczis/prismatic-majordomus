@@ -92904,6 +92904,93 @@
         }
       },
       {
+        "id": "majordomus://issue/I5148",
+        "kind": "issue",
+        "label": "I5148",
+        "summary": "fleet.ui-uses-flowbite-pro is held by a merge-blocking gate in every adopter, which fails when nothing could judge, and a negative control proves it refuses a non-Flowbite component",
+        "route": "/cockpit/objects/issue/i5148",
+        "source": ".ai/repo/project/issues/I5148.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "design.kit names each counterfeit Flowbite attribute of the 6e73d4e8 fixture by file and line, does not count it as kit use, and passes the f4d9e97f fixture",
+            "The fleet pack's ui-uses-flowbite-pro rule names the gate, and an adopter CI step without the executable exits non-zero",
+            "algoglyph, after `majordomus rules vendor update`, runs the design kit gate in CI and its result is read from the run"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "case 4334 passing with the negative control, and the same case failing with the new finding removed"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "Versioning the fleet pack's source (I5149)",
+            "Judging fidelity to a particular Pro template block by markup similarity"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5148.yaml",
+            "apps/majordomus-cli/src/capability/builtin/design.rs",
+            "apps/majordomus-cli/src/design/",
+            "share/design/kits/flowbite-pro.yaml",
+            "test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh",
+            "test/fixtures/design-kit/",
+            "docs/DESIGN_SYSTEM.md",
+            "site/kit.js",
+            "share/design/kit.css",
+            "share/ui/ui.css",
+            ".ai/repo/rules/vendor/fleet/"
+          ],
+          "serves": [],
+          "slug": "the-fleet-kit-rule-is-enforced",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 4334_the_ui_kit_is_checked_by_one_capability"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5149",
+        "kind": "issue",
+        "label": "I5149",
+        "summary": "The fleet pack every adopter vendors is versioned and reviewable: its source is a git repository, and the vendored MANIFEST names the commit it came from",
+        "route": "/cockpit/objects/issue/i5149",
+        "source": ".ai/repo/project/issues/I5149.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A vendored fleet MANIFEST names the source commit it was copied from",
+            "Vendoring from a pack source with uncommitted changes, or without git, is reported by name"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [],
+          "evidence_required": [
+            "a case that vendors from a committed pack source and from a dirty one, and reads each MANIFEST"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "The content of the rules in the pack (I5148 and later versions)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5149.yaml",
+            "lib/fleet.sh",
+            "lib/doctor.sh",
+            "docs/CLI.md",
+            "test/cases/"
+          ],
+          "serves": [],
+          "slug": "the-fleet-pack-is-versioned-and-reviewable",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167849,6 +167936,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5148",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5148",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5149",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5149",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181290,8 +181397,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4854,
+      "edges": 10985,
       "acyclic": false,
       "truncated": false
     }

@@ -123,7 +123,27 @@ usage:
   # Flowbite's JavaScript API called by name.
   api: '\bnew\s+(Drawer|Dropdown|Modal|Tabs|Collapse|Tooltip|Popover|Accordion|Dial|Carousel|Dismiss|Datepicker)\s*\('
   # A script that reads those attributes itself re-implements Flowbite.
-  reimplemented: '(querySelector(All)?\(\s*["''][^"'']*\[data-(drawer|dropdown|modal|tabs|collapse|tooltip)-|getAttribute\(\s*["'']data-(drawer|dropdown|modal|tabs|collapse|tooltip)-|dataset\.(drawer|dropdown|modal|tabs|collapse|tooltip)[A-Z])'
+  reimplemented: '(querySelector(All)?\(\s*["''][^"'']*\[data-(drawer|dropdown|modal|tabs|collapse|tooltip|popover|accordion|dial|carousel)-|getAttribute\(\s*["'']data-(drawer|dropdown|modal|tabs|collapse|tooltip|popover|accordion|dial|carousel)-|dataset\.(drawer|dropdown|modal|tabs|collapse|tooltip|popover|accordion|dial|carousel)[A-Z])'
+  # The attributes Flowbite defines, per component of `attributes` (I5148). An attribute
+  # in a component's namespace that its list does not name is counterfeit: it reads as the
+  # kit in use and is driven by something else, as algoglyph's bespoke carousel was driven
+  # by data-carousel-step, data-carousel-play and data-carousel-dot. A counterfeit attribute
+  # is a finding of S3 and never counts as usage. Derived from the flowbite package itself:
+  # every data-<component>-* name in lib/esm/components and dist/flowbite.js, and the ones
+  # its plugin.js stylesheet reads (data-tooltip-style).
+  vocabulary_from: flowbite 4.0.2
+  vocabulary:
+    accordion: [data-accordion-icon, data-accordion-target]
+    carousel: [data-carousel-interval, data-carousel-item, data-carousel-next, data-carousel-prev, data-carousel-slide-to]
+    collapse: [data-collapse-toggle]
+    dial: [data-dial-init, data-dial-toggle, data-dial-trigger]
+    dismiss: [data-dismiss-target]
+    drawer: [data-drawer-backdrop, data-drawer-body-scrolling, data-drawer-dismiss, data-drawer-edge, data-drawer-edge-offset, data-drawer-hide, data-drawer-placement, data-drawer-show, data-drawer-target, data-drawer-toggle]
+    dropdown: [data-dropdown-delay, data-dropdown-ignore-click-outside-class, data-dropdown-offset-distance, data-dropdown-offset-skidding, data-dropdown-placement, data-dropdown-toggle, data-dropdown-trigger]
+    modal: [data-modal-backdrop, data-modal-hide, data-modal-placement, data-modal-show, data-modal-target, data-modal-toggle]
+    popover: [data-popover-offset, data-popover-placement, data-popover-target, data-popover-trigger]
+    tabs: [data-tabs-active-classes, data-tabs-inactive-classes, data-tabs-target, data-tabs-toggle]
+    tooltip: [data-tooltip-placement, data-tooltip-style, data-tooltip-target, data-tooltip-trigger]
 
 # The licence. Flowbite Pro is licensed, so the profile declares its licensed markers: what
 # in a tree is the licensed distribution itself (a directory or a manifest named after a
