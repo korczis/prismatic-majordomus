@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "352103af93f6dd28f2f809e32c9ce716a8124d95c1c96c6ae882fa4292fe4a63",
+    "fingerprint": "3b1af258208405f1ef75fa9bd878a533cf1b87c6fb799b2393d4504810830997",
     "summary": {
-      "total": 4364,
+      "total": 4365,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4125,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4125
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4135
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4183,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1471,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af9c9dc68083b80d67954f82b49b5bfe331d5ad498953ba0108d4fe76a326d3d",
+    "fingerprint": "5ef4504332848791b07efb245414fd9a6109c339472a9458b0ca9bfe494af719",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
+      "issue": 1471,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161083
+        "bytes": 161091
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118877,7 +118877,7 @@
         "path": ".ai/repo/project/issues/I2660.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2810
+        "bytes": 3315
       },
       {
         "uri": "majordomus://issue/I2661",
@@ -130846,6 +130846,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3209
+      },
+      {
+        "uri": "majordomus://issue/I5145",
+        "kind": "issue",
+        "identity": "I5145",
+        "title": "A pull request's run cancelled while it carries no ci:yielded label is re-requested too, so no green-able head sits red with nothing to resume it",
+        "description": "Make `scripts/ci/release-path resume` re-request the newest validate run of every open, non-draft pull request when that run is cancelled at its unchanged head and the cancel was not a newer commit or a hold. Today only the `ci:yielded` label decides what is resumed. A run that is cancelled after its label was taken away (a resume removes the label, starts a second attempt, and the second attempt is cancelled again) carries no label, and nothing ever runs it again. Also make `yield` and `preempt` refuse to cancel a run they could not label, instead of warning and cancelling.",
+        "path": ".ai/repo/project/issues/I5145.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3972
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -148409,7 +148420,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1471
     },
     {
       "name": "knowledge",

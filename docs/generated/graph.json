@@ -42649,7 +42649,7 @@
             ".ai/repo/project/issues/I2660.yaml"
           ],
           "slug": "pages-is-published-by-our-own-job",
-          "updated_at": "2026-10-13",
+          "updated_at": "2026-12-10",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/pages verify --smoke",
@@ -92782,6 +92782,49 @@
             "test/mesh-lab/run",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5145",
+        "kind": "issue",
+        "label": "I5145",
+        "summary": "A pull request's run cancelled while it carries no ci:yielded label is re-requested too, so no green-able head sits red with nothing to resume it",
+        "route": "/cockpit/objects/issue/i5145",
+        "source": ".ai/repo/project/issues/I5145.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A case gives resume a pull request whose newest validate run is cancelled at its head and carries no ci:yielded label, and sees that run re-requested; the case fails with the change reverted",
+            "A case gives resume a cancelled run whose pull request has moved to a newer head, or carries the hold label, and sees nothing re-requested",
+            "A case makes the label call fail and sees yield and preempt leave the run running and name the refusal"
+          ],
+          "created_at": "2026-12-10",
+          "depends_on": [
+            "I5052"
+          ],
+          "evidence_required": [
+            "the cases above, each failing with the change reverted"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Who cancelled the second attempts on 2026-12-10: the logs had expired, and the fix does not depend on it",
+            "The hosted-runner starvation itself (I2660 publishes the site without GitHub's second workflow)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5145.yaml",
+            "scripts/ci/release-path",
+            ".ai/repo/ci/release-path.yaml",
+            "test/cases",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "a-cancelled-run-without-its-label-is-resumed",
+          "updated_at": "2026-12-10",
+          "validation": [
+            "bin/majordomus plan validate"
           ]
         }
       },
@@ -167656,6 +167699,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5145",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5145",
+        "target": "majordomus://issue/I5052",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5145",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181097,8 +181155,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4849,
-      "edges": 10966,
+      "nodes": 4850,
+      "edges": 10969,
       "acyclic": false,
       "truncated": false
     }

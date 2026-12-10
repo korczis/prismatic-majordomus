@@ -1,0 +1,33 @@
+id: I5145
+milestone: ci-critical-path
+title: "A pull request's run cancelled while it carries no ci:yielded label is re-requested too, so no green-able head sits red with nothing to resume it"
+slug: a-cancelled-run-without-its-label-is-resumed
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Make `scripts/ci/release-path resume` re-request the newest validate run of every open, non-draft pull request when that run is cancelled at its unchanged head and the cancel was not a newer commit or a hold. Today only the `ci:yielded` label decides what is resumed. A run that is cancelled after its label was taken away (a resume removes the label, starts a second attempt, and the second attempt is cancelled again) carries no label, and nothing ever runs it again. Also make `yield` and `preempt` refuse to cancel a run they could not label, instead of warning and cancelling."
+why: "Night of 2026-12-09/10. Pull requests #3579 (run 48442348379), #3581 (48445947219) and #3584 (48454565503) each yielded once. Each was labelled ci:yielded and resumed by its label (#3579: labelled 00:53:06Z, label removed 01:19:48Z, attempt 2 started 01:19:59Z). Each then had its second attempt cancelled, at 01:40Z, 02:00Z and 06:20Z, and the label never came back. A fourth case came while this issue was being written: #3588's run 48462068585 passed its own release-path step at 03:08Z, waited five hours for runners, and was cancelled at 08:10:18Z with no label ever added. At 09:02Z the Pages run's resume re-requested every labelled pull request (#3578, #3591, #3427, #3593) and left the others red. Nobody would have rerun them. The failure on their heads is only cancelled jobs and the ci step that reports them; no test failed. The run logs had expired by 09:40Z, so the actor of the second cancels is not identified. The gap does not depend on it: `resume` keys on the label alone, and `label_pr` only warns when it cannot label (\"could not be labelled ... so nothing will re-request run\") before the cancel goes ahead."
+current_state: "scripts/ci/release-path: `yield` labels the pull request and cancels its own run. `preempt` labels and cancels running pull-request runs, force-cancelling after the wait. `resume` re-requests the newest validate run of each pull request labelled ci:yielded when that run is the cancelled one, and removes the label. A failed label call is a warning, and the cancel proceeds. Session bc51a175 reran the three runs by hand once master's validate was green."
+desired_state: "No cancelled pull-request run whose head is unchanged waits for a person. `resume` finds such runs from the runs themselves (newest validate run per open pull request, conclusion cancelled, head equal to the pull request's head, no hold label) and re-requests them, and the label is informative only. `yield` and `preempt` do not cancel a run they could not label; they say so in the job summary."
+scope:
+  - ".ai/repo/project/issues/I5145.yaml"
+  - "scripts/ci/release-path"
+  - ".ai/repo/ci/release-path.yaml"
+  - "test/cases"
+  - "docs/CI.md"
+non_scope:
+  - "Who cancelled the second attempts on 2026-12-10: the logs had expired, and the fix does not depend on it"
+  - "The hosted-runner starvation itself (I2660 publishes the site without GitHub's second workflow)"
+depends_on:
+  - I5052
+acceptance_criteria:
+  - "A case gives resume a pull request whose newest validate run is cancelled at its head and carries no ci:yielded label, and sees that run re-requested; the case fails with the change reverted"
+  - "A case gives resume a cancelled run whose pull request has moved to a newer head, or carries the hold label, and sees nothing re-requested"
+  - "A case makes the label call fail and sees yield and preempt leave the run running and name the refusal"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+serves: []
+created_at: 2026-12-10
+updated_at: 2026-12-10
