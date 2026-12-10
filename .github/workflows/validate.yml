@@ -303,7 +303,11 @@ jobs:
   build:
     needs: plan
     timeout-minutes: 45
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: mesh-lab runs this executable inside test/mesh-lab/Dockerfile's
+    # ubuntu:24.04 (glibc 2.39). Built on ubuntu-latest = 26.04 it links GLIBC_2.43 and every lab
+    # node fails to start ("version `GLIBC_2.43' not found"). The jobs on newer images still run
+    # it: glibc is backward compatible, not forward.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - id: rust
