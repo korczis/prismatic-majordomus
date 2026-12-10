@@ -255,10 +255,17 @@ else fail process_crash_recovery "b did not reconnect"; fi
 wait_for 30 "converged after crash" bash -c "$(declare -f api digest_of same_digest); P=$P; same_digest a b c" >/dev/null \
   || fail process_crash_recovery "the state did not converge after the restart"
 
-# 9. The command line inside a node verifies the same cooperation.
-if docker exec -w /work/repo "$P-a" majordomus mesh verify --format json | jq -e '.ok == true and (.peers | length == 2)' >/dev/null; then
-  pass cli_verify "majordomus mesh verify on a: ok, 2 peers verified live"
-else fail cli_verify "mesh verify on a did not pass"; fi
+# 9. The command line inside a node verifies the same cooperation. It runs right after b's
+# restart, so it waits like every scenario after a disruption: a verify read in the second
+# b reconnected can see a heartbeat or a journal mark that has not settled yet (red on #3496
+# and #3489, 2026-12-05). A verify that never passes prints the checks that failed.
+verify_a() { docker exec -w /work/repo "$P-a" majordomus mesh verify --format json; }
+if ms="$(wait_for 30 "a verifies" bash -c "$(declare -f verify_a); P=$P; verify_a | jq -e '.ok == true and (.peers | length == 2)'")"; then
+  pass cli_verify "majordomus mesh verify on a: ok, 2 peers verified live ${ms}ms after the convergence"
+else
+  verify_a | jq -c '{ok, peers: (.peers | length), failed: [.checks[] | select(.ok == false)]}' >&2 || true
+  fail cli_verify "mesh verify on a did not pass"
+fi
 
 write_evidence passed
 printf 'mesh-lab: every scenario passed; evidence at %s\n' "${LAB#$ROOT/}/evidence.json"
