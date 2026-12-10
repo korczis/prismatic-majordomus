@@ -574,13 +574,19 @@ mod tests {
 
         // on this machine the page names the channel, and the router admits the upgrade
         for local in [None, Some("127.0.0.1"), Some("::1")] {
-            assert!(page(local).contains(&named), "{local:?}: the channel is not named");
+            assert!(
+                page(local).contains(&named),
+                "{local:?}: the channel is not named"
+            );
         }
         // from another host (a hosted deployment's router, a tailnet peer) it names none, so
         // the script opens no socket the router would refuse
         for remote in ["10.0.0.2", "100.92.246.32", "::ffff:192.168.1.7"] {
             let body = page(Some(remote));
-            assert!(!body.contains("data-events"), "{remote}: the channel is named: {body}");
+            assert!(
+                !body.contains("data-events"),
+                "{remote}: the channel is named: {body}"
+            );
             // the rest of the page is the same page: its socket library is still there
             assert!(body.contains("data-socket-lib=\""), "{remote}: {body}");
         }
