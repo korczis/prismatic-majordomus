@@ -20593,6 +20593,20 @@
                 "defaults": [
                   "false"
                 ]
+              },
+              {
+                "name": "pressure",
+                "long": "pressure",
+                "positional": false,
+                "help": "Also measure this machine's pressure (load per core, swap, memory) against the limits the offload declaration gives, or the defaults when it gives none; exits non-zero while the machine is over one, naming each (I5134)",
+                "value_name": "PRESSURE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
               }
             ],
             "examples": [

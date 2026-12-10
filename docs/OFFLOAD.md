@@ -38,6 +38,7 @@ majordomus offload stop <tag> --host lundra --grace 30   # on a named host, 30 s
 | 11 | the derive deleted a tracked file; nothing was applied, and the snapshot is named for applying by hand |
 | 12 | no declared host can take it, the host could not be used, or the result did not apply |
 | 14 | the run was stopped with `offload stop`; its worktree is kept on the host |
+| 15 | the host went over its pressure limits after it was chosen: before the derive started, or for `sustained` looks in a row while it ran, so the derive yielded; its worktree is kept on the host |
 | 75 | the queue's declared wait ran out; the ticket is withdrawn |
 
 | exit | `offload stop` |
@@ -47,7 +48,8 @@ majordomus offload stop <tag> --host lundra --grace 30   # on a named host, 30 s
 | 12 | the host holds no record of the run, cannot be reached, the record names no process group, or the group is not the run's any more |
 | 13 | the record names another session, or none, and `--force` was not given; nothing was signalled |
 
-`offload probe` exits 12 when no host is eligible. `offload hosts` exits 0 even when nothing
+`offload probe` exits 12 when no host is eligible, and then names every host and the limit it
+is at. `offload hosts` exits 0 even when nothing
 is declared: an empty declaration is an answer.
 
 ## The declaration
@@ -62,8 +64,13 @@ address.
 
 | field | holds | default |
 |---|---|---|
-| `hosts[]` | `id`, `address` (`user@host`), optional `identity_file`, `min_free_gib`, `description`; the order breaks ties | — (one is required) |
-| `min_free_gib` | GiB that must be free under a host's home for it to be chosen | 10 |
+| `hosts[]` | `id`, `address` (`user@host`), optional `identity_file`, `min_free_gib`, `pressure` (its own load, swap, memory and job-age limits), `description`; the order breaks ties | — (one is required) |
+| `min_free_gib` | GiB that must be free under a host's home for it to be chosen (this repository declares 35, the owner's floor) | 10 |
+| `pressure.max_load_per_core` | the 1-minute load per core above which a host takes no new derive | 3.0 |
+| `pressure.max_swap_used_pct` | the share of swap in use, percent, above which it takes none | 80 |
+| `pressure.min_mem_available_mib` | the memory available, MiB, below which it takes none | 512 |
+| `pressure.max_job_minutes` | how long a derive may hold its lock before the host is called stalled | 120 |
+| `pressure.watch_seconds`, `pressure.sustained` | how often a running derive's host is looked at, and how many breaching looks in a row make it yield | 60, 3 |
 | `base` | the ref the bundle is cut against | `origin/master` |
 | `queue.directory`, `queue.lock` | the ticket directory and the lock, absolute on the host | `/tmp/offload-queue`, `/tmp/offload-derive.lock` |
 | `queue.poll_seconds`, `queue.wait_max_seconds` | between looks, and in all | 5, 14400 |
@@ -83,10 +90,40 @@ queue. A host is skipped, and the probe says why, when it:
 
 - does not answer, or answers something the queue does not read, such as a login banner;
 - has less free space than its minimum;
-- reports no free-space figure, because unknown is never enough.
+- reports no free-space figure, because unknown is never enough;
+- is over one of its pressure limits (I5134, ADR 0253): its load per core, its swap in use,
+  its memory available, or a derive holding its lock past `max_job_minutes`. The probe calls
+  it `pressured` and names each limit with its figure.
 
 Of the hosts left, the derive takes the one with the fewest derives running or waiting:
-every live ticket, plus one when the lock is held. A tie goes to the host declared first.
+every live ticket, plus one when the lock is held. Then it takes the one with the lowest load
+per core, and a tie goes to the host declared first. When no host is left, the refusal names
+every host and the limit it is at. A host named with `--host` is measured as well and refused
+when it is pressured.
+
+## Pressure: admission, the last look and the watch
+
+One shell probe, sent in the same round trip as the free-space and queue observation,
+prints a host's cores, its 1-minute load, its memory available, its swap and the age of its
+derive lock. On Linux it reads `/proc`, and on macOS `sysctl` and `vm_stat`. A figure a host
+cannot give is left out, and a missing figure is never a breach. One judge
+(`offload::pressure`) reads these figures three times:
+
+1. **At admission**, when the host is chosen, as above.
+2. **At the last look**, after the queue wait, before the derive starts: a host that went
+   over a limit while this derive waited does not start it (exit 15).
+3. **Throughout the watch**, every `watch_seconds` while the derive runs. Once the host has
+   been over a limit for `sustained` looks in a row, the derive yields: it is stopped through
+   the `offload stop` path under the session name `pressure-guard`, and the offload exits 15
+   naming the limit. A calm look resets the count, so a passing spike never stops a derive.
+
+The watch exists because a check made only at admission does not guard a run: on
+2026-12-10 a test that passed the disk floor when it started ran on while the disk fell from
+34 to 25 GiB. Nothing here signals a process the offload did not start. `majordomus mesh
+doctor --pressure` measures this machine against the same limits, and `offload probe --format
+json` carries each host's `pressure` and `breaches` for the monitor. The incident is
+[`lundra-saturated-2026-12-10`](../.ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md),
+and the rule is `project.a-pressured-host-takes-no-new-work`.
 
 ## The queue
 
@@ -247,7 +284,10 @@ exits 2 when the command starts a build on a declared host, with the rule
 | file | proves |
 |---|---|
 | `apps/majordomus-cli/src/offload/queue.rs` (unit) | the decision over observations: order, dead tickets, a dead lock reclaimed, an uncheckable lock waited for, a lost ticket, an unreadable answer refused |
-| `apps/majordomus-cli/src/offload/host.rs` (unit) | host choice: least loaded, ties by declaration order, unreachable, under its minimum, unknown space, a host's own minimum |
+| `apps/majordomus-cli/src/offload/host.rs` (unit) | host choice: least loaded, ties by declaration order, unreachable, under its minimum, unknown space, a host's own minimum, a pressured host skipped naming each limit, a stalled lock, load per core between equally queued hosts, a host's own pressure limits |
+| `apps/majordomus-cli/src/offload/pressure.rs` (unit) | the judge and the probe: each limit with its figure, a missing figure never a breach, overrides, every probe line read on this machine and from a stand-in `/proc`, a reading that passes at admission and fails later yielding only when sustained |
+| `test/cases/5077_a_pressured_host_takes_no_new_work.sh` | `offload probe` against a fake saturated host refuses it naming load per core and swap, a calm host takes the work, and with the limits lifted the case's own check fails (negative control) |
+| `test/cases/5078_mesh_doctor_reports_a_machine_over_its_limits.sh` | `mesh doctor --pressure` passes a calm machine, fails a saturated one naming each limit, and judges the declared limits |
 | `apps/majordomus-cli/src/offload/declaration.rs` (unit) | the declaration: defaults, unknown keys refused, addresses and paths validated |
 | `apps/majordomus-cli/src/offload/owner.rs` (unit) | the owner: an inherited owner wins, the address and the task name it, bad values are dropped, the board peer is the row with this worker's address, the run record's fields |
 | `apps/majordomus-cli/src/offload/stop.rs` (unit) | the stop: only the owner without `--force`, every refusal before a signal, a leftover record removed, a live run's group stopped with its grandchild |
@@ -272,7 +312,13 @@ these behaviours:
   refused;
 - a concurrent build into the shared directory does not replace the derive's executable;
 - a derive runs for its owner and leaves no run record, and a running derive is stopped by
-  its owner and only by it.
+  its owner and only by it;
+- a pressured host takes no new work, and with every host pressured the refusal names each
+  host and its limit, `--host` included;
+- a derive whose host goes over its limits while it runs yields with exit 15.
+
+A host's `/proc` in these tests is a directory the test writes (`MAJORDOMUS_PROC`), so a
+host's pressure is the test's and never the pressure of the machine that runs the suite.
 
 Each of these mutations fails a test: a lock taken regardless of position, dead tickets kept,
 `CARGO_TARGET_DIR` pointed at the shared directory, and `CARGO_BUILD_BUILD_DIR` left to the

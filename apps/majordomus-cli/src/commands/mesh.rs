@@ -329,17 +329,13 @@ fn doctor(args: MeshDoctorArgs) -> Result<u8> {
 
 /// [`doctor`] once the server that answers, if any, is known.
 fn doctor_through(serving: Option<Serving>, args: MeshDoctorArgs) -> Result<u8> {
-    let build_host = args.build_host;
+    let (build_host, pressure) = (args.build_host, args.pressure);
     match serving {
         Some(serving) => ask_at(
             &serving.url,
             &args.query,
             "GET",
-            if build_host {
-                "/api/v1/mesh/doctor?build_host=true"
-            } else {
-                "/api/v1/mesh/doctor"
-            },
+            &doctor_path(build_host, pressure),
             None,
             render_doctor,
             not_ok,
@@ -347,10 +343,26 @@ fn doctor_through(serving: Option<Serving>, args: MeshDoctorArgs) -> Result<u8> 
         None => in_process(
             args.query,
             &["mesh", "doctor"],
-            json!({ "build_host": build_host }),
+            json!({ "build_host": build_host, "pressure": pressure }),
             render_doctor,
             not_ok,
         ),
+    }
+}
+
+/// The doctor's HTTP path with the observations asked for.
+fn doctor_path(build_host: bool, pressure: bool) -> String {
+    let asked: Vec<&str> = [
+        build_host.then_some("build_host=true"),
+        pressure.then_some("pressure=true"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    if asked.is_empty() {
+        "/api/v1/mesh/doctor".into()
+    } else {
+        format!("/api/v1/mesh/doctor?{}", asked.join("&"))
     }
 }
 
@@ -1653,6 +1665,23 @@ fn map(e: CapabilityError) -> Error {
 mod tests {
     use super::*;
 
+    #[test]
+    fn the_doctor_path_asks_for_each_observation_named() {
+        assert_eq!(doctor_path(false, false), "/api/v1/mesh/doctor");
+        assert_eq!(
+            doctor_path(true, false),
+            "/api/v1/mesh/doctor?build_host=true"
+        );
+        assert_eq!(
+            doctor_path(false, true),
+            "/api/v1/mesh/doctor?pressure=true"
+        );
+        assert_eq!(
+            doctor_path(true, true),
+            "/api/v1/mesh/doctor?build_host=true&pressure=true"
+        );
+    }
+
     /// `mesh events` asks for what its flags say and nothing else: no flag is the bare
     /// route, and `--beats` asks for the session beats the journal hides by default (I3990).
     #[test]
@@ -1812,7 +1841,8 @@ mod tests {
         let args = query(Some(plain.path().to_path_buf()), OutputFormat::Json);
         assert!(doctor(MeshDoctorArgs {
             query: args,
-            build_host: false
+            build_host: false,
+            pressure: false
         })
         .is_err());
     }
@@ -1862,6 +1892,7 @@ mod tests {
             MeshDoctorArgs {
                 query: query(None, OutputFormat::Json),
                 build_host: false,
+                pressure: false,
             },
         )
         .expect_err("nothing answers");
@@ -1874,6 +1905,7 @@ mod tests {
             MeshDoctorArgs {
                 query: query(None, OutputFormat::Json),
                 build_host: true,
+                pressure: false,
             },
         )
         .expect_err("nothing answers");

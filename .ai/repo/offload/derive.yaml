@@ -6,9 +6,12 @@
 # turn in the host's FIFO queue, derives in a build directory of its own and stages what the
 # derive changed; nothing is committed or pushed.
 #
-# A host is chosen when it answers and has at least `min_free_gib` free under its home: of
-# those, the one with the fewest derives running or waiting, a tie going to the host listed
-# first. The queue's paths are the ones ~/dev/.derive-offload-v2.sh used, so waiters of both
+# A host is chosen when it answers, has at least `min_free_gib` free under its home and is
+# under every `pressure` limit (I5134, ADR 0253): of those, the one with the fewest derives
+# running or waiting, then the lowest load per core, a tie going to the host listed first.
+# The host is looked at again after the wait, before the derive starts, and every
+# `watch_seconds` while it runs; a derive whose host stays over a limit for `sustained`
+# looks in a row yields (exit 15) instead of running on. The queue's paths are the ones ~/dev/.derive-offload-v2.sh used, so waiters of both
 # kinds see each other while sessions move over.
 #
 # The addresses are tailnet addresses (docs/MESH.md lists the machines). Nothing secret
@@ -18,7 +21,17 @@ kind: derive-offload
 id: derive
 description: The cluster machines that derive a branch for a session, and the limits each must meet.
 base: origin/master
-min_free_gib: 10
+# The owner's floor for a build or a derive (2026-11-26): 35 GiB free.
+min_free_gib: 35
+# lundra, 2026-12-10: load 40-50 on 8 cores, swap 14-15.5 of 17-18 GB, 14 processes blocked
+# on IO, a 63-minute vitest, and a derive sent there anyway. These limits refuse that host.
+pressure:
+  max_load_per_core: 3.0
+  max_swap_used_pct: 80
+  min_mem_available_mib: 512
+  max_job_minutes: 120
+  watch_seconds: 60
+  sustained: 3
 queue:
   directory: /tmp/offload-queue
   lock: /tmp/offload-derive.lock

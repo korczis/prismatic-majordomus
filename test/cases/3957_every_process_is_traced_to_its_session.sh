@@ -208,11 +208,16 @@ hosts:
     address: u@h0
 YAML
 CASE_CLUSTER="$O"; export CASE_CLUSTER
+# the host's /proc is a calm stand-in, so its pressure (I5134) is never this machine's
+mkdir -p "$O/proc"
+echo '0.50 0.50 0.50 1/100 1' > "$O/proc/loadavg"
+printf 'processor\t: 0\nprocessor\t: 1\n' > "$O/proc/cpuinfo"
+printf 'MemAvailable: 8388608 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n' > "$O/proc/meminfo"
 # offload <session> <provider pid> <subcommand and its arguments>: as that session would
 offload() {
   sid=$1; spid=$2; shift 2
   (cd "$O/session" && bare env CLAUDECODE=1 CLAUDE_CODE_SESSION_ID="$sid" CLAUDE_PID="$spid" \
-    CLAUDE_CODE_MESSAGING_TOKEN="$TOKEN" MAJORDOMUS_OFFLOAD_SSH="$O/bin/ssh" \
+    CLAUDE_CODE_MESSAGING_TOKEN="$TOKEN" MAJORDOMUS_OFFLOAD_SSH="$O/bin/ssh" MAJORDOMUS_PROC="$O/proc" \
     CASE_RUN="${CASE_RUN:-}" CASE_HOLD="${CASE_HOLD:-}" \
     "$RB" offload --declaration "$O/derive.yaml" "$@")
 }

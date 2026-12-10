@@ -24060,6 +24060,20 @@
           "required": false,
           "takes_value": false,
           "value_name": "BUILD_HOST"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Also measure this machine's pressure (load per core, swap, memory) against the limits the offload declaration gives, or the defaults when it gives none; exits non-zero while the machine is over one, naming each (I5134)",
+          "long": "pressure",
+          "name": "pressure",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "PRESSURE"
         }
       ],
       "children": [],
@@ -43415,7 +43429,7 @@
     }
   ],
   "counts": {
-    "arguments": 1888,
+    "arguments": 1889,
     "commands": 272,
     "examples": 270,
     "runnable": 236

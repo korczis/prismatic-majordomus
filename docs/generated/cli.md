@@ -4640,6 +4640,7 @@ majordomus mesh doctor [OPTIONS]
 | `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
 | `--format` | `text` \| `json` | `text` | `text` for a person, `json` for a machine; both render the same answer — `text`: Lines for a person; `json`: One JSON document, deterministic |
 | `--build-host` | flag | — | Also observe this build host's own guard: disk-guard.timer and build-host-observe.timer active, the ballast present, its state fresh, every declared critical-service drop-in present and every declared tenant at or under its bound. Exits non-zero while any of it is not so, naming each |
+| `--pressure` | flag | — | Also measure this machine's pressure (load per core, swap, memory) against the limits the offload declaration gives, or the defaults when it gives none; exits non-zero while the machine is over one, naming each (I5134) |
 
 Examples:
 

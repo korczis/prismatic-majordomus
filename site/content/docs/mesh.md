@@ -1412,6 +1412,36 @@ verdict on demand; `mesh build-cache provision --apply` installs and enables the
 Rendering disk-guard's own homes and the runner units' drop-ins from the policy, and refusing a
 CI job on a host whose latest observation is stale, are separate (I4352, I4359).
 
+The guard is installed today only by `mesh build-cache provision --apply`, which also starts
+lundra-2. The owner keeps lundra-2 down, so the guard was never applied on lundra. ADR 0253
+decides that installing the guard must not start another runner; a guard-only apply is a
+follow-up.
+
+## A pressured machine takes no new work
+
+A machine's disk is only one of its limits. On 2026-12-10 lundra ran at load 40-50 on 8
+cores with swap at 14-15.5 of 17-18 GB, and an offloaded derive was still sent there,
+because the offload judged only free space and queue length
+([`lundra-saturated-2026-12-10`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/knowledge/curated/lundra-saturated-2026-12-10.md)).
+Since I5134 (ADR 0253, rule `project.a-pressured-host-takes-no-new-work`), every machine
+that takes work is judged against declared pressure limits: load per core, swap used, memory
+available, and the age of a job holding its lock. The limits are the `pressure:` block of
+`.ai/repo/offload/derive.yaml`, and a host may override them.
+
+- `majordomus offload` refuses a pressured host at admission, looks again before the derive
+  starts, and watches the host while the derive runs. A derive whose host stays over a limit
+  yields (exit 15). [OFFLOAD.md](@/docs/offload.md#pressure-admission-the-last-look-and-the-watch)
+  has the details.
+- `majordomus mesh doctor --pressure` measures this machine against the same limits. It fails
+  while the machine is over one, naming each limit with its figure, and says to stop only
+  your own work.
+- `majordomus offload probe --format json` carries each host's `pressure` (cores, load,
+  memory, swap, lock age) and `breaches`. The mesh monitor's machines panel reads that field
+  to flag a pressured machine.
+
+Nothing here kills a process it did not start: a pressured machine is reported and given no
+new work.
+
 ## Operating it
 
 ```sh

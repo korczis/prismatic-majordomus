@@ -22,6 +22,8 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
+use super::pressure::Pressure;
+
 use super::remote::Remote;
 
 /// One waiter's ticket as the host reported it.
@@ -55,11 +57,14 @@ impl LockState {
     }
 }
 
-/// One look at a host: its free space, its lock and its queue.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+/// One look at a host: its free space, its pressure, its lock and its queue.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Observation {
     /// KiB free under the host's home directory, when `df` answered.
     pub free_kib: Option<u64>,
+    /// Cores, load, memory, swap and the lock's age, as [`super::pressure::PROBE`] printed
+    /// them (I5134).
+    pub pressure: Pressure,
     /// The lock.
     pub lock: LockState,
     /// The tickets, oldest first (sorted by name, which is how v2 sorts them).
@@ -86,6 +91,7 @@ impl Observation {
                     name: name.to_string(),
                     alive: *state == "alive",
                 }),
+                [key, value] if o.pressure.take(key, value) => {}
                 _ => {
                     return Err(format!(
                         "the host printed a line the queue does not write: {line:?}"
@@ -204,6 +210,12 @@ if [ -d "$q" ]; then
   done
 fi"#;
 
+/// [`OBSERVE`] followed by the pressure probe, which reads the lock directory as its one
+/// argument: one round trip measures the queue and the host's pressure together.
+pub fn observe_script() -> String {
+    format!("{OBSERVE}\nset -- \"$l\"\n{}", super::pressure::PROBE)
+}
+
 /// Write a ticket. Arguments: the queue directory, the ticket's name.
 const ENQUEUE: &str = r#"mkdir -p "$1" && : > "$1/$2""#;
 
@@ -274,7 +286,7 @@ impl Queue<'_> {
     pub fn observe(&self) -> Result<Observation, QueueError> {
         let out = self
             .remote
-            .run(OBSERVE, &[self.directory, self.lock], None)
+            .run(&observe_script(), &[self.directory, self.lock], None)
             .map_err(|e| host_err(&format!("{} could not be asked", self.remote.label), e))?;
         if !out.ok() {
             return Err(QueueError::Host(format!(

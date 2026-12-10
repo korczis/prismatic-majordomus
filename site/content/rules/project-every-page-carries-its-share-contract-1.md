@@ -1,7 +1,7 @@
 +++
 title = "Every page the build publishes is classified, and every content page carries the full share contract in its head"
 description = "Every page the build publishes is classified, and every content page carries the full share contract in its head"
-weight = 112
+weight = 113
 [extra]
 kind = "rule"
 slug = "project-every-page-carries-its-share-contract-1"

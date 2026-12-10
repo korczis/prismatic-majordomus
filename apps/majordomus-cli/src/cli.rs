@@ -1393,6 +1393,11 @@ pub struct MeshDoctorArgs {
     /// declared critical-service drop-in present and every declared tenant at or under its
     /// bound. Exits non-zero while any of it is not so, naming each.
     pub build_host: bool,
+    #[arg(long)]
+    /// Also measure this machine's pressure (load per core, swap, memory) against the
+    /// limits the offload declaration gives, or the defaults when it gives none; exits
+    /// non-zero while the machine is over one, naming each (I5134).
+    pub pressure: bool,
 }
 
 #[derive(Debug, Subcommand)]
