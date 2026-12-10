@@ -21,7 +21,6 @@
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "jq not installed"
 command -v curl >/dev/null 2>&1 || skip "curl not installed"
-command -v perl >/dev/null 2>&1 || skip "perl not installed"
 RB="$(rust_bin)" || rust_bin_exit $?
 [ -x "$RB" ] || { echo "    the build produced no executable at $RB"; exit 1; }
 MAJORDOMUS_SHARE="$ROOT/share"; export MAJORDOMUS_SHARE
@@ -31,9 +30,9 @@ trap 'serve_down; rm -rf "$W"' EXIT
 fail=0
 note() { printf '    %s\n' "$1"; fail=1; }
 commit() { git add -A >/dev/null && git commit -qm "$1" >/dev/null; }
-# the widest line of a file, in characters: perl decodes UTF-8 where mawk would count bytes,
-# and the report's box characters and an em dash in a reason are one column each
-widest() { perl -CSD -ne 'chomp; $w = length if length > $w; END { print $w + 0 }' "$1"; }
+# the widest line of a file, in characters: jq counts code points where mawk would count
+# bytes, and the report's box characters and an em dash in a reason are one column each
+widest() { jq -R 'length' "$1" | LC_ALL=C sort -n | tail -n 1; }
 draw() { "$RB" proceed report "$@"; }
 
 "$MJ" init >/dev/null; "$MJ" update >/dev/null

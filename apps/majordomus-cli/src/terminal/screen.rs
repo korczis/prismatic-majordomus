@@ -6,6 +6,19 @@
 //! so that it is held by tests without a terminal and without a signal. What a signal does is
 //! [`Interrupts`]: its handler records the request and nothing else, which is all a handler
 //! may do, and the loop reads it between ticks.
+//!
+//! ```
+//! use std::time::Duration;
+//! use majordomus_cli::terminal::{screen, Size};
+//! let interrupts = screen::Interrupts::install();
+//! let mut out = Vec::new();
+//! // stopped at once: one frame, and the screen is left as it was found
+//! let frames = screen::watch(&mut out, Duration::from_secs(30), Duration::from_millis(1),
+//!     &|| true, &mut || Size { width: 80, height: 24 }, &mut |_| Ok("frame".into())).unwrap();
+//! drop(interrupts);
+//! assert_eq!(frames, 1);
+//! assert!(String::from_utf8(out).unwrap().ends_with(screen::LEAVE));
+//! ```
 
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -25,6 +38,12 @@ static STOP: AtomicBool = AtomicBool::new(false);
 
 /// The handlers of `SIGINT`, `SIGTERM` and `SIGHUP` for as long as a watch runs; the ones
 /// they replaced are put back when it is dropped.
+///
+/// ```
+/// let interrupts = majordomus_cli::terminal::screen::Interrupts::install();
+/// assert!(!interrupts.requested());
+/// drop(interrupts); // the previous handlers are back
+/// ```
 #[derive(Debug)]
 pub struct Interrupts {
     previous: Vec<(libc::c_int, libc::sighandler_t)>,

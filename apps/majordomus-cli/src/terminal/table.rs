@@ -24,7 +24,16 @@
 
 use crate::environment::text::{sanitise, truncate_with, width};
 
-/// How a column's values sit in their cells.
+/// How a column's values sit in their cells: a number reads against the right edge so that
+/// its digits line up, everything else against the left.
+///
+/// ```
+/// use majordomus_cli::terminal::table::{Align, Column, Table};
+/// let mut t = Table::new(vec![Column::new("N").min(3).right(), Column::new("X")]).headless();
+/// t.push(vec!["12".into(), "x".into()]);
+/// assert_eq!(t.columns[0].align, Align::Right);
+/// assert_eq!(t.lines(None, "…"), [" 12 x"]);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Align {
     /// Against the left edge.
@@ -33,7 +42,15 @@ pub enum Align {
     Right,
 }
 
-/// One column: its header and how it may be sized.
+/// One column: its header, the width it keeps while the budget allows, the width it may be
+/// squeezed to, and when it gives way relative to the others.
+///
+/// ```
+/// use majordomus_cli::terminal::table::Column;
+/// // the identifier keeps the old fixed six columns, then gives way after the title
+/// let id = Column::new("ID").min(6).yielding().floor(6);
+/// assert_eq!((id.min, id.floor, id.shrink), (6, 6, 1));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Column {
     /// The header.
@@ -88,7 +105,7 @@ impl Column {
         self
     }
 
-    /// Right-aligned.
+    /// Right-aligned, padded on the left: for counts, whose digits then line up.
     ///
     /// ```
     /// use majordomus_cli::terminal::table::{Column, Table};
@@ -124,7 +141,19 @@ impl Column {
     }
 }
 
-/// A table: its columns, its rows and the gap between columns.
+/// A table: its columns, its rows and the gap between columns. Each column is as wide as its
+/// widest value (and its `min`); given a budget, the columns give way in their shrink order
+/// down to their floors, and a line that is still too wide is cut, so no line is wider.
+///
+/// ```
+/// use majordomus_cli::terminal::table::{Column, Table};
+/// let mut t = Table::new(vec![Column::new("ID").min(6), Column::new("TITLE").flex()]);
+/// t.push(vec!["a-long-milestone-id".into(), "its title".into()]);
+/// t.push(vec!["M000".into(), "another".into()]);
+/// let lines = t.lines(None, "…");
+/// // the long id widens its column: every title starts in one column
+/// assert_eq!(lines[1].find("its"), lines[2].find("another"));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Table {
     /// The columns.
@@ -154,7 +183,7 @@ impl Table {
         }
     }
 
-    /// Without the header row.
+    /// Without the header row, for a table whose columns a caller already names.
     ///
     /// ```
     /// use majordomus_cli::terminal::table::{Column, Table};

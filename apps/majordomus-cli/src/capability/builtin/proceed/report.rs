@@ -1123,10 +1123,25 @@ fn chosen(n: usize, rows: usize, rank: impl Fn(usize) -> u8) -> (Vec<usize>, usi
         return ((0..n).collect(), 0);
     }
     let room = rows.saturating_sub(1);
-    let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by_key(|&i| (rank(i), i));
-    let mut shown: Vec<usize> = order.into_iter().take(room).collect();
-    shown.sort_unstable();
+    // rank by rank, each in the plan's order, until the room is taken; then read back in the
+    // plan's order. No collection is reordered: the plan's order is the one kept.
+    let ranks: Vec<u8> = (0..n).map(&rank).collect();
+    let mut keep = vec![false; n];
+    let mut taken = 0;
+    for r in ranks
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<u8>>()
+    {
+        for (i, _) in ranks.iter().enumerate().filter(|(_, k)| **k == r) {
+            if taken == room {
+                break;
+            }
+            keep[i] = true;
+            taken += 1;
+        }
+    }
+    let shown: Vec<usize> = (0..n).filter(|&i| keep[i]).collect();
     let hidden = n - shown.len();
     (shown, hidden)
 }

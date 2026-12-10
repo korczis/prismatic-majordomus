@@ -18,6 +18,17 @@
 //! 4. [`FALLBACK`], the 80 by 24 of a VT100, said as such in [`Measured`].
 //!
 //! Nothing here fails: a device that does not answer is a source that did not answer.
+//!
+//! ```
+//! use majordomus_cli::terminal::{resolve, table::{Column, Table}, Size, Source};
+//! // a flag for the width, the device for the height
+//! let m = resolve((Some(60), None), (None, None), Some((200, 50, Source::Stdout)));
+//! assert_eq!(m.size, Size { width: 60, height: 50 });
+//! // a table fitted to that width
+//! let mut t = Table::new(vec![Column::new("ID"), Column::new("TITLE").flex()]);
+//! t.push(vec!["I0001".into(), "a title as long as a sentence that does not fit".repeat(2)]);
+//! assert!(t.lines(Some(m.size.width), "…").iter().all(|l| l.chars().count() <= 60));
+//! ```
 
 pub mod screen;
 pub mod table;
@@ -30,7 +41,12 @@ pub const FALLBACK: Size = Size {
     height: 24,
 };
 
-/// A terminal's size in character cells.
+/// A terminal's size in character cells: columns across, rows down.
+///
+/// ```
+/// use majordomus_cli::terminal::{Size, FALLBACK};
+/// assert_eq!(FALLBACK, Size { width: 80, height: 24 });
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Size {
     /// Columns.
@@ -39,7 +55,14 @@ pub struct Size {
     pub height: usize,
 }
 
-/// Where one dimension of a [`Measured`] size came from.
+/// Where one dimension of a [`Measured`] size came from. A height read from the terminal
+/// leaves its last row to the prompt; one asked for by a flag is drawn whole.
+///
+/// ```
+/// use majordomus_cli::terminal::{resolve, Source};
+/// let m = resolve((None, None), (Some(100), None), None);
+/// assert_eq!((m.width_from, m.height_from), (Source::Environment, Source::Fallback));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     /// A flag on the command line.
@@ -57,7 +80,7 @@ pub enum Source {
 }
 
 impl Source {
-    /// The word a report prints.
+    /// The word a report prints for where a dimension came from.
     ///
     /// ```
     /// use majordomus_cli::terminal::Source;
@@ -88,7 +111,15 @@ impl Source {
     }
 }
 
-/// A size and where each of its dimensions came from.
+/// A size and where each of its dimensions came from, so that a caller can say whether it
+/// drew for the terminal or for a size it was asked.
+///
+/// ```
+/// use majordomus_cli::terminal::{resolve, Measured, Size, Source};
+/// let m: Measured = resolve((Some(238), Some(59)), (Some(80), Some(24)), None);
+/// assert_eq!(m.size, Size { width: 238, height: 59 });
+/// assert!(!m.height_from.is_measured(), "a flag is drawn whole");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Measured {
     /// The size.
@@ -219,7 +250,8 @@ pub fn colour_on_stdout() -> bool {
     )
 }
 
-/// The pure half of [`colour_on_stdout`].
+/// The pure half of [`colour_on_stdout`]: colour needs a terminal, and `NO_COLOR` refuses it
+/// even there.
 ///
 /// ```
 /// use majordomus_cli::terminal::colour;
@@ -252,8 +284,13 @@ pub fn table_budget() -> Option<usize> {
 /// legible box.
 ///
 /// ```
-/// // the answer for this process's own locale, whichever it is
-/// let _ = majordomus_cli::terminal::unicode_locale();
+/// use majordomus_cli::terminal::{unicode_locale, unicode_of};
+/// // the same answer as the pure half over the variable that is set first
+/// let set = ["LC_ALL", "LC_CTYPE", "LANG"]
+///     .iter()
+///     .filter_map(|k| std::env::var(k).ok())
+///     .find(|v| !v.is_empty());
+/// assert_eq!(unicode_locale(), unicode_of(set.as_deref()));
 /// ```
 pub fn unicode_locale() -> bool {
     unicode_of(
@@ -265,7 +302,8 @@ pub fn unicode_locale() -> bool {
     )
 }
 
-/// The pure half of [`unicode_locale`].
+/// The pure half of [`unicode_locale`]: a locale naming UTF-8 in any spelling, or no locale
+/// at all, may be drawn outside ASCII.
 ///
 /// ```
 /// use majordomus_cli::terminal::unicode_of;
