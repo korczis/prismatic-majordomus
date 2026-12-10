@@ -181,7 +181,9 @@ fn compose_with(root: &Path, objects: &[Object], unreleased: bool) -> Changelog 
                 Some(p) => format!("{base}/compare/{}...{}", p.tag, r.tag),
                 None => format!("{base}/commits/{}", r.tag),
             }),
-            tree_url: forge().map(|base| format!("{base}/tree/{}", r.tag)),
+            // the release's commit rather than its tag: a tag can be moved, and a forge link
+            // the site prints names a whole commit (I4298)
+            tree_url: forge().map(|base| format!("{base}/tree/{}", r.commit)),
             decisions: decisions_between(
                 &mut ancestry,
                 &decisions,
@@ -219,7 +221,10 @@ fn compose_with(root: &Path, objects: &[Object], unreleased: bool) -> Changelog 
 fn grouped(mut changes: Vec<Change>) -> Vec<ChangeGroup> {
     if let Some(base) = forge() {
         for c in &mut changes {
-            c.url = Some(format!("{base}/commit/{}", c.commit));
+            // the whole name when the history gave it: a forge link never carries an
+            // abbreviation (I4298)
+            let name = if c.sha.is_empty() { &c.commit } else { &c.sha };
+            c.url = Some(format!("{base}/commit/{name}"));
         }
     }
     let mut kinds: Vec<_> = changes.iter().map(|c| c.kind).collect();
@@ -1267,6 +1272,7 @@ mod tests {
             subject: "s".into(),
             breaking: false,
             commit: commit.into(),
+            sha: String::new(),
             url: None,
             references: Vec::new(),
         };
@@ -1326,6 +1332,7 @@ mod tests {
                         subject: "the gate runs".into(),
                         breaking: false,
                         commit: "aaa1111".into(),
+                        sha: String::new(),
                         url: None,
                         references: Vec::new(),
                     },
@@ -1335,6 +1342,7 @@ mod tests {
                         subject: "one graph".into(),
                         breaking: true,
                         commit: "bbb2222".into(),
+                        sha: String::new(),
                         url: None,
                         references: Vec::new(),
                     },

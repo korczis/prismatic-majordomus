@@ -184,7 +184,9 @@
               {%- if c.breaking %}<span class="rounded bg-danger-soft px-1.5 py-0.5 font-mono text-xs font-semibold uppercase text-fg-danger">breaking</span>{% endif %}
               {%- if c.scope %}<span class="font-mono text-xs font-medium text-fg-brand">{{ c.scope }}</span>{% endif %}
               <span class="min-w-0 break-words text-body">{{ c.subject }}</span>
-              {{ <source_commit sha={c.commit} label={c.commit | truncate(length=9, end="")} class="break-all font-mono text-xs text-fg-brand hover:underline" /> }}
+              {#- the link names the whole commit and the label its abbreviation (I4298) -#}
+              {%- set c_sha = c.sha if c.sha is defined and c.sha else c.commit %}
+              {{ <source_commit sha={c_sha} label={c.commit | truncate(length=9, end="")} class="break-all font-mono text-xs text-fg-brand hover:underline" /> }}
             </div>
             {%- if c.references is defined and c.references | length > 0 %}
             {#- The issues and milestones this commit named in its own text, resolved against

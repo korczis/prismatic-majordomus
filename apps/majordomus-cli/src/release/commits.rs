@@ -76,6 +76,8 @@ pub fn in_range(root: &Path, range: &str, objects: &[Object]) -> Vec<Change> {
                 return None;
             }
             let mut change = parse(short(commit), subject, body);
+            // the abbreviation is what a reader sees; the link carries the whole name (I4298)
+            change.sha = commit.to_string();
             change.references = references(&format!("{subject} {body}"), objects);
             Some(change)
         })
@@ -191,6 +193,7 @@ pub fn parse(commit: &str, subject: &str, body: &str) -> Change {
         subject: header.subject,
         breaking: header.breaking || breaking_trailer,
         commit: commit.to_string(),
+        sha: String::new(),
         url: None,
         references: Vec::new(),
     }

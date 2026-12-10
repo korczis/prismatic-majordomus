@@ -3652,6 +3652,7 @@ mod tests {
             subject: "what the committed changelog said".into(),
             breaking: false,
             commit: "2222222222222222222222222222222222222222".into(),
+            sha: String::new(),
             url: None,
             references: Vec::new(),
         };

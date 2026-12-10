@@ -226,6 +226,12 @@ pub struct Change {
     pub breaking: bool,
     /// The abbreviated commit.
     pub commit: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    /// The commit's full name, forty hex digits, which a link into the forge carries: an
+    /// abbreviation is ambiguous by construction and no forge reference the site prints may
+    /// name less than the whole commit (I4298). Empty for a change composed from a subject
+    /// alone, never invented.
+    pub sha: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     /// Where that commit can be read, when the repository's own URL is known. Derived from
     /// `about::REPOSITORY`, never written beside each entry.

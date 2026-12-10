@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "7423afc80b2285d21e97a2bf420ac65fbc173593bdad1f8cb577d5c60f714783",
     "summary": {
       "total": 4367,
       "builtin": 240,
@@ -85446,6 +85446,10 @@
                     "type": "string",
                     "description": "The abbreviated commit."
                   },
+                  "sha": {
+                    "type": "string",
+                    "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
+                  },
                   "url": {
                     "type": [
                       "string",
@@ -85828,6 +85832,10 @@
                   "commit": {
                     "type": "string",
                     "description": "The abbreviated commit."
+                  },
+                  "sha": {
+                    "type": "string",
+                    "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
                   },
                   "url": {
                     "type": [
@@ -86339,6 +86347,10 @@
                   "commit": {
                     "type": "string",
                     "description": "The abbreviated commit."
+                  },
+                  "sha": {
+                    "type": "string",
+                    "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented."
                   },
                   "url": {
                     "type": [
@@ -102769,7 +102781,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "bbfe12d2c0c066f142094b5c50af5885b73a98dd37ab70e1908834dcc98bfaed",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -146088,7 +146100,7 @@
         "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "source_class": "case",
-        "bytes": 12761
+        "bytes": 14091
       },
       {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -146152,7 +146164,7 @@
         "identity": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "path": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "source_class": "case",
-        "bytes": 5726
+        "bytes": 6095
       },
       {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",

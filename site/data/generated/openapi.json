@@ -52020,6 +52020,13 @@
           "type": "string"
         },
         {
+          "description": "The commit's full name, forty hex digits, which a link into the forge carries: an\nabbreviation is ambiguous by construction and no forge reference the site prints may\nname less than the whole commit (I4298). Empty for a change composed from a subject\nalone, never invented.",
+          "name": "sha",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
           "description": "Where that commit can be read, when the repository's own URL is known. Derived from\n`about::REPOSITORY`, never written beside each entry.",
           "name": "url",
           "refs": [],
