@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [intent-bound-work](https://majordomus.dev/plan/intent-bound-work/) | ACTIVE | 5/6 | 1 | 0 | 0 | 0 | 0 | `start` names an issue, an intent or a declared exemption, asks the binding capability what the task serves, and refuses a refused binding where the policy requires binding. The task record carries what was named and the revision it resolved at. `context` briefs the worker from the binding, `handover` pins the revision, and `handover --resolve` reports drift. |
+| [intent-bound-work](https://majordomus.dev/plan/intent-bound-work/) | DONE | 6/6 | 0 | 0 | 0 | 0 | 1 | `start` names an issue, an intent or a declared exemption, asks the binding capability what the task serves, and refuses a refused binding where the policy requires binding. The task record carries what was named and the revision it resolved at. `context` briefs the worker from the binding, `handover` pins the revision, and `handover --resolve` reports drift. |
 
 ## Issues
 
@@ -20,11 +20,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2002](https://majordomus.dev/plan/i2002/) | DONE | 5 | I2001 | The context of a bound task says what the intent asks of this work |
 | [I2003](https://majordomus.dev/plan/i2003/) | DONE | 5 | I2001 | A handover pins the binding it was written under, and resolving it reports drift |
 | [I2004](https://majordomus.dev/plan/i2004/) | DONE | 4 | I2000 | plan start refuses an issue whose binding is refused, in both engines |
-| [I4848](https://majordomus.dev/plan/i4848/) | READY | 0 | — | The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept |
+| [I2109](https://majordomus.dev/plan/i2109/) | CANCELLED | 0 | — | A reclaim spares a worktree a derive is building |
+| [I4848](https://majordomus.dev/plan/i4848/) | DONE | 0 | — | The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept |
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I4848` | shares apps/majordomus-cli/src/release/version.rs with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I4848` | shares lib/rust_bin.sh with I4914; they may not run concurrently |
+None about this milestone or its issues.

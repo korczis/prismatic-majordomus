@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0383e87fd166e49e030fdd59236f2508f2131c2cf6ca959bcff6b341fa3595cf",
+    "fingerprint": "0c010cba217b43b8b7937e13669174eaa0091aa1cf24b04ca1a717a9da9e6efe",
     "summary": {
-      "total": 4364,
+      "total": 4373,
       "builtin": 240,
-      "declarative": 4124,
+      "declarative": 4133,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4124
+        "resource": 4133
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4134
+        "implemented": 4143
       },
       "mcp_tools": 220,
-      "mcp_resources": 4182,
+      "mcp_resources": 4191,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1470,
+        "capabilities": 1478,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "e43ff176c9b75eeb41e64c03b3ae2944842bf00c9a6c132b2814785978edfc98",
+    "fingerprint": "7550bab6e4ab8bb012efe24de4b667a5f50f39a1908a0a5d8e8f820ae3bbcead",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1470,
+      "issue": 1478,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110169,7 +110169,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 53913
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110574,7 +110574,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14853
+        "bytes": 17152
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -110601,7 +110601,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158601
+        "bytes": 158715
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117571,6 +117571,28 @@
         "bytes": 3451
       },
       {
+        "uri": "majordomus://issue/I1993",
+        "kind": "issue",
+        "identity": "I1993",
+        "title": "A finding a newer tool adds is graded by the version that introduced its check",
+        "description": "Give each doctor check that a release adds or tightens the tool version that introduced it, so that a layer written for an older version (its `written_for`, I1980) sees exactly those findings as version skew, a warning naming the migration that clears them, while every finding an older tool would also have made stays a defect and blocks.",
+        "path": ".ai/repo/project/issues/I1993.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2740
+      },
+      {
+        "uri": "majordomus://issue/I1994",
+        "kind": "issue",
+        "identity": "I1994",
+        "title": "The Rust executable applies the manifest's JSON Schema it already ships",
+        "description": "Make App::load validate .ai/manifest.yaml against the distribution's manifest schema, as its code intends, so the Rust executable refuses what the shell refuses: a section, or any other key or value, the schema does not declare. A layer that names a newer tool (written_for, I1980) is then refused with that reason and both versions on the Rust side too.",
+        "path": ".ai/repo/project/issues/I1994.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3181
+      },
+      {
         "uri": "majordomus://issue/I1995",
         "kind": "issue",
         "identity": "I1995",
@@ -117756,6 +117778,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5151
+      },
+      {
+        "uri": "majordomus://issue/I2109",
+        "kind": "issue",
+        "identity": "I2109",
+        "title": "A reclaim spares a worktree a derive is building",
+        "description": "Make the machine's derive lock the third reading of who is working before scripts/reap-orphans removes any build output: a worktree that the lock's owner line names, by `worktree=<path>` or by its branch, is kept. A held lock whose owner line names no worktree of the repository, or is empty, keeps every worktree. Each keep says which reading decided it.",
+        "path": ".ai/repo/project/issues/I2109.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3981
       },
       {
         "uri": "majordomus://issue/I2114",
@@ -118812,6 +118845,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2612
+      },
+      {
+        "uri": "majordomus://issue/I2639",
+        "kind": "issue",
+        "identity": "I2639",
+        "title": "shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter",
+        "description": "Make scripts/ci/shell-lint say which shellcheck it was written against and what it found installed, so that a local run and the structure job judge a file with the same linter, or the local run says in its own output that they do not.",
+        "path": ".ai/repo/project/issues/I2639.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4185
+      },
+      {
+        "uri": "majordomus://issue/I2640",
+        "kind": "issue",
+        "identity": "I2640",
+        "title": "The pages gate holds its verdict while a deploy of the judged commit is in flight",
+        "description": "Stop the pages gate from refusing a commit for a publication debt that the commit's own deploy is paying at that moment, without weakening its refusal of a failed or absent deploy.",
+        "path": ".ai/repo/project/issues/I2640.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4513
+      },
+      {
+        "uri": "majordomus://issue/I2641",
+        "kind": "issue",
+        "identity": "I2641",
+        "title": "The UI audit retries one unreachable visit and names the cause in its log",
+        "description": "Keep one navigation timeout from failing a whole browser audit, and make the audit's own log say why a visit was unreachable, so that the verdict can be read without downloading an artifact.",
+        "path": ".ai/repo/project/issues/I2641.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4281
+      },
+      {
+        "uri": "majordomus://issue/I2642",
+        "kind": "issue",
+        "identity": "I2642",
+        "title": "The ui job's bound has room: the audit's budget is measured, its margin is reported, and a shrinking margin warns before it is a timeout",
+        "description": "Keep the browser audit of the UI from exceeding its bound by the growth of the corpus alone: the bound follows a measured budget with declared headroom, or the audit's duration stops growing linearly with the number of pages, and the margin is a number every run prints.",
+        "path": ".ai/repo/project/issues/I2642.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4650
+      },
+      {
+        "uri": "majordomus://issue/I2643",
+        "kind": "issue",
+        "identity": "I2643",
+        "title": "An issue number is allocated by one command that reads the refs, the worktrees and the board, and claims it in the same step",
+        "description": "Give issue and milestone identifiers what case numbers already have, and one thing more: a single command that surveys every place a number can be taken and records the allocation as a claim before it answers, so that two sessions asking in the same minute cannot be given the same id.",
+        "path": ".ai/repo/project/issues/I2643.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5266
       },
       {
         "uri": "majordomus://issue/I2652",
@@ -129701,7 +129789,7 @@
         "path": ".ai/repo/project/issues/I4848.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4987
+        "bytes": 6887
       },
       {
         "uri": "majordomus://issue/I4849",
@@ -129734,7 +129822,7 @@
         "path": ".ai/repo/project/issues/I4851.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2879
+        "bytes": 3987
       },
       {
         "uri": "majordomus://issue/I4852",
@@ -143025,7 +143113,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 39981
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -145772,6 +145860,14 @@
         "bytes": 5013
       },
       {
+        "uri": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "kind": "test",
+        "identity": "test/cases/4663_fabric_legacy_baseline.sh",
+        "path": "test/cases/4663_fabric_legacy_baseline.sh",
+        "source_class": "case",
+        "bytes": 5534
+      },
+      {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -148409,7 +148505,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1470
+      "objects": 1478
     },
     {
       "name": "knowledge",
@@ -148571,7 +148667,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
