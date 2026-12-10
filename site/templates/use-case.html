@@ -19,8 +19,20 @@
       <span class="mj-badge mj-badge--{% if ro %}read-only{% else %}neutral{% endif %}">{% if ro %}read-only{% else %}writes state{% endif %}</span>
     </div>
 
-    {#- the authored narrative: the body of the object, rendered as it was written -#}
-    <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-6 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" tabindex="0">{{ page.content | safe }}</article>
+    {#- the authored narrative: the body of the object, rendered as it was written. The use case
+        site/data/handover-panel.toml names carries the generator's anchor element in its content;
+        the panel (partials/handover-panel.html) is rendered in its place, so the anchor Zola
+        checks and the panel a link lands on are one element. -#}
+    {%- set art_cls = "format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal mt-6 max-w-none dark:format-invert lg:format-lg [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline" -%}
+    {%- set hp = load_data(path="data/generated/handover-panel.json", required=false) -%}
+    {%- set hp_parts = page.content | split(pat='<div id="handover" data-handover-panel></div>') -%}
+    {%- if hp and hp.use_case.id == u.id and hp_parts | length == 2 %}
+    {%- if hp_parts[0] | trim %}<article class="{{ art_cls | safe }}" tabindex="0">{{ hp_parts[0] | safe }}</article>{% endif %}
+    {% include "partials/handover-panel.html" %}
+    <article class="{{ art_cls | safe }}" tabindex="0">{{ hp_parts[1] | safe }}</article>
+    {%- else %}
+    <article class="{{ art_cls | safe }}" tabindex="0">{{ page.content | safe }}</article>
+    {%- endif %}
 
     {%- if u.scenario %}
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">The scenario</h2>
@@ -37,7 +49,11 @@
       </div>
       <div class="min-w-0 break-words rounded-base border border-default bg-neutral-primary-soft p-4">
         <h3 class="font-mono text-xs uppercase tracking-wide text-body-subtle">when</h3>
-        <ol class="mt-2 space-y-1 text-sm text-heading">{% for s in u.scenario.steps %}<li class="flex gap-2"><span class="font-mono text-xs text-body-subtle">{{ loop.index }}</span>{% if s.worker | default(value="") %}<code class="min-w-0 break-all font-mono text-xs">worker: {{ s.worker }}</code>{% elif s.obligation | default(value="") %}<code class="min-w-0 break-all font-mono text-xs">obligation {{ s.obligation }}</code>{% else %}<code class="min-w-0 break-all font-mono text-xs">majordomus {{ s.run | default(value=[]) | join(sep=" ") }}</code>{% endif %}</li>{% endfor %}</ol>
+        {#- a command is shown as the run recorded it (`command`, shell-quoted by lib/usecase.sh), so a
+            pasted line runs as it ran; argv joined by spaces lost the quoting of 'the follow-up'.
+            A scenario with no run (a live one) quotes any argument holding a space itself. -#}
+        {%- set ev_steps = u.evidence.steps if u.evidence else [] -%}
+        <ol class="mt-2 space-y-1 text-sm text-heading">{% for s in u.scenario.steps %}{% set es = [x for x in ev_steps if x.id == s.id] %}<li class="flex gap-2"><span class="font-mono text-xs text-body-subtle">{{ loop.index }}</span>{% if s.worker | default(value="") %}<code class="min-w-0 break-all font-mono text-xs">worker: {{ s.worker }}</code>{% elif s.obligation | default(value="") %}<code class="min-w-0 break-all font-mono text-xs">obligation {{ s.obligation }}</code>{% elif es | length > 0 %}<code class="min-w-0 break-all font-mono text-xs">{{ es[0].command }}</code>{% else %}<code class="min-w-0 break-all font-mono text-xs">majordomus{% for a in s.run | default(value=[]) %} {% if " " in a %}'{{ a }}'{% else %}{{ a }}{% endif %}{% endfor %}</code>{% endif %}</li>{% endfor %}</ol>
       </div>
       <div class="min-w-0 break-words rounded-base border border-default bg-neutral-primary-soft p-4">
         <h3 class="font-mono text-xs uppercase tracking-wide text-body-subtle">then</h3>

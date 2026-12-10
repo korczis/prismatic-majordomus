@@ -159,6 +159,7 @@ apps/majordomus-cli/README.md
 site/config.toml
 site/data/nav.toml
 site/data/challenge.toml
+site/data/handover-panel.toml
 site/data/marketing.toml
 README.md
 LICENSE"
@@ -1324,15 +1325,30 @@ mj_phase_end "gen:catalogue.json" "$GEN_T0"
 # recorded step of a lifecycle command that exited non-zero, deduplicated by what the reader
 # would see (command, status, output) and ordered by the lifecycle. A command that stops
 # refusing stops appearing here, and `--check` fails on the day that happens.
+#
+# A positive control is not part of that corpus (I5085): the steps site/data/handover-panel.toml
+# declares under [control] show an accepted end on their use case's own panel (#handover), and
+# leaving them out here keeps the lifecycle demo's picks and refusals what the scenarios' main
+# paths recorded. They stay in catalogue.json's evidence, on the use case's page and in the
+# execution count.
 GEN_T0="$(mj_phase_begin "gen:terminal.json")"
-jq -S --slurpfile lc "$OUT/lifecycle.json" '
+TERM_CONTROLS='[]'
+if [ -f "$ROOT/site/data/handover-panel.toml" ]; then
+  TERM_CONTROLS="$(awk -f "$ROOT/scripts/lib/panel-toml.awk" "$ROOT/site/data/handover-panel.toml" \
+    | jq -cs '(map(select(.table == "" and .key == "use_case")) | first | .value // "") as $uc
+      | [ .[] | select(.table == "control" and .key == "scenario_steps") | .value[]?
+          | { use_case: $uc, id: . } ]')" \
+    || { echo "generate-site-data: reading site/data/handover-panel.toml's [control] failed" >&2; exit 13; }
+fi
+jq -S --slurpfile lc "$OUT/lifecycle.json" --argjson controls "$TERM_CONTROLS" '
   ([$lc[0].steps[].command]) as $order
   | ([ .use_cases[]
        | select(.evidence != null)
        | . as $uc
        | .evidence.steps[]
        | . + { use_case: $uc.id, use_case_title: $uc.title, route: ("/use-cases/" + $uc.id + "/") } ]) as $steps
-  | ($steps | map(select(.argv[0] as $c | $order | index($c) != null))) as $lifesteps
+  | ($steps | map(select((.argv[0] as $c | $order | index($c) != null)
+      and (. as $s | $controls | any(.use_case == $s.use_case and .id == $s.id) | not)))) as $lifesteps
   | def panel($label; $what):
       { label: $label, what: $what, command: .command, argv: .argv, exit: .exit,
         output: .output, lines: (.output | split("\n") | length),
@@ -1484,6 +1500,44 @@ if [ -f "$CH_TOML" ]; then
   fi
 fi
 mj_phase_end "gen:challenge.json" "$GEN_T0"
+# ---------------------------------------------------------------- handover-panel.json (three steps of one recorded run)
+# The panel on one use case's page (#handover) groups that use case's recorded run into the
+# steps a reader follows: the first agent hands over, the next finds the same question, it tries
+# to finish and is refused, and optionally the positive control that ends accepted. Which use
+# case, which scenario steps each panel step shows and the one sentence of consequence per step
+# are site/data/handover-panel.toml's; every command, exit code and line of output is the run's,
+# joined here by scripts/lib/handover-panel.jq from catalogue.json. Modelled on challenge.json,
+# it is refused when it would show something the run does not hold:
+#   - the declaration is not the panel's TOML subset, or carries a key the panel does not read
+#     (an exit code typed under any name) or a number anywhere outside a comment;
+#   - the named use case is not in the catalogue, or a named step is not one of its scenario's;
+#   - an exit code, command or output shown differs from the recorded run's;
+#   - the last step is not a finish refused with exit 10 printing FAIL blockers, FAIL note and
+#     OK verification, or no earlier step shows the question refusing;
+#   - the positive control, when declared, does not end in a finish that exits 0.
+# The use case's content page carries the anchor (see the use-case pages below), so a link to
+# /use-cases/<id>/#handover is checked by Zola like any other anchor.
+GEN_T0="$(mj_phase_begin "gen:handover-panel.json")"
+HP_TOML="$ROOT/site/data/handover-panel.toml"; HP_ID=""
+if [ -f "$HP_TOML" ]; then
+  HP_ID="$(sed -n 's/^use_case = "\(.*\)"$/\1/p' "$HP_TOML")"
+  HP_NUM="$(awk '!/^[ \t]*#/ && /[0-9]/ { printf "  line %d: %s\n", NR, $0 }' "$HP_TOML")"
+  [ -z "$HP_NUM" ] || {
+    echo "generate-site-data: site/data/handover-panel.toml carries a number; exit codes and counts are the recorded run's to say:" >&2
+    printf '%s\n' "$HP_NUM" >&2; exit 10; }
+  awk -f "$ROOT/scripts/lib/panel-toml.awk" "$HP_TOML" > "$STAGE/handover-panel.decl.jsonl" \
+    || { echo "generate-site-data: reading site/data/handover-panel.toml failed" >&2; exit 13; }
+  jq -S --slurpfile decl "$STAGE/handover-panel.decl.jsonl" --argjson scenarios "$SCENARIOS" \
+    -f "$ROOT/scripts/lib/handover-panel.jq" "$OUT/catalogue.json" > "$STAGE/handover-panel.json" \
+    || { echo "generate-site-data: site/data/handover-panel.toml could not be joined to the catalogue (a value that is not JSON?)" >&2; exit 10; }
+  HP_PROBLEMS="$(jq -r '.problems[]' "$STAGE/handover-panel.json")"
+  [ -z "$HP_PROBLEMS" ] || {
+    echo "generate-site-data: site/data/handover-panel.toml does not hold against the recorded run of '$HP_ID':" >&2
+    printf '%s\n' "$HP_PROBLEMS" | sed 's/^/  /' >&2
+    echo "  reproduce: majordomus usecase run $HP_ID" >&2; exit 10; }
+  jq -S 'del(.problems)' "$STAGE/handover-panel.json" > "$OUT/handover-panel.json"
+fi
+mj_phase_end "gen:handover-panel.json" "$GEN_T0"
 # ---------------------------------------------------------------- diagrams.json (Mermaid source from data, never hand-drawn)
 GEN_T0="$(mj_phase_begin "gen:diagrams.json_Mermaid_source")"
 LIFECYCLE_MMD="$(printf 'stateDiagram-v2\n    [*] --> active: start\n    active --> active: check --checkpoint\n    active --> handed_over: handover --close\n    handed_over --> [*]: next start archives the record\n'; for o in $(printf '%s' "$OUTCOMES" | jq -r '.[]'); do printf '    active --> %s: finish --outcome %s\n    %s --> [*]\n' "$o" "$o" "$o"; done)"
@@ -2119,6 +2173,9 @@ mk_section use-cases "Use cases" "What people do with it: a task, the commands t
 i=0; jq -r '.use_cases[] | [.id, .title, .summary, .path, .category, .maturity] | @tsv' "$OUT/catalogue.json" | while IFS="$MJ_TAB" read -r id title summary path category maturity; do i=$((i+1))
   jstr_to L1 "$title"; jstr_to L2 "$id"; jstr_to L3 "$path"; jstr_to L4 "$category"; jstr_to L5 "$maturity"; jstr_to L6 "$summary"
   { printf -- '+++\ntitle = %s\ndescription = %s\nweight = %s\n[extra]\nid = %s\nsource = %s\ncategory = %s\nmaturity = %s\n+++\n' "$L1" "$L6" "$i" "$L2" "$L3" "$L4" "$L5"
+    # the use case site/data/handover-panel.toml names carries the panel's anchor in its content,
+    # where Zola checks a link to #handover; use-case.html renders the panel at this element
+    if [ "$id" = "$HP_ID" ]; then printf '<div id="handover" data-handover-panel></div>\n\n'; fi
     sed 's/^# /## /' "$STAGE/uc-bodies/$id.md"; } > "$CONTENT_ROOT/use-cases/$id.md"; done
 # one page per category the taxonomy declares, whether or not it holds a use case yet
 i=100; jq -r '.categories[] | [.id, .title, .summary] | @tsv' "$OUT/catalogue.json" | while IFS="$MJ_TAB" read -r cid ctitle csummary; do i=$((i+1))

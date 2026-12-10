@@ -92,11 +92,14 @@
 {%- set p_href = (base ~ pw.mount ~ "/") if p_published else p_about -%}
 {%- endif %}
 
-{#- 1. hero — what this is, in plain words, and the two actions: start, or open the product.
-    Beside it, the product: the first screen of the interface a person opens, read from this
-    project's own plan, and a second action that opens it. "See it working" still leads to the
-    recorded run, replayed step by step on /challenge/; the run's first verdict is told where
-    the page argues it (refuses). -#}
+{#- 1. hero — what this is, in plain words, then one situation (I5085): an agent hands over
+    work with a question still open, and the two actions — see that handover's recorded run on
+    its use case, or try it in your own repository. Beside it, the product: the first screen of
+    the interface a person opens, read from this project's own plan, and the one call that opens
+    it (data-cta="product", homepage-check `product`). The challenge leads the scenarios below
+    (data-cta="challenge", site-check), and the comparison with AI memory is a plain link that
+    a language copy points at the comparison written in that language (data-i18n-authored,
+    scripts/lib/site-i18n.mjs). -#}
 <section id="hero" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--mj-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--mj-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"></div>
   <div class="mx-auto grid max-w-screen-xl gap-12 px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-12">
@@ -107,14 +110,12 @@
         <span class="min-w-0 font-mono uppercase tracking-[0.18em] sm:truncate">{{ m.hero.eyebrow }}</span>
       </p>
       <h1 class="mt-5 font-serif text-4xl font-medium leading-[1.05] tracking-tight text-balance text-heading sm:text-6xl">{{ m.hero.title }}<span class="mt-2 block italic text-fg-brand sm:mt-3"> {{ m.hero.subtitle }}</span></h1>
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{{ m.hero.lead }}</p>
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{{ m.hero.situation }}</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-        <a href="#install" data-cta="install" class="inline-flex items-center justify-center rounded-base bg-brand px-6 py-3.5 text-base font-semibold text-white shadow-lg hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">{{ m.hero.cta_install }}</a>
-        {%- if product %}
-        <a href="{{ p_href }}" data-cta="product" data-product="{{ product.id }}"{% if p_published %} data-published-product="{{ product.id }}"{% endif %} class="group inline-flex items-center justify-center rounded-base border border-default bg-neutral-primary-soft px-6 py-3.5 text-base font-semibold text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">{{ m.hero.cta_product }} <svg class="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-        {%- endif %}
+        <a href="{{ get_url(path="/use-cases/carry-a-blocker-across-a-handover/", trailing_slash=true) }}#handover" data-cta="handover" class="group inline-flex items-center justify-center rounded-base bg-brand px-6 py-3.5 text-base font-semibold text-white shadow-lg hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">{{ m.hero.cta_primary }} <svg class="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a href="#install" data-cta="install" class="inline-flex items-center justify-center rounded-base border border-default bg-neutral-primary-soft px-6 py-3.5 text-base font-semibold text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">{{ m.hero.cta_install }}</a>
       </div>
-      <p class="mt-4 text-sm leading-relaxed text-body">{{ m.hero.reassure }} <a href="{{ get_url(path="/challenge/", trailing_slash=true) }}" data-cta="challenge" class="whitespace-nowrap font-semibold text-fg-brand hover:underline">{{ m.hero.cta_primary }} &rarr;</a></p>
+      <p class="mt-4 text-sm leading-relaxed text-body">{{ m.hero.reassure }} <a href="{{ get_url(path="/majordomus-vs-ncm/", trailing_slash=true) }}" data-compare="ncm" data-i18n-authored class="font-semibold text-fg-brand hover:underline">How this differs from AI memory such as NCM &rarr;</a></p>
       {#- the scenarios a visitor can step into (I3223): the challenge first, refused and then
           accepted, then every use case a recorded run refuses in, in the order of the refusals.
           scripts/generate-site-data derives them into terminal.json `scenarios`; nothing here
@@ -122,7 +123,7 @@
       <div data-hero-scenarios class="mt-4">
         <p class="font-mono text-xs uppercase tracking-widest text-body-subtle">{{ m.hero.scenarios_label }}</p>
         <ul class="mt-2 space-y-1 text-sm">
-          <li><a href="{{ get_url(path="/challenge/", trailing_slash=true) }}" data-scenario="challenge" class="font-medium text-fg-brand hover:underline">{{ m.hero.scenario_challenge }}</a></li>
+          <li><a href="{{ get_url(path="/challenge/", trailing_slash=true) }}" data-scenario="challenge" data-cta="challenge" class="font-medium text-fg-brand hover:underline">{{ m.hero.scenario_challenge }}</a></li>
           {%- for sc in term.scenarios | default(value=[]) %}
           <li><a href="{{ get_url(path=sc.route, trailing_slash=true) }}" data-scenario="{{ sc.use_case }}" class="text-heading hover:underline">{{ sc.title }}</a></li>
           {%- endfor %}
@@ -192,7 +193,7 @@
         <p class="mt-2 text-xs"><a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Every change, release by release &rarr;</a></p>
         {%- endif %}
       </div>
-      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle">{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono hover:underline" data-product-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% endif %}</span>{% endif %}</p>
+      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" data-cta="product" data-product="{{ product.id }}"{% if p_published %} data-published-product="{{ product.id }}"{% endif %} class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle">{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono hover:underline" data-product-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% endif %}</span>{% endif %}</p>
     </figure>
     {%- endif %}
   </div>

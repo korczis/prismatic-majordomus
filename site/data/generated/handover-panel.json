@@ -1,0 +1,315 @@
+{
+  "control": {
+    "consequence": "With a note written for this task the open question alone still refuses, and once the question is answered the same finish is accepted.",
+    "runs": [
+      {
+        "anchor": "step-note-for-this-task",
+        "argv": [
+          "handover"
+        ],
+        "checks": [],
+        "command": "majordomus handover",
+        "exit": 0,
+        "id": "note-for-this-task",
+        "note": "a completion note for the follow-up task; the question is untouched",
+        "outcome": "accepted",
+        "output": ".ai/local/state/handovers/<time>--main--<head>--<hash>.md",
+        "stdin": "handover-body.md",
+        "stdin_source": "test/fixtures/commands/stdin/handover-body.md",
+        "verdict": null
+      },
+      {
+        "anchor": "step-still-refused-by-the-question",
+        "argv": [
+          "finish",
+          "--outcome",
+          "completed",
+          "--verify-command",
+          "test -d .ai"
+        ],
+        "checks": [
+          {
+            "name": "blockers",
+            "pass": false
+          },
+          {
+            "name": "note",
+            "pass": true
+          },
+          {
+            "name": "scope",
+            "pass": true
+          },
+          {
+            "name": "state",
+            "pass": true
+          },
+          {
+            "name": "verification",
+            "pass": true
+          }
+        ],
+        "command": "majordomus finish --outcome completed --verify-command 'test -d .ai'",
+        "exit": 10,
+        "id": "still-refused-by-the-question",
+        "note": "with a valid note, the open question alone refuses",
+        "outcome": "refused",
+        "output": "FAIL blockers    t-<id> — 1 unresolved question(s) on this branch; first: t-<id> — does the parser need to accept tabs?  [reproduce: majordomus question list]\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — test -d .ai — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nfinish: refused, 1 unmet\nblocking doctrines:\n- majordomus.blocker-resolution\nverify output: .ai/local/state/verify/<time>--t-<id>--2.log, 0 line(s)",
+        "stdin": null,
+        "stdin_source": null,
+        "verdict": "finish: refused, 1 unmet"
+      },
+      {
+        "anchor": "step-answer",
+        "argv": [
+          "question",
+          "resolve",
+          "1",
+          "--answer",
+          "no: tabs stay refused with a message"
+        ],
+        "checks": [],
+        "command": "majordomus question resolve 1 --answer 'no: tabs stay refused with a message'",
+        "exit": 0,
+        "id": "answer",
+        "note": "only the resolution changes",
+        "outcome": "accepted",
+        "output": "resolved for t-<id>: does the parser need to accept tabs?",
+        "stdin": null,
+        "stdin_source": null,
+        "verdict": null
+      },
+      {
+        "anchor": "step-accepted",
+        "argv": [
+          "finish",
+          "--outcome",
+          "completed",
+          "--verify-command",
+          "test -d .ai"
+        ],
+        "checks": [
+          {
+            "name": "blockers",
+            "pass": true
+          },
+          {
+            "name": "note",
+            "pass": true
+          },
+          {
+            "name": "scope",
+            "pass": true
+          },
+          {
+            "name": "state",
+            "pass": true
+          },
+          {
+            "name": "verification",
+            "pass": true
+          }
+        ],
+        "command": "majordomus finish --outcome completed --verify-command 'test -d .ai'",
+        "exit": 0,
+        "id": "accepted",
+        "note": "the same note, the question answered: accepted",
+        "outcome": "accepted",
+        "output": "OK   blockers    t-<id> — none open\nOK   note        t-<id> — <time>--main--<head>--<hash>.md\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — test -d .ai — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nverify output: .ai/local/state/verify/<time>--t-<id>--3.log, 0 line(s)\nfinish: t-<id> completed",
+        "stdin": null,
+        "stdin_source": null,
+        "verdict": "finish: t-<id> completed"
+      }
+    ],
+    "title": "Positive control: only the answer changes"
+  },
+  "panel": {
+    "consequence_label": "What happens",
+    "label": "Recorded run of the real scenario",
+    "lead": "One agent stops with a question still open. The next agent starts a fresh task, finds the same question, and tries to finish. Each step below is what the tool printed when it ran the scenario in a disposable repository while this site was generated.",
+    "output_label": "Full output of this step",
+    "reproduce_lead": "The scenario replays every step against your installed build in a fresh disposable repository, and fails if any recorded exit code or pattern no longer holds.",
+    "reproduce_title": "Run it yourself",
+    "scope": "The runner plays every step in one disposable repository, in the same worktree and on the same branch. The question carries over because the next task starts on that branch. Nothing here claims that work continues across machines or across repositories.",
+    "scope_title": "Where this result holds",
+    "source_label": "The scenario's source at the commit this page was built from",
+    "tabs_label": "Steps of the handover",
+    "title": "Hand over unfinished work",
+    "verify_note": "The verification command test -d .ai only checks that the layer exists, and it passes. It is not a test suite. The refusal comes from the open question and from the missing note, both printed in full below.",
+    "verify_title": "What the passing verification means"
+  },
+  "reproduce": "majordomus usecase run carry-a-blocker-across-a-handover",
+  "schema": 1,
+  "source": "site/data/handover-panel.toml names the use case and groups its steps; every command, exit code and line of output is its recorded run in catalogue.json",
+  "steps": [
+    {
+      "consequence": "The work is handed over with the question still open, and handing over answers nothing.",
+      "final": false,
+      "n": 1,
+      "runs": [
+        {
+          "anchor": "step-hand-over",
+          "argv": [
+            "handover",
+            "--close"
+          ],
+          "checks": [],
+          "command": "majordomus handover --close",
+          "exit": 0,
+          "id": "hand-over",
+          "note": "the record the next session resumes from; --close marks the task handed over so a new one may start",
+          "outcome": "accepted",
+          "output": ".ai/local/state/handovers/<time>--main--<head>--<hash>.md",
+          "stdin": "handover-body.md",
+          "stdin_source": "test/fixtures/commands/stdin/handover-body.md",
+          "verdict": null
+        }
+      ],
+      "title": "The first agent hands over"
+    },
+    {
+      "consequence": "The next task starts from the handover and meets the same unresolved question, because a question belongs to the branch and not to the task that asked it.",
+      "final": false,
+      "n": 2,
+      "runs": [
+        {
+          "anchor": "step-follow-up",
+          "argv": [
+            "start",
+            "the follow-up",
+            "--scope",
+            "lib"
+          ],
+          "checks": [],
+          "command": "majordomus start 'the follow-up' --scope lib",
+          "exit": 0,
+          "id": "follow-up",
+          "note": "the next task; the prior handover for this worktree and branch is named on the way in",
+          "outcome": "accepted",
+          "output": "started t-<id>  profile=implementation  scope=lib\nINFO handover    .ai/local/state/handovers/<time>--main--<head>--<hash>.md — prior record, same_worktree_same_branch, exact, <age> ago  [reproduce: majordomus handover --resolve]\nnext: majordomus context; checkpoint every 15m; majordomus check before claiming anything",
+          "stdin": null,
+          "stdin_source": null,
+          "verdict": null
+        },
+        {
+          "anchor": "step-still-blocked",
+          "argv": [
+            "check"
+          ],
+          "checks": [
+            {
+              "name": "knowledge",
+              "pass": true
+            },
+            {
+              "name": "records",
+              "pass": true
+            },
+            {
+              "name": "blockers",
+              "pass": false
+            },
+            {
+              "name": "records",
+              "pass": true
+            },
+            {
+              "name": "scope",
+              "pass": true
+            },
+            {
+              "name": "state",
+              "pass": true
+            }
+          ],
+          "command": "majordomus check",
+          "exit": 10,
+          "id": "still-blocked",
+          "note": "the question opened under the previous task still blocks this branch",
+          "outcome": "refused",
+          "output": "OK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\n·    checkpoint  t-<id> — <timed against the checkpoint interval>\nOK   records     ledger.jsonl — every line is a well-formed event\nFAIL blockers    t-<id> — 1 unresolved question(s) on this branch; first: t-<id> — does the parser need to accept tabs?  [reproduce: majordomus question list]\nOK   records     decisions.md — every entry is attributable\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\ncheck: 13 finding(s), 1 failing",
+          "stdin": null,
+          "stdin_source": null,
+          "verdict": "check: 13 finding(s), 1 failing"
+        },
+        {
+          "anchor": "step-still-listed",
+          "argv": [
+            "question",
+            "list"
+          ],
+          "checks": [],
+          "command": "majordomus question list",
+          "exit": 0,
+          "id": "still-listed",
+          "note": "the entry, numbered, with the task it was opened under",
+          "outcome": "accepted",
+          "output": "1  [unresolved] t-<id> — does the parser need to accept tabs? (<date>)",
+          "stdin": null,
+          "stdin_source": null,
+          "verdict": null
+        }
+      ],
+      "title": "The next agent finds the same question"
+    },
+    {
+      "consequence": "Finishing is refused for two reasons, the open question and the missing note for this task, even though the verification command passes.",
+      "final": true,
+      "n": 3,
+      "runs": [
+        {
+          "anchor": "step-refused",
+          "argv": [
+            "finish",
+            "--outcome",
+            "completed",
+            "--verify-command",
+            "test -d .ai"
+          ],
+          "checks": [
+            {
+              "name": "blockers",
+              "pass": false
+            },
+            {
+              "name": "note",
+              "pass": false
+            },
+            {
+              "name": "scope",
+              "pass": true
+            },
+            {
+              "name": "state",
+              "pass": true
+            },
+            {
+              "name": "verification",
+              "pass": true
+            }
+          ],
+          "command": "majordomus finish --outcome completed --verify-command 'test -d .ai'",
+          "exit": 10,
+          "id": "refused",
+          "note": "completion of the follow-up is refused by the same entry",
+          "outcome": "refused",
+          "output": "FAIL blockers    t-<id> — 1 unresolved question(s) on this branch; first: t-<id> — does the parser need to accept tabs?  [reproduce: majordomus question list]\nFAIL note        t-<id> — no --note file and no handover for this task  [reproduce: majordomus handover < note.md]\nINFO regression  t-<id> — profile implementation adds no requirement beyond the shared contract\nINFO scope       t-<id> — 1 path(s) were already changed when the task started and hold what they held then: not counted as this task's  [reproduce: cat .ai/local/state/start-dirty.tsv; git status --porcelain]\nOK   scope       t-<id> — 0 touched file(s), all within scope\nOK   state       t-<id> — exact (head <head>)\nINFO continuity  t-<id> — applies to partial and blocked\nINFO mesh        t-<id> — the repository declares no enabled mesh\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nOK   verification t-<id> — test -d .ai — exit 0, <s>s, tree <tree>\nINFO obligation  t-<id> — the task declares no obligations\nINFO gate        t-<id> — this repository declares no CI model at .ai/repo/ci/gates.yaml; nothing can be planned\nINFO gate        t-<id> — not in verification.finish_requires\nfinish: refused, 2 unmet\nblocking doctrines:\n- majordomus.blocker-resolution\n- majordomus.note-integrity\nverify output: .ai/local/state/verify/<time>--t-<id>--1.log, 0 line(s)",
+          "stdin": null,
+          "stdin_source": null,
+          "verdict": "finish: refused, 2 unmet"
+        }
+      ],
+      "title": "It tries to finish and is refused"
+    }
+  ],
+  "use_case": {
+    "anchor": "handover",
+    "id": "carry-a-blocker-across-a-handover",
+    "result": "pass",
+    "route": "/use-cases/carry-a-blocker-across-a-handover/",
+    "setup": "finish-blocker-open",
+    "setup_source": "test/fixtures/commands/setup/finish-blocker-open.sh",
+    "source": ".ai/repo/use-cases/carry-a-blocker-across-a-handover.md",
+    "title": "Hand work over with a question still open, and keep it blocking"
+  }
+}
