@@ -149,8 +149,13 @@ Every page lists every source with its state:
 happened, not that nothing was asked.
 
 GitHub is the network. One fetch reads the 40 newest pull requests and runs. It is bounded to
-4 seconds per `gh` call and shared by every reader for 30 seconds. The session-start briefing
-and `majordomus context` read only the local sources.
+4 seconds per `gh` call and shared by every reader of the same root for 30 seconds. One server
+answers for every worktree of its repository, so each root keeps its own entry; a single entry
+let two roots evict each other, and every read went to the network. A failed deploy run is
+asked for its jobs once and the answer is kept, because a completed run never changes. On
+2026-12-10 those two re-reads cost about 28 `gh run view` calls a minute from one server and
+emptied the shared token's 5000 requests an hour in about 40 minutes (I5123). The
+session-start briefing and `majordomus context` read only the local sources.
 
 Executions (`executions.events`) are not a source yet. Their sequences belong to one execution
 of one process, and nothing joins them into one feed.

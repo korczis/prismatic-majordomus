@@ -4,19 +4,24 @@
 //! GitHub keeps the history, so the read is stateless: each pull request and each run says
 //! when it was opened, merged, closed or finished, and a signal is one of those moments
 //! after the cursor's second. Reaching GitHub is the network, so the fetch is bounded in
-//! time, shared by every reader for [`TTL`], and an unreachable or missing `gh` is a source
-//! state with its reason — never a quiet repository.
+//! time, shared by every reader of the same root for [`TTL`], and an unreachable or missing
+//! `gh` is a source state with its reason — never a quiet repository. One server answers for
+//! every worktree of its repository, so each root keeps its own entry: with one slot, two
+//! roots asking in turn evicted each other and every read went to the network (I5123).
 //!
 //! A run that succeeded is news only on the trunk (master's checks, a deploy, a release);
 //! a pull request's green run is the expected and is counted as suppressed. A failed run is
 //! always news, and so is a cancelled one: a person or a newer push stopped it, and nobody
 //! learns which by its silence. A failed deploy workflow is asked for its jobs, because a
 //! Pages run fails when its publisher asks for help even after the deploy job went out:
-//! that is `deploy_needs_help`, not `deploy_failed`.
+//! that is `deploy_needs_help`, not `deploy_failed`. A completed run's jobs never change, so
+//! they are asked once per run and kept: on 2026-12-09 one server asked `gh run view` 28
+//! times a minute for eight finished runs, most of the shared token's hourly budget.
 
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::Mutex;
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
@@ -27,7 +32,7 @@ use super::{
     MonitorSeverity, MonitorSignal, MonitorSource, MonitorSourceHealth, Reader, SourceRead,
 };
 
-/// How long one fetch is shared by every reader.
+/// How long one fetch is shared by every reader of the same root.
 pub(crate) const TTL: Duration = Duration::from_secs(30);
 
 /// How long one `gh` call may take before the source is reported as unreachable.
@@ -48,7 +53,66 @@ pub(crate) struct Fetched {
 
 type Fetch = Result<Fetched, (MonitorSourceHealth, String)>;
 
-static CACHE: Mutex<Option<(PathBuf, Instant, Fetch)>> = Mutex::new(None);
+/// The last fetch of each repository, by [`repository_key`], with when it was made.
+static CACHE: Mutex<Option<HashMap<PathBuf, (Instant, Fetch)>>> = Mutex::new(None);
+
+/// The repositories a fetch is under way for: a reader of one waits for it instead of asking
+/// `gh` itself, so concurrent readers of an expired entry cost one fetch (single flight).
+static IN_FLIGHT: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
+
+/// Wakes the readers waiting on [`IN_FLIGHT`] when a fetch ends.
+static LANDED: Condvar = Condvar::new();
+
+/// The jobs of each completed run read so far, by repository, run id and the run's
+/// `updatedAt`: a finished run is final, and a re-run keeps its id but moves its
+/// `updatedAt`, so it is asked again. `updatedAt` rather than `attempt`: `gh` 2.48, on one
+/// mesh host, has no `attempt` field, and asking for it would fail the whole run list.
+static JOBS: Mutex<Option<HashMap<JobKey, Value>>> = Mutex::new(None);
+
+/// One completed run's place in [`JOBS`]: its repository, run id and `updatedAt`.
+type JobKey = (PathBuf, u64, String);
+
+/// The repository each root belongs to, as asked of git once per root.
+static KEYS: Mutex<Option<HashMap<PathBuf, PathBuf>>> = Mutex::new(None);
+
+/// A lock that a reader which panicked while holding it does not disable: the data behind a
+/// poisoned lock is a cache, still correct to read, and skipping it would bring back the very
+/// calls it exists to save.
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(recover)
+}
+
+/// What a poisoned lock still holds: see [`lock`].
+fn recover<G>(poisoned: PoisonError<G>) -> G {
+    poisoned.into_inner()
+}
+
+/// The repository `root` belongs to: git's common directory, which every linked worktree of
+/// one repository shares, so all of them share one fetch. A root git cannot place keys itself.
+/// Git exports `GIT_DIR` and its kin to hooks; inherited, they would place every root in the
+/// hook's repository, so they are removed, as everywhere else this crate runs git.
+pub(crate) fn repository_key(root: &Path) -> PathBuf {
+    if let Some(key) = lock(&KEYS).as_ref().and_then(|k| k.get(root)) {
+        return key.clone();
+    }
+    let key = Command::new("git")
+        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+        .current_dir(root)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_COMMON_DIR")
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim()))
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| root.to_path_buf());
+    lock(&KEYS)
+        .get_or_insert_with(HashMap::new)
+        .insert(root.to_path_buf(), key.clone());
+    key
+}
 
 /// Serialises the tests that read or write [`CACHE`]: it holds one repository's fetch.
 #[cfg(test)]
@@ -58,34 +122,97 @@ pub(crate) static CACHE_TESTS: Mutex<()> = Mutex::new(());
 /// a reader of this source hands it instead of the network.
 #[cfg(test)]
 pub(crate) fn seed(root: &Path, fetched: Fetched) {
-    if let Ok(mut cache) = CACHE.lock() {
-        *cache = Some((root.to_path_buf(), Instant::now(), Ok(fetched)));
-    }
+    lock(&CACHE)
+        .get_or_insert_with(HashMap::new)
+        .insert(repository_key(root), (Instant::now(), Ok(fetched)));
 }
 
-/// The pull requests and runs of the repository at `root`, from the cache when it is
-/// younger than [`TTL`].
+/// The pull requests and runs of the repository at `root`, from the cache when that
+/// repository's entry is younger than [`TTL`].
 pub(crate) fn fetch(root: &Path) -> Fetch {
     fetch_with("gh", root)
 }
 
-/// [`fetch`], asking `program` in place of `gh`: the seam a test puts its own program in.
-fn fetch_with(program: &str, root: &Path) -> Fetch {
-    if let Ok(cache) = CACHE.lock() {
-        if let Some((at_root, at, fetched)) = cache.as_ref() {
-            if at_root == root && at.elapsed() < TTL {
-                return fetched.clone();
-            }
+/// The cached fetch of `key` while it is younger than [`TTL`].
+fn fresh(key: &Path) -> Option<Fetch> {
+    lock(&CACHE)
+        .as_ref()
+        .and_then(|c| c.get(key))
+        .filter(|(at, _)| at.elapsed() < TTL)
+        .map(|(_, fetched)| fetched.clone())
+}
+
+/// Takes the fetch of `key` off [`IN_FLIGHT`] when dropped, even by a panic, and wakes every
+/// reader waiting for it.
+struct Flight(PathBuf);
+
+impl Drop for Flight {
+    fn drop(&mut self) {
+        // the set exists: the flight was claimed in it (a loop, not `if let`, so no branch
+        // that cannot happen is left for the changed-line coverage gate to call uncovered)
+        for set in lock(&IN_FLIGHT).iter_mut() {
+            set.remove(&self.0);
         }
+        LANDED.notify_all();
     }
-    let fetched = fetch_now(program, root);
-    if let Ok(mut cache) = CACHE.lock() {
-        *cache = Some((root.to_path_buf(), Instant::now(), fetched.clone()));
+}
+
+/// [`fetch`], asking `program` in place of `gh`: the seam a test puts its own program in.
+/// A reader waits for another reader's fetch as long as one fetch can take: every `gh` call
+/// is bounded by [`BUDGET`], and one fetch makes two calls and at most one per run of its
+/// window, so a fetch under way always lands before a waiter gives up on it.
+fn fetch_with(program: &str, root: &Path) -> Fetch {
+    fetch_waiting(program, root, BUDGET * (2 + WINDOW as u32))
+}
+
+/// [`fetch_with`], waiting at most `wait` for another reader's fetch of the same repository
+/// before asking itself.
+fn fetch_waiting(program: &str, root: &Path, wait: Duration) -> Fetch {
+    let key = repository_key(root);
+    if let Some(fetched) = fresh(&key) {
+        return fetched;
     }
+    // one fetch per repository at a time: a reader that finds one under way waits for it, at
+    // most `wait`, and then reads what it brought. Checking and claiming happen under one
+    // lock (IN_FLIGHT, then CACHE: the only order the two are ever held in), so two readers
+    // arriving together cannot both start one.
+    let deadline = Instant::now() + wait;
+    let mut flights = lock(&IN_FLIGHT);
+    let claimed = loop {
+        // a fetch that landed meanwhile answers, whether or not a marker is still up
+        if let Some(fetched) = fresh(&key) {
+            return fetched;
+        }
+        let set = flights.get_or_insert_with(HashSet::new);
+        if !set.contains(&key) {
+            set.insert(key.clone());
+            break true;
+        }
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break false;
+        }
+        flights = LANDED.wait_timeout(flights, left).unwrap_or_else(recover).0;
+    };
+    drop(flights);
+    // a reader whose wait ran out fetches without claiming the flight: the one under way
+    // keeps its marker, and only its owner takes it off
+    let _flight = claimed.then(|| Flight(key.clone()));
+    let started = Instant::now();
+    let fetched = fetch_now(program, root, &key);
+    let mut cache = lock(&CACHE);
+    let cache = cache.get_or_insert_with(HashMap::new);
+    cache.retain(|_, (at, _)| at.elapsed() < TTL);
+    // an overlapping fetch that landed while this one ran is newer: it is not overwritten
+    if !cache.get(&key).is_some_and(|(at, _)| *at > started) {
+        cache.insert(key, (Instant::now(), fetched.clone()));
+    }
+    // wake the waiters now, also for a fetch that claimed no flight (no guard to wake them)
+    LANDED.notify_all();
     fetched
 }
 
-fn fetch_now(program: &str, root: &Path) -> Fetch {
+fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
     let prs = run(
         program,
         root,
@@ -114,13 +241,16 @@ fn fetch_now(program: &str, root: &Path) -> Fetch {
     )?;
     Ok(Fetched {
         prs,
-        runs: with_deploy_jobs(program, root, runs),
+        runs: with_deploy_jobs(program, root, key, runs),
     })
 }
 
 /// `runs` with the jobs of every failed deploy run attached under `jobs`, each asked within
-/// [`BUDGET`]; a run whose jobs could not be read keeps its plain verdict.
-fn with_deploy_jobs(program: &str, root: &Path, mut runs: Value) -> Value {
+/// [`BUDGET`] once per run and update and then kept, since a completed run is final; a run whose
+/// jobs could not be read keeps its plain verdict and is asked again next time. What is kept
+/// is pruned to the runs of this answer, so it never outgrows one window.
+fn with_deploy_jobs(program: &str, root: &Path, key: &Path, mut runs: Value) -> Value {
+    let mut seen = HashSet::new();
     for item in runs.as_array_mut().into_iter().flatten() {
         let failed_deploy = text(item, "status") == "completed"
             && verdict(&text(item, "conclusion")) == Verdict::Failed
@@ -128,13 +258,24 @@ fn with_deploy_jobs(program: &str, root: &Path, mut runs: Value) -> Value {
         let Some(id) = item["databaseId"].as_u64().filter(|_| failed_deploy) else {
             continue;
         };
-        if let Ok(view) = run(
+        let memo = (key.to_path_buf(), id, text(item, "updatedAt"));
+        seen.insert(memo.clone());
+        let known = lock(&JOBS).as_ref().and_then(|j| j.get(&memo)).cloned();
+        if let Some(jobs) = known {
+            item["jobs"] = jobs;
+        } else if let Ok(view) = run(
             program,
             root,
             &["run", "view", &id.to_string(), "--json", "jobs"],
         ) {
             item["jobs"] = view["jobs"].clone();
+            lock(&JOBS)
+                .get_or_insert_with(HashMap::new)
+                .insert(memo, view["jobs"].clone());
         }
+    }
+    if let Some(jobs) = lock(&JOBS).as_mut() {
+        jobs.retain(|memo, _| memo.0 != key || seen.contains(memo));
     }
     runs
 }
@@ -540,7 +681,7 @@ mod tests {
 
     #[test]
     #[cfg(unix)]
-    fn a_fetch_asks_twice_and_is_shared_until_it_is_stale_or_another_root_asks() {
+    fn a_fetch_asks_twice_and_is_shared_per_root_until_it_is_stale() {
         let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("mj-gh-fetch-{}", std::process::id()));
         let (one, two) = (dir.join("one"), dir.join("two"));
@@ -571,24 +712,203 @@ mod tests {
             "{reason}"
         );
         assert_eq!(calls(), 4, "another root is asked afresh");
+
+        fetch_with(program, &one).expect("the first root's entry survived the second root");
+        assert_eq!(
+            calls(),
+            4,
+            "a root another root asked after is still answered from the cache (I5123)"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A cache poisoned by a reader that panicked is passed by: the fetch asks afresh and
-    /// leaves the cache alone.
+    /// A cache poisoned by a reader that panicked is still read: it holds a fetch, and
+    /// skipping it would send every later reader to the network (I5123).
     #[test]
-    fn a_poisoned_cache_is_passed_by_and_the_fetch_asks_afresh() {
+    fn a_poisoned_cache_is_still_read() {
         let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        seed(
+            dir.path(),
+            Fetched {
+                prs: json!([{"number": 9}]),
+                runs: json!([]),
+            },
+        );
         let poisoner = std::thread::spawn(|| {
             let _held = CACHE.lock();
             panic!("a reader panics holding the cache");
         });
         assert!(poisoner.join().is_err());
         assert!(CACHE.is_poisoned());
-        let fetched = fetch_with("majordomus-no-such-gh-binary", &std::env::temp_dir());
+        let fetched = fetch_with("majordomus-no-such-gh-binary", dir.path());
         CACHE.clear_poison();
-        let (state, _) = fetched.expect_err("no such binary");
-        assert_eq!(state, MonitorSourceHealth::Absent);
+        assert_eq!(
+            fetched.expect("the seeded fetch answers").prs[0]["number"],
+            9,
+            "the poisoned cache answered; nobody was asked"
+        );
+    }
+
+    /// A `gh` that takes `delay` seconds, answers `pr` and `run` with `[]` and counts its
+    /// calls in `calls`.
+    #[cfg(unix)]
+    fn slow_gh(dir: &Path, delay: &str) -> PathBuf {
+        let program = dir.join("slow-gh");
+        std::fs::write(
+            &program,
+            format!(
+                "#!/bin/sh\necho \"$1\" >> \"$(dirname \"$0\")/calls\"\nsleep {delay}\necho '[]'\n"
+            ),
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        program
+    }
+
+    fn count_calls(dir: &Path) -> usize {
+        std::fs::read_to_string(dir.join("calls"))
+            .unwrap_or_default()
+            .lines()
+            .count()
+    }
+
+    /// Readers that ask at once for an expired entry cost one fetch: the others wait for it
+    /// and read what it brought (single flight, I5123).
+    #[test]
+    #[cfg(unix)]
+    fn concurrent_readers_of_one_repository_cost_one_fetch() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = slow_gh(dir.path(), "0.4");
+        // a barrier releases every reader at once, so all of them reach the claim together
+        let gate = std::sync::Arc::new(std::sync::Barrier::new(4));
+        let readers: Vec<_> = (0..4)
+            .map(|_| {
+                let (program, root) = (program.clone(), dir.path().to_path_buf());
+                let gate = gate.clone();
+                std::thread::spawn(move || {
+                    gate.wait();
+                    fetch_with(program.to_str().unwrap(), &root)
+                })
+            })
+            .collect();
+        for reader in readers {
+            reader.join().unwrap().expect("every reader is answered");
+        }
+        assert_eq!(
+            count_calls(dir.path()),
+            2,
+            "one pull-request call and one run call for four readers"
+        );
+    }
+
+    /// A reader whose wait for another reader's fetch runs out asks for itself rather than
+    /// waiting forever on a fetch that never lands; it does not take the other reader's
+    /// marker off, and the other fetch, landing later than it started, is not overwritten.
+    #[test]
+    #[cfg(unix)]
+    fn a_wait_that_runs_out_asks_for_itself_and_overwrites_nothing_newer() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let program = slow_gh(dir.path(), "0.4");
+        let key = repository_key(dir.path());
+        // another reader's fetch is under way and never lands within the wait
+        lock(&IN_FLIGHT)
+            .get_or_insert_with(HashSet::new)
+            .insert(key.clone());
+        let started = Instant::now();
+        let reader = {
+            let (program, root) = (program.clone(), dir.path().to_path_buf());
+            std::thread::spawn(move || {
+                fetch_waiting(program.to_str().unwrap(), &root, Duration::from_millis(150))
+            })
+        };
+        // the other fetch lands while this reader's own (slow) fetch is still running: wait
+        // for its first call, so the order does not depend on how fast the thread started
+        let until = Instant::now() + Duration::from_secs(20);
+        while count_calls(dir.path()) == 0 && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        seed(
+            dir.path(),
+            Fetched {
+                prs: json!([{"number": 9}]),
+                runs: json!([]),
+            },
+        );
+        let own = reader.join().unwrap().expect("it asked for itself");
+        assert_eq!(own.prs, json!([]), "the reader got its own answer");
+        assert!(
+            started.elapsed() >= Duration::from_millis(150),
+            "it waited first"
+        );
+        assert_eq!(count_calls(dir.path()), 2);
+        assert!(
+            lock(&IN_FLIGHT).as_ref().unwrap().contains(&key),
+            "the marker of the fetch it did not own is left alone"
+        );
+        assert_eq!(
+            fresh(&key).unwrap().unwrap().prs[0]["number"],
+            9,
+            "the newer fetch that landed meanwhile was not overwritten"
+        );
+        lock(&IN_FLIGHT).as_mut().unwrap().remove(&key);
+    }
+
+    /// Every linked worktree of one repository shares one fetch: the cache is keyed by the
+    /// repository, not by the root a reader asked from (I5123).
+    #[test]
+    #[cfg(unix)]
+    fn two_worktrees_of_one_repository_share_one_fetch() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let (main, linked) = (dir.path().join("main"), dir.path().join("linked"));
+        let git = |cwd: &Path, args: &[&str]| {
+            let ok = Command::new("git")
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_COMMON_DIR")
+                .args([
+                    "-c",
+                    "commit.gpgsign=false",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "core.hooksPath=/dev/null",
+                ])
+                .args(args)
+                .current_dir(cwd)
+                .output()
+                .unwrap()
+                .status
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        std::fs::create_dir_all(&main).unwrap();
+        git(&main, &["init", "-q"]);
+        git(&main, &["commit", "-q", "--allow-empty", "-m", "root"]);
+        git(&main, &["worktree", "add", "-q", linked.to_str().unwrap()]);
+        assert_eq!(repository_key(&main), repository_key(&linked));
+        assert_ne!(
+            repository_key(&main),
+            main,
+            "a repository is keyed by git's common dir"
+        );
+
+        let program = slow_gh(dir.path(), "0");
+        let program = program.to_str().unwrap();
+        fetch_with(program, &main).expect("the main checkout is answered");
+        fetch_with(program, &linked).expect("the linked worktree is answered");
+        assert_eq!(
+            count_calls(dir.path()),
+            2,
+            "the second root read the first one's fetch"
+        );
     }
 
     /// A program standing in for `gh run view <id> --json jobs`: it records each id it is
@@ -632,7 +952,7 @@ mod tests {
              "workflowName": "Deploy Pages"},
             {"status": "completed", "conclusion": "failure", "workflowName": "Deploy Pages"}
         ]);
-        let read = with_deploy_jobs(program, dir.path(), runs);
+        let read = with_deploy_jobs(program, dir.path(), dir.path(), runs);
         assert_eq!(
             read[0]["jobs"],
             json!([{"name": "deploy", "conclusion": "success"},
@@ -654,11 +974,60 @@ mod tests {
         }
         let asked = std::fs::read_to_string(dir.path().join("asked")).unwrap();
         assert_eq!(asked.lines().collect::<Vec<_>>(), ["77", "78"]);
+        let again = with_deploy_jobs(program, dir.path(), dir.path(), read.clone());
         assert_eq!(
-            with_deploy_jobs(program, dir.path(), json!(null)),
+            again[0]["jobs"], read[0]["jobs"],
+            "the kept jobs are the read ones"
+        );
+        let asked = std::fs::read_to_string(dir.path().join("asked")).unwrap();
+        assert_eq!(
+            asked.lines().collect::<Vec<_>>(),
+            ["77", "78", "78"],
+            "a completed run's jobs are asked once; one that failed to read is asked again"
+        );
+        assert_eq!(
+            with_deploy_jobs(program, dir.path(), dir.path(), json!(null)),
             json!(null),
             "an answer that is no list is passed through"
         );
+    }
+
+    /// A re-run keeps its run id but is a new attempt, so its jobs are asked again; and what
+    /// is kept is only what the latest answer still lists.
+    #[test]
+    #[cfg(unix)]
+    fn a_rerun_is_asked_again_and_what_is_kept_follows_the_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let program = fake_gh_jobs(dir.path());
+        let program = program.to_str().unwrap();
+        let attempt = |n: u64| {
+            json!([{"databaseId": 77, "updatedAt": format!("2026-12-10T0{n}:00:00Z"),
+                    "status": "completed", "conclusion": "failure",
+                    "workflowName": "Deploy Pages"}])
+        };
+        let asked = || {
+            std::fs::read_to_string(dir.path().join("asked"))
+                .unwrap()
+                .lines()
+                .count()
+        };
+        with_deploy_jobs(program, dir.path(), dir.path(), attempt(1));
+        with_deploy_jobs(program, dir.path(), dir.path(), attempt(1));
+        assert_eq!(asked(), 1, "one attempt is asked once");
+        with_deploy_jobs(program, dir.path(), dir.path(), attempt(2));
+        assert_eq!(asked(), 2, "the re-run is a new attempt");
+        let kept = |id: u64, n: u64| {
+            let updated = format!("2026-12-10T0{n}:00:00Z");
+            lock(&JOBS)
+                .as_ref()
+                .is_some_and(|j| j.contains_key(&(dir.path().to_path_buf(), id, updated)))
+        };
+        assert!(
+            kept(77, 2) && !kept(77, 1),
+            "only the attempt the window lists is kept"
+        );
+        with_deploy_jobs(program, dir.path(), dir.path(), json!([]));
+        assert!(!kept(77, 2), "a run that left the window is forgotten");
     }
 
     #[test]
