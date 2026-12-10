@@ -5,7 +5,7 @@ weight = 6
 [extra]
 id = "integrator"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}

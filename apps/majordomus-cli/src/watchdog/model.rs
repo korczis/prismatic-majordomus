@@ -352,6 +352,15 @@ pub struct Finding {
     pub link: Option<String>,
 }
 
+/// Findings are read most urgent first: by standing, overdue before orphaned before failed
+/// before waiting, then by subject and by key, so the order never depends on which source
+/// reported first.
+impl crate::order::Ordered for Finding {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(&self.subject, &self.key).descending(self.standing as u64)
+    }
+}
+
 /// A duration as a person reads it: `20h05m`, `42m`, `30s`.
 pub fn human(seconds: u64) -> String {
     match seconds {
@@ -376,7 +385,7 @@ pub fn classify(observed: &Observed) -> Vec<Finding> {
     );
     findings.extend(observed.claims.iter().filter_map(claim));
     findings.extend(observed.release.as_ref().and_then(release));
-    findings.sort_by_key(|f| std::cmp::Reverse(f.standing));
+    crate::order::canonical(&mut findings);
     findings
 }
 

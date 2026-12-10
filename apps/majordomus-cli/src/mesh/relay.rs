@@ -810,6 +810,15 @@ struct Mirrored {
     order: u64,
 }
 
+/// A mirrored run is listed newest first: by when the mirror first held it, descending, then
+/// by its capability and its id, so two runs held in the same instant keep one order.
+impl crate::order::Ordered for Mirrored {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(&self.snapshot.capability, self.snapshot.id.as_str())
+            .descending(self.order)
+    }
+}
+
 struct MirrorSubscriber {
     id: u64,
     filter: Filter,
@@ -845,7 +854,7 @@ impl Mirror {
             .values()
             .filter(|r| capability.is_none_or(|c| r.snapshot.capability == c))
             .collect();
-        runs.sort_by(|a, b| b.order.cmp(&a.order));
+        crate::order::canonical(&mut runs);
         runs.into_iter()
             .map(|r| (r.snapshot.clone(), r.origin.clone()))
             .collect()

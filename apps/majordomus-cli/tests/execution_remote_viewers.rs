@@ -196,7 +196,11 @@ impl Live {
             assert_eq!(stream.read(&mut byte).expect("the handshake"), 1);
             head.push(byte[0]);
         }
-        assert!(head.starts_with(b"HTTP/1.1 101"), "{}", String::from_utf8_lossy(&head));
+        assert!(
+            head.starts_with(b"HTTP/1.1 101"),
+            "{}",
+            String::from_utf8_lossy(&head)
+        );
         let mut live = Live {
             stream,
             buffer: Vec::new(),
@@ -245,7 +249,10 @@ impl Live {
         let mut seen = Vec::new();
         while Instant::now() < deadline {
             let Some(frame) = self.next() else { break };
-            if frame["type"].as_str().is_some_and(|t| t.starts_with("stream.")) {
+            if frame["type"]
+                .as_str()
+                .is_some_and(|t| t.starts_with("stream."))
+            {
                 continue;
             }
             let done = frame["type"] == json!(last);
@@ -268,9 +275,11 @@ fn a_run_is_followed_live_on_two_other_nodes_with_the_same_events_in_the_same_or
     c.declare(&keys, &[&sa]);
     let (sb, sc) = (b.serve(), c.serve());
     let ra = runtime_of(&sa);
-    wait_until("both viewers linked to the origin", Duration::from_secs(20), || {
-        linked(&sb, &ra) && linked(&sc, &ra)
-    });
+    wait_until(
+        "both viewers linked to the origin",
+        Duration::from_secs(20),
+        || linked(&sb, &ra) && linked(&sc, &ra),
+    );
 
     let id = demonstrate(&sa, 6, 400);
     let mut at_origin = Live::open(&sa.address, &format!("/events?execution={id}"));
@@ -278,8 +287,16 @@ fn a_run_is_followed_live_on_two_other_nodes_with_the_same_events_in_the_same_or
         let followed = follow(viewer, &ra, &id);
         assert_eq!(followed["started"], json!(true), "{followed}");
         assert_eq!(followed["origin"]["runtime"], json!(ra));
-        assert_eq!(followed["links"]["origin"]["runtime"], json!(ra), "the links name the node");
-        assert_eq!(followed["links"]["cancel"], json!(""), "and offer no cancel");
+        assert_eq!(
+            followed["links"]["origin"]["runtime"],
+            json!(ra),
+            "the links name the node"
+        );
+        assert_eq!(
+            followed["links"]["cancel"],
+            json!(""),
+            "and offer no cancel"
+        );
         // following it again is the same follower
         assert_eq!(follow(viewer, &ra, &id)["started"], json!(false));
     }
@@ -294,7 +311,10 @@ fn a_run_is_followed_live_on_two_other_nodes_with_the_same_events_in_the_same_or
     let b_frames = at_b.until("execution.completed");
     let c_frames = at_c.until("execution.completed");
     assert!(origin_frames.len() > 6, "{origin_frames:?}");
-    assert_eq!(b_frames, origin_frames, "the second computer reads the same events");
+    assert_eq!(
+        b_frames, origin_frames,
+        "the second computer reads the same events"
+    );
     assert_eq!(c_frames, origin_frames, "and so does the third");
 
     // the same history over HTTP, and the snapshot names the node that runs it
@@ -306,11 +326,17 @@ fn a_run_is_followed_live_on_two_other_nodes_with_the_same_events_in_the_same_or
     let relayed = listed["relayed"].as_array().cloned().unwrap_or_default();
     assert!(relayed.iter().any(|e| e["id"] == json!(id)), "{listed}");
     assert!(
-        !listed["executions"].as_array().unwrap().iter().any(|e| e["id"] == json!(id)),
+        !listed["executions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["id"] == json!(id)),
         "a relayed run is not one this node runs"
     );
     // a page of the history after a cursor, from the mirror as from the store
-    let (_, later) = sb.get(&format!("/api/v1/executions/events?id={id}&after=2&limit=2"));
+    let (_, later) = sb.get(&format!(
+        "/api/v1/executions/events?id={id}&after=2&limit=2"
+    ));
     assert_eq!(later["events"][0]["sequence"], json!(3), "{later}");
     assert_eq!(later["more"], json!(true));
 
@@ -323,7 +349,13 @@ fn a_run_is_followed_live_on_two_other_nodes_with_the_same_events_in_the_same_or
         &json!({ "execution": id, "node": "nobody" }),
     );
     assert_eq!(status, 404, "{nobody}");
-    assert!(nobody["error"]["message"].as_str().unwrap().contains("linked runtime"), "{nobody}");
+    assert!(
+        nobody["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("linked runtime"),
+        "{nobody}"
+    );
     let (status, not_an_id) = post(
         &sb,
         "/api/v1/executions/follow",
@@ -354,9 +386,11 @@ fn nothing_is_cancelled_through_a_relay_and_a_foreign_caller_reads_nothing() {
     assert_eq!(refused["error"]["code"], json!("forbidden"));
     let why = refused["error"]["message"].as_str().unwrap();
     assert!(why.contains(&ra) && why.contains("read-only"), "{why}");
-    wait_until("the run ends at its origin", Duration::from_secs(30), || {
-        state_of(&sa, &id) == json!("succeeded")
-    });
+    wait_until(
+        "the run ends at its origin",
+        Duration::from_secs(30),
+        || state_of(&sa, &id) == json!("succeeded"),
+    );
 
     // a relay signed by a key no trust.allow lists reads nothing
     let repository = cooperation(&sa)["repository"]["id"]
@@ -384,12 +418,26 @@ fn nothing_is_cancelled_through_a_relay_and_a_foreign_caller_reads_nothing() {
             ts: majordomus_cli::mesh::protocol::now(),
             nonce: majordomus_cli::mesh::link::fresh_token(),
         };
-        let signed = sign(signer, Domain::RelayRequest, serde_json::to_value(request).unwrap());
+        let signed = sign(
+            signer,
+            Domain::RelayRequest,
+            serde_json::to_value(request).unwrap(),
+        );
         post(&sa, RELAY_PATH, &serde_json::to_value(signed).unwrap())
     };
-    let (status, untrusted) = relay(&stranger, card(&stranger.public.public_key, "00000000000000b1"));
-    assert_eq!(status, 200, "a refusal is a reply that arrived: {untrusted}");
-    assert_eq!(untrusted["refusal"]["code"], json!("untrusted"), "{untrusted}");
+    let (status, untrusted) = relay(
+        &stranger,
+        card(&stranger.public.public_key, "00000000000000b1"),
+    );
+    assert_eq!(
+        status, 200,
+        "a refusal is a reply that arrived: {untrusted}"
+    );
+    assert_eq!(
+        untrusted["refusal"]["code"],
+        json!("untrusted"),
+        "{untrusted}"
+    );
     assert!(untrusted.get("signed").is_none(), "nothing is read for it");
     let (_, garbage) = post(&sa, RELAY_PATH, &json!({ "body": {}, "sig": "" }));
     assert_eq!(garbage["refusal"]["code"], json!("malformed"), "{garbage}");
@@ -399,18 +447,30 @@ fn nothing_is_cancelled_through_a_relay_and_a_foreign_caller_reads_nothing() {
     let viewer = identity(&b.state);
     for n in 1..MAX_RELAYS_PER_EXECUTION {
         let (_, read) = relay(&viewer, card(&b.key, &format!("{:016x}", 0xc0 + n)));
-        assert_eq!(read["signed"]["body"]["relays"], json!(n + 1), "relay {n}: {read}");
+        assert_eq!(
+            read["signed"]["body"]["relays"],
+            json!(n + 1),
+            "relay {n}: {read}"
+        );
     }
     let (_, full) = relay(&viewer, card(&b.key, "00000000000000ff"));
     assert_eq!(full["refusal"]["code"], json!("capacity"), "{full}");
     assert!(
-        full["refusal"]["detail"].as_str().unwrap().contains("MAX_RELAYS_PER_EXECUTION"),
+        full["refusal"]["detail"]
+            .as_str()
+            .unwrap()
+            .contains("MAX_RELAYS_PER_EXECUTION"),
         "{full}"
     );
     // and every refusal is listed with the origin's refused link messages
-    let refused = cooperation(&sa)["refused"].as_array().cloned().unwrap_or_default();
+    let refused = cooperation(&sa)["refused"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     assert!(
-        refused.iter().any(|r| r["refusal"]["code"] == json!("untrusted")),
+        refused
+            .iter()
+            .any(|r| r["refusal"]["code"] == json!("untrusted")),
         "{refused:?}"
     );
 }
@@ -425,7 +485,10 @@ fn a_caller_beyond_loopback_is_refused_by_the_routers_reason() {
         Request::parse_target("GET", target, vec![]).with_headers(vec![
             ("Upgrade".into(), "websocket".into()),
             ("Connection".into(), "Upgrade".into()),
-            ("Sec-WebSocket-Key".into(), "dGhlIHNhbXBsZSBub25jZQ==".into()),
+            (
+                "Sec-WebSocket-Key".into(),
+                "dGhlIHNhbXBsZSBub25jZQ==".into(),
+            ),
             ("Sec-WebSocket-Version".into(), "13".into()),
         ])
     };
@@ -433,7 +496,10 @@ fn a_caller_beyond_loopback_is_refused_by_the_routers_reason() {
     match router.websocket(&from(upgrade(&format!("/events?execution={id}")))) {
         Some(Err(refused)) => {
             assert_eq!(refused.status, 403);
-            assert!(refused.body.text().contains("only a caller on this machine"));
+            assert!(refused
+                .body
+                .text()
+                .contains("only a caller on this machine"));
         }
         _ => panic!("the live channel answers a remote caller"),
     }
@@ -448,7 +514,12 @@ fn a_caller_beyond_loopback_is_refused_by_the_routers_reason() {
         ("POST", "/api/v1/devtask/start".to_string()),
     ] {
         let response = router.handle(&from(Request::parse_target(method, &path, vec![])));
-        assert_eq!(response.status, 403, "{method} {path}: {}", response.body.text());
+        assert_eq!(
+            response.status,
+            403,
+            "{method} {path}: {}",
+            response.body.text()
+        );
         let body: Value = serde_json::from_str(&response.body.text()).unwrap();
         assert_eq!(body["error"]["code"], json!("forbidden"), "{path}");
     }
@@ -457,12 +528,18 @@ fn a_caller_beyond_loopback_is_refused_by_the_routers_reason() {
     let relay = Request::parse_target("POST", RELAY_PATH, br#"{"body":{},"sig":""}"#.to_vec());
     let answered = router.handle(&from(relay));
     assert_eq!(answered.status, 200, "{}", answered.body.text());
-    assert!(answered.body.text().contains("not_active"), "{}", answered.body.text());
+    assert!(
+        answered.body.text().contains("not_active"),
+        "{}",
+        answered.body.text()
+    );
     // and from this machine, without a mesh, nothing is followed
     let follow = Request::parse_target(
         "POST",
         "/api/v1/executions/follow",
-        json!({ "execution": id, "node": "n" }).to_string().into_bytes(),
+        json!({ "execution": id, "node": "n" })
+            .to_string()
+            .into_bytes(),
     );
     let refused = router.handle(&follow);
     let body: Value = serde_json::from_str(&refused.body.text()).unwrap();
@@ -484,7 +561,8 @@ fn a_viewer_follows_through_the_origins_restart_to_the_same_history() {
     let id = demonstrate(&sa, 40, 500);
     follow(&sb, &ra, &id);
     wait_until("a few steps relayed", Duration::from_secs(30), || {
-        sb.get(&format!("/api/v1/executions/events?id={id}")).0 == 200 && history(&sb, &id).len() >= 4
+        sb.get(&format!("/api/v1/executions/events?id={id}")).0 == 200
+            && history(&sb, &id).len() >= 4
     });
     let mut at_b = Live::open(&sb.address, &format!("/events?execution={id}"));
     crash(sa);
@@ -494,13 +572,18 @@ fn a_viewer_follows_through_the_origins_restart_to_the_same_history() {
     // viewer's own channel, which never closed, carries it
     let frames = at_b.until("execution.unknown_outcome");
     assert!(!frames.is_empty());
-    wait_until("the viewer holds what the origin holds", Duration::from_secs(30), || {
-        history(&sb, &id) == history(&sa, &id)
-    });
+    wait_until(
+        "the viewer holds what the origin holds",
+        Duration::from_secs(30),
+        || history(&sb, &id) == history(&sa, &id),
+    );
     let sequences: Vec<u64> = history(&sb, &id)
         .iter()
         .map(|e| e["sequence"].as_u64().unwrap())
         .collect();
     let dense: Vec<u64> = (1..=sequences.len() as u64).collect();
-    assert_eq!(sequences, dense, "no event lost or repeated across the restart");
+    assert_eq!(
+        sequences, dense,
+        "no event lost or repeated across the restart"
+    );
 }

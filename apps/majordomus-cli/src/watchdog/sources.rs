@@ -316,11 +316,21 @@ pub(crate) fn carriers(dir: &Path) -> (Vec<CarrierRecord>, usize) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return (Vec::new(), 0);
     };
-    let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
-    paths.sort();
     let mut records = Vec::new();
     let mut unreadable = 0;
-    for path in paths {
+    // A record whose name is not UTF-8 cannot be ordered with the others and is not one this
+    // tool wrote: it is counted as unreadable rather than skipped in silence.
+    let mut paths: Vec<String> = Vec::new();
+    for path in entries.flatten().map(|e| e.path()) {
+        let is_record = path.extension().and_then(|e| e.to_str()) == Some("json");
+        match path.into_os_string().into_string() {
+            Ok(p) => paths.push(p),
+            Err(_) if is_record => unreadable += 1,
+            Err(_) => {}
+        }
+    }
+    crate::order::canonical_strings(&mut paths);
+    for path in paths.into_iter().map(PathBuf::from) {
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
             continue;
         }
