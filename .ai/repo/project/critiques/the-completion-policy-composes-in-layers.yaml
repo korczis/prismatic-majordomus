@@ -1,6 +1,6 @@
 intent: the-completion-policy-composes-in-layers
-reviewed_at: df45c5240d2
-reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author) dispatched by session bc51a175 over the staged first draft of branch plan/the-completion-contract-engine (ADR 0252 'Completion is derived from applicable contracts and verified evidence', intent completion-is-derived-from-applicable-contracts, I5131-I5133); the author verified finding 1 against share/completion.yaml:5-8 and capability/builtin/gates.rs:714-731 before rewriting"
+reviewed_at: d3c4f7ce4be
+reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author) dispatched by session bc51a175 over the staged first draft of branch plan/the-completion-contract-engine (ADR 0252 'Completion is derived from applicable contracts and verified evidence', intent completion-is-derived-from-applicable-contracts, I5131-I5133); the author verified finding 1 against share/completion.yaml:5-8 and capability/builtin/gates.rs:714-731 before rewriting. Revision of 2026-12-10 evening, after the owner fixed three decisions (canonical .ai/repo/dod/ with a DOD.md alias, monotonic additive inheritance, blocking/advisory): reviewed at d3c4f7ce4be by the advisor codex through scripts/advisor-consult (two consultations; chatgpt and gemini refused their credentials and ollama had no model, each recorded as a typed failure in the task's reasoning records) and by a fresh-context, read-only claude-code Plan subagent given the ADR and the tree, not the author's conclusions; findings prefixed advisor- and review- below"
 findings:
   - id: existing-completion-engine-ignored
     class: unnecessary_work
@@ -10,7 +10,7 @@ findings:
     resolution:
       state: planned
       issue: I5132
-      because: "Accepted. The draft is withdrawn; ADR 0252 now extends share/completion.yaml and gates.completion in place and adds no kind, section, namespace or command."
+      because: "Accepted, and still holds after the owner's decisions of 2026-12-10: share/completion.yaml (the baseline tier) and .ai/repo/dod/ (the repository tier) are two tiers of one definition of done with gates.completion as the one judge (ADR 0252 decision 1); the dod commands describe the definition and never answer whether a task is done."
   - id: unknown-refuses-finish-reverses-finishable
     class: regression_risk
     subject: "I5133"
@@ -46,7 +46,7 @@ findings:
     resolution:
       state: planned
       issue: I5132
-      because: "Accepted. The rewrite uses only completion policy and finish contract; the intent and milestone were renamed."
+      because: "Superseded by the owner's decision of 2026-12-10, which names .ai/repo/dod/ and the DoD engine. DoD abbreviates 'definition of done', the words share/completion.yaml already uses for itself, so it names no new concept; docs/CONCEPTS.md gains the abbreviation in I5132, when the tool first uses it (test/cases/28_no_hardcoded_values.sh refuses an unused term). 'Contract' in a new sense is still not used."
   - id: i5133-scope-misses-check-and-finish
     class: missed_requirement
     subject: "I5133"
@@ -64,7 +64,7 @@ findings:
     resolution:
       state: planned
       issue: I5132
-      because: "Accepted. No kind is added; I5132 adds a case that the registry builds with a layer present."
+      because: "Accepted in its substance after the owner's decision restored .ai/repo/dod/: the kind dod is added (share/kinds.yaml, the manifest, .ai/repo/knowledge/sources.yaml) and no builtin module is named dod; the capabilities live in the gates module with CLI path dod, which avoids registry.rs:346-354 (ADR 0252 decision 2). I5132 proves the registry builds with an entry present."
   - id: scoped-dod-md-outside-ai-contradicts-the-context-model
     class: unproven_assumption
     subject: "the-completion-policy-composes-in-layers#a-layer-applies-only-in-its-scope"
@@ -73,7 +73,7 @@ findings:
     resolution:
       state: planned
       issue: I5132
-      because: "Accepted. Layers live under .ai/repo/, scoped by paths and tracks through the context resolver; the DOD.md alias is dropped."
+      because: "Superseded by the owner's decision of 2026-12-10: a scoped DOD.md is an alias. It is a majordomus generate target, never authored, declares nothing and is not a context document; canonical context stays in .ai/repo/dod/, and the file beside the code is a projection as provider files are, which project.context-locality allows. Divergence, staleness, orphans and absence are refused (ADR 0252 decision 5, I5151)."
   - id: measured-inventory-is-wrong
     class: unproven_assumption
     subject: "I5131"
@@ -91,4 +91,184 @@ findings:
     resolution:
       state: planned
       issue: I5133
-      because: "Accepted. I5131 serves the-baseline-is-unchanged; I5133 carries cases for a waiver, an expired waiver and an unwaivable question; the milestone no longer counts."
+      because: "Accepted. I5131 serves the-baseline-is-unchanged; the milestone no longer counts. The waiver cases were dropped with waivers (owner decisions of 2026-12-10, ADR 0252 Alternatives rejected); I5133 carries the explanation and removal-ratchet cases instead."
+  - id: advisor-scope-order-incomplete
+    class: unproven_assumption
+    subject: "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+    finding: "codex (consultation of 2026-12-10, opposes): the scope order defined subtree and paths but not directory, and treated literal prefixes as proof of glob containment, so inheritance, co-cover and duplicates could be misclassified."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. ADR 0252 decision 3 defines directory (files directly in it), computes coverage on concrete paths, and admits containment only in two provable cases; every other pair is unrelated (fail closed). Ids are unique store-wide, so no containment reasoning is needed to refuse a duplicate."
+  - id: advisor-weakened-control-tests-the-schema
+    class: delivery_verification
+    subject: "I5132"
+    finding: "codex: the weakened negative control used a raise carrying enforcement: advisory, a value the schema should reject before monotonicity runs, so it proved schema strictness rather than monotonicity, and no multi-level property was tested."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. A raise carries no enforcement value at all; the central control is now a schema-valid re-declaration as advisory (duplicate-id), the schema case is kept separately, and a property test over generated nested stores proves ids superset and enforcement at least the parent's."
+  - id: advisor-semantic-duplicates
+    class: missed_requirement
+    subject: "the-completion-policy-composes-in-layers#every-done-fact-has-one-source"
+    finding: "codex: id-only duplicate detection misses one requirement declared under a different id or by a legacy mechanism."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. duplicate-source refuses a store obligation whose source equals one it inherits (baseline, annex or entry), dual-declared refuses one on an at-finish gate, and I5152 gives doctrine annex rows their source; baseline-internal pairs are listed by I5131's map."
+  - id: advisor-alias-checks-only-in-ci
+    class: delivery_verification
+    subject: "I5151"
+    finding: "codex: alias checks were stated for CI only; a stale DOD.md could mislead before CI runs, and readers were not directed to the canonical answer."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5151
+      because: "Accepted. A violation on an alias the task touches makes the store unresolved, so check and finish refuse locally; the alias front matter carries resolve: majordomus dod resolve <dir> and its body names the command and the verdict."
+  - id: advisor-at-finish-migration-window
+    class: regression_risk
+    subject: "I5152"
+    finding: "codex: the at-finish move left a window in which the legacy flag and the store both or neither declared the fact."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5152
+      because: "Accepted by removing the move (see review-at-finish-move-weakens): at-finish stays on the gate as the one source and is shown as an annex row."
+  - id: advisor-unknown-and-exempt-on-blocking
+    class: regression_risk
+    subject: "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+    finding: "codex (second consultation, opposes): a blocking obligation stayed satisfiable when its source answered exempt and non-refusing when it answered queued or unknown, so blocking depended on source status."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted for the repository tier: a store blocking obligation is satisfied only by pass, and a gate: obligation makes its gate required so path classes cannot exempt it; an elsewhere: source can never be blocking. The baseline keeps today's semantics for every adopter. Owner question 3 of ADR 0252 asks for confirmation."
+  - id: advisor-scope-narrowing-is-silent
+    class: missed_requirement
+    subject: "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+    finding: "codex: narrowing or moving a declaring entry's applies_to silently drops its obligation from formerly covered paths; an advisory diff does not stop it."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5133
+      because: "Accepted. dod diff compares per path and counts a scope-only narrowing as a removal; the dod gate refuses an effective removal or lowering unless a commit carries a DoD-Removes trailer, so the exception is recorded in git and reviewed."
+  - id: review-baseline-equivalence-false
+    class: regression_risk
+    subject: "the-completion-policy-composes-in-layers#the-baseline-is-unchanged"
+    finding: "Plan subagent: Completion.blocking holds only required gates (gates/mod.rs:379-383, :269-270) and the shell reads each entry as a gate (lib/gates.sh:299-306); questions feed only stage and complete. Making baseline questions blocking would make convergence, closing:* or stale obligation answers refuse finish, which they do not today."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. Baseline questions are advisory (as they are in effect today); required gates and finish doctrines are blocking annex rows as today; store blocking rows go to a new blocking_obligations field that mj_validate_completion_gates reports; equivalence is proved by a golden JSON diff of gates.completion besides the four cases."
+  - id: review-at-finish-move-weakens
+    class: regression_risk
+    subject: "I5152"
+    finding: "Plan subagent: no plan selects an at-finish gate, so it is Exempt (gates/judge.rs:78-79) and a gate:pages-live obligation would always pass; forcing at-finish off would also drop publication-currency's live run (lib/gates.sh:341-352, :391-394)."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5152
+      because: "Accepted. at-finish stays on the gate as the one source, shown as a blocking annex row; a store obligation on an at-finish gate is refused as dual-declared; I5152 now adds the doctrine rows of the annex instead of moving anything."
+  - id: review-invalid-entry-vanishes
+    class: regression_risk
+    subject: "I5132"
+    finding: "Plan subagent: a file that fails its kind schema is a diagnostic, not an object (index.rs:254, :380-390), so a typo in an entry would silently remove every obligation in it and the schema refusal could never fire through dod::load."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. Any index diagnostic under .ai/repo/dod/ makes the store unresolved (finishable false); a case corrupts one key and proves the obligations do not vanish."
+  - id: review-task-weakens-own-dod
+    class: regression_risk
+    subject: "the-completion-policy-composes-in-layers#a-nearer-scope-never-weakens"
+    finding: "Plan subagent: gates.completion judges the working tree, which the task's change set may edit, so a task could delete the blocking obligation it fails and finish completed."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. The store is judged as resolve(task base) union resolve(working tree), the higher enforcement winning; a removal binds only after merge."
+  - id: review-doctrine-source-unworkable
+    class: unproven_assumption
+    subject: "adr-0252"
+    finding: "Plan subagent: QuestionSource has no doctrine variant and no doctrine verdict is recorded for the report to read, so doctrine: would always be unknown; doctrine:majordomus.completion-gates is self-referential; naming a doctrine in an entry would not make finish run it, making the entry a second source for which doctrines run."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5152
+      because: "Accepted. doctrine: is not part of the authored grammar; doctrines appear as read-only annex rows with declared_in (I5152)."
+  - id: review-per-obligation-inputs-duplicate
+    class: unnecessary_work
+    subject: "adr-0252"
+    finding: "Plan subagent: per-obligation inputs would duplicate the inputs share/obligations.yaml and gates.yaml already declare for each source."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. inputs is removed from the schema; staleness comes from the source's own declaration (ADR 0030)."
+  - id: review-render-duplicates-generate
+    class: unnecessary_work
+    subject: "I5151"
+    finding: "Plan subagent: a dod render [--check] verb would duplicate majordomus generate [--check], which already writes derived Markdown with a banner (generate.rs:268) and runs in derive-check."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5151
+      because: "Accepted. DOD.md is a generate target; dod validate reports the alias codes; no verb writes."
+  - id: review-enforced-three-times
+    class: unnecessary_work
+    subject: "I5132"
+    finding: "Plan subagent: an unresolved store already refuses check and finish through completion-gates; a doctrine enforced at check and finish would refuse the same fact again."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. majordomus.dod-is-monotonic is enforced_by doctor only (pre-commit visibility); the dod gate refuses in CI."
+  - id: review-phases-2-and-4-overlap
+    class: delivery_verification
+    subject: "the-completion-policy-composes"
+    finding: "Plan subagent: one capability declaration yields every transport (ADR 0004), so phase 2's capabilities ship on HTTP and MCP regardless; product.matrix reports a new kind as a gap until a feature names it (product.rs:616)."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. Phase 2 declares full exposure of resolve, explain and validate and adds a feature record; phase 4 keeps the explanation rows, dod diff, the Cockpit page and the bootstrap sentence; every test names its phase."
+  - id: review-resource-uri-collision
+    class: regression_risk
+    subject: "I5132"
+    finding: "Plan subagent: majordomus://dod/validation would collide with the declarative resource of an entry whose id is validation (model.rs:191)."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. The validation resource is majordomus://gates/dod-validation, beside the existing majordomus://gates/* URIs."
+  - id: review-blockers-card-is-not-completion
+    class: unproven_assumption
+    subject: "I5133"
+    finding: "Plan subagent: the continuity page's Blockers card lists continuity resume and question blockers (continuity/mod.rs:1162), not completion rows; the Cockpit nav area list is hand-written in nav.rs."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5133
+      because: "Accepted. The link from that card is dropped; the page is cockpit/dod.rs declared in cockpit/mod.rs with a hand-written nav entry."
+  - id: review-alias-stale-on-every-upgrade
+    class: regression_risk
+    subject: "I5151"
+    finding: "Plan subagent: an alias body rendering the inherited baseline would go stale on every change to share/completion.yaml, including a tool upgrade in an adopter; the gate's selectors also missed .ai/repo/rules/**."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5151
+      because: "Accepted. The body shows the repository tier and refers to the baseline and annex; the digest covers the repository tier only; the dod gate's selectors include .ai/repo/rules/** and share/standard/**."
+  - id: review-controls-pass-when-reverted
+    class: delivery_verification
+    subject: "I5132"
+    finding: "Plan subagent: 'advisory leaves finishable true' passes today because questions never affect finishable, and a planted builtin module dod fails regardless of the change, so neither is a negative control."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5132
+      because: "Accepted. The enforcement case asserts the row under advisory and check's warning text, and the blocking counterpart under blocking_obligations; the planted-module test is dropped as a control."

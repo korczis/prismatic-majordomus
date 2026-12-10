@@ -1,0 +1,7 @@
+# NEGATIVE (raised-unknown): a paths entry cannot prove it is contained by apps-cli, so it may not raise what apps-cli declares
+id: raised-unproven
+title: raises something it cannot prove it inherits
+applies_to: { paths: ["**/*.rs"] }
+obligations: []
+raises:
+  - { id: rust-quality, why: wants it everywhere }

@@ -40,6 +40,7 @@ survived only on one disk, in a directory git was told to ignore. `.ai/repo/scop
 | `majordomus-dashboard-concepts` | 2026-10-11 | 4 | (images: dashboard concepts the owner handed over beside the UI packs, two of 2026-10-02 and two of 2026-10-11, each with its C2PA content credentials intact) | `~/Downloads/*Dashboard*.png`, kept byte for byte with each space of the downloaded name written as a hyphen (the scope check reads a changed path as words) |
 | `majordomus-delivery-acceleration-prompt-pack-20261011` | 2026-10-10 | 15 | MAJORDOMUS: DELIVERY CONVERGENCE CAMPAIGN | `~/Downloads/majordomus-delivery-acceleration-prompt-pack-20261011.zip` |
 | `majordomus-derive-infer-enforce-prompt-pack` | 2026-10-11 | 8 | Prompt pack: Majordomus derive/infer/verify/enforce | `~/Downloads/majordomus-derive-infer-enforce-prompt-pack.zip` |
+| `majordomus-dod-engine-prompt-pack-20261210` | 2026-12-10 | 19 | Majordomus DoD engine: implementation prompt pack (ADR 0252) | written in this repository by an agent session at the owner's request of 2026-12-10 (quoted verbatim in its README), after an advisor review of ADR 0252 |
 | `majordomus-editor-intelligence-pack` | 2026-10-11 | 9 | Majordomus Editor Intelligence — Claude Code Opus/Fable prompt pack | `~/Downloads/majordomus-editor-intelligence-prompt-pack.zip` |
 | `majordomus-flux-v1-20261011` | 2026-10-11 | 15 | Majordomus Flux V1 — Derived Delivery Engine | `~/Downloads/majordomus-flux-v1-20261011.zip` (request-scoped snapshots, fragment cache, incremental derive, pagination and live streaming under every UI surface) |
 | `majordomus-github-workgraph-prompt-pack` | 2026-09-09 | 17 | Majordomus GitHub / Work Graph Prompt Pack | `~/Downloads/majordomus-github-workgraph-prompt-pack` |
@@ -122,6 +123,7 @@ Where a plan is not yet on master, the branch carries it.
 | `majordomus-profile-system-v2-prompt-pack` | I4500-I4511 (a-profile-is-resolved-once-and-enforced): an extension of the profiles under `.ai/repo/profiles`, not a second system | ab, `chore/the-owner-packs-are-mapped-onto-master` (porting `chore/seven-owner-packs-are-tracked-and-planned`, PR #1058) |
 | `majordomus-convergence-pack-20261012` | executed as the campaign `majordomus-autonomous-convergence` (coordinator p8, integrator p9), its plan kept as revision 2 beside the campaign in the primary checkout's ignored `tmp/`; no separate plan records, and `.ai/repo/ci/campaigns-unplanned.txt` says so | p8, p9 |
 | `majordomus-mission-control-pack-2026-10-22` | planned under a-session-proceeds-through-the-mesh: I4000 and on, its findings Mission Control B1-B6, recorded in those issues' objectives rather than cited by path | the mission's planners |
+| `majordomus-dod-engine-prompt-pack-20261210` | I5131, I5132, I5151, I5133 and I5152 (the-completion-policy-composes), one prompt per phase of ADR 0252 | the session that amended ADR 0252, `plan/the-completion-contract-engine` |
 
 Since 2026-10-30 the two directions are a gate and not a habit. `scripts/ci/campaigns-check`
 reads every `campaigns/<pack>` a record under `.ai/repo/project/` cites: a citation of a pack

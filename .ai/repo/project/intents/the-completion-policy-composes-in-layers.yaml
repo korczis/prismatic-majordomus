@@ -1,37 +1,47 @@
 id: the-completion-policy-composes-in-layers
-title: "The one definition of done composes in scoped layers, admits audited waivers and explains every answer on every surface"
-statement: "Owner, 2026-12-10 ~01:55 CET, in a pasted architecture brief (\"Majordomus DoD: Declarative Definition of Done Engine\"): completion is not asserted but derived from the requirements that apply and the evidence that holds; no agent, CI job, pull request or dashboard decides on its own what done means; every 'done' answers what was required, why, how it was checked and which evidence confirms it. The repository already has the one definition of done (share/completion.yaml, judged by gates.completion); this intent extends it with scoped layers, waivers and explanation rather than building a second one (ADR 0252, after its critique)."
+title: "The one definition of done composes in monotonic scoped layers under .ai/repo/dod, each obligation blocking or advisory, and explains every answer on every surface"
+statement: "Owner, 2026-12-10 ~01:55 CET, in a pasted architecture brief (\"Majordomus DoD: Declarative Definition of Done Engine\"): completion is not asserted but derived from the requirements that apply and the evidence that holds; no agent, CI job, pull request or dashboard decides on its own what done means; every 'done' answers what was required, why, how it was checked and which evidence confirms it. Owner, 2026-12-10 evening, three decisions not to be reopened: canonical storage is .ai/repo/dod/ with a scoped DOD.md as an alias; inheritance is monotonic and additive; enforcement is blocking or advisory. The repository already has the one definition of done (share/completion.yaml, judged by gates.completion); this intent adds its repository tier under .ai/repo/dod/ rather than a second engine (ADR 0252)."
 invariants:
-  - "share/completion.yaml stays the one definition of done and gates.completion its one judge; no kind, section, namespace or second command-line answer is added (ADR 0252 decision 1)"
-  - "A layer lives inside .ai/, is scoped by the context resolver's paths and tracks, and only adds questions"
-  - "With no repository layer every task gets exactly today's verdict: queued is reported as unverified and does not refuse"
+  - "share/completion.yaml (the baseline tier) and .ai/repo/dod/ (the repository tier) are two tiers of one definition of done, and gates.completion is its one judge; DOD.md declares nothing (ADR 0252 decisions 1 and 5)"
+  - "A nearer scope only adds obligations or raises an inherited advisory one to blocking; a duplicate id, a duplicate source, a raise of anything not provably inherited and any key that removes, disables, overrides or waives are refused, and a store that does not resolve refuses finish"
+  - "Every obligation is blocking or advisory and nothing else carries an enforcement; there is no waiver"
+  - "With no repository entry every task gets exactly today's verdict: the baseline questions are advisory as today, required gates and finish doctrines refuse as today, and queued is unverified"
   - "Staleness is recomputation over declared inputs (ADR 0030): a head that moved outside the inputs leaves evidence current"
   - "Completion never decides whether an intent is satisfied (ADR 0107)"
 non_goals:
-  - "A dod/v1 kind, a .ai/repo/dod/ section, a DOD.md outside .ai/ or a majordomus dod namespace (rejected by the critique)"
+  - "A second engine, a builtin module named dod, or a second command-line answer to whether a task is done"
+  - "Waivers, or any third enforcement class (rejected in ADR 0252 for owner decisions 2 and 3)"
   - "Judging releases, milestones or deployments in the first version: release readiness is I3208"
   - "Copying the policy into the provider bootstraps: they gain one sentence"
 milestones:
   - "the-completion-policy-composes"
 satisfaction:
   - id: the-baseline-is-unchanged
-    criterion: "With no repository layer, check and finish give the verdicts they give today: test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited (planned proof: I5132)"
+    criterion: "With no repository entry, check and finish give the verdicts they give today: test/cases/131_completion_gates.sh, 578_an_unknown_gate_refuses_completed.sh, 895_a_finished_task_does_not_satisfy_an_intent.sh, 275_publication_is_current.sh and the gates unit tests pass unedited (planned proof: I5132)"
     evidence: command
     ref: "majordomus intent explain the-completion-policy-composes-in-layers"
   - id: a-layer-applies-only-in-its-scope
-    criterion: "A completion layer under .ai/repo/ whose paths cover a module adds its questions to a task whose change set touches that module and to no other task, and the baseline stays whole for both (planned proof: a case of I5132)"
+    criterion: "An entry under .ai/repo/dod/ whose applies_to covers a module adds its obligations to a task whose change set touches that module and to no other task, and the baseline stays whole for both (planned proof: a case of I5132)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: a-nearer-scope-never-weakens
+    criterion: "An entry that re-declares an inherited id (even as advisory), declares an inherited source under a new id, raises what it cannot prove it inherits, makes an elsewhere: source blocking, fails its schema, or carries a remove, disable, override or waive key is refused by dod validate (exit 10) naming both provenances, and finish --outcome completed refuses while the store does not resolve; a task that deletes the obligation it fails is still judged by its base's store; a change that drops an obligation from a path it covered at the base, including by narrowing applies_to, is refused by the dod gate unless the change carries a DoD-Removes trailer (planned proof: cases of I5132 and I5133)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: an-alias-never-diverges
+    criterion: "A DOD.md whose bytes differ from a fresh render, whose digest no longer matches the canonical resolution, that no entry owns, or that an owning entry lacks is refused by dod validate and generate --check, by check and finish for the aliases the change touches, and by the dod gate in CI (planned proof: cases of I5151)"
     evidence: command
     ref: "majordomus intent explain the-completion-policy-composes-in-layers"
   - id: a-new-question-reaches-every-surface
-    criterion: "A refusing question added in a layer appears in gates.completion on the command line, the API, MCP and the Cockpit and refuses finish until answered, with no surface edited (planned proof: a case of I5133)"
-    evidence: command
-    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
-  - id: a-waiver-is-a-record-that-expires
-    criterion: "A waiver with author, reason, scope and expiry turns a refusing answer into waived; an expired waiver refuses; an unwaivable baseline question refuses any waiver (planned proof: a case of I5133)"
+    criterion: "A blocking obligation added in an entry appears in dod resolve, in gates.completion on the command line, the API and MCP, and on /cockpit/dod, and refuses finish until answered, with no surface edited (planned proof: a case of I5133)"
     evidence: command
     ref: "majordomus intent explain the-completion-policy-composes-in-layers"
   - id: every-answer-is-explained
-    criterion: "gates.completion names for each question the layer that declared it, its inheritance chain, its source, its evidence and its verdict (planned proof: a case of I5133)"
+    criterion: "gates.completion names for each obligation the layer that declared it, the layer that raised it, its inheritance chain, its enforcement, its source, its evidence and its verdict (planned proof: a case of I5133)"
+    evidence: command
+    ref: "majordomus intent explain the-completion-policy-composes-in-layers"
+  - id: every-done-fact-has-one-source
+    criterion: "The generated map of where done is decided lists each fact once with its one source; the finish doctrines and at-finish gates appear in the DoD as read-only annex rows naming the file that declares them, and a store obligation restating one is refused as duplicate-source or dual-declared (planned proof: I5131's drift check and cases of I5132 and I5152)"
     evidence: command
     ref: "majordomus intent explain the-completion-policy-composes-in-layers"
 created_at: 2026-12-10

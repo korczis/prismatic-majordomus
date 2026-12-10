@@ -1,24 +1,29 @@
 id: I5131
 milestone: the-completion-policy-composes
-title: "A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each"
+title: "A generated map names every place done is decided: finish doctrines, completion questions, obligations and finish-time gates, with the code that answers each and its one source"
 slug: where-done-is-decided-is-mapped
 priority: p1
 profile: implementation
 parallel_safe: true
-objective: "A generated document lists every rule whose enforced_by includes check or finish (doctrine list), every question of share/completion.yaml (gates.policy), the obligations (obligations.vocabulary), the profile verification keys and the gates that are at-finish or selected by a change, each with the code that answers it and every pair that answers the same thing. It is regenerated from those capabilities and checked for drift, never written by hand, because a hand-written list would be the second definition of done share/completion.yaml forbids."
-why: "ADR 0252's first draft miscounted the machinery (eight finish conditions where finish dispatches twelve doctrines; a 'completion set' gates.yaml does not have). The layers I5132 adds must start from what exists, read from the capabilities that serve it."
-current_state: "At df45c5240d2 finish dispatches twelve doctrines with enforced_by finish (eight by policy_key, use-case-coverage declared but not selected, and task-continuity, task-on-the-mesh and profile-requirements that always apply); share/completion.yaml holds the questions; gates.yaml marks pages-live at-finish."
-desired_state: "docs/generated holds the map, majordomus generate writes it, and its drift check runs in CI."
+objective: "A generated document lists every rule whose enforced_by includes check or finish (doctrine list), every question of share/completion.yaml (gates.policy), the obligations (obligations.vocabulary), the profile verification keys and the gates that are at-finish or selected by a change, each with the code that answers it, the one file that declares it (ADR 0252 decision 6, the migration table) and every pair that answers the same thing. It is regenerated from those capabilities, and from I5132 on from dod resolve, and checked for drift; it is never written by hand, because a hand-written list would be the second definition of done share/completion.yaml forbids. Prompt: campaigns/majordomus-dod-engine-prompt-pack-20261210/01_PHASE1_WHERE_DONE_IS_DECIDED.md."
+why: "ADR 0252's first draft miscounted the machinery (it missed doctrines finish dispatches; it assumed a 'completion set' gates.yaml does not have). The repository tier I5132 adds must start from what exists, read from the capabilities that serve it, and the map is the proof that every done fact has one source."
+current_state: "At d3c4f7ce finish dispatches every doctrine with enforced_by finish (those with a policy_key only when .ai/repo/policy.yaml:17-27 lists it, and task-continuity, task-on-the-mesh and profile-requirements always); share/completion.yaml holds the questions; gates.yaml marks pages-live at-finish (:857)."
+desired_state: "docs/generated holds the map, majordomus generate writes it, its drift check runs in CI, and a fact declared in two places is listed as a finding."
 scope:
   - ".ai/repo/project/issues/I5131.yaml"
   - "apps/majordomus-cli/src/gates/"
+  - "apps/majordomus-cli/src/generate.rs"
+  - "share/schemas/generated/"
   - "docs/generated/"
   - "docs/COMPLETION.md"
+  - "test/cases"
 non_scope:
   - "Changing any doctrine, question, obligation or gate"
+  - "The .ai/repo/dod/ store (I5132)"
 acceptance_criteria:
-  - "The map is generated from doctrine list, gates.policy and obligations.vocabulary and lists each entry once with the code that answers it"
+  - "The map is generated from doctrine list, gates.policy, obligations.vocabulary and the gates model and lists each entry once with the code that answers it and the file that declares it"
   - "A planted question in share/completion.yaml appears in the regenerated map, and a stale map fails the drift check"
+  - "A fact planted in two declaring files (a gate both at-finish and named by a question) is listed as a duplicate"
 validation:
   - "bin/majordomus plan validate"
   - "bin/majordomus intent validate"
@@ -27,5 +32,6 @@ evidence_required:
 depends_on: []
 serves:
   - "the-completion-policy-composes-in-layers#the-baseline-is-unchanged"
+  - "the-completion-policy-composes-in-layers#every-done-fact-has-one-source"
 created_at: 2026-12-10
 updated_at: 2026-12-10

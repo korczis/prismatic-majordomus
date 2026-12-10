@@ -1,0 +1,16 @@
+# .ai/repo/dod/apps-cli.yaml — a nearer scope that adds and raises (valid)
+id: apps-cli
+title: What done additionally means for the Rust executable
+applies_to: { subtree: apps/majordomus-cli }
+alias: true
+obligations:
+  - id: rust-quality
+    stage: validation
+    question: Does the rust-quality gate pass over this change?
+    source: gate:rust-quality
+    enforcement: blocking
+    why: An exported item without an example, a behavioural test and documentation is refused in CI anyway.
+    remediation: scripts/rust-check --quality
+raises:
+  - id: cockpit-probed
+    why: The executable renders the Cockpit, so a change here can break it.
