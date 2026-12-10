@@ -145,6 +145,13 @@ pub enum RepairRefusal {
         /// Why, as a class.
         class: FailureClass,
     },
+    /// The merge's derive would have built here below the build floor
+    /// (`MAJORDOMUS_MIN_FREE_MB`), and no declared derive-offload host could take it: nothing
+    /// was built and nothing reached the branch (I5028).
+    BelowBuildFloor {
+        /// The floor's measurement, where the derive could not go, and the remedy.
+        reason: String,
+    },
     /// The trail could not record the act first, so it was not taken.
     TrailUnwritable {
         /// Why the trail refused it.
@@ -161,6 +168,7 @@ impl RepairRefusal {
                 FailureClass::Unreadable
             }
             RepairRefusal::ActFailed { class, .. } => *class,
+            RepairRefusal::BelowBuildFloor { .. } => FailureClass::PolicyViolation,
             RepairRefusal::NotOpen { .. }
             | RepairRefusal::OtherBase { .. }
             | RepairRefusal::ForkHead
@@ -196,6 +204,9 @@ impl std::fmt::Display for RepairRefusal {
                 write!(f, "git could not decide its relation to master: {reason}")
             }
             RepairRefusal::ActFailed { reason, .. } => {
+                write!(f, "nothing reached the branch: {reason}")
+            }
+            RepairRefusal::BelowBuildFloor { reason } => {
                 write!(f, "nothing reached the branch: {reason}")
             }
             RepairRefusal::TrailUnwritable { reason } => write!(
@@ -471,10 +482,7 @@ pub fn apply(
             report.outcome = RepairOutcome::Repaired { head_after };
         }
         Err(reason) => {
-            let refusal = RepairRefusal::ActFailed {
-                class: FailureClass::of_refresh_failure(&reason),
-                reason,
-            };
+            let refusal = refusal_of_refresh(reason);
             let mut e = event(
                 IntegrationAction::RepairRefused,
                 Some(&candidate),
@@ -486,4 +494,17 @@ pub fn apply(
         }
     }
     Ok(report)
+}
+
+/// The refusal a failed refresh is reported as: one under the build floor by name (I5028),
+/// any other as the act that failed.
+fn refusal_of_refresh(reason: String) -> RepairRefusal {
+    if reason.starts_with(super::drain::BELOW_BUILD_FLOOR) {
+        RepairRefusal::BelowBuildFloor { reason }
+    } else {
+        RepairRefusal::ActFailed {
+            class: FailureClass::of_refresh_failure(&reason),
+            reason,
+        }
+    }
 }

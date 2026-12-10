@@ -26,6 +26,9 @@ use crate::integration::{
 
 const FINDING: u8 = 10;
 const UNUSABLE: u8 = 12;
+/// The contract's REFUSED: an act that would have built below the build floor, with no
+/// derive-offload host to send it to, was declined before anything compiled (I5028).
+const BELOW_BUILD_FLOOR: u8 = 15;
 
 fn unusable(reason: impl Into<String>) -> Error {
     Error::Refused {
@@ -328,13 +331,17 @@ fn render_repair(r: &repair::RepairReport, out: &mut impl Write) -> Result<()> {
     w(out, lines.join("\n"))
 }
 
-/// The exit status of a repair: 12 when the trail could not record the act, 10 for any other
-/// refusal and for a dry run over an observation nobody can vouch for, 0 otherwise.
+/// The exit status of a repair: 12 when the trail could not record the act, 15 when its
+/// derive was refused below the build floor, 10 for any other refusal and for a dry run over
+/// an observation nobody can vouch for, 0 otherwise.
 fn repair_exit(r: &repair::RepairReport) -> u8 {
     match &r.outcome {
         repair::RepairOutcome::Refused {
             refusal: repair::RepairRefusal::TrailUnwritable { .. },
         } => UNUSABLE,
+        repair::RepairOutcome::Refused {
+            refusal: repair::RepairRefusal::BelowBuildFloor { .. },
+        } => BELOW_BUILD_FLOOR,
         repair::RepairOutcome::Refused { .. } => FINDING,
         // a dry run over a diagnosed observation is a reading of a queue nobody can vouch
         // for: it says what it would do and exits 10, as status and plan do
@@ -1937,6 +1944,12 @@ mod tests {
         });
         // an act the trail could not announce was not taken: the tool is unusable here
         assert_eq!(repair_exit(&report(false, unwritable, &[])), UNUSABLE);
+        // a derive declined below the build floor is the contract's REFUSED, by name (I5028)
+        let floored = refused(repair::RepairRefusal::BelowBuildFloor {
+            reason: "below the build floor: 16384 MB free".into(),
+        });
+        assert_eq!(repair_exit(&report(false, floored, &[])), BELOW_BUILD_FLOOR);
+        assert_eq!(BELOW_BUILD_FLOOR, 15);
         let forked = refused(repair::RepairRefusal::ForkHead);
         assert_eq!(repair_exit(&report(false, forked, &[])), FINDING);
         let would = || repair::RepairOutcome::WouldRepair;
