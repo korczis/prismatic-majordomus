@@ -45,4 +45,23 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-10-29
-updated_at: 2026-11-07
+updated_at: 2026-11-28T14:50:14Z
+started_at: 2026-11-28T14:48:11Z
+started_event: sha256:94c1a020d09e4525d8aef42acc0e4cd287df39f1c4dc945ae5380bcc4a38e245
+completed_at: 2026-11-28T14:50:14Z
+completed_event: sha256:e8896e08e5f69f79a077c9fc438810fb78b65879887daf2fcc60e4b21fc1fbd2
+evidence:
+  - covers: "test"
+    type: ci
+    command: "bash test/run.sh 611_the_reclaim_refuses_what_it_cannot_prove 276_disk_is_bounded"
+    result: "delivered by 329c0c22f38 (#2979, landed in a6ec54678de via train #3209); validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324 on train top 98c508fffbe (tree identical to a6ec54678de): 276_disk_is_bounded and 611_the_reclaim_refuses_what_it_cannot_prove ok in suite-shard (2) job 140962862380; structure job 140962862367: 'shell-inventory: ok' and 'rule-proof: ok', rule reclaim-only-what-you-own v2 class blocking with tests naming cases 611 and 276"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:49:04Z
+  - covers: "rust"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib worktree::liveness"
+    result: "delivered by 329c0c22f38 (#2979); validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324 rust (2) job 140961707870: worktree::liveness::tests ok, including an_open_task_keeps_it, a_claim_for_its_issue_keeps_it_and_a_declared_mesh_nobody_answers_for_keeps_everything, a_head_written_ten_minutes_ago_keeps_it, an_offload_pid_file_or_run_record_keeps_it, a_running_runner_job_keeps_what_is_under_its_home, a_real_process_whose_cargo_target_dir_points_inside_is_read_and_keeps_it, a_path_no_signal_names_is_reclaimed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:49:26Z

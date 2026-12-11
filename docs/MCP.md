@@ -360,9 +360,11 @@ waits for peers to leave, so a dead peer never stays `attached` on the board.
 
 ### The machine names the interface
 
-A local server binds loopback. That default does not move: the layer, its diagnostics, its
-peers and the two tools that answer about `.ai/local/` are not for every host on the
-network a laptop happens to be on.
+A local server binds loopback. That default does not move for a machine nobody enrolled:
+the layer, its diagnostics, its peers and the two tools that answer about `.ai/local/` are
+not for every host on the network a laptop happens to be on. A machine the repository *has*
+enrolled in its mesh is the one exception, and it is a decision of the repository and of the
+machine together ([below](#an-enrolled-machine-is-a-mesh-node), ADR 0234).
 
 One machine may still want to be reached — a second machine attaching over the LAN, a mesh
 peer dialing in, a phone opening the Cockpit — and until 0.14 the only way to say so was
@@ -380,17 +382,36 @@ export MAJORDOMUS_HTTP_HOST=0.0.0.0     # every interface; or one address of thi
 
 | who starts the server | what it binds |
 |---|---|
-| `majordomus serve` | `--host` when given; else `MAJORDOMUS_HTTP_HOST`; else `127.0.0.1` |
-| `majordomus mcp` (a client electing itself) | `--http-host` when given; else `MAJORDOMUS_HTTP_HOST`; else `127.0.0.1` |
+| `majordomus serve` | `--host` when given; else `MAJORDOMUS_HTTP_HOST`; else `0.0.0.0` on an enrolled mesh node; else `127.0.0.1` |
+| `majordomus mcp` (a client electing itself) | `--http-host` when given; else `MAJORDOMUS_HTTP_HOST`; else `0.0.0.0` on an enrolled mesh node; else `127.0.0.1` |
 | `majordomus serve ensure` (session start, shell entry) | it passes no host; the server it starts inherits the variable |
 | `majordomus serve --deployment <id>` | the deployment object's `listen` block, and nothing else: a declared address is not overridden by a machine's environment |
 | any of the first three, in a linked worktree | `127.0.0.1` when only `MAJORDOMUS_HTTP_HOST` names an interface; a flag still binds where it says. The variable is the machine's face on its network, which is the primary checkout's server; a worktree's server serves its own sessions, and its mesh commands go through the primary's ([`MESH.md`](MESH.md#configuration)) |
 
-Four things follow from it being a variable and not a setting:
+#### An enrolled machine is a mesh node
+
+A machine is *enrolled* when the trunk holds a committed copy of the mesh declaration, the
+declaration in force is enabled, this machine's node identity already exists, and its public
+key is listed in `trust.allow`. On such a machine a server that no flag and no
+`MAJORDOMUS_HTTP_HOST` places binds `0.0.0.0` — in the primary checkout and in a linked
+worktree alike — and logs `binding 0.0.0.0: this machine's key (node …) is listed by the
+committed, enabled mesh declaration …`, naming the opt-out. A runtime on loopback advertises
+`127.0.0.1` on multicast and to every hub, which no peer can dial; on 2026-11-22 four enrolled
+machines linked only because a person had started a hub by hand on each (ADR 0234).
+
+The tracked file alone still moves nothing: it lists keys, and only the machine that holds a
+listed private key answers yes, so a clone on any other machine stays on loopback, and a branch
+or an uncommitted edit that lists a key is narrowed to the trunk's copy first
+([`MESH.md`](MESH.md#trust)). `MAJORDOMUS_HTTP_HOST=127.0.0.1` keeps an enrolled machine on
+loopback, and a flag still binds where it says. `server.status` reports the same resolution as
+`desired.host` (`cli::resolve_node_http_host`).
+
+Four things follow from the variable being a variable and not a setting:
 
 - **It is the machine's, never the repository's.** Nothing tracked can set it. A key in
   `.ai/repo/policy.yaml` would make every clone of a public repository listen on whatever
-  network it woke up in.
+  network it woke up in. The enrolment above is not such a key: it names machines by their
+  keys, not clones.
 - **The command line wins**, a blank value is no value, and a value nothing can bind
   refuses to start, naming the address.
 - **The warning stands.** A bind the variable chose still logs that every host reaching the
@@ -606,6 +627,27 @@ to touch. The board lives in the server's memory and is gone with the process;
 and it is announced to MCP clients as not read-only. Over plain HTTP there is no caller,
 so `POST /api/v1/peers/announce` is refused (422) and `GET /api/v1/peers` answers without
 a `caller`.
+
+### The blackboard (ADR 0176)
+
+`majordomus_blackboard` (`blackboard.snapshot`, also `majordomus blackboard` and
+`GET /api/v1/blackboard`) is the one reading of who works on what: the board `majordomus_peers`
+gathers, the live mesh state and the newest monitor page, joined once. It reads only. It
+answers when it was read and from which checkout and `head`; `complete`, false only when a
+board or a declared mesh could not be asked, with each source and how it was read in
+`sources`; the boards (`boards`, `covered`, `omitted`, as `peers.list` counts them); `present`
+and every worker (`workers`: board peers and mesh sessions, each with its client, checkout,
+branch, machine, intent and claims, advisory or exclusive); the claims that meet
+(`conflicts`, `potential` or `confirmed`); the reviews nobody answered and the handovers
+nobody took (`reviews`, `handovers`); the typed coordination records still open (`records`,
+stale ones flagged) and the plans or decisions that contend (`record_conflicts`); the typed
+`relations` between workers, verified only where an identifier joins them; and the newest
+`signals` with how many are `for_you` and the `cursor` a follower resumes from. A list that is
+bounded says how many there are in all (`conflicts_total`, `records_total`). Its inputs are
+`checkouts` (`repository` or `this`), `for` (the reader whose signals are marked), `signals`
+(how many, 0 for none) and `sources` (the monitor's). The same answer is pushed over
+`GET /events?follow=blackboard`; [`BLACKBOARD.md`](BLACKBOARD.md) is the manual, and the
+fields are the registry's ([`generated/capabilities.md`](generated/capabilities.md)).
 
 ### The board is the repository's (ADR 0044)
 
@@ -920,6 +962,7 @@ test or case this tree does not hold, is refused by
 | the server gets `SIGTERM`, `SIGINT` or `SIGHUP` | it stops in order: sessions and episodes closed, listeners closed, the lease released if it is still the server's own; `serve` exits `0`, a `majordomus mcp` then dies of the signal; a second signal or eight seconds end it at once; its bridges elect again on their next message | `apps/majordomus-cli/tests/mcp_shared.rs::sigterm_removes_the_lease_before_the_process_dies`, `apps/majordomus-cli/tests/mcp_shared.rs::sigint_and_sighup_remove_the_lease_before_the_process_dies`, `apps/majordomus-cli/tests/lease_holder.rs::serve_stop_ends_the_server_in_order_and_closes_its_episodes` |
 | the server is killed with `SIGKILL` | nothing runs on its way out; the lease it leaves names a process that is gone, and the next client takes it over at once | `apps/majordomus-cli/tests/serve_lifecycle.rs::a_stale_lease_and_a_killed_server_are_both_recovered`, `apps/majordomus-cli/tests/lease_busy.rs::a_silent_server_whose_process_is_gone_is_taken_over_at_once` |
 | the lease's owner is alive and frozen: it answers nothing | a contender waits the declared grace, then takes the lease over; the log names the owner given up on | `apps/majordomus-cli/tests/lease_busy.rs::a_live_server_that_stays_silent_loses_its_lease_after_the_grace`, `apps/majordomus-cli/tests/serve_lifecycle.rs::a_live_owner_that_never_answers_is_still_taken_over`, `apps/majordomus-cli/tests/lease_declared.rs::a_busy_owner_is_given_up_on_after_the_declared_grace_and_the_log_names_it` |
+| callers on other hosts send `initialize` | each still gets a session that reads (ADR 0126). Its row is held as a stranger's: never projected into the journal this node signs (the projection asks fail-closed, so a row closed mid-pass is not taken for this machine's), never named in this machine's agents' board summary, never located by the address it claims, and its own instructions say nothing of the board. Its `clientInfo` is cut to 64/64/128 bytes without control or invisible formatting characters. At `MAX_REMOTE_SESSIONS` (64) open at once, counted and inserted under one lock, the next is answered `503 too_many_sessions`; loopback is never refused. A remote bridge (tailnet, hub) therefore no longer appears in the mesh journal (I4927) | `apps/majordomus-cli/tests/remote_callers.rs::sessions_from_other_hosts_are_bounded_marked_and_clipped` |
 | the server's lease is taken by another process | the server says so, takes on no new client, and an unbounded server ends by itself | `apps/majordomus-cli/tests/lease_lost.rs::a_server_that_lost_its_lease_says_so_and_takes_on_nobody_new`, `apps/majordomus-cli/tests/cov_runtime_a_server.rs::an_unbounded_server_whose_lease_is_taken_over_ends_by_itself` |
 | `--http-host`, `--host` or `MAJORDOMUS_HTTP_HOST` names an address that is not loopback | served, with a warning that every host reaching that interface can read the layer, its diagnostics and its peers; when the variable supplied it, the line before says so | `apps/majordomus-cli/tests/mcp_shared.rs::a_non_loopback_bind_is_warned_about`, `test/cases/992_the_local_bind_is_the_machines_to_name.sh` |
 | `MAJORDOMUS_HTTP_HOST` names an address nothing can bind | the process exits non-zero with `cannot bind <address>`, and leaves no lease behind | `test/cases/992_the_local_bind_is_the_machines_to_name.sh` |

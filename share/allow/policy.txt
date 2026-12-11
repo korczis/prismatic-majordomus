@@ -1,6 +1,6 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the JSON Schema `majordomus.policy/v1` of the kind it validates; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 ^version$
 ^context\.always_loaded_budget_lines$
 ^context\.builder_budget_lines$
@@ -12,6 +12,7 @@
 ^profiles\.checkpoint_interval_default$
 ^verification\.required_for_changes$
 ^verification\.finish_requires(\.[0-9]+)?$
+^verification\.pushed_tree_unverified$
 ^checkpoint\.max_body_lines$
 ^checkpoint\.retention_max_files$
 ^handover\.required_sections(\.[0-9]+)?$

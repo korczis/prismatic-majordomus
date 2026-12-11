@@ -1,0 +1,94 @@
+intent: any-work-is-implemented-from-the-ui-through-the-mesh
+reviewed_at: ce920ad21fc
+reviewed_by: "claude-code Plan subagent (read-only, fresh context, same model family as the author) dispatched by the landing seat's session 2e285d37 over the staged records of branch plan/ui-starts-implementation-20261130, read against capability/builtin/devtask.rs and executions.rs, execution/store.rs, http/router.rs and events.rs, the /ui inspectors, share/ui and share/cockpit, docs/MESH.md, ADRs 0033, 0126, 0202, 0205 and 0220, issues I4000, I4003, I3198, I3225, I4480 and I3122, and the unlanded branch feature/the-loop-is-walked-across-a-restart (ADR 0225, I3980-I3986); resolved by the author in the same branch before it was pushed. Read only: nothing was run. Disposition: 8 of 10 findings are blocking and all 10 are planned."
+findings:
+  - id: remote-viewer-authentication-has-no-browser-mechanism
+    class: unproven_assumption
+    subject: "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
+    finding: "The first plan let a remote browser in by the mesh identity's signed request or the hub's TLS rendezvous. A browser on a second computer holds no node key; signed_input is a capability input, not a credential for a WebSocket upgrade (ADR 0126); ADR 0220 decision 4 says a browser user reads through their own trusted node until I1205 lands; /events refuses every remote caller (http/router.rs:575-581) and the executions reads are local-only."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4884
+      because: "Accepted. I4884 now relays: the viewer's own trusted node subscribes to the run over the mesh's authenticated node-to-node channel and serves it on its own loopback /events, read-only; every other remote caller is refused by name; browser sign-in stays I1205's and is non-scope; the decision admitting a trusted node's read is recorded before the code admits it. The criterion was reworded the same way."
+  - id: remote-start-with-signed-input-contradicts-adr-0126
+    class: regression_risk
+    subject: "I4880"
+    finding: "The first plan implied a signed remote start of devtask.implement, a repository_mutation, which ADR 0126 decision 2 does not allow (signed input admits only process_state commands; capability/model.rs:744-746); 'a caller that is not the owner' assumed an owner identity the server does not have."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4880
+      because: "Accepted. The intent's invariant and I4880 admit a start, a cancel and a confirmation only from loopback under the server's own origin; every signed-input start path is dropped; the criterion says 'from another machine or another origin', which a test can prove."
+  - id: remote-placement-is-unreachable-in-this-milestone
+    class: unproven_assumption
+    subject: "I4881"
+    finding: "Remote placement depended on a decision I4881 only wrote and on a protocol (I3198) the milestone excluded; executions.report would be refused for a remote node; the worktree is created on the starting server before placement; yet I4882, I4885 and I4888 assumed remote runs."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4891
+      because: "Accepted. I4881 now places on this node and on peers that asked. I4891, new, carries remote placement: the owner's decision first, I3198's assignment offer, the node's own checkout and worktree, a signed process_state report capability, credentials kept on the node, and I3174's fencing epoch; it depends on I4881, I4885, I3198 and I3174. The remote acceptance criteria of I4882, I4885 and I4888 moved into I4891."
+  - id: re-placement-breaks-idempotency-and-never-replay
+    class: regression_risk
+    subject: "I4885"
+    finding: "Placing a lost run again under the same idempotency key would be answered by create_once with the lost execution or refused as a KeyConflict (execution/store.rs:340-360, :528); it contradicts I4480's non-scope and ADR 0225 decision 2; a 'lost' node may be partitioned and keep pushing, and no fencing was planned."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4885
+      because: "Accepted. I4885 never re-runs anything: an interrupted run, or one of unknown outcome after a restart, is shown with its kept events; Implement again starts a new execution under a derived attempt key. Fencing a partitioned remote node's push and report by I3174's epoch is in I4891, with a heal-and-push case."
+  - id: event-journal-duplicates-i4480-and-inherits-its-block
+    class: unnecessary_work
+    subject: "I4883"
+    finding: "I4480 already plans the journal of executions and events under .ai/local/state/executions/ with its bound; I4883 would have built it again, while being marked parallel-safe although it inherits I4480's blocked chain; I4885 contradicted I4480's final UnknownOutcome."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4883
+      because: "Accepted. I4883 is narrowed to what I4480 does not cover: /events and the page reading past the memory bound from I4480's journal, the truncated-range report and the per-execution bound; it depends on I4480 and writes no second journal. The milestone's risks name the chain (I4001, then I4480). I4885 shows UnknownOutcome after a restart as final."
+  - id: one-execution-id-unprovable-before-a-worker-and-i4878-is-records-only
+    class: unproven_assumption
+    subject: "any-work-is-implemented-from-the-ui-through-the-mesh#a-work-page-offers-implement"
+    finding: "Over HTTP devtask.implement answers pending and creates nothing (devtask.rs:774-791; case 4003:128-136), so 'two starts answer one execution id' could not hold in I4880; I4878 is records-only and off master, and cases 4003 and 4005 were not in scope although the pending contract changes."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4880
+      because: "Accepted. I4880 records a queued execution that says why when no worker is attached, so one execution id exists; cases 4003 and 4005 are in its scope and validation; I4878 joins depends_on once it is on master and its race test passes."
+  - id: floors-are-not-in-rule-or-policy-data
+    class: missed_requirement
+    subject: "I4881"
+    finding: "No machine-readable floor exists: 35 GiB is in rule prose only and its enforcement in code waits on the owner (the-cooperation-model-is-the-owners-word); lib/rust_bin.sh:546 defaults to 5 GiB; I4006 and I3825 already plan the machine-readable floor and builder limit, so I4881 would have been a second reader."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4881
+      because: "Accepted. I4881 depends on I4006 and I3825 and reads their one source; defining the floors is its non-scope; the intent's invariant names that source."
+  - id: no-cancel-no-cost-bound-no-credential-model
+    class: missed_requirement
+    subject: "the-ui-implements-through-the-mesh"
+    finding: "Nothing stopped a run from the UI; a milestone's or intent's Implement fans out real workers with a sixty-minute deadline and no token or cost bound; where a headless worker's provider and forge credentials live was not said."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4881
+      because: "Accepted. I4881 adds per-run and per-fan-out token and cost bounds from policy data, shown in the confirmation preview and enforced by the adapter, and keeps credentials in the running node's environment with a test that none reaches an input, event or journal; I4882 adds Cancel on the live panel through executions.cancel from loopback, stopping the worker's process group and releasing the claim; the intent carries both as invariants and criterion text."
+  - id: coverage-gate-last-and-chain-over-serialised
+    class: delivery_verification
+    subject: "I4888"
+    finding: "Browser coverage arrived last, after all the JavaScript it should gate; the chain was a single line with edges that had no reason (I4886 on I4885, I4885 on I4884); I4880 built a second confirmation path beside I3225's, to be deleted by I4886."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4888
+      because: "Accepted. I4888 has no dependency and lands first: the JavaScript coverage gate, its CI job and the walk harness that each later issue extends by one step. I4886 depends on I4880 and I3225; I4885 on I4882 and I4883; I4880 builds the server-confirmed start as the shared path I3225 adopts."
+  - id: end-to-end-proofs-lack-a-forge-and-ci-wiring
+    class: insufficient_work
+    subject: "I4888"
+    finding: "Opening a pull request in tests needed a forge nobody scoped; one case could not drive Playwright and kill a mesh-lab container, which runs in a separate job with no browser; scripts/js-coverage and src/worker do not exist; ending the run at a pull request reversed ADR 0225 decision 6 without saying so."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4888
+      because: "Accepted. I4881 scopes a fixture forge (a local bare remote and a stub pull-request API) and revives src/worker; I4888 scopes scripts/js-coverage, the CI job and its gates.yaml entry; node loss is asserted over HTTP in the mesh lab by I4891, not in the browser walk. ADR 0225 decision 6 is kept: a run ends with its evidence and pushed branch, and the pull request is a separate delivery execution the page offers."

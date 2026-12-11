@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # site-check — validates the derived site after scripts/site-build. Exit 0 clean, 10 findings, 12 missing.
-# Every check names what it proves. Nothing here needs Node or a browser.
+# Every check names what it proves. No browser is needed; section 13n needs Node.
 #
 #   scripts/site-check              every check, including a full regeneration to prove the
 #                                   committed data matches its canonical sources
@@ -1569,8 +1569,9 @@ for id in $(jq -r '.milestones[].id, .issues[].id' "$PJ"); do
   [ -f "$PUB/plan/$(printf '%s' "$id" | tr 'A-Z' 'a-z')/index.html" ] || bad tiles "no page for plan record $id"
 done
 # Where each edge is drawn (I3841): /plan/dag/ draws the milestone graph, one counted arrow per
-# pair of milestones an issue dependency crosses, and lists the issues behind each arrow; a
-# milestone's page draws the edges between its own issues. Every edge of plan.json is checked on
+# pair of milestones an issue dependency crosses; a milestone's page draws the edges between its
+# own issues and lists, under "Waits on", the issues behind every arrow that ends at it (listed on
+# /plan/dag/ they outgrew its element ceiling, case 3860). Every edge of plan.json is checked on
 # the page that owns it. The diagram is HTML, so its arrows are escaped; compare against what the
 # browser receives.
 jq -r 'def node: "M_" + gsub("[^A-Za-z0-9]"; "_");
@@ -1585,8 +1586,9 @@ while IFS="$MJ_TAB" read -r from to mfrom mto; do
     page="$PUB/plan/$(printf '%s' "$mfrom" | tr 'A-Z' 'a-z')/index.html"
     grep -qF -- "$from --&gt; $to" "$page" || bad tiles "edge $from --> $to is in plan.json but not in the graph milestone $mfrom's page draws"
   else
-    grep -qE -- ">$from</a> → <a href=\"[^\"]*\" class=\"[^\"]*\">$to</a>" "$PUB/plan/dag/index.html" \
-      || bad tiles "edge $from --> $to crosses $mfrom and $mto and is not listed on /plan/dag/"
+    page="$PUB/plan/$(printf '%s' "$mto" | tr 'A-Z' 'a-z')/index.html"
+    grep -qE -- ">$from</a> → <a href=\"[^\"]*\" class=\"[^\"]*\">$to</a>" "$page" \
+      || bad tiles "edge $from --> $to crosses $mfrom and $mto and is not listed under Waits on on milestone $mto's page"
   fi
 done < "$PAGEROWS.found"
 for id in $(jq -r '.issues[] | select(.status=="READY") | .id' "$PJ"); do
@@ -1751,6 +1753,26 @@ home_said="printed nothing"; [ ! -s "$HOMEROWS" ] || home_said="printed no failu
 rm -f "$HOMEROWS"
 [ "$home_rc" = 0 ] || [ "$fails" != "$home_before" ] \
   || bad homepage "homepage-check exited $home_rc and $home_said; a failed run that recorded no failure has not passed"
+
+# 13n. every page the build publishes is classified, and every content page carries the share
+# contract in its head: one title, description and canonical, the full Open Graph and Twitter
+# set with an image whose declared type and size are the asset's, a locale agreeing with its
+# language and alternates (rule project.every-page-carries-its-share-contract). The judge is
+# scripts/lib/share-check.mjs over the built tree, relayed verbatim like homepage-check's, and
+# it owes the same verdict for silence: a failed run that recorded nothing has not passed.
+SHAREROWS="$(mktemp "${TMPDIR:-/tmp}/mj-share.XXXXXX")"; share_rc=0; share_before="$fails"
+node "$ROOT/scripts/lib/share-check.mjs" "$PUB" --root "$ROOT" > "$SHAREROWS" 2>&1 || share_rc=$?
+while IFS= read -r line; do
+  case "$line" in
+    OK*) printf '%s\n' "$line" ;;
+    FAIL*) printf '%s\n' "$line"; fails=$((fails+1)) ;;
+    *) printf 'FAIL share      %s\n' "$line"; fails=$((fails+1)) ;;
+  esac
+done < "$SHAREROWS"
+share_said="printed nothing"; [ ! -s "$SHAREROWS" ] || share_said="printed no failure"
+rm -f "$SHAREROWS"
+[ "$share_rc" = 0 ] || [ "$fails" != "$share_before" ] \
+  || bad share "share-check exited $share_rc and $share_said; a failed run that recorded no failure has not passed"
 
 # 13c. the why section links both ways: every moment reaches its commands, responsibilities and
 # claims, and every one of those pages carries a link back. A one-way link is how the section

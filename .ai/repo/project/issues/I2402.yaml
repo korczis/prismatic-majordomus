@@ -25,4 +25,16 @@ validation:
 evidence_required:
   - "monitor_cli_cases"
 created_at: 2026-10-10
-updated_at: 2026-10-10
+updated_at: 2026-11-28T14:34:22Z
+started_at: 2026-11-28T14:32:54Z
+started_event: sha256:547c9aef9269133793b6d21ddde728d905547a5e865ac5ae241f4eda85e73d01
+completed_at: 2026-11-28T14:34:22Z
+completed_event: sha256:2ac19b25d9aa92f4e46d45f5c01bafa178c8b956179cb2ec4c7622b6cda32d19
+evidence:
+  - covers: "monitor_cli_cases"
+    type: ci
+    command: "bash test/run.sh 1050_the_monitor_folds_the_noise 1051_a_followed_stream_can_be_waited_on"
+    result: "delivered by bf08180a4d1 (feat(monitor): everything that happens is followed in one stream, 0.21.0) on master: case 1050 prints one page with one line per signal and 'folded away as noise' for the suppressed count; case 1051 part 1 runs monitor --follow --count 2 --format json and reads exactly two lines, one JSON signal each (docs/MONITOR.md: while following, --format json prints one signal per line, NDJSON). At origin/master 649e41282d4, validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147: 1050 ok in suite-shard (1) job 140602357781, 1051 ok in suite-shard (4) job 140602357783"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:33:52Z

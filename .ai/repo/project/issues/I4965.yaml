@@ -1,0 +1,28 @@
+id: I4965
+milestone: ordinary-commands-never-build
+title: "generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does"
+slug: generate-refuses-a-foreign-share
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "majordomus generate, generate --check and the pre-commit generation gate refuse to run when MAJORDOMUS_SHARE names the share directory of another worktree of this repository, naming both paths, exactly as lib/common.sh already refuses for the shell callers (the pre-push), so a commit can never carry artifacts derived from another checkout's share."
+why: "Met on 2026-12-02 in the Mothership campaign (session 9c610518, branch feature/I3827-the-hosted-hub-is-the-default-rendezvous). A Claude Code shell carried MAJORDOMUS_SHARE of the primary checkout into the linked worktree. A standalone generate there wrote docs/generated/artifacts.{json,yaml,md} without all 62 allow/* document rows that master carries, and the pre-commit hook, inheriting the same variable, accepted commit 3fd5a616192. Only a later scripts/derive (which unsets the variable) and a count against origin/master showed the loss; commit 1e73df37c39 restored the rows. The curated note s-20261105135037-9134 records that the variable travels into every worktree; this record is about the gate that let the result through."
+current_state: "lib/common.sh refuses a MAJORDOMUS_SHARE naming another worktree for its shell callers; the Rust executable's generate logs `share directory ... origin=\"MAJORDOMUS_SHARE\"` and proceeds, and the pre-commit generation gate agrees with whatever generate wrote under the same environment."
+desired_state: "A case sets MAJORDOMUS_SHARE to a sibling worktree's share and runs generate, generate --check and a commit in a linked worktree: each refuses, names the foreign path and this worktree's own share, and the artifacts are unchanged; with the variable unset or naming this worktree's own share all three proceed."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/lifecycle.rs"
+  - "apps/majordomus-cli/src/commands/generate.rs"
+  - ".githooks/pre-commit"
+  - "test/cases/4941_a_foreign_share_is_refused_at_commit.sh"
+  - ".ai/repo/project/issues/I4965.yaml"
+acceptance_criteria:
+  - "generate refuses a share directory that belongs to another worktree of this repository"
+  - "The pre-commit hook refuses the same, so no commit carries artifacts from another checkout's share"
+validation:
+  - "test/run.sh 4941_a_foreign_share_is_refused_at_commit"
+evidence_required:
+  - "foreign_share_refused_at_commit"
+serves:
+  - "every-capability-has-one-owner-and-the-cli-never-builds#every-caller-declares-its-outcome"
+created_at: 2026-12-03
+updated_at: 2026-12-03

@@ -17,6 +17,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::cache_provision::{provision, ProvisionInput, ProvisionReport};
+use super::hub_service::{
+    mesh_hub, mesh_hub_install, mesh_hub_uninstall, mesh_hub_update, HubInput, HubStatusInput,
+};
 use crate::capability::benchmark::{BenchmarkCases, CaseContext, NamedCase};
 use crate::capability::handler::{CapabilityError, Context};
 use crate::capability::model::{
@@ -29,6 +32,7 @@ use crate::mesh::cooperation::{
     Written,
 };
 use crate::mesh::firewall::{FirewallApplyReport, FirewallReport};
+use crate::mesh::hub_service::{HubServiceReport, HubStatusReport, HubUpdateReport};
 use crate::mesh::journal::{
     blocked_reason, ClaimMode, Cursor, CursorError, MeshEvent, SessionInfo, StreamId,
     StreamLiveness,
@@ -335,6 +339,11 @@ fn mesh_doctor_on(
     report
         .checks
         .extend(crate::mesh::cache_provision::this_host_check());
+    // what this node's follow setting does, and how far the stable release has rolled out
+    // over the runtimes it knows (I2721, I2723)
+    report
+        .checks
+        .push(crate::capability::builtin::self_update::rollout_check(ctx));
     // one conjunction over every check, so neither added check's failure can be lost
     report.ok = report.checks.iter().all(|c| c.ok);
     Ok(report)
@@ -610,6 +619,34 @@ pub fn declaration(ctx: &Context) -> Option<Result<MeshConfig, crate::mesh::Mesh
     resolved_declaration(ctx).declaration
 }
 
+/// This machine's node id when the repository has enrolled it in its mesh: the trunk holds a
+/// committed copy of the declaration, the declaration in force is enabled, and its
+/// `trust.allow` lists this machine's public key literally. `None` otherwise — no
+/// declaration, a disabled one, one only a working tree holds, no identity file yet (none is
+/// created here), or a key nobody listed. It is what moves a server off loopback when nothing
+/// else names an interface ([`crate::cli::resolve_node_http_host`], ADR 0234): the tracked
+/// file says which machines the repository enrolled, and only the machine holding a listed
+/// key answers yes, so a clone elsewhere stays on loopback.
+pub fn enrolled_here(ctx: &Context) -> Option<String> {
+    let resolved = resolved_declaration(ctx);
+    if !resolved.committed {
+        return None;
+    }
+    let Some(Ok(config)) = resolved.declaration else {
+        return None;
+    };
+    if !config.enabled {
+        return None;
+    }
+    let path = default_identity_path().filter(|p| p.is_file())?;
+    let identity = NodeIdentity::load_or_create(&path).ok()?;
+    config
+        .trust
+        .allow
+        .contains(&identity.public.public_key)
+        .then(|| identity.public.node_id.as_str().to_string())
+}
+
 /// [`declaration`], with the trunk it was held against and what was narrowed.
 pub(crate) fn resolved_declaration(ctx: &Context) -> crate::mesh::root::Resolved {
     let root = std::path::Path::new(&ctx.index.repository.root);
@@ -755,6 +792,14 @@ pub struct RuntimeNode {
     /// This runtime's link to it, when there is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<PeerView>,
+    /// The Majordomus version it runs: this process's own, or what its link's card says;
+    /// absent for a runtime known only from the journal (I2723).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    /// Whether it follows the stable release (`stable`, `pinned`, `off`): this process's own
+    /// setting, or what its link's card says; absent when the card says nothing (I2723).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follow: Option<String>,
     /// Its newest live claim, told briefly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newest_claim: Option<ClaimBrief>,
@@ -845,6 +890,8 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
                 liveness,
                 last_beat_ms: age,
                 link: None,
+                version: None,
+                follow: None,
                 newest_claim: None,
                 sessions: Vec::new(),
             });
@@ -863,6 +910,22 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
     }
     for (key, node) in runtimes.iter_mut() {
         node.link = links.get(key).cloned();
+        node.version = if node.this_runtime {
+            Some(crate::VERSION.to_string())
+        } else {
+            node.link
+                .as_ref()
+                .map(|l| l.version.clone())
+                .filter(|v| !v.is_empty())
+        };
+        node.follow = if node.this_runtime {
+            crate::release::follow::follow_feature()
+                .and_then(|f| crate::release::follow::follow_of(&[f]))
+        } else {
+            node.link
+                .as_ref()
+                .and_then(|l| crate::release::follow::follow_of(&l.features))
+        };
     }
     for claim in state.claims.iter().filter(|cl| cl.state.is_live()) {
         // every claim's runtime is a node: each stream of the journal was touched above
@@ -2213,6 +2276,79 @@ pub fn module() -> ModuleDescriptor {
                 handler: mesh_firewall_apply,
             },
             capability! {
+                id: "mesh.hub",
+                title: "The hub as a service of this host",
+                description: "Whether this machine's hub runs as its host's service and follows the release (I4816): each unit file — the launchd agent and its update agent on macOS, the systemd user unit, the update service and its hourly timer on Linux — as missing, drifted or as rendered, and whether the manager has it loaded and running; whether the hub answers on its port, with the version it serves, the sessions attached to it and the runtimes it is linked with; the published, installed and served versions; the update's last run; and every linked runtime behind the published release. Fails when a unit is missing, drifted or not loaded, the hub does not answer, it is linked with nobody, the update has not run within two hours, or it serves an older release than is published with no update on it. Reads the host; changes nothing.",
+                input: HubStatusInput,
+                output: HubStatusReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_mesh_hub"),
+                    http: get("/api/v1/mesh/hub"),
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into()] }),
+                },
+                tags: ["mesh", "diagnostics", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
+                handler: mesh_hub,
+            }
+            // the host's service manager and files, not the repository's: a loopback caller only
+            .reads_only_locally(),
+            capability! {
+                id: "mesh.hub.install",
+                kind: CapabilityKind::Command,
+                title: "Install the hub as a service of this host",
+                description: "Render the hub's service from the mesh declaration and this checkout — on macOS the launch agent dev.majordomus.hub (RunAtLoad, KeepAlive) and the update agent dev.majordomus.hub-update (at load and every hour), on Linux the systemd user units majordomus-hub.service (Restart=always, no start limit) and majordomus-hub-update.service with its hourly timer — each running the installer's launcher, whose path does not move with the version, on this checkout with --host 0.0.0.0, the declared hub port and --idle 0. Refuses on a machine the declaration does not name as a hub and for a checkout on a branch, because a hub serves a dedicated checkout detached at a release tag. Without `apply` it plans: every file missing or drifted and every manager command owed. With `apply` it writes them and loads them; a second install finds everything current and does nothing. A `root` is a staging home: files only, no command. Offered on the command line only: it installs a service, which nothing reachable over HTTP or MCP may do.",
+                input: HubInput,
+                output: HubServiceReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "install".into()] }),
+                },
+                tags: ["mesh", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_install,
+            },
+            capability! {
+                id: "mesh.hub.uninstall",
+                kind: CapabilityKind::Command,
+                title: "Remove the hub's service from this host",
+                description: "Stop the hub and its update through the service manager (launchctl bootout, systemctl --user disable --now) and remove every unit file mesh hub install writes. Without `apply` it plans; a host without the units owes nothing. Offered on the command line only.",
+                input: HubInput,
+                output: HubServiceReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "uninstall".into()] }),
+                },
+                tags: ["mesh", "hub", "service"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_uninstall,
+            },
+            capability! {
+                id: "mesh.hub.update",
+                kind: CapabilityKind::Command,
+                title: "Bring the hub to the published release",
+                description: "What the hub's update agent runs every hour. It asks the release origin for the latest release, the executable for its version and the hub for the version it serves and the sessions attached to it, and decides: current, install the newer release, restart the hub onto the installed one, defer while sessions are attached, or skip a version that failed here before until a newer one is published. With `apply` it carries the decision out: the verified installer (digest and attestation), the hub checkout detached at the release's tag (refused when the checkout has uncommitted changes), a restart through the service manager, and the hub's own answer within 90 seconds; a hub that does not answer with the new version gets the previous release and checkout back and the version is recorded as failed on this node. Every run is recorded under ~/.local/state/majordomus/hub-update.json, which mesh hub reads. Offered on the command line only: it installs a release and restarts a service.",
+                input: HubInput,
+                output: HubUpdateReport,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["mesh".into(), "hub".into(), "update".into()] }),
+                },
+                tags: ["mesh", "hub", "release"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: mesh_hub_update,
+            },
+            capability! {
                 id: "mesh.build_cache.provision",
                 kind: CapabilityKind::Command,
                 title: "Provision this node as a mesh build cache provider",
@@ -2563,6 +2699,11 @@ mod tests {
             ),
             // the one command served nowhere over HTTP: it runs a privileged host tool
             ("mesh.firewall.apply", None, ""),
+            ("mesh.hub", Some("majordomus_mesh_hub"), "/api/v1/mesh/hub"),
+            // the hub's service is installed, removed and updated on the command line alone
+            ("mesh.hub.install", None, ""),
+            ("mesh.hub.uninstall", None, ""),
+            ("mesh.hub.update", None, ""),
             ("mesh.build_cache.provision", None, ""),
             (
                 "mesh.register",
@@ -2701,6 +2842,7 @@ mod tests {
             "mesh.build_cache.key",
             "mesh.who",
             "mesh.firewall",
+            "mesh.hub",
             "mesh.cooperation",
             "mesh.peers",
             "mesh.peer",
@@ -2732,6 +2874,9 @@ mod tests {
                             "mesh.firewall.apply",
                             "mesh.build_cache.ensure",
                             "mesh.build_cache.provision",
+                            "mesh.hub.install",
+                            "mesh.hub.uninstall",
+                            "mesh.hub.update",
                         ]
                         .contains(&c.id.as_str()),
                         "{}: a command without an HTTP route must run a host or caller command",
@@ -3034,6 +3179,39 @@ mod tests {
         );
     }
 
+    /// mesh_reports_versions_test, for the follow setting (I2723): this runtime's comes from
+    /// the setting it advertises, a linked one's from the feature its card carries.
+    #[test]
+    fn every_runtime_in_the_tree_names_its_version_and_follow_setting() {
+        crate::release::follow::advertise(crate::release::follow::Follow::Pinned);
+        let advertised = crate::release::follow::follow_feature()
+            .and_then(|f| crate::release::follow::follow_of(&[f]));
+        let net = std::sync::Arc::new(crate::mesh::testing::Net::default());
+        let here = crate::mesh::testing::runtime(&net, "here:1");
+        let there = crate::mesh::testing::runtime_at_version(&net, "there:1", "9.9.9");
+        there.journal().beat_own();
+        here.dial(&["there:1".into()]).expect("linked");
+        here.sync_with(there.runtime_key()).expect("synced");
+        let tree = peer_tree(&here, &Query::default());
+        let nodes: Vec<&RuntimeNode> = tree
+            .machines
+            .iter()
+            .flat_map(|m| m.runtimes.iter())
+            .collect();
+        let own = nodes.iter().find(|r| r.this_runtime).expect("this runtime");
+        assert_eq!(own.follow, advertised);
+        assert!(own.follow.is_some(), "a process that advertised says so");
+        let linked = nodes
+            .iter()
+            .find(|r| !r.this_runtime)
+            .expect("the linked runtime is in the tree");
+        assert_eq!(linked.version.as_deref(), Some("9.9.9"));
+        assert_eq!(
+            linked.follow, advertised,
+            "its card carries the same process's word"
+        );
+    }
+
     #[test]
     fn the_summary_tree_lists_active_sessions_counted_and_the_full_one_every_claim() {
         let c = cooperation();
@@ -3067,6 +3245,11 @@ mod tests {
         };
 
         let summary = own(&peer_tree(&c, &Query::default()));
+        assert_eq!(
+            summary.version.as_deref(),
+            Some(crate::VERSION),
+            "mesh_reports_versions_test: this runtime names the version it runs (I2723)"
+        );
         assert_eq!(
             summary
                 .newest_claim

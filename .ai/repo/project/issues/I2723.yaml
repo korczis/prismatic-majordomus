@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "Make every runtime publish its version and follow setting to the mesh, mesh peers print them, and mesh doctor name a node more than one release behind the stable pointer; a release is rolled out when every enrolled following node reports it."
 why: "ADR 0161. On 2026-10-14 the primary checkout's server was a 0.21.0 debug build beside a 0.25.0 CLI, and nothing on the board said so."
-current_state: "serve status reports an outdated server for one checkout; the mesh carries no versions."
+current_state: "Every runtime's card carries its follow setting as the link feature follow:<mode>; mesh peers prints each runtime's version and follow setting, and mesh doctor's self-update check names every runtime more than one minor release behind the stable version and how many reached it (PR #3110). The Cockpit and dashboard rollout view is not built."
 desired_state: "Runtime info on the mesh carries version and follow; mesh peers and the Cockpit show them; mesh doctor and the dashboard show rollout progress per release."
 scope:
   - "apps/majordomus-cli/src/mesh"
@@ -25,4 +25,18 @@ validation:
 evidence_required:
   - "mesh_reports_versions_test"
 created_at: 2026-10-14
-updated_at: 2026-10-14
+updated_at: 2026-12-05T02:47:30Z
+started_at: 2026-12-05T02:45:50Z
+started_event: sha256:6425ea52428a622bbcba3ac7086e1f09aaca643cc08f6ba51b7172a94da0e826
+verified_at: 2026-12-05T02:46:52Z
+verified_event: sha256:151229d3cd976be8933d764596d7a320f8175942866e4996618abfde2bc5e7e8
+completed_at: 2026-12-05T02:47:30Z
+completed_event: sha256:facabe9b42ea469be6ec77254cb7491ef1163b71045a503d430ce469707a0456
+evidence:
+  - covers: "mesh_reports_versions_test"
+    type: ci
+    command: "cargo test (rust (2) job): capability::builtin::mesh::tests::every_runtime_in_the_tree_names_its_version_and_follow_setting, commands::mesh::tests::a_runtime_in_the_tree_names_its_version_and_its_follow_setting, release::follow::tests::the_doctor_names_every_runtime_behind_and_every_one_left_alone"
+    result: "validate run 47286602327 rust (2) job 144884898144: all three ... ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:46:24Z

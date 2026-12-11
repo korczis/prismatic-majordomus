@@ -42,4 +42,16 @@ validation:
 evidence_required:
   - "test_verify_criterion_in_foreign_repository"
 created_at: 2026-10-19
-updated_at: 2026-11-07
+updated_at: 2026-11-28T14:47:27Z
+started_at: 2026-11-28T14:45:04Z
+started_event: sha256:c6c1803d48784057a0bb6a4bebf6800117e29424055b3bffd9e07788e9029aad
+completed_at: 2026-11-28T14:47:27Z
+completed_event: sha256:9f899e4d63ac1e9645b63089cfc50444ff3c4e197c28ed25e7bf8b908f80a6fb
+evidence:
+  - covers: "test_verify_criterion_in_foreign_repository"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test intent test_verify_criterion_in_foreign_repository"
+    result: "delivered by 0cf73335a74 d85662cc29b 9e4d9abba75 038324350b0 (#2973, merged 3f96b167c35, landed in a6ec54678de via train #3209); validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324 at the train top 98c508fffbe (tree identical to origin/master a6ec54678de): test_verify_criterion_in_foreign_repository ok in rust (3) job 140961707813 (unresolved when undeclared, current and satisfied after a pass at this tree, stale at another tree, failing after a failing run), 367_an_intent_is_satisfied_only_by_evidence ok in suite-shard (3) job 140962862340"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46138019324"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:46:55Z

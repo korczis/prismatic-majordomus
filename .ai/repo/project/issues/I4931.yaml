@@ -1,0 +1,31 @@
+id: I4931
+milestone: an-authorised-node-connects-from-anywhere
+title: "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection"
+slug: a-hosted-hub-runs-the-hubs-work-only
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "serve derives a hub role from a deployment that names a provider (or --node-seed-env): it starts the HTTP routes, the registry, mesh.register and the links its trusted callers open, and skips multicast, broadcast, the tailscale probe, outbound rendezvous to private and overlay addresses, the build-cache offer and the projection of its own peer board. compiled, configured, active and authorised capabilities are reported apart in mesh status."
+why: "Read-only audit of 2026-12-01 (Mothership campaign, session 9c610518) of the executable the Gigalixir hub runs: the hub opens a UDP listener on 7741 inside the pod, runs six rendezvous threads dialing 192.168.x and 100.x addresses in cleartext every 30-240 s, and probes tailscale; none of it can reach anything from a provider's network, and each is work and attack surface on a free 0.4-size instance."
+current_state: "ServeArgs has host, port, fallback, idle, deployment, node_seed_env and advertise; no role (cli.rs); mesh providers start from the declaration alone."
+desired_state: "A unit test starts the hosted shape and lists exactly the providers and threads of the hub role; mesh status names the role and what it skipped and why."
+scope:
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/src/mesh/manager.rs"
+  - "apps/majordomus-cli/tests/hub_role.rs"
+  - "docs/MESH.md"
+  - ".ai/repo/project/issues/I4931.yaml"
+acceptance_criteria:
+  - "A hosted server starts no multicast, broadcast, tailscale or private-range rendezvous"
+  - "mesh status names the role and every skipped provider with its reason"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test hub_role"
+evidence_required:
+  - "hub_role_providers"
+depends_on:
+  - "I3826"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-01
+updated_at: 2026-12-01

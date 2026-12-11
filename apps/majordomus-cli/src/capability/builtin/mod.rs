@@ -61,6 +61,7 @@ pub mod gates;
 pub(crate) mod graph;
 pub(crate) mod guard;
 pub mod health;
+pub(crate) mod hub_service;
 pub(crate) mod integration;
 pub mod intent_realization;
 pub mod intents;
@@ -87,6 +88,7 @@ pub mod release;
 pub mod repository;
 pub mod rules;
 mod scope;
+pub mod self_update;
 pub mod served;
 pub mod server;
 pub mod session_domain;
@@ -245,7 +247,8 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         convergence,
         trace,
         product,
-        observatory
+        observatory,
+        self_update
     ]
 }
 
