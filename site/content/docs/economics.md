@@ -167,6 +167,30 @@ no suite, and the validator refuses a suite whose `freshness_inputs` could selec
 `git ls-files` reads them: a directory above it, a wildcard or pathspec magic that matches it,
 or a list with no including pathspec, which selects every tracked file.
 
+### Trial records
+
+The `trials` and `window` tests are decided by trial records, one YAML file each under
+`.ai/repo/benchmarks/trials/<test-id>/` (schema `proof-trial/v1`), and
+`economics::proof::trials` reads one test's records fail-closed. A record carries the test id,
+the protocol digest it was recorded under, `recorded_at`, its `outcome` (`pass` or `fail`), the
+numbers its protocol declares (each with its class), its `publication_basis` and the friction
+met, as codes from `FRICTION_CODES`. The loader refuses:
+
+- a missing declared field, a field the protocol does not declare, a class other than the
+  declared one, and any estimated or counterfactual number (a window's field may leave out its
+  `value`, which is how a record says the field was not observed);
+- an unknown test, a record of another test, a paired test's record (paired tests are decided by
+  benchmark runs), an undeclared friction code, and a malformed basis;
+- under `publication_basis: { kind: none }`, everything that identifies the repository, each
+  with its own finding: a `repository` name, a raw commit id (only a `salted-sha256:` digest), a
+  path (only the path classes `source`, `tests`, `docs`, `configuration`, `ci`, `build`,
+  `ai-layer` and `generated`) and free-text `notes`. A `licence` basis names its SPDX id and an
+  `owner_consent` basis its date; either lets the record say what it is.
+
+The redaction binds every record, counted or not. A record recorded under another protocol or
+before the registration is kept and listed apart from those that count, with its reason, exactly
+as `counts_toward` gives it.
+
 ## Reproducing it
 
 ```bash

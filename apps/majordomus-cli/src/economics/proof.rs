@@ -1064,6 +1064,522 @@ fn check_test(
     }
 }
 
+// ---------------------------------------------------------------- trial records (I3353)
+
+/// Where trial records live, relative to the repository root: one directory per test,
+/// `<TRIALS>/<test-id>/<name>.yaml`, each file one [`TrialRecord`].
+pub const TRIALS: &str = ".ai/repo/benchmarks/trials";
+
+/// The schema a trial record carries.
+pub const TRIAL_SCHEMA: &str = "proof-trial/v1";
+
+/// The classes a record under publication basis `none` names instead of a path: a path,
+/// even with the repository's name withheld, identifies the repository.
+pub const PATH_CLASSES: &[&str] = &[
+    "source",
+    "tests",
+    "docs",
+    "configuration",
+    "ci",
+    "build",
+    "ai-layer",
+    "generated",
+];
+
+/// The friction a trial may record, as codes: a code carries no text that could identify the
+/// repository or the person who met it.
+pub const FRICTION_CODES: &[&str] = &[
+    "install_failed",
+    "install_retried",
+    "documentation_gap",
+    "command_refused_wrongly",
+    "hook_blocked",
+    "build_waited",
+    "error_unclear",
+    "manual_step",
+    "owner_asked",
+    "work_rolled_back",
+];
+
+/// The prefix of a salted commit digest, the only commit id a record under basis `none`
+/// carries: `salted-sha256:` and 64 lower-case hex digits.
+pub const SALTED_COMMIT_PREFIX: &str = "salted-sha256:";
+
+/// One trial of a proof test, schema `proof-trial/v1`: the protocol it was recorded under,
+/// when, how it ended, the numbers its protocol declares, what its publication may reveal,
+/// and the friction met, as codes. Only [`trials`] judges one.
+///
+/// ```
+/// use majordomus_cli::economics::proof::{PublicationBasis, TrialOutcome, TrialRecord};
+/// let r: TrialRecord = serde_json::from_value(serde_json::json!({
+///     "schema": "proof-trial/v1", "test": "t1", "protocol_digest": "sha256:ab",
+///     "recorded_at": "2026-10-21T00:00:00Z", "outcome": "pass",
+///     "fields": { "minutes": { "value": 12, "class": "observed" } },
+///     "publication_basis": { "kind": "none" }, "friction": ["documentation_gap"]
+/// }))
+/// .unwrap();
+/// assert_eq!((r.outcome, &r.publication_basis), (TrialOutcome::Pass, &PublicationBasis::None));
+/// ```
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TrialRecord {
+    /// `proof-trial/v1`.
+    pub schema: String,
+    /// The id of the test it is a trial of; the directory it lives in.
+    pub test: String,
+    /// The digest of the protocol it was recorded under, as [`protocol_digest`] spells it.
+    pub protocol_digest: String,
+    /// When it was recorded, `YYYY-MM-DDTHH:MM:SSZ`.
+    pub recorded_at: String,
+    /// How the trial ended.
+    pub outcome: TrialOutcome,
+    /// The numbers the protocol declares, by field name.
+    #[serde(default)]
+    pub fields: BTreeMap<String, TrialValue>,
+    /// What its publication may reveal.
+    pub publication_basis: PublicationBasis,
+    /// The friction met, each one of [`FRICTION_CODES`].
+    #[serde(default)]
+    pub friction: Vec<String>,
+    /// The repository's name: refused under basis `none`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
+    /// The commit the trial ran at: under basis `none`, only a salted digest
+    /// ([`SALTED_COMMIT_PREFIX`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commit: Option<String>,
+    /// The paths the trial touched: under basis `none`, only [`PATH_CLASSES`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paths: Vec<String>,
+    /// Free text: refused under basis `none`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+impl ProofRecord for TrialRecord {
+    fn protocol_digest(&self) -> &str {
+        &self.protocol_digest
+    }
+
+    fn recorded_at(&self) -> &str {
+        &self.recorded_at
+    }
+}
+
+/// How a trial ended.
+///
+/// ```
+/// use majordomus_cli::economics::proof::TrialOutcome;
+/// assert_eq!(serde_json::to_value(TrialOutcome::Fail).unwrap(), "fail");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum TrialOutcome {
+    /// The trial reached what its test asks.
+    Pass,
+    /// It did not.
+    Fail,
+}
+
+/// One number of a trial with its class. `value` is absent only for a window's field that
+/// was not observed for this piece of work, which the window's bound then counts; the
+/// layer's YAML subset has no null, so absence is how a record says it.
+///
+/// ```
+/// use majordomus_cli::economics::model::EconomicsClass;
+/// use majordomus_cli::economics::proof::TrialValue;
+/// let v: TrialValue =
+///     serde_json::from_value(serde_json::json!({ "value": 3, "class": "counted" })).unwrap();
+/// assert_eq!((v.value, v.class), (Some(3.0), EconomicsClass::Counted));
+/// ```
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TrialValue {
+    /// The number, or absent when not observed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    /// Its class: observed, counted or derived; never estimated or counterfactual.
+    pub class: EconomicsClass,
+}
+
+/// What a trial's publication may reveal: what a licence permits (its SPDX id), what the
+/// owner consented to (on a date), or nothing that identifies the repository (`none`).
+///
+/// ```
+/// use majordomus_cli::economics::proof::PublicationBasis;
+/// let b: PublicationBasis = serde_json::from_value(serde_json::json!({
+///     "kind": "licence", "spdx": "Apache-2.0"
+/// }))
+/// .unwrap();
+/// assert!(!b.is_none());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum PublicationBasis {
+    /// The repository's licence permits it.
+    Licence {
+        /// The licence's SPDX identifier.
+        spdx: String,
+    },
+    /// The owner consented.
+    OwnerConsent {
+        /// When, `YYYY-MM-DD`.
+        date: String,
+    },
+    /// Nothing permits it: the record carries nothing that identifies the repository.
+    None,
+}
+
+impl PublicationBasis {
+    /// Whether the basis is `none`, under which the loader redacts.
+    ///
+    /// ```
+    /// use majordomus_cli::economics::proof::PublicationBasis;
+    /// assert!(PublicationBasis::None.is_none());
+    /// ```
+    pub fn is_none(&self) -> bool {
+        matches!(self, PublicationBasis::None)
+    }
+}
+
+/// One trial record as [`trials`] read it: its file, the record and whether it counts.
+///
+/// ```
+/// use majordomus_cli::economics::proof::{ProofCount, TrialEntry};
+/// let e: TrialEntry = serde_json::from_value(serde_json::json!({
+///     "path": "a.yaml", "count": { "status": "no_protocol" },
+///     "record": { "schema": "proof-trial/v1", "test": "t1", "protocol_digest": "sha256:ab",
+///         "recorded_at": "2026-10-21T00:00:00Z", "outcome": "fail",
+///         "publication_basis": { "kind": "none" } }
+/// }))
+/// .unwrap();
+/// assert_eq!(e.count, ProofCount::NoProtocol);
+/// ```
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct TrialEntry {
+    /// The record's repository-relative path.
+    pub path: String,
+    /// The record.
+    pub record: TrialRecord,
+    /// Whether it counts toward its test, and why not when it does not.
+    pub count: ProofCount,
+}
+
+/// Every trial record of one test, those that count apart from those that do not; each of
+/// the latter carries its reason in [`TrialEntry::count`].
+///
+/// ```
+/// use majordomus_cli::economics::proof::TrialSet;
+/// let s = TrialSet { test: "t1".into(), counted: vec![], not_counted: vec![] };
+/// assert!(s.counted.is_empty() && s.not_counted.is_empty());
+/// ```
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct TrialSet {
+    /// The test.
+    pub test: String,
+    /// The records that count, in file order.
+    pub counted: Vec<TrialEntry>,
+    /// The records kept but not counted, in file order.
+    pub not_counted: Vec<TrialEntry>,
+}
+
+/// Read and judge the trial records of `test` under `root`, fail-closed: the records, those
+/// that count apart from those that do not, when no finding stands; every finding otherwise.
+/// The plan is loaded first and its findings are returned as they are. An absent directory
+/// is no record yet. Only `*.yaml` files are records. The kinds, each with its own detail:
+///
+/// - `test_unknown`: the plan registers no such test.
+/// - `trial_unreadable`, `trial_malformed`, `trial_schema_unknown`, `trial_test_mismatch`:
+///   a file that is not a `proof-trial/v1` record of this test.
+/// - `basis_invalid`: a licence with no SPDX id, a consent with no `YYYY-MM-DD` date.
+/// - `basis_forbids_name`, `basis_forbids_raw_commit`, `basis_forbids_path`,
+///   `basis_forbids_free_text`, `commit_unsalted`: under basis `none`, a repository name, a
+///   raw commit id, a path that is no [`PATH_CLASSES`] entry, notes, or a commit that is no
+///   salted digest.
+/// - `class_forbidden`: an estimated or counterfactual number.
+/// - `friction_undeclared`: a friction code [`FRICTION_CODES`] does not declare.
+/// - `field_missing`, `field_undeclared`, `class_mismatch`, `decision_not_trials`: a counting
+///   record against its protocol's declared fields, or a test decided by paired runs.
+///
+/// A record recorded under another protocol, or before the protocol's registration, is kept
+/// in [`TrialSet::not_counted`] with its reason; its fields are judged only against the
+/// protocol it counts under.
+///
+/// ```
+/// use majordomus_cli::economics::proof::trials;
+/// let dir = tempfile::tempdir().unwrap();
+/// let findings = trials(dir.path(), "t1").unwrap_err();
+/// assert_eq!(findings[0].kind, "no_plan", "no plan, no test to judge a trial of");
+/// ```
+pub fn trials(root: &Path, test: &str) -> Result<TrialSet, Vec<EconomicsFinding>> {
+    let plan = load(root)?;
+    let dir = format!("{TRIALS}/{test}");
+    let Some(proof_test) = plan.test(test) else {
+        return Err(vec![finding(
+            "test_unknown",
+            &dir,
+            format!("the plan registers no test {test}; a trial is of a registered test"),
+        )]);
+    };
+    let mut names: Vec<String> = match std::fs::read_dir(root.join(&dir)) {
+        Ok(entries) => entries
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".yaml"))
+            .collect(),
+        Err(_) => Vec::new(),
+    };
+    names.sort();
+    let mut findings = Vec::new();
+    let mut set = TrialSet {
+        test: test.to_string(),
+        counted: Vec::new(),
+        not_counted: Vec::new(),
+    };
+    for name in names {
+        let path = format!("{dir}/{name}");
+        let text = match std::fs::read_to_string(root.join(&path)) {
+            Ok(text) => text,
+            Err(e) => {
+                findings.push(finding("trial_unreadable", &path, e.to_string()));
+                continue;
+            }
+        };
+        let map = match yaml::parse_mapping(&text) {
+            Ok(map) => map,
+            Err(e) => {
+                findings.push(finding("trial_unreadable", &path, e));
+                continue;
+            }
+        };
+        let record = match serde_json::from_value::<TrialRecord>(Value::Object(map)) {
+            Ok(record) => record,
+            Err(e) => {
+                findings.push(finding("trial_malformed", &path, e.to_string()));
+                continue;
+            }
+        };
+        let count = counts_toward(&record, proof_test);
+        check_trial(&record, proof_test, &count, &path, &mut findings);
+        let entry = TrialEntry {
+            path,
+            record,
+            count,
+        };
+        if entry.count.counts() {
+            set.counted.push(entry);
+        } else {
+            set.not_counted.push(entry);
+        }
+    }
+    if findings.is_empty() {
+        Ok(set)
+    } else {
+        Err(findings)
+    }
+}
+
+/// Whether `text` is a raw commit id: 40 or 64 hex digits.
+fn is_raw_commit(text: &str) -> bool {
+    matches!(text.len(), 40 | 64) && text.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Whether `text` is a salted commit digest: [`SALTED_COMMIT_PREFIX`] and 64 lower-case hex.
+fn is_salted_commit(text: &str) -> bool {
+    text.strip_prefix(SALTED_COMMIT_PREFIX).is_some_and(|hex| {
+        hex.len() == 64
+            && hex
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    })
+}
+
+/// Whether `text` reads as an SPDX license identifier: letters, digits, `.`, `-` and `+`.
+fn is_spdx_id(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
+}
+
+/// Whether `text` is a `YYYY-MM-DD` date.
+fn is_date(text: &str) -> bool {
+    let b = text.as_bytes();
+    let n = |r: std::ops::Range<usize>| {
+        let part = text.get(r)?;
+        part.bytes()
+            .all(|c| c.is_ascii_digit())
+            .then(|| part.parse::<u32>().ok())?
+    };
+    b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && n(0..4).is_some()
+        && n(5..7).is_some_and(|m| (1..=12).contains(&m))
+        && n(8..10).is_some_and(|d| (1..=31).contains(&d))
+}
+
+fn check_trial(
+    record: &TrialRecord,
+    test: &ProofTest,
+    count: &ProofCount,
+    path: &str,
+    findings: &mut Vec<EconomicsFinding>,
+) {
+    let mut refuse = |kind: &str, detail: String| findings.push(finding(kind, path, detail));
+    if record.schema != TRIAL_SCHEMA {
+        refuse(
+            "trial_schema_unknown",
+            format!(
+                "the record's schema is {:?}; write {TRIAL_SCHEMA}",
+                record.schema
+            ),
+        );
+    }
+    if record.test != test.id {
+        refuse(
+            "trial_test_mismatch",
+            format!(
+                "the record says test {}, and it lives in the directory of test {}",
+                record.test, test.id
+            ),
+        );
+    }
+    match &record.publication_basis {
+        PublicationBasis::Licence { spdx } if !is_spdx_id(spdx) => refuse(
+            "basis_invalid",
+            format!("licence {spdx:?} is not an SPDX identifier"),
+        ),
+        PublicationBasis::OwnerConsent { date } if !is_date(date) => refuse(
+            "basis_invalid",
+            format!("owner consent dated {date:?}, which is not YYYY-MM-DD"),
+        ),
+        _ => {}
+    }
+    if record.publication_basis.is_none() {
+        let withheld = "basis none: the record carries nothing that identifies the repository";
+        if record.repository.is_some() {
+            refuse(
+                "basis_forbids_name",
+                format!("{withheld}, and it names the repository"),
+            );
+        }
+        match record.commit.as_deref() {
+            Some(c) if is_raw_commit(c) => refuse(
+                "basis_forbids_raw_commit",
+                format!("{withheld}, and it carries the raw commit id {c}; write a salted digest"),
+            ),
+            Some(c) if !is_salted_commit(c) => refuse(
+                "commit_unsalted",
+                format!(
+                    "{withheld}, and commit {c:?} is not {SALTED_COMMIT_PREFIX} and 64 hex digits"
+                ),
+            ),
+            _ => {}
+        }
+        for p in &record.paths {
+            if !PATH_CLASSES.contains(&p.as_str()) {
+                refuse(
+                    "basis_forbids_path",
+                    format!(
+                        "{withheld}, and it names the path {p:?}; name one of {}",
+                        PATH_CLASSES.join(", ")
+                    ),
+                );
+            }
+        }
+        if record.notes.is_some() {
+            refuse(
+                "basis_forbids_free_text",
+                format!("{withheld}, and it carries free-text notes"),
+            );
+        }
+    }
+    for code in &record.friction {
+        if !FRICTION_CODES.contains(&code.as_str()) {
+            refuse(
+                "friction_undeclared",
+                format!(
+                    "friction {code:?} is not one of {}",
+                    FRICTION_CODES.join(", ")
+                ),
+            );
+        }
+    }
+    for (name, v) in &record.fields {
+        if !v.class.is_measurement() {
+            refuse(
+                "class_forbidden",
+                format!(
+                    "field {name} is {}, and a trial records only observed, counted or derived \
+                     numbers",
+                    v.class.word()
+                ),
+            );
+        }
+    }
+    if !count.counts() {
+        return;
+    }
+    let Some(protocol) = &test.protocol else {
+        return;
+    };
+    // the fields the protocol declares, each with the class it must have and whether a
+    // value may be absent (a window's field not observed for this work)
+    let declared: BTreeMap<&str, (Option<EconomicsClass>, bool)> = match &protocol.decision {
+        ProofDecision::Paired { suite, .. } => {
+            refuse(
+                "decision_not_trials",
+                format!(
+                    "test {} is decided by paired runs of suite {suite}, not by trial records",
+                    test.id
+                ),
+            );
+            return;
+        }
+        ProofDecision::Trials { fields, .. } => fields
+            .iter()
+            .map(|f| (f.name.as_str(), (Some(f.class), false)))
+            .collect(),
+        ProofDecision::Window { bounds, .. } => bounds
+            .iter()
+            .map(|b| (b.field.as_str(), (None, true)))
+            .collect(),
+    };
+    for (name, (class, may_be_absent)) in &declared {
+        match record.fields.get(*name) {
+            None => refuse(
+                "field_missing",
+                format!("the protocol declares field {name}, and the record does not carry it"),
+            ),
+            Some(v) if v.value.is_none() && !may_be_absent => refuse(
+                "field_missing",
+                format!("field {name} carries no value, and a trial records every declared one"),
+            ),
+            Some(v) => {
+                if let Some(class) = class.filter(|c| *c != v.class) {
+                    refuse(
+                        "class_mismatch",
+                        format!(
+                            "field {name} is {}, and the protocol declares it {}",
+                            v.class.word(),
+                            class.word()
+                        ),
+                    );
+                }
+            }
+        }
+    }
+    for name in record.fields.keys() {
+        if !declared.contains_key(name.as_str()) {
+            refuse(
+                "field_undeclared",
+                format!("field {name} is not one the protocol declares"),
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
