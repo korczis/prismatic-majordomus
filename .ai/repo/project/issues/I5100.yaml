@@ -31,4 +31,18 @@ depends_on: []
 serves:
   - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-11T19:26:09Z
+started_at: 2026-12-11T19:22:37Z
+started_event: sha256:02c53672412e7e89f5901c590e46acc0a5929926c445bbfa5a37790b52b86d65
+verified_at: 2026-12-11T19:23:22Z
+verified_event: sha256:8149438d3ab89131e5973360bd4c39749f9c68d5c4266217654eb7d85bedd1ab
+completed_at: 2026-12-11T19:26:09Z
+completed_event: sha256:112c7093899675c265f620f1b5faebba3eddc5411049d049f1bde5fe88242e9c
+evidence:
+  - covers: "the mesh-lab job of this pull request passing cli_verify"
+    type: ci
+    command: "test/mesh-lab/run (validate job mesh-lab); bash -n test/mesh-lab/run"
+    result: "master validate run 48555260845 on 560220456eb succeeded; mesh-lab job 149706629976 printed 'pass cli_verify majordomus mesh verify on a: ok, 2 peers verified live 4762ms after the convergence'; scenario 9 polls verify with wait_for 30 and prints {ok, peers, failed} to stderr before failing (test/mesh-lab/run:259-267); realised by ce65a3dbd5c"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T19:23:07Z

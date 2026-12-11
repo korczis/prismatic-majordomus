@@ -29,4 +29,16 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-09T15:32:36Z
+started_at: 2026-12-09T15:30:37Z
+started_event: sha256:169e23a58d9032d2c2c6458a102e1734503b3ad66bb225fb734f70eb2f3333ca
+verified_at: 2026-12-09T15:32:36Z
+verified_event: sha256:80b2205c399e561622ffbee387066e4de6d1bf3020c7149e49ef63010161421c
+evidence:
+  - covers: "pages_deploy_resumes_yielded_runs_case"
+    type: ci
+    command: "bash test/run.sh 3027_the_release_path_goes_first 26_ci_wiring"
+    result: "case 3027 passed in master's validate run 47760271416 on 207ceb4ef61; pages.yml's resume job ran green on master (job 148245584524 of run 48271314106) but every run since 71c9667e709 found nothing waiting, so criterion 3 (a real re-request) is not yet observed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47760271416"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-09T15:31:58Z

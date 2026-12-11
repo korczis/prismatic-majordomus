@@ -75,11 +75,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I1007; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I3754; they may not run concurrently |
-| WARN | `scope_conflict` | `I0926` | shares site with I3827; they may not run concurrently |
 | WARN | `scope_conflict` | `I0926` | shares site with I4701; they may not run concurrently |
 | WARN | `scope_conflict` | `I0927` | shares apps/majordomus-cli/src/cockpit/pages.rs with I1010; they may not run concurrently |
 | WARN | `scope_conflict` | `I3244` | shares apps/majordomus-cli/src/deploy/render.rs with I4894; they may not run concurrently |

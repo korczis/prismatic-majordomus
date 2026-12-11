@@ -36,3 +36,18 @@ validation:
 evidence_required:
   - "a_push_names_a_tree_its_branch_did_not_verify"
 created_at: 2026-11-15
+started_at: 2026-12-01T13:51:59Z
+started_event: sha256:6e5b01b34b1dce688b2f3c7cd73670bec684439c64ee87d59bf5702d8a914faa
+updated_at: 2026-12-01T13:54:17Z
+verified_at: 2026-12-01T13:52:52Z
+verified_event: sha256:36a619d5907a4824e19f9884581bc39a2b1273bd931abba846832d76ba190a2a
+completed_at: 2026-12-01T13:54:17Z
+completed_event: sha256:51d2b0490bd50396f51b7d6f9d5bdf6a4fb66a86d6970e22f4ca7b8ef2ad7d12
+evidence:
+  - covers: "a_push_names_a_tree_its_branch_did_not_verify"
+    type: ci
+    command: "test/run.sh 4610_a_push_names_a_tree_its_branch_did_not_verify"
+    result: "case 4610 passed in train 29d's validate (run 46362540926, head b1bde5eddda); fix 51421089a43 (#3045) on master through #3244"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46362540926"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T13:53:47Z

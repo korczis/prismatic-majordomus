@@ -28,4 +28,15 @@ evidence_required:
   - "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-07T06:24:50Z
+started_at: 2026-12-07T06:23:33Z
+started_event: sha256:aeae34fe20a95e19d1870119a9803b7d66c5f6f8e0c59eb8cc1acd1a4597048d
+completed_at: 2026-12-07T06:24:50Z
+completed_event: sha256:825b86b0b2069abf416caf5d3450b09cda91bede640bcadcbc244e07b0554cce
+evidence:
+  - covers: "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+    result: "the three rust lanes succeeded: validate run 47686610627 attempt 2 on 88395c65015, the head #3496 merged"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-07T06:24:25Z
