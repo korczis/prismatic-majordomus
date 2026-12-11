@@ -35799,6 +35799,27 @@
           "refs": [],
           "required": false,
           "type": "boolean | null"
+        },
+        {
+          "description": "Which checkout this process serves, as `crate::repository::identity` names it: the\ndigest of its root, never the path. The lease probe asks this route and compares it\nwith the identity of the checkout whose lease it read (I2700).",
+          "name": "repository_id",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Whether this process still holds the lease of the checkout it serves: `false` once\nanother process took it over (`crate::lease::was_lost`). The same answer the index\ngives under `crate::lease::LEASEHOLDER_KEY`.",
+          "name": "leaseholder",
+          "refs": [],
+          "required": false,
+          "type": "boolean | null"
+        },
+        {
+          "description": "The digest of the lease token this process holds (`crate::lease::token_digest`),\nnever the token itself; absent in a process that holds no lease. A probe that read a\nlease whose token digests to something else is answered by another process, and does\nnot take it for the leaseholder (I2700).",
+          "name": "lease_digest",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",
