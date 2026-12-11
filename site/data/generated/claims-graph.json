@@ -2274,6 +2274,15 @@
       "note": "the case builds a fixture site, runs the pass and scripts/ci/link-check over it, and plants an undeclared node, another diagram's node, an absent diagram and a duplicate declared name; the viewer's behaviour in a browser is the diagram spec of scripts/interaction-probe, which this claim does not cover."
     },
     {
+      "id": "claim:installer-installs-what-the-host-can-load",
+      "kind": "claim",
+      "label": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+      "status": "guaranteed",
+      "route": "/guarantees/installer-installs-what-the-host-can-load/",
+      "external": false,
+      "note": "The launcher in bin/ is shell and answers version without loading the executable, so it proves nothing about the C library. A glibc build that asks for a newer glibc than the host has (GLIBC_2.32 against Ubuntu 18.04's 2.27) is replaced by the musl build of the same release, downloaded and verified like the first, and the loader's error is named; a glibc build that runs is installed with no word about musl; when no build starts the existing installation is untouched (I2106)."
+    },
+    {
       "id": "impl:.github/workflows/pages.yml",
       "kind": "implementation",
       "label": ".github/workflows/pages.yml",
@@ -3756,6 +3765,13 @@
       "label": "test/cases/08_no_forbidden_constructs.sh",
       "external": true,
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/08_no_forbidden_constructs.sh"
+    },
+    {
+      "id": "test:test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+      "kind": "test",
+      "label": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
     },
     {
       "id": "test:test/cases/1037_the_closing_question_is_measured.sh",
@@ -5890,6 +5906,11 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "source:docs/INSTALL.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:distribution-canonical-model",
       "target": "impl:apps/majordomus-cli/src/distribution/mod.rs",
       "kind": "implemented_by"
@@ -7085,6 +7106,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "impl:share/install/install.sh.in",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:distribution-canonical-model",
       "target": "test:test/cases/84_distribution_model.sh",
       "kind": "proved_by"
@@ -8277,6 +8303,11 @@
     {
       "source": "claim:a-diagram-is-named-linked-and-addressable",
       "target": "test:test/cases/3006_diagrams_are_interactive_and_linkable.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "test:test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
       "kind": "proved_by"
     }
   ]

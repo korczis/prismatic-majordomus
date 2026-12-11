@@ -326,6 +326,23 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
             );
             continue;
         }
+        // A started run reaches its verdict (validate.yml's concurrency, docs/CI.md): until
+        // 2026-09-15 a newer commit cancelled the run in progress, and #576 was cancelled four
+        // times without the verdict a merge is decided on. So a superseded run that holds a
+        // runner is left to finish; only one that holds none, which has spent nothing the
+        // account's pool could give to another, is cancelled.
+        if pr.head_sha != run.head_sha && !holds_no_runner(run) {
+            keep(
+                &mut kept,
+                run.id,
+                format!(
+                    "superseded by {} of #{}, but it holds a runner, and a started run reaches its verdict",
+                    short(&pr.head_sha),
+                    pr.number
+                ),
+            );
+            continue;
+        }
         if pr.head_sha != run.head_sha {
             acts.push(JanitorAct {
                 run: run.id,
@@ -725,6 +742,47 @@ mod tests {
             vec![pull(9, "new", "integration/top", &["train"])],
         ));
         assert_eq!(act(&d, 1), Some(JanitorActKind::Cancel));
+    }
+
+    /// A superseded run that holds a runner reaches its verdict (validate.yml's concurrency,
+    /// #576); one in progress whose every unfinished job waits holds none and is cancelled.
+    #[test]
+    fn a_superseded_run_holding_a_runner_reaches_its_verdict() {
+        let job = |status: &str| JanitorJob {
+            status: status.into(),
+            created_at: "2026-12-03T17:05:00Z".into(),
+        };
+        let mut holding = run(
+            1,
+            V,
+            "pull_request",
+            "f",
+            "old",
+            "in_progress",
+            "17:00:00",
+            Some(7),
+        );
+        holding.jobs = vec![job("completed"), job("in_progress")];
+        let mut idle = run(
+            2,
+            V,
+            "pull_request",
+            "g",
+            "old",
+            "in_progress",
+            "17:00:00",
+            Some(8),
+        );
+        idle.jobs = vec![job("completed"), job("queued")];
+        let d = decide(&snapshot(
+            vec![holding, idle],
+            vec![pull(7, "new", "f", &[]), pull(8, "new", "g", &[])],
+        ));
+        assert_eq!(act(&d, 1), None);
+        assert!(kept(&d, 1)
+            .unwrap()
+            .contains("a started run reaches its verdict"));
+        assert_eq!(act(&d, 2), Some(JanitorActKind::Cancel));
     }
 
     /// A run in progress is kept over a waiting duplicate, whatever their ages.

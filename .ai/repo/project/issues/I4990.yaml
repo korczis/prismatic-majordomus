@@ -1,0 +1,29 @@
+id: I4990
+milestone: memory-and-context-intelligence
+title: "The memory experiment runs as a tracked Rhai script over typed capabilities, locally and through the mesh, with the evaluated commit and binary digest checked"
+slug: the-memory-experiment-is-a-script-over-capabilities
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Express the harness's experiment as a tracked Rhai script that calls typed capabilities through script.run (ADR 0069), runnable locally and placed through the mesh, and refuse a run whose evaluated commit or binary digest is not recorded."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The intent's statement requires the experiment to be a Rhai script over typed capabilities runnable through the mesh; the harness is Node calling claude -p. It waits on #3399 and #3403, which make a tracked Rhai script call capabilities and script.run a capability."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "scripts"
+  - ".ai/repo/project/issues/I4990.yaml"
+acceptance_criteria:
+  - "One script runs a suite end to end through capabilities"
+  - "The same script runs on a peer through the mesh"
+  - "A run without its commit and binary digest is refused"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "experiment_is_a_script"
+depends_on:
+  - "I4987"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#the-experiment-is-a-script-over-capabilities"
+created_at: 2026-12-03
+updated_at: 2026-12-03

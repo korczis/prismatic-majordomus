@@ -191,17 +191,32 @@ is_exempt() { # <pr>
   return 1
 }
 
-mark_and_tell() { # <pr> <run id> <holder phrase> [the comment, when it is not the release path's]
-  local out body
-  body="${4:-Validate run $2 of this pull request yielded to the release path: $3. It runs again once the release path is clear (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml.}"
+mark_and_tell() { # <pr> <run id> <holder phrase>
+  local out
   out="$(api -X POST "repos/$SLUG/issues/$1/labels" -f "labels[]=$LABEL" 2>&1)" \
     || warn "pull request #$1 could not be labelled $LABEL, so nothing will re-request run $2: $(printf '%s' "$out" | head -n 1)"
-  out="$(api -X POST "repos/$SLUG/issues/$1/comments" -f "body=$body" 2>&1)" \
+  out="$(api -X POST "repos/$SLUG/issues/$1/comments" \
+    -f "body=Validate run $2 of this pull request yielded to the release path: $3. It runs again once the release path is clear (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml." 2>&1)" \
     || warn "pull request #$1 could not be told why run $2 yielded: $(printf '%s' "$out" | head -n 1)"
   return 0
 }
 
 # ------------------------------------------------------------------ the janitor's adapter
+# The janitor's yield labels and tells like mark_and_tell, in its own words. It answers 1 when
+# the label could not be applied: a run that carries no label is one no label-keyed reader would
+# re-request, so the janitor does not cancel it (the rule PR #3595 gives yield and preempt).
+janitor_mark_and_tell() { # <pr> <run id> <why>
+  local out
+  if ! out="$(api -X POST "repos/$SLUG/issues/$1/labels" -f "labels[]=$LABEL" 2>&1)"; then
+    warn "pull request #$1 could not be labelled $LABEL, so run $2 does not yield: $(printf '%s' "$out" | head -n 1)"
+    return 1
+  fi
+  out="$(api -X POST "repos/$SLUG/issues/$1/comments" \
+    -f "body=Validate run $2 of this pull request yielded to the trunk's verdict: $3. It runs again once the trunk's validate has its runners (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml, janitor." 2>&1)" \
+    || warn "pull request #$1 could not be told why run $2 yielded: $(printf '%s' "$out" | head -n 1)"
+  return 0
+}
+
 # The decision is not made here: it is the typed capability integration.ci_janitor (ADR 0069),
 # a pure function of the snapshot this writes. What is here is reading the forge into that
 # snapshot, finding an executable that decides, and carrying each act out.
@@ -412,11 +427,18 @@ resume)
       continue
     fi
     sha="$(jq -r '.head.sha // empty' <<<"$pull")"
+    # the newest run of the head, and the newest one still judging it (unfinished, or green): the
+    # janitor cancels the waiting duplicate of a run in progress, and re-requesting that
+    # duplicate would only hand the janitor the same duplicate on its next tick (I5010)
     newest="$(api "repos/$SLUG/actions/workflows/$wf/runs?event=pull_request&head_sha=$sha&per_page=5" 2>/dev/null \
-      | jq -r '.workflow_runs | sort_by(.created_at) | last | select(.) | "\(.id)\u001f\(.status)\u001f\(.conclusion // "")"' 2>/dev/null || true)"
-    IFS="$US" read -r rid rst rcon <<<"${newest:-}" || true
+      | jq -r '.workflow_runs | sort_by(.created_at)
+          | (map(select(.status != "completed" or .conclusion == "success")) | last | .id // "") as $live
+          | last | select(.) | "\(.id)\u001f\(.status)\u001f\(.conclusion // "")\u001f\($live)"' 2>/dev/null || true)"
+    IFS="$US" read -r rid rst rcon rlive <<<"${newest:-}" || true
     if [ -z "${rid:-}" ]; then
       say "drop   #$pr: no validate run of its head ${sha:0:12} is listed; the next push or label starts one"
+    elif [ -n "${rlive:-}" ] && [ "$rlive" != "$rid" ]; then
+      say "drop   #$pr: validate run $rlive of ${sha:0:12} still judges it; its cancelled duplicate $rid is not re-requested"
     elif [ "$rst" = completed ] && [ "$rcon" = cancelled ]; then
       if out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun" 2>&1)"; then
         say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again"
@@ -482,8 +504,10 @@ janitor)
   [ -z "$acts" ] || { summary "| run | pull request | act | why | done |"; summary "|---|---|---|---|---|"; }
   while IFS="$US" read -r id act pr wf why; do
     [ -n "$id" ] || continue
-    if [ "$act" = yield ]; then
-      mark_and_tell "$pr" "$id" "" "Validate run $id of this pull request yielded to the trunk's verdict: $why. It runs again once the trunk's validate has its runners (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml, janitor."
+    if [ "$act" = yield ] && ! janitor_mark_and_tell "$pr" "$id" "$why"; then
+      say "left   run $id (#$pr): it could not be labelled $LABEL, so it does not yield"
+      summary "| $id | #$pr | $act | $why | left: not labelled |"
+      continue
     fi
     if out="$(api -X POST "repos/$SLUG/actions/runs/$id/cancel" 2>&1)"; then
       say "$act  run $id ($(basename "$wf")${pr:+, #$pr}): $why"; done_word="done"; n=$((n + 1))

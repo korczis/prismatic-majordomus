@@ -16,13 +16,17 @@
 #      act and the trunk's wait reach the job summary
 #   2  master's validate queued past master_wait_minutes: the pull-request validates holding no
 #      runner yield — labelled ci:yielded, told why, cancelled — a train top and a run with jobs
-#      running do not, and `resume` with that decision re-requests nothing
+#      running do not, one whose pull request cannot be labelled is left running, and `resume`
+#      with that decision re-requests nothing
 #   3  without the decision resume works as before: the starved hold is the decision's alone
 #   4  an executable that does not answer `prs janitor`, a forge that cannot be read, and a
 #      decision that fails each touch nothing and say why; nothing fails the job
 #   5  the executable is found without --bin: master's newest built majordomus-exe artifact
 #   6  the wiring: the schedule runs the janitor before resume and hands resume its decision,
 #      and the model states the janitor's policy
+#   7  resume does not re-request the waiting duplicate the janitor cancelled beside a run in
+#      progress (or a green one) of the same head, which the next tick would only cancel again;
+#      a head whose only run was cancelled is still re-requested
 . "$ROOT/test/lib.sh"
 RP="$ROOT/scripts/ci/release-path"
 MODEL="$ROOT/.ai/repo/ci/release-path.yaml"
@@ -37,6 +41,9 @@ printf '%s\n' "$*" >> "$GH_STUB_LOG"
 [ "$1" = api ] || { echo "stub gh: only api" >&2; exit 1; }
 shift
 case "$*" in
+  "-X POST repos/o/r/issues/"*"/labels -f"*)
+    [ ! -f "$GH_STUB_FX/label-post.down" ] || { echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; }
+    echo '{}' ;;
   "-X POST "*) echo '{}' ;;
   "-X DELETE "*) echo '[]' ;;
   *"/actions/runs?status="*)
@@ -46,6 +53,13 @@ case "$*" in
   *"/jobs?"*)
     id="${*%/jobs*}"; id="${id##*/}"
     if [ -f "$GH_STUB_FX/jobs-$id.json" ]; then cat "$GH_STUB_FX/jobs-$id.json"; else echo '{"jobs":[]}'; fi ;;
+  *"/actions/workflows/validate.yml/runs?"*"head_sha="*)
+    sha="${*#*head_sha=}"; sha="${sha%%&*}"
+    if [ -f "$GH_STUB_FX/vruns-$sha.json" ]; then cat "$GH_STUB_FX/vruns-$sha.json"; else echo '{"workflow_runs":[]}'; fi ;;
+  *"/actions/workflows/"*"/runs?"*) echo '{"workflow_runs":[]}' ;;
+  *"/pulls/"[0-9]*)
+    n="${*##*/pulls/}"
+    if [ -f "$GH_STUB_FX/pull-$n.json" ]; then cat "$GH_STUB_FX/pull-$n.json"; else echo "HTTP 404: no pull $n" >&2; exit 1; fi ;;
   *"/issues?labels="*) if [ -f "$GH_STUB_FX/issues.json" ]; then cat "$GH_STUB_FX/issues.json"; else echo '[]'; fi ;;
   *"/actions/artifacts?name=majordomus-exe"*)
     if [ -f "$GH_STUB_FX/artifacts.json" ]; then cat "$GH_STUB_FX/artifacts.json"; else echo '{"artifacts":[]}'; fi ;;
@@ -137,6 +151,13 @@ for id in 22 23 24 25; do
 done
 grep -q 'past the bound: queued pull-request validates yield to it' "$SUMMARY" || { echo "    the summary does not say master is starved"; cat "$SUMMARY"; exit 1; }
 grep -q '| 21 | #7 | yield | ' "$SUMMARY" || { echo "    the summary does not list the yield"; cat "$SUMMARY"; exit 1; }
+# a pull request that cannot be labelled does not yield: no label-keyed reader would re-request it
+: > "$FX/label-post.down"
+expect_exit 0 rp janitor --self 900 --bin "$MJBIN" --decision "$T/d2b.json" || { echo "    the janitor failed the job"; exit 1; }
+[ "$(wrote 'actions/runs/21/cancel')" = 0 ] || { echo "    a run whose pull request could not be labelled was cancelled:"; cat "$LOG"; exit 1; }
+expect_grep 'left   run 21 [(]#7[)]: it could not be labelled ci:yielded, so it does not yield' || { echo "    the janitor did not say run 21 was left"; exit 1; }
+grep -q '| 21 | #7 | yield | .* | left: not labelled |' "$SUMMARY" || { echo "    the summary does not say run 21 was left"; cat "$SUMMARY"; exit 1; }
+rm -f "$FX/label-post.down"
 # resume holds while master is starved
 printf '[{"number":7,"pull_request":{}}]' > "$FX/issues.json"
 expect_exit 0 rp resume --self 900 --decision "$T/d2.json"
@@ -196,6 +217,22 @@ expect_exit 0 rp janitor --self 900
 expect_grep "neither master's built executable" || { echo "    the absence of an executable was not said"; exit 1; }
 [ "$(wrote '^api -X')" = 0 ] || { echo "    nothing decided, and something was done"; exit 1; }
 
+# ---------------------------------------------------------------- 7. a cancelled duplicate stays cancelled
+reset
+printf '[{"number":20,"pull_request":{}},{"number":21,"pull_request":{}}]' > "$FX/issues.json"
+printf '{"state":"open","draft":false,"head":{"sha":"dup20"},"labels":[{"name":"ci:yielded"}]}' > "$FX/pull-20.json"
+printf '{"state":"open","draft":false,"head":{"sha":"solo21"},"labels":[{"name":"ci:yielded"}]}' > "$FX/pull-21.json"
+printf '{"workflow_runs":[%s,%s]}' \
+  '{"id":501,"status":"in_progress","conclusion":null,"created_at":"2026-12-10T10:00:00Z"}' \
+  '{"id":502,"status":"completed","conclusion":"cancelled","created_at":"2026-12-10T10:05:00Z"}' > "$FX/vruns-dup20.json"
+printf '{"workflow_runs":[{"id":503,"status":"completed","conclusion":"cancelled","created_at":"2026-12-10T10:00:00Z"}]}' > "$FX/vruns-solo21.json"
+expect_exit 0 rp resume --self 900 || exit 1
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/502/rerun$')" = 0 ] \
+  || { echo "    resume re-requested the duplicate the janitor cancelled beside run 501:"; cat "$LOG"; exit 1; }
+expect_grep 'drop   #20: validate run 501 of dup20 still judges it' || { echo "    resume did not say why #20 was not re-requested"; exit 1; }
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/503/rerun$')" = 1 ] \
+  || { echo "    resume did not re-request #21, whose only run was cancelled:"; cat "$LOG"; exit 1; }
+
 # ---------------------------------------------------------------- 6. the wiring and the model
 grep -q 'run: scripts/ci/release-path janitor --self "$GITHUB_RUN_ID" --decision "$RUNNER_TEMP/janitor.json"' "$WF" \
   || { echo "    release-path.yml does not run the janitor with a decision file"; exit 1; }
@@ -206,4 +243,4 @@ j="$(grep -n 'release-path janitor' "$WF" | head -n 1 | cut -d: -f1)"; r="$(grep
 grep -qx '  workflows: .github/workflows/validate.yml,.github/workflows/pr-meta.yml' "$MODEL" \
   || { echo "    the model does not govern validate and pr-meta"; exit 1; }
 grep -Eqx '  master_wait_minutes: [0-9]+' "$MODEL" || { echo "    the model does not state master_wait_minutes"; exit 1; }
-echo "    ok: superseded and duplicate runs cancelled, a starved master yielded to, nothing protected touched"
+echo "    ok: superseded and duplicate runs cancelled, a starved master yielded to, nothing protected touched, a cancelled duplicate not re-requested"

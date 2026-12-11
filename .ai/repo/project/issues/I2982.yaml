@@ -32,4 +32,16 @@ validation:
 evidence_required:
   - "case_monitor_pushed"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-05T05:10:49Z
+started_at: 2026-12-05T05:09:43Z
+started_event: sha256:38f3fc11634fd4332ff3483c65cefef9c776b8d6223a7d26a5af05379e2bfce1
+completed_at: 2026-12-05T05:10:49Z
+completed_event: sha256:84478fcde7fe098c8d2a7bdfa5d6f046294bbfea8e27a50ecc1c2b1a06929049
+evidence:
+  - covers: "case_monitor_pushed"
+    type: test
+    command: "bash test/run.sh 3382_the_monitor_is_pushed"
+    result: "delivered by 35f852d9ed7 (train 4) on master; ok at origin/master d4aeafdd2ec on 2026-12-05 with the 1.5.0 release executable: socket.js resumes a blackboard channel by its cursor and epoch and reports a resync, monitor.js adds a pushed signal without polling and polls with a label only when the channel does not open, a review naming the reader is pushed marked for it with no snapshot"
+    artifact: "test/cases/3382_the_monitor_is_pushed.sh"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:10:23Z

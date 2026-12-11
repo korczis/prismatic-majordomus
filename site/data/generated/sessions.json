@@ -2,8 +2,34 @@
   "schema": 1,
   "source": ".ai/repo/sessions/",
   "contract": "share/schemas/majordomus/session-record/session-record.v1.schema.json",
-  "count": 95,
+  "count": 96,
   "sessions": [
+    {
+      "session_id": "s-20261205192831-2e72",
+      "closed_at": "2026-12-05T23:02:06Z",
+      "started_at": "2026-12-05T19:28:31Z",
+      "outcome": "closed",
+      "branch": "evolve/mesh-cooperation-20261205",
+      "path": ".ai/repo/sessions/20261205T230216Z--s-20261205192831-2e72--evolve-mesh-cooperation-20261205--23c5d31--a4bd047c84b8592f.md",
+      "route": "/sessions/s-20261205192831-2e72/",
+      "summary": "# What Happened\n\nNo commit was made in this episode; evolve/mesh-cooperation-20261205 did not move.\n\n24 file(s) changed since the episode opened.\n\n# Progress Notes\n\nThis episode recorded no checkpoint, so it left no note of its own about what it was doing or why. Everything above and below is derived.\n\nA worker that records progress with `majordomus checkpoint` puts its own words here; one that does not leaves this paragraph.\n\n# Decisions\n\nThis episode recorded no decision. `majordomus decision` is what puts one here and in the durable record; nothing infers one from a diff.\n\n# Open Questions\n\nNone. Nothing on this branch is blocking acceptance.\n\n# Outcome\n\nThe episode ended on a close the provider reported: the window was closed, cleared or logged out of deliberately.\n\nAt the close: on evolve/mesh-cooperation-20261205 at 23c5d31, working tree dirty.\nTask t-20261205192729-346c (profile implementation) was active.\nNothing was left blocking acceptance.\n\n\nComposed by `majordomus session close` from what this episode wrote down and what git and the ledger can prove. Every statement above is one or the other; nothing here is a summary a model was asked for after the fact.",
+      "commits": [],
+      "changed_files": [
+        ".ai/repo/knowledge/curated/s-20261129095652-996e-63532f2292a4.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-19d195838954.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-4fb578125d3a.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-6f2a9d41fb57.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-91df34854421.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-b7a5b6a89dd3.md",
+        ".ai/repo/knowledge/curated/s-20261205192831-2e72-e5b8921347ce.md",
+        ".ai/repo/project/issues/I5089.yaml",
+        ".ai/repo/project/issues/I5090.yaml",
+        ".ai/repo/providers/agents.tmpl",
+        ".ai/repo/providers/claude-code.tmpl",
+        ".ai/repo/providers/gemini.tmpl",
+        ".ai/repo/skills/evolve/SKILL.md"
+      ]
+    },
     {
       "session_id": "s-20261105133225-40b8",
       "closed_at": "2026-11-05T13:55:35Z",

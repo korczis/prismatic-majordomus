@@ -316,7 +316,7 @@ the directory of the file they came from:
 - A tracked file or directory becomes its `blob` or `tree` on GitHub, at the commit the site was built from.
   What the projection writes is committed, and a committed file cannot name the commit it is in, so it
   writes a placeholder ref that `scripts/site-build` pins in the built pages to the commit
-  `data/build.json` records (`master` for a dirty build), the ref `site/templates/source-links.html` gives
+  `data/build.json` records (`master` for a dirty build, I2656's half), the ref `site/templates/source-links.html` gives
   template-made links. A placeholder left in a built page refuses the build, and `scripts/ci/link-check`
   refuses a link that carries one. The pin runs on built files only, so a plain `zola serve` shows the
   placeholder; the local preview, `scripts/site-serve`, serves the pinned build instead.
@@ -326,6 +326,20 @@ the directory of the file they came from:
   instead, since it is true of the day it was written, and a link inside a code span is an example.
   `scripts/ci/reference-check` refuses the same link at its line, before any generation
   ([project.hand-written-links-resolve](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/rules/project/hand-written-links-resolve.v1.md)).
+
+A template's own link into the forge is made by one component, `site/templates/source-links.html` (I4298):
+`source_blob` and `source_tree` give a URL at the built commit; `source_commit`, `source_built`, `source_pull`,
+`source_file` and `source_line` give a whole `<a data-forge>` element, and `release_pointer` prints the release
+pointer a page cites with the path and the commit it was read at. No branch is ever named: when the build has no
+commit to name (dirty, unknown, or no `data/build.json`), the URL forms answer `/build.json`, which says why, and
+the element forms render their label as text carrying the reason (`<span data-unresolved-link>`).
+`scripts/site-build` then runs `scripts/ci/link-check --settle`: every `<a data-forge>` that git or the build's
+delivery data does not prove (a commit outside the history, a pull request no merged issue names, a `#L<n>` past
+the end of its file) becomes that text, and every unresolved reference is listed in `/unresolved-links.json`,
+which `link-check` also prints as its unresolved-link report. A hand-written link is never settled; it is
+decided and refused as before. `scripts/ci/source-pin-check` ratchets what still bypasses the component: links
+naming `master`, and inline `commit/` and `pull/` URL copies, per template, against
+`.ai/repo/source-pin-baseline.txt`, so a count only shrinks.
 
 **Controls.** A control is anything a reader can operate:
 - a button, a field, a summary

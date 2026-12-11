@@ -1,0 +1,41 @@
+id: I5068
+milestone: the-server-runs-on-an-async-stack
+title: "Mesh hub endpoints on axum: the slots I4929 gives the signed routes are tower layers declared on the capabilities, a relay holds no thread per pair, and two hubs are run on it"
+slug: mesh-hub-endpoints-on-axum
+priority: p1
+profile: deep-work
+parallel_safe: false
+objective: "Serve the mesh's HTTP surface on axum with per-route-group concurrency limits declared on the capabilities (mesh.register, the link hello and sync routes, the relay of I3189): the slots of their own that I4929 gives the signed routes on tiny_http become tower layers selected by the declaration, the relay forwards frames between two links without a thread per pair, and ADR 0220 decision 4 (mesh reads only for trusted signers beyond loopback) is a layer."
+why: "The hubs of five machines and the hosted hub are where long-lived traffic concentrates; I4929 found a public hub's handler starved by connections and gives the signed routes slots on the current stack. This slice carries that rule to axum rather than redoing it, so it depends on I4929."
+current_state: "Mesh routes are /api/v1 capabilities answered through Router::handle, sharing the handler bound with every other request except where I4929 gives them slots."
+desired_state: "On axum, mesh routes run under their own declared limits; the mesh link, sync, relay, cooperation and trust tests pass on both stacks; a hub on axum links with hubs still on tiny_http."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/mesh/link.rs"
+  - "apps/majordomus-cli/tests/mesh.rs"
+  - "apps/majordomus-cli/tests/mesh_sync_bound.rs"
+  - "apps/majordomus-cli/tests/mesh_trust_root.rs"
+  - "apps/majordomus-cli/tests/mesh_cooperation.rs"
+  - "docs/MESH.md"
+  - ".ai/repo/project/issues/I5068.yaml"
+non_scope:
+  - "The signed protocol, the journal and trust: unchanged"
+  - "TLS: a hosted hub's TLS stays the platform's (ADR 0220)"
+acceptance_criteria:
+  - "mesh, mesh_sync_bound, mesh_trust_root and mesh_cooperation pass on both stacks"
+  - "Under 500 concurrent unsigned reads, a signed sync round still completes within its deadline on axum (a test)"
+  - "A node whose hub runs axum links with a node whose hub runs tiny_http in both directions"
+  - "majordomus mesh peers, read on two enrolled machines after their hubs are restarted on a featured build with --http-stack axum, lists every online node linked"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test mesh --test mesh_sync_bound --test mesh_trust_root --test mesh_cooperation"
+  - "majordomus mesh doctor"
+evidence_required:
+  - "mesh_routes_have_slots"
+depends_on:
+  - I4929
+  - I5061
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+created_at: 2026-12-05
+updated_at: 2026-12-05
