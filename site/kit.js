@@ -76,7 +76,7 @@
         });
       });
       var initial = parseInt(container.getAttribute('data-selected') || '0', 10);
-      container.setAttribute('data-tabs-live', '');
+      container.setAttribute('data-mj-tabs-live', '');
       list.hidden = false;
       select(initial >= 0 && initial < tabs.length ? initial : 0, false);
     });

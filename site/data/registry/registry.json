@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "fd423f737d9cef3c00779afcf6642a6591ddc671e94d92727e7d6788ffd43753",
     "summary": {
-      "total": 4367,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1474,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "dda76eaf6c4e8fc776561928437b9cb8f59d07f6250cc99c0ff4823d42cb116a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1474,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110294,7 +110294,7 @@
         "title": "The design system — one declaration, every surface",
         "path": "docs/DESIGN_SYSTEM.md",
         "source_class": "document",
-        "bytes": 32480
+        "bytes": 33012
       },
       {
         "uri": "majordomus://document/docs/DEVELOPMENT_RUNTIME.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161830
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130887,6 +130887,28 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5148",
+        "kind": "issue",
+        "identity": "I5148",
+        "title": "fleet.ui-uses-flowbite-pro is held by a merge-blocking gate in every adopter, which fails when nothing could judge, and a negative control proves it refuses a non-Flowbite component",
+        "description": "Fleet pack v5 binds fleet.ui-uses-flowbite-pro to a check: the rule names `majordomus design kit adopt flowbite-pro` (which already writes the project rule, `ui.kit` and the enforcement entries design-kit-on-push and design-kit) and requires the adopter's CI to run `majordomus design kit --check` from the published installer, where a missing executable fails the step instead of skipping it. design.kit gains the finding that would have refused the shipped carousel: a counterfeit Flowbite attribute, one in a Flowbite component's namespace (data-carousel-*, data-modal-*, data-tabs-* and the rest of `usage.attributes`) that Flowbite does not define. A counterfeit attribute is a finding by file and line and never counts as kit use. The vocabulary is derived from the flowbite package the surface installs (node_modules/flowbite/lib/esm/components/<component>), falling back to a vocabulary the profile records with the Flowbite version it was derived from. `reimplemented` gains carousel, accordion, dial and popover beside the six it names today.",
+        "path": ".ai/repo/project/issues/I5148.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5005
+      },
+      {
+        "uri": "majordomus://issue/I5149",
+        "kind": "issue",
+        "identity": "I5149",
+        "title": "The fleet pack every adopter vendors is versioned and reviewable: its source is a git repository, and the vendored MANIFEST names the commit it came from",
+        "description": "Move the source of the owner's fleet pack from a plain directory into a git repository whose changes are reviewed like any other. `~/.config/majordomus/fleet` becomes a checkout of it, or `fleet.source` names it. lib/fleet.sh stamps the source commit into each adopter's .ai/repo/rules/vendor/fleet/MANIFEST beside the pack version, so an adopter can tell which reviewed revision it carries.",
+        "path": ".ai/repo/project/issues/I5149.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2613
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145584,7 +145606,7 @@
         "identity": "test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh",
         "path": "test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh",
         "source_class": "case",
-        "bytes": 27912
+        "bytes": 29383
       },
       {
         "uri": "majordomus://test/test/cases/4337_a_changed_skill_raises_its_version.sh",
@@ -148448,7 +148470,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1474
     },
     {
       "name": "knowledge",

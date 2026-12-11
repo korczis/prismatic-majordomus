@@ -11,6 +11,9 @@
 #   S2 the Play CDN loaded             exit 10, an S2 finding on the page
 #   S3 Flowbite's JS not loaded        exit 10, an S3 finding on the page
 #   S3 a script that reads data-*      exit 10, an S3 finding on that script
+#   S3 a counterfeit attribute         exit 10, an S3 finding naming each one by line
+#                                      (data-carousel-step is not Flowbite's, I5148);
+#                                      Flowbite's own carousel attributes pass, exit 0
 #   S4 daisyui declared                exit 10, an S4 finding; Alpine only reported
 #   S5 no fixed navbar, no sidebar,    exit 10, an S5 finding each
 #      no breadcrumb
@@ -139,6 +142,19 @@ expect S3 index.html "Flowbite's JavaScript not loaded"
 
 printf "document.querySelectorAll('[data-drawer-toggle]').forEach(b => b.onclick = open);\n" > src/nav.js
 expect S3 src/nav.js "a script that re-implements the drawer"
+
+# I5148: algoglyph's bespoke carousel at 6e73d4e8 marked its own buttons with attributes in
+# Flowbite's namespace that Flowbite does not define; each is named by line, and none counts
+# as kit use. Flowbite's own carousel attributes, beside it, are no finding.
+printf "const prev = el('button', BTN, { 'data-carousel-step': '-1' });\nconst dot = el('button', DOT, { 'data-carousel-dot': '' });\n" > src/cinerama.ts
+out="$(kit)" || true
+printf '%s' "$out" | jq -e '[.findings[] | select(.signal == "S3" and .path == "src/cinerama.ts" and (.evidence | test("data-carousel-step \\(src/cinerama.ts:1\\)")) and (.evidence | test("data-carousel-dot \\(src/cinerama.ts:2\\)")))] | length == 1' >/dev/null \
+  || { echo "    a counterfeit Flowbite attribute is not named by line: $out"; exit 1; }
+expect S3 src/cinerama.ts "a counterfeit Flowbite attribute"
+printf '<div data-carousel="slide"><div data-carousel-item="active"></div><button data-carousel-prev></button><button data-carousel-slide-to="1"></button></div>\n' > gallery.html
+out="$(kit)" && code=0 || code=$?
+[ "$code" = 0 ] || { echo "    Flowbite's own carousel attributes are refused: exit $code: $out"; exit 1; }
+git checkout -q -- . && git clean -qfd
 
 edit package.json '{ sub(/"flowbite": "\^4.0.1"/, "\"flowbite\": \"^4.0.1\", \"daisyui\": \"^5\", \"alpinejs\": \"3\""); print }'
 out="$(kit)" || true

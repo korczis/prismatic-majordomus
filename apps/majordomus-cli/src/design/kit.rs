@@ -271,6 +271,14 @@ pub struct UsageMarkers {
     pub api: String,
     /// What shows a script reads the attributes itself.
     pub reimplemented: String,
+    /// The kit release `vocabulary` was derived from, named in a counterfeit finding.
+    #[serde(default)]
+    pub vocabulary_from: String,
+    /// The attributes the kit defines, per component (the word after `data-`). An attribute
+    /// `attributes` matches in a listed component's namespace and its list does not name is
+    /// counterfeit (I5148); a component the map does not list is judged by `attributes` alone.
+    #[serde(default)]
+    pub vocabulary: BTreeMap<String, Vec<String>>,
 }
 
 /// The licence of a licensed kit: its evidence format and its licensed markers.
@@ -1456,11 +1464,18 @@ struct Interface {
 }
 
 fn first_match(re: &Regex, text: &str) -> Option<(usize, String)> {
-    re.find(text).map(|m| {
-        let line = text[..m.start()].matches('\n').count() + 1;
-        let shown: String = m.as_str().chars().take(80).collect();
-        (line, shown)
-    })
+    re.find(text)
+        .map(|m| (line_at(text, m.start()), shown(m.as_str())))
+}
+
+/// The 1-based line of byte offset `at` in `text`.
+fn line_at(text: &str, at: usize) -> usize {
+    text[..at].matches('\n').count() + 1
+}
+
+/// What a finding shows of a match: its first 80 characters.
+fn shown(seen: &str) -> String {
+    seen.chars().take(80).collect()
 }
 
 /// `name` in directory `dir`; `name` itself at the root.
@@ -1992,11 +2007,17 @@ impl Judgement<'_> {
     fn usage(&mut self, i: usize) -> Vec<String> {
         let mut seen = Vec::new();
         for (path, text) in self.owned_scripts_and_markup(i) {
-            for re in [&self.re.attributes, &self.re.components, &self.re.api] {
-                if let Some((line, shown)) = first_match(re, text) {
-                    seen.push(format!("{shown} in {path}:{line}"));
-                    break;
-                }
+            let genuine = self
+                .re
+                .attributes
+                .find_iter(text)
+                .find(|m| self.genuine(m.as_str()))
+                .map(|m| (line_at(text, m.start()), shown(m.as_str())));
+            let hit = genuine
+                .or_else(|| first_match(&self.re.components, text))
+                .or_else(|| first_match(&self.re.api, text));
+            if let Some((line, shown)) = hit {
+                seen.push(format!("{shown} in {path}:{line}"));
             }
             if seen.len() >= 3 {
                 break;
@@ -2184,6 +2205,90 @@ impl Judgement<'_> {
                     "import 'flowbite' in the bundle the layout loads (Phoenix: flowbite/dist/flowbite.phoenix.js)",
                 );
             }
+        }
+    }
+
+    /// Whether `name`, an attribute `usage.attributes` matched, is one the kit defines: it
+    /// is when the vocabulary lists it, or lists nothing for its component.
+    fn genuine(&self, name: &str) -> bool {
+        Self::genuine_in(self.profile, name)
+    }
+
+    /// `genuine` against `profile`'s vocabulary.
+    fn genuine_in(profile: &Profile, name: &str) -> bool {
+        let component = name
+            .strip_prefix("data-")
+            .and_then(|rest| rest.split('-').next())
+            .unwrap_or_default();
+        profile
+            .usage
+            .vocabulary
+            .get(component)
+            .is_none_or(|names| names.iter().any(|n| n == name))
+    }
+
+    /// S3, over every script and markup file: an attribute in a component's namespace that
+    /// the kit does not define (I5148). It reads as the kit in use while something else
+    /// drives it, so it is named by file and line, and `usage` never counts it.
+    fn s3_counterfeits(&mut self) {
+        let mut fakes = Vec::new();
+        for (path, text) in self.scripts_and_markup() {
+            let mut names: Vec<(String, usize)> = Vec::new();
+            for m in self.re.attributes.find_iter(text) {
+                let name = m.as_str();
+                if !self.genuine(name) && !names.iter().any(|(n, _)| n == name) {
+                    names.push((name.to_string(), line_at(text, m.start())));
+                }
+            }
+            if names.is_empty() {
+                continue;
+            }
+            let mut components: Vec<String> = Vec::new();
+            for (name, _) in &names {
+                let c = name
+                    .strip_prefix("data-")
+                    .and_then(|rest| rest.split('-').next())
+                    .unwrap_or_default()
+                    .to_string();
+                if !components.contains(&c) {
+                    components.push(c);
+                }
+            }
+            let defined: Vec<String> = components
+                .iter()
+                .map(|c| {
+                    let listed = self
+                        .profile
+                        .usage
+                        .vocabulary
+                        .get(c)
+                        .map(|v| v.join(", "))
+                        .unwrap_or_default();
+                    format!("{c}: {listed}")
+                })
+                .collect();
+            let shown: Vec<String> = names
+                .iter()
+                .map(|(n, line)| format!("{n} ({path}:{line})"))
+                .collect();
+            fakes.push((
+                path.to_string(),
+                format!(
+                    "{path} carries {} attribute(s) in Flowbite's namespace that Flowbite does not define: {}; {} defines {}",
+                    names.len(),
+                    shown.join(", "),
+                    self.profile.usage.vocabulary_from,
+                    defined.join("; "),
+                ),
+            ));
+        }
+        for (path, evidence) in fakes {
+            self.finding(
+                KitSignal::S3,
+                &path,
+                evidence,
+                "build the component on Flowbite's own (its attributes, driven by Flowbite's JavaScript), or, when it is not Flowbite's, rename its attributes out of Flowbite's namespace and declare it under ui.exempt with the reason",
+            );
         }
     }
 
@@ -2681,6 +2786,7 @@ pub fn judge(
         });
     }
     j.s3_copies();
+    j.s3_counterfeits();
     j.s4();
     let layouts = j.layouts();
     j.s5(&layouts);
@@ -3658,6 +3764,100 @@ mod tests {
             .findings
             .iter()
             .any(|f| f.signal == KitSignal::S3 && f.path == "share/ui/nav.js"));
+    }
+
+    #[test]
+    fn s3_a_counterfeit_flowbite_attribute_is_named_and_never_counts_as_usage() {
+        // algoglyph 6e73d4e8 (I5148): its own script drove buttons it marked
+        // data-carousel-step, data-carousel-play and data-carousel-dot, none of them an
+        // attribute of Flowbite's carousel, and the usage pattern counted them for the kit
+        let fake = "const prev = el('button', BTN, { 'data-carousel-step': '-1' });\n\
+                    const play = el('button', BTN, { 'data-carousel-play': '' });\n\
+                    const dot = el('button', DOT, { 'data-carousel-dot': '', 'data-carousel-step': '1' });\n";
+        let r = with(|f| {
+            f.insert("src/ui/cinerama.ts", fake.into());
+        });
+        let fakes: Vec<&KitFinding> = r
+            .findings
+            .iter()
+            .filter(|f| f.signal == KitSignal::S3 && f.path == "src/ui/cinerama.ts")
+            .collect();
+        assert_eq!(fakes.len(), 1, "{r:#?}");
+        let e = &fakes[0].evidence;
+        assert!(e.contains("3 attribute(s)"), "{e}");
+        for (name, line) in [
+            ("data-carousel-step", 1),
+            ("data-carousel-play", 2),
+            ("data-carousel-dot", 3),
+        ] {
+            assert!(
+                e.contains(&format!("{name} (src/ui/cinerama.ts:{line})")),
+                "{e}"
+            );
+        }
+        assert!(
+            e.contains("flowbite 4.0.2 defines carousel: data-carousel-interval, data-carousel-item, data-carousel-next, data-carousel-prev, data-carousel-slide-to"),
+            "{e}"
+        );
+        assert!(
+            r.surfaces
+                .iter()
+                .all(|s| s.usage.iter().all(|u| !u.contains("data-carousel-"))),
+            "{r:#?}"
+        );
+
+        // Flowbite's own carousel attributes pass, and so does a component that keeps its
+        // attributes out of Flowbite's namespace (algoglyph's wing gallery at f4d9e97f)
+        let r = with(|f| {
+            f.insert(
+                "src/ui/gallery.ts",
+                "const c = `<div data-carousel=\"slide\"><div data-carousel-item=\"active\"></div><button data-carousel-prev></button><button data-carousel-slide-to=\"1\"></button></div><article data-wing-card><button data-wing-run></button></article>`;\n".into(),
+            );
+        });
+        assert!(
+            !r.findings
+                .iter()
+                .any(|f| f.evidence.contains("does not define")),
+            "{r:#?}"
+        );
+        assert!(
+            r.surfaces[0]
+                .usage
+                .iter()
+                .any(|u| u.contains("data-carousel-item") || u.contains("data-drawer-target")),
+            "{r:#?}"
+        );
+
+        // a surface whose only attributes are counterfeit uses the kit in none of its files
+        let r = with(|f| {
+            f.insert(
+                "index.html",
+                LAYOUT
+                    .replace("data-drawer-target", "data-drawer-opens")
+                    .replace("data-drawer-toggle", "data-drawer-flips"),
+            );
+        });
+        assert!(
+            r.findings
+                .iter()
+                .any(|f| f.signal == KitSignal::S1 && f.evidence.contains("wiring alone")),
+            "{r:#?}"
+        );
+        assert!(
+            r.findings.iter().any(|f| f.signal == KitSignal::S3
+                && f.path == "index.html"
+                && f.evidence.contains("data-drawer-opens (index.html:4)")
+                && f.evidence.contains("data-drawer-flips (index.html:4)")),
+            "{r:#?}"
+        );
+
+        // a component the vocabulary does not list is judged by the usage pattern alone
+        let mut p = profile();
+        p.usage.vocabulary.remove("carousel");
+        let j = Judgement::genuine_in(&p, "data-carousel-step");
+        assert!(j);
+        assert!(!Judgement::genuine_in(&profile(), "data-carousel-step"));
+        assert!(Judgement::genuine_in(&profile(), "data-tooltip-style"));
     }
 
     #[test]
