@@ -38,3 +38,11 @@ evidence_required:
 serves:
   - "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
 created_at: 2026-11-29
+updated_at: 2026-12-11T20:25:03Z
+evidence:
+  - covers: "the_mesh_cache_trio_lands_or_retires"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin 'refs/rescue/*'; gh pr list --state all --search I4857"
+    result: "Measured at origin/master 560220456eb on 2026-12-11. None of the three branches was on origin and no ref held the heads; each is kept at refs/rescue/stranded-20261211/<branch> (fix/one-sccache-configuration-source d35b4e63ac0, fix/the-blackboard-shows-the-address 6939fd180f9, feature/a-secret-on-a-command-line-is-refused 1377b68c77f). Nothing deleted or force-pushed. I3997, I3998 and I4224 land as READY records: the wrapper still has two sources, the blackboard carries no address, and no gate refuses a secret on a command line. plan validate: 0 failures."
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T20:25:03Z

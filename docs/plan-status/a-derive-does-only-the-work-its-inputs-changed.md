@@ -56,6 +56,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3307; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares .ai/repo/project/issues/I2521.yaml with I3373; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I3442; they may not run concurrently |
+| WARN | `scope_conflict` | `I2521` | shares .ai/repo/project/issues/I2521.yaml with I3601; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3861; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4500; they may not run concurrently |
@@ -84,6 +85,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3246; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3373; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3601; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3930; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |

@@ -1,0 +1,24 @@
+id: I2287
+milestone: every-session-joins-the-mesh
+title: "Every MCP session is told the mesh at initialize"
+slug: initialize-tells-the-mesh
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "The MCP initialize instructions carry the briefing and the protocol: announce with scope, claim exclusively before building, take a handover addressed to you, answer a review."
+why: "The owner asked on 2026-10-10 that every LLM session use the mesh automatically from its start (ADR 0128); the survey at master a804ae2045 found participation left to the worker."
+current_state: "Not done. Landed on master 2026-12-11 by I4849 from feature/initialize-tells-the-mesh (head c2e9c98a115, kept at refs/rescue/stranded-20261211/feature/initialize-tells-the-mesh on origin), never merged. The state above was written on the branch's day and its paths and line numbers are of that tree; what holds at origin/master 560220456eb: initialize (mcp/protocol.rs) names the peer, the board and announce-with-paths, but not claim-before-build, taking a handover, answering a review or the briefing."
+desired_state: "The MCP initialize instructions carry the briefing and the protocol: announce with scope, claim exclusively before building, take a handover addressed to you, answer a review."
+scope:
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/tests"
+depends_on:
+  - "I2285"
+acceptance_criteria:
+  - "An MCP initialize answer on a server whose mesh runs names the briefing and the protocol"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "initialize_tells_the_mesh_test"
+created_at: 2026-10-10
+updated_at: 2026-12-11

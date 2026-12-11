@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "61c5f4ee916e136bef506cf75483b4fcbdae8490d930d52642c5f0a052b17bff",
     "summary": {
-      "total": 4367,
+      "total": 4394,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4154,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4154
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4164
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4212,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1499,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "27f15267d9d8ea0c656369ed4903ba439fb42ca9966ba7b40792dfecdacd28f6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1499,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 162314
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118072,6 +118072,39 @@
         "bytes": 7338
       },
       {
+        "uri": "majordomus://issue/I2285",
+        "kind": "issue",
+        "identity": "I2285",
+        "title": "The mesh briefs every session as work",
+        "description": "A typed read capability mesh.briefing folds the journal from the starting session's side: live sessions per machine with intent, branch, issue and claimed paths; handovers not taken here; open reviews, addressed-here first; bounded.",
+        "path": ".ai/repo/project/issues/I2285.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2109
+      },
+      {
+        "uri": "majordomus://issue/I2286",
+        "kind": "issue",
+        "identity": "I2286",
+        "title": "The start of a session prints the mesh as work",
+        "description": "The session-start lifecycle prints mesh.briefing under Mesh:, within a time budget, never blocking the start.",
+        "path": ".ai/repo/project/issues/I2286.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1517
+      },
+      {
+        "uri": "majordomus://issue/I2287",
+        "kind": "issue",
+        "identity": "I2287",
+        "title": "Every MCP session is told the mesh at initialize",
+        "description": "The MCP initialize instructions carry the briefing and the protocol: announce with scope, claim exclusively before building, take a handover addressed to you, answer a review.",
+        "path": ".ai/repo/project/issues/I2287.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1661
+      },
+      {
         "uri": "majordomus://issue/I2288",
         "kind": "issue",
         "identity": "I2288",
@@ -118092,6 +118125,72 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3523
+      },
+      {
+        "uri": "majordomus://issue/I2290",
+        "kind": "issue",
+        "identity": "I2290",
+        "title": "Codex and Gemini start on the mesh too",
+        "description": "Lifecycle adapters for Codex and Gemini, only once their hook contracts are exercised against the real tools; until then the briefing reaches them through MCP initialize.",
+        "path": ".ai/repo/project/issues/I2290.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1638
+      },
+      {
+        "uri": "majordomus://issue/I2291",
+        "kind": "issue",
+        "identity": "I2291",
+        "title": "The mesh briefing is projected into every surface",
+        "description": "AGENTS.md, CLAUDE.md and README say what the start does and the protocol, rendered from the providers' templates; docs/MESH.md has At every start; the Cockpit mesh page shows the briefing.",
+        "path": ".ai/repo/project/issues/I2291.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1684
+      },
+      {
+        "uri": "majordomus://issue/I2292",
+        "kind": "issue",
+        "identity": "I2292",
+        "title": "The site tells why every session joins the mesh",
+        "description": "An article on the site, written from what landed, linking ADR 0128, docs/MESH.md and the cases.",
+        "path": ".ai/repo/project/issues/I2292.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1327
+      },
+      {
+        "uri": "majordomus://issue/I2293",
+        "kind": "issue",
+        "identity": "I2293",
+        "title": "A fixture never writes the repository it runs in, and doctor names a poisoned git config",
+        "description": "Make the suite's runner, the gate dispatcher and the coverage harness drop git's hook environment before anything they start can run, and give doctor one finding that fails on the git configuration a fixture leaves in a real repository.",
+        "path": ".ai/repo/project/issues/I2293.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4935
+      },
+      {
+        "uri": "majordomus://issue/I2294",
+        "kind": "issue",
+        "identity": "I2294",
+        "title": "A release tag leaves only from a judged commit",
+        "description": "Make the pre-push hook judge a release tag by the ci verdict of the commit it names instead of by the working tree's finish contract, and make scripts/ci/release-verdict --wait wait for a ci check-run that does not exist yet.",
+        "path": ".ai/repo/project/issues/I2294.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4315
+      },
+      {
+        "uri": "majordomus://issue/I2295",
+        "kind": "issue",
+        "identity": "I2295",
+        "title": "What a session must know to work beside others is written where it is read",
+        "description": "Write the five coordination lessons of 2026-10-09 and 2026-10-10 into the layer as a workflow a session can follow without any tool, state the one about a relayed approval in the rule it belongs to, point every repository bootstrap at the workflow, publish what it asks and why as a page of the site, and hold all of it with a case and a claim.",
+        "path": ".ai/repo/project/issues/I2295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6891
       },
       {
         "uri": "majordomus://issue/I2296",
@@ -118136,6 +118235,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 6462
+      },
+      {
+        "uri": "majordomus://issue/I2302",
+        "kind": "issue",
+        "identity": "I2302",
+        "title": "The release record is staged without naming a path the repository ignores",
+        "description": "Make the publish job of .github/workflows/release.yml stage the release record with a command git accepts in a repository that ignores dist/, so that a published release always gets its record.",
+        "path": ".ai/repo/project/issues/I2302.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2811
       },
       {
         "uri": "majordomus://issue/I2303",
@@ -118809,6 +118919,17 @@
         "bytes": 3830
       },
       {
+        "uri": "majordomus://issue/I2586",
+        "kind": "issue",
+        "identity": "I2586",
+        "title": "doctor counts every failure it prints",
+        "description": "Make the number `doctor` reports, and the exit code it returns, account for every FAIL line it prints.",
+        "path": ".ai/repo/project/issues/I2586.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2117
+      },
+      {
         "uri": "majordomus://issue/I2588",
         "kind": "issue",
         "identity": "I2588",
@@ -118820,6 +118941,39 @@
         "bytes": 3305
       },
       {
+        "uri": "majordomus://issue/I2589",
+        "kind": "issue",
+        "identity": "I2589",
+        "title": "init projects into a region where a hand-written target already exists, and update says append",
+        "description": "Have `init` choose region mode for every projection target that already exists without a stamp, say so, and have `update` name what it will do to such a file.",
+        "path": ".ai/repo/project/issues/I2589.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2482
+      },
+      {
+        "uri": "majordomus://issue/I2599",
+        "kind": "issue",
+        "identity": "I2599",
+        "title": "plan status reports the project header",
+        "description": "Make the executable's plan report carry the name, repository and default branch that project.yaml declares.",
+        "path": ".ai/repo/project/issues/I2599.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2121
+      },
+      {
+        "uri": "majordomus://issue/I2600",
+        "kind": "issue",
+        "identity": "I2600",
+        "title": "A commit reference has one grammar for every writer and every checker",
+        "description": "Make an abbreviated commit reference either written as the full name or refused at writing, and accepted alike by both checkers.",
+        "path": ".ai/repo/project/issues/I2600.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2214
+      },
+      {
         "uri": "majordomus://issue/I2601",
         "kind": "issue",
         "identity": "I2601",
@@ -118829,6 +118983,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2612
+      },
+      {
+        "uri": "majordomus://issue/I2603",
+        "kind": "issue",
+        "identity": "I2603",
+        "title": "A document the index refused is named as refused, not as unknown",
+        "description": "Make a feature's `docs:` reference to a tracked file say why it does not resolve.",
+        "path": ".ai/repo/project/issues/I2603.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1644
+      },
+      {
+        "uri": "majordomus://issue/I2606",
+        "kind": "issue",
+        "identity": "I2606",
+        "title": "A gate model without classes is a model",
+        "description": "Read a gates.yaml that declares gates and no classes instead of reporting that it does not parse.",
+        "path": ".ai/repo/project/issues/I2606.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1755
       },
       {
         "uri": "majordomus://issue/I2652",
@@ -119929,6 +120105,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3647
+      },
+      {
+        "uri": "majordomus://issue/I2855",
+        "kind": "issue",
+        "identity": "I2855",
+        "title": "a command that asks this checkout's server finds it without probing every checkout",
+        "description": "`mesh` and `monitor` find the server to ask from this checkout's lease first (`server.status` with `checkouts: this`) and enumerate the repository's other checkouts only when this one has no ready server to borrow from, so a session's start event, which runs `mesh session open` and `mesh doctor`, no longer pays a lease read and a probe for every worktree of the repository; and `server.status` asks each ready server for the peers on its own board (`peers.list` with `checkouts=this`), so a reading never makes the server it asks gather every other checkout's board.",
+        "path": ".ai/repo/project/issues/I2855.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4928
+      },
+      {
+        "uri": "majordomus://issue/I2856",
+        "kind": "issue",
+        "identity": "I2856",
+        "title": "a command that asks this checkout's server reaches it without building the index",
+        "description": "`mesh` and `monitor` read this checkout's lease and ask the server it names when `server.status` would judge that server ready, without building the index or the registry first; the index is built only when this checkout has no ready server and another checkout's must be borrowed.",
+        "path": ".ai/repo/project/issues/I2856.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3252
+      },
+      {
+        "uri": "majordomus://issue/I2857",
+        "kind": "issue",
+        "identity": "I2857",
+        "title": "the command-line brief asks the leaseholder before it builds an index",
+        "description": "`majordomus brief` asks the server holding this checkout's lease for the brief before it builds an index, over the route brief.session declares, read from that declaration; it builds the index and composes the brief itself only when no server answers, as it does today, and says why.",
+        "path": ".ai/repo/project/issues/I2857.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3140
       },
       {
         "uri": "majordomus://issue/I2858",
@@ -124452,6 +124661,28 @@
         "bytes": 4710
       },
       {
+        "uri": "majordomus://issue/I3600",
+        "kind": "issue",
+        "identity": "I3600",
+        "title": "The main navigation is the same bar in every language the site publishes",
+        "description": "The UI audit measures the main navigation on every page and width it visits: it fits its row, shows its labels whole, and in a translated page is as tall as the source language's bar on the same page and width, closed and opened, in both themes (navbar.wraps, navbar.clipped, navbar.locale-drift).",
+        "path": ".ai/repo/project/issues/I3600.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2845
+      },
+      {
+        "uri": "majordomus://issue/I3601",
+        "kind": "issue",
+        "identity": "I3601",
+        "title": "The UI draws the trains of stacked pull requests, linked and explained",
+        "description": "/ui/trains draws integration.trains: every train in landing order with the next to land marked, each pull request leading to the forge, its checks and the PR Drain's detail of it, prose that says what a train is and who lands it, and a legend whose meanings are the integration model's own doc comments.",
+        "path": ".ai/repo/project/issues/I3601.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2155
+      },
+      {
         "uri": "majordomus://issue/I3602",
         "kind": "issue",
         "identity": "I3602",
@@ -124461,6 +124692,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3625
+      },
+      {
+        "uri": "majordomus://issue/I3603",
+        "kind": "issue",
+        "identity": "I3603",
+        "title": "The main navigation has room at every width in every language, whatever the runner's fonts",
+        "description": "Give the site's main navigation slack at the md breakpoint that does not depend on the length of a translation or on the fonts of the machine measuring it, so that a translated bar is the source bar's height at every width on every runner. The language-neutral move is to hide the version badge beside the brand below lg (about 60 px for every language); a tighter md item gap is the fallback. The /ui and /cockpit copies of the bar follow from the one template.",
+        "path": ".ai/repo/project/issues/I3603.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3569
+      },
+      {
+        "uri": "majordomus://issue/I3604",
+        "kind": "issue",
+        "identity": "I3604",
+        "title": "The UI audit is split, so every page of every language is audited inside its bound",
+        "description": "Split the UI audit (scripts/ui audit over every discovered page of every surface the executable serves, at every width the theme implies) the way I2841 and I3602 split the browser probes: the ui job builds once and packs what the audit's server needs, shards audit a stride of the sorted routes cut by scripts/site-probe --partition, and a fan-in proves with scripts/site-probe --verify-report that the shards audited every page once before scripts/ui merge writes the one run-ui.json a single runner writes. The language copies are audited in full.",
+        "path": ".ai/repo/project/issues/I3604.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4176
+      },
+      {
+        "uri": "majordomus://issue/I3605",
+        "kind": "issue",
+        "identity": "I3605",
+        "title": "A gate that leaves no receipt is refused before a run, not after it",
+        "description": "Case 26 checks statically that every gate in .ai/repo/ci/gates.yaml is named by a receipt-producing step of the job it runs in: a step timed under the gate's name (scripts/ci/timed --bound N <gate> ...) or a receipt row printed for it, with jobs run by scripts/ci/run-plan exempt because run-plan receipts every gate it runs.",
+        "path": ".ai/repo/project/issues/I3605.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2379
       },
       {
         "uri": "majordomus://issue/I3606",
@@ -125981,6 +126245,28 @@
         "bytes": 2772
       },
       {
+        "uri": "majordomus://issue/I3997",
+        "kind": "issue",
+        "identity": "I3997",
+        "title": "The sccache-mesh wrapper has one configuration source",
+        "description": "A provider host's rustc wrapper is share/libexec/sccache-mesh, installed unchanged, so the endpoint, credentials, SSL, key prefix and health of the store are decided only by mesh.build_cache.env.",
+        "path": ".ai/repo/project/issues/I3997.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2915
+      },
+      {
+        "uri": "majordomus://issue/I3998",
+        "kind": "issue",
+        "identity": "I3998",
+        "title": "The cockpit Blackboard shows each worker's cross-session address again",
+        "description": "BlackboardWorker carries the board row's PeerAddress (the one model of peers.rs), so that blackboard.snapshot over the command line, HTTP and MCP, and the cockpit Blackboard page, name the machine, process, provider session and messaging socket of every worker that has an address, and say that a worker without one has none. The messaging token is never part of it.",
+        "path": ".ai/repo/project/issues/I3998.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2656
+      },
+      {
         "uri": "majordomus://issue/I3999",
         "kind": "issue",
         "identity": "I3999",
@@ -126243,6 +126529,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5097
+      },
+      {
+        "uri": "majordomus://issue/I4224",
+        "kind": "issue",
+        "identity": "I4224",
+        "title": "A command line that carries a secret is refused before it lands",
+        "description": "The typed capability quality.secret_argv (gate secret-argv, rule project.a-secret-never-travels-on-a-command-line) refuses a Rust or shell command line that carries a value read from a credential source. Each finding names the file, the line and the rule, so the defect I3996 removed from cache_provision.rs cannot come back anywhere.",
+        "path": ".ai/repo/project/issues/I4224.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3481
       },
       {
         "uri": "majordomus://issue/I4225",
@@ -129729,7 +130026,7 @@
         "path": ".ai/repo/project/issues/I4849.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4814
+        "bytes": 6167
       },
       {
         "uri": "majordomus://issue/I4850",
@@ -129740,7 +130037,7 @@
         "path": ".ai/repo/project/issues/I4850.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4310
+        "bytes": 5463
       },
       {
         "uri": "majordomus://issue/I4851",
@@ -129762,7 +130059,7 @@
         "path": ".ai/repo/project/issues/I4852.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4734
+        "bytes": 5939
       },
       {
         "uri": "majordomus://issue/I4853",
@@ -129773,7 +130070,7 @@
         "path": ".ai/repo/project/issues/I4853.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4232
+        "bytes": 5497
       },
       {
         "uri": "majordomus://issue/I4854",
@@ -129784,7 +130081,7 @@
         "path": ".ai/repo/project/issues/I4854.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3612
+        "bytes": 4855
       },
       {
         "uri": "majordomus://issue/I4855",
@@ -129817,7 +130114,7 @@
         "path": ".ai/repo/project/issues/I4857.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3662
+        "bytes": 4560
       },
       {
         "uri": "majordomus://issue/I4858",
@@ -148448,7 +148745,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1499
     },
     {
       "name": "knowledge",

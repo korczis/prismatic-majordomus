@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [test-evidence](https://majordomus.dev/plan/test-evidence/) | ACTIVE | 21/39 | 8 | 10 | 0 | 0 | 0 | Evidence is indexed by subject and judged at the presented revision, as ADR 0087 records. Every claim, rule, feature, command, capability, MCP tool and use case is a subject of one derived index, and every widget that states behaviour names one. Every surface reads its verdict from the tracked ledger alone, through one freshness function and one aggregation, at the revision it presents: the CLI and HTTP and MCP at the working tree or the checked-out commit, the site at the commit it was built from. A trunk run reaches the ledger through a reviewed recording pull request, and a supplementary record (a run record, coverage, a local row) can only weaken a verdict, naming itself when it does. Verified is rendered only for the one proven row of the freshness table, on every surface. |
+| [test-evidence](https://majordomus.dev/plan/test-evidence/) | ACTIVE | 23/41 | 8 | 10 | 0 | 0 | 0 | Evidence is indexed by subject and judged at the presented revision, as ADR 0087 records. Every claim, rule, feature, command, capability, MCP tool and use case is a subject of one derived index, and every widget that states behaviour names one. Every surface reads its verdict from the tracked ledger alone, through one freshness function and one aggregation, at the revision it presents: the CLI and HTTP and MCP at the working tree or the checked-out commit, the site at the commit it was built from. A trunk run reaches the ledger through a reviewed recording pull request, and a supplementary record (a run record, coverage, a local row) can only weaken a verdict, naming itself when it does. Verified is rendered only for the one proven row of the freshness table, on every surface. |
 
 ## Issues
 
@@ -37,8 +37,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I1964](https://majordomus.dev/plan/i1964/) | BLOCKED | 7 | I1962, I1963 | The evidence reference is documented and held to the tree |
 | [I1965](https://majordomus.dev/plan/i1965/) | DONE | 1 | I1948 | The entry preflight reads the one verdict |
 | [I2282](https://majordomus.dev/plan/i2282/) | DONE | 0 | — | The record pull request's dispatched verdict does not satisfy branch protection |
+| [I2293](https://majordomus.dev/plan/i2293/) | READY | 0 | — | A fixture never writes the repository it runs in, and doctor names a poisoned git config |
 | [I2296](https://majordomus.dev/plan/i2296/) | DONE | 0 | — | The executor reopens a record pull request no run was started for |
 | [I2298](https://majordomus.dev/plan/i2298/) | DONE | 0 | — | A pull request stacked on one that landed merges on the verdict its head already has |
+| [I2302](https://majordomus.dev/plan/i2302/) | DONE | 0 | — | The release record is staged without naming a path the repository ignores |
 | [I2303](https://majordomus.dev/plan/i2303/) | DONE | 0 | — | A release publishes its metadata to the site before its record lands, and the site never goes back a release |
 | [I2396](https://majordomus.dev/plan/i2396/) | DONE | 0 | — | The CI critical path of 2026-10-10 is measured, recorded, and explained before anything is changed |
 | [I2416](https://majordomus.dev/plan/i2416/) | DONE | 0 | — | The ci verdict asks every selected gate for a receipt, and a gate whose step never ran is red |
@@ -51,7 +53,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4201](https://majordomus.dev/plan/i4201/) | READY | 0 | — | A blackboard follower whose heartbeat cannot be written ends at that write, and a test that no other write can pre-empt proves it |
 | [I4325](https://majordomus.dev/plan/i4325/) | READY | 0 | — | node:test and Playwright are runners in code, so a claim proven by an adopter's JavaScript suite can be recorded, and an unproven intent names the runner set as its cause |
 | [I4342](https://majordomus.dev/plan/i4342/) | READY | 1 | I4341 | A release's record lands without a person within two hours of its tag |
-| [I4850](https://majordomus.dev/plan/i4850/) | READY | 0 | — | The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired |
+| [I4850](https://majordomus.dev/plan/i4850/) | DONE | 0 | — | The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired |
 | [I4856](https://majordomus.dev/plan/i4856/) | READY | 0 | — | The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired |
 | [I5047](https://majordomus.dev/plan/i5047/) | READY | 0 | — | plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold |
 
@@ -64,6 +66,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2487; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2488; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2750; they may not run concurrently |
+| WARN | `scope_conflict` | `I1953` | shares test/cases with I3604; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I3975; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I4499; they may not run concurrently |
@@ -71,9 +74,73 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1954` | shares test/cases/94_ci_plan.sh with I2487; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares test/cases/94_ci_plan.sh with I2488; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares .github/workflows/validate.yml with I2750; they may not run concurrently |
+| WARN | `scope_conflict` | `I1954` | shares .github/workflows/validate.yml with I3604; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares .github/workflows/validate.yml with I3975; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares test/cases/94_ci_plan.sh with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares test/cases with I4499; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2295; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2350; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I2586; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2589; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2600; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2603; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2606; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2714; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2826; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I2848; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2901; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2902; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2903; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2904; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2908; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2909; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2910; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2911; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2912; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2913; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2914; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2918; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3003; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3004; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3005; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3113; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I3116; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3118; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3120; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3318; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I3322; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3607; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/run.sh with I3930; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4255; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4323; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4336; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4416; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4418; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/run.sh with I4488; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4534; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4584; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4668; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4669; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4671; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4673; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4706; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4781; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4783; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4793; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4805; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I4813; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares test/run.sh with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4201` | shares apps/majordomus-cli/src/http/follow.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4201` | shares .ai/repo/project/issues/I4201.yaml with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4201` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |
@@ -83,8 +150,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4325` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I4325` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4342` | shares apps/majordomus-cli/src/integration/drain.rs with I4523; they may not run concurrently |
-| WARN | `scope_conflict` | `I4850` | shares test/run.sh with I4859; they may not run concurrently |
-| WARN | `scope_conflict` | `I4850` | shares lib/doctor.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4856` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I5047` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I5047` | shares docs/PLANNING.md with I5049; they may not run concurrently |
