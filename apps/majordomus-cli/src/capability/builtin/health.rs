@@ -208,6 +208,22 @@ pub struct Liveness {
     /// Whether that commit's tree carried uncommitted changes when this executable was built;
     /// `null` when the build did not know.
     pub dirty: Option<bool>,
+    /// Which checkout this process serves, as [`crate::repository::identity`] names it: the
+    /// digest of its root, never the path. The lease probe asks this route and compares it
+    /// with the identity of the checkout whose lease it read (I2700).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository_id: Option<String>,
+    /// Whether this process still holds the lease of the checkout it serves: `false` once
+    /// another process took it over ([`crate::lease::was_lost`]). The same answer the index
+    /// gives under [`crate::lease::LEASEHOLDER_KEY`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub leaseholder: Option<bool>,
+    /// The digest of the lease token this process holds ([`crate::lease::token_digest`]),
+    /// never the token itself; absent in a process that holds no lease. A probe that read a
+    /// lease whose token digests to something else is answered by another process, and does
+    /// not take it for the leaseholder (I2700).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lease_digest: Option<String>,
 }
 
 /// The answer to "can this process serve traffic": the local initialisation a request
@@ -316,14 +332,25 @@ fn mesh_readiness_of(
     }
 }
 
-/// Liveness. No filesystem, no index traversal, no network: two fields this process can
-/// answer with while doing anything else.
-fn liveness(_: &Context, _: Empty) -> Result<Liveness, CapabilityError> {
+/// The path [`liveness`] is served at: the route a hosting platform polls and the one the
+/// lease probe asks (I2700). Named once, so the router's no-waiting route, the probe and
+/// the declaration cannot drift apart.
+pub const LIVE_PATH: &str = "/api/v1/live";
+
+/// Liveness. No filesystem, no index traversal, no network: what this process holds in
+/// memory and can answer with while doing anything else — its build, the checkout it
+/// serves (a digest of the root the context already holds) and the lease it holds.
+fn liveness(ctx: &Context, _: Empty) -> Result<Liveness, CapabilityError> {
     Ok(Liveness {
         alive: true,
         version: crate::VERSION.into(),
         commit: crate::COMMIT.into(),
         dirty: crate::DIRTY,
+        repository_id: Some(crate::repository::identity(std::path::Path::new(
+            &ctx.index.repository.root,
+        ))),
+        leaseholder: Some(!crate::lease::was_lost()),
+        lease_digest: crate::lease::held().map(|lease| crate::lease::token_digest(&lease.token)),
     })
 }
 
@@ -880,7 +907,7 @@ pub fn module() -> ModuleDescriptor {
                 input: Empty,
                 output: Liveness,
                 stability: Stability::BehaviorallyVerified,
-                exposure: Exposure { mcp: None, http: get("/api/v1/live"), cli: None },
+                exposure: Exposure { mcp: None, http: get(LIVE_PATH), cli: None },
                 tags: ["health", "deployment"],
                 handler: liveness,
             },
@@ -1185,9 +1212,25 @@ mod tests {
             ..Shape::default()
         })
         .expect("a synthetic repository");
-        let a = liveness(&small.context().expect("a context"), Empty {}).expect("alive");
-        let b = liveness(&large.context().expect("a context"), Empty {}).expect("alive");
-        assert_eq!(a, b);
+        let small_ctx = small.context().expect("a context");
+        let large_ctx = large.context().expect("a context");
+        let a = liveness(&small_ctx, Empty {}).expect("alive");
+        let b = liveness(&large_ctx, Empty {}).expect("alive");
+        // the checkout each one serves is the only difference, and it is a digest of the
+        // root the context already holds, never a walk of the layer
+        for (answer, ctx) in [(&a, &small_ctx), (&b, &large_ctx)] {
+            let root = std::path::Path::new(&ctx.index.repository.root);
+            assert_eq!(
+                answer.repository_id.as_deref(),
+                Some(crate::repository::identity(root).as_str())
+            );
+        }
+        let without_checkout = |l: &Liveness| Liveness {
+            repository_id: None,
+            ..l.clone()
+        };
+        assert_eq!(without_checkout(&a), without_checkout(&b));
+        assert_eq!(a.leaseholder, Some(!crate::lease::was_lost()));
         assert!(a.alive);
         assert_eq!(a.version, crate::VERSION);
         assert_eq!(a.commit, crate::COMMIT);
@@ -1219,7 +1262,7 @@ mod tests {
             .iter()
             .filter_map(|c| c.capability.exposure.http.as_ref().map(|h| h.path.clone()))
             .collect();
-        assert!(routes.contains(&"/api/v1/live".to_string()), "{routes:?}");
+        assert!(routes.contains(&LIVE_PATH.to_string()), "{routes:?}");
         assert!(routes.contains(&"/api/v1/ready".to_string()), "{routes:?}");
     }
     /// The continuity check reads its verdict from the status: nothing published is ok, a

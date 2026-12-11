@@ -535,8 +535,10 @@ pub fn lease_file(root: &Path, local_half: &str) -> PathBuf {
 /// become it. `None` means no lease, no URL in it, or a lease whose server does not answer
 /// for this root.
 pub fn serving(repo: &Repository) -> Option<String> {
-    let url = LeaseFile::read(&lease_path(repo)).document()?.url.clone()?;
-    probe(&url, repo.root()).then_some(url)
+    let file = LeaseFile::read(&lease_path(repo));
+    let doc = file.document()?;
+    let url = doc.url.clone()?;
+    probe(&url, repo.root(), Some(&doc.token)).then_some(url)
 }
 
 /// Decide whether this process serves the repository or attaches to the process that does.
@@ -884,7 +886,7 @@ fn inspect(path: &Path, root: &Path) -> (Found, LeaseFile) {
         return (Found::Stale(reason), seen);
     }
     let found = match doc.url.as_deref() {
-        Some(url) => match ask(url, root, timings().probe_timeout) {
+        Some(url) => match ask(url, root, Some(&doc.token), timings().probe_timeout) {
             // an older release answering is replaced, not joined: its sessions move on to the
             // new server once it sees its lease taken (I2127), and nobody is served
             // yesterday's code because the installer put today's at another path (I2163)
@@ -1347,48 +1349,90 @@ pub fn lost_for() -> Option<Duration> {
     LOST_AT.get().map(Instant::elapsed)
 }
 
-/// Does a Majordomus server answer at `url` for the repository at `root`, *as* that
-/// repository's server?
+/// The digest of a lease token, as a probe compares it: the first 16 hex digits of its
+/// SHA-256. A server says which lease it holds by this and never by the token, which is
+/// what makes the lease file its own (`remove_if_held`); a caller that read the lease
+/// computes the same value from the token it read (I2700).
 ///
-/// Three questions, and the third is the one a remembered address needs: it is a
-/// Majordomus server, it serves this root, and it still holds this checkout's lease.
-/// Without the third, a process whose lease was taken over answers every probe exactly as
-/// the current server does — same name, same `repository_id`, its own peer board, its own
-/// generation of the layer — and a client holding an address from before the takeover is
-/// served plausible answers by a server nobody else is talking to. That was measured on
-/// 2026-09-10: two servers of one checkout, one lease, and the older one indistinguishable
-/// from the current one on this endpoint.
-///
-/// A server too old to answer the question is accepted. It cannot be told from a current
-/// one here, and refusing it would be the worse failure: a live server taken for dead is
-/// taken over, which is how one checkout comes to have two.
-pub fn probe(url: &str, root: &Path) -> bool {
-    matches!(ask(url, root, timings().probe_timeout), Answer::Ours(_))
+/// ```
+/// use majordomus_cli::lease::token_digest;
+/// assert_eq!(token_digest("t"), token_digest("t"));
+/// assert_ne!(token_digest("t"), token_digest("u"));
+/// assert_eq!(token_digest("t").len(), 16);
+/// assert!(!token_digest("secret-token").contains("secret"));
+/// ```
+pub fn token_digest(token: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(token.as_bytes());
+    format!("{:x}", hasher.finalize())[..16].to_string()
 }
 
-/// [`probe`], keeping what the server answered: its index document when it answers as the
-/// leaseholder of this checkout, `None` otherwise. One decision, so a caller that also wants
-/// the surfaces the server lists makes neither a second request nor a second judgement.
+/// Does a Majordomus server answer at `url` for the repository at `root`, *as* that
+/// repository's server — the one holding the lease whose token is `token`?
+///
+/// Four questions, and the last two are the ones a remembered address needs: it is a
+/// Majordomus server, it serves this root, it still holds this checkout's lease, and the
+/// lease it holds is the one the caller read. Without the third, a process whose lease was
+/// taken over answers every probe exactly as the current server does — same name, same
+/// `repository_id`, its own peer board, its own generation of the layer — and a client
+/// holding an address from before the takeover is served plausible answers by a server
+/// nobody else is talking to. That was measured on 2026-09-10: two servers of one checkout,
+/// one lease, and the older one indistinguishable from the current one on this endpoint.
+/// Without the fourth, any other process answering at that address for the same checkout
+/// is taken for the one the lease names (I2700).
+///
+/// The questions are asked of the liveness route ([`LIVE_PATH`]), which answers from what
+/// the server holds in memory and never waits for its index, not of `GET /`, the most
+/// expensive page it serves. `token` is the token of the lease the caller read; `None`
+/// (or an empty token) compares no lease, for a caller that read none.
+///
+/// A server too old to answer the question is accepted. A liveness answer that does not
+/// name its checkout is an older server's, and the probe asks its index as it always did;
+/// one that names no lease digest cannot be told from the leaseholder here. Refusing either
+/// would be the worse failure: a live server taken for dead is taken over, which is how one
+/// checkout comes to have two.
+///
+/// [`LIVE_PATH`]: crate::capability::builtin::health::LIVE_PATH
+pub fn probe(url: &str, root: &Path, token: Option<&str>) -> bool {
+    matches!(
+        ask(url, root, token, timings().probe_timeout),
+        Answer::Ours(_)
+    )
+}
+
+/// [`probe`], keeping the server's index document when it answers as the leaseholder of
+/// this checkout, `None` otherwise. The verdict is the liveness route's, as for every
+/// probe; the index is asked for only once the verdict is yes, by a caller that wants the
+/// surfaces the server lists.
 ///
 /// ```
 /// use majordomus_cli::lease::probe_reply;
 /// use std::time::Duration;
 /// // nothing listens on port 1 of the loopback address
 /// let root = std::path::Path::new("/r");
-/// assert!(probe_reply("http://127.0.0.1:1", root, Duration::from_millis(50)).is_none());
+/// assert!(probe_reply("http://127.0.0.1:1", root, None, Duration::from_millis(50)).is_none());
 /// ```
-pub fn probe_reply(url: &str, root: &Path, timeout: Duration) -> Option<Value> {
-    match ask(url, root, timeout) {
-        Answer::Ours(index) => Some(index),
+pub fn probe_reply(
+    url: &str,
+    root: &Path,
+    token: Option<&str>,
+    timeout: Duration,
+) -> Option<Value> {
+    match ask(url, root, token, timeout) {
+        Answer::Ours(Heard::Index(index)) => Some(index),
+        Answer::Ours(Heard::Live) => index_of(url, timeout).filter(|index| {
+            index["name"] == "majordomus" && index[LEASEHOLDER_KEY] != Value::Bool(false)
+        }),
         Answer::NotOurs | Answer::Silent => None,
     }
 }
 
 /// What a probe of a published URL heard.
 enum Answer {
-    /// A Majordomus server that serves this root and holds its lease, with the index
-    /// document it answered.
-    Ours(Value),
+    /// A Majordomus server that serves this root and holds its lease, and which route
+    /// said so.
+    Ours(Heard),
     /// Something answered that is not this checkout's server, or nothing is listening.
     NotOurs,
     /// The connection was made and no answer came within the timeout: a server that is
@@ -1396,13 +1440,69 @@ enum Answer {
     Silent,
 }
 
-/// Ask a published URL the probe's three questions within `timeout`, telling a server that
-/// said no apart from one that said nothing in time.
-fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
-    // marked as a probe, so that asking whether a server is there does not keep it there
-    // (I4007): a server's idle timer counts a client reading its home page, not this
+/// Which route a server that answered as the leaseholder answered on.
+enum Heard {
+    /// The liveness route: a current server.
+    Live,
+    /// The index, with the document it answered: a server too old to name its checkout on
+    /// the liveness route.
+    Index(Value),
+}
+
+/// One request of the probe, marked as a probe so that asking whether a server is there
+/// does not keep it there (I4007): a server's idle timer counts a client reading its home
+/// page, not this.
+fn probe_get(url: &str, path: &str, timeout: Duration) -> std::io::Result<bridge::Reply> {
     let probe = [(crate::idle::PROBE_HEADER, "1")];
-    match bridge::request(url, "GET", "/", &probe, None, timeout) {
+    bridge::request(url, "GET", path, &probe, None, timeout)
+}
+
+/// A server's index document, when it answers one.
+fn index_of(url: &str, timeout: Duration) -> Option<Value> {
+    match probe_get(url, "/", timeout) {
+        Ok(reply) if reply.status == 200 => serde_json::from_str(&reply.body).ok(),
+        _ => None,
+    }
+}
+
+/// The judgement of a liveness answer: `None` when it does not name its checkout, which is
+/// an older server's answer and is asked of the index instead; otherwise whether it is the
+/// answer of the leaseholder of `root` holding the lease `token` names.
+fn judge_live(live: &Value, root: &Path, token: Option<&str>) -> Option<bool> {
+    let repository_id = live["repository_id"].as_str()?;
+    let expected = token.filter(|t| !t.is_empty()).map(token_digest);
+    let same_lease = match (expected, live["lease_digest"].as_str()) {
+        (Some(expected), Some(heard)) => expected == heard,
+        // a server that names no lease, or a caller that read none, cannot be compared
+        _ => true,
+    };
+    Some(
+        live["alive"] == Value::Bool(true)
+            && repository_id == crate::repository::identity(root)
+            && live[LEASEHOLDER_KEY] != Value::Bool(false)
+            && same_lease,
+    )
+}
+
+/// Ask a published URL the probe's questions within `timeout`, telling a server that said
+/// no apart from one that said nothing in time.
+fn ask(url: &str, root: &Path, token: Option<&str>, timeout: Duration) -> Answer {
+    let path = crate::capability::builtin::health::LIVE_PATH;
+    let live = match probe_get(url, path, timeout) {
+        Ok(reply) if reply.status == 200 => {
+            serde_json::from_str::<Value>(&reply.body).unwrap_or(Value::Null)
+        }
+        // an older server, or one that does not serve the liveness route: its index decides
+        Ok(_) => Value::Null,
+        Err(e) if silent(&e) => return Answer::Silent,
+        Err(_) => return Answer::NotOurs,
+    };
+    match judge_live(&live, root, token) {
+        Some(true) => return Answer::Ours(Heard::Live),
+        Some(false) => return Answer::NotOurs,
+        None => {}
+    }
+    match probe_get(url, "/", timeout) {
         Ok(reply) if reply.status == 200 => {
             let v: Value = serde_json::from_str(&reply.body).unwrap_or(Value::Null);
             // the identity and not the path: the index names the repository it serves
@@ -1411,22 +1511,23 @@ fn ask(url: &str, root: &Path, timeout: Duration) -> Answer {
                 && v["repository_id"].as_str() == Some(crate::repository::identity(root).as_str())
                 && v[LEASEHOLDER_KEY] != Value::Bool(false);
             if ours {
-                Answer::Ours(v)
+                Answer::Ours(Heard::Index(v))
             } else {
                 Answer::NotOurs
             }
         }
         Ok(_) => Answer::NotOurs,
-        Err(e)
-            if matches!(
-                e.kind(),
-                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-            ) =>
-        {
-            Answer::Silent
-        }
+        Err(e) if silent(&e) => Answer::Silent,
         Err(_) => Answer::NotOurs,
     }
+}
+
+/// Did a request fail because nothing answered in time, rather than because nothing listens?
+fn silent(e: &std::io::Error) -> bool {
+    matches!(
+        e.kind(),
+        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+    )
 }
 
 /// Is the process with this id alive on this machine? A lease is a file of this checkout,
@@ -1468,17 +1569,23 @@ pub(crate) fn alive(pid: u32) -> bool {
 /// // nothing listens on port 1 and pid 0 names no process: one refused probe, no patience
 /// let t0 = Instant::now();
 /// let patience = Duration::from_secs(10);
-/// assert!(!probe_patiently("http://127.0.0.1:1", Path::new("/nowhere"), 0, patience));
+/// assert!(!probe_patiently("http://127.0.0.1:1", Path::new("/nowhere"), 0, None, patience));
 /// assert!(t0.elapsed() < Duration::from_secs(5));
 /// ```
-pub fn probe_patiently(url: &str, root: &Path, pid: u32, patience: Duration) -> bool {
-    if probe(url, root) {
+pub fn probe_patiently(
+    url: &str,
+    root: &Path,
+    pid: u32,
+    token: Option<&str>,
+    patience: Duration,
+) -> bool {
+    if probe(url, root, token) {
         return true;
     }
     let deadline = Instant::now() + patience;
     while alive(pid) && Instant::now() < deadline {
         std::thread::sleep(Duration::from_secs(1));
-        if probe(url, root) {
+        if probe(url, root, token) {
             return true;
         }
     }
@@ -1808,6 +1915,64 @@ mod signals {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A liveness answer of the server of `root`, holding the lease whose token is `token`.
+    fn live_of(root: &Path, leaseholder: bool, token: Option<&str>) -> Value {
+        let mut v = serde_json::json!({
+            "alive": true,
+            "version": crate::VERSION,
+            "repository_id": crate::repository::identity(root),
+            LEASEHOLDER_KEY: leaseholder,
+        });
+        if let Some(token) = token {
+            v["lease_digest"] = Value::String(token_digest(token));
+        }
+        v
+    }
+
+    /// The liveness route decides the probe: the checkout, the leaseholder and the lease
+    /// token's digest are each compared, and an answer that names no checkout is an older
+    /// server's, asked of its index instead (I2700).
+    #[test]
+    fn probe_compares_the_token() {
+        let root = Path::new("/r");
+        let ours = live_of(root, true, Some("t"));
+        assert_eq!(judge_live(&ours, root, Some("t")), Some(true));
+        // another process answering for the same checkout under another lease
+        assert_eq!(
+            judge_live(&live_of(root, true, Some("u")), root, Some("t")),
+            Some(false),
+            "a server holding another lease token was taken for the leaseholder"
+        );
+        // the token itself is never what is compared or answered
+        assert!(!ours.to_string().contains("\"t\""));
+        // a server whose lease was taken over, and one of another checkout
+        assert_eq!(
+            judge_live(&live_of(root, false, Some("t")), root, Some("t")),
+            Some(false)
+        );
+        assert_eq!(
+            judge_live(&live_of(Path::new("/s"), true, Some("t")), root, Some("t")),
+            Some(false)
+        );
+        // a caller that read no lease, or a server that holds none, cannot compare one
+        assert_eq!(judge_live(&ours, root, None), Some(true));
+        assert_eq!(judge_live(&ours, root, Some("")), Some(true));
+        assert_eq!(
+            judge_live(&live_of(root, true, None), root, Some("t")),
+            Some(true)
+        );
+        // an answer that names no checkout is not judged here
+        assert_eq!(
+            judge_live(&serde_json::json!({ "alive": true }), root, Some("t")),
+            None
+        );
+        assert_eq!(judge_live(&Value::Null, root, Some("t")), None);
+        // an answer that does not say it is alive is not the leaseholder's
+        let mut dead = ours.clone();
+        dead["alive"] = Value::Bool(false);
+        assert_eq!(judge_live(&dead, root, Some("t")), Some(false));
+    }
 
     /// The identity of `path` as it stands now, the way [`executable_identity`] records the
     /// running executable.

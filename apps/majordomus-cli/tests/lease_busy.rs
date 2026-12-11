@@ -22,17 +22,37 @@ use majordomus_cli::policy::ServerPolicy;
 use majordomus_cli::Repository;
 
 /// A stand-in for the checkout's server: every connection is read, then held silent for
-/// `silence` before the index is answered — or never answered, when `silence` is `None`.
-/// Only the first `slow` connections are held; the rest are answered at once.
+/// `silence` before it is answered — or never answered, when `silence` is `None`. Only the
+/// first `slow` connections are held; the rest are answered at once. Every path is answered
+/// with one document that is both its liveness answer and its index.
 fn stand_in(root: &Path, slow: usize, silence: Option<Duration>) -> String {
-    let listener = TcpListener::bind("127.0.0.1:0").expect("a free loopback port");
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    let body = serde_json::json!({
+    stand_in_holding(root, slow, silence, None)
+}
+
+/// [`stand_in`], answering that it holds the lease whose token is `token`, by its digest.
+fn stand_in_holding(
+    root: &Path,
+    slow: usize,
+    silence: Option<Duration>,
+    token: Option<&str>,
+) -> String {
+    let mut body = serde_json::json!({
+        "alive": true,
         "name": "majordomus",
         "repository_id": majordomus_cli::repository::identity(root),
         lease::LEASEHOLDER_KEY: true,
-    })
-    .to_string();
+    });
+    if let Some(token) = token {
+        body["lease_digest"] = serde_json::json!(lease::token_digest(token));
+    }
+    serve(slow, silence, body)
+}
+
+/// A server that answers every request with `body`, held as [`stand_in`] says.
+fn serve(slow: usize, silence: Option<Duration>, body: serde_json::Value) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free loopback port");
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let body = body.to_string();
     let seen = Arc::new(AtomicUsize::new(0));
     std::thread::spawn(move || {
         for stream in listener.incoming() {
@@ -180,7 +200,7 @@ fn a_patient_probe_outlasts_a_live_owner_that_answers_late() {
     // the first probe hears nothing within its timeout; the owner answers the next one
     let url = stand_in(&root, 1, Some(PROBE_TIMEOUT + Duration::from_secs(1)));
     assert!(
-        lease::probe_patiently(&url, &root, std::process::id(), BUSY_GRACE),
+        lease::probe_patiently(&url, &root, std::process::id(), None, BUSY_GRACE),
         "a live owner that answered late was judged gone"
     );
 }
@@ -197,6 +217,7 @@ fn a_patient_probe_spends_no_patience_on_a_dead_owner_or_without_any() {
         &url,
         &root,
         i32::MAX as u32,
+        None,
         BUSY_GRACE
     ));
     assert!(
@@ -210,6 +231,7 @@ fn a_patient_probe_spends_no_patience_on_a_dead_owner_or_without_any() {
         &url,
         &root,
         std::process::id(),
+        None,
         Duration::ZERO
     ));
     assert!(
@@ -230,6 +252,7 @@ fn a_patient_probe_of_a_wedged_live_owner_is_bounded() {
         &url,
         &root,
         std::process::id(),
+        None,
         patience
     ));
     let took = t0.elapsed();
@@ -239,6 +262,109 @@ fn a_patient_probe_of_a_wedged_live_owner_is_bounded() {
         took < patience + 2 * (PROBE_TIMEOUT + Duration::from_secs(1)),
         "waited past its patience: {took:?}"
     );
+}
+
+/// The probe asks the liveness route and compares the lease token's digest: a process that
+/// answers for the same checkout while holding another lease is not the leaseholder, and
+/// its lease is taken over instead of joined (I2700).
+#[test]
+fn probe_compares_the_token() {
+    let f = Fixture::new();
+    let repo = Repository::discover(&f.root()).expect("the fixture is a repository");
+    let root = repo.root();
+    // the leaseholder: it answers the digest of the token the lease names
+    let holder = stand_in_holding(root, 0, None, Some("the-lease"));
+    assert!(lease::probe(&holder, root, Some("the-lease")));
+    // another process of the same checkout, holding another lease
+    let other = stand_in_holding(root, 0, None, Some("another-lease"));
+    assert!(
+        !lease::probe(&other, root, Some("the-lease")),
+        "a server holding another lease token was taken for the leaseholder"
+    );
+    assert!(
+        lease::probe_reply(&other, root, Some("the-lease"), PROBE_TIMEOUT).is_none(),
+        "probe_reply judges as probe does"
+    );
+    assert!(
+        lease::probe_reply(&holder, root, Some("the-lease"), PROBE_TIMEOUT).is_some(),
+        "the leaseholder's index is kept"
+    );
+    // the election: a live lease answered by another lease's holder is not joined
+    publish_as(&repo, &other, std::process::id(), "the-lease");
+    match lease::elect(&repo).expect("the election decides") {
+        Role::Server(mine) => mine.release(),
+        Role::Peer { url } => panic!("joined a server that holds another lease: {url}"),
+    }
+}
+
+/// A server of an older release: its liveness route answers `live` (`None`: not found), and
+/// its index answers `index`, each by the path the request asks.
+fn older_server(live: Option<serde_json::Value>, index: serde_json::Value) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free loopback port");
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { continue };
+            let mut buf = [0u8; 2048];
+            let n = stream.read(&mut buf).unwrap_or(0);
+            let request = String::from_utf8_lossy(&buf[..n]).to_string();
+            let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+            let (status, body) = match (path.as_str(), &live) {
+                ("/", _) if index.is_null() => ("404 Not Found", "{}".to_string()),
+                ("/", _) => ("200 OK", index.to_string()),
+                (_, Some(live)) => ("200 OK", live.to_string()),
+                (_, None) => ("404 Not Found", "{}".to_string()),
+            };
+            let _ = stream.write_all(
+                format!(
+                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .as_bytes(),
+            );
+        }
+    });
+    url
+}
+
+/// A server too old to name its checkout on the liveness route is judged by its index, as
+/// it always was: a liveness answer without `repository_id`, or no liveness route at all,
+/// sends the probe to `GET /`, whose verdict stands (I2700).
+#[test]
+fn an_older_server_is_judged_by_its_index() {
+    let f = Fixture::new();
+    let root = f.root();
+    let index = |root_id: String, leaseholder: bool| {
+        serde_json::json!({
+            "name": "majordomus",
+            "repository_id": root_id,
+            lease::LEASEHOLDER_KEY: leaseholder,
+            "surfaces": [],
+        })
+    };
+    let ours = majordomus_cli::repository::identity(&root);
+    let old_live = serde_json::json!({ "alive": true, "version": "0.30.0" });
+    for live in [Some(old_live.clone()), None] {
+        let url = older_server(live.clone(), index(ours.clone(), true));
+        assert!(
+            lease::probe(&url, &root, Some("the-lease")),
+            "an older server of this checkout is accepted by its index ({live:?})"
+        );
+        let reply = lease::probe_reply(&url, &root, Some("the-lease"), PROBE_TIMEOUT)
+            .expect("its index is kept");
+        assert_eq!(reply["surfaces"], serde_json::json!([]));
+        let gone = older_server(live.clone(), index(ours.clone(), false));
+        assert!(
+            !lease::probe(&gone, &root, None),
+            "an older server whose lease was taken is refused by its index ({live:?})"
+        );
+        let foreign = older_server(live.clone(), index("another-checkout".into(), true));
+        assert!(!lease::probe(&foreign, &root, None));
+        // something that answers neither route is no server of this checkout
+        let nothing = older_server(live, serde_json::Value::Null);
+        assert!(!lease::probe(&nothing, &root, None));
+        assert!(lease::probe_reply(&nothing, &root, None, PROBE_TIMEOUT).is_none());
+    }
 }
 
 #[test]

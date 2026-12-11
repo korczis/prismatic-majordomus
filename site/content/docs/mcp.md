@@ -83,7 +83,8 @@ the same two fields `GET /api/v1/live` and `GET /api/v1/ready` answer; `stale` i
 while the executable the process was loaded from is still the file on disk, and says why
 once a rebuild has replaced or removed it — the process is then serving code that no longer
 exists, and `GET /api/v1/ready` answers `ready: false` with the same reason (I1502);
-`repository_id` is the checkout's (a digest of its root, what the lease probe compares),
+`repository_id` is the checkout's (a digest of its root, what the lease probe compares —
+`GET /api/v1/live` answers it too, beside `leaseholder` and `lease_digest`, below),
 `git_repository_id` is the repository's (a digest of the git directory every worktree
 shares; absent where git cannot be asked), `linked_worktree` says whether this is the
 primary checkout, and `leaseholder` says whether the process answering is still the one
@@ -245,7 +246,7 @@ lease no longer carries its token:
 | | |
 |---|---|
 | its index says so | `GET /` answers `leaseholder: false`; every other field — `repository`, `repository_id`, `git_repository_id` — is as true of it as of the current server, which is exactly why one field has to separate them |
-| the probe refuses it | `lease::probe` asks three questions, not two: a Majordomus server, this checkout, still the leaseholder. A client holding an address from before the takeover is told there is no server there rather than served a board nobody else can see |
+| the probe refuses it | `lease::probe` asks four questions, not two: a Majordomus server, this checkout, still the leaseholder, and holding the lease the caller read. A client holding an address from before the takeover is told there is no server there rather than served a board nobody else can see |
 | it takes on nobody new | an `initialize` with no session gets `409 lease_lost`, naming the launcher as the way to the current server |
 | it leaves the mesh | discovery and cooperation stop; the successor alone represents this checkout, so the retired process cannot keep replacing its authenticated links |
 | its open sessions are handed on | they are answered for the declared busy grace (`server.busy_grace_seconds`), so a request in flight and the ones behind it finish where they started; after it, each session is closed and answered 404, the client's bridge opens a new one, is refused 409 `lease_lost` and elects the current server; with no session left the superseded process ends (I2127) |
@@ -257,9 +258,24 @@ lease no longer carries its token:
 process still answers its attached MCP client, stops participating in the mesh, and the successor
 synchronizes with a remote runtime without repeated reconnects.
 
-A server too old to answer the third question is accepted by the probe. It cannot be told
-from a current one on that endpoint, and refusing it would be the worse failure: a live
-server taken for dead is taken over, which is how one checkout comes to have two.
+The probe asks the liveness route, `GET /api/v1/live` (`health.live`), not the index (I2700).
+That route answers from what the process holds in memory and is never held behind a reload of
+the index, so a server rebuilding its layer is not taken for a silent one; it is answered past
+the handler bound, as `GET /` is, and like `GET /` a request marked `X-Majordomus-Probe` is not
+use to the idle timer. Its answer carries `repository_id`, `leaseholder` and `lease_digest`:
+the first 16 hex digits of the SHA-256 of the lease token the process holds
+(`lease::token_digest`), never the token, which is what makes the lease file the holder's.
+The caller computes the digest of the token in the lease it read, and an answer naming another
+digest is another process — one of the same checkout, holding another lease — and is judged
+not the leaseholder: the election takes that lease over instead of joining it, and `serve
+ensure`, `serve stop`, `server.status` and the session's preflight say no server answers it.
+`tests/lease_busy.rs::probe_compares_the_token` holds it.
+
+A server too old to answer the fourth question is accepted by the probe: a liveness answer
+that names no lease digest cannot be compared. One whose liveness answer names no checkout at
+all, or that has no such route, is asked its index, `GET /`, and judged by the three questions
+as before. Refusing either would be the worse failure: a live server taken for dead is taken
+over, which is how one checkout comes to have two.
 
 This was measured before it was written: on 2026-09-10 this repository had two servers, one
 lease, and a session whose environment carried the older address read a peer board with one
@@ -335,8 +351,8 @@ of them, for up to eight hours, with no peer attached. So the idle timer, in
 `apps/majordomus-cli/src/idle.rs`, decides from what the server holds: no MCP session and no
 row on its peer board, no execution queued or running, no live `/events` channel, and no
 request from a client since its last look. The mesh transport (`/api/v1/mesh/link/hello`,
-`/api/v1/mesh/link/sync`, `/api/v1/mesh/register`), a probe of `/` (which this executable
-marks with `X-Majordomus-Probe`) and a sibling's `GET /api/v1/peers?checkouts=this` are
+`/api/v1/mesh/link/sync`, `/api/v1/mesh/register`), a probe of `/api/v1/live` or `/` (which
+this executable marks with `X-Majordomus-Probe`) and a sibling's `GET /api/v1/peers?checkouts=this` are
 not use. When the bound passes, the server logs the reason (`idle for N s (bound N s): no
 peer attached, no execution queued or running, ...; stopping`), runs the same ordered stop
 `serve stop` asks for — sessions and episodes closed, listeners closed, mesh drained, lease
@@ -510,7 +526,7 @@ when the repository is opened: Both `mcp` and `serve` read it before their first
 | `bind_grace_seconds` | how long a lease naming no URL yet is left alone — a server writes its lease before it can serve, so a fresh lease without a URL is a *starting* owner, not a dead one |
 | `join_timeout_seconds` | how long a process waits to join or create the lease file before refusing rather than waiting forever |
 | `busy_grace_seconds` | how long a live owner that does not answer is waited on, and asked again, before its lease is taken over. The election gives a busy owner this long, and so does `serve ensure` before it starts anything: a probe that times out against a live process is not a dead server, but one that stays silent this long is wedged and replaced. A server that `ensure` started after waiting out this grace is told which lease it judged, so its election does not wait on it a second time |
-| `read_deadline_seconds` | how long the server lets a connection go without a request read in full on it — waiting for a head, kept alive between requests, or reading a body — before it closes the connection. A client sending one byte a second would otherwise hold a request thread forever, and enough of them would leave the probe above unanswered. A connection whose request is being answered, or that was upgraded to the live channel, is never closed by it. Each close is counted in `server.status` (`connections.closed_by_deadline`), beside the requests refused `503` because all 64 request handlers were busy (`connections.refused_busy`); the probe, `GET /`, is answered even then. The HTTP library keeps a thread on each connection while it lives and can queue a connection that arrives in a burst until one is free; the deadline is also what bounds that wait (I2156) |
+| `read_deadline_seconds` | how long the server lets a connection go without a request read in full on it — waiting for a head, kept alive between requests, or reading a body — before it closes the connection. A client sending one byte a second would otherwise hold a request thread forever, and enough of them would leave the probe above unanswered. A connection whose request is being answered, or that was upgraded to the live channel, is never closed by it. Each close is counted in `server.status` (`connections.closed_by_deadline`), beside the requests refused `503` because all 64 request handlers were busy (`connections.refused_busy`); the probe, `GET /api/v1/live` and an older executable's `GET /`, is answered even then. The HTTP library keeps a thread on each connection while it lives and can queue a connection that arrives in a burst until one is free; the deadline is also what bounds that wait (I2156) |
 | `idle_seconds` | how long a server started for a checkout no client owns — by `serve ensure`, or by a shell entering the checkout — outlives its last peer before it stops by itself; 900 when it is not declared. `--idle` on the command line overrides it. A server started by hand with plain `serve` and no `--idle` runs until it is stopped, as before: its owner is whoever started it (I2701) |
 
 </div>
