@@ -189,8 +189,13 @@ providers:
         - "--verbose"
         - "--permission-mode"
         - "acceptEdits"
+        # what the run's prompt asks of the worker beyond editing: test, then commit. acceptEdits
+        # alone refuses every shell command in a headless run, so a worker wrote its change and
+        # could neither run it nor commit it (I3121 through the intent IDE, 2026-12-11)
+        - "--allowedTools"
+        - "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(cargo build:*),Bash(cargo test:*),Bash(cargo fmt:*),Bash(cargo clippy:*),Bash(bash test/run.sh:*),Bash(bin/majordomus:*)"
       usage: "stream-json"
-      evidence: "https://code.claude.com/docs/en/headless — `claude -p` runs non-interactively; --output-format stream-json (with --verbose) writes one JSON message per line, whose assistant messages carry usage and whose final result message carries usage and total_cost_usd; --permission-mode acceptEdits lets it edit files in its working directory without asking. Read 2026-12-01 against the I3982 adapter (a8ff99d9694)."
+      evidence: "https://code.claude.com/docs/en/headless — `claude -p` runs non-interactively; --output-format stream-json (with --verbose) writes one JSON message per line, whose assistant messages carry usage and whose final result message carries usage and total_cost_usd; --permission-mode acceptEdits lets it edit files in its working directory without asking. https://code.claude.com/docs/en/cli-reference — --allowedTools lists the tools that run without asking, a Bash rule by command prefix (`Bash(git commit:*)`). Read 2026-12-11 against the I4881 adapter."
   codex:
     title: Codex
     client_config: .codex/config.toml

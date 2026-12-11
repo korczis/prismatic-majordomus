@@ -404,6 +404,26 @@ mod tests {
         assert_eq!(carriers(&dir.path().join("absent")), (Vec::new(), 0));
     }
 
+    /// A file whose name is not UTF-8 is not one this tool wrote: a `.json` one is counted as
+    /// unreadable, any other is passed over. Linux only, where a name is bytes; APFS refuses
+    /// such a name, so on macOS there is nothing to read.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_record_whose_name_is_not_utf8_is_counted_and_another_file_is_passed_over() {
+        use std::os::unix::ffi::OsStrExt;
+        let dir = tempfile::tempdir().unwrap();
+        let name = |bytes: &[u8]| dir.path().join(std::ffi::OsStr::from_bytes(bytes));
+        std::fs::write(name(b"r\xff.json"), "{}").unwrap();
+        std::fs::write(name(b"n\xfe.txt"), "ignored").unwrap();
+        std::fs::write(
+            dir.path().join("a.json"),
+            json!({"name": "a", "state": "s", "entered": 1, "deadline": 2}).to_string(),
+        )
+        .unwrap();
+        let (records, bad) = carriers(dir.path());
+        assert_eq!((records.len(), bad), (1, 1));
+    }
+
     #[test]
     fn this_machine_s_process_is_told_and_another_machine_s_is_not() {
         assert_eq!(alive("", 1), None);

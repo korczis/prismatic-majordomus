@@ -52,6 +52,7 @@ use serde_json::{json, Value};
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 
+use super::source::ask_input;
 use super::view::{nothing, panel};
 
 /// The capability the action asks.
@@ -75,7 +76,8 @@ fn issues_of(ctx: &Context, kind: &str, id: &str) -> Vec<String> {
     if kind == "issue" {
         return vec![id.to_string()];
     }
-    let plan = ctx.execute("plan.issues", json!({})).unwrap_or(Value::Null);
+    let answer = ask_input(ctx, "plan.issues", json!({}));
+    let plan = answer.ok().cloned().unwrap_or(Value::Null);
     let served = format!("{id}#");
     plan.get("issues")
         .and_then(Value::as_array)
@@ -156,7 +158,7 @@ fn known_runs(ctx: &Context, kind: &str, id: &str) -> Vec<Value> {
 
 /// The member at `pointer` of `capability`'s description, when this executable has it.
 fn member_of(ctx: &Context, capability: &str, pointer: &str) -> Option<String> {
-    ctx.execute("capabilities.describe", json!({ "id": capability }))
+    ask_input(ctx, "capabilities.describe", json!({ "id": capability }))
         .ok()
         .and_then(|d| {
             d.pointer(pointer)
@@ -167,9 +169,9 @@ fn member_of(ctx: &Context, capability: &str, pointer: &str) -> Option<String> {
 
 /// The Implement panel for `kind` (`issue`, `milestone` or `intent`) and `id`.
 pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
-    let described = ctx
-        .execute("capabilities.describe", json!({ "id": CAPABILITY }))
-        .ok();
+    let described = ask_input(ctx, "capabilities.describe", json!({ "id": CAPABILITY }))
+        .ok()
+        .cloned();
     let at = |pointer: &str| {
         described
             .as_ref()

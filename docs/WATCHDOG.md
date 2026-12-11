@@ -133,5 +133,5 @@ signal in `majordomus monitor` (`docs/MONITOR.md`).
   carrier record), `src/capability/builtin/watchdog.rs` (the December stalls through the
   capability, and every durable runner runs `act`), `src/monitor/github.rs` (an unfinished run
   past its deadline).
-- Case `test/cases/4009_watchdog_wakes_hands_over_and_reaps.sh`: the fixture through the
+- Case `test/cases/4950_the_watchdog_finds_the_stalls_of_december.sh`: the fixture through the
   command line, and a carrier whose command outlasts its deadline.

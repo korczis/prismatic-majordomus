@@ -223,8 +223,7 @@ majordomus plan validate
 majordomus intent validate
 majordomus intent coverage
 majordomus plan waves
-scripts/ci/campaigns-check
-scripts/ci/english-only-check
+scripts/ci/run-plan
 scripts/ci/local-never-published
 majordomus generate --check
 scripts/generate-site-data --check

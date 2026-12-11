@@ -162,6 +162,9 @@ export async function walk(w) {
     const after = await (await fetch(`${own.base}/api/v1/executions/events?id=${waiting}`)).json();
     if (after.events.filter((e) => e.type === 'execution.started').length > 1) fail('the restart ran it again');
     await page.screenshot({ path: `${w.shots}/50-restarted.png`, fullPage: true });
+    // the page leaves before its server stops, as step 60 does: a page left open on a stopped
+    // server reconnects to nothing, and that refusal would be read as the next step's error
+    await page.goto('about:blank');
   } finally {
     own.child.removeAllListeners('exit');
     own.child.stdin.end();

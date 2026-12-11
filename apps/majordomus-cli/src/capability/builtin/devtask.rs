@@ -2023,7 +2023,7 @@ fn prompt_of(ctx: &Context, input: &RunInput) -> String {
             .join("\n")
     };
     format!(
-        "Implement {} ({}) in this worktree, on branch {}.\n\nObjective: {}\n\nAcceptance criteria:\n{}\n\nCommit what you change; do not push. When you exit, the run validates the work with:\n{}\nand pushes the branch if every command passes.",
+        "Implement {} ({}) in this worktree, on branch {}.\n\nObjective: {}\n\nAcceptance criteria:\n{}\n\nCommit what you change, and leave no tracked change uncommitted: only committed work is validated and pushed, and a run that leaves none is refused. Do not push. When you exit, the run validates the work with:\n{}\nand pushes the branch if every command passes.",
         input.issue,
         field("title"),
         input.branch,
@@ -2105,6 +2105,14 @@ fn run_adapter(
                 "{other}; nothing was validated or pushed"
             )))
         }
+    }
+    // what is validated and pushed is what the worker committed: a change left uncommitted
+    // would be validated under a commit that does not carry it, and a branch with no commit
+    // of its own would be delivered as an empty pull request
+    if let Err(why) = crate::worker::committed(Path::new(&input.worktree)) {
+        return Err(CapabilityError::Refused(format!(
+            "not_committed: {why}; nothing was validated or pushed"
+        )));
     }
     let left = || deadline.saturating_sub(started.elapsed());
     p.step(
@@ -3391,7 +3399,8 @@ mod tests {
     fn two_confirmed_starts_sent_at_once_answer_one_execution() {
         let repo = planned_with(&[]);
         let ctx = repo.context().unwrap();
-        let token = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
+        // `grant`, not `token`: the rustdoc leak check reads `token = <identifier>` as a value
+        let grant = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
             .unwrap()
             .confirmation
             .unwrap()
@@ -3401,7 +3410,7 @@ mod tests {
             let go = || {
                 barrier.wait();
                 let answer =
-                    devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+                    devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &grant)).unwrap();
                 answer.started[0]
                     .execution
                     .clone()
@@ -3560,7 +3569,7 @@ mod tests {
         let ctx = repo.context().unwrap();
         let mesh = crate::mesh::testing::cooperation();
         crate::mesh::testing::attach(&ctx, Arc::clone(&mesh));
-        let token = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
+        let grant = devtask_start(&ctx, work(WorkKind::Issue, "I0001"))
             .unwrap()
             .confirmation
             .unwrap()
@@ -3575,7 +3584,7 @@ mod tests {
         )
         .unwrap();
         let answer =
-            devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &token)).unwrap();
+            devtask_start(&ctx, confirmed(work(WorkKind::Issue, "I0001"), &grant)).unwrap();
         assert!(answer.started.is_empty());
         assert!(
             answer.left[0].why.contains("claim_conflict"),
@@ -4413,9 +4422,32 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-        // a worker that succeeds where there is no forge to push to
+        // a worker that succeeds and leaves no committed work: nothing is validated or pushed
         let ok = script(dir.path(), "ok.sh", "true");
         match run_adapter(&ctx, &bare_run(dir.path(), &ok), minute, &[]) {
+            Err(CapabilityError::Refused(m)) => assert!(
+                m.starts_with("not_committed: ") && m.ends_with("nothing was validated or pushed"),
+                "{m}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        // a worker that commits beyond the trunk where there is no forge to push to
+        let second = dir.path().join("second");
+        let input = bare_run(&second, &ok);
+        let tree = second.join("wt");
+        let git = |args: &[&str]| {
+            assert!(std::process::Command::new("git")
+                .current_dir(&tree)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(["-c", "commit.gpgsign=false"])
+                .args(args)
+                .status()
+                .unwrap()
+                .success());
+        };
+        git(&["update-ref", "refs/remotes/origin/master", "HEAD"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "the work"]);
+        match run_adapter(&ctx, &input, minute, &[]) {
             Err(CapabilityError::Refused(m)) => assert!(
                 m.starts_with("push: the push of feature/I0001-x to origin"),
                 "{m}"

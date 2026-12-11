@@ -824,6 +824,60 @@ pub fn push(
     })
 }
 
+/// Whether what a worker left in `worktree` is committed work of its own: no tracked change
+/// left uncommitted (an untracked file, a worker's pid file say, is not the work), and at
+/// least one commit the remote's trunk (`origin/HEAD`, else `origin/master`, else
+/// `origin/main`) does not hold. The reason otherwise, because validation records the commit
+/// it ran at: an uncommitted change would be validated under a commit that does not carry it,
+/// and a branch with no commit of its own would be pushed and delivered as an empty change.
+///
+/// ```
+/// let dir = tempfile::tempdir().unwrap();
+/// let refused = majordomus_cli::worker::committed(dir.path()).unwrap_err();
+/// assert!(refused.contains("not a git worktree"), "{refused}");
+/// ```
+pub fn committed(worktree: &Path) -> Result<(), String> {
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .arg("-C")
+            .arg(worktree)
+            .args(args)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+    };
+    let changed = git(&["status", "--porcelain", "--untracked-files=no"])
+        .ok_or_else(|| format!("{} is not a git worktree", worktree.display()))?;
+    if !changed.is_empty() {
+        let paths: Vec<&str> = changed.lines().map(|l| l.get(3..).unwrap_or(l)).collect();
+        return Err(format!(
+            "the worker left {} tracked change(s) uncommitted ({})",
+            paths.len(),
+            paths.join(", ")
+        ));
+    }
+    let trunk = ["origin/HEAD", "origin/master", "origin/main"]
+        .into_iter()
+        .find(|t| {
+            git(&[
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                &format!("{t}^{{commit}}"),
+            ])
+            .is_some()
+        })
+        .ok_or("the worktree's remote has no trunk to compare the work with")?;
+    let own = git(&["rev-list", "--count", &format!("{trunk}..HEAD")])
+        .and_then(|n| n.parse::<u64>().ok())
+        .unwrap_or(0);
+    if own == 0 {
+        return Err(format!("the worker committed nothing beyond {trunk}"));
+    }
+    Ok(())
+}
+
 /// The program's path: itself when it names a path, else the first match on `PATH`.
 fn resolve(program: &str) -> Option<PathBuf> {
     let candidate = Path::new(program);
@@ -878,6 +932,20 @@ mod tests {
         let declared = crate::share::worker_declarations(&share).unwrap();
         assert_eq!(declared["claude-code"].program, "claude");
         assert_eq!(declared["claude-code"].usage, "stream-json");
+        // the run's prompt asks the worker to test and commit; a headless run refuses every
+        // command it is not allowed, so the declaration allows exactly those (I4881)
+        let args = declared["claude-code"].args.join(" ");
+        for allowed in [
+            "Bash(git add:*)",
+            "Bash(git commit:*)",
+            "Bash(cargo test:*)",
+        ] {
+            assert!(
+                args.contains(allowed),
+                "the worker may not run {allowed}: {args}"
+            );
+        }
+        assert!(!args.contains("bypassPermissions"), "{args}");
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(
             dir.path().join("providers.yaml"),
@@ -1199,5 +1267,46 @@ mod tests {
         .unwrap_err();
         assert!(refused.contains("did not succeed"), "{refused}");
         assert_eq!(head_of(dir.path()), None);
+    }
+
+    /// A worker's exit is judged before its validation: nothing of its own, a change it left
+    /// uncommitted, and a remote with no trunk are each refused with why; one commit beyond
+    /// the trunk, with only an untracked file beside it, is the work.
+    #[test]
+    fn only_committed_work_beyond_the_trunk_is_validated() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("w");
+        let git = |cwd: &Path, args: &[&str]| {
+            assert!(Command::new("git")
+                .current_dir(cwd)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(["-c", "commit.gpgsign=false"])
+                .args(args)
+                .status()
+                .unwrap()
+                .success());
+        };
+        std::fs::create_dir_all(&root).unwrap();
+        git(&root, &["init", "-q", "-b", "master"]);
+        std::fs::write(root.join("a.txt"), "1\n").unwrap();
+        git(&root, &["add", "a.txt"]);
+        git(&root, &["commit", "-q", "-m", "one"]);
+        let none = committed(&root).unwrap_err();
+        assert!(none.contains("no trunk"), "{none}");
+        git(&root, &["update-ref", "refs/remotes/origin/master", "HEAD"]);
+        let nothing = committed(&root).unwrap_err();
+        assert!(
+            nothing.contains("committed nothing beyond origin/master"),
+            "{nothing}"
+        );
+        std::fs::write(root.join("a.txt"), "2\n").unwrap();
+        let left = committed(&root).unwrap_err();
+        assert!(
+            left.contains("1 tracked change(s) uncommitted (a.txt)"),
+            "{left}"
+        );
+        git(&root, &["commit", "-q", "-am", "two"]);
+        std::fs::write(root.join("worker.pid"), "1\n").unwrap();
+        assert_eq!(committed(&root), Ok(()));
     }
 }

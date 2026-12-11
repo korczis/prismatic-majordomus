@@ -342,7 +342,7 @@ jobs:
   # the jobs that compose it into a site.
   rustdoc-surface:
     needs: plan
-    if: needs.plan.outputs.shell_suite == 'true' || needs.plan.outputs.ui_audit == 'true'
+    if: needs.plan.outputs.shell_suite == 'true' || needs.plan.outputs.ui_audit == 'true' || needs.plan.outputs.js_coverage == 'true'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
