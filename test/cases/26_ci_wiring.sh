@@ -226,11 +226,12 @@ ci_blk="$(awk '$0 == "  ci:" {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$W")"
 printf '%s\n' "$ci_blk" | grep -q 'pattern: ci-receipts-\*' || { echo "    the ci job does not download the receipts"; exit 1; }
 printf '%s\n' "$ci_blk" | grep -q 'scripts/ci/verdict .*--receipts receipts' || { echo "    the ci verdict is not asked for the receipts"; exit 1; }
 # the verdict builds nothing, so it runs where the owner points it and never waits for a hosted
-# slot behind other trains' builds; unset it is hosted, and a fork's pull request always is
+# slot behind other trains' builds; unset it falls back to the runner the plan chose (I4242),
+# which is hosted when the plan chose nothing, and a fork's pull request always is hosted
 ci_runs_on="$(printf '%s\n' "$ci_blk" | sed -n 's/^    runs-on: //p')"
 case "$ci_runs_on" in
-  *"vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest'"*) ;;
-  *) echo "    the ci job runs on '$ci_runs_on', not on vars.MJ_AGGREGATE_RUNNER with a hosted default"; exit 1 ;;
+  *"vars.MJ_AGGREGATE_RUNNER || fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"')"*) ;;
+  *) echo "    the ci job runs on '$ci_runs_on', not on vars.MJ_AGGREGATE_RUNNER falling back to the planned runner, hosted by default"; exit 1 ;;
 esac
 case "$ci_runs_on" in
   *"github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"*) ;;
