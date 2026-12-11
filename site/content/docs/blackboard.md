@@ -66,6 +66,13 @@ copies its server projected from the announcements are not counted twice.
 A worker that announced nothing has no `intent`. Nothing is inferred from a branch, a name or a
 commit. `last_beat_ms` is the runtime's heartbeat, which shows liveness, not work done.
 
+A worker from a board peer also carries `progress_seconds_ago`, `activity_seconds_ago` and
+`standing` (I5055). Progress is the age of its last MCP call or announcement; activity is the age
+of the last time its client's process tree, on the board's own host, used more CPU time or started
+a descendant, and is absent, never 0, when that tree could not be observed. `standing` is
+`working`, `busy_silent`, `idle` or `unobserved` against the mesh session ttl, and only `idle` is
+stalled. `docs/MCP.md`, "Busy is not stalled", says how the tree is sampled.
+
 ## Relations, conflicts, what waits
 
 - **Relations** are `same_worker` (`verified` or `candidate`, as above) and `review`. A review's
