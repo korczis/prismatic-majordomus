@@ -1,7 +1,7 @@
 +++
 title = "majordomus economics runs"
 description = "The recorded runs every metric is computed from"
-weight = 227
+weight = 228
 [extra]
 route = "/docs/cli/economics/runs/"
 command = "majordomus economics runs"

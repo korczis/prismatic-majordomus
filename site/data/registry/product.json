@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "9e3e1744ca9a053a4c299e53dd72be85cde3c0bdcda590a90257e0c636bd83f8",
+  "fingerprint": "0623577b2c2638d2fd7d72717c873f7e5ab71c260c6ca1843453ebb1712de14c",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 97,
+        "capabilities": 98,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 160,
+        "capabilities": 161,
         "moments": 38
       },
       "evidence": {
@@ -4877,6 +4877,13 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
             {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
+            {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
               "kind": "query",
@@ -5232,11 +5239,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 21,
+        "capabilities": 22,
         "mcp_tools": 21,
         "mcp_resources": 3,
         "http_routes": 21,
-        "cli_paths": 15,
+        "cli_paths": 16,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -11415,6 +11422,13 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
             {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
+            {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
               "kind": "query",
@@ -12179,11 +12193,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 119,
+        "capabilities": 120,
         "mcp_tools": 104,
         "mcp_resources": 18,
         "http_routes": 110,
-        "cli_paths": 54,
+        "cli_paths": 55,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13807,7 +13821,7 @@
         },
         {
           "name": "issue",
-          "objects": 1472
+          "objects": 1474
         },
         {
           "name": "intent",
@@ -14017,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1701,
+        "mcp_resources": 1703,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1698,
+        "objects": 1700,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17979,7 +17993,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1472)",
+        "title": "issue (1474)",
         "features": [
           "planning"
         ]
@@ -19039,17 +19053,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4367,
-    "builtin": 240,
-    "declarative": 4127,
+    "capabilities": 4372,
+    "builtin": 241,
+    "declarative": 4131,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4185,
+    "mcp_resources": 4189,
     "http_routes": 224,
-    "cli_commands": 236,
+    "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4127,
+    "objects": 4131,
     "by_kind": {
       "adr": 176,
       "application": 5,
@@ -19068,7 +19082,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1474,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -19082,7 +19096,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 737,
       "use-case": 50,
       "workspace": 1
     },
