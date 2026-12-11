@@ -1,0 +1,26 @@
+id: I2286
+milestone: every-session-joins-the-mesh
+title: "The start of a session prints the mesh as work"
+slug: start-prints-the-mesh
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "The session-start lifecycle prints mesh.briefing under Mesh:, within a time budget, never blocking the start."
+why: "The owner asked on 2026-10-10 that every LLM session use the mesh automatically from its start (ADR 0128); the survey at master a804ae2045 found participation left to the worker."
+current_state: "Not done. Landed on master 2026-12-11 by I4849 from feature/the-start-prints-the-mesh (head a53aa4b34d6, kept at refs/rescue/stranded-20261211/feature/the-start-prints-the-mesh on origin), never merged. The state above was written on the branch's day and its paths and line numbers are of that tree; what holds at origin/master 560220456eb: the start prints the Mesh health line and monitor signals (I2734, e81e054a5b7, lib/capture.sh) but no briefing lines; case 1025 is not on master."
+desired_state: "The session-start lifecycle prints mesh.briefing under Mesh:, within a time budget, never blocking the start."
+scope:
+  - "lib/capture.sh"
+  - "lib/derive.sh"
+  - "test/cases"
+depends_on:
+  - "I2285"
+acceptance_criteria:
+  - "The start briefing of a checkout whose mesh runs carries the briefing lines"
+  - "A mesh that is off is one line and the start does not wait"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "case_1025"
+created_at: 2026-10-10
+updated_at: 2026-12-11

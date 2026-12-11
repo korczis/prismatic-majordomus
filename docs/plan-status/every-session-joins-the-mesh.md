@@ -9,24 +9,54 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [every-session-joins-the-mesh](https://majordomus.dev/plan/every-session-joins-the-mesh/) | ACTIVE | 4/7 | 3 | 0 | 0 | 0 | 0 | Any LLM session that starts in a repository with an enabled mesh is on the mesh from its first turn, told who works where on every machine and what waits for it, and a task built outside the mesh is refused by the repository's gates. |
+| [every-session-joins-the-mesh](https://majordomus.dev/plan/every-session-joins-the-mesh/) | ACTIVE | 5/13 | 3 | 5 | 0 | 0 | 0 | Any LLM session that starts in a repository with an enabled mesh is on the mesh from its first turn, told who works where on every machine and what waits for it, and a task built outside the mesh is refused by the repository's gates. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
+| [I2285](https://majordomus.dev/plan/i2285/) | READY | 0 | — | The mesh briefs every session as work |
+| [I2286](https://majordomus.dev/plan/i2286/) | BLOCKED | 1 | I2285 | The start of a session prints the mesh as work |
+| [I2287](https://majordomus.dev/plan/i2287/) | BLOCKED | 1 | I2285 | Every MCP session is told the mesh at initialize |
 | [I2288](https://majordomus.dev/plan/i2288/) | DONE | 1 | I2734 | A task is on the mesh while it works |
 | [I2289](https://majordomus.dev/plan/i2289/) | DONE | 2 | I2288 | A task built off the mesh is refused |
+| [I2290](https://majordomus.dev/plan/i2290/) | BLOCKED | 1 | I2285 | Codex and Gemini start on the mesh too |
+| [I2291](https://majordomus.dev/plan/i2291/) | BLOCKED | 1 | I2285 | The mesh briefing is projected into every surface |
+| [I2292](https://majordomus.dev/plan/i2292/) | BLOCKED | 1 | I2285 | The site tells why every session joins the mesh |
 | [I2734](https://majordomus.dev/plan/i2734/) | DONE | 0 | — | A session joins the mesh at its start and leaves it at its end |
 | [I2735](https://majordomus.dev/plan/i2735/) | DONE | 0 | — | An edit no claim covers is refused |
 | [I3774](https://majordomus.dev/plan/i3774/) | READY | 0 | — | Every completed step of a session is announced on the mesh by the step itself, and the board, the monitor and the UI show it |
 | [I4587](https://majordomus.dev/plan/i4587/) | READY | 0 | — | An owner decision is announced over the mesh to every session of the repository, and an owner's deploy goes through the lane that owns the trunk |
-| [I4849](https://majordomus.dev/plan/i4849/) | READY | 0 | — | The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does |
+| [I4849](https://majordomus.dev/plan/i4849/) | DONE | 0 | — | The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/mesh/briefing.rs with I2690; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I2874; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3040; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3444; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3607; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3770; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3771; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3774; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3810; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/mesh/briefing.rs with I3835; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4002; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4006; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4327; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4343; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4466; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/tests/mesh_briefing.rs with I4481; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4486; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4581; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4668; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4740; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3835; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4002; they may not run concurrently |
@@ -55,7 +85,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4754; they may not run concurrently |
-| WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MONITOR.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/ui/mesh.rs with I4896; they may not run concurrently |
@@ -72,18 +101,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MONITOR.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5142; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares lib/capture.sh with I5050; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5058; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5090; they may not run concurrently |
-| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5142; they may not run concurrently |

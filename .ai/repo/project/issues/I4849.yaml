@@ -51,3 +51,15 @@ evidence_required:
   - "the_mesh_briefing_slices_land_or_retire"
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-11T20:10:51Z
+started_event: sha256:c529cf5ac28f28c346e0defe950b2ba4658917baf7a808b91b4736c6602b7e97
+updated_at: 2026-12-11T20:12:10Z
+completed_at: 2026-12-11T20:12:10Z
+completed_event: sha256:37d4546074d880678b0d2b1e0938f640ac78e444475c6b4ea59f3f7d4cbf044f
+evidence:
+  - covers: "the_mesh_briefing_slices_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin 'refs/rescue/*'; gh pr list --state all --search I4849"
+    result: "Measured at origin/master 560220456eb on 2026-12-11. None of the four branches was on origin any more and three heads were reachable from no ref; each head is now kept on origin at refs/rescue/stranded-20261211/<branch> (feature/the-mesh-briefs-every-session 4d42136a78e, feature/the-start-prints-the-mesh a53aa4b34d6, feature/initialize-tells-the-mesh c2e9c98a115, feature/a-task-is-on-the-mesh 0e19e4e9eaf); nothing deleted or force-pushed. feature/a-task-is-on-the-mesh is retired as delivered by I2288 (486de96de89, case 3067) and I2289. I2285, I2286, I2287, I2290 (Gemini half; Codex half owned by I3303), I2291 and I2292 land as READY records with what master still lacks in their current_state; the branch code is ported, not rebased. plan validate: 0 failures."
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T20:11:37Z

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/9 | 0 | 9 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. |
+| [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/12 | 0 | 12 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. |
 
 ## Issues
 
@@ -22,6 +22,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3955](https://majordomus.dev/plan/i3955/) | BLOCKED | 0 | — | Whether an archived cargo build directory is reused on a second node is measured before anything restores one |
 | [I3956](https://majordomus.dev/plan/i3956/) | BLOCKED | 0 | — | Every worker, and every process it starts on any machine, is traced to its session, and the board names the address that reaches it |
 | [I3996](https://majordomus.dev/plan/i3996/) | BLOCKED | 2 | I2674 | A node's provisioning secret is read on mc's standard input, never from a command line |
+| [I3997](https://majordomus.dev/plan/i3997/) | BLOCKED | 3 | I2673, I2674 | The sccache-mesh wrapper has one configuration source |
+| [I3998](https://majordomus.dev/plan/i3998/) | BLOCKED | 0 | — | The cockpit Blackboard shows each worker's cross-session address again |
+| [I4224](https://majordomus.dev/plan/i4224/) | BLOCKED | 3 | I3996 | A command line that carries a secret is refused before it lands |
 | [I4225](https://majordomus.dev/plan/i4225/) | BLOCKED | 2 | I2671 | A withdrawal whose probe could not say is refined to the verdict that follows it |
 | [I4857](https://majordomus.dev/plan/i4857/) | BLOCKED | 0 | — | The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired |
 

@@ -12,6 +12,7 @@ desired_state: "Nothing this handover owes lives only on a branch or a session's
 scope:
   - ".ai/repo/project/issues/I2856.yaml"
   - ".ai/repo/project/issues/I2857.yaml"
+  - ".ai/repo/project/issues/I2855.yaml"
   - ".ai/repo/project/issues/I4854.yaml"
   - "apps/majordomus-cli/src/capability/builtin/brief.rs"
   - "apps/majordomus-cli/src/capability/builtin/server.rs"
@@ -37,3 +38,15 @@ evidence_required:
   - "a_command_asks_its_server_branches_land_or_retire"
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-11T20:21:51Z
+started_event: sha256:52a19c9002b492c7e1237b9b0b5abe7ba6f369a1d44759cfbe4bed917a059d3e
+updated_at: 2026-12-11T20:23:37Z
+completed_at: 2026-12-11T20:23:37Z
+completed_event: sha256:b6372582e2f630e19bda510bc4c55bb1a8ce781d16a4085abe63dfe546727bb8
+evidence:
+  - covers: "a_command_asks_its_server_branches_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin 'refs/rescue/*'; gh pr list --state all --search I4854"
+    result: "Measured at origin/master 560220456eb on 2026-12-11. Neither branch was on origin and no ref held the heads; each is kept at refs/rescue/stranded-20261211/<branch> (fix/a-mesh-command-asks-its-server-without-building-the-index ea190c71ca2, fix/a-brief-asks-its-server-without-building-the-index d44518f21ed). Nothing deleted or force-pushed. I2856 and I2857 land as READY (commands/mesh.rs, monitor.rs and brief.rs still run App::load first); I2855, a third id both branches carried, lands as READY too (checkouts: this exists since e042a4cac2e, the mesh command does not use it). plan validate: 0 failures."
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T20:22:58Z

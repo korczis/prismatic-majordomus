@@ -38,6 +38,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3154` | shares .ai/repo/automation/inventory.jsonl with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares test/cases/365_new_shell_is_refused.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares test/cases/365_new_shell_is_refused.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I3601; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/capability/builtin/shell.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I3756; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I3757; they may not run concurrently |
@@ -56,7 +57,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/capability/builtin/shell.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares .ai/repo/automation with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/capability/builtin/shell.rs with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4895; they may not run concurrently |

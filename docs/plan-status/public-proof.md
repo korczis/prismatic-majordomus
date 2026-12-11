@@ -59,6 +59,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I3086` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3088` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3860` | requires no evidence; nothing gates its completion |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2586; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2589; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2600; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2603; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2606; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-deploy with I2660; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2661; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2662; they may not run concurrently |
@@ -102,6 +108,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3443; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I3447; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-deploy with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3601; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3752; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3757; they may not run concurrently |
