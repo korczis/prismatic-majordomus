@@ -1925,8 +1925,10 @@ jobs:
     if: needs.plan.outputs.ui_audit == 'true'
     # the bounded steps add up to 40 + 10 + 10 + 15 minutes, and the setup is about 13
     timeout-minutes: 90
-    # I4242: with the UI shards, on MJ_SHARD_RUNNER when it is set; GitHub-hosted otherwise
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
+    # I4242: on MJ_UI_CHECKS_RUNNER when it is set (owner order 2026-12-10: lundra); GitHub-hosted
+    # otherwise. Its own variable, not MJ_SHARD_RUNNER: that one moves every shard matrix too,
+    # and on 2026-12-11 it sent them all to lundra's two runners, which lost contact (load 67).
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_UI_CHECKS_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv

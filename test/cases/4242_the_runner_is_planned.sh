@@ -37,6 +37,9 @@ CI_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.h
 # a shard matrix may run where the owner points vars.MJ_SHARD_RUNNER (I5074, d2118632424 on
 # master); a fork's pull request is hosted either way
 SHARD_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
+# ui-checks may run where the owner points vars.MJ_UI_CHECKS_RUNNER (owner order 2026-12-10),
+# its own variable, so it moves without the shard matrices; a fork's pull request is hosted
+UI_CHECKS_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_UI_CHECKS_RUNNER || 'ubuntu-latest' }}"
 # the plan job itself may run where the owner points vars.MJ_PLAN_RUNNER; it cannot read its own
 # output, so it carries the guarded expression, never the planned runner
 PLAN_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}"
@@ -56,6 +59,7 @@ fail=0
 while IFS="$(printf '\t')" read -r job value; do
   case "$job:$value" in
     plan:*) [ "$value" = "$PLAN_EXPR" ] || { echo "    the plan job runs on '$value', not the guarded MJ_PLAN_RUNNER with its hosted default"; fail=1; } ;;
+    ui-checks:*) [ "$value" = "$UI_CHECKS_EXPR" ] || { echo "    ui-checks runs on '$value', not the guarded MJ_UI_CHECKS_RUNNER with its hosted default"; fail=1; } ;;
     ci:*) [ "$value" = "$CI_EXPR" ] || { echo "    the ci job runs on '$value', not the aggregate runner or the planned one"; fail=1; } ;;
     *:macos-latest|*:'${{ matrix.runner }}') ;;
     *) case "$FIRST" in

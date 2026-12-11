@@ -385,8 +385,8 @@ as `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')` (I4242). The first
 the jobs that run once per run, and the cheap unions of the sharded ones: suite, coverage,
 evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which an owner may
 instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
-shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
-`MJ_PLAN_RUNNER` points (owner order 2026-12-10), each behind the fork guard and each
+shards run where `MJ_SHARD_RUNNER` points, ui-checks where `MJ_UI_CHECKS_RUNNER` points, and the
+plan job where `MJ_PLAN_RUNNER` points (owner order 2026-12-10), each behind the fork guard and each
 GitHub-hosted while its variable is unset: three runners of one machine serialise a full run's
 thirty jobs into hours (run 40407809503) while GitHub-hosted runners take the shards twenty at
 once, so the owner sets them when the hosted pool starves and the lundra pressure guard
@@ -407,6 +407,7 @@ validate runs exhausted on 2026-10-26.
 | a dispatch | its `runner` input, else `MJ_RUNNER`, else `ubuntu-latest` |
 | a pull request from a fork | `ubuntu-latest`, whatever `MJ_RUNNER` says: the repository is public and the pool is machines of the fleet |
 | the plan job itself | `MJ_PLAN_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. It cannot read its own output; unset the variable and a verdict is planned while the pool is offline |
+| ui-checks | `MJ_UI_CHECKS_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. Its own variable: when it read `MJ_SHARD_RUNNER` (2026-12-11), pointing it at lundra moved every shard there too, and lundra's two runners lost contact at load 67 on 8 cores |
 | macOS and the install matrix | as written |
 
 </div>
