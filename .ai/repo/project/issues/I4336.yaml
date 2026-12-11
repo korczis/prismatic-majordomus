@@ -49,3 +49,16 @@ evidence_required:
   - test
 serves: []
 created_at: 2026-10-28
+started_at: 2026-12-11T19:29:53Z
+started_event: sha256:6e314d6c5298dbdaf4d5965d37b9e107fcf9b173c3481548f95a164719e5497c
+updated_at: 2026-12-11T19:31:03Z
+verified_at: 2026-12-11T19:31:03Z
+verified_event: sha256:ac30478a051352020e7213e35427c59f54ea60e6dd5f341521b6475f91beeb1c
+evidence:
+  - covers: "test"
+    type: ci
+    command: "bash test/run.sh 4224_a_licensed_source_never_reaches_a_public_tree 4225_the_fleet_pack_installs_only_what_it_lists 4226_ci_judges_from_the_kit_evidence_secret 4227_a_fleet_skill_is_proved_by_its_pack 08_no_forbidden_constructs 28_no_hardcoded_values 3022_the_rule_package_is_stamped_and_adopter_neutral"
+    result: "master validate run 48555260845 on 560220456eb: ok 4224, 4226, 4227 (suite-shard 3, job 149706626857), ok 4225 (suite-shard 4, job 149706626955), ok 08, 28, 3022; criteria (a)-(d). Criterion (e), adopt and check on the JOBL fixtures and oscilla against the interim verify.mjs verdicts, is not observed here"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T19:30:47Z

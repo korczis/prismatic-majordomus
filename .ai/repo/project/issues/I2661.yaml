@@ -30,4 +30,16 @@ evidence_required:
   - "not_served_is_visible_case"
   - "one_real_run_with_a_late_publication"
 created_at: 2026-10-13
-updated_at: 2026-10-13
+updated_at: 2026-12-11T19:28:07Z
+started_at: 2026-12-11T19:27:21Z
+started_event: sha256:5de6ed7a423264ef0524d890658f97160c1e9ee90b35a4da2ff203301dddcd96
+verified_at: 2026-12-11T19:28:07Z
+verified_event: sha256:b7077e0db9246991a56b11db103f33ab4fb39b7d65765f8c946a185cae482b42
+evidence:
+  - covers: "not_served_is_visible_case"
+    type: ci
+    command: "bash test/run.sh 3112_a_publication_that_did_not_arrive_is_a_finding"
+    result: "master validate run 48555260845 on 560220456eb: ok 3112 (suite-shard 2, job 149706627073); the case breaks the wait with a site that never changes and proves the summary, the annotation and the 'not served' timing row, and scripts/pages verify naming a queued GitHub build; realised by 194e207f357. one_real_run_with_a_late_publication is not yet observed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T19:27:53Z

@@ -44,4 +44,18 @@ evidence_required:
 serves:
   - "the-layer-evolves-when-it-is-due#evolution-does-not-feed-itself"
 created_at: 2026-10-28
-updated_at: 2026-10-29
+updated_at: 2026-12-11T19:26:46Z
+started_at: 2026-12-11T19:24:06Z
+started_event: sha256:e02a3a1ce3f9e7c91dc4a1092bc2b6b54131d55bc9c11a32d44fdfd3169628f6
+verified_at: 2026-12-11T19:24:56Z
+verified_event: sha256:1af736e2f7d35c819fe472ec352ffcfac5d4390b1eb16259250990713469d4e7
+completed_at: 2026-12-11T19:26:46Z
+completed_event: sha256:d09b0f49bed35f42bc405c8643f10cceea09a489c0e9eac2207b5207cbfc6a94
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh 3004_evolve_is_a_procedure_of_existing_commands 391_skills_are_proven_capabilities 4337_a_changed_skill_raises_its_version; majordomus knowledge check; majordomus skills check; majordomus knowledge candidates"
+    result: "master validate run 48555260845 on 560220456eb: ok 3004 (suite-shard 3, job 149706626857), ok 391 and ok 4337 (suite-shard 4, job 149706626955); at 560220456eb knowledge check 256 records 0 failing, skills check 11 valid 0 failures, knowledge candidates lists neither s-20261028215857-d010 nor s-20261019205653-344d-8a56a0a79628"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T19:24:39Z

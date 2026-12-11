@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 21/32 | 6 | 5 | 0 | 0 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
+| [adopter-upgrades](https://majordomus.dev/plan/adopter-upgrades/) | ACTIVE | 21/32 | 5 | 5 | 0 | 1 | 0 | An adopter can upgrade the tool, or vendor its rules, and be told exactly what to migrate before anything refuses its commits. The migration is a command, not a hand replay. What the tool writes into an adopter (rules, skeleton, scope, candidates) is neutral to this repository and keeps a PR-only trunk clean. |
 
 ## Issues
 
@@ -36,7 +36,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2849](https://majordomus.dev/plan/i2849/) | DONE | 0 | — | release next raises from the trunk the repository names, never from a branch name written in the tool |
 | [I2941](https://majordomus.dev/plan/i2941/) | DONE | 0 | — | A fresh init leaves doctor clean: a README that does not name AGENTS.md gains one paragraph that does |
 | [I2942](https://majordomus.dev/plan/i2942/) | DONE | 0 | — | An installer dry run changes nothing, and the install guide says only what is true |
-| [I4336](https://majordomus.dev/plan/i4336/) | READY | 0 | — | Every adopter the owner's fleet pack applies to receives its kit, rules and skills, and no licensed source reaches a public tree |
+| [I4336](https://majordomus.dev/plan/i4336/) | VERIFY | 0 | — | Every adopter the owner's fleet pack applies to receives its kit, rules and skills, and no licensed source reaches a public tree |
 | [I4366](https://majordomus.dev/plan/i4366/) | BLOCKED | 1 | I2901 | A merge whose subject is its pull request's title is read as that pull request, and an adopter's lower-case branch names its upper-case record |
 | [I4368](https://majordomus.dev/plan/i4368/) | BLOCKED | 2 | I4366 | An adopter's changelog links into its own repository and trunk, and a repository that declares first-parent history is listed by its pull requests |
 | [I4371](https://majordomus.dev/plan/i4371/) | BLOCKED | 3 | I3970, I4370 | An adopter's pull-request and trunk projection workflows are rendered from the tool by `majordomus update`, pinned to a release digest written into the workflow, with a read-only derive job apart from the writing one |
@@ -152,8 +152,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares share/schemas with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I1980` | shares share/schemas with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I1980` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I4362; they may not run concurrently |
@@ -405,8 +403,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares docs/CLI.md with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I1990` | shares share/skeleton with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I1990` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares docs/CLI.md with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I4362; they may not run concurrently |
@@ -673,8 +669,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I1999` | shares lib with I4336; they may not run concurrently |
-| WARN | `scope_conflict` | `I1999` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4343; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I4350; they may not run concurrently |
@@ -805,36 +799,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5142; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4413; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4415; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4416; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/kinds.yaml with I4417; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4418; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4464; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/rules.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4584; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4597; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4599; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares apps/majordomus-cli/src/design/licence.rs with I4606; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4669; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4671; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4673; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4706; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/rules.sh with I4781; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4783; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/kinds.yaml with I4791; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4804; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I4806; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4807; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares lib/init.sh with I4852; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
