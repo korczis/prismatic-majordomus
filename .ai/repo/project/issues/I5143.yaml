@@ -1,0 +1,43 @@
+id: I5143
+milestone: automation
+title: "A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission"
+slug: a-check-is-a-composed-proven-contract
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "Deliver ADR 0255's first slice on one existing predicate. The host-admission check (may this node take a build or a test now, given disk, memory pressure and load against the declared floors) becomes a contract with five parts kept together: a tracked Rhai script that composes typed capabilities into the verdict (ADR 0069), a Lean 4 model of the decision predicate with its theorems proved under one pinned toolchain, a Prolog-ready export of the facts and the verdict, a criterion benchmark of the composed check, and one capability that projects it to CLI, HTTP, OpenAPI, MCP and the UI. Each part is refused by a gate when it is missing or stale."
+why: "The owner, 2026-12-10, session 32b7c1e9-be52-44e9-b391-9e1ec2f0c040, about 01:35Z: \"cil je vse udelat composeble, composed rhai, lean4 covered, prologready, be chmarkde, ui/mcp ex[psed. etc\", and minutes later: \"vse se jiz v ~/dev/**/.ai/**/*.md resilo a to mnohokrat\". The pieces exist apart: this repository embeds Rhai under ADR 0069 (I1800 DONE, the engine; I1801 READY, the scripted-capability kind) and benchmarks commands and routes in apps/majordomus-cli/benches/; a sibling adopter (an algorithm collection) already joins an algorithm.rhai, a Lean 4 proof built by one pinned Lake library, tests and an independent oracle under blocking rules of its own; a production adopter records what a Lean translation of its code can prove (plain recursion, no NIF, no regex). Nothing in this repository proves a decision predicate or exports its facts, and no check carries all five parts. Host admission is the first subject because the same session measured its failure: a build admitted at the floor kept running while free disk fell from 34 to 25 GiB on this Mac, and lundra thrashed at load 40-50 on 8 cores with no guard."
+current_state: "Verified on origin/master df45c5240d2: rhai 1.26 is a dependency (apps/majordomus-cli/Cargo.toml, ADR 0069); apps/majordomus-cli/src/script/mod.rs holds the sandboxed engine and no scripted capability is registered yet (I1801); no .lean file, lakefile or lean-toolchain exists in the tree; no capability exports facts in a logic-programming form; the admission decision is shell and per-command checks (lib/rust_bin.sh space checks, the build gate's floors)."
+desired_state: "(a) `.ai/repo/scripts/host-admission.rhai` composes the readings through capabilities and returns the verdict with its reasons; it runs as a scripted capability once I1801's kind lands, and before that only through the library entry the tests call. (b) `proofs/HostAdmission.lean` models the predicate (inputs as naturals, floors as parameters) and proves at least: monotonicity (more free disk never turns admit into refuse), the floor is exact (admit iff every reading clears its floor), and a refusal names every reading below its floor; one `lean-toolchain` pin, no sorry, admit, axiom or native_decide, and a header that says the model is not the script. (c) A parity test runs the Rhai verdict and the Lean definition's evaluated table on the same generated inputs and fails on any disagreement. (d) `host.admission --format prolog` prints `admission(Node, Verdict).` and `reading(Node, Quantity, Value, Floor).` facts that a stock Prolog loads without error. (e) A criterion bench case times the composed check, with its budget declared in the benchmark policy. (f) The capability is on every projection after `majordomus generate`, and the Observatory and mesh page show each node's admission verdict with its reasons."
+scope:
+  - ".ai/repo/project/issues/I5143.yaml"
+  - ".ai/repo/scripts/host-admission.rhai"
+  - "proofs"
+  - "lean-toolchain"
+  - "apps/majordomus-cli/src/script"
+  - "apps/majordomus-cli/src/capability/builtin"
+  - "apps/majordomus-cli/benches"
+  - "docs/CONTRACTS.md"
+non_scope:
+  - "The scripted-capability kind itself (I1801)"
+  - "Choosing the hosts a derive offloads to by pressure: the capacity-guard work in flight on its own branch owns that policy and its rule; this issue proves and exposes the predicate that work evaluates, and adopts its floors from the policy rather than restating them"
+  - "Translating Rust into Lean automatically"
+  - "A Prolog engine inside the executable: the export is text another engine loads"
+acceptance_criteria:
+  - "The Lean build passes under the pinned toolchain with the three theorems, and the gate refuses a planted sorry, a planted axiom and a compiler of another version"
+  - "The parity test passes on 10 000 generated inputs and fails on a planted off-by-one in the Rhai floor comparison"
+  - "The Prolog export of a fixture loads in SWI-Prolog with no warning, and a query for refused nodes returns exactly the fixture's refused nodes"
+  - "The bench case runs in CI's bench job and its budget is read from the benchmark policy"
+  - "The capability appears in the generated CLI, OpenAPI and MCP surfaces and the UI shows the verdict for each node of a two-node fixture"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script"
+  - "lake build"
+  - "majordomus plan validate"
+evidence_required:
+  - "lean_host_admission_proved_under_the_pin"
+  - "test_host_admission_rhai_agrees_with_the_lean_model"
+  - "bench_host_admission_within_budget"
+depends_on:
+  - I1801
+created_at: 2026-12-10
+updated_at: 2026-12-10
