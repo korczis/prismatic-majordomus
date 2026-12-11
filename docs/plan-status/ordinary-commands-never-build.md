@@ -24,5 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I4914` | shares lib/common.sh with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares lib/common.sh with I5050; they may not run concurrently |

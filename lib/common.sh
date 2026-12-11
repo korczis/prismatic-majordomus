@@ -173,7 +173,7 @@ mj_require_share_is_ours() {
   [ -n "$wt" ] || return 0
   mine="$(mj_git_repo_id)"; theirs="$(mj_git_repo_id "$wt")"
   [ -n "$mine" ] && [ "$mine" = "$theirs" ] || return 0
-  mj_die "$MJ_EX_REFUSED" "MAJORDOMUS_SHARE names $MJ_SHARE_DIR, the distribution of $wt — another worktree of this repository, not this one ($root). Its schemas and allow-lists are not this checkout's, and what they disagree about is reported as drift here. Run with: env -u MAJORDOMUS_SHARE (or re-enter this directory, so that direnv exports the share beside the tool it also puts on the path)"
+  mj_die "$MJ_EX_REFUSED" "MAJORDOMUS_SHARE names $MJ_SHARE_DIR, the distribution of $wt — another worktree of this repository, not this one ($root). This worktree's own share is $MJ_HOME/share. Its schemas and allow-lists are not this checkout's, and what they disagree about is reported as drift here. Run with: env -u MAJORDOMUS_SHARE (or re-enter this directory, so that direnv exports the share beside the tool it also puts on the path)"
 }
 
 MJ_LAYOUT=""; MJ_AI_DIR=""; MJ_AI_MANIFEST=""; MJ_AI_REPO_DIR=""; MJ_AI_LOCAL_DIR=""

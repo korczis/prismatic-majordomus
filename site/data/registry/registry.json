@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "816f85de70764fd077ab00e68472ef0e4b962fbb6218b2d450622f80c4fac237",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "8b70d2182d1db77bb38fce93c1770be92982917a28ce2809288d097ca5de649f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -113806,7 +113806,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 124407
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -130257,7 +130257,7 @@
         "path": ".ai/repo/project/issues/I4965.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2759
+        "bytes": 2879
       },
       {
         "uri": "majordomus://issue/I4966",
@@ -145088,7 +145088,7 @@
         "identity": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "path": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "source_class": "case",
-        "bytes": 12539
+        "bytes": 13083
       },
       {
         "uri": "majordomus://test/test/cases/3950_a_cache_key_is_a_derived_triplet.sh",
@@ -145961,6 +145961,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "identity": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "path": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "source_class": "case",
+        "bytes": 4295
       },
       {
         "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
@@ -148610,7 +148618,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
