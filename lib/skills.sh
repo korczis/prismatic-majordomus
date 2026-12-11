@@ -388,7 +388,7 @@ mj_skills_shadow_doctrine() {
   local bin share out rc=0 path message remedy n=0
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   { [ -x "$bin" ] && command -v jq >/dev/null 2>&1; } || {
     mj_doctrine_skip skill "reachable" "the executable or jq is not here, so whether a personal command hides a projected skill is not judged (unknown, never a pass)" "majordomus run editors.status"
     return 0
@@ -422,7 +422,7 @@ mj_skills_proof_doctrine() {
   local bin share out rc=0 n=0 fails=0 level code subject message reproduce fleet=""
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
     mj_doctrine_skip skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "bin/majordomus-cli skills verify"
     return 0

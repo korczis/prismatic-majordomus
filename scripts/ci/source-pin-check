@@ -15,6 +15,12 @@
 # fails when a file has more than the baseline allows. A file that has fewer is reported,
 # never failed, so the baseline can be tightened deliberately.
 #
+# The second kind is an inline commit or pull request copy (I4298): a template that builds
+# `<repository>/commit/{{ ... }}`, `/commits/{{` or `/pull/{{` itself instead of going through
+# source_commit, source_built or source_pull, which prove the reference or render it as text.
+# Those are counted per file the same way and recorded on lines that end in the word `commit`
+# (`<file> <count> commit`); source-links.html, the one place they are made, is not counted.
+#
 #   scripts/ci/source-pin-check                   report, and fail on a new occurrence
 #   scripts/ci/source-pin-check --write-baseline  record today's counts (a deliberate act)
 #
@@ -33,41 +39,51 @@ while [ $# -gt 0 ]; do case "$1" in
 esac; done
 [ -d "$DIR" ] || { echo "source-pin-check: no $DIR" >&2; exit 12; }
 
-# "<path> <count>" for every template that names master as the ref of a source link,
+# "<path> <count>" for every template that names master as the ref of a source link, and
+# "<path> <count> commit" for every template that copies a commit or pull request URL inline,
 # measured from the tree: a template added tomorrow is counted the day it lands.
+COMPONENT="$DIR/source-links.html"
 measured() {
   find "$DIR" -type f | LC_ALL=C sort | while IFS= read -r f; do
     # `}}/master` too: a forge kind held in a variable ({{ f.forge }}/master/) is the same link
     n="$(grep -oE '(blob|tree|\}\})/master/' "$f" | wc -l | tr -d ' ' || true)"
     [ "$n" = 0 ] || printf '%s %s\n' "$f" "$n"
+    [ "$f" != "$COMPONENT" ] || continue
+    c="$(grep -oE '/(commits?|pull)/\{\{' "$f" | wc -l | tr -d ' ' || true)"
+    [ "$c" = 0 ] || printf '%s %s commit\n' "$f" "$c"
   done
 }
 now="$(measured)"
 total="$(printf '%s\n' "$now" | awk 'NF == 2 { s += $2 } END { print s + 0 }')"
+total_commit="$(printf '%s\n' "$now" | awk 'NF == 3 && $3 == "commit" { s += $2 } END { print s + 0 }')"
 
 if [ "$MODE" = write ]; then
   {
     echo "# The occurrences of blob/master and tree/master under site/templates, per file: source"
     echo "# links that name master rather than the commit the page was built from."
     echo "#"
+    echo "# A line ending in \`commit\` counts the inline commit/ and pull/ URL copies of a template"
+    echo "# (I4298): references that do not go through source_commit, source_built or source_pull."
+    echo "#"
     echo "# Written by scripts/ci/source-pin-check --write-baseline; never by hand. A count may"
     echo "# only shrink: a new source link goes through site/templates/source-links.html."
     printf '%s\n' "$now" | grep -v '^$' || true
   } > "$BASELINE"
-  echo "source-pin-check: baseline written — $total occurrence(s)"
+  echo "source-pin-check: baseline written — $total occurrence(s), $total_commit inline commit/pull copy(ies)"
   exit 0
 fi
 
 [ -f "$BASELINE" ] || { echo "source-pin-check: no baseline at $BASELINE (run --write-baseline)" >&2; exit 12; }
-allowed() { awk -v f="$1" '$1 == f && NF == 2 { print $2; found = 1 } END { if (!found) print 0 }' "$BASELINE"; }
+allowed() { awk -v f="$1" -v k="$2" '$1 == f && ((k == "" && NF == 2) || (k != "" && NF == 3 && $3 == k)) { print $2; found = 1 } END { if (!found) print 0 }' "$BASELINE"; }
 
 # `grep -v` exits 1 when it prints nothing, and under pipefail that was this script's own
 # exit: with every link converted, nothing is measured and nothing is allowed, both pipelines
 # below are empty, and the gate died at the moment the debt reached zero — exit 1, no word
 # on either stream. An empty reading is the answer, not a failure.
 rc=0
-new="$(printf '%s\n' "$now" | { grep -v '^$' || true; } | while read -r f n; do
-  a="$(allowed "$f")"
+new="$(printf '%s\n' "$now" | { grep -v '^$' || true; } | while read -r f n k; do
+  [ -z "$k" ] || continue
+  a="$(allowed "$f" "")"
   [ "$n" -le "$a" ] || echo "  NEW  $f names master in $n source link(s), the baseline allows $a"
 done)"
 if [ -n "$new" ]; then
@@ -77,12 +93,24 @@ if [ -n "$new" ]; then
   echo "  follow master says why in a comment and is recorded deliberately with --write-baseline"
   rc=10
 fi
+new_commit="$(printf '%s\n' "$now" | { grep -v '^$' || true; } | while read -r f n k; do
+  [ "$k" = commit ] || continue
+  a="$(allowed "$f" commit)"
+  [ "$n" -le "$a" ] || echo "  NEW  $f copies a commit or pull request URL inline $n time(s), the baseline allows $a"
+done)"
+if [ -n "$new_commit" ]; then
+  echo "source-pin-check: a template builds a commit or pull request URL itself instead of through the component:"
+  printf '%s\n' "$new_commit"
+  echo "  write it as {{ <source_commit sha=... /> }}, {{ <source_built /> }} or {{ <source_pull number=... /> }}"
+  echo "  (site/templates/source-links.html), which prove the reference or render it as text"
+  rc=10
+fi
 
 # a baseline entry that has since shrunk: report, never fail
-{ grep -v -e '^#' -e '^$' "$BASELINE" || true; } | while read -r f a; do
-  n="$(printf '%s\n' "$now" | awk -v f="$f" '$1 == f { print $2; found = 1 } END { if (!found) print 0 }')"
-  [ "$n" -ge "$a" ] || echo "  FIXED $f: $a -> $n — tighten the baseline: scripts/ci/source-pin-check --write-baseline"
+{ grep -v -e '^#' -e '^$' "$BASELINE" || true; } | while read -r f a k; do
+  n="$(printf '%s\n' "$now" | awk -v f="$f" -v k="$k" '$1 == f && ((k == "" && NF == 2) || (k != "" && $3 == k)) { print $2; found = 1 } END { if (!found) print 0 }')"
+  [ "$n" -ge "$a" ] || echo "  FIXED $f${k:+ ($k)}: $a -> $n — tighten the baseline: scripts/ci/source-pin-check --write-baseline"
 done
 
-[ "$rc" = 0 ] && echo "source-pin-check: $total occurrence(s) under $DIR, none beyond the baseline"
+[ "$rc" = 0 ] && echo "source-pin-check: $total occurrence(s) under $DIR, none beyond the baseline; $total_commit inline commit/pull copy(ies), none beyond the baseline"
 exit "$rc"

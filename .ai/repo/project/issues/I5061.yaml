@@ -1,0 +1,45 @@
+id: I5061
+milestone: the-server-runs-on-an-async-stack
+title: "On axum, admission past the bound, read deadlines, origin and remote-caller rules are tower layers, and shutdown and signals keep the lease's semantics"
+slug: server-guards-are-tower-layers
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Carry the remaining guards of the tiny_http server onto axum as tower layers: the handler bound of 64 with the probe exempt and 503 with Retry-After past it (I2156), the declared read deadline (http/deadline.rs; hyper's header-read timeout plus a body timeout), and the foreign-origin, DNS-rebinding, local-only-page and remote-caller refusals (I2151, ADR 0126, ADR 0220 decision 4) as layers per route group. Shutdown follows ADR 0247 decision 7: no tokio signal feature, the lease's libc handlers stay the only ones, shutdown is driven by lease::stop_requested, Runtime::shutdown_timeout bounds in-flight work at Running::stop's 30 s, hub connections get a close frame, and the listener refuses connections before stop returns. When this lands, majordomus mcp may elect an axum shared server."
+why: "ADR 0247 decision 4 and its risks (the guards were built by I2131, I2151, I2156 and I2700): the move must not change who may read what, how a busy server answers, or when an idle server stops. Critique finding shutdown-and-signals: tokio's signal handling would replace or chain the lease's handlers (process.rs:243-266, lease.rs:1247-1260 end_by_signal), dropping a runtime waits for spawn_blocking tasks without bound, and the container runs the executable as PID 1 with no init."
+current_state: "Admission and deadlines are in http/server.rs and http/deadline.rs (tiny_http only); origin and remote rules run inside Router::handle on both stacks through the I5059 fallback; I5059 refuses the axum switch for the elected shared server."
+desired_state: "The axum stack carries the same guards as tower layers; the existing guard, lifecycle and lease tests run against both stacks; SIGTERM on an axum server removes the lease file and ends the process with the signal's status within the stop bound."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http/deadline.rs"
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/idle.rs"
+  - "apps/majordomus-cli/src/lease.rs"
+  - "apps/majordomus-cli/src/process.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/tests/http_busy_probe.rs"
+  - "apps/majordomus-cli/tests/http_slow_client.rs"
+  - "apps/majordomus-cli/tests/http_host.rs"
+  - "apps/majordomus-cli/tests/serve_in_use.rs"
+  - "apps/majordomus-cli/tests/serve_lifecycle.rs"
+  - "apps/majordomus-cli/tests/mesh_lease_retirement.rs"
+  - ".ai/repo/project/issues/I5061.yaml"
+non_scope:
+  - "Changing any limit's value: the bound, deadlines and idle window keep their policy keys"
+acceptance_criteria:
+  - "http_busy_probe, http_slow_client, http_host, serve_in_use, serve_lifecycle and mesh_lease_retirement pass on both stacks"
+  - "Past 64 concurrent handlers the axum stack answers 503 with Retry-After and still answers the probe"
+  - "A request from a foreign origin, a rebinding Host or a remote caller to a local-only page is refused on axum with the same status and body as on tiny_http"
+  - "On axum, SIGTERM removes the lease file and the process exits with the signal's status within the stop bound, and stop returns only after the listener refuses connections"
+  - "A clippy disallowed-methods list refuses std::thread::sleep and blocking std::sync::mpsc::Receiver::recv inside the axum module"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_busy_probe --test http_slow_client --test http_host --test serve_in_use --test serve_lifecycle --test mesh_lease_retirement"
+evidence_required:
+  - "guards_identical_on_both_stacks"
+depends_on:
+  - I5059
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+created_at: 2026-12-05
+updated_at: 2026-12-05

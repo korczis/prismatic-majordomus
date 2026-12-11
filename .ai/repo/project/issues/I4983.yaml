@@ -1,0 +1,27 @@
+id: I4983
+milestone: memory-and-context-intelligence
+title: "Every recall served in real work extends the context suite's records with its budget, tokens and outcome"
+slug: recall-token-economics-are-observed
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Extend the records of the economics context suite (economics/context.rs, .ai/repo/benchmarks/economics/suites/context.yaml) so that every recall served to a worker records its budget, the tokens it handed over (o200k_base), the records returned and the task and outcome it served; no new record type."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Telemetry of the real token economics, not only of benchmark runs."
+scope:
+  - "apps/majordomus-cli/src/devcontext"
+  - "apps/majordomus-cli/src/economics"
+  - ".ai/repo/benchmarks/economics"
+  - ".ai/repo/project/issues/I4983.yaml"
+acceptance_criteria:
+  - "A recall served in a task leaves a context-suite record with budget, tokens and task"
+  - "The economics report reads them"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "recall_economics_recorded"
+depends_on:
+  - "I4981"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#token-economics-are-observed"
+created_at: 2026-12-03
+updated_at: 2026-12-03

@@ -1,0 +1,30 @@
+id: I5049
+milestone: truthful-plan-surfaces
+title: "plan drift reads each issue's status at the revision it says it is live at"
+slug: drift-reads-status-at-its-revision
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "plan.drift reads issue statuses from the same revision its header names. When it says 'live at origin/master <sha>', the statuses come from that commit's issue records, not from the checkout's work tree. A primary checkout that stands behind the trunk then reports the trunk's drift, or says plainly that it reads its own tree and how far that tree lags."
+why: "On 2026-12-05, plan drift run in the primary checkout (master at f54835dbf4c, 27 commits behind origin/master) printed 'plan drift — live at origin/master 195a894901a' and 64 merged_not_recorded findings. In a fresh worktree at 195a894901a it printed 60. The four extra findings (I2148, I2748, I3915, I4927 among them) were issues already DONE on the trunk: I4927's record carries completed_at 2026-12-03 on origin/master, and plan show there says DONE. The merges were read at origin/master and the statuses at the stale work tree, so the header promised a reading the findings did not give. A worker that trusted it would re-close delivered issues."
+current_state: "plan drift resolves the trunk's history and the forge at origin/master, but loads the project model (statuses and stamps) from the checkout's work tree."
+desired_state: "The header names the revision the statuses were read at. By default it is the revision whose history was read, loaded through git (no checkout, as plan delivery --at does). A work tree that differs from it is named with its distance ('statuses from the work tree at f54835dbf4c, 27 behind origin/master'), and `--at worktree` asks for the old reading explicitly."
+scope:
+  - "apps/majordomus-cli/src/plan/drift.rs"
+  - "apps/majordomus-cli/src/plan/delivery.rs"
+  - "apps/majordomus-cli/tests/plan_delivery.rs"
+  - "docs/PLANNING.md"
+  - ".ai/repo/project/issues/I5049.yaml"
+non_scope:
+  - "Moving the checkout or fetching on the caller's behalf (a read must not move the repository)."
+acceptance_criteria:
+  - "In a checkout behind its trunk, plan drift's findings equal those of a checkout at the trunk, and the header names the revision the statuses came from"
+  - "When the statuses come from a work tree that is not the named revision, the output says so with the distance"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery"
+  - "bash test/run.sh 3101_merged_work_unrecorded_is_drift"
+evidence_required:
+  - "drift_reads_status_at_its_revision"
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05

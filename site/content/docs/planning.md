@@ -170,6 +170,15 @@ nothing is written; a revision that names no commit is a usage error (2). The
 `plan_evidence` ledger event carries the recorded `commit` and its `commit_source`: `named`
 or `head`. Without `--commit` the entry is exactly what it was before.
 
+Every value is one line of text, and the record holds it as both readers of the layer's YAML
+subset (the shell flattener and the executable's index) give it back byte for byte (I5047).
+A `--covers`, `--command`, `--result` or `--artifact` carrying a newline, a carriage return,
+a tab or any other control character is refused with exit 2 naming the flag, before anything
+is written: the subset has no multi-line scalar, and one such value would leave the whole
+project model unparseable. Neither reader unescapes a double-quoted scalar, so a value
+holding `"` or `\` is written single-quoted, with each `'` doubled; any other value keeps
+the double quotes every entry has always had.
+
 What this does not do: rerun the command. The tool records what a worker says a command
 produced. The commit hash stored beside it is what makes a false record checkable later.
 

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-hub-is-reached-from-any-device](https://majordomus.dev/plan/the-hub-is-reached-from-any-device/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | The hub is a declared deployment target with a tailnet ingress, and the external URL is one typed fact. |
+| [the-hub-is-reached-from-any-device](https://majordomus.dev/plan/the-hub-is-reached-from-any-device/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | The hub is a declared deployment target with a tailnet ingress, and the external URL is one typed fact. |
 
 ## Issues
 
@@ -17,6 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3195](https://majordomus.dev/plan/i3195/) | BLOCKED | 2 | I2722, I3196 | The lundra hub is a declared deployment target served over its tailnet name, and a second device reaches it |
 | [I3196](https://majordomus.dev/plan/i3196/) | BLOCKED | 0 | — | A deployment's external URL, trusted hosts and forwarded headers are one typed fact read by every surface |
+| [I5098](https://majordomus.dev/plan/i5098/) | BLOCKED | 0 | — | A declared deployment target on a host behind NAT is published at a public name through a Cloudflare Tunnel with Access, reconciled by Majordomus and observed at its URL |
 
 ## Findings
 
