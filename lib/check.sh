@@ -244,9 +244,11 @@ mj_validate_scope() {
   # A refusal names the ways out that exist (I4598). Without them the one route anybody found
   # was partial plus a new start, taken three times in a day by an adopter for files its gates
   # regenerate (static/css, static/data), while the derived admission above was one
-  # .gitattributes line away and nothing said so.
+  # .gitattributes line away and nothing said so. Work that grew is widened in place by
+  # `scope widen` (I2114, the command I4260 asked for): the task keeps its id, and the record
+  # says who widened it and why.
   if [ "$n_out" -gt 0 ] && [ "$soft" = 0 ]; then
-    mj_info scope "$id" "a path outside the scope: if a generator writes it from a file in scope, mark it merge=derived in .gitattributes and it is admitted beside that change; if the work grew, finish --outcome partial and start again with the wider scope; in-place widening is planned (I4260)" "git check-attr merge -- <path>; majordomus finish --outcome partial"
+    mj_info scope "$id" "a path outside the scope: if a generator writes it from a file in scope, mark it merge=derived in .gitattributes and it is admitted beside that change; if the work grew, widen the task's scope in place with scope widen and say why" "git check-attr merge -- <path>; majordomus scope widen <path> --because <reason>"
   fi
   if [ "$n_out" = 0 ] && [ "$n_derived" -gt 0 ]; then
     mj_doctrine_ok scope "$id" "$n_in touched file(s) within scope, and $n_derived derived from them (merge=derived)" "git check-attr merge -- <path>"

@@ -36,3 +36,16 @@ evidence_required:
   - suite
 risk: "A deploy now keeps every release document gh-pages serves that the build lacks; a document deliberately removed from the records is not a case that exists (a record is yanked, never deleted), and a yanked record withdraws the published document from the pages."
 created_at: 2026-11-06
+started_at: 2026-11-28T14:28:50Z
+started_event: sha256:dfbcfcee5941d2b7c716094b6070a13755382961406e0cfde1a81554dd9535f2
+updated_at: 2026-11-28T14:30:40Z
+completed_at: 2026-11-28T14:30:40Z
+completed_event: sha256:3610c154080a7e781e7d568fe6c7f4e1fe7ff472ad269c372a5578ee0eb3fc03
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh 1087_the_site_offers_the_release_it_published 3727_the_pages_name_the_pre_release_beside_the_stable_one 3222_an_alpha_publishes_beside_the_latest_release"
+    result: "delivered by f4e883a1fb1 (fix(site): the pages name the pre-release that was published, not only the one recorded) on master; its message records the first criterion's proof: scripts/site-build --release --release-ref cb49c2e06be on a tree holding only the alpha.9 record named prerelease 1.0.0-alpha.10, source published. At origin/master 649e41282d4, validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147: 1087_the_site_offers_the_release_it_published and 3222_an_alpha_publishes_beside_the_latest_release ok in suite-shard (3) job 140602357773, 3727_the_pages_name_the_pre_release_beside_the_stable_one ok in suite-shard (2) job 140602357837"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:30:01Z

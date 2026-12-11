@@ -553,6 +553,36 @@ route is typed by hand into a template, the generator or the navigation. `script
 then fetches every declared command route from a running server and reads the deepest command
 page back.
 
+## How a page reads when it is shared
+
+Every page carries its search and share metadata in the head the server sends, and the built
+tree is held to it (rule `project.every-page-carries-its-share-contract`, issue I4869).
+
+| Where | What it writes |
+|---|---|
+| `site/templates/base.html` | robots, `<title>`, description, canonical, `og:type`, `og:site_name`, `og:locale` (the page's language through `site/i18n/languages.json` `locales`), `og:title`, `og:description`, `og:url`, `og:image` with `og:image:type`, `og:image:width` and `og:image:height` read from the asset by `get_image_metadata`, `og:image:alt`, `twitter:card`, `twitter:image`, `twitter:image:alt` |
+| a page template | its own `title`, `description`, `ogtitle` and `ogdescription` blocks; `404.html` overrides `robots`, `identity` and `ogurl` so the error page is noindex and names no canonical |
+| `scripts/lib/site-i18n.mjs` `shareTags` | after translation, on every page and copy: `og:locale`, one `og:locale:alternate` per other language its hreflang alternates name, `og:url` equal to the canonical, `twitter:title` and `twitter:description` from the finished Open Graph values |
+| `scripts/lib/share-check.mjs` | judges the built tree (below); `scripts/site-check` section 13n relays it |
+
+`share-check` gives every HTML file one class, derived and never listed: **foreign** (below a
+mount `docs/generated/web.json` composes or `.ai/repo/ci/pages.yaml` holds as a snapshot),
+**redirect** (a Zola alias), **error** (`404.html`) or **content** (everything else, a new file
+included). A content page owes one non-empty title, description and canonical and every Open
+Graph and Twitter singleton; a canonical that resolves to a content page of the build which is
+its own canonical; an image whose decoded type and size are the declared ones, under 500 kB;
+locales that agree with the language and the alternates; alternates that answer back; and no
+tag, Markdown, template marker, loopback address or local path in any value. A sitemap entry
+is an indexable content page whose canonical is itself. It prints the derived inventory
+(published, content, indexable, noindex, redirect, error and foreign pages, and the share
+assets) on every run.
+
+**Adding a page** needs nothing here: a page that extends `base.html` (directly or through
+`page.html` or `screen.html`) inherits the head and the check, and its copy in every language
+inherits the locale and the alternates. Give it a specific `title` and `description` in its
+front matter or blocks; the check refuses an empty one, not a dull one. The tests are
+`scripts/lib/share-check.test.mjs` and `test/cases/4864_every_page_carries_its_share_contract.sh`.
+
 ## Responsive strategy
 
 Mobile-first: base classes describe the phone layout, `sm:`/`md:`/`lg:`/`xl:` add columns.
@@ -700,7 +730,7 @@ reads `offered`. When the published release is the newer, the build serves its t
 the metadata beside the pages names what they offer. `scripts/site-build --release` prints the
 derivation alone.
 
-It is checked three times: `scripts/site-check` (section 17b) refuses a build whose homepage,
+It is checked four times: `scripts/site-check` (section 17b) refuses a build whose homepage,
 `/build.json` and `/releases/latest.json` disagree, or whose two committed projections of the latest release do;
 the deploy's `the release it offers` step runs `scripts/pages release-live` once the site serves
 the new commit; and `scripts/ci/pages-check` asks the same probe as section 5 of `pages-live`, on
@@ -708,6 +738,25 @@ the schedule and at `finish`. A disagreement younger than `deploy.release_window
 (`.ai/repo/ci/pages.yaml`) after GitHub's release is a publication in flight; older, or a site
 offering a version GitHub has not published, is a failure. The rule is
 `project.the-site-offers-the-release-it-published`.
+
+`release-live` reads the stable channel with `curl`, and nothing it reads is what a person sees:
+on 2026-11-06 the hero named the superseded pre-release 1.0.0-alpha.9 for hours after
+1.0.0-alpha.10 was published, while every check was green (I4530). The fourth reading is the page
+as a browser renders it. `scripts/release-probe` loads the published homepage in Chromium with its
+cache bypassed (Playwright through `scripts/lib/browser.mjs`, `CHROME_BIN` honoured) and holds it
+to what was published: the trust strip's `data-release`, `/releases/latest.json` and GitHub's
+newest release name one version and the navbar badge names it; the hero names the newest
+published pre-release ahead of that version and no other; the footer names `/build.json`'s
+commit; with `--expect <tag>`, that tag is GitHub's newest release and the page names it. It
+writes `home.png` and `result.json` and exits 0 when they agree, 10 naming both sides of each
+disagreement and 12 when a surface could not be read; without a browser it skips locally and
+exits 12 under `CI=true`. The deploy job runs it after `the release it offers` (step `the homepage
+in a real browser`, `--wait 60`), `release.yml` runs it in its `live` job after publish with
+`--expect` and the tag (`--wait 600`, for the Pages build the publish asks for), and each keeps
+the directory as the run's `release-probe` artifact. `--public <dir>` serves a built tree at the
+site's origin and `--github <file>` reads the releases from a file, so
+`test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh` proves every verdict without the
+network.
 
 ### When a deploy does not happen
 

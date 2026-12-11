@@ -11,15 +11,19 @@
 #
 #   1. the data: milestone_edges counts exactly the issue dependencies that cross milestones,
 #      one entry per pair, each naming the issue pairs behind it, and milestone_mermaid has one node per milestone and one arrow per edge
-#   2. the templates draw the milestone graph, never the graph of every issue
+#   2. the templates draw the milestone graph, never the graph of every issue, and /plan/dag/
+#      lists one row per milestone edge, never the issue pairs behind it: those are on the page
+#      of the milestone that waits (on 2026-12-01, 274 pairs at three elements each put the page
+#      at 3,094 elements, over the ceiling, when #3261 added a milestone on top of #3282's)
 #   3. the built /plan/dag/ stays under ELEMENT_CEILING elements and draws no issue node
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null || skip "jq absent"
 mj_runs python3 || skip "$(mj_runs_why python3)"
 
-# The ceiling, on the elements the HTML carries: one row and one link per milestone edge, the
+# The ceiling, on the elements the HTML carries: one row per milestone edge (ten elements), the
 # graph's link list per milestone, the page's frame. 3,000 is twice what 100 milestones and 111
-# edges need at the tree this case lands with; a page that needs more is one to split again.
+# edges needed when this case landed; with the issue pairs on the milestone pages, 122 milestones
+# and 173 edges need about 2,500. A page that needs more is one to split again.
 ELEMENT_CEILING=3000
 PLAN="$ROOT/site/data/generated/plan.json"
 
@@ -53,6 +57,10 @@ for t in dag.html plan-section.html; do
   grep -qF 'mermaid={plan.milestone_mermaid}' "$ROOT/site/templates/$t" \
     || { echo "    site/templates/$t no longer draws the milestone graph; this case is guarding nothing"; exit 1; }
 done
+grep -qF 'for i in e.issues' "$ROOT/site/templates/dag.html" \
+  && { echo "    site/templates/dag.html lists the issue pairs behind every edge again; they belong on the milestone pages"; exit 1; }
+grep -qF 'for i in e.issues' "$ROOT/site/templates/milestone.html" \
+  || { echo "    site/templates/milestone.html no longer lists the issue pairs an arrow of /plan/dag/ counts"; exit 1; }
 
 # ---------------------------------------------------------------- 3. the built page
 PAGE="$ROOT/site/public/plan/dag/index.html"

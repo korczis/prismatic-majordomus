@@ -1,7 +1,7 @@
 +++
 title = "A proof test will compare the wall time of coordinated workers on the mesh with that of one agent on the same tasks, with the accepted share held to a margin registered in advance"
 description = "**Planned.** Test t4-mesh-value of the proof plan will compare the wall time of coordinated workers on the mesh with the wall time of one agent on the same tasks. The accepted share is held to a margin registered in advance."
-weight = 102
+weight = 103
 [extra]
 claim_id = "proof-t4-mesh-value"
 status = "planned"

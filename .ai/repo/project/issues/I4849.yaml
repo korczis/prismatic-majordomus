@@ -1,0 +1,53 @@
+id: I4849
+milestone: every-session-joins-the-mesh
+title: "The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does"
+slug: the-mesh-briefing-slices-land-or-retire
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below and the ids it carries (I2285, I2286, I2287, I2290, I2291, I2292) reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261010T155049Z, 20261010T162916Z and 20261010T180108Z name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and their six records exist only on the stacked branches, while I2288, I2289 and I2734 of the same milestone are DONE on master. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: One branch per issue stacked on I2285, full gate after the last edit, then a pull request for each. The MCP initialize text already names the peer and the board, which may deliver I2287 on its own."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: feature/the-mesh-briefs-every-session (head 4d42136a78e, 2551 commits behind origin/master 54fcf798031); feature/the-start-prints-the-mesh (head a53aa4b34d6, 2551 commits behind origin/master 54fcf798031); feature/initialize-tells-the-mesh (head c2e9c98a115, 2551 commits behind origin/master 54fcf798031); feature/a-task-is-on-the-mesh (head 0e19e4e9eaf, 2551 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I2285.yaml"
+  - ".ai/repo/project/issues/I2286.yaml"
+  - ".ai/repo/project/issues/I2287.yaml"
+  - ".ai/repo/project/issues/I2290.yaml"
+  - ".ai/repo/project/issues/I2291.yaml"
+  - ".ai/repo/project/issues/I2292.yaml"
+  - ".ai/repo/project/issues/I4849.yaml"
+  - "docs/MESH.md"
+  - "lib/capture.sh"
+  - "lib/finish.sh"
+  - "lib/start.sh"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/src/cli/local.rs"
+  - "apps/majordomus-cli/src/commands/mesh.rs"
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/src/mesh/briefing.rs"
+  - "apps/majordomus-cli/src/mesh/mod.rs"
+  - "apps/majordomus-cli/tests/mcp_initialize_mesh.rs"
+  - "apps/majordomus-cli/tests/mesh_briefing.rs"
+  - "test/cases/1025_the_start_briefs_the_mesh.sh"
+  - "test/cases/1026_a_session_is_on_the_mesh_while_it_works.sh"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "feature/the-mesh-briefs-every-session: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/the-start-prints-the-mesh: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/initialize-tells-the-mesh: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "feature/a-task-is-on-the-mesh: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "Each of I2285, I2286, I2287, I2290, I2291, I2292 has a record on master whose status is DONE (with the landing commit) or CANCELLED (with the reason), so no id lives only on a branch"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4849\""
+evidence_required:
+  - "the_mesh_briefing_slices_land_or_retire"
+serves: []
+created_at: 2026-11-29

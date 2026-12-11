@@ -31,4 +31,16 @@ validation:
 evidence_required:
   - "record_pr_verdict_can_pass_case"
 created_at: 2026-10-14
-updated_at: 2026-11-09
+updated_at: 2026-11-28T14:43:49Z
+started_at: 2026-11-28T14:40:52Z
+started_event: sha256:6e738cd72faa8c1961eb18c2bee7349999c9a023ef65d03109b1f85ced81632c
+completed_at: 2026-11-28T14:43:49Z
+completed_event: sha256:6f51eb17418b9a622c56d31e77322a7260a57a4f8253ab14f7f2ecb3b8257231
+evidence:
+  - covers: "record_pr_verdict_can_pass_case"
+    type: ci
+    command: "bash test/run.sh 4574_the_record_dispatch_approves_the_record_pull_request_run"
+    result: "delivered by f857cc5088c (#2994, merged e0cb96020de) with I3668's planned-empty evidence receipt (6019042120e); at origin/master 649e41282d4, validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147: 4574_the_record_dispatch_approves_the_record_pull_request_run ok in suite-shard (4) job 140602357783; observed live on v1.3.0's record PR #3202: dispatch run 46021760320 plan job 140582886688 logged 'approved 46021765109', and pull_request run 46021765109 (triggering actor github-actions[bot], no person) concluded success, its evidence job 140593336579 passed on a plan without suite and crate lanes and its ci job 140600178767 is the head's check"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46021765109"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:42:46Z

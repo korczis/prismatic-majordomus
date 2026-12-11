@@ -1,0 +1,37 @@
+id: I5048
+milestone: truthful-plan-surfaces
+title: "A commit naming an issue is its delivery only when it changes something the issue scopes"
+slug: a-delivery-touches-what-the-issue-scopes
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "plan.delivery counts a commit or pull request that names an issue as that issue's delivery only when its changes reach a path the issue's scope names, other than the issue's own record and the planning set I2749 defines. A change that only files, plans or describes the issue (a knowledge, evolve or plan pull request that also edits documents) no longer makes the issue merged, and plan.drift stops reporting it as merged_not_recorded."
+why: "On 2026-12-05 plan drift on origin/master 195a894901a named 60 issues merged_not_recorded. A read-only check of 59 of them against their merged diffs and master's green validate 47286602327 found 30 delivered and 29 partial or not delivered at all. Most of the false ones were named by a pull request that filed the issue record beside other documents, so I2749's planning-only rule did not apply. Examples: I4567, I4573, I4577 and I4588 (evolve/knowledge pull requests #2997, #3005 and #3012, which filed the records and edited skill and CI files none of those issues scopes), I4628 (#3077, 312 files, none of them lib/gates.sh or lib/finish.sh, which its scope names), I3288 (#2363, which records I0301), I4468 and I4469 (0c65f3a13d7, which plans the issue and its ADR). I4366 is named by de6fff34606 through an id collision, and that commit also changes docs/PAGES_STATUS.md, a derived page under I4366's directory scope `docs`. So a scope rule must not match derived paths. I4668 and I4671 are not examples: train #3112 changed lib/doctor.sh, which both scopes name, so it is a candidate delivery under any scope rule and must be judged on its criteria. I4951 (#3394) fixes the train-member half (an octopus merge judged as one change). Neither rule asks whether the change touched anything the issue is about."
+current_state: "apps/majordomus-cli/src/plan/delivery.rs judges a naming commit planning only when every path it changes lies in the planning set (planning_only, keyed by commit and parent since I4951). A naming commit that also changes a knowledge note, a document or a site page is delivery, whatever the issue's scope says."
+desired_state: "For an issue whose scope names at least one path outside its own record, a naming commit (or a pull request, judged by its own change as I4951 decides) counts as delivery only when one of the authored paths it changes is in, or under, a scope entry. Authored means not a `merge=derived` path of .gitattributes, so a projection regenerated under a directory entry such as `docs` never matches. A naming change that touches authored paths, none of them in scope, is neither delivery nor planning. It is a third class, `named_outside_scope`, reported by plan drift as its own advisory finding with the paths it changed, so a real delivery that landed outside a too-narrow scope is shown for a person to settle (widen the scope or record the issue), never silently demoted. An issue with no scope, or whose scope is only its own record, keeps today's rule. plan delivery's proof names the scope path that matched. docs/PLANNING.md § planning is not delivery states the rule."
+scope:
+  - "apps/majordomus-cli/src/plan/delivery.rs"
+  - "apps/majordomus-cli/tests/plan_delivery.rs"
+  - "test/cases/3101_merged_work_unrecorded_is_drift.sh"
+  - "docs/PLANNING.md"
+  - ".ai/repo/project/issues/I5048.yaml"
+non_scope:
+  - "Reading titles or bodies to decide what a change meant (I2749 non_scope)."
+  - "Requiring every delivery to stay inside its scope: a scope is where to look, not a fence."
+  - "The train-member half (an octopus merge judged as one change): I4951, pull request 3394, whose record is not on the trunk yet; this issue builds on it once it lands and touches the same delivery.rs, so it starts after 3394."
+acceptance_criteria:
+  - "A pull request that names an issue and changes only its record plus a knowledge note leaves the issue at the stage it had without that pull request"
+  - "A pull request that names an issue and changes one path its scope names makes the issue merged, and the proof names that path"
+  - "A change that names an issue and touches only derived paths under one of its directory scope entries does not make the issue merged"
+  - "A change that names an issue and touches authored paths none of which is in its scope is reported as named_outside_scope with those paths, neither merged nor silently dropped"
+  - "An issue without a scope beyond its own record is judged as before"
+  - "plan drift on the trunk no longer reports I4567, I4573, I4577, I4588 or I4628 as merged_not_recorded through their filing pull requests"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery"
+  - "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift"
+  - "majordomus plan drift --format json"
+evidence_required:
+  - "delivery_touches_the_issue_scope"
+serves: []
+created_at: 2026-12-05
+updated_at: 2026-12-05

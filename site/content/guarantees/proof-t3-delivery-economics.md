@@ -1,7 +1,7 @@
 +++
 title = "A proof test will state each task's wall time, human interventions, CI reruns and spend over a delivery window declared before it opens, with every field it cannot observe named as not observed"
 description = "**Planned.** Test t3-delivery-economics of the proof plan will state each task's wall time, human interventions, CI reruns and spend over a delivery window that is declared before it opens. Every field it cannot observe is named as not observed, never as zero."
-weight = 101
+weight = 102
 [extra]
 claim_id = "proof-t3-delivery-economics"
 status = "planned"

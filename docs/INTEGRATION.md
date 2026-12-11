@@ -721,13 +721,15 @@ The procedure:
    [`project.integration-follows-the-current-master`](../.ai/repo/rules/project/integration-follows-the-current-master.v3.md)
    applied to a top.
 
-Two other throughput defects of the same days are outside this section. #2596 (I4242, with
-I4359) moves validate onto the self-hosted runners, so a member's own run no longer competes
-with the top for the hosted pool. It is open. The other is a stale primary checkout. `plan
-drift` there read a tree 160 commits behind and reported 24 issues as open that master had
-already closed. Clause 3 of the rule is the remedy: whoever finds the checkout behind brings it
-current. Two lander and telemetry findings of 2026-10-30 are only proposed, in the open #2782.
-Nothing here depends on them.
+Two other throughput defects of the same days are outside this section. One is that a
+member's own run competes with the top for the hosted pool. #2596 (I4242, with I4359) proposed
+moving validate onto the self-hosted runners; it was closed without a merge on 2026-11-28 as
+stale, and I4242 has no record on master, so the defect stands. The other is a stale primary
+checkout. `plan drift` there read a tree 160 commits behind and reported 24 issues as open that
+master had already closed. Clause 3 of the rule is the remedy: whoever finds the checkout behind
+brings it current. Two lander and telemetry findings of 2026-10-30 are planned as I4523 (the
+lander judges the candidate it would merge when the forge cannot list every open pull request)
+and I4524 (telemetry for a cancelled validate run), by #2782. Nothing here depends on them.
 
 ## An expedited landing
 

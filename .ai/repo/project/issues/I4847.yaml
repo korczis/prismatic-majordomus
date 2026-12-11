@@ -1,0 +1,37 @@
+id: I4847
+title: "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own"
+milestone: a-workspace-reaches-the-repository
+slug: adr-0212-is-superseded-and-remote-writes-get-their-own-intent
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Write the ADR that supersedes ADR 0212: ChatGPT reaches Majordomus only through officially supported mechanisms (a remote MCP connector or MCP App, and the OpenAI API for programmatic workers), never by reading or resuming browser chats. Propose a new intent for remote writes by a vendor connector or remote worker (submitting intents, requesting execution; with authentication, scoped authorisation and confirmation), move the criterion a-proposal-names-its-source and I3286 to it, and leave a-vendor-reads-and-never-writes on the workspace intent as it is."
+why: "The owner decided both on 2026-10-20, in the session that reviewed the mesh mission: supersede ADR 0212, and give writes an intent of their own, because the remote-write criteria contradicted their host intent, whose non-goals exclude writing. The decisions were recorded only in that checkout's local decision log and reached the tracked tree on 2026-11-29 as the curated conventions s-20261018084357-7bca-0373844f873a and s-20261018084357-7bca-3ea48508170d. No branch, pull request or issue carried either: on 2026-11-29 ADR 0212 still read proposed, and I3286 still served a criterion of what-a-workspace-decides-reaches-the-repository-with-its-source."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29: .ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md has status proposed and no superseding ADR names it; the intent what-a-workspace-decides-reaches-the-repository-with-its-source carries a-proposal-names-its-source, which I3286 serves, beside a-vendor-reads-and-never-writes, which I3285 serves; no intent for remote writes exists."
+desired_state: "ADR 0212 reads superseded and names the ADR that replaces it; the replacing ADR names the supported mechanisms and refuses a browser read or resume of a conversation; a proposed intent for remote writes holds a-proposal-names-its-source (or its successor), I3286 serves it, and the workspace intent keeps its read-only criteria and its non-goal of writing to the vendor."
+scope:
+  - ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md"
+  - ".ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml"
+  - ".ai/repo/project/intents/"
+  - ".ai/repo/project/critiques/"
+  - ".ai/repo/project/issues/I3286.yaml"
+  - ".ai/repo/project/issues/I4847.yaml"
+non_scope:
+  - "Implementing the remote write path itself (I3286) or the authenticated remote read (I3285)"
+  - "Accepting the new ADR or the new intent: acceptance is the owner's act"
+  - "ADRs 0126, 0144 and 0211, which I3286 amends; the successor ADR's own path joins this scope when its number is allocated"
+serves:
+  - "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+acceptance_criteria:
+  - "ADR 0212's front matter says superseded and names its successor; adr check passes"
+  - "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats"
+  - "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass"
+  - "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"
+validation:
+  - "majordomus adr check"
+  - "majordomus intent validate"
+  - "majordomus plan validate"
+evidence_required:
+  - "adr_0212_is_superseded_and_remote_writes_get_their_own_intent"
+depends_on: []
+created_at: 2026-11-29

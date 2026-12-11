@@ -49,6 +49,9 @@ options:
   --command <cmd>      evidence: the command that produced it
   --result <text>      evidence: what it showed
   --artifact <ref>     evidence: a path, URL or hash
+  --commit <rev>       evidence: record this commit instead of HEAD, by its full name;
+                       refused (15) unless the trunk's remote-tracking branch reaches it,
+                       and when the clone cannot judge (shallow, or no refs/remotes/<remote>/HEAD)
 
 exit codes: 0 ok · 2 usage · 10 the model is invalid or a transition is refused
             12 no canonical project model in this repository · 15 refused
@@ -56,7 +59,7 @@ H
 }
 
 mj_cmd_plan() {
-  local sub="" m="" covers="" etype="" ecmd="" eres="" eart="" ids=""
+  local sub="" m="" covers="" etype="" ecmd="" eres="" eart="" ecommit="" enamed=0 ids=""
   [ $# -ge 1 ] || { mj_plan_usage; exit "$MJ_EX_USAGE"; }
   case "$1" in
     --help|-h|help) mj_plan_usage; return 0 ;;
@@ -81,6 +84,8 @@ mj_cmd_plan() {
     --command)  [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--command needs a command"; ecmd="$2"; shift 2 ;;
     --result)   [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--result needs text"; eres="$2"; shift 2 ;;
     --artifact) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--artifact needs a reference"; eart="$2"; shift 2 ;;
+    --commit)   [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--commit needs a revision"; ecommit="$2"; enamed=1; shift 2 ;;
+    --commit=*) ecommit="${1#--commit=}"; enamed=1; shift ;;
     -*) mj_die "$MJ_EX_USAGE" "plan: unknown option $1" ;;
     *) ids="$ids $1"; shift ;;
   esac; done
@@ -109,7 +114,7 @@ mj_cmd_plan() {
     start)    mj_plan_transition "$ids" start ;;
     verify)   mj_plan_transition "$ids" verify ;;
     done)     mj_plan_transition "$ids" "done" ;;
-    evidence) mj_plan_evidence "$ids" "$covers" "$etype" "$ecmd" "$eres" "$eart" ;;
+    evidence) mj_plan_evidence "$ids" "$covers" "$etype" "$ecmd" "$eres" "$eart" "$enamed" "$ecommit" ;;
   esac
 }
 
@@ -404,7 +409,16 @@ mj_plan_body_issue() {
   mj_plan_seclist 'Out of Scope' "$id" non_scope
   printf '## Dependencies\n\n'
   dep="$(mj_pj_i_deps "$id")"
-  if [ -z "$dep" ]; then printf 'None. This issue is a root of the graph.\n\n'
+  if [ -z "$dep" ]; then
+    # A root of the issue graph can still wait: on its milestone, which waits on the
+    # milestones it depends on (I4266). Say so rather than call a BLOCKED issue a root.
+    local ms mwait
+    ms="$(mj_pj_col I "$id" 3)"; mwait="$(mj_pj_col M "$ms" 12)"
+    if [ "$st" = BLOCKED ] && [ -n "$mwait" ]; then
+      printf 'None in the issue graph. It waits on its milestone %s, which waits on %s.\n\n' "$ms" "$(printf '%s' "$mwait" | sed 's/,/, /g')"
+    else
+      printf 'None. This issue is a root of the graph.\n\n'
+    fi
   else
     for d in $(printf '%s' "$dep" | tr ',' ' '); do
       printf -- '- %s %s — %s\n' "$d" "$(mj_pj_i_status "$d")" "$(mj_pj_i_title "$d")"
@@ -426,10 +440,16 @@ mj_plan_body_milestone() {
   printf '# %s — %s\n\n' "$id" "$(mj_pj_m_title "$id")"
   printf '| field | value |\n|---|---|\n'
   printf '| status | **%s** (derived) |\n' "$(printf '%s' "$row" | cut -f3)"
-  printf '| issues | %s done of %s |\n' "$(printf '%s' "$row" | cut -f9)" "$(printf '%s' "$row" | cut -f8)"
+  # Field 8 is the milestone's counts as key=value pairs (total, required, one per status);
+  # 11 the milestones it depends on, 12 those it waits on (I4266: read by name, not position).
+  local counts kv
+  counts="$(printf '%s' "$row" | cut -f8)"
+  kv() { printf '%s' "$counts" | tr ',' '\n' | sed -n "s/^$1=//p" | head -n 1; }
+  printf '| issues | %s done of %s |\n' "$(kv DONE)" "$(kv total)"
   printf '| ready / blocked / active / verify | %s / %s / %s / %s |\n' \
-    "$(printf '%s' "$row" | cut -f10)" "$(printf '%s' "$row" | cut -f11)" \
-    "$(printf '%s' "$row" | cut -f12)" "$(printf '%s' "$row" | cut -f13)"
+    "$(kv READY)" "$(kv BLOCKED)" "$(kv ACTIVE)" "$(kv VERIFY)"
+  [ -z "$(printf '%s' "$row" | cut -f11)" ] || printf '| depends on | %s |\n' "$(printf '%s' "$row" | cut -f11 | sed 's/,/, /g')"
+  [ -z "$(printf '%s' "$row" | cut -f12)" ] || printf '| waits on | %s |\n' "$(printf '%s' "$row" | cut -f12 | sed 's/,/, /g')"
   # a declared date is shown, never read: the status above is derived from evidence alone
   due="$(mj_pj_get "$id" due_on 2>/dev/null || true)"
   [ -z "$due" ] || printf '| due | %s (declared) |\n' "$due"
@@ -521,15 +541,17 @@ mj_plan_transition() {
 # is one more caller of it, as lib/recover.sh is of recover.orphans. What stays here is the
 # command line's contract: a refusal for missing evidence exits 10 and names each token still
 # owed — the capability's sentence counts them, its hint is how that refusal is told apart — and
-# every other refusal exits 15 with the capability's own sentence.
+# every other refusal exits 15 with the capability's own sentence. The executable is the one
+# every command of this tree runs, from mj_rust_resolve (ADR 0224, I5050): the tree's own when
+# current, else the installed release of the tree's generation or a sibling worktree's build,
+# said on stderr; when none answers, exit 12 after the resolver's reason.
 mj_plan_done() {
   local id="$1" bin share out rc=0 code msg need missing=""
   # shellcheck source=rust_bin.sh
   # shellcheck disable=SC1091
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
-  [ -x "$bin" ] || mj_die "$MJ_EX_CONTRACT" \
-    "plan done: the runtime that moves an issue is not built at $bin, and nothing here moves it a second time (build it: bin/majordomus-cli --help)"
+  bin="$(mj_rust_resolve "$MJ_HOME" 'plan done: ')" || mj_die "$MJ_EX_MISSING" \
+    "plan done: the runtime that moves an issue is not built (no executable answers for this tree, as said above), and nothing here moves $id a second time"
   command -v jq >/dev/null 2>&1 || mj_die "$MJ_EX_CONTRACT" \
     "plan done: jq is not installed, so the runtime's answer cannot be read here (brew install jq)"
   # the repository's own distribution when it has one, else the tool's (as lib/recover.sh does)
@@ -598,16 +620,56 @@ mj_plan_has_evidence() {
   done
 }
 
+# mj_plan_evidence_line <flag> <value> — refuse a value the record cannot hold (I5047).
+# An evidence value is one line of text. The layer's YAML subset (MJ_FLATTEN_AWK in
+# lib/common.sh and src/metadata/yaml.rs) has no multi-line scalar and refuses a tab on any
+# line, so a newline, a carriage return, a tab or any other control character written into
+# the record makes the whole project model unreadable, and every later plan command with it.
+# Refused with the flag named and before anything is written; normalising instead would
+# record a command or a result that is not the one that ran.
+mj_plan_evidence_line() {
+  local flag="$1" v="$2" what
+  case "$v" in
+    *$'\n'*) what="a newline" ;;
+    *$'\r'*) what="a carriage return" ;;
+    *$'\t'*) what="a tab" ;;
+    *) [ "$(printf '%s' "$v" | LC_ALL=C tr -d '\001-\037\177')" = "$v" ] && return 0
+       what="a control character" ;;
+  esac
+  mj_die "$MJ_EX_USAGE" "plan evidence $flag carries $what; evidence is one line of text," \
+    "and the record cannot hold it (nothing was written)"
+}
+
+# mj_plan_evidence_scalar <value> — the value as a scalar both readers of the YAML subset
+# give back byte for byte (I5047). Neither reader unescapes a double-quoted scalar: the text
+# between the quotes is the value, so `\"` read back as two characters and a backslash was
+# kept as written only by luck. Single quotes have exactly one escape in both, a doubled
+# quote. A value with neither `"` nor `\` keeps its double quotes, the form every existing
+# entry has; any other value is single-quoted with each `'` doubled.
+mj_plan_evidence_scalar() {
+  local v="$1" q="'"
+  case "$v" in
+    *'"'* | *\\*) printf "'%s'" "${v//$q/$q$q}" ;;
+    *) printf '"%s"' "$v" ;;
+  esac
+}
+
 # Evidence is appended to the issue's own file. There is no separate ledger of evidence:
 # the contract and the proof that it was met live in one record, so neither can be read
 # without the other.
 mj_plan_evidence() {
-  local id="$1" covers="$2" etype="$3" ecmd="$4" eres="$5" eart="$6" f tmp
+  local id="$1" covers="$2" etype="$3" ecmd="$4" eres="$5" eart="$6" named="${7:-0}" rev="${8:-}"
+  local f tmp commit source=head
   [ -n "$id" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs an issue or milestone id"
   [ -n "$covers" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs --covers <token>"
   [ -n "$etype" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs --type <test|build|ci|artifact|manual>"
   case "$etype" in test|build|ci|artifact|manual) ;; *) mj_die "$MJ_EX_USAGE" "unknown evidence type '$etype'" ;; esac
   [ -n "$ecmd" ] || [ -n "$eart" ] || mj_die "$MJ_EX_USAGE" "plan evidence needs --command or --artifact; narrative is not evidence"
+  # before the token is matched: grep reads a newline in its pattern as two patterns
+  mj_plan_evidence_line --covers "$covers"
+  mj_plan_evidence_line --command "$ecmd"
+  mj_plan_evidence_line --result "$eres"
+  mj_plan_evidence_line --artifact "$eart"
   # A milestone is gated on evidence the same way an issue is — it reaches DONE only when
   # its own acceptance is proved, not when its issues run out — so the command writes to
   # either record rather than making milestone acceptance the one thing done by hand.
@@ -616,20 +678,56 @@ mj_plan_evidence() {
   [ -f "$f" ] || mj_die "$MJ_EX_MISSING" "no issue or milestone '$id'"
   mj_pj_list "$id" evidence_required | grep -qx -- "$covers" \
     || mj_die "$MJ_EX_REFUSED" "$id does not require evidence '$covers' (declared: $(mj_pj_list "$id" evidence_required | paste -sd, -))"
+  # judged before anything is written: a refused commit leaves the record as it was
+  if [ "$named" = 1 ]; then
+    mj_plan_evidence_commit "$rev"; commit="$MJ_PLAN_EVIDENCE_COMMIT"; source=named
+  else
+    commit="$(mj_git_head)"
+  fi
   tmp="$(mktemp "${TMPDIR:-/tmp}/mj.ev.XXXXXX")"
   {
     if grep -qE '^evidence:' "$f"; then cat "$f"
     else cat "$f"; printf 'evidence:\n'; fi
     # quoted as the command and the result are: a token holding ": " is no plain YAML scalar
-    printf -- '  - covers: "%s"\n    type: %s\n' "$(printf '%s' "$covers" | sed 's/"/\\"/g')" "$etype"
-    [ -n "$ecmd" ] && printf '    command: "%s"\n' "$(printf '%s' "$ecmd" | sed 's/"/\\"/g')"
-    [ -n "$eres" ] && printf '    result: "%s"\n' "$(printf '%s' "$eres" | sed 's/"/\\"/g')"
-    [ -n "$eart" ] && printf '    artifact: "%s"\n' "$(printf '%s' "$eart" | sed 's/"/\\"/g')"
-    printf '    commit: %s\n    recorded_at: %s\n' "$(mj_git_head)" "$(mj_now)"
+    printf -- '  - covers: %s\n    type: %s\n' "$(mj_plan_evidence_scalar "$covers")" "$etype"
+    [ -n "$ecmd" ] && printf '    command: %s\n' "$(mj_plan_evidence_scalar "$ecmd")"
+    [ -n "$eres" ] && printf '    result: %s\n' "$(mj_plan_evidence_scalar "$eres")"
+    [ -n "$eart" ] && printf '    artifact: %s\n' "$(mj_plan_evidence_scalar "$eart")"
+    printf '    commit: %s\n    recorded_at: %s\n' "$commit" "$(mj_now)"
   } > "$tmp"
   cat "$tmp" > "$f"
   rm -f "$tmp"
   mj_pj_set_field "$id" updated_at "$(mj_now)"
-  mj_ledger_append plan_evidence "\"issue\":\"$id\",\"covers\":\"$covers\",\"type\":\"$etype\""
+  mj_ledger_append plan_evidence "\"issue\":\"$id\",\"covers\":\"$covers\",\"type\":\"$etype\",\"commit\":\"$commit\",\"commit_source\":\"$source\""
   printf 'plan: %s evidence recorded for %s\n' "$id" "$covers"
+}
+
+# The commit an evidence entry names when the worker names one (I4410), into
+# MJ_PLAN_EVIDENCE_COMMIT. Evidence recorded on a branch would otherwise name the branch's
+# HEAD, a commit the trunk may never reach; naming the trunk commit that landed the work is
+# what lets any number of records for landed work travel in one pull request. So the
+# revision is resolved to its full name and accepted only when the trunk's remote-tracking
+# branch reaches it. A clone that cannot judge is refused, never recorded unjudged.
+mj_plan_evidence_commit() {
+  local rev="$1" sha trunk rc=0 why
+  MJ_PLAN_EVIDENCE_COMMIT=""
+  sha="$(mj_git rev-parse -q --verify "$rev^{commit}" 2>/dev/null)" \
+    || mj_die "$MJ_EX_USAGE" "--commit '$rev' names no commit in this repository"
+  trunk="$(mj_git_trunk_ref)"
+  [ -n "$trunk" ] || mj_die "$MJ_EX_REFUSED" \
+    "--commit $sha cannot be judged: no trunk is known here (no refs/remotes/<remote>/HEAD; run: git remote set-head <remote> --auto); nothing was recorded"
+  mj_commit_in_history "$sha" "$trunk" || rc=$?
+  case "$rc" in
+    0) ;;
+    2)
+      if [ "$(mj_git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+        why="this clone is shallow, so its history cannot show whether $trunk reaches it (run: git fetch --unshallow)"
+      else
+        why="this clone lacks the commit object"
+      fi
+      mj_die "$MJ_EX_REFUSED" "--commit $sha cannot be judged: $why; nothing was recorded" ;;
+    *)
+      mj_die "$MJ_EX_REFUSED" "--commit $sha is not reached by the trunk $trunk: evidence names a commit the trunk holds; name the trunk commit that landed the work" ;;
+  esac
+  MJ_PLAN_EVIDENCE_COMMIT="$sha"
 }

@@ -1,0 +1,41 @@
+id: I4885
+milestone: the-ui-implements-through-the-mesh
+title: "Nothing of a run is lost silently: a viewer resumes from its last event, an interrupted run is shown with every kept event and never re-run by itself, and implementing it again is a new attempt"
+slug: nothing-is-lost-silently
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#nothing-is-lost-silently"
+objective: "Make a UI-started run survive what fails without replaying it blind. The browser client resumes /events from the last sequence it rendered after any drop and says when it is reconnecting (share/ui/socket.js already watches the heartbeat at :117). A run whose worker or server stopped is shown as interrupted, or as UnknownOutcome after a restart (I4480's rule, which is final), with every kept event, and the issue's claim is released when its lease runs out (rule project.an-exclusive-claim-lives-by-its-holders-progress). Nothing re-runs it by itself (ADR 0225 decision 2). The page offers Implement again, which starts a new execution under a derived attempt key (implement-<issue>-attempt-<n>), never the old key, so the idempotency store neither returns the lost run nor refuses the new one. Every range of events that cannot be delivered is named on the page and in executions.events."
+why: "The owner's order asks that it be resilient and robust. Today a lost worker leaves a suspended claim and nothing on any page, and nothing retries (execution/engine.rs:18-21); re-placing under the same key would be answered by create_once with the lost execution or refused as a KeyConflict (execution/store.rs:340-360, :528)."
+current_state: "Verified on ce920ad21fc: the /events cursor and the socket client's watchdog exist; claims are suspended when their holder stops beating; no page shows an interrupted run with its events, and no attempt key exists."
+desired_state: "Dropping a socket, killing the worker or restarting the server during a run leaves the page showing the same run, continued or ended with its reason and every kept event; Implement again starts a fresh attempt; no event range is missing without being named."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - "share/ui/socket.js"
+  - "share/ui/live.js"
+  - "apps/majordomus-cli/tests/execution_resilience.rs"
+  - ".ai/repo/project/issues/I4885.yaml"
+non_scope:
+  - "Re-running anything automatically"
+  - "A remote node lost or partitioned, and fencing its stale pushes (I4891)"
+  - "The /watchdog loop for sessions (I4009)"
+depends_on:
+  - "I4882"
+  - "I4883"
+acceptance_criteria:
+  - "A dropped socket resumes from the last rendered sequence with no gap and no duplicate"
+  - "A worker killed mid-run ends the run as interrupted with its kept events, and its claim is released at the lease's end"
+  - "A server restarted mid-run shows the run as UnknownOutcome with its kept events, and nothing is re-run"
+  - "Implement again starts a new execution under the next attempt key, and the first attempt's record is unchanged"
+  - "Any range of events that cannot be delivered is named with its sequence numbers"
+  - "Every new line of Rust and browser JavaScript is run by a test, and the steps this issue adds to I4888's walk pass"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_resilience"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/execution_resilience.rs"
+created_at: 2026-11-30
+updated_at: 2026-11-30

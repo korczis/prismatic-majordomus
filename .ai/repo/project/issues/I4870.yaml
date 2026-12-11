@@ -1,0 +1,34 @@
+id: I4870
+milestone: a-visitor-understands-and-checks-majordomus
+title: "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time"
+slug: tiered-share-cards
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A build-time renderer (Playwright, already a site dependency, with a vendored OFL font so no system fallback is used) draws a 1200x630 PNG card per sharable landing page (homepage, features, why, use cases, domains, method, essays, section indexes) and per section and language for every other page, each content-addressed from its title, summary, locale, design fingerprint and renderer version, never from the repository's commit. base.html names the card of the page or of its section; share-check (I4869) already refuses a card whose type or size is not the asset's. A gallery of every card and the parsed heads beside local LinkedIn, Facebook, X and search compositions, labelled as local simulations, is kept as a CI artifact."
+why: "Owner answer of 2026-11-29 (recorded verbatim in I4869): 'Tiered (Recommended)'. gh-pages holds 850.5 MB of GitHub Pages' 1 GB limit, so a card for each of the 2,724 indexable pages does not fit; about 200 landing pages in two languages do (~15 MB)."
+current_state: "Every page names /images/social-card.png, copied from share/design/brand/social-card.png, whose text lines are typed into share/design/brand/social-card.svg."
+desired_state: "Shared links show a card naming the page or its section in the page's language; an unrelated commit changes no card's bytes or URL; a long Czech title wraps inside the safe area or the build refuses it."
+scope:
+  - "scripts/lib/share-cards.mjs"
+  - "scripts/site-build"
+  - "site/templates/base.html"
+  - "share/design/brand"
+  - "site/data/nav.toml"
+non_scope:
+  - "Cards for pages below the receipt sections (plan, registry, sessions), which keep their section's"
+depends_on:
+  - "I4869"
+acceptance_criteria:
+  - "Two builds of one tree write byte-identical cards"
+  - "A card's text overflowing its box, a missing glyph or an unloaded font fails the build"
+  - "Added cards stay under 20 MB in total and each under 300 kB"
+validation:
+  - "node --test scripts/lib/share-cards.test.mjs"
+  - "scripts/site-build && scripts/site-check"
+evidence_required:
+  - "cards_are_deterministic_and_tiered"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+created_at: 2026-11-29
+updated_at: 2026-11-29

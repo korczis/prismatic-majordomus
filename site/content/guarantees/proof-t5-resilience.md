@@ -1,7 +1,7 @@
 +++
 title = "A proof test will inject worker, connection and conflict faults into work in progress and record whether the work resumes to an accepted finish with no commit lost and no completion duplicated"
 description = "**Planned.** Test t5-resilience of the proof plan will inject faults into work in progress: a worker killed mid-task, a connection cut while a claim or handover is in flight, and two workers taking the same work. It records whether the work resumes to an accepted finish with no commit lost and no completion duplicated."
-weight = 103
+weight = 104
 [extra]
 claim_id = "proof-t5-resilience"
 status = "planned"

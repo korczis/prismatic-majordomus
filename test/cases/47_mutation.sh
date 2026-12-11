@@ -25,6 +25,7 @@ for p in $("$ROOT/scripts/generate-site-data" --inputs | grep -v '^\.ai/'); do
   mkdir -p "$T/tool/$(dirname "$p")"; cp "$ROOT/$p" "$T/tool/$p"
 done
 rm -rf "$T/tool/site/public"
+export MJ_SITE_DATA_PARTIAL_TREE=1   # a partial copy: its documents link to files it does not carry
 cd "$T/tool" || exit 1
 git init -q .; git config user.email t@example.com; git config user.name t; git commit -q --allow-empty -m init
 MJ="$T/tool/bin/majordomus"

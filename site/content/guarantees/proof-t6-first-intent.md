@@ -1,7 +1,7 @@
 +++
 title = "A proof test will record whether a developer who has not contributed to Majordomus reaches a first verified intent in a repository of their own with only the public site"
 description = "**Planned.** Test t6-first-intent of the proof plan will record whether a developer who has not contributed to Majordomus reaches a first verified intent in a repository of their own, using only the public site."
-weight = 104
+weight = 105
 [extra]
 claim_id = "proof-t6-first-intent"
 status = "planned"

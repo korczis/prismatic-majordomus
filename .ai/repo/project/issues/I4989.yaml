@@ -1,0 +1,28 @@
+id: I4989
+milestone: memory-and-context-intelligence
+title: "A second, separately versioned suite measures superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers and injected instructions in four arms"
+slug: adversarial-memory-is-measured
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Write and version a suite apart from the published benchmarks that measures superseded facts, contradictory sources, success claimed without evidence, stale verdicts, resumed sessions, conflicting peers and injected instructions, comparing the same model standalone, with conventional memory, with Majordomus, and with Majordomus and the mesh; its cases and scoring are registered before its first run."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The intent's statement of 2026-12-02 requires this suite and no issue carried it."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - ".ai/repo/project/issues/I4989.yaml"
+acceptance_criteria:
+  - "The suite and its scoring are registered before its first run"
+  - "All four arms run on every case"
+  - "Each arm's result is published, losses included"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "adversarial_suite_recorded"
+depends_on:
+  - "I4977"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#adversarial-memory-is-measured"
+created_at: 2026-12-03
+updated_at: 2026-12-03

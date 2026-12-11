@@ -26,4 +26,12 @@ evidence_required:
 serves:
   - "a-build-reuses-what-the-mesh-already-built#reuse-is-measured-on-real-nodes"
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-11-28T14:54:50Z
+evidence:
+  - covers: "build_dir_reuse_measured"
+    type: manual
+    command: "grep -n -A8 'The cargo build directory is a kind' .ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md"
+    result: "measured and recorded by 2656a9905dd (on master): ADR 0157 decision 12, 'The cargo build directory is a kind, because a second node was measured reusing it': on 2026-10-22 commit 2034d4a3f0b built cold on node A in 566 s (142 units), its build directory archived without incremental state (2.9 GB) and restored on node B, which had its own checkout and its own registry; B found all 142 units Fresh and compiled none; reuse holds when toolchain, CARGO_HOME and tree path match; the decision was taken from it (the build directory is a kind)"
+    artifact: ".ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:54:50Z

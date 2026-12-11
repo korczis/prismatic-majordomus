@@ -211,15 +211,24 @@ if [ -z "$FROM" ]; then
   # --output-path. What reached the job log was cargo's stderr line naming a binary, `to rerun
   # pass --test bench`, and never the test or its panic, so an intermittent failure could not
   # be told from a real one. stdout is kept in a file. A green run prints none of it: the
-  # thousands of `ok` lines an --all-targets run writes would bury the job's own report. A red
+  # thousands of `ok` lines the suite writes would bury the job's own report. A red
   # run prints the harness's failure sections (see coverage_failures below).
   COV_OUT="$(mktemp "${TMPDIR:-/tmp}/mj-cov-out.XXXXXX")"
   # Instrumented binaries run several times slower, and the suite's networked tests are
   # bounded by the wall clock: a bound that is generous uninstrumented expires here, and the
   # run then reports a coverage failure for what is really a stopwatch. The tests read this
   # and stretch their own bounds rather than every bound being written for the slowest case.
+  #
+  # --lib --tests, never --all-targets (I4866): the library's unit tests and every target that
+  # is a test (the binaries' and tests/*.rs), and not the benchmarks. --all-targets also ran
+  # benches/*.rs once each, instrumented, after every suite had finished; the hosted runner was
+  # shut down there ("The runner has received a shutdown signal", run 46375838255, with 85G
+  # free on /), and three earlier runs lost it at the same point. A benchmark drives library
+  # calls the tests already make, and benches/ is test code this script drops whole, so the
+  # measurement loses nothing; that the benchmarks still build is scripts/rust-check's
+  # `cargo bench --no-run`. Case 132 holds the argv to this.
   ( cd "$CRATE" && RUSTFLAGS='' MAJORDOMUS_TEST_PATIENCE="${MAJORDOMUS_TEST_PATIENCE:-4}" \
-      cargo llvm-cov --all-targets --no-fail-fast --json --output-path "$FROM" ) > "$COV_OUT" || cov_status=$?
+      cargo llvm-cov --lib --tests --no-fail-fast --json --output-path "$FROM" ) > "$COV_OUT" || cov_status=$?
   if [ "$cov_status" != 0 ]; then
     # Two things the harness leaves on stdout name a failure, and both are printed, capped
     # together at 400 lines (counted in awk rather than by `| head`, which under pipefail would

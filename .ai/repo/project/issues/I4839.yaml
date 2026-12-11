@@ -1,0 +1,39 @@
+id: I4839
+title: "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release"
+milestone: a-version-follows-the-work
+slug: the-release-lifecycle-is-one-state-machine
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "A release::lifecycle module and a read-only release.lifecycle capability: states allocated, tagged with the pipeline phases read from .ai/repo/ci/release.yaml as data, published, record_proposed, recorded, deployed, verified, superseded, and the faults interrupted, not_deployed and forge_starved; each transition names its actor and next command; release.currency, the brief, doctor and the Cockpit read it."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Slice D (adr:127). Under landing, allocations outrun tags, and the existing readings (release/currency.rs, I4332, I4419) each answer a slice of the same lifecycle."
+current_state: "Measured at origin/master 54fcf798031: currency knows current/owed/overdue (release/currency.rs:79-111); no type names a release's stage."
+desired_state: "One answer says where the newest allocated version and the newest release stand, why, and who acts next; an unobserved forge yields no fault."
+scope:
+  - "apps/majordomus-cli/src/release/lifecycle.rs"
+  - "apps/majordomus-cli/src/release/mod.rs"
+  - "apps/majordomus-cli/src/release/currency.rs"
+  - "apps/majordomus-cli/src/deploy/observed.rs"
+  - "apps/majordomus-cli/src/capability/builtin/release.rs"
+  - "apps/majordomus-cli/src/commands/release.rs"
+  - "apps/majordomus-cli/src/capability/builtin/brief.rs"
+  - "lib/doctor.sh"
+  - "docs/RELEASE.md"
+  - ".ai/repo/project/issues/I4839.yaml"
+non_scope:
+  - "Replacing release.yml or cutting releases"
+serves:
+  - "a-version-follows-every-session#measured"
+acceptance_criteria:
+  - "A new case walks a fixture through every state and both faults, and fails before the change"
+  - "release.currency's stance is derived from the lifecycle"
+validation:
+  - "bash test/run.sh 3470_the_release_follows_the_work"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4332
+  - I4419
+  - I4838
+created_at: 2026-11-29

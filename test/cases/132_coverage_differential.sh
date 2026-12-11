@@ -131,6 +131,7 @@ cat > "$STUB/cargo" <<'SH'
 # to the --output-path it was given, which it records
 [ "$1" = llvm-cov ] || exit 0
 [ "$2" = --version ] && { echo "cargo-llvm-cov stand-in"; exit 0; }
+printf '%s\n' "$*" >> "$STUB_ARGV"
 out=""; while [ $# -gt 0 ]; do [ "$1" = --output-path ] && out="$2"; shift; done
 printf '%s\n' "$out" >> "$STUB_LOG"
 cp "$STUB_EXPORT" "$out"
@@ -139,14 +140,38 @@ chmod +x "$STUB/cargo"
 for run in 1 2; do
   rc=0
   # the stand-in shadows cargo only; TMPDIR keeps the exports inside this case
-  ( cd "$W" && env PATH="$STUB:$PATH" TMPDIR="$T/tmp" STUB_LOG="$LOG" STUB_EXPORT="$FX" \
-      scripts/rust-coverage --report ) > "$T/cov-$run.out" 2>&1 || rc=$?
+  ( cd "$W" && env PATH="$STUB:$PATH" TMPDIR="$T/tmp" STUB_LOG="$LOG" STUB_ARGV="$T/argv.log" \
+      STUB_EXPORT="$FX" scripts/rust-coverage --report ) > "$T/cov-$run.out" 2>&1 || rc=$?
   [ "$rc" = 0 ] || { tail -5 "$T/cov-$run.out"; echo "    measurement $run exited $rc"; exit 1; }
 done
 [ "$(wc -l < "$LOG" | tr -d ' ')" = 2 ] || { cat "$LOG"; echo "    cargo llvm-cov was not asked twice"; exit 1; }
 grep -q 'XXX' "$LOG" && { cat "$LOG"; echo "    the export was written to a literal template name"; exit 1; }
 [ "$(sort -u "$LOG" | wc -l | tr -d ' ')" = 2 ] \
   || { cat "$LOG"; echo "    two measurements wrote to one export file"; exit 1; }
+
+# ------------------------------- 8b. the instrumented run measures the library and the tests
+#
+# I4866: `cargo llvm-cov --all-targets` also ran benches/*.rs, instrumented, after every suite
+# had finished, and the hosted runner was shut down there (run 46375838255, 85G free on /).
+# The benchmarks drive calls the tests already make and benches/ is dropped from the
+# measurement whole, so the run asks for --lib --tests and no benchmark target at all.
+# The argv the stand-in was handed is the subject, read once per measurement above.
+[ "$(wc -l < "$T/argv.log" | tr -d ' ')" = 2 ] \
+  || { cat "$T/argv.log"; echo "    the stand-in recorded no argv for the two measurements"; exit 1; }
+while IFS= read -r argv; do
+  case " $argv " in
+    *" --lib "*) ;;
+    *) echo "    the instrumented run does not measure the library: $argv"; exit 1 ;;
+  esac
+  case " $argv " in
+    *" --tests "*) ;;
+    *) echo "    the instrumented run does not measure the tests: $argv"; exit 1 ;;
+  esac
+  case " $argv " in
+    *" --all-targets "*|*" --benches "*|*" --bench "*)
+      echo "    the instrumented run measures the benches again: $argv"; exit 1 ;;
+  esac
+done < "$T/argv.log"
 
 # ------------------------------- 7. a unit-test module in a file of its own is test code
 #

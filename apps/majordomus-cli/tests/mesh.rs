@@ -306,6 +306,7 @@ fn two_runtimes_discover_each_other_through_the_rendezvous_handshake() {
             ..Default::default()
         },
         cooperation: Default::default(),
+        self_update: Default::default(),
     };
     let a_id = NodeIdentity::load_or_create(&dir.path().join("a.json")).unwrap();
     let b_id = NodeIdentity::load_or_create(&dir.path().join("b.json")).unwrap();
@@ -598,6 +599,7 @@ fn a_registration_learns_only_the_trusted_nodes_of_its_own_repository() {
         },
         trust: Default::default(),
         cooperation: Default::default(),
+        self_update: Default::default(),
     };
     // the hub lists its own key beside the trusted nodes': a machine its trust list does not
     // name keeps its mesh closed and admits nobody. The two callers are trusted too; what an
@@ -1035,6 +1037,7 @@ fn enrolment_lists_this_machines_key_once_and_opens_the_mesh_here() {
             .current_dir(f.root())
             .env("XDG_STATE_HOME", &state)
             .env("MAJORDOMUS_SHARE", common::dist_share())
+            .env_remove(majordomus_cli::cli::HTTP_HOST_ENV)
             .output()
             .unwrap();
         (
@@ -1089,6 +1092,65 @@ fn enrolment_lists_this_machines_key_once_and_opens_the_mesh_here() {
     // and the machine is listed: the trust check passes
     let (_, doctor) = mj(&["mesh", "doctor", "--format", "json"]);
     assert_eq!(trust(&doctor)["ok"], json!(true), "{doctor}");
+
+    // the server this machine would start leaves loopback only once the trunk lists its key,
+    // in a declaration that is on and that parses (`mesh::enrolled_here`, ADR 0234)
+    let desired_host = || {
+        let (_, out) = mj(&["serve", "status", "--format", "json"]);
+        serde_json::from_str::<Value>(&out).unwrap()["desired"]["host"].clone()
+    };
+    assert_eq!(
+        desired_host(),
+        json!("127.0.0.1"),
+        "only the working tree lists it"
+    );
+    f.commit("enrol this machine");
+    assert_eq!(desired_host(), json!("0.0.0.0"), "the trunk lists it");
+    assert!(written.contains("\nenabled: true\n"), "{written}");
+    f.write(
+        ".ai/repo/mesh/mesh.yaml",
+        &written.replace("\nenabled: true\n", "\nenabled: false\n"),
+    );
+    f.commit("the mesh is off");
+    assert_eq!(
+        desired_host(),
+        json!("127.0.0.1"),
+        "a disabled mesh enrols nobody"
+    );
+    f.write(
+        ".ai/repo/mesh/mesh.yaml",
+        "schema: mesh/v0\nkind: mesh-declaration\nid: majordomus\n",
+    );
+    f.commit("a trunk copy that does not parse");
+    f.write(".ai/repo/mesh/mesh.yaml", &written);
+    assert_eq!(
+        desired_host(),
+        json!("127.0.0.1"),
+        "a trunk copy that does not parse enrols nobody"
+    );
+
+    // enrolled on the trunk again, the key listed is only this machine's while its identity
+    // file is there and loads: none is created here, and a malformed one is never replaced
+    f.commit("enrol this machine again");
+    assert_eq!(desired_host(), json!("0.0.0.0"), "the trunk lists it again");
+    let identity = state.join("majordomus").join("node.json");
+    let kept = std::fs::read_to_string(&identity).unwrap();
+    std::fs::remove_file(&identity).unwrap();
+    assert_eq!(desired_host(), json!("127.0.0.1"), "no identity file");
+    assert!(!identity.exists(), "asking creates no identity");
+    std::fs::write(&identity, "not an identity\n").unwrap();
+    assert_eq!(
+        desired_host(),
+        json!("127.0.0.1"),
+        "an identity that does not load"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&identity).unwrap(),
+        "not an identity\n",
+        "a malformed identity is never replaced"
+    );
+    std::fs::write(&identity, kept).unwrap();
+    assert_eq!(desired_host(), json!("0.0.0.0"), "the identity back");
 }
 
 /// `mesh enrol` in `f` under `env` (a `None` removes the variable): the exit code, stdout

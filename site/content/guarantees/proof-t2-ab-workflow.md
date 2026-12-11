@@ -1,7 +1,7 @@
 +++
 title = "A proof test will compare the accepted results of the same agents with and without Majordomus over a corpus of tasks registered before its first run"
 description = "**Planned.** Test t2-ab-workflow of the proof plan will compare the accepted results of the same agents, with and without Majordomus. It runs over a corpus of tasks that is registered and stratified before its first run."
-weight = 100
+weight = 101
 [extra]
 claim_id = "proof-t2-ab-workflow"
 status = "planned"

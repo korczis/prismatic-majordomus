@@ -34,10 +34,14 @@
 {%- set indexing = nav_declaration.indexing -%}
 {%- set path_parts = (current_path or "/") | split(pat="/") -%}
 {%- set unlisted = path_parts | length >= 4 and path_parts[1] in indexing.unlisted -%}
-{% if unlisted or (page is defined and page.extra.noindex is defined and page.extra.noindex) %}<meta name="robots" content="noindex">{% endif %}
+{% block robots %}{% if unlisted or (page is defined and page.extra.noindex is defined and page.extra.noindex) %}<meta name="robots" content="noindex">{% endif %}{% endblock robots %}
 <title>{% block title %}{{ project.name }} — {{ project.tagline | trim_end(pat=".") }}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{{ project.tagline }}{% endblock description %}">
-<link rel="canonical" href="{{ page_url }}">
+{#- The page's identity: its canonical and the og:url that must equal it. A page that is not
+    content (the 404) overrides the block with nothing, so it names no page as its original.
+    Rule project.every-page-carries-its-share-contract; scripts/lib/share-check.mjs holds the
+    built tree to it. -#}
+{% block identity %}<link rel="canonical" href="{{ page_url }}">{% endblock identity %}
 {#- A page that names a counterpart in another language links to it both ways round: itself
     under its own language, and the counterpart under that one. Emitted through get_url, which
     scripts/site-basepath-check requires of every route a template writes, and resolved as an
@@ -56,14 +60,30 @@
 <link rel="alternate" hreflang="{{ page_lang }}" href="{{ page_url }}">
 <link rel="alternate" hreflang="{{ page.extra.alternate_lang }}" href="{{ get_url(path=page.extra.alternate, trailing_slash=true) }}">
 {%- endif %}
+{#- How the page reads when it is shared (rule project.every-page-carries-its-share-contract).
+    The locale is the page's language through the map site/i18n/languages.json declares beside
+    the languages; the image's type and size are read from the served asset, never typed; its
+    alt says what the card shows. The i18n pass (scripts/lib/site-i18n.mjs) then gives every
+    page, source and copy, its og:locale:alternate from the alternates it writes, and its
+    twitter:title and twitter:description from the og:title and og:description it finished:
+    a block's text cannot be emitted twice here, and the copies are translated after this. -#}
+{%- set share_languages = load_data(path="i18n/languages.json") -%}
+{%- set share_image = "images/social-card.png" -%}
+{%- set share_image_meta = get_image_metadata(path=share_image) -%}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ project.name }}">
-<meta property="og:title" content="{% block ogtitle %}{{ project.name }}{% endblock ogtitle %}">
+<meta property="og:locale" content="{{ share_languages.locales[page_lang] }}">
+<meta property="og:title" content="{% block ogtitle %}{{ project.name }} — {{ project.tagline | trim_end(pat=".") }}{% endblock ogtitle %}">
 <meta property="og:description" content="{% block ogdescription %}{{ project.tagline }}{% endblock ogdescription %}">
-<meta property="og:url" content="{{ page_url }}">
-<meta property="og:image" content="{{ get_url(path="images/social-card.png") }}">
+{% block ogurl %}<meta property="og:url" content="{{ page_url }}">{% endblock ogurl %}
+<meta property="og:image" content="{{ get_url(path=share_image) }}">
+<meta property="og:image:type" content="{{ share_image_meta.mime }}">
+<meta property="og:image:width" content="{{ share_image_meta.width }}">
+<meta property="og:image:height" content="{{ share_image_meta.height }}">
+<meta property="og:image:alt" content="{{ project.name }} — {{ project.tagline }}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{{ get_url(path="images/social-card.png") }}">
+<meta name="twitter:image" content="{{ get_url(path=share_image) }}">
+<meta name="twitter:image:alt" content="{{ project.name }} — {{ project.tagline }}">
 <link rel="icon" href="{{ get_url(path="images/logo-mark.svg") }}" type="image/svg+xml">
 {% block stylesheet %}<link rel="stylesheet" href="{{ get_url(path="app.css", cachebust=true) }}">{% endblock stylesheet %}
 <link rel="stylesheet" href="{{ get_url(path="giallo-light.css") }}">

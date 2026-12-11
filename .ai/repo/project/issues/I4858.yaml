@@ -1,0 +1,29 @@
+id: I4858
+milestone: public-proof
+title: "The README v2 branch (the README opens on the contract it enforces) lands or is retired"
+slug: the-readme-v2-branch-lands-or-retires
+priority: p3
+profile: implementation
+parallel_safe: true
+objective: "Each stranded branch below reaches one honest end. Either (a) it lands: a pull request from a branch based on current master carries the work, its records land with it, and CI judges it; or (b) it is retired: the work is shown delivered by a named master commit, or shown obsolete with a reason, the head is preserved at a refs/rescue/ ref on origin before anything moves, and each record it carries lands on master as cancelled or done with that reason."
+why: "Found by the .ai-unfinished lane of the landing seat on 2026-11-29 (owner order \"dotahuj .ai/ nedokoncene\"): the handover record(s) 20261103T024319Z name this work as their next action. The commits reach no merged pull request, no open pull request carries them, and the branch carries no issue record. The sessions that wrote them are gone, so nothing in the plan says the work exists. The next action they wrote was: When #2909 merges, open the README v2 pull request after merging master into docs/the-readme-opens-on-the-contract-it-enforces."
+current_state: "Measured at origin/master 54fcf798031 on 2026-11-29. Stranded work: docs/the-readme-opens-on-the-contract-it-enforces (head 9bbe3547751, 490 commits behind origin/master 54fcf798031). No open pull request names these branches or ids (gh pr list), and none of their commits is on master."
+desired_state: "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept."
+scope:
+  - ".ai/repo/project/issues/I4858.yaml"
+  - "README.md"
+non_scope:
+  - "Deleting any branch, worktree or rescue ref"
+  - "Force-pushing any head"
+  - "Work an open pull request, a train or a board claim already carries"
+depends_on: []
+acceptance_criteria:
+  - "docs/the-readme-opens-on-the-contract-it-enforces: either an open or merged pull request carries its work from current master, or a refs/rescue/ ref on origin holds its head and the reason it is retired is written in this issue's evidence"
+  - "No branch is deleted and no head is force-pushed"
+validation:
+  - "bin/majordomus plan validate"
+  - "gh pr list --state all --search \"I4858\""
+evidence_required:
+  - "the_readme_v2_branch_lands_or_retires"
+serves: []
+created_at: 2026-11-29

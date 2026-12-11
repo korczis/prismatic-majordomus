@@ -1,0 +1,49 @@
+id: I4880
+milestone: the-ui-implements-through-the-mesh
+title: "The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once"
+slug: a-work-page-offers-implement
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#a-work-page-offers-implement"
+objective: "Add to the issue inspector (/ui/prs?issue=<id>, ui/prs.rs), the milestone inspector (/ui/roadmap?milestone=<id>, ui/milestone.rs) and the intent inspector (/ui/roadmap?intent=<id>, ui/intent.rs) the record's details, what its work has reached as plan.flight derives it (pull request, train, landing, release, with I4332's release currency and I2709's carrier of a red trunk where they exist) and one Implement action, adapted from a Flowbite Pro block on the --mj-* tokens (ADR 0230, no Pro source verbatim). On an issue the action starts devtask.implement; on a milestone or an intent it starts devtask.implement for each issue the waves admit now, each its own execution. The server issues the confirmation: a first request answers a preview naming the issues, the effect and a confirmation bound to the issue and its idempotency key, and only a request carrying it starts. Starts and confirmations are admitted only from loopback under the server's own origin (ADR 0126: no signed remote start of a repository_mutation). Build this as the shared start path I3225 adopts, not beside it. Over HTTP with no worker, devtask.implement records a queued execution that says why instead of creating nothing, so one execution id exists to be answered; case 4003 and case 4005 are brought to that contract."
+why: "The owner's order of 2026-11-30 asks to open an issue or a milestone on /ui, see its details and click Implement. Today every /ui screen but /ui/idd is read-only (ui/mod.rs:352-357), /ui/idd offers only plan.transition (cockpit/plan.rs:717-808), the confirmation of a write is a browser dialog only (share/cockpit/moves.js:43), and devtask.implement over HTTP creates nothing (capability/builtin/devtask.rs:774-791; case 4003:128-136)."
+current_state: "Verified on ce920ad21fc: the inspectors render details without an action; POST /api/v1/devtask/implement exists and answers pending; executions.start takes an idempotency key (I4000, DONE); I4878 (pull request 3248, records only) plans the race between ExecutionStore::keyed and create_once."
+desired_state: "Each inspector shows the details, the delivery chain and one Implement action; the server confirms it, refuses it from another machine or origin, and answers one execution however often it is clicked; with no worker yet the execution is queued and says why."
+scope:
+  - "apps/majordomus-cli/src/ui/prs.rs"
+  - "apps/majordomus-cli/src/ui/milestone.rs"
+  - "apps/majordomus-cli/src/ui/intent.rs"
+  - "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+  - "share/ui"
+  - "share/cockpit/moves.js"
+  - "apps/majordomus-cli/tests/ui_implement_action.rs"
+  - "test/cases/4003_devtask_implement_claims_creates_and_starts_once.sh"
+  - "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh"
+  - ".ai/repo/project/issues/I4880.yaml"
+non_scope:
+  - "/ui/idd's move panel, which the idd-reads-at-a-glance lane owns"
+  - "Placing the run and starting a worker (I4881)"
+  - "Deriving the action for every kind from the registry (I4886)"
+  - "Any start from another computer"
+depends_on:
+  - "I4000"
+acceptance_criteria:
+  - "Each of the three inspectors shows the record's details, its delivery chain and one Implement action whose markup follows the adapted Flowbite Pro block and reads only --mj-* tokens"
+  - "A start without the server's confirmation is refused with the reason, and a confirmation for another issue or key is refused"
+  - "A request from another origin or from a non-loopback caller is refused with the router's reason and starts nothing"
+  - "With no worker attached, a confirmed start records one queued execution that says why; two concurrent confirmed starts (a double click, two tabs) answer that one execution id; I4878 joins depends_on once it is on master and its race test passes"
+  - "A milestone's or an intent's Implement starts exactly the issues its waves admit now, each once, and names each one it left and why"
+  - "Every new line of Rust and browser JavaScript is run by a test, and the step this issue adds to I4888's walk passes"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test ui_implement_action"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::devtask"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
+  - "scripts/ui audit"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/ui_implement_action.rs"
+  - "case_4003_devtask_implement_claims_creates_and_starts_once"
+created_at: 2026-11-30
+updated_at: 2026-11-30

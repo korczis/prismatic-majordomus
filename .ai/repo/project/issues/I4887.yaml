@@ -1,0 +1,33 @@
+id: I4887
+milestone: the-ui-implements-through-the-mesh
+title: "A project rule and a CI gate refuse an implementable kind without its derived action or live panel, a run screen that only polls, and an implementation started outside devtask.implement"
+slug: the-order-is-enforced
+priority: p1
+profile: implementation
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-order-is-enforced"
+objective: "Write a project rule under .ai/repo/rules/project/ stating the contract of the intent any-work-is-implemented-from-the-ui-through-the-mesh, and a check it proves: a case wired into the CI model (.ai/repo/ci/gates.yaml) that refuses a tree where a kind some capability implements has a /ui or /cockpit page without its derived action or live panel, where a screen that follows a run has no /events subscription, or where code starts an implementation by any path but devtask.implement. Prove the check against a build it must refuse (a planted mutant per refusal)."
+why: "The owner's refinement asks that it be enforced; an order kept only in prose decays (rule project.rule-is-a-doctrine)."
+current_state: "Verified on ce920ad21fc: no rule or gate covers UI-started implementation; rule project.every-link-and-control-is-tested covers controls generically."
+desired_state: "A change that removes an action, makes a run screen poll or adds a second start path fails CI with the rule named."
+scope:
+  - ".ai/repo/rules/project"
+  - ".ai/repo/ci/gates.yaml"
+  - "scripts/ci"
+  - ".ai/repo/project/issues/I4887.yaml"
+non_scope:
+  - "Rules for surfaces outside this intent"
+depends_on:
+  - "I4886"
+acceptance_criteria:
+  - "The rule names the case that proves it and majordomus-cli rules report reads it as proved"
+  - "Each of the three refusals fails CI against its planted mutant and passes on the clean tree"
+  - "The case number is allocated with plan.allocate, announced before it is written, and added to this record's scope"
+validation:
+  - "majordomus-cli rules report"
+  - "majordomus plan validate"
+evidence_required:
+  - "a case under test/cases proving each refusal against a planted mutant"
+created_at: 2026-11-30
+updated_at: 2026-11-30

@@ -1,7 +1,7 @@
 +++
 title = "A proof test will record whether a coding agent adopts Majordomus in a repository not built around it, from the published installer to an accepted finish, and what the adoption costs that repository"
 description = "**Planned.** Test t1-external-onboarding of the proof plan will record whether a coding agent adopts Majordomus in a repository that was not built around it. It follows the adoption from the published installer to an accepted finish and records what the adoption costs that repository."
-weight = 99
+weight = 100
 [extra]
 claim_id = "proof-t1-external-onboarding"
 status = "planned"
