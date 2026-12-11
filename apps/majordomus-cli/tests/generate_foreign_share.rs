@@ -19,7 +19,14 @@ fn generate_refuses_the_share_of_a_sibling_worktree_and_writes_nothing() {
         .expect("cp runs");
     assert!(copied.success());
     let linked = root.with_file_name("repo-wt");
-    f.git(&["worktree", "add", "-q", "-b", "feature/x", linked.to_str().unwrap()]);
+    f.git(&[
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/x",
+        linked.to_str().unwrap(),
+    ]);
     let linked = linked.canonicalize().unwrap();
 
     let out = majordomus()
