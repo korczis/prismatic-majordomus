@@ -21,6 +21,9 @@
 #   7  the deployment's state unreadable: waited to the bound and refused, saying it could not read
 #   8  a commit that is not on the trunk (a pull request's merge commit): no wait
 #   9  the workflow passes its own commit and gives the job room for the wait
+#  10  GitHub's own build of the gh-pages head that names the commit is built while production
+#      still serves the previous commit: waited for, then ok (I5146); a built head that names
+#      an older commit is still refused at once
 . "$ROOT/test/lib.sh"
 GATE="$ROOT/scripts/ci/pages-check"
 [ -x "$GATE" ] || { echo "    scripts/ci/pages-check is missing or not executable"; exit 1; }
@@ -135,6 +138,36 @@ rm -f "$FX/down"
 nothing_in_flight; served "$OLD"
 expect_exit 0 check "$BRANCHED" || { echo "    a commit that is not on master waited for a deployment"; exit 1; }
 expect_grep "is not on master, so no deployment of it is owed" || exit 1
+
+# ---------------------------------------------------------------- 10. built, not yet served
+# Master's validate attempt 4 on df45c52, 2026-12-10 (I5146): GitHub's build of the gh-pages head
+# that named the commit reached "built" 65 s into the wait, while production still served the
+# previous commit, and the check called the deploy not coming. A built build of the head that
+# names the commit is in flight until production serves it.
+nothing_in_flight
+g checkout -q gh-pages
+printf 'old deploy\n' > "$R/deployed.txt"; g add -A; g commit -qm "deploy: site from $(s12 "$OLD") (registry 0000), 1 routes"
+DEPLOY_OLD="$(g rev-parse HEAD)"
+printf 'new deploy\n' > "$R/deployed.txt"; g commit -qam "deploy: site from $(s12 "$SHA") (registry 0000), 1 routes"
+DEPLOY="$(g rev-parse HEAD)"
+g checkout -q master
+g fetch -q origin 'refs/heads/*:refs/remotes/origin/*'
+built_stub() { # <gh-pages commit GitHub's build is of>
+  cat > "$R/scripts/pages" <<STUB
+#!/bin/sh
+case "\$1" in paths) echo "site/**" ;; built) printf 'built\t%s\t\t2026-12-10T06:54:19Z\n' "$1" ;; *) exit 12 ;; esac
+STUB
+  chmod +x "$R/scripts/pages"
+}
+built_stub "$DEPLOY"; served "$OLD" "$OLD" "$OLD" "$SHA"
+expect_exit 0 check "$SHA" || { echo "    a finished build that production did not serve yet was called a deploy that is not coming"; exit 1; }
+expect_grep "^wait  production serves $(s12 "$OLD"); waiting for $(s12 "$SHA") — GitHub's own Pages build of $(s12 "$DEPLOY") \(built, not yet served\)" \
+  || { echo "    the wait line does not name the finished build it waits on"; exit 1; }
+expect_grep "^ok    production serves $(s12 "$SHA")" || { echo "    the arrival was not said"; exit 1; }
+built_stub "$DEPLOY_OLD"; served "$OLD"
+expect_exit 10 check "$SHA" 300 || { echo "    a finished build of a head that names an older commit held off the early refusal"; exit 1; }
+expect_grep "no deployment is in flight" || { echo "    the early refusal is not said"; exit 1; }
+printf '#!/bin/sh\ncase "$1" in paths) echo "site/**" ;; *) exit 12 ;; esac\n' > "$R/scripts/pages"
 
 # ---------------------------------------------------------------- 9. the workflow
 pages_job="$(awk '$0 == "  pages:" {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$V")"

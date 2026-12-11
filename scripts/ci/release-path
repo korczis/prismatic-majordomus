@@ -174,10 +174,15 @@ is_exempt() { # <pr>
   return 1
 }
 
+# 0 when the pull request carries the label afterwards, 1 when it could not be labelled: a run
+# that carries no label is one no label-keyed reader would re-request, so its caller does not
+# cancel it (I5145: four pull requests sat red on 2026-12-10 with nothing to rerun them).
 mark_and_tell() { # <pr> <run id> <holder phrase>
   local out
-  out="$(api -X POST "repos/$SLUG/issues/$1/labels" -f "labels[]=$LABEL" 2>&1)" \
-    || warn "pull request #$1 could not be labelled $LABEL, so nothing will re-request run $2: $(printf '%s' "$out" | head -n 1)"
+  if ! out="$(api -X POST "repos/$SLUG/issues/$1/labels" -f "labels[]=$LABEL" 2>&1)"; then
+    warn "pull request #$1 could not be labelled $LABEL, so run $2 is not cancelled: $(printf '%s' "$out" | head -n 1)"
+    return 1
+  fi
   out="$(api -X POST "repos/$SLUG/issues/$1/comments" \
     -f "body=Validate run $2 of this pull request yielded to the release path: $3. It runs again once the release path is clear (\`scripts/ci/release-path resume\`; the label \`$LABEL\` marks the wait). Model: .ai/repo/ci/release-path.yaml." 2>&1)" \
     || warn "pull request #$1 could not be told why run $2 yielded: $(printf '%s' "$out" | head -n 1)"
@@ -226,7 +231,10 @@ yield)
   summary "## Yielded to the release path"
   summary ""
   summary "This run gave its slots to $first. The pull request is labelled \`$LABEL\`; \`scripts/ci/release-path resume\` runs it again once the release path is clear."
-  mark_and_tell "$PR" "$SELF" "$first"
+  if ! mark_and_tell "$PR" "$SELF" "$first"; then
+    say "release-path: run $SELF proceeds: it yields only once its pull request carries $LABEL"
+    exit 0
+  fi
   out="$(api -X POST "repos/$SLUG/actions/runs/$SELF/cancel" 2>&1)" || {
     warn "run $SELF could not cancel itself ($(printf '%s' "$out" | head -n 1)); it proceeds"
     exit 0; }
@@ -263,7 +271,10 @@ preempt)
     elif [ "$ex" = 2 ]; then
       warn "validate run $id of #$pr: $LABELS_ERR; it is not known to be a train, so it yields as before"
     fi
-    mark_and_tell "$pr" "$id" "$first"
+    if ! mark_and_tell "$pr" "$id" "$first"; then
+      say "left   validate run $id of #$pr on $branch ($st): it could not be labelled $LABEL, so it is not cancelled"
+      continue
+    fi
     if out="$(api -X POST "repos/$SLUG/actions/runs/$id/cancel" 2>&1)"; then
       say "yield  validate run $id of #$pr on $branch ($st) is cancelled and labelled $LABEL"
       n=$((n + 1)); cancelled="$cancelled $id"
@@ -321,9 +332,28 @@ resume)
     exit 0
   fi
   prs="$(jq -r '.[] | select(.pull_request) | .number' <<<"$issues" 2>/dev/null || true)"
-  if [ -z "$prs" ]; then say "release-path: the release path is clear and no pull request waits for it"; exit 0; fi
   wf="$(basename "$W_VERDICT")"
-  for pr in $prs; do
+  # A run cancelled while its pull request carried no label waits for nobody (I5145): read the
+  # recent cancelled pull-request runs themselves, and take each open pull request whose head is
+  # still the cancelled run's, that is not a draft and not held. Which of them runs again is
+  # decided below exactly as for a labelled one: only when the newest run of its head is the
+  # cancelled one. A list that cannot be read adds nothing.
+  unlabelled=""
+  if cancelled_runs="$(api "repos/$SLUG/actions/workflows/$wf/runs?event=pull_request&status=cancelled&per_page=30" 2>/dev/null)"; then
+    while IFS="$US" read -r cpr csha; do
+      [ -n "$cpr" ] || continue
+      case " $prs $unlabelled " in *" $cpr "*) continue ;; esac
+      cpull="$(api "repos/$SLUG/pulls/$cpr" 2>/dev/null)" || continue
+      jq -e --arg sha "$csha" '.state == "open" and (.draft | not) and .head.sha == $sha
+        and ((.labels // []) | map(.name) | index("hold") | not)' <<<"$cpull" >/dev/null 2>&1 || continue
+      unlabelled="$unlabelled $cpr"
+    done <<<"$(jq -r '.workflow_runs[]? | select((.pull_requests // []) | length > 0)
+      | "\(.pull_requests[0].number)\u001f\(.head_sha)"' <<<"$cancelled_runs" 2>/dev/null || true)"
+  fi
+  if [ -z "$prs" ] && [ -z "$unlabelled" ]; then say "release-path: the release path is clear and no pull request waits for it"; exit 0; fi
+  for pr in $prs $unlabelled; do
+    labelled=1
+    case " $unlabelled " in *" $pr "*) labelled=0 ;; esac
     if ! pull="$(api "repos/$SLUG/pulls/$pr" 2>&1)"; then
       warn "pull request #$pr could not be read; it keeps $LABEL"
       continue
@@ -344,6 +374,7 @@ resume)
     else
       say "drop   #$pr: its newest validate run $rid is ${rst}${rcon:+ ($rcon)}; nothing to re-request"
     fi
+    [ "$labelled" = 1 ] || continue
     api -X DELETE "repos/$SLUG/issues/$pr/labels/$(enc "$LABEL")" >/dev/null 2>&1 \
       || warn "#$pr: the label $LABEL could not be removed"
   done

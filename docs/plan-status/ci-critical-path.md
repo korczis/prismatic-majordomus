@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 30/57 | 18 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 30/59 | 19 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -72,6 +72,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4976](https://majordomus.dev/plan/i4976/) | READY | 0 | — | 430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs |
 | [I5052](https://majordomus.dev/plan/i5052/) | READY | 0 | — | The Pages deploy asks for the runs that yielded to it when its own run ends |
 | [I5074](https://majordomus.dev/plan/i5074/) | READY | 0 | — | The shard matrices run where a repository variable says |
+| [I5145](https://majordomus.dev/plan/i5145/) | BLOCKED | 1 | I5052 | A pull request's run cancelled while it carries no ci:yielded label is re-requested too, so no green-able head sits red with nothing to resume it |
+| [I5146](https://majordomus.dev/plan/i5146/) | READY | 0 | — | pages-check keeps waiting while GitHub's finished build is not served yet, instead of calling the deploy not coming |
 
 ## Findings
 
@@ -285,6 +287,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I2115` | shares test/cases with I5146; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2714; they may not run concurrently |
@@ -506,6 +509,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I5146; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3940; they may not run concurrently |
@@ -591,3 +595,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/release.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I4569` | shares docs/CI.md with I5146; they may not run concurrently |
+| WARN | `scope_conflict` | `I5052` | shares test/cases/3027_the_release_path_goes_first.sh with I5146; they may not run concurrently |

@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "Remove the second queue from a publication: the job that built and checked the site hands it to GitHub Pages itself, and one publisher writes everything the site serves."
 why: "The owner, 2026-10-13: 'investigate what is slow ... solve it systemically, prevent it next time' and 'this must be analysed and solved through .ai/; it must not happen again'. Measured that day: a merge reached production 45 to 61 minutes later, and two landings of the evening were not served an hour after they merged."
-current_state: "Measured 2026-10-13: Pages is build_type legacy from the gh-pages branch, so after our push GitHub runs its own 'pages build and deployment' workflow of three jobs in the same runner pool. Run 38458452794: build ran 77 s, and its deploy job, 19 s of work, was created at 19:57:22Z and started at 20:44:25Z, 47 minutes later. The release workflow also writes to gh-pages (releases, the installer), so the branch has two writers."
+current_state: "Measured 2026-10-13: Pages is build_type legacy from the gh-pages branch, so after our push GitHub runs its own 'pages build and deployment' workflow of three jobs in the same runner pool. Run 38458452794: build ran 77 s, and its deploy job, 19 s of work, was created at 19:57:22Z and started at 20:44:25Z, 47 minutes later. The release workflow also writes to gh-pages (releases, the installer), so the branch has two writers. Measured again 2026-12-10: the deploy of df45c52 pushed gh-pages dbedd2f at 06:54Z. GitHub's pages-build-deployment run 48491142644 was still queued for a hosted runner at 08:35Z (101 minutes), while the Pages API answered \"building\" and both self-hosted lundra runners were idle. Master's validate pages job gives that wait 25 minutes, so master went red on it, and provider (the Gigalixir deploy) was skipped. A deploy from a terminal cannot help: it pushes gh-pages, which queues another such build."
 desired_state: "The deploy job uploads the built site as a Pages artifact and deploys it in the same run; nothing waits for a workflow this repository does not start. Whatever the release workflow publishes reaches the site through that one publisher. The time from a merge to /build.json naming its commit is measured on every run and its bound is declared in .ai/repo/ci/pages.yaml."
 scope:
   - ".github/workflows/pages.yml"
@@ -34,4 +34,4 @@ evidence_required:
   - "three_deployments_merge_to_served_seconds"
   - "publication_probes_after_the_switch"
 created_at: 2026-10-13
-updated_at: 2026-10-13
+updated_at: 2026-12-10

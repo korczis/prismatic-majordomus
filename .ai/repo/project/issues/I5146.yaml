@@ -1,0 +1,30 @@
+id: I5146
+milestone: ci-critical-path
+title: "pages-check keeps waiting while GitHub's finished build is not served yet, instead of calling the deploy not coming"
+slug: a-finished-pages-build-is-waited-for-until-served
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "In scripts/ci/pages-check, count GitHub's own Pages build as still in flight when it is built for the gh-pages head that names the commit being checked but production does not serve it yet. Keep waiting, within PAGES_CHECK_DEPLOY_WAIT, until production serves it or the wait ends. Refuse early only when nothing is queued, building or built for that commit."
+why: "Master's validate attempt 4 on df45c52 (run 48394929962), 2026-12-10. The pages job started at 08:51:32Z while production served 8ce096b and GitHub's build of gh-pages dbedd2f00729 (built from df45c52) was 'building'. At 65 s the build had just finished, but production still served 8ce096b. pages_in_flight counts only 'queued|building', so the check answered 'no deployment is in flight … the deploy of df45c5240d2c is not coming' and exited 10. Every later check in the same step passed against df45c52: build.json, the pages, rustdoc, the UI and cockpit snapshots, and 'GitHub's own Pages build of dbedd2f00729 is built'. majordomus.dev served df45c52 a minute later. That build had waited from 06:54Z for a hosted runner (I2660), and the job ran at the one moment the gap between 'built' and 'served' was open. Validate went red, and provider, the Gigalixir deploy, was skipped once more."
+current_state: "pages_in_flight (scripts/ci/pages-check, lines 169-182 at df45c52) prints an in-flight reason only for a queued or running pages run, or for GitHub's build in state queued or building. A build in state built whose commit is not yet served ends the wait at once."
+desired_state: "A built build of the gh-pages head that names FOR_SHA keeps the wait going until production serves FOR_SHA or PAGES_CHECK_DEPLOY_WAIT runs out. The early refusal stays for a deploy that truly is not coming: no run, no build, or a build of another head."
+scope:
+  - ".ai/repo/project/issues/I5146.yaml"
+  - "scripts/ci/pages-check"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
+  - "docs/CI.md"
+non_scope:
+  - "The hosted-runner wait itself (I2660)"
+depends_on: []
+acceptance_criteria:
+  - "A case serves an older commit while GitHub's build reports built for the gh-pages head that names the checked commit, then serves that commit after a delay shorter than the wait, and sees pages-check pass; the case fails with the change reverted"
+  - "A case with no pages run, no build and an older served commit still sees the early refusal"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "the cases above, each failing with the change reverted"
+serves: []
+created_at: 2026-12-10
+updated_at: 2026-12-10

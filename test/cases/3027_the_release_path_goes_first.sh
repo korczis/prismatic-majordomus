@@ -28,6 +28,10 @@
 #      exempt_label neither cancels itself nor is preempted, its members and every other pull
 #      request still are, and one whose labels cannot be read is not known to be a train and
 #      yields as before (the conservative reading: an unreadable label exempts nothing)
+#   9  a run cancelled while its pull request carried no label (I5145): resume re-requests the
+#      cancelled newest run of an open, unheld, non-draft head it was cancelled at, and nothing
+#      of a moved head, a held or a draft one; a label that cannot be applied leaves the run
+#      running, in yield and in preempt
 . "$ROOT/test/lib.sh"
 RP="$ROOT/scripts/ci/release-path"
 [ -x "$RP" ] || { echo "    scripts/ci/release-path is missing or not executable"; exit 1; }
@@ -44,6 +48,9 @@ printf '%s\n' "$*" >> "$GH_STUB_LOG"
 [ "$1" = api ] || { echo "stub gh: only api" >&2; exit 1; }
 shift
 case "$*" in
+  "-X POST repos/o/r/issues/"*"/labels -f"*)
+    [ ! -f "$GH_STUB_FX/label-post.down" ] || { echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; }
+    echo '{}' ;;
   "-X POST "*) echo '{}' ;;
   "-X DELETE "*) echo '[]' ;;
   *"/actions/runs?status="*)
@@ -59,6 +66,8 @@ case "$*" in
     id="${*##*/}"
     [ ! -f "$GH_STUB_FX/run-$id.down" ] || { echo "HTTP 502: run $id did not answer" >&2; exit 1; }
     if [ -f "$GH_STUB_FX/run-$id.json" ]; then cat "$GH_STUB_FX/run-$id.json"; else printf '{"id":%s,"status":"completed","conclusion":"cancelled"}' "$id"; fi ;;
+  *"/actions/workflows/validate.yml/runs?event=pull_request&status=cancelled"*)
+    if [ -f "$GH_STUB_FX/cancelled.json" ]; then cat "$GH_STUB_FX/cancelled.json"; else echo '{"workflow_runs":[]}'; fi ;;
   *"/actions/workflows/validate.yml/runs?"*)
     sha="${*#*head_sha=}"; sha="${sha%%&*}"; cat "$GH_STUB_FX/vruns-$sha.json" ;;
   *) echo "stub gh: no answer for: $*" >&2; exit 1 ;;
@@ -316,4 +325,37 @@ expect_grep 'validate run 206 of #10: the labels of pull request #10 could not b
   || { echo "    a run whose labels could not be read was not named"; exit 1; }
 expect_grep '2 pull-request validate run\(s\) yielded' || { echo "    preempt did not count the two that yielded"; exit 1; }
 
-echo "    the release run, the record's verdict and the release's deploy make the path busy and nothing else does; a pull request's run yields to them by labelling, telling and cancelling itself, a tag push preempts the branch runs and force-cancels one whose cancel did not land, master, dispatches, record branches and trains never yield, the yielded runs are re-requested once the path is clear, an unreadable forge decides nothing, and labels that cannot be read exempt nothing"
+# ---------------------------------------------------------------- 9. cancelled without its label
+# On 2026-12-10 #3578, #3579, #3581, #3584 and #3588 each had a validate run cancelled while the
+# pull request carried no ci:yielded label (I5145), and resume, which read the label alone, left
+# them red with nothing to rerun them.
+reset
+printf '{"workflow_runs":[%s,%s,%s,%s]}' \
+  '{"id":301,"head_sha":"ccc333","pull_requests":[{"number":11}]}' \
+  '{"id":302,"head_sha":"old444","pull_requests":[{"number":12}]}' \
+  '{"id":303,"head_sha":"hhh555","pull_requests":[{"number":13}]}' \
+  '{"id":304,"head_sha":"ddd666","pull_requests":[{"number":14}]}' > "$FX/cancelled.json"
+printf '{"state":"open","draft":false,"head":{"sha":"ccc333"},"labels":[]}' > "$FX/pull-11.json"
+printf '{"state":"open","draft":false,"head":{"sha":"new444"},"labels":[]}' > "$FX/pull-12.json"
+printf '{"state":"open","draft":false,"head":{"sha":"hhh555"},"labels":[{"name":"hold"}]}' > "$FX/pull-13.json"
+printf '{"state":"open","draft":true,"head":{"sha":"ddd666"},"labels":[]}' > "$FX/pull-14.json"
+printf '{"workflow_runs":[{"id":301,"status":"completed","conclusion":"cancelled","created_at":"2026-12-10T08:17:00Z"}]}' > "$FX/vruns-ccc333.json"
+expect_exit 0 rp resume --self 900 || exit 1
+[ "$(wrote '/rerun$')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/301/rerun$')" = 1 ] \
+  || { echo "    resume did not re-request exactly the unlabelled cancelled run 301:"; cat "$LOG"; exit 1; }
+[ "$(wrote '^api -X DELETE')" = 0 ] || { echo "    resume removed a label from a pull request that carried none:"; cat "$LOG"; exit 1; }
+expect_grep '^rerun  #11: validate run 301' || { echo "    the rerun of #11 was not said"; exit 1; }
+# a label that cannot be applied leaves the run running, in yield and in preempt
+reset; : > "$FX/label-post.down"
+runs in_progress "$(run 101 release.yml push v9.9.9 in_progress)" "$(run 900 validate.yml pull_request feature/x in_progress 5)"
+expect_exit 0 rp yield --event pull_request --pr 5 --branch feature/x --self 900 || exit 1
+[ "$(wrote '/cancel$')" = 0 ] || { echo "    a run whose pull request could not be labelled cancelled itself:"; cat "$LOG"; exit 1; }
+expect_grep 'run 900 proceeds: it yields only once its pull request carries ci:yielded' || { echo "    yield did not say the run proceeds"; exit 1; }
+reset; : > "$FX/label-post.down"
+runs in_progress "$(run 101 release.yml push v9.9.9 in_progress)" "$(run 201 validate.yml pull_request feature/a in_progress 7)"
+expect_exit 0 rp preempt --self 900 || exit 1
+[ "$(wrote '/cancel$')" = 0 ] || { echo "    preempt cancelled a run whose pull request could not be labelled:"; cat "$LOG"; exit 1; }
+expect_grep '^left   validate run 201 of #7 .*could not be labelled ci:yielded, so it is not cancelled' \
+  || { echo "    preempt did not name the run it left"; exit 1; }
+
+echo "    the release run, the record's verdict and the release's deploy make the path busy and nothing else does; a pull request's run yields to them by labelling, telling and cancelling itself, a tag push preempts the branch runs and force-cancels one whose cancel did not land, master, dispatches, record branches and trains never yield, the yielded runs are re-requested once the path is clear, an unreadable forge decides nothing, labels that cannot be read exempt nothing, a run cancelled without its label is re-requested too, and a run that cannot be labelled is not cancelled"
