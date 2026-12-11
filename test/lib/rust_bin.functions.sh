@@ -23,6 +23,11 @@
 mj_cargo_target_dir() { :; }
 mj_rust_bin() { :; }
 mj_rust_is_launcher() { :; }
+mj_rust_bin_depth_max() { :; }
+mj_rust_bin_depth() { :; }
+mj_rust_bin_handoff() { :; }
+mj_rust_bin_instead() { :; }
+mj_rust_bin_guard() { :; }
 mj_rust_stale() { :; }
 mj_rust_installed() { :; }
 MJ_RUST_CRATE_INPUTS=

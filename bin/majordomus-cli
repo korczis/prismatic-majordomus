@@ -65,4 +65,6 @@ prefix='majordomus-cli: '
 # release of another generation (ADR 0234, mj_rust_mesh_read); nothing else may
 bin="$(mj_rust_resolve "$root" "$prefix" "$@")" || exit 12
 [ -x "$bin" ] || { mj_rust_bin_missing "$root" "$bin" "$prefix"; exit 12; }
+# every pass to MAJORDOMUS_BIN is counted, so one that leads back here is refused (I4914)
+mj_rust_bin_handoff
 exec "$bin" "$@"

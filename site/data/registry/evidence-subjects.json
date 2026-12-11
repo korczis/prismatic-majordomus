@@ -13539,6 +13539,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -13625,6 +13631,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
           "category": "e2e"
         },
         {
@@ -19658,6 +19670,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -19702,6 +19720,12 @@
           "via": "negative",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
           "category": "e2e"
         }
       ],
