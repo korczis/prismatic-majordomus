@@ -37,8 +37,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I3091` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2720; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2723; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I2867; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I2901; they may not run concurrently |
@@ -66,9 +64,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3799; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3930; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3931; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I3934; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3936; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4357; they may not run concurrently |
@@ -81,5 +77,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2639` | shares scripts/ci/shell-lint with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4866; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |

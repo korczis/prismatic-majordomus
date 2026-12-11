@@ -210,11 +210,17 @@ one to each other and finds nothing on the page that is live or says it is.
 
 ## Not yet
 
-These are planned in milestone `peer-blackboard` and are not built:
+These are planned and are not built. The first is planned in milestone
+`the-ui-runs-and-explains`, after I3138, the mesh page; the others in milestone
+`peer-blackboard`:
 
-- the home page's panel;
+- a panel on the `/ui` home, the Dashboard, that says who works on what from the blackboard
+  beside what is blocked and the next move; the Dashboard reads `mesh.peers` for its machines
+  today and nothing of the blackboard (I3230);
 - the blackboard's public-safe published snapshot, and with it `/ui/peers` on the published
   site (I2984);
+- the Observatory's cooperation scene drawn from the blackboard's workers, conflicts, reviews
+  and handovers instead of its own join of `mesh.state` (I2985);
 - acting from `/ui/peers` on what waits: answering a review, taking a handover, releasing
   one's own claim, each through its capability and shown only when the blackboard shows it
   (I2999).

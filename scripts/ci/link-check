@@ -15,7 +15,11 @@
 #   repository   a URL into this repository on its forge, resolved against git rather than fetched:
 #                blob/<ref>/<path> is a tracked file, tree/<ref>/<path> a tracked directory (or a
 #                file, which the forge redirects), commit/<sha> a commit in the history being
-#                published, releases/tag/<tag> and tree/<tag> a tag, compare/<a>...<b> two refs.
+#                published, releases/tag/<tag> and tree/<tag> a tag, compare/<a>...<b> two refs,
+#                pull/<n> a pull request the build's delivery data names as the merge of an issue
+#                (site/public/build.json `delivery`, else site/data/generated/delivery.json: no
+#                network is asked), and blob/<ref>/<path>#L<n>[-L<m>] a line the file holds at
+#                that ref (I4298).
 #                The ref @source-ref@ is refused by name: it is the placeholder committed content
 #                carries (scripts/lib/project-links.awk) until scripts/site-build pins it
 #   snapshot     the root of a mount the publication holds a snapshot at and this build does not
@@ -42,7 +46,19 @@
 # site page makes INTO such a mount is the site's, and it is resolved against the composed files like
 # any other: a site link to a reference page that is not there is a finding here.
 #
-# Usage: scripts/ci/link-check [--list] [--sources]   --list prints every link and its class
+# A reference site/templates/source-links.html renders as text (<span data-unresolved-link>, a
+# reference it could not prove: a dirty build's source link, a commit that is not hex) is not a
+# link and is never a finding; every one is listed in the unresolved-link report this check prints,
+# so a reader sees what the site declined to link and why.
+#
+# --settle runs on the built site before the check (scripts/site-build, after its source refs are
+# pinned): every <a data-forge> the component made whose reference git or the delivery data does not
+# prove becomes that text span, with the finding as its reason, and every unresolved reference of
+# the build is written to site/public/unresolved-links.json (schema unresolved-links/v1). A link the
+# clone cannot decide (shallow, no tags) is left as it is, so the check that follows still refuses
+# to report clean. Hand-written links are never settled: they are decided, and fail, as before.
+#
+# Usage: scripts/ci/link-check [--list] [--sources] [--settle]   --list prints every link and its class
 #
 # --sources decides the commit links the SOURCES carry rather than the built pages: every
 # commit/<sha> and commits/<ref> into this repository written in a tracked file under
@@ -53,18 +69,19 @@
 # Exit 0 clean, 10 findings, 12 inputs missing or a clone too shallow to decide.
 set -eu
 ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
-LIST=0; SOURCES=0
-for a in "$@"; do case "$a" in --list) LIST=1 ;; --sources) SOURCES=1 ;; *) echo "link-check: unknown option $a" >&2; exit 2 ;; esac; done
+LIST=0; SOURCES=0; SETTLE=0
+for a in "$@"; do case "$a" in --list) LIST=1 ;; --sources) SOURCES=1 ;; --settle) SETTLE=1 ;; *) echo "link-check: unknown option $a" >&2; exit 2 ;; esac; done
 # shellcheck source=../../lib/common.sh
 . "$(cd "$(dirname "$0")/../.." && pwd)/lib/common.sh"
 # the sources are read without a build, so no composed surface is asked for
 if [ "$SOURCES" = 1 ]; then MJ_LINK_COMPOSED=""; else MJ_LINK_COMPOSED="$(mj_web_composed "$ROOT" mounts)" || exit 12; fi
-export MJ_LINK_ROOT="$ROOT" MJ_LINK_LIST="$LIST" MJ_LINK_SOURCES="$SOURCES" MJ_LINK_COMPOSED
+export MJ_LINK_ROOT="$ROOT" MJ_LINK_LIST="$LIST" MJ_LINK_SOURCES="$SOURCES" MJ_LINK_SETTLE="$SETTLE" MJ_LINK_COMPOSED
 exec python3 - <<'PY'
 import collections, html, os, re, subprocess, sys, urllib.parse
 
 ROOT = os.environ['MJ_LINK_ROOT']; LIST = os.environ['MJ_LINK_LIST'] == '1'
 SOURCES = os.environ.get('MJ_LINK_SOURCES') == '1'
+SETTLE = os.environ.get('MJ_LINK_SETTLE') == '1'
 PUB = os.path.join(ROOT, 'site', 'public')
 fails = []
 def fail(cls, msg): fails.append((cls, msg)); print(f'FAIL {cls:<12} {msg}')
@@ -124,6 +141,28 @@ if os.path.isfile(bj):
             if (s.get('mount') or '').strip('/'): SNAPSHOT_MOUNTS.add('/' + s['mount'].strip('/'))
     except ValueError:
         pass
+
+# The pull requests the build's delivery data names as the merge of an issue (I4298): the reading
+# scripts/site-build took at the built commit (build.json `delivery`), or the committed projection a
+# plain build reads. A pull/<n> link is decided against this set and nothing else; no network.
+MERGED_PRS = set(); PR_SOURCE = None
+def _prs(node):
+    if isinstance(node, dict):
+        m = node.get('merged')
+        if isinstance(m, dict) and isinstance(m.get('pull_request'), int): yield m['pull_request']
+        for v in node.values(): yield from _prs(v)
+    elif isinstance(node, list):
+        for v in node: yield from _prs(v)
+for cand, pick in ((bj, lambda d: (d or {}).get('delivery')),
+                   (os.path.join(ROOT, 'site', 'data', 'generated', 'delivery.json'), lambda d: d)):
+    if PR_SOURCE is None and os.path.isfile(cand):
+        import json
+        try:
+            dv = pick(json.load(open(cand, encoding='utf-8')))
+        except ValueError:
+            dv = None
+        if dv:
+            MERGED_PRS = set(_prs(dv)); PR_SOURCE = os.path.relpath(cand, ROOT)
 
 # ------------------------------------------------------------------ the built site
 # the composed mounts, relative to the build: "/rustdoc" -> "rustdoc"
@@ -222,6 +261,19 @@ def ref_finding(raw, ref, absent):
     if undecidable(ref): undecided.append(raw); return None
     return absent
 
+_line_counts = {}
+def lines_at(ref, path):
+    """How many lines `path` holds at `ref`, or None when git cannot show it."""
+    key = (ref, path)
+    if key not in _line_counts:
+        r = subprocess.run(['git', '-C', ROOT, 'cat-file', 'blob', f'{ref}:{path}'], capture_output=True)
+        if r.returncode != 0: _line_counts[key] = None
+        else:
+            b = r.stdout
+            _line_counts[key] = b.count(b'\n') + (1 if b and not b.endswith(b'\n') else 0)
+    return _line_counts[key]
+LINE_RX = re.compile(r'L(\d+)(?:-L(\d+))?')
+
 counts = collections.Counter(); undecided = []
 def decide(page, raw):
     if raw == '' : return ('refused', 'an empty href goes nowhere')
@@ -240,7 +292,14 @@ def decide(page, raw):
             if urllib.parse.unquote(ref) == PLACEHOLDER: return ('repository', f'{raw}: the placeholder ref {PLACEHOLDER} was never resolved; scripts/site-build pins it to the built commit')
             if not is_ref(ref):
                 return ('repository', ref_finding(raw, ref, f'{raw}: {ref} is no ref of this repository'))
-            if path in tracked: return ('repository', None)
+            if path in tracked:
+                lm = LINE_RX.fullmatch(u.fragment or '')
+                if lm:
+                    last = max(int(lm.group(1)), int(lm.group(2) or 0))
+                    n = lines_at(ref, path)
+                    if n is None: return ('repository', f'{raw}: {path} cannot be read at {ref}')
+                    if last < 1 or last > n: return ('repository', f'{raw}: line {last} is past the end of {path}, which holds {n} line(s) at {ref[:12]}')
+                return ('repository', None)
             if path in dirs: return ('repository', f'{raw}: {path} is a directory; the link is tree/, not blob/')
             return ('repository', f'{raw}: {path} is not a tracked file, so the forge answers 404')
         if kind == 'tree':
@@ -281,7 +340,13 @@ def decide(page, raw):
             # run link is as undecidable offline as it ever was.
             rm_ = re.fullmatch(r'runs/(\d+)(?:/attempts/\d+)?/?', tail)
             if rm_ and rm_.group(1) in RUNS: return ('repository', None)
-        if kind in ('issues', 'pull', 'actions', 'milestones', 'discussions'):
+        if kind == 'pull':
+            pm = re.fullmatch(r'(\d+)/?', tail)
+            if not pm: return ('repository', f'{raw}: a pull path this check does not know')
+            if PR_SOURCE is None: return ('repository', f'{raw}: no delivery data names the merged pull requests, so #{pm.group(1)} cannot be proved')
+            if int(pm.group(1)) in MERGED_PRS: return ('repository', None)
+            return ('repository', f'{raw}: #{pm.group(1)} is not a pull request {PR_SOURCE} names as the merge of an issue')
+        if kind in ('issues', 'actions', 'milestones', 'discussions'):
             return ('refused', f'{raw}: a {kind} link cannot be decided offline')
         return ('refused', f'{raw}: a forge path this check does not know how to decide')
     if u.scheme in ('http', 'https') and u.netloc != BASE.netloc:
@@ -363,6 +428,44 @@ if SOURCES:
             links.append((f'{rel}:{where.lstrip(".")}', f'{REPO.scheme}://{REPO.netloc}{REPO.path}/commit/{sha}'))
     pages = {rel: '' for rel, _ in links}
 
+# ------------------------------------------------------------------ settled references (I4298)
+FORGE_A_RX = re.compile(r'<a data-forge="([a-z]+)" href="([^"]*)"((?:\s+[\w-]+="[^"]*")*)>(.*?)</a>', re.S)
+UNRESOLVED_RX = re.compile(r'<span data-forge="([a-z]+)" data-unresolved-link="([^"]*)" title="([^"]*)"')
+def unresolved_in(route, text):
+    for kind, ref, title in UNRESOLVED_RX.findall(text):
+        yield {'page': route, 'kind': kind, 'reference': html.unescape(ref),
+               'reason': html.unescape(title).removeprefix('not linked: ')}
+if SETTLE and not SOURCES:
+    import json
+    settled = 0
+    for route, t in list(pages.items()):
+        def demote(m):
+            global settled
+            kind, href, attrs, label = m.group(1), m.group(2), m.group(3), m.group(4)
+            raw = html.unescape(href)
+            if raw in undecided: return m.group(0)
+            before = len(undecided)
+            _, problem = decide(route, raw)
+            if len(undecided) > before or not problem: return m.group(0)
+            settled += 1
+            cls = re.search(r'\sclass="([^"]*)"', attrs)
+            reason = problem.split(': ', 1)[1] if problem.startswith(raw + ': ') else problem
+            return (f'<span data-forge="{kind}" data-unresolved-link="{html.escape(raw, quote=True)}" '
+                    f'title="not linked: {html.escape(reason, quote=True)}"'
+                    f'{" class=" + chr(34) + cls.group(1) + chr(34) if cls else ""}>{label}</span>')
+        nt = FORGE_A_RX.sub(demote, t)
+        if nt != t:
+            pages[route] = nt
+            rel = route.lstrip('/') + 'index.html'
+            with open(os.path.join(PUB, rel), 'w', encoding='utf-8') as fh: fh.write(nt)
+    report = [u for route in sorted(pages) for u in unresolved_in(route, pages[route])]
+    with open(os.path.join(PUB, 'unresolved-links.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'schema': 'unresolved-links/v1', 'count': len(report), 'references': report}, fh, indent=1)
+        fh.write('\n')
+    print(f'link-check: settled {settled} forge reference(s) the build cannot prove into text; '
+          f'{len(report)} unresolved reference(s) listed in /unresolved-links.json')
+    sys.exit(0)
+
 by_page = collections.defaultdict(list); seen = set()
 for page, raw in links:
     cls, problem = decide(page, raw)
@@ -375,6 +478,15 @@ for (cls, problem), where in sorted(by_page.items()):
     fail(cls, f'{where[0]}: {problem}{extra}')
 
 total = sum(counts.values())
+if not SOURCES:
+    unresolved = [u for route in sorted(pages) for u in unresolved_in(route, pages[route])]
+    by_reason = collections.Counter(u['reason'] for u in unresolved)
+    print(f'link-check: {len(unresolved)} reference(s) rendered as text, not linked (the unresolved-link report)')
+    for reason, n in by_reason.most_common(20):
+        ex = next(u for u in unresolved if u['reason'] == reason)
+        print(f'  UNRESOLVED {n:>5}  {reason}  (e.g. {ex["page"]} {ex["reference"]})')
+    if len(by_reason) > 20:
+        print(f'  UNRESOLVED        and {len(by_reason) - 20} more reason(s); every one is in /unresolved-links.json')
 summary = ', '.join(f'{counts[c]} {c}' for c in ('internal', 'fragment', 'repository', 'snapshot', 'refused') if counts[c])
 if undecided:
     missing = ' and '.join(x for x, ok in (('history', knows_history), ('tags', knows_tags)) if not ok) or 'refs'

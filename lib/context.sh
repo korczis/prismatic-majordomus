@@ -609,7 +609,7 @@ mj_peer_board() {
   local bin share status url
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   [ -x "$bin" ] || return 1
   share="$(mj_rust_share "$MJ_HOME")"
   # this checkout's server if it has one, else the primary's: the order this function asked

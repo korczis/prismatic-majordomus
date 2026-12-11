@@ -38,8 +38,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1302` | shares docs with I2700; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I2704; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I2709; they may not run concurrently |
+| WARN | `scope_conflict` | `I1302` | shares docs with I2722; they may not run concurrently |
+| WARN | `scope_conflict` | `I1302` | shares docs with I2724; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares share/schemas with I2870; they may not run concurrently |
-| WARN | `scope_conflict` | `I1302` | shares docs with I2981; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3071; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3072; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3076; they may not run concurrently |
@@ -48,6 +49,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1302` | shares docs with I3124; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3141; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares share/schemas with I3176; they may not run concurrently |
+| WARN | `scope_conflict` | `I1302` | shares docs with I3177; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares share/schemas with I3292; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3352; they may not run concurrently |
@@ -71,3 +73,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1302` | shares docs with I4703; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares share/schemas with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4790; they may not run concurrently |
+| WARN | `scope_conflict` | `I1302` | shares docs with I5016; they may not run concurrently |

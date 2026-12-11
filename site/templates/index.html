@@ -454,6 +454,34 @@
   </div>
 </section>
 
+{#- 6. mesh — what a visitor can do with it, third half: the machines. One mesh across every
+    machine a repository is worked on, a hub to meet at, and a release followed on the owner's
+    terms. The words are written here, because marketing.toml and manifesto.toml are at their line budgets; the link to the feature is the product
+    model's, and the pages are the documentation's own projections of docs/MESH.md and
+    docs/DISTRIBUTION.md. Nothing here is a count. -#}
+<section id="mesh" class="scroll-mt-20 border-b border-default bg-neutral-primary">
+  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+    {{ <landing_head number="06" kicker="one mesh" title="Every machine you work on, one mesh." lead="Agents run on a laptop, a build box and a server. Majordomus links them, so what one machine claims, the others see." /> }}
+    <ul class="grid gap-4 md:grid-cols-3" data-mesh-points>
+      {%- for k in [{"id": "found", "h": "Found out of the box", "t": "A machine your repository has enrolled finds its peers without a command typed by hand, and reading the mesh never waits on a build."}, {"id": "hub", "h": "A hub to meet at", "t": "Meet at the hosted hub, which is optional, or run your own as a service of its host."}, {"id": "current", "h": "Current on your terms", "t": "A release is installed only after its provenance checks out, by a follower you consented to, and the mesh shows which version every runtime runs."}] %}
+      <li class="flex min-w-0 flex-col rounded-xl border border-default bg-neutral-primary-soft p-5" data-mesh-point="{{ k.id }}">
+        <h3 class="text-lg font-bold tracking-tight text-heading">{{ k.h }}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-body">{{ k.t }}</p>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- set mesh_f = [f for f in by_weight if f.id == "mesh" and f.status == "stable"] %}
+    <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+      {%- if mesh_f | length %}
+      <a href="{{ base }}{{ mesh_f[0].route }}#which-situation-is-yours" data-feature="mesh" class="text-fg-brand hover:underline">On another machine: what connects, and how to check &rarr;</a>
+      {%- endif %}
+      <a href="{{ get_url(path="/docs/mesh/", trailing_slash=true) }}" data-mesh-doc="mesh" class="text-fg-brand hover:underline">How the mesh works &rarr;</a>
+      <a href="{{ get_url(path="/docs/distribution/", trailing_slash=true) }}" data-mesh-doc="distribution" class="text-fg-brand hover:underline">Self-update, and what it checks &rarr;</a>
+      <a href="{{ get_url(path="@/rules/project-the-mesh-decides-by-consensus-1.md") }}" data-mesh-doc="consensus" class="text-fg-brand hover:underline">The mesh decides by consensus &rarr;</a>
+    </p>
+  </div>
+</section>
+
 {#- 7. refuses — how a visitor knows it works, first half: the proof that "done" can be
     refused. The challenge's recorded run, told step by step in the run's own sentences: a
     worker strays, says it is done, is refused, is refused again, and is accepted only when
@@ -464,7 +492,7 @@
     exit status and the scenario page that carries its output. None of it is written here. -#}
 <section id="refuses" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
   <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-    {{ <landing_head number="06" kicker={m.refuses.kicker} title={m.refuses.title} lead={m.refuses.lead} /> }}
+    {{ <landing_head number="07" kicker={m.refuses.kicker} title={m.refuses.title} lead={m.refuses.lead} /> }}
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
     <ol class="hidden max-w-3xl min-w-0 space-y-3 sm:block" aria-label="What happened in the recorded run" data-recorded-story="{{ ch.use_case.id }}">
       {%- for s in ch.steps %}{% if s.actor == "worker" or s.argv[0] == "finish" or s.argv[0] == "check" %}
@@ -528,7 +556,7 @@
     this page came from, and what is not built, under the title the data gives it. -#}
 <section id="proof" class="scroll-mt-20 border-b border-default bg-neutral-primary-soft">
   <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-    {{ <landing_head number="07" kicker={x.proof.kicker} title={x.proof.title} lead={x.proof.lead} /> }}
+    {{ <landing_head number="08" kicker={x.proof.kicker} title={x.proof.title} lead={x.proof.lead} /> }}
     <p class="mb-6 max-w-3xl rounded-base border border-brand-subtle bg-brand-softer p-4 text-base leading-relaxed text-heading" data-proof-plain>{{ m.proof.plain }}</p>
     {#- A status is what docs/CLAIMS.yaml declares; how many guaranteed claims a recorded run
         supports is the count of the run the evidence page reads (data/evidence.json `claims`),
@@ -605,7 +633,7 @@
     to carrying all of them. -#}
 <section id="install" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden bg-neutral-primary">
   <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-    {{ <landing_head number="08" kicker={m.install.kicker} title={m.install.title} lead={m.install.layer} /> }}
+    {{ <landing_head number="09" kicker={m.install.kicker} title={m.install.title} lead={m.install.layer} /> }}
     {{ <install command={dist.install_command} next={dist.next_command} binary={dist.binary} install_dir={dist.install_dir} docs_href={get_url(path="/docs/install/", trailing_slash=true)} /> }}
     <p class="mt-4 text-sm text-body">Confirm what was installed: <code class="rounded-base border border-default bg-neutral-primary px-1.5 py-0.5 font-mono text-xs text-heading">{{ dist.verify_command }}</code></p>
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">

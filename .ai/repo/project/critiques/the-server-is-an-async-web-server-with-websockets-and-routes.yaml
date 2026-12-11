@@ -1,0 +1,112 @@
+intent: the-server-is-an-async-web-server-with-websockets-and-routes
+reviewed_at: d4aeafdd2ec
+reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author) dispatched by session 3f4395a9 over the staged records of branch chore/plan-the-async-server-rewrite (ADR 0247, milestone the-server-runs-on-an-async-stack, I5059-I5072) and the code they describe; nothing was built or run. Disposition: revise before any slice starts; 12 findings, 9 blocking. Resolved by the plan author in the same branch: every finding is planned onto an issue (I5073 was allocated to split /events out of I5059), and ADR 0247 gained decisions 5-7 (one stack per release behind a cargo feature, an exact-name crate boundary, shutdown and signals kept by the lease)."
+findings:
+  - id: one-stack-invariant-contradicted
+    class: regression_risk
+    subject: "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+    finding: "Invariant 3 and ADR 0247 decision 5 say the default build carries one HTTP stack at every release, but from I5059 to I5072 both stacks are compiled into the default build and I5070 keeps --http-stack tiny for a release after the flip; I2488 asks that no second stack is left in the default build."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5059
+      because: "ADR 0247 decision 5 now puts axum behind the non-default cargo feature axum-server until I5070, which makes it the default and moves tiny_http behind the non-default feature tiny-http for one release; CI builds and tests both feature sets. The default build carries one stack at every release, as the invariant says."
+  - id: crate-boundary-allowlist-cannot-hold
+    class: insufficient_work
+    subject: I5059
+    finding: "scripts/ci/crate-boundary refuses tokio, tokio-*, mio, hyper, hyper-* and tungstenite by glob (lines 122-133) and case 360 asserts it; axum's tokio feature, tower-http compression, hyper-util and http-body-util pull crates ADR 0247 decision 6 did not name, so 'exactly these crates' could not hold, and case 360 was in no scope."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5059
+      because: "Decision 6 now allows by exact name the server set that cargo tree -e normal --features axum-server resolves on an offload host, committed with the change, and still refuses HTTP clients and TLS stacks by name; case 360 is in the scopes of I5059 and I5072; the 'no macros' clause is dropped."
+  - id: events-producers-write-raw-frames
+    class: unproven_assumption
+    subject: I5059
+    finding: "events::Accepted and follow.rs write ready-made RFC 6455 frames into a Box<dyn Write> (events.rs:235-266, follow.rs:486-764) and learn of a hang-up from deadline::Watch (server.rs:376, tiny_http only); axum's WebSocket takes Message values, and I5059 left ws.rs and follow.rs out of scope and tested only execution frames."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5073
+      because: "Split: I5059 is the HTTP adapter and the crate boundary; I5073 serves /events on axum by hyper::upgrade::on and runs the unchanged producers on spawn_blocking over a Write bridge with its own hang-up signal, proving every URL form byte for byte; I5063 later moves the producers to a message sink."
+  - id: guards-are-not-in-router-handle
+    class: regression_risk
+    subject: I5059
+    finding: "Router::handle covers rebinding, local-only pages, foreign origin and remote callers only; admission, HEAD, 413, Cache-Control: no-store, Content-Length (which mcp/bridge.rs relies on), idle accounting and the read deadline live in server.rs, so an axum shared server elected by majordomus mcp would be seen as idle."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5059
+      because: "I5059 now carries the wire contract (HEAD, 413, no-store, Content-Length, idle accounting) with acceptance criteria, and refuses the switch for the shared server majordomus mcp elects until I5061 has carried admission and deadlines over; ADR 0247 decision 4 states the contract."
+  - id: differential-test-too-weak
+    class: unproven_assumption
+    subject: "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+    finding: "Comparing status and body only misses headers clients depend on (Content-Length, Cache-Control, Content-Type, Retry-After, ETag/304); the home page body would differ by stack if it reported http_stack; /ui pages carry reading ages."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5059
+      because: "The differential test compares status, a normalised header set and the body with named volatile fields masked; the stack is reported in the server status capability's own field, not in the home page body."
+  - id: route-table-frozen-at-construction
+    class: regression_risk
+    subject: I5060
+    finding: "The live router re-resolves the surface topology per repository generation (router.rs:364, 522-537; web/discover.rs:139-145), and its 404/405 rules (root surface, single-path surface, 405 for another method) differ from axum's defaults."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5060
+      because: "I5060 rebuilds or swaps the axum router per generation and keeps the 404/405 rules, with acceptance criteria for a directory generated after start and for the three not-found and method cases."
+  - id: live-channel-cap-and-lag-contract
+    class: regression_risk
+    subject: I5063
+    finding: "MAX_CONNECTIONS = 64 (events.rs:74) makes the 1024-subscriber test and benchmark impossible and no slice owned raising it; follow.rs already has epoch/cursor resume, stream.resync, slow-client isolation and stream.lagged (skip to newest, keep the connection), which the plan redefined as a drop."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5063
+      because: "I5063 keeps the existing protocol byte for byte as the baseline, adds subscribe/unsubscribe/resume as new client frames, keeps stream.lagged's meaning (a change to an existing frame bumps PROTOCOL_VERSION), and makes the cap the policy key http.live.max_connections, 64 on tiny_http and on axum the value I5069 measures."
+  - id: related-records-not-integrated
+    class: missed_requirement
+    subject: I5070
+    finding: "The owner ordered every related record integrated, but the plan modified none: I2488 is open, I4929 gives the signed routes slots, I2981/I2982/I2998/I3219 and the intent every-surface-follows-what-changed (one channel, I3221's liveness words) overlap, and I5057, mesh.overview and I5042-I5044 are on no ref of the trunk."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5070
+      because: "I5070 closes I2488 with evidence pointing at I5069; I5068 depends on I4929 and carries its slots to axum; ADR 0247 decision 3, I5063 and I5066 bind the hub to every-surface-follows-what-changed's invariant and I3221's vocabulary; I5065 and I5067 gate on I5057 and PR #3427 in their acceptance criteria, because plan validate refuses depends_on ids that are on no ref of the trunk."
+  - id: dependency-graph-errors
+    class: insufficient_work
+    subject: I5064
+    finding: "The MCP GET stream needs a streamed response that only a native route (I5060) gives; I5067 needlessly waited for I5065; the busy-poll claim was stale (monitor sleeps at least 1 s, commands/monitor.rs:161); stdio clients get no list_changed notification."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5064
+      because: "I5064 depends on I5060 and I5063 and states that stdio sessions keep listChanged: false until a follow-up relays notifications through the bridge; I5067 depends on I5063 only and its why now says it re-reads on an interval."
+  - id: scopes-miss-touched-files
+    class: insufficient_work
+    subject: I5072
+    finding: "tiny_http is a test fixture in commands/monitor.rs, worktree/liveness.rs and bench/runner.rs; the new flag changes docs/generated/cli.*; the capability! macro is in capability/handler.rs; socket.js has tests and copies; the bench policy is .ai/repo/benchmarks/rust/policy.yaml; the image smoke and served.rs were missing."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5072
+      because: "Every path the finding names is now in the scope of the issue that touches it (I5059, I5065, I5066, I5069, I5070, I5072), and I5072 replaces the fixtures with a std::net::TcpListener fixture in the same change."
+  - id: production-proofs-do-not-prove
+    class: delivery_verification
+    subject: I5070
+    finding: "The Pages snapshots render in process through no HTTP stack (commands/web.rs:96-122), the image smoke only reads /api/v1/ready and /api/v1/live, the release matrix builds only on a tag, and several validation commands did not exist or did not run the named proof (just readme --check, scripts/pages verify without --url/--commit, mesh_lease_retirement, mesh_cooperation)."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5070
+      because: "I5070 proves production by served.observe on the hosted deployment and each hub and by an image smoke extended to an MCP initialize and a WebSocket subscribe; I5059 adds a workflow_dispatch run of the release matrix; validations now name just derive-check, scripts/pages verify with --url and --commit, mesh_lease_retirement (I5061) and mesh_cooperation (I5068); the intent's fourth criterion names that proof."
+  - id: shutdown-and-signals
+    class: regression_risk
+    subject: I5061
+    finding: "tokio's signal feature would replace or chain the lease's libc handlers (process.rs:243-266, lease.rs:1247-1260); dropping a runtime waits for spawn_blocking tasks without bound while Running::stop bounds them at 30 s; graceful shutdown does not track upgraded WebSockets; the container runs as PID 1 with no init."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5061
+      because: "ADR 0247 decision 7: no tokio signal feature, shutdown driven by lease::stop_requested, Runtime::shutdown_timeout at the 30 s bound, a close frame to hub connections, the listener closed before stop returns; I5061's scope adds lease.rs and process.rs and its acceptance proves SIGTERM removes the lease and exits with the signal status within the bound."

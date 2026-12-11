@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # site-probe — measures the built site in a real browser: horizontal overflow at phone and desktop
 # widths on every route, the mobile menu, the navigation dropdowns, the theme toggle, and Mermaid
-# rendering. Needs a Chrome/Chromium binary; without one it reports SKIP and exits 0, because a
+# rendering, and that every heading is named by its own text (I4966).
+# Needs a Chrome/Chromium binary; without one it reports SKIP and exits 0, because a
 # missing browser is not a broken site. Exit 0 clean, 10 findings, 12 site/public missing.
 #
 #   scripts/site-probe            probe every route at the widths share/design/tokens.yaml declares
@@ -59,7 +60,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; PUB="$SITE/public";
 # shellcheck source=../lib/runnable.sh
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/.." && pwd)" || true
-usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
 # One shard of a route list: the lines whose position, counted from 1, is K modulo N. A stride
 # rather than N contiguous blocks, because the sorted list clusters its expensive pages (the
 # command reference, the registry) and a block would hand one shard all of them.
@@ -194,7 +195,27 @@ function measure(f){
   // caller, which is what makes this a contract test between the site and the declaration.
   const fp=getComputedStyle(d.documentElement).getPropertyValue('--mj-design').trim().replace(/^"|"$/g,'');
   const font=getComputedStyle(d.body).fontFamily.split(',')[0].trim();
-  return 'vw='+vw+' sw='+sw+' mermaid='+svg+'/'+pres+' design='+(fp||'none')+' font='+font+' wide='+(x.concat(tx.slice(0,2)).join('|')||'none');
+  // a heading is named by its own text (I4966): what assistive technology announces and what
+  // getByRole('heading', { name }) matches is computed from the content, where an aria-label
+  // or aria-labelledby replaces its element's text, aria-hidden drops it and an image counts
+  // its alt. The anchor Zola wrapped around every heading once carried "Anchor link for:
+  // <slug>", so every heading was announced as its slug while it showed its text.
+  const shown=e=>e.nodeType===3?e.nodeValue:(e.nodeType!==1||getComputedStyle(e).display==='none')?'':[...e.childNodes].map(shown).join('');
+  const named=e=>{
+    if(e.nodeType===3)return e.nodeValue;
+    if(e.nodeType!==1||e.getAttribute('aria-hidden')==='true'||getComputedStyle(e).display==='none')return '';
+    const by=(e.getAttribute('aria-labelledby')||'').split(/\s+/).map(i=>i&&d.getElementById(i)).filter(Boolean);
+    if(by.length)return by.map(b=>b.textContent).join(' ');
+    const l=(e.getAttribute('aria-label')||'').trim();if(l)return l;
+    if(e.tagName==='IMG')return e.getAttribute('alt')||'';
+    return [...e.childNodes].map(named).join('');
+  };
+  // whitespace folded, and the characters this title is parsed by (';' between frames, '=' and
+  // ' wide=' between fields) taken out of what a page wrote, so a heading cannot break the parse
+  const sq=s=>s.replace(/[;=|]/g,' ').replace(/\s+/g,' ').trim();
+  const hs=[...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>sq(named(h))!==sq(shown(h)));
+  const heads=hs.length?hs.length+':'+hs.slice(0,2).map(h=>h.tagName.toLowerCase()+(h.id?'#'+sq(h.id):'')+' shows \''+sq(shown(h)).slice(0,40)+'\' is named \''+sq(named(h)).slice(0,40)+'\'').join('|'):'none';
+  return 'vw='+vw+' sw='+sw+' mermaid='+svg+'/'+pres+' design='+(fp||'none')+' font='+font+' heads='+heads+' wide='+(x.concat(tx.slice(0,2)).join('|')||'none');
 }
 JS
 )"
@@ -235,6 +256,9 @@ HTML
       fp="$(printf '%s' "$m" | sed -n 's/.*design=\([^ ]*\).*/\1/p')"; font="$(printf '%s' "$m" | sed -n 's/.*font=\([^ ]*\).*/\1/p')"
       [ "$fp" = "$SITE_PROBE_DESIGN" ] || printf 'FAIL %-10s %s\n' design "$r: the stylesheet carries design '$fp', the dataset says '$SITE_PROBE_DESIGN'" >> "$out"
       case "$font" in ui-sans-serif|system-ui|-apple-system|\"*) ;; *) printf 'FAIL %-10s %s\n' design "$r: body renders in '$font', not the declared stack" >> "$out" ;; esac
+      # the markup does not change with the width, so the headings are asked about once
+      hd="$(printf '%s' "$m" | sed -n 's/.* heads=\(.*\) wide=.*/\1/p')"
+      [ "$hd" = none ] || printf 'FAIL %-10s %s\n' heading "$r: ${hd%%:*} heading(s) named by something other than their text: ${hd#*:} (reproduce: SITE_PROBE_ONLY='$r' scripts/site-probe)" >> "$out"
     fi
   done
   rm -f "$page"
@@ -242,7 +266,7 @@ HTML
 fi
 
 # ---------------------------------------------------------------- the self-check
-# Four fixtures whose answer a person can check by reading them, measured by the `measure`
+# Fixtures whose answer a person can check by reading them, measured by the `measure`
 # above — the one the sweep runs. What is doubted here is never the verdict (`sw` against
 # `vw`, which was always right) but the attribution beside it, so each fixture says which
 # name must appear in `wide=` and which must not:
@@ -258,6 +282,14 @@ fi
 #                this is the one a walk that asks an element about its own overflow loses.
 #   prescroller  a long unbreakable run of text inside a `<pre>` that scrolls. Not named:
 #                a text run is clipped by the element it lives in.
+#
+# Two more hold the heading check, and say what `heads=` must name instead (I4966):
+#
+#   labelled     a heading whose text Zola wrapped in its built-in anchor, which carries
+#                aria-label="Anchor link for: <slug>". Named: it shows its text and is
+#                announced as its slug.
+#   unlabelled   the same heading wrapped in the anchor site/templates/anchor-link.html
+#                renders, with no label. Not named: its name is its text.
 if [ "$SELF" = 1 ]; then
   PORT="${SITE_PROBE_PORT:-}"
   if [ -z "$PORT" ]; then for c in 8791 8792 8793 8794 8795 8796; do lsof -ti ":$c" >/dev/null 2>&1 || { PORT=$c; break; }; done; fi
@@ -293,7 +325,15 @@ HTML
 <!doctype html><title>prescroller</title><link rel=stylesheet href=fixture.css>
 <pre class="scroller code">$TOKEN</pre>
 HTML
-  FIXTURES='scroller escapee positioned prescroller'
+  cat > "$WORK/srv/labelled.html" <<HTML
+<!doctype html><title>labelled</title><link rel=stylesheet href=fixture.css>
+<h2 id="the-hosted-hub"><a class="zola-anchor" href="#the-hosted-hub" aria-label="Anchor link for: the-hosted-hub">The hosted hub</a></h2>
+HTML
+  cat > "$WORK/srv/unlabelled.html" <<HTML
+<!doctype html><title>unlabelled</title><link rel=stylesheet href=fixture.css>
+<h2 id="the-hosted-hub"><a class="zola-anchor" href="#the-hosted-hub">The hosted hub</a></h2>
+HTML
+  FIXTURES='scroller escapee positioned prescroller labelled unlabelled'
   frames=""; names=""; i=0
   for n in $FIXTURES; do frames="$frames<iframe id=f$i src=\"$n.html\"></iframe>"; names="$names'$n',"; i=$((i+1)); done
   cat > "$WORK/srv/run.html" <<HTML
@@ -316,7 +356,11 @@ HTML
       escapee)     want='code.token';    deny='table.grid' ;;
       positioned)  want='span.sr-only';  deny='table.grid' ;;
       prescroller) want='none';          deny='' ;;
+      # the heading fixtures are judged on `heads=`, the field the heading check reads
+      labelled)    want="1:h2#the-hosted-hub shows 'The hosted hub' is named 'Anchor link for: the-hosted-hub'"; deny='' ;;
+      unlabelled)  want='none';          deny='' ;;
     esac
+    case "$n" in labelled|unlabelled) w="$(printf '%s' "$m" | sed -n 's/.* heads=\(.*\) wide=.*/\1/p')" ;; esac
     [ -n "$w" ] || { printf 'FAIL %-10s %s\n' selfcheck "$n: no measurement (the fixture did not load)"; fails=$((fails+1)); continue; }
     wrong=0
     printf '%s' "$w" | grep -qF -- "$want" || { printf 'FAIL %-10s %s\n' selfcheck "$n: '$want' must be named, measured '$w'"; wrong=1; }
