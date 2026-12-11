@@ -1,0 +1,103 @@
+# majordomus-covers: none
+# The shard matrices run where a repository variable says (I5074, evidence
+# shard_runner_is_a_variable_case).
+#
+# Master's validate 47286602327 (2026-12-05) spent 741 of its 912 job-minutes in five Linux
+# matrices: suite-shard 334, interaction-probe-shard 133, ui-shard 117, rust 114 and
+# site-probe-shard 43. The ci verdict already runs where vars.MJ_AGGREGATE_RUNNER points
+# (I4532's era); these matrices now read vars.MJ_SHARD_RUNNER the same way, so the owner can
+# move the minutes to the repository's own runner by setting one variable, and unset it to
+# come back. This case reads validate.yml (MJ_5057_VALIDATE_YML overrides it) and holds:
+#
+#   1  every matrix job whose runner is not chosen by its own matrix runs on exactly the
+#      shard expression: a fork's pull request on ubuntu-latest, otherwise
+#      vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest — so unset, nothing moves. Derived from
+#      the workflow, not from a list, so a new Linux matrix cannot be added without it.
+#   2  the jobs that read the variable are exactly the five named below, each a matrix job;
+#      the install matrix (ubuntu-latest and macos-latest from matrix.runner, proving the
+#      published installer on clean hosted runners) and the macOS jobs (bench, macos) never
+#      read it: a self-hosted Linux label cannot stand in for them
+#   3  the ci aggregate still runs on vars.MJ_AGGREGATE_RUNNER behind the same fork guard, and
+#      does not read the shard variable
+#   4  each of those holds is refused on a mutated copy: a shard without the fork guard, a
+#      shard whose fallback is not ubuntu-latest, a new matrix job left on a plain runner, a
+#      macOS job reading the variable, and a ci job moved to the shard variable
+. "$ROOT/test/lib.sh"
+
+SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
+GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
+SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
+AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
+
+# job name, matrix (1 or 0) and runs-on of every job, one tab-separated line each
+jobs_of() {
+  awk '
+    /^jobs:/ { in_jobs = 1; next }
+    in_jobs && /^[^ #]/ { in_jobs = 0 }
+    !in_jobs { next }
+    /^  [a-zA-Z0-9_-]+:$/ { if (job != "") print job "\t" m "\t" r; job = $1; sub(/:$/, "", job); m = 0; r = ""; next }
+    /^    strategy:$/ { m = 1 }
+    /^    runs-on: / { r = $0; sub(/^    runs-on: /, "", r) }
+    END { if (job != "") print job "\t" m "\t" r }
+  ' "$1"
+}
+
+holds() {
+  local v="${MJ_5057_VALIDATE_YML:-$ROOT/.github/workflows/validate.yml}" rows job m r n
+  [ -f "$v" ] || { echo "    no workflow at $v"; return 1; }
+  rows="$(jobs_of "$v")"
+  [ -n "$rows" ] || { echo "    no jobs read from $v"; return 1; }
+  # 1. every matrix job not running on its own matrix's runner carries the shard expression
+  while IFS="$(printf '\t')" read -r job m r; do
+    [ "$m" = 1 ] || continue
+    case "$r" in *'matrix.'*) continue ;; esac
+    [ "$r" = "$SHARD_EXPR" ] || { echo "    matrix job $job runs on '$r', not on the shard expression '$SHARD_EXPR'"; return 1; }
+  done <<<"$rows"
+  # 2. exactly the five read the variable, each a matrix job; nothing on macOS does
+  n=0
+  while IFS="$(printf '\t')" read -r job m r; do
+    case "$r" in *MJ_SHARD_RUNNER*) ;; *) continue ;; esac
+    case " $SHARDS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_SHARD_RUNNER and is not one of the shard matrices ($SHARDS)"; return 1 ;; esac
+    [ "$m" = 1 ] || { echo "    $job reads vars.MJ_SHARD_RUNNER and is not a matrix job"; return 1; }
+    n=$((n + 1))
+  done <<<"$rows"
+  for job in $SHARDS; do
+    grep -q "^$job	" <<<"$rows" || { echo "    the shard matrix $job is gone from $v; its minutes moved, so this case's list must follow"; return 1; }
+  done
+  [ "$n" = 5 ] || { echo "    $n jobs read vars.MJ_SHARD_RUNNER, not the five shard matrices"; return 1; }
+  if grep -qE "^(install|bench|macos)	.*MJ_SHARD_RUNNER" <<<"$rows"; then
+    echo "    a macOS or install job reads vars.MJ_SHARD_RUNNER; a self-hosted Linux label cannot stand in for it"; return 1
+  fi
+  # 3. the aggregate keeps its own variable and guard
+  r="$(awk -F'\t' '$1 == "ci" { print $3 }' <<<"$rows")"
+  [ "$r" = "$AGG_EXPR" ] || { echo "    the ci job runs on '$r', not on '$AGG_EXPR'"; return 1; }
+  return 0
+}
+
+holds || exit 1
+V="$ROOT/.github/workflows/validate.yml"
+
+# 4. each hold refuses a mutated copy
+refused() { # <label> <copy>
+  if MJ_5057_VALIDATE_YML="$2" holds >/dev/null; then
+    echo "    a copy with $1 was accepted"; exit 1
+  fi
+}
+# a shard without the fork guard: a fork's pull request would reach the repository's machines
+awk '/^  rust:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_SHARD_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/no-guard.yml"
+refused "the rust lanes' fork guard removed" "$T/no-guard.yml"
+# a shard whose fallback is not hosted: unset, it would no longer run where it ran
+awk '/^  suite-shard:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER \|\| .ubuntu-latest./, "vars.MJ_SHARD_RUNNER || '"'"'lundra'"'"'"); f=0} {print}' "$V" > "$T/fallback.yml"
+cmp -s "$V" "$T/fallback.yml" && { echo "    the fallback mutation changed nothing"; exit 1; }
+refused "the suite shards falling back to lundra" "$T/fallback.yml"
+# a new Linux matrix job left on a plain hosted runner
+{ cat "$V"; printf '  extra-shard:\n    strategy:\n      matrix:\n        shard: [1, 2]\n    runs-on: ubuntu-latest\n    steps:\n      - run: true\n'; } > "$T/new-matrix.yml"
+refused "a new matrix job on a plain runner" "$T/new-matrix.yml"
+# a macOS job reading the variable
+awk '/^  macos:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_SHARD_RUNNER || '"'"'macos-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/macos.yml"
+refused "the macos job reading the shard variable" "$T/macos.yml"
+# the aggregate moved to the shard variable
+awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
+cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
+refused "the ci job on the shard variable" "$T/ci.yml"
+exit 0

@@ -16,9 +16,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3137](https://majordomus.dev/plan/i3137/) | READY | 0 | — | Lumen is a declared term of the vocabulary, defined by the capabilities it composes |
-| [I3138](https://majordomus.dev/plan/i3138/) | BLOCKED | 1 | I3137, I3182 | One page shows the whole mesh from the blackboard, peers and monitor with each figure's freshness, and recovers after a reconnect |
+| [I3138](https://majordomus.dev/plan/i3138/) | BLOCKED | 4 | I3137, I3182, I2983 | One page shows the whole mesh from the blackboard, peers and monitor with each figure's freshness, and recovers after a reconnect |
 | [I3139](https://majordomus.dev/plan/i3139/) | BLOCKED | 5 | I3138, I1205 | The mesh page offers one authorised action through an existing capability, and shows its result from the journal |
-| [I3140](https://majordomus.dev/plan/i3140/) | BLOCKED | 2 | I3138 | The mesh page's latency is measured against a recorded baseline before any target is claimed |
+| [I3140](https://majordomus.dev/plan/i3140/) | BLOCKED | 5 | I3138 | The mesh page's latency is measured against a recorded baseline before any target is claimed |
 
 ## Findings
 

@@ -112,7 +112,8 @@ majordomus generate                site/static/releases/<tag>.json and latest.js
 GitHub Pages                       the metadata the installer reads, over HTTPS
         |
         v
-install.sh                         verifies the digest before unpacking anything
+install.sh                         verifies the digest before unpacking anything,
+        |                          and on Linux runs the build before installing it
         |
         v
 ~/.local/share/majordomus/versions/<version>/, then the launcher, by rename
@@ -154,6 +155,15 @@ Protected:
 - **the executable itself** — the unpacked tool is run once, from a temporary location, and
   must report the version that was resolved; this is what catches a release built from the
   wrong tree;
+- **a build this machine can load** — on Linux the native executable of the verified, unpacked
+  archive is run (`libexec/majordomus-cli --version`) before anything is installed, because the
+  launcher in `bin/` is shell and answers `version` without loading it; a glibc build the C
+  library here cannot load (Ubuntu 18.04's glibc 2.27 against a build that asks for
+  `GLIBC_2.32`) is replaced by the release's statically linked musl build of the same version,
+  downloaded and verified like the first, with the loader's error named; when neither starts,
+  nothing is installed (I2106, `test/cases/1017_the_installer_installs_what_the_libc_can_load.sh`).
+  No minimum glibc is recorded per build: a hand-written minimum goes stale with the next
+  runner image and nothing would measure it, so the host answers by running the build;
 - **the existing installation** — the new tree is unpacked beside the old one and the
   launcher is replaced by a rename, so any failure before that leaves the previous
   installation exactly as it was;

@@ -32,4 +32,18 @@ validation:
 evidence_required:
   - "follower_refuses_unverified_provenance_test"
 created_at: 2026-11-25
-updated_at: 2026-11-28
+updated_at: 2026-12-05T02:49:45Z
+started_at: 2026-12-05T02:48:05Z
+started_event: sha256:c6b3f1f87f490da507ddf7f68a7a25e815728d299d35466f3bcb0e9f2e030c34
+verified_at: 2026-12-05T02:49:13Z
+verified_event: sha256:a412081a228cf85d19d930589c3367fd84952f50d31f7468a11bc68085f76f7f
+completed_at: 2026-12-05T02:49:45Z
+completed_event: sha256:aeebd002a130f96005a899237d4578c636e09850af75485b26a0bb652643b4f6
+evidence:
+  - covers: "follower_refuses_unverified_provenance_test"
+    type: ci
+    command: "bash test/run.sh 2720_self_update_wraps_the_installer; bash test/run.sh 2721_a_node_follows_the_stable_release; bash test/run.sh 85_installer; cargo test --lib release::self_update::tests::follower_refuses_unverified_provenance_test"
+    result: "validate run 47286602327 (master, success), job rust (2) 144884898144: 'test release::self_update::tests::follower_refuses_unverified_provenance_test ... ok'; validate run 47286602327 (master, success), job suite-shard (3) 144886175425: 'ok 2721_a_node_follows_the_stable_release'; validate run 47286602327 (master, success), job suite-shard (1) 144886175390: 'ok 2720_self_update_wraps_the_installer'; validate run 47286602327 (master, success), job suite-shard (4) 144886175463: 'ok 85_installer'"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:48:51Z

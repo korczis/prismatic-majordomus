@@ -801,7 +801,7 @@
       "id": "a-review-is-published-at-its-commit",
       "kind": "milestone",
       "label": "a-review-is-published-at-its-commit",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-review-is-published-at-its-commit/",
       "external": false,
       "summary": "The quality report, its dependency evidence and the first due-diligence review are published at the commit they measured, every link pinned and proven"
@@ -868,6 +868,24 @@
       "route": "/plan/the-ui-implements-through-the-mesh/",
       "external": false,
       "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
+    },
+    {
+      "id": "memory-and-context-intelligence",
+      "kind": "milestone",
+      "label": "memory-and-context-intelligence",
+      "status": "PLANNED",
+      "route": "/plan/memory-and-context-intelligence/",
+      "external": false,
+      "summary": "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published"
+    },
+    {
+      "id": "the-server-runs-on-an-async-stack",
+      "kind": "milestone",
+      "label": "the-server-runs-on-an-async-stack",
+      "status": "PLANNED",
+      "route": "/plan/the-server-runs-on-an-async-stack/",
+      "external": false,
+      "summary": "The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices"
     },
     {
       "id": "runtime-adapters",

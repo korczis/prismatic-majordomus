@@ -22,8 +22,10 @@ version: 1
 #   3. A run that yielded is re-requested once the release path is clear, without a person:
 #      `resume` reruns the newest validate run of each labelled pull request's head when that
 #      run is the cancelled one, and removes the label. It is asked at the end of every
-#      validate run that is not a pull request's (the record's dispatched reading is one), and by the
-#      schedule below, so the longest a yielded run waits after the path clears is one tick.
+#      validate run that is not a pull request's (the record's dispatched reading is one), by the
+#      Pages deploy's own `resume` job when its run ends (I5052: the deploy is part of the path
+#      and held the runs that yielded to it), and by the schedule below, so the longest a
+#      yielded run waits after the path clears is one tick.
 #   4. Nothing of the release path is ever cancelled by this, and neither is master's own
 #      validate: only runs whose event is pull_request, of the verdict workflow, on a branch
 #      that is not a record branch, are candidates — and a run yields only itself.
@@ -60,5 +62,6 @@ yield:
 trigger:
   # the tag push that starts a release starts the preemption beside it
   tags: 'v*'
-  # resume's safety net: a yielded run is re-requested within one tick of the path clearing
+  # resume's safety net, for a run that never gets to ask (the deploy asks for itself, pages.yml
+  # job `resume`, I5052): a yielded run is re-requested within one tick of the path clearing
   schedule: '7,22,37,52 * * * *'

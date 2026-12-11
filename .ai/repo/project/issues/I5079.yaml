@@ -1,0 +1,44 @@
+id: I5079
+milestone: a-visitor-understands-and-checks-majordomus
+title: "A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations"
+slug: a-visitor-checks-another-machine
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A first-time visitor who asks \"when I open Claude Code on another machine, what connects by itself and how do I know it is the right node?\" follows the homepage's existing `mesh` section (English and Czech) to the existing feature page /features/mesh/ (and /cs/features/mesh/), where a \"Which situation is yours?\" block lets them pick one of three situations by an anchor link that works without scripts and can be shared; each situation says what happens by itself, the condition it needs, one check command with what its output must show, how a failure reads, a link to the procedure in docs/MESH.md and a link to the test that holds it, at a fixed commit and labelled as a test rather than as a passing run."
+why: "The owner's FABLE master prompt of 2026-12-05 asks for delivery A: a visitor path on majordomus.dev with proof, built on the existing mesh section and feature page and not on a new section, page or demo engine. The homepage's mesh section (I5053) says that an enrolled machine finds its peers out of the box, and links the feature, but neither it nor /features/mesh/ tells a visitor which of the three real cases they are in (enrolled with a session open, not yet trusted, reachable with no session), what to run to check it, or which test holds it. docs/MESH.md also still says that hubs are started by hand and that the hub checkout is detached at v1.4.0, although `majordomus mesh hub install` shipped in v1.5.0."
+current_state: "On master fb8b2d5c6b6 the homepage's `mesh` section links /features/mesh/ as \"Mesh, the feature\"; the feature page has \"What it does\", \"What it does not do\" and \"The hosted hub\" and no check command, no situation and no test link; docs/MESH.md's \"What holds it\" paragraph says the hubs are started by hand and its hub-service example detaches v1.4.0."
+desired_state: "The homepage's mesh link reads \"On another machine: what connects, and how to check\" and leads to /features/mesh/#which-situation-is-yours, and to /cs/features/mesh/#which-situation-is-yours on the Czech homepage; the feature source .ai/repo/features/mesh.md carries the three situations, each with its check, failure reading, docs/MESH.md anchor and a GitHub blob link at the v1.5.0 commit; the Czech edition comes from the translation memory; docs/MESH.md no longer contradicts the hub service; case 5060 holds all of it over the built site."
+scope:
+  - ".ai/repo/project/issues/I5079.yaml"
+  - ".ai/repo/features/mesh.md"
+  - "site/content/features/mesh.md"
+  - "site/templates/index.html"
+  - "site/i18n/cs/memory"
+  - "docs/MESH.md"
+  - "test/cases/5060_a_visitor_checks_another_machine.sh"
+  - "site/data/generated"
+  - "site/content/docs"
+  - "docs/generated"
+non_scope:
+  - "A new homepage section, a new page, a demo engine or scripted controls"
+  - "Raising the homepage's html_bytes budget or any copy budget"
+  - "The hosted hub's https advertisement (I5017, pull request 3455) and the hub hardening (pull requests 3423 and 3424)"
+depends_on: []
+acceptance_criteria:
+  - "The English and the Czech homepage's mesh section each link the mesh feature page's #which-situation-is-yours anchor, the Czech one under /cs/"
+  - "/features/mesh/ carries the three situation anchors, each with a check command, a link to a docs/mesh anchor the build wrote, and a GitHub blob link at a 40-hex commit labelled as a test"
+  - "/cs/features/mesh/ links /cs/ routes for the situations and the procedure, never the English ones"
+  - "Both homepages stay within html_bytes, and scripts/site-check, scripts/ci/homepage-check and scripts/ci/link-check pass"
+validation:
+  - "bash test/run.sh 5060_a_visitor_checks_another_machine"
+  - "scripts/site-check"
+  - "scripts/ci/homepage-check"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "a_visitor_reaches_the_mesh_situations"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#every-node-leads-to-evidence"
+created_at: 2026-12-05
+updated_at: 2026-12-05

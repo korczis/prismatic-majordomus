@@ -35,4 +35,18 @@ validation:
 evidence_required:
   - "hub_service_written_by_a_capability_test"
 created_at: 2026-11-28
-updated_at: 2026-11-28
+updated_at: 2026-12-05T02:31:43Z
+started_at: 2026-12-05T02:29:02Z
+started_event: sha256:b3085b60a5b81b64c469b24f57294d06211a1c5ca617dca096ad07fbdd7b1381
+verified_at: 2026-12-05T02:30:56Z
+verified_event: sha256:80615da5cee0ecb81293c20e919fec77f62504f5071fb163293658edf0c12517
+completed_at: 2026-12-05T02:31:43Z
+completed_event: sha256:10b682b737e662430ded1d18cd58703d73e835399d6f454faae80a8ad7ecf8af
+evidence:
+  - covers: "hub_service_written_by_a_capability_test"
+    type: ci
+    command: "bash test/run.sh 4783_the_hub_service_is_written_by_a_capability; cargo test --lib mesh::hub_service"
+    result: "validate run 47286602327 (master, success), job suite-shard (2) 144886175388: 'ok 4783_the_hub_service_is_written_by_a_capability'; validate run 47286602327 (master, success), job rust (2) 144884898144: 33 mesh::hub_service::tests ok incl. install_on_launchd_writes_loads_and_a_second_install_does_nothing, an_update_installs_moves_the_checkout_restarts_rerenders_and_records_it, status_checks_units_hub_versions_update_and_fleet, uninstall_stops_and_removes_what_install_wrote, systemd_renders_a_hub_that_never_gives_up_and_an_hourly_timer"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:29:56Z
