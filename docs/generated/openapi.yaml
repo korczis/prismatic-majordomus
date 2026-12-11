@@ -30163,6 +30163,29 @@ components:
     InstanceId:
       type: string
       description: "One run of a node: 16 hex characters of OS entropy, new at every process start. A\nrestart keeps the node id and changes this, which is how a reader tells \"the same\nnode came back\" from \"the same process is still there\"."
+    InstanceView:
+      type: object
+      properties:
+        instance:
+          type: string
+          description: "The instance: one run of the runtime's server."
+        endpoints:
+          type: array
+          items:
+            type: string
+          description: "Where that process answers, from its card."
+        inbound:
+          type: boolean
+          description: Whether it dials this runtime.
+        outbound:
+          type: boolean
+          description: "Whether this runtime's outbound link reaches it."
+      required:
+        - instance
+        - endpoints
+        - inbound
+        - outbound
+      description: "One live instance of a peer's runtime: the process, and how this runtime is linked to it.\n\n```\nuse majordomus_cli::mesh::cooperation::InstanceView;\nlet one = InstanceView { instance: \"i1\".into(), endpoints: vec![\"h:1\".into()], inbound: true, outbound: false };\nassert_eq!(serde_json::to_value(&one).unwrap()[\"endpoints\"][0], \"h:1\");\n```"
     Integration:
       oneOf:
         - type: string
@@ -37703,6 +37726,11 @@ components:
         linked_at:
           type: string
           description: "When the current link was established, RFC 3339."
+        instances:
+          type: array
+          items:
+            "$ref": "#/components/schemas/InstanceView"
+          description: "Every instance of the peer's runtime this runtime holds a link with, in order. One\nruntime is one checkout's server, so this names one instance; two name two processes\nserving that checkout at once, each with the endpoints it answers on (I3606)."
       required:
         - runtime
         - node
