@@ -12,7 +12,8 @@ desired_state: "A built build of the gh-pages head that names FOR_SHA keeps the 
 scope:
   - ".ai/repo/project/issues/I5146.yaml"
   - "scripts/ci/pages-check"
-  - "test/cases"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
   - "docs/CI.md"
 non_scope:
   - "The hosted-runner wait itself (I2660)"

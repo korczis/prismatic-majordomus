@@ -886,6 +886,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4336` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I5050; they may not run concurrently |
-| WARN | `scope_conflict` | `I4336` | shares test/cases/4224_a_licensed_source_never_reaches_a_public_tree.sh with I5146; they may not run concurrently |
 | WARN | `scope_conflict` | `I5050` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
-| WARN | `scope_conflict` | `I5050` | shares test/cases/3958_no_entry_path_or_gate_builds.sh with I5146; they may not run concurrently |
