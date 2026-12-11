@@ -1,0 +1,38 @@
+id: I5057
+milestone: the-mesh-is-operated-from-one-page
+title: "Telemetry is journaled once by its producer, and every dashboard reads it in constant time"
+slug: telemetry-is-journaled-once
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every fact a mesh dashboard shows (host load, memory, disk and builds, tailnet membership, pull-request heads and their ci rollups, master's and Pages' runs, each node's doctor verdict) is written into the mesh journal once, as a typed record, by the one producer that observes it; and one capability folds those records into the mesh overview, so every surface (CLI, MCP, HTTP and OpenAPI generated from it; the UI, the TUI and the web as views over it) reads the dashboard in constant time without asking gh, ssh, tailscale or the host per read."
+why: "The owner, 2026-12-05 ~03:55Z, in session p3: \"celou telemtrii pro tento \\\"/dashboard\\\" by melo byt snadne za levno posbirat z majordomus mesh dashboard, temer za nula a v konstantnim case, mel by to byt simple infered / derived / dynamic / generic surface, exposed to api / mcp / ui / cli / tui / gui / web /app / enforced documented enforced via .ai\". Measured that day on 1.5.0: a one-minute mesh tick assembled the dashboard from six sources (tailscale status, mesh peers, gh pr view with statusCheckRollup twice, git ls-remote, sysctl/df/pgrep, ssh mesh doctor per node) in about 25 s; `majordomus brief --format json` took 7.3 s and carries no host, pull-request, ci or tailnet fact; scripts/mesh-monitor (pull request 3427) collects from ten sources per draw; the host rows came from nohup /tmp/mesh-host-reporter.sh loops on four hosts, which a reboot ends. Each reader pays for every source, and the cost grows with readers, nodes and ticks."
+current_state: "Host telemetry reaches the journal only as free-text session phases written by hand-started /tmp scripts; pull-request and ci state lives at the forge and every reader asks it; doctor verdicts are computed only on the node, on demand; no capability folds a dashboard, so each surface (mesh top, the mesh-monitor skill, a session's tick) runs its own collector."
+desired_state: "(a) A Rust capability writes typed host-telemetry records on every enrolled node from its server, replacing the /tmp reporters. (b) One forge observer, held by one exclusive mesh claim, journals pull-request heads, ci rollups and master's and Pages' newest runs, so the forge is asked once per interval for the whole mesh. (c) Each node journals its doctor verdict. (d) One capability! declaration folds the records into the Overview of mesh.overview (pull request 3427, apps/majordomus-cli/src/mesh/top/model.rs) or a superset of it, each reading stamped with its producer and age; CLI, MCP, HTTP and OpenAPI come from `majordomus generate`, and `mesh top` reads it in place of its collector. (e) A rule with a gate refuses a dashboard surface that shells out to a source per read; docs/MONITOR.md says where every fact comes from."
+scope:
+  - ".ai/repo/project/issues/I5057.yaml"
+  - "apps/majordomus-cli/src/mesh/telemetry"
+  - "apps/majordomus-cli/src/capability/builtin/mesh_telemetry.rs"
+  - "docs/MONITOR.md"
+non_scope:
+  - "The views, tabs and rendering of mesh top and its ratatui port (I5042, pull request 3427, owner p4)"
+  - "The live stream and Rhai views over the folded read (I5044) and the TUI-specific rules (I5045)"
+  - "apps/majordomus-cli/src/mesh/top and commands/mesh_top.rs, which pull request 3427 rewrites"
+  - "Asking the forge from more than one node at a time"
+depends_on: []
+acceptance_criteria:
+  - "With the producers running, one read of the folded overview answers every panel of the mesh dashboard without starting a process, and its duration does not grow with the number of pull requests, runs or nodes in a fixture"
+  - "Every reading in the overview names the node and record it came from and its age, and a reading older than its producer's interval is marked stale rather than shown as current"
+  - "Exactly one forge observer is live at a time across the mesh, and a second one is refused by its claim"
+  - "The rule's gate refuses a staged dashboard surface that runs gh, ssh or tailscale per read, and passes the folded read"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::telemetry"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "a_dashboard_read_starts_no_process"
+  - "one_forge_observer_holds_the_mesh"
+serves:
+  - "the-mesh-is-operated-from-any-device#reads-any-linked-runtime"
+created_at: 2026-12-05
+updated_at: 2026-12-05

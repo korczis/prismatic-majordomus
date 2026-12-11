@@ -38,6 +38,7 @@
           {%- for r in e.references %}
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">{{ r.edge }}</span>
             {%- if r.route and not r.external %} <a class="break-all font-mono text-fg-brand hover:underline" href="{{ get_url(path=r.route, trailing_slash=true) }}">{{ r.label }}</a>
+            {%- elif r.kind in ["file", "test", "document", "implementation", "distribution-model"] %} {{ <source_file path={r.label} class="break-all font-mono text-fg-brand hover:underline" /> }}<span class="text-xs text-body-subtle"> ({{ r.kind }})</span>
             {%- else %} <span class="break-all font-mono text-heading">{{ r.label }}</span><span class="text-xs text-body-subtle"> ({{ r.kind }})</span>
             {%- endif %}</li>
           {%- endfor %}
@@ -51,6 +52,7 @@
           {%- for r in e.referenced_by %}
           <li class="min-w-0"><span class="font-mono text-xs text-body-subtle">{{ r.edge }}</span>
             {%- if r.route and not r.external %} <a class="break-all font-mono text-fg-brand hover:underline" href="{{ get_url(path=r.route, trailing_slash=true) }}">{{ r.label }}</a>
+            {%- elif r.kind in ["file", "test", "document", "implementation", "distribution-model"] %} {{ <source_file path={r.label} class="break-all font-mono text-fg-brand hover:underline" /> }}<span class="text-xs text-body-subtle"> ({{ r.kind }})</span>
             {%- else %} <span class="break-all font-mono text-heading">{{ r.label }}</span><span class="text-xs text-body-subtle"> ({{ r.kind }})</span>
             {%- endif %}</li>
           {%- endfor %}

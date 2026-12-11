@@ -1,0 +1,32 @@
+id: I4980
+milestone: memory-and-context-intelligence
+title: "An adaptive budget, as devcontext's budget policy for knowledge, is measured and adopted only where no fixed budget dominates it"
+slug: an-adaptive-budget-is-placed-on-the-frontier
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Give the recall capability an adaptive mode that starts small and widens while a deterministic sufficiency rule, declared before its runs, says its evidence does not suffice; measure it on the suites of I4979 and place it on the frontier; make it devcontext's budget policy for the Knowledge tier, declared in .ai/, only where no fixed budget dominates it."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). A fixed budget is an experimental constraint, not necessarily the production strategy: the AI asks for as much context as it needs."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - "apps/majordomus-cli/src/devcontext"
+  - ".ai/repo/project/issues/I4980.yaml"
+acceptance_criteria:
+  - "The sufficiency rule is declared before the runs that judge it"
+  - "The adaptive mode is on the frontier with intervals"
+  - "The policy changes only where the records show it is not dominated"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "adaptive_budget_on_frontier"
+depends_on:
+  - "I4979"
+  - "I4988"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#an-adaptive-budget-is-placed-on-the-frontier"
+created_at: 2026-12-03
+updated_at: 2026-12-03

@@ -1,0 +1,32 @@
+id: I4984
+milestone: memory-and-context-intelligence
+title: "A change to recall runs a deterministic retrieval subset and is refused when it regresses; the model-judged subset runs nightly and at release"
+slug: a-memory-regression-is-refused
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Declare a deterministic retrieval subset that calls no model (gold-evidence recall at each budget, the fits-budget share and the tokens handed over), run it on every change to lib/knowledge.sh, the recall capability, devcontext or the harness, and refuse the change when a metric leaves its declared tolerance against the recorded baseline; run the model-judged subset nightly and at release with a declared tolerance; version the evidence each run produced."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Benchmarking is permanent infrastructure and a regression must not pass unobserved; model calls on every change would cost money, need credentials in CI and refuse noise."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - "apps/majordomus-cli/src/devcontext"
+  - ".ai/repo/ci"
+  - ".ai/repo/project/issues/I4984.yaml"
+acceptance_criteria:
+  - "A change under the declared paths runs the deterministic subset"
+  - "A mutation that degrades recall is refused with the metric named"
+  - "The model-judged subset has a nightly and a release run"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "memory_regression_refused"
+depends_on:
+  - "I4987"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#a-memory-regression-is-refused"
+created_at: 2026-12-03
+updated_at: 2026-12-03

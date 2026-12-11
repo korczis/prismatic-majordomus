@@ -20,6 +20,14 @@ scope:
   - "scripts/ci/link-check"
   - "scripts/ci/source-pin-check"
   - ".ai/repo/source-pin-baseline.txt"
+  - "scripts/site-build"
+  - "site/templates/milestone.html"
+  - "site/templates/doctrine.html"
+  - "site/templates/plan-section.html"
+  - "test/cases/533_source_links_name_the_built_commit.sh"
+  - "test/cases/3103_the_roadmap_draws_every_milestone.sh"
+  - "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh"
+  - "docs/UI.md"
 non_scope:
   - "Forge links on /ui and the Cockpit (I4311)"
   - "Blaming lines to commits (I4301)"
@@ -46,4 +54,6 @@ evidence_required:
   - "release_pointer_is_named_where_cited"
 risk: "Medium. Stale #925 and #1358 edit site templates and scripts/site-build; this issue re-reads them before starting. If I4315 lands with a different pointer path, the pages that print it follow whatever plan delivery reports rather than a path of their own."
 created_at: 2026-10-28
-updated_at: 2026-10-28
+updated_at: 2026-12-06T00:14:10Z
+started_at: 2026-12-06T00:14:10Z
+started_event: sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a

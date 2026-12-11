@@ -2,8 +2,8 @@ id: the-hub-is-reached-from-any-device
 title: "The hub is reached privately from any of the owner's devices, and a public ingress is configuration"
 slug: the-hub-is-reached-from-any-device
 order: 174
-priority: p2
-problem: "On 2026-09-11 the owner chose Lundra over a free PaaS and asked to try the hub over a Tailscale name now and majordomus.dev (Cloudflare) later. The lundra hub runs as a systemd user unit started by hand; no deployment target describes it and no surface knows its external URL. Proposed in ADR 0204 (The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change) (proposed; it carries no authority until the owner accepts it). Sources: chatgpt-majordomus:c118#6, chatgpt-majordomus:c118#9."
+priority: p1
+problem: "On 2026-09-11 the owner chose Lundra over a free PaaS and asked to try the hub over a Tailscale name now and majordomus.dev (Cloudflare) later. The lundra hub runs as a systemd user unit started by hand; no deployment target describes it and no surface knows its external URL. Proposed in ADR 0204 (The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change) (accepted by the owner on 2026-12-05, knowledge record owner-accepts-the-connectivity-decisions-2026-12-05; phase 2, a Cloudflare Tunnel with Access under majordomus.dev, is the chosen public ingress). Sources: chatgpt-majordomus:c118#6, chatgpt-majordomus:c118#9."
 outcome: "The hub is a declared deployment target with a tailnet ingress, and the external URL is one typed fact."
 current_state: "Verified: .ai/repo/deployments/majordomus.yaml declares the GHCR image with listen.interface: all (I0903 and I0904 done) and no hosting provider (owner order 2026-10-12); no external_url or trusted-host field in apps/majordomus-cli/src."
 desired_state: "Deployment targets local and tailnet share one origin; served observe probes the ingress chain from a tailnet device and from outside it."
@@ -28,4 +28,4 @@ risks:
   - "Tailscale CLI syntax drift (knowledge note)"
   - "Ingress must wait for web-sign-in before anything but reads reaches the hub"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-05

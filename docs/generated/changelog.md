@@ -1440,9 +1440,9 @@ Current version: **1.5.0**
 - **ADR-0207** A new mechanism is admitted only with the measured problem it removes _(proposed)_
 - **ADR-0206** Public outreach begins only after a stranger has finished a first task unaided _(proposed)_
 - **ADR-0205** What a runtime can do is a set of separately evidenced facts, and detection never authorises _(proposed)_
-- **ADR-0204** The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change _(proposed)_
-- **ADR-0203** GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel _(proposed)_
-- **ADR-0202** The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal _(proposed)_
+- **ADR-0204** The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change _(accepted)_
+- **ADR-0203** GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel _(accepted)_
+- **ADR-0202** The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal _(accepted)_
 - **ADR-0201** The persistent runtime is the authority; every operator surface, Lumen included, is a client of it _(proposed)_
 - **ADR-0200** Supervision repairs only what is idempotent, owned and verified, and never restarts blindly _(proposed)_
 - **ADR-0199** A hub is a declared host service; a working checkout's server stays a client's child _(accepted)_

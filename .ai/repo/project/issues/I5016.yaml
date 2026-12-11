@@ -1,0 +1,31 @@
+id: I5016
+milestone: development-runtime
+title: "A provisioning file the doctor may see but not read is unobservable, never owed"
+slug: an-unreadable-provisioning-file-is-not-owed
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "`mesh build-cache provision`'s observation counts a file whose directory may be entered but whose content may not be read as unobservable, as it already does for a file behind a closed directory, so an unprivileged `mesh doctor` never reports it as an owed provisioning change."
+why: "Observed on 2026-12-04 on lundra: as an ordinary user, `majordomus mesh doctor` said `WARN build_host lundra owes 6 provisioning change(s)` for /etc/majordomus/mesh-build-cache/<node>/env, while `sudo majordomus mesh build-cache provision` (the plan as root) said all six were current. Those env files are root's 0600 files in directories anyone may enter, and the home's .config/mesh-build-cache/credentials is a copy of root's 0600 file. A doctor that warns about changes the apply would not make teaches its reader to ignore the warning."
+current_state: "In observe() (apps/majordomus-cli/src/mesh/cache_provision.rs) the metadata read succeeds, the content read fails with PermissionDenied, the observed text stays empty, and plan() counts the file as Different, so the doctor reports it as owed. A copy whose source cannot be read leaves no verdict and is counted Different too."
+desired_state: "observe() marks a file unreadable when reading its content, or the source of a copy, is refused with PermissionDenied, exactly as when its metadata is; plan() counts it as unobservable and not as a change; the doctor's build_host check holds without a remediation and names the files this process may not read; docs/BUILD_CACHE.md says so."
+scope:
+  - ".ai/repo/project/issues/I5016.yaml"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "docs/BUILD_CACHE.md"
+non_scope:
+  - "Changing the modes of the provisioned files: root's 0600 files stay root's"
+  - "Making the doctor read anything with privilege"
+depends_on:
+  - I4352
+acceptance_criteria:
+  - "Over a staged host whose every node env and the local node's credentials are mode 0000 to the observing process, the plan owes no change and every node env and the home's credentials copy is unobservable"
+  - "The build_host doctor check over that plan holds with no remediation, does not say `owes`, and names the files this process may not read"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04
