@@ -30,6 +30,16 @@
       "external": false
     },
     {
+      "id": "lib/rust_bin.sh",
+      "kind": "module",
+      "label": "rust_bin",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": "lib/scope.sh",
       "kind": "module",
       "label": "scope",
@@ -183,16 +193,6 @@
       "id": "lib/derive.sh",
       "kind": "module",
       "label": "derive",
-      "command": null,
-      "summary": null,
-      "read_only": null,
-      "route": null,
-      "external": false
-    },
-    {
-      "id": "lib/rust_bin.sh",
-      "kind": "module",
-      "label": "rust_bin",
       "command": null,
       "summary": null,
       "read_only": null,
@@ -1304,6 +1304,11 @@
     {
       "source": "bin/majordomus",
       "target": "lib/rules.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "bin/majordomus",
+      "target": "lib/rust_bin.sh",
       "kind": "sources"
     },
     {

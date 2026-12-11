@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "5705519b33d64cf604fa289cb06cc9c7f6bda989d7b303c91d2979fc41020990",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "1bdde8255cfab44abd6e42c25096748415b932da144b9b1ea67f497edfba3f5f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -113710,7 +113710,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 17387
+        "bytes": 17732
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -113718,7 +113718,7 @@
         "identity": "bin/majordomus-cli",
         "path": "bin/majordomus-cli",
         "source_class": "entrypoint",
-        "bytes": 4317
+        "bytes": 4427
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-env",
@@ -114062,7 +114062,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124378
+        "bytes": 127684
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -145939,6 +145939,14 @@
         "bytes": 6250
       },
       {
+        "uri": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "kind": "test",
+        "identity": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "source_class": "case",
+        "bytes": 7715
+      },
+      {
         "uri": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
@@ -148610,7 +148618,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

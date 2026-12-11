@@ -122314,6 +122314,13 @@
         "source": "test/cases/490_rustdoc_new_module.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "kind": "test",
+        "label": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "route": "/cockpit/objects/test/test-cases-4914-a-launcher-named-as-the-executable-is-refused-sh",
+        "source": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "label": "test/cases/491_the_mesh_is_on_here.sh",
@@ -176099,6 +176106,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181290,8 +181302,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10982,
       "acyclic": false,
       "truncated": false
     }
