@@ -895,4 +895,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4336` | shares lib/doctor.sh with I5149; they may not run concurrently |
 | WARN | `scope_conflict` | `I5050` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I5050` | shares lib/doctor.sh with I5149; they may not run concurrently |
-| WARN | `scope_conflict` | `I5148` | shares test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh with I5149; they may not run concurrently |

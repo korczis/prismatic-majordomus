@@ -102,4 +102,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I5149; they may not run concurrently |
