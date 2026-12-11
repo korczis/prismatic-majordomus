@@ -217,6 +217,46 @@ pub struct CheckoutPolicy {
     /// is lagging (`warn_behind`) and stale (`fail_behind`).
     #[serde(default)]
     pub trunk_distance: Option<crate::worktree::TrunkThresholds>,
+    /// `checkout.fast_forward:` — what `serve ensure` does with a clean trunk checkout that
+    /// is strictly behind its remote trunk (I4418). Absent is [`FastForward::Offer`].
+    #[serde(default)]
+    pub fast_forward: Option<FastForward>,
+}
+
+impl CheckoutPolicy {
+    /// What the policy declares for a checkout that could be fast-forwarded: the declared
+    /// mode, and [`FastForward::Offer`] when it declares none.
+    ///
+    /// ```
+    /// use majordomus_cli::policy::{CheckoutPolicy, FastForward};
+    /// assert_eq!(CheckoutPolicy::default().fast_forward_mode(), FastForward::Offer);
+    /// let p: CheckoutPolicy = serde_json::from_str(r#"{"fast_forward": "apply"}"#).unwrap();
+    /// assert_eq!(p.fast_forward_mode(), FastForward::Apply);
+    /// ```
+    pub fn fast_forward_mode(&self) -> FastForward {
+        self.fast_forward.unwrap_or(FastForward::Offer)
+    }
+}
+
+/// `checkout.fast_forward:` — what `serve ensure` does with a checkout that can be
+/// fast-forwarded to its remote trunk as last fetched, losing nothing (I4418).
+///
+/// ```
+/// use majordomus_cli::policy::FastForward;
+/// let m: FastForward = serde_json::from_str("\"off\"").unwrap();
+/// assert_eq!(m, FastForward::Off);
+/// assert_eq!(serde_json::to_value(FastForward::Offer).unwrap(), "offer");
+/// assert!(serde_json::from_str::<FastForward>("\"always\"").is_err(), "only the three words");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum FastForward {
+    /// Report the distance and nothing else: no offer, and `--fast-forward` moves nothing.
+    Off,
+    /// Report the distance and name the command that fast-forwards an eligible checkout.
+    Offer,
+    /// Fast-forward an eligible checkout before converging, without being asked.
+    Apply,
 }
 
 /// How strictly a start is held to its binding.

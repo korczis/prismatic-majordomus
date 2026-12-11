@@ -545,7 +545,7 @@
             "route": "/docs/cli/serve/ensure/",
             "executable": true,
             "usage": "majordomus serve ensure [OPTIONS]",
-            "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands",
+            "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands, with how far the checkout is behind its remote trunk and what was done about it",
             "args": [
               {
                 "name": "port",
@@ -583,6 +583,20 @@
                 "possible_values": [],
                 "defaults": [
                   "20"
+                ]
+              },
+              {
+                "name": "fast_forward",
+                "long": "fast-forward",
+                "positional": false,
+                "help": "Fast-forward this checkout to its remote trunk as last fetched before converging, when it holds the trunk branch, is strictly behind it and has no staged or modified tracked file and no operation in progress; nothing is fetched, and `checkout.fast_forward: off` refuses it (I4418)",
+                "value_name": "FAST_FORWARD",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
                 ]
               },
               {

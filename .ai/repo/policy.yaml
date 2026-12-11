@@ -387,7 +387,15 @@ commit:
 # doctor — and so the commit hook — while a merge that brings the checkout current counts
 # what it brings in. Read by worktree status, server.status, the MCP initialize
 # instructions and doctor; nothing reads a default when these are absent.
+#
+# fast_forward: apply — `serve ensure`, and with it every session's start event, fast-forwards
+# a primary checkout that is on master, clean and strictly behind origin/master as last
+# fetched, before its server converges (I4418). On 2026-12-11 the primaries of three mesh
+# hosts were 103 to 140 commits behind and were moved by hand after the owner asked why the
+# machines had not caught up by themselves. A checkout with staged, modified or diverged work,
+# or an operation in progress, is never moved; the answer says which condition held it.
 checkout:
+  fast_forward: apply
   trunk_distance:
     warn_behind: 100                     # about a day of this trunk's commits
     fail_behind: 400                     # several days: what it serves is not the trunk

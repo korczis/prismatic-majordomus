@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "bc3573434f7fbbe838af6f9e2cf244fcd5a9a91e7f3723f5bdf88a5ab6aa1c29",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "393b3aad4a9f87d9fff1527551f2d96f5c819c71eb5e76f5dd3c0f01e38fd765",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110816,7 +110816,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 63372
+        "bytes": 65834
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -113854,7 +113854,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 121992
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -136779,7 +136779,7 @@
         "path": ".ai/repo/policy.yaml",
         "section": "policy",
         "source_class": "policy",
-        "bytes": 26319
+        "bytes": 26893
       },
       {
         "uri": "majordomus://profile/debugging",
@@ -138311,7 +138311,7 @@
         "path": ".ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 5933,
+        "bytes": 8003,
         "tags": [
           "git",
           "worktree",
@@ -143936,7 +143936,7 @@
         "identity": "test/cases/3176_a_checkout_serves_the_current_trunk.sh",
         "path": "test/cases/3176_a_checkout_serves_the_current_trunk.sh",
         "source_class": "case",
-        "bytes": 10644
+        "bytes": 11406
       },
       {
         "uri": "majordomus://test/test/cases/3177_a_client_always_gets_a_server.sh",
@@ -145633,6 +145633,14 @@
         "path": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
         "source_class": "case",
         "bytes": 51270
+      },
+      {
+        "uri": "majordomus://test/test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+        "kind": "test",
+        "identity": "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+        "path": "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+        "source_class": "case",
+        "bytes": 12613
       },
       {
         "uri": "majordomus://test/test/cases/44_model_doctrine.sh",
@@ -148610,7 +148618,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
@@ -149199,7 +149207,7 @@
             "route": "/docs/cli/serve/ensure/",
             "executable": true,
             "usage": "majordomus serve ensure [OPTIONS]",
-            "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands",
+            "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands, with how far the checkout is behind its remote trunk and what was done about it",
             "args": [
               {
                 "name": "port",
@@ -149237,6 +149245,20 @@
                 "possible_values": [],
                 "defaults": [
                   "20"
+                ]
+              },
+              {
+                "name": "fast_forward",
+                "long": "fast-forward",
+                "positional": false,
+                "help": "Fast-forward this checkout to its remote trunk as last fetched before converging, when it holds the trunk branch, is strictly behind it and has no staged or modified tracked file and no operation in progress; nothing is fetched, and `checkout.fast_forward: off` refuses it (I4418)",
+                "value_name": "FAST_FORWARD",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
                 ]
               },
               {

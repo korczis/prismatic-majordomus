@@ -14,7 +14,8 @@
 #   doctor     FAILs clone/trunk with the fast-forward as the remedy; `worktree trunk`
 #              gives the same reading alone and exits 10
 #   server     server.status carries the same reading as `trunk`, and so does the MCP tool
-#              majordomus_worktree_trunk asked by one tools/call
+#              majordomus_worktree_trunk asked by one tools/call; `serve ensure` answers the
+#              distance as `trunk` and offers its fast-forward without making it (I4418)
 #   lagging    with fail_behind raised past the distance it WARNs and does not fail
 #   feature    a linked worktree on a feature branch is judged on its own HEAD; the local
 #              trunk behind it is a WARN (clone/local-trunk), never its failure
@@ -33,7 +34,8 @@ RB="$(rust_bin)" || rust_bin_exit $?
 [ -x "$RB" ] || { echo "    the build produced no executable at $RB"; exit 1; }
 MAJORDOMUS_SHARE="$ROOT/share"; MAJORDOMUS_LOG=error; MAJORDOMUS_BIN="$RB"
 export MAJORDOMUS_SHARE MAJORDOMUS_LOG MAJORDOMUS_BIN
-W="$(mktemp -d "${TMPDIR:-/tmp}/mj3176.XXXXXX")"; trap 'rm -rf "$W"' EXIT
+W="$(mktemp -d "${TMPDIR:-/tmp}/mj3176.XXXXXX")"
+trap '"$RB" serve stop --repo "$T" --wait 10 >/dev/null 2>&1; rm -rf "$W"' EXIT
 W="$(cd "$W" && pwd -P)"
 
 "$MJ" init >/dev/null
@@ -101,6 +103,12 @@ expect_grep "\\[reproduce: git fetch; commit or rescue uncommitted work, then: g
 srv="$("$RB" serve status --repo "$T" --checkouts this --format json 2>/dev/null || true)"
 [ "$(printf '%s' "$srv" | jq -r '.trunk | "\(.standing) \(.checkout.behind)"')" = "stale 6" ] \
   || { echo "    server.status does not carry the reading:"; printf '%s\n' "$srv" | jq '.trunk'; exit 1; }
+head_before="$(git rev-parse HEAD)"
+ens="$("$RB" serve ensure --repo "$T" --port 0 --idle 30 --wait 0 --format json 2>/dev/null || true)"
+[ "$(printf '%s' "$ens" | jq -r '.trunk | "\(.standing) \(.behind) \(.eligible) \(.command)"')" = "stale 6 true majordomus serve ensure --fast-forward" ] \
+  || { echo "    serve ensure does not answer the distance and offer the fast-forward:"; printf '%s\n' "$ens"; exit 1; }
+[ "$(git rev-parse HEAD)" = "$head_before" ] || { echo "    a plain serve ensure moved the checkout"; exit 1; }
+"$RB" serve stop --repo "$T" --wait 10 >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- lagging warns, does not fail
 set_thresholds 2 50

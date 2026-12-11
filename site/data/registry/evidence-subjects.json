@@ -25502,6 +25502,16 @@
             "test/cases/3176_a_checkout_serves_the_current_trunk.sh",
             ".ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md"
           ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure",
+          "path": "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+            ".ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md"
+          ]
         }
       ],
       "mechanisms": [],

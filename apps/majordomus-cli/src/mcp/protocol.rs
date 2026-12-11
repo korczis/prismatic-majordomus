@@ -391,8 +391,12 @@ impl Server {
         // trunk and its server answered every session's plan questions from that tree, in
         // silence (project.a-checkout-serves-the-current-trunk). Only a distance worth acting
         // on is named; a current checkout costs the client no sentence.
-        let trunk =
-            crate::worktree::trunk::measure_checkout(std::path::Path::new(&index.repository.root));
+        // A checkout that loses nothing by a fast-forward is offered the one command that
+        // makes it, unless the policy says off (I4418).
+        let root = std::path::Path::new(&index.repository.root);
+        let mut trunk = crate::worktree::trunk::measure_checkout(root);
+        let mode = crate::worktree::trunk::fast_forward_declared_at(root);
+        trunk.remedy = crate::worktree::trunk::remedy_offered(root, &trunk, mode);
         if let Some(sentence) = trunk_sentence(&trunk) {
             text.push_str(&sentence);
         }
@@ -654,10 +658,19 @@ mod tests {
             text.contains(" This server serves a tree 3 commit(s) behind origin/master (unjudged)"),
             "{text}"
         );
-        assert!(text.contains(" Remedy: git fetch;"), "{text}");
+        // clean and on its trunk, it loses nothing by a fast-forward, and is offered one
+        assert!(
+            text.contains(" Remedy: majordomus serve ensure --fast-forward (it loses nothing)."),
+            "{text}"
+        );
         fixture::git(repo.root(), &["merge", "-q", "--ff-only", "origin/master"]);
         let text = server().instructions();
         assert!(!text.contains("This server serves a tree"), "{text}");
+        // a policy that says off keeps the measured remedy, rescue step and all
+        let (off, _origin) = fixture::layered_with(3, "checkout:\n  fast_forward: off\n");
+        let surface = crate::mcp::surface::Surface::new(off.context().expect("a context"));
+        let text = Server::new(surface, "test").instructions();
+        assert!(text.contains(" Remedy: git fetch;"), "{text}");
     }
 
     /// A client cuts the instructions it is handed, so what is said about the caller comes

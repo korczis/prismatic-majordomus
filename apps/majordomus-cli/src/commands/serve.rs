@@ -82,11 +82,17 @@ pub fn run(args: ServeArgs) -> Result<u8> {
             port,
             idle,
             wait,
+            fast_forward,
             format,
         }) => {
             // the declared server timings, the idle life among them, read before the lease
             // is judged; `--idle` given here overrides the declaration (I2701)
             let _ = crate::policy::LoadedPolicy::load(&repo);
+            // the trunk is measured, and a clean checkout strictly behind it fast-forwarded
+            // when asked or declared, before the server converges on the tree (I4418)
+            let mode = crate::worktree::trunk::fast_forward_declared_at(repo.root());
+            let trunk =
+                crate::worktree::trunk::EnsureTrunk::ensure(repo.root(), mode, *fast_forward);
             ensure(
                 &repo,
                 port.unwrap_or_else(|| crate::cli::checkout_port(repo.root())),
@@ -94,6 +100,7 @@ pub fn run(args: ServeArgs) -> Result<u8> {
                 Duration::from_secs(*wait),
                 *format,
                 &layer,
+                trunk,
             )
         }
         Some(ServeCommand::Stop { wait }) => stop(&repo, Duration::from_secs(*wait)),
@@ -460,6 +467,9 @@ struct EnsureReport {
     reason: Option<String>,
     /// Where a server this command starts writes its log.
     log: PathBuf,
+    /// How far the checkout is behind its remote trunk, and whether this call fast-forwarded
+    /// it (I4418).
+    trunk: crate::worktree::trunk::EnsureTrunk,
 }
 
 /// Where a server `ensure` starts writes its log: beside the lease, in the local half.
@@ -781,6 +791,9 @@ pub fn converge_with(
 ///
 /// The convergence is [`converge`]'s; what belongs to the command is the phrasing of a
 /// standing that is not `ready` and the exit code that follows from it.
+///
+/// `trunk` is what was measured, and done, about the checkout's remote trunk before the
+/// convergence (I4418), answered beside the server's standing.
 fn ensure(
     repo: &Repository,
     port: u16,
@@ -788,10 +801,11 @@ fn ensure(
     wait: Duration,
     format: OutputFormat,
     layer: &[OsString],
+    trunk: crate::worktree::trunk::EnsureTrunk,
 ) -> Result<u8> {
     let c = converge_with(repo, port, idle, wait, layer)?;
     let reason = not_ready(&c, wait);
-    report(c.standing, c.document, reason, c.started, &c.log, format)
+    report(c.standing, c.document, reason, c.started, &c.log, format, trunk)
 }
 
 /// Why a convergence did not reach a ready server, in the words `serve ensure` prints:
@@ -828,6 +842,7 @@ fn report(
     started: bool,
     log: &Path,
     format: OutputFormat,
+    trunk: crate::worktree::trunk::EnsureTrunk,
 ) -> Result<u8> {
     let r = EnsureReport {
         standing,
@@ -837,6 +852,7 @@ fn report(
         started,
         reason,
         log: log.to_path_buf(),
+        trunk,
     };
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
@@ -863,6 +879,9 @@ fn report(
             }
             if let Some(why) = &r.reason {
                 line.push_str(&format!(": {why}"));
+            }
+            if let Some(trunk) = r.trunk.phrase() {
+                line.push_str(&format!("; {trunk}"));
             }
             writeln!(out, "{line}").map_err(Error::Transport)?;
         }

@@ -563,11 +563,12 @@ that brings a branch current is never judged by the tree it is replacing.
 | `current` | behind by less than `warn_behind`, or not behind | `OK clone trunk` |
 | `lagging` | at or past `checkout.trunk_distance.warn_behind` | `WARN`, with the remedy |
 | `stale` | at or past `checkout.trunk_distance.fail_behind` | `FAIL`, so the commit hook refuses |
-| `unjudged` | behind, and the policy declares no threshold | `INFO` |
+| `unjudged` | behind, and the policy declares no threshold | `INFO`, naming the `checkout:` block of `share/skeleton/policy.yaml` |
 | `unmeasured` | no trunk, or no remote-tracking branch carries it | `INFO` |
 
 The thresholds are the policy's (`.ai/repo/policy.yaml`, `checkout.trunk_distance`), and
-nothing reads a default when they are absent. The standing of the checkout is what its
+nothing reads a default when they are absent. `majordomus init` writes them: the skeleton
+declares `warn_behind: 20` and `fail_behind: 200`. The standing of the checkout is what its
 server serves; the standing of the local trunk (`local_trunk_standing`) is what a branch
 made from it starts from. In a linked worktree the local trunk is another checkout's to
 move, so doctor reports it as `WARN clone local-trunk` and never fails that worktree's
@@ -593,6 +594,42 @@ that performs exactly that, and refuses while a process stands in the checkout, 
 slice of the rule. `test/cases/3176_a_checkout_serves_the_current_trunk.sh` holds the
 distances, the standings, doctor's verdicts and the merge-in-progress case against a fixture
 remote.
+
+### `serve ensure` brings a clean trunk checkout current
+
+On 2026-12-11 the primary checkouts of three mesh hosts were 103 to 140 commits behind
+`origin/master`, each serving its sessions from that tree, until a session moved them by hand.
+A checkout that has nothing to lose need not wait for a person: `serve ensure`, which every
+session's start event runs, measures the distance before it converges (I4418).
+
+A checkout is **eligible** when every one of these holds; the first that does not is named
+as `held`, and the checkout is not moved:
+
+| condition | `held` when it fails |
+|---|---|
+| a remote trunk is measured | `no remote trunk: …` |
+| `HEAD` is on the trunk branch | `not the trunk branch: …` |
+| nothing here is missing from the remote trunk | `ahead of the remote trunk: N commit(s) …` |
+| the remote trunk has commits this checkout lacks | `not behind …: there is nothing to fast-forward` |
+| no merge, rebase, cherry-pick, revert or bisect, no `index.lock` | `an operation in progress: …` |
+| no staged or modified tracked file | `uncommitted tracked changes: N path(s) …` |
+
+`checkout.fast_forward` decides what happens to an eligible checkout:
+
+| value | a plain `serve ensure` | `serve ensure --fast-forward` |
+|---|---|---|
+| `offer` (absent) | answers `trunk.eligible: true` and `trunk.command`; the MCP instructions' remedy names the same command | fast-forwards |
+| `apply` | fast-forwards | fast-forwards |
+| `off` | answers the distance alone: no `eligible`, no `command` | moves nothing; `held` says the policy is off |
+
+The fast-forward is `git merge --ff-only refs/remotes/<remote>/<trunk>`: the remote-tracking
+trunk as last fetched, never fetched now. It answers `trunk.fast_forwarded` with the old and
+new full commit ids, and the one-line answer ends `; trunk fast-forwarded <from>..<to> to
+origin/master`. When git refuses — an untracked file where the trunk adds one — its words are
+`trunk.refused`, nothing moves, and the server's standing and exit code are those of a plain
+`serve ensure`. A held or refused checkout keeps the measured remedy, rescue step included.
+This repository declares `apply`; the skeleton `majordomus init` writes declares `offer`.
+`test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh` holds each row.
 
 ## Uncommitted work nobody holds
 

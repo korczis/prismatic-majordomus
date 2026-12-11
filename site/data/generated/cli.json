@@ -725,7 +725,7 @@
           "route": "/docs/cli/serve/status/"
         },
         {
-          "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands",
+          "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands, with how far the checkout is behind its remote trunk and what was done about it",
           "command": "majordomus serve ensure",
           "name": "ensure",
           "route": "/docs/cli/serve/ensure/"
@@ -918,7 +918,7 @@
       "usage": "majordomus serve status [OPTIONS]"
     },
     {
-      "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands",
+      "about": "Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands, with how far the checkout is behind its remote trunk and what was done about it",
       "ancestors": [
         {
           "command": "majordomus",
@@ -969,6 +969,20 @@
           "required": false,
           "takes_value": true,
           "value_name": "SECONDS"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Fast-forward this checkout to its remote trunk as last fetched before converging, when it holds the trunk branch, is strictly behind it and has no staged or modified tracked file and no operation in progress; nothing is fetched, and `checkout.fast_forward: off` refuses it (I4418)",
+          "long": "fast-forward",
+          "name": "fast_forward",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "FAST_FORWARD"
         },
         {
           "defaults": [
@@ -43415,7 +43429,7 @@
     }
   ],
   "counts": {
-    "arguments": 1888,
+    "arguments": 1889,
     "commands": 272,
     "examples": 270,
     "runnable": 236
