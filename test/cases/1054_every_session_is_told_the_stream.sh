@@ -75,3 +75,19 @@ for f in AGENTS.md CLAUDE.md; do
   grep -q 'monitor --follow --for' "$ROOT/$f" \
     || { echo "    $f does not name majordomus monitor --follow"; exit 1; }
 done
+
+# ---------------------------------------------------------------- 5. a monitor that does not answer never holds the start
+# The read is bounded (I2405): a monitor that hangs is stopped at the budget, the briefing goes
+# on, and its line says the summary was not read rather than show a quiet hour.
+printf '#!/bin/sh\necho $$ > "%s/slow.pid"\nexec sleep 30\n' "$T" > "$T/bin/slow-monitor"
+chmod +x "$T/bin/slow-monitor"
+START="$(date +%s)"
+LINE="$(MAJORDOMUS_BIN="$T/bin/slow-monitor" MAJORDOMUS_MONITOR_BRIEF_SECONDS=1 MJ_LIB_DIR="$ROOT/lib" \
+  bash -c '. "$MJ_LIB_DIR/common.sh" 2>/dev/null; . "$MJ_LIB_DIR/rust_bin.sh"; mj_rust_monitor_brief "$1"' _ "$R" 2>/dev/null)"
+ELAPSED=$(( $(date +%s) - START ))
+[ "$ELAPSED" -le 5 ] || { echo "    a hung monitor held the brief for ${ELAPSED} s, past its 1 s budget"; exit 1; }
+grep -q '^not read: majordomus monitor did not answer within 1 s' <<<"$LINE" \
+  || { echo "    the bounded brief does not say the monitor was not read: '$LINE'"; exit 1; }
+SLOW="$(cat "$T/slow.pid" 2>/dev/null)"
+[ -n "$SLOW" ] || { echo "    the stub monitor never ran"; exit 1; }
+if kill -0 "$SLOW" 2>/dev/null; then kill "$SLOW" 2>/dev/null; echo "    the hung monitor $SLOW outlived its budget"; exit 1; fi

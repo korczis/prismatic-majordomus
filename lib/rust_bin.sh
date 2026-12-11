@@ -2226,14 +2226,41 @@ mj_rust_reasoning_report() {
 # sources only (the mesh and the executor's trail): the start of a session is no place to
 # wait on the network. Prints nothing when there is no executable, no server or no jq — a
 # briefing degrades to silence, never to an error.
+#
+# The read is bounded in time (I2405): a session start is never held by a monitor that does
+# not answer. Past $MAJORDOMUS_MONITOR_BRIEF_SECONDS (default $MJ_MONITOR_BRIEF_SECONDS_DEFAULT)
+# the monitor is stopped and the line says it was not read, so a missing summary is told
+# rather than mistaken for a quiet hour.
+MJ_MONITOR_BRIEF_SECONDS_DEFAULT=3
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
   mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
-  mj_mb_out="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
-    "$mj_mb_bin" monitor --repo "$mj_mb_root" --since 1h --limit 200 --sources mesh,executor --format json ) 2>/dev/null)" || return 0
+  mj_mb_secs="${MAJORDOMUS_MONITOR_BRIEF_SECONDS:-$MJ_MONITOR_BRIEF_SECONDS_DEFAULT}"
+  case "$mj_mb_secs" in ''|*[!0-9]*|0) mj_mb_secs="$MJ_MONITOR_BRIEF_SECONDS_DEFAULT" ;; esac
+  mj_mb_tmp="$(mktemp "${TMPDIR:-/tmp}/mj.mb.XXXXXX")" || return 0
+  # exec, so that the pid the bound stops is the monitor itself and not a shell above it
+  ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
+    exec "$mj_mb_bin" monitor --repo "$mj_mb_root" --since 1h --limit 200 --sources mesh,executor --format json ) \
+    >"$mj_mb_tmp" 2>/dev/null </dev/null &
+  mj_mb_pid=$!
+  mj_mb_ticks=0
+  while kill -0 "$mj_mb_pid" 2>/dev/null; do
+    if [ "$mj_mb_ticks" -ge "$((mj_mb_secs * 10))" ]; then
+      kill "$mj_mb_pid" 2>/dev/null || true
+      wait "$mj_mb_pid" 2>/dev/null || true
+      rm -f "$mj_mb_tmp"
+      printf 'not read: majordomus monitor did not answer within %s s, so the start went on without it — majordomus monitor reads it\n' "$mj_mb_secs"
+      return 0
+    fi
+    sleep 0.1
+    mj_mb_ticks=$((mj_mb_ticks + 1))
+  done
+  wait "$mj_mb_pid" 2>/dev/null || { rm -f "$mj_mb_tmp"; return 0; }
+  mj_mb_out="$(cat "$mj_mb_tmp")"
+  rm -f "$mj_mb_tmp"
   printf '%s' "$mj_mb_out" | jq -r '
     select(.signals != null)
     | "\(.signals | length) signal(s) in the last hour, \(.for_you) for you, \(.suppressed) folded away as noise — majordomus monitor --follow streams it",

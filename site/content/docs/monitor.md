@@ -187,7 +187,9 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
 - Cockpit: `/cockpit/monitor[?for=NAMES]` shows the newest signals and, while visible, adds
   what is new on top every five seconds. The overview and the mesh page link it.
 - Session start: the briefing prints a `Monitor:` line under `Mesh:`, giving the count of the
-  last hour, the signals for you, and those that ask for attention.
+  last hour, the signals for you, and those that ask for attention. The read is bounded to
+  `MAJORDOMUS_MONITOR_BRIEF_SECONDS` (default 3): a monitor that does not answer in time is
+  stopped, the start goes on, and the line says `not read` instead of showing a quiet hour.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
 ## What it is not
