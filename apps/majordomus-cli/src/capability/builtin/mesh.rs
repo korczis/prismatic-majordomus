@@ -305,6 +305,9 @@ fn mesh_doctor_on(
         report.checks.push(crate::mesh::doctor::session_beats_check(
             &cooperation.session_beat_tally(),
         ));
+        report.checks.push(crate::mesh::doctor::instances_check(
+            &cooperation.doubled_instances(),
+        ));
     }
     if input.build_host {
         let policy = crate::mesh::cache_provision::Policy::declared();

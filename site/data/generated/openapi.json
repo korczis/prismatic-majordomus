@@ -711,6 +711,7 @@
     "schema-InstallCheck": "docs/api/distribution/",
     "schema-InstallabilityReport": "docs/api/distribution/",
     "schema-InstanceId": "docs/api/mesh/",
+    "schema-InstanceView": "docs/api/mesh/",
     "schema-Integration": "docs/api/trace/",
     "schema-IntegrationAction": "docs/api/integration/",
     "schema-IntegrationCleanup": "docs/api/integration/",
@@ -1454,7 +1455,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1165,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2266,6 +2267,7 @@
     "InstallCheck": "distribution",
     "InstallabilityReport": "distribution",
     "InstanceId": "mesh",
+    "InstanceView": "mesh",
     "Integration": "trace",
     "IntegrationAction": "integration",
     "IntegrationCleanup": "integration",
@@ -30323,6 +30325,49 @@
       "variants": []
     },
     {
+      "description": "One live instance of a peer's runtime: the process, and how this runtime is linked to it.\n\n```\nuse majordomus_cli::mesh::cooperation::InstanceView;\nlet one = InstanceView { instance: \"i1\".into(), endpoints: vec![\"h:1\".into()], inbound: true, outbound: false };\nassert_eq!(serde_json::to_value(&one).unwrap()[\"endpoints\"][0], \"h:1\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "InstanceView",
+      "properties": [
+        {
+          "description": "The instance: one run of the runtime's server.",
+          "name": "instance",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where that process answers, from its card.",
+          "name": "endpoints",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Whether it dials this runtime.",
+          "name": "inbound",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether this runtime's outbound link reaches it.",
+          "name": "outbound",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PeerView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "How a branch stands to the trunk, which is what decides which commits are its own.",
       "home": "trace",
       "is_enum": true,
@@ -43907,6 +43952,15 @@
           "refs": [],
           "required": true,
           "type": "string"
+        },
+        {
+          "description": "Every instance of the peer's runtime this runtime holds a link with, in order. One\nruntime is one checkout's server, so this names one instance; two name two processes\nserving that checkout at once, each with the endpoints it answers on (I3606).",
+          "name": "instances",
+          "refs": [
+            "InstanceView"
+          ],
+          "required": false,
+          "type": "array of InstanceView"
         }
       ],
       "type": "object",
