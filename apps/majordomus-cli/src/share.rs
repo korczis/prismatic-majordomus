@@ -96,15 +96,14 @@ fn worktree_of(dir: &Path) -> Option<(PathBuf, PathBuf)> {
         .env_remove("GIT_INDEX_FILE")
         .env_remove("GIT_COMMON_DIR")
         .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
+        .ok()
+        .filter(|out| out.status.success())?;
+    // Two lines, each a path that exists; anything less is no working tree at all.
     let text = String::from_utf8_lossy(&out.stdout);
-    let mut lines = text.lines();
-    let top = PathBuf::from(lines.next()?).canonicalize().ok()?;
-    let common = PathBuf::from(lines.next()?).canonicalize().ok()?;
-    Some((top, common))
+    let mut paths = text
+        .lines()
+        .map(|line| PathBuf::from(line).canonicalize().ok());
+    paths.next().flatten().zip(paths.next().flatten())
 }
 
 /// A located distribution directory.
@@ -1020,7 +1019,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_share_in_no_worktree_or_in_another_repository_is_not_foreign() {
-        let (_tmp, _root, linked) = two_worktrees();
+        let (_tmp, root, linked) = two_worktrees();
         // an installed distribution: under no working tree at all
         let installed = tempfile::tempdir().unwrap();
         std::fs::write(installed.path().join(KINDS_FILE), "version: 1\nkinds: []\n").unwrap();
@@ -1032,6 +1031,11 @@ pub(crate) mod tests {
         assert_eq!(share.foreign_worktree(&linked), None);
         // and a repository root that does not exist answers nothing
         assert_eq!(share.foreign_worktree(&linked.join("absent")), None);
+        // nor does one that exists but lies in no working tree, whatever the share is
+        let sibling = Share::locate(Some(&own(&root)), &linked).unwrap();
+        assert_eq!(sibling.foreign_worktree(&linked), Some(root.clone()));
+        let nowhere = tempfile::tempdir().unwrap();
+        assert_eq!(sibling.foreign_worktree(nowhere.path()), None);
     }
 
     /// The word each offer is printed as is the word it is declared and serialised as, so a

@@ -113,6 +113,33 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
     Ok(0)
 }
 
+/// Refuse a share directory that `MAJORDOMUS_SHARE` carried in from another worktree of
+/// this repository, naming it and this worktree's own share. A share passed with `--share`
+/// is a choice made on the command line, not one inherited, and is left alone; so is a
+/// variable that names this worktree's share or an installation ([`Share::foreign_worktree`]).
+fn refuse_foreign_share(share: &crate::share::Share, root: &std::path::Path) -> Result<()> {
+    if share.origin != crate::share::SHARE_ENV {
+        return Ok(());
+    }
+    let Some(theirs) = share.foreign_worktree(root) else {
+        return Ok(());
+    };
+    Err(Error::Refused {
+        code: REFUSED,
+        reason: format!(
+            "{env} names {foreign}, the share of {theirs} — another worktree of this \
+             repository, not this one. This worktree's own share is {own}. Its schemas and \
+             allow-lists are another checkout's, and what they disagree about would be \
+             written here as this tree's derivation, so nothing was written and nothing was \
+             judged. Run with `env -u {env}`, or set it to {own}.",
+            env = crate::share::SHARE_ENV,
+            foreign = share.dir().display(),
+            theirs = theirs.display(),
+            own = crate::share::own(root).display(),
+        ),
+    })
+}
+
 /// Refuse when this executable is not of the generation of the tree it was asked to derive.
 ///
 /// The question is only asked where the repository carries *this* crate's manifest: a
@@ -147,33 +174,6 @@ pub fn run(args: GenerateArgs) -> Result<u8> {
 /// tree by running the command that overwrites it. The refusal names the executable, exits
 /// [`REFUSED`](crate::error::Error::Refused) rather than the contract-unmet code a stale
 /// artifact uses, and writes nothing.
-/// Refuse a share directory that `MAJORDOMUS_SHARE` carried in from another worktree of
-/// this repository, naming it and this worktree's own share. A share passed with `--share`
-/// is a choice made on the command line, not one inherited, and is left alone; so is a
-/// variable that names this worktree's share or an installation ([`Share::foreign_worktree`]).
-fn refuse_foreign_share(share: &crate::share::Share, root: &std::path::Path) -> Result<()> {
-    if share.origin != crate::share::SHARE_ENV {
-        return Ok(());
-    }
-    let Some(theirs) = share.foreign_worktree(root) else {
-        return Ok(());
-    };
-    Err(Error::Refused {
-        code: REFUSED,
-        reason: format!(
-            "{env} names {foreign}, the share of {theirs} — another worktree of this \
-             repository, not this one. This worktree's own share is {own}. Its schemas and \
-             allow-lists are another checkout's, and what they disagree about would be \
-             written here as this tree's derivation, so nothing was written and nothing was \
-             judged. Run with `env -u {env}`, or set it to {own}.",
-            env = crate::share::SHARE_ENV,
-            foreign = share.dir().display(),
-            theirs = theirs.display(),
-            own = crate::share::own(root).display(),
-        ),
-    })
-}
-
 fn refuse_foreign_generation(app: &App) -> Result<()> {
     let crate_dir = app.repository.root().join(CRATE_DIR);
     let manifest = crate_dir.join("Cargo.toml");
