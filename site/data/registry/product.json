@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "9e3e1744ca9a053a4c299e53dd72be85cde3c0bdcda590a90257e0c636bd83f8",
+  "fingerprint": "4391bc3950ae806d2da95b8e6a19b51d35c1fed5fae2e42e9a210508ec9c8dd0",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3520,7 +3520,7 @@
         },
         {
           "name": "claim",
-          "objects": 252
+          "objects": 258
         }
       ],
       "rule_refs": [
@@ -3793,11 +3793,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 326,
+        "mcp_resources": 332,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 319,
+        "objects": 325,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7638,7 +7638,7 @@
         },
         {
           "name": "document",
-          "objects": 364
+          "objects": 370
         }
       ],
       "rule_refs": [
@@ -7911,11 +7911,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 799,
+        "mcp_resources": 805,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 796,
+        "objects": 802,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17902,7 +17902,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (252)",
+        "title": "claim (258)",
         "features": [
           "declare-once"
         ]
@@ -19039,30 +19039,30 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4367,
+    "capabilities": 4379,
     "builtin": 240,
-    "declarative": 4127,
+    "declarative": 4139,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4185,
+    "mcp_resources": 4197,
     "http_routes": 224,
     "cli_commands": 236,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4127,
+    "objects": 4139,
     "by_kind": {
       "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 252,
+      "claim": 258,
       "command": 32,
       "context": 39,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 364,
+      "document": 370,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -20187,6 +20187,42 @@
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
+        "supported": false
+      },
+      "proof-t1-external-onboarding": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t2-ab-workflow": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t3-delivery-economics": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t4-mesh-value": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t5-resilience": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t6-first-intent": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
         "supported": false
       },
       "provider-capability-evidence": {
