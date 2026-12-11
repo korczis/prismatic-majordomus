@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "aeb2a3b6dadc6897c49475f115ff7efbbbe0a48096f2bd36728f9395f3505870",
     "summary": {
-      "total": 4367,
+      "total": 4372,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4132,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4132
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4142
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4190,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "c6b876e9ec78e64e2f8462b01d797a0989f87eb40709b3fc57012f30708caf86",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1477,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110186,7 +110186,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 53913
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161306
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118829,6 +118829,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2612
+      },
+      {
+        "uri": "majordomus://issue/I2639",
+        "kind": "issue",
+        "identity": "I2639",
+        "title": "shell-lint names the shellcheck version it needs: a local pass and the runner's verdict come from the same linter",
+        "description": "Make scripts/ci/shell-lint say which shellcheck it was written against and what it found installed, so that a local run and the structure job judge a file with the same linter, or the local run says in its own output that they do not.",
+        "path": ".ai/repo/project/issues/I2639.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5154
+      },
+      {
+        "uri": "majordomus://issue/I2640",
+        "kind": "issue",
+        "identity": "I2640",
+        "title": "The pages gate holds its verdict while a deploy of the judged commit is in flight",
+        "description": "Stop the pages gate from refusing a commit for a publication debt that the commit's own deploy is paying at that moment, without weakening its refusal of a failed or absent deploy.",
+        "path": ".ai/repo/project/issues/I2640.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4513
+      },
+      {
+        "uri": "majordomus://issue/I2641",
+        "kind": "issue",
+        "identity": "I2641",
+        "title": "The UI audit retries one unreachable visit and names the cause in its log",
+        "description": "Keep one navigation timeout from failing a whole browser audit, and make the audit's own log say why a visit was unreachable, so that the verdict can be read without downloading an artifact.",
+        "path": ".ai/repo/project/issues/I2641.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4281
+      },
+      {
+        "uri": "majordomus://issue/I2642",
+        "kind": "issue",
+        "identity": "I2642",
+        "title": "The ui job's bound has room: the audit's budget is measured, its margin is reported, and a shrinking margin warns before it is a timeout",
+        "description": "Keep the browser audit of the UI from exceeding its bound by the growth of the corpus alone: the bound follows a measured budget with declared headroom, or the audit's duration stops growing linearly with the number of pages, and the margin is a number every run prints.",
+        "path": ".ai/repo/project/issues/I2642.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4650
+      },
+      {
+        "uri": "majordomus://issue/I2643",
+        "kind": "issue",
+        "identity": "I2643",
+        "title": "An issue number is allocated by one command that reads the refs, the worktrees and the board, and claims it in the same step",
+        "description": "Give issue and milestone identifiers what case numbers already have, and one thing more: a single command that surveys every place a number can be taken and records the allocation as a claim before it answers, so that two sessions asking in the same minute cannot be given the same id.",
+        "path": ".ai/repo/project/issues/I2643.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5266
       },
       {
         "uri": "majordomus://issue/I2652",
@@ -129751,7 +129806,7 @@
         "path": ".ai/repo/project/issues/I4851.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2879
+        "bytes": 3987
       },
       {
         "uri": "majordomus://issue/I4852",
@@ -143064,7 +143119,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 39981
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -148448,7 +148503,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1477
     },
     {
       "name": "knowledge",
