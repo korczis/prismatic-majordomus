@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [automation](https://majordomus.dev/plan/automation/) | ACTIVE | 3/9 | 4 | 2 | 0 | 0 | 0 | A capability may be scripted (ADR 0069): a Rhai script inside the Rust executable orchestrates typed capabilities through the one registry, reaches every surface by the projections that already exist, runs in a sandbox with a declared and enforced effect ceiling, and shell shrinks by migration under a gate that refuses new shell without a declared exemption. |
+| [automation](https://majordomus.dev/plan/automation/) | ACTIVE | 3/10 | 4 | 3 | 0 | 0 | 0 | A capability may be scripted (ADR 0069): a Rhai script inside the Rust executable orchestrates typed capabilities through the one registry, reaches every surface by the projections that already exist, runs in a sandbox with a declared and enforced effect ceiling, and shell shrinks by migration under a gate that refuses new shell without a declared exemption. |
 
 ## Issues
 
@@ -24,6 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4486](https://majordomus.dev/plan/i4486/) | READY | 0 | — | A program is run by one typed capability: an executable and an argument list, a bound and a process group, and never a command string |
 | [I4488](https://majordomus.dev/plan/i4488/) | READY | 0 | — | A behavioural case may be a Rust test: it counts in the suite report, a removed shell case names what replaced it, and the number of shell cases does not rise |
 | [I4489](https://majordomus.dev/plan/i4489/) | BLOCKED | 1 | I4488 | Ten cases whose subject is the Rust executable alone are Rust tests, each removed with its mapping row |
+| [I5143](https://majordomus.dev/plan/i5143/) | BLOCKED | 2 | I1801 | A check is a contract: one scripted capability composes it in Rhai, a Lean 4 model of its predicate is proved, its facts export Prolog-ready, its cost is benchmarked, and every surface shows it, first for host admission |
 
 ## Findings
 
@@ -135,6 +136,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4486` | shares apps/majordomus-cli/src/capability/builtin with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I4486` | shares apps/majordomus-cli/src/capability/builtin with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4486` | shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4486` | shares apps/majordomus-cli/src/capability/builtin with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4488` | shares .ai/repo/ci with I4533; they may not run concurrently |
