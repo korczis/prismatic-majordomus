@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `4a1687a657c9`.
+Generated from canonical inputs `e70b5fcf9ad6`.
 
 ## Milestones
 
@@ -606,7 +606,7 @@ Generated from canonical inputs `4a1687a657c9`.
 
 ## Findings
 
-13120 finding(s), each on the page of the milestone its subject is or belongs to:
+13121 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -651,7 +651,7 @@ Generated from canonical inputs `4a1687a657c9`.
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 5 |
-| [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
+| [`external-workspaces`](plan-status/external-workspaces.md) | 43 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
 | [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4600 |

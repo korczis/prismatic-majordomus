@@ -602,16 +602,43 @@ mj_rust_bin_missing() {
 # disk. A diagnostic that arrives afterwards helps the next person; a bound that refuses to
 # start is what helps the person about to be stuck.
 #
-#   MAJORDOMUS_MIN_FREE_MB   free MiB below which a build refuses to start (default 5120);
-#                            0 disables the bound entirely.
+#   MAJORDOMUS_MIN_FREE_MB   free MiB below which a build refuses to start; 0 disables the
+#                            bound entirely. Unset, the floor is mj_rust_min_free_default's:
+#                            the machine floor on a workstation, the build floor elsewhere.
 #
-# The default is measured, not chosen. On 2026-09-12 a full `cargo build --locked` of
+# The build floor is measured, not chosen. On 2026-09-12 a full `cargo build --locked` of
 # apps/majordomus-cli into an empty target/, with a warm sccache, wrote 2,566,652 KiB —
 # 2.45GiB. The floor is two of those: a build that passes this test has the room to finish,
 # and the tree it finishes in still has room for the release and test artifacts the same
 # session adds on top. The build directories on this machine that day held between 2.4GB and
-# 23.4GB each, median 3.4GB, which is what a worktree costs over its working life.
+# 23.4GB each, median 3.4GB, which is what a worktree costs over its working life. It is the
+# floor of a CI runner, which runs one job's build on a volume nobody else writes to, and of
+# an offload run, whose host was already admitted by its own declared `min_free_gib`
+# (.ai/repo/offload/derive.yaml).
 MJ_MIN_FREE_MB_DEFAULT=5120
+
+# The machine floor: 35 GiB, clause 7 of rule project.the-cooperation-model-is-the-owners-word
+# ("none starts while less than 35 GiB is free"), held in code since I3825. A workstation's
+# volume is shared by every session on it: on 2026-11-16 the 641b Mac fell from 26 GiB to 6 GiB
+# in two hours under three sessions' builds, and on 2026-12-11 builds started there at 34 GiB
+# because this guard only knew the 5 GiB build floor. 35 GiB is seven builds of the crate at
+# its median working size (3.4GB) plus the 10 GiB a test or coverage build adds on top.
+MJ_MACHINE_MIN_FREE_MB_DEFAULT=35840
+
+# mj_rust_min_free_default — the floor a build is held to when MAJORDOMUS_MIN_FREE_MB says
+# nothing, in MiB as mj_mf_mb and with the name of the limit it is as mj_mf_limit: the build
+# floor on a CI runner and in an offload run (MAJORDOMUS_OWNER_RUN, which `majordomus offload
+# derive` exports into every process of the run), the machine floor everywhere else.
+mj_rust_min_free_default() {
+  if mj_rust_on_ci; then
+    mj_mf_mb="$MJ_MIN_FREE_MB_DEFAULT"; mj_mf_limit='the CI build floor'
+  elif [ -n "${MAJORDOMUS_OWNER_RUN:-}" ]; then
+    mj_mf_mb="$MJ_MIN_FREE_MB_DEFAULT"; mj_mf_limit='the build floor of an offload run'
+  else
+    mj_mf_mb="$MJ_MACHINE_MIN_FREE_MB_DEFAULT"
+    mj_mf_limit='the machine floor (clause 7 of project.the-cooperation-model-is-the-owners-word)'
+  fi
+}
 
 #   MAJORDOMUS_RECLAIM_BELOW_MB   free MiB below which a build first runs the reaper's
 #                                 classified reclaim (default 51200); 0 disables it.
@@ -789,8 +816,11 @@ mj_rust_space_check() {
   mj_rust_prune_build_dir "$mj_sc_root"
   # and the private build directories builds fell back to and left (rate-limited)
   mj_rust_reclaim_private
-  mj_sc_floor="${MAJORDOMUS_MIN_FREE_MB:-$MJ_MIN_FREE_MB_DEFAULT}"
-  case "$mj_sc_floor" in ''|*[!0-9]*) mj_sc_floor="$MJ_MIN_FREE_MB_DEFAULT" ;; esac
+  mj_rust_min_free_default
+  mj_sc_floor="${MAJORDOMUS_MIN_FREE_MB:-$mj_mf_mb}"
+  case "$mj_sc_floor" in ''|*[!0-9]*) mj_sc_floor="$mj_mf_mb" ;; esac
+  mj_sc_limit="$mj_mf_limit"
+  [ "$mj_sc_floor" = "$mj_mf_mb" ] || mj_sc_limit='the floor MAJORDOMUS_MIN_FREE_MB sets'
   # the floor's override lifts the floor alone: the count of builders still applies
   [ "$mj_sc_floor" -gt 0 ] || { mj_rust_builders_check "$mj_sc_what"; return $?; }
 
@@ -811,6 +841,8 @@ mj_rust_space_check() {
   {
     printf 'majordomus: refusing to start %s: %sMB free, floor %sMB.\n' \
       "$mj_sc_what" "$mj_sc_free" "$mj_sc_floor"
+    printf '  The limit:             %s, %s GiB; %s GiB free now\n' \
+      "$mj_sc_limit" "$((mj_sc_floor / 1024))" "$((mj_sc_free / 1024))"
     printf '  Where it would write:  %s\n' "$mj_sc_target"
     printf '  What one build costs:  2.45GB into target/ (measured 2026-09-12: empty target, warm sccache)\n'
     printf '  A build started below this floor does not fail by itself. It fills the volume, and every\n'

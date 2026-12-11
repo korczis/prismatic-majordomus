@@ -48,7 +48,8 @@ a check passed, it failed.
   is saved or marked. A cold, a warm and a bypassed install leave the same files
   (`project.cache-is-invisible`); the switch settles a doubt by installing without the
   cache. A restore and a save also respect the build's free-space floor,
-  `MAJORDOMUS_MIN_FREE_MB` (5120 by default, 0 disables it).
+  `MAJORDOMUS_MIN_FREE_MB` (5120 by default here, 0 disables it). A build started through
+  `lib/rust_bin.sh` on a workstation is held to the machine floor instead, 35 GiB (I3825).
 - `MAJORDOMUS_READING_PATIENCE_MS` sets how long a page waits for a source after the
   repository changed before it shows the reading it has, marked stale (50 by default; see
   [`MAJORDOMUS_UI.md`](MAJORDOMUS_UI.md#fast-and-current)). `wait` makes every read wait for
