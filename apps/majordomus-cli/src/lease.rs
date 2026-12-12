@@ -1465,10 +1465,13 @@ fn index_of(url: &str, timeout: Duration) -> Option<Value> {
     }
 }
 
-/// The judgement of a liveness answer: `None` when it does not name its checkout, which is
-/// an older server's answer and is asked of the index instead; otherwise whether it is the
-/// answer of the leaseholder of `root` holding the lease `token` names.
+/// The judgement of a liveness answer: `None` when it is not one — it does not say whether
+/// it is alive, or does not name its checkout — which is an older server's answer, or a
+/// server that answers its index on every path, and is asked of the index instead;
+/// otherwise whether it is the answer of the leaseholder of `root` holding the lease `token`
+/// names.
 fn judge_live(live: &Value, root: &Path, token: Option<&str>) -> Option<bool> {
+    let alive = live["alive"].as_bool()?;
     let repository_id = live["repository_id"].as_str()?;
     let expected = token.filter(|t| !t.is_empty()).map(token_digest);
     let same_lease = match (expected, live["lease_digest"].as_str()) {
@@ -1477,7 +1480,7 @@ fn judge_live(live: &Value, root: &Path, token: Option<&str>) -> Option<bool> {
         _ => true,
     };
     Some(
-        live["alive"] == Value::Bool(true)
+        alive
             && repository_id == crate::repository::identity(root)
             && live[LEASEHOLDER_KEY] != Value::Bool(false)
             && same_lease,
@@ -1968,6 +1971,13 @@ mod tests {
             None
         );
         assert_eq!(judge_live(&Value::Null, root, Some("t")), None);
+        // an index answered on every path names its checkout and says nothing of being
+        // alive: it is judged by the index, as an older server is
+        let index = serde_json::json!({
+            "name": "majordomus",
+            "repository_id": crate::repository::identity(root),
+        });
+        assert_eq!(judge_live(&index, root, Some("t")), None);
         // an answer that does not say it is alive is not the leaseholder's
         let mut dead = ours.clone();
         dead["alive"] = Value::Bool(false);
