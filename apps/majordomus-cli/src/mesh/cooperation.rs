@@ -360,11 +360,9 @@ struct PeerLink {
 impl PeerLink {
     /// The instances of this peer's runtime that exchanged with this runtime within
     /// `expiry`, apart from `except`: every inbound link's instance, and the instance the
-    /// outbound link reaches. Empty for an expired peer.
+    /// outbound link reaches. Empty for an expired peer, because expiring a peer drops
+    /// every link it had.
     fn live_instances(&self, expiry: Duration, except: &str) -> BTreeSet<String> {
-        if self.expired {
-            return BTreeSet::new();
-        }
         let mut live: BTreeSet<String> = self
             .inbound
             .iter()
@@ -3622,13 +3620,15 @@ impl Cooperation {
                     })
                     .map(|(instance, _)| instance.clone())
                     .collect();
-                for instance in stopped {
-                    if let Some(inbound) = peer.inbound.remove(&instance) {
-                        dropped_links.push(inbound.link);
-                        peer.restarts += 1;
-                        self.counters.restarts.fetch_add(1, Ordering::Relaxed);
-                        tracing::info!(runtime_id = %self.own_key, peer = %key, instance = %instance, "mesh link of a stopped instance dropped: another instance of the runtime goes on");
-                    }
+                let removed: Vec<(String, Inbound)> = stopped
+                    .iter()
+                    .filter_map(|instance| peer.inbound.remove_entry(instance))
+                    .collect();
+                for (instance, inbound) in removed {
+                    dropped_links.push(inbound.link);
+                    peer.restarts += 1;
+                    self.counters.restarts.fetch_add(1, Ordering::Relaxed);
+                    tracing::info!(runtime_id = %self.own_key, peer = %key, instance = %instance, "mesh link of a stopped instance dropped: another instance of the runtime goes on");
                 }
             }
             if age.is_some_and(|a| a > expiry) && !peer.expired {
@@ -3794,24 +3794,7 @@ impl Cooperation {
             }
         }
         drop(table);
-        for (runtime, instances) in doubled_runtimes(&self.streams()) {
-            let known = doubled.entry(runtime).or_default();
-            for instance in instances {
-                known.entry(instance.clone()).or_insert(InstanceView {
-                    instance,
-                    endpoints: vec![],
-                    inbound: false,
-                    outbound: false,
-                });
-            }
-        }
-        doubled
-            .into_iter()
-            .map(|(runtime, instances)| DoubledRuntime {
-                runtime,
-                instances: instances.into_values().collect(),
-            })
-            .collect()
+        merge_doubled(doubled, doubled_runtimes(&self.streams()))
     }
 
     /// Everything a person or an agent can ask about this runtime, in one reading: what it
@@ -5206,6 +5189,33 @@ fn instances_of(peer: &PeerLink) -> Vec<InstanceView> {
     by_instance.into_values().collect()
 }
 
+/// The runtimes the link table holds as doubled, with each instance's endpoints, joined with
+/// the runtimes the journal hears beating as more than one instance: an instance only the
+/// journal hears is named with no endpoint, because no link of this runtime reaches it.
+fn merge_doubled(
+    mut doubled: BTreeMap<String, BTreeMap<String, InstanceView>>,
+    journal: Vec<(String, Vec<String>)>,
+) -> Vec<DoubledRuntime> {
+    for (runtime, instances) in journal {
+        let known = doubled.entry(runtime).or_default();
+        for instance in instances {
+            known.entry(instance.clone()).or_insert(InstanceView {
+                instance,
+                endpoints: vec![],
+                inbound: false,
+                outbound: false,
+            });
+        }
+    }
+    doubled
+        .into_iter()
+        .map(|(runtime, instances)| DoubledRuntime {
+            runtime,
+            instances: instances.into_values().collect(),
+        })
+        .collect()
+}
+
 /// The runtimes that beat as more than one instance at once, each with its live instances in
 /// order. A runtime is a checkout's server; a restart is a new instance and the old one falls
 /// silent, so two that beat together are two processes speaking for one checkout. On
@@ -5705,6 +5715,197 @@ mod tests {
         SessionInfo::named(name, "test")
     }
 
+    /// One process of the runtime slot `r:1` of one node, listening on `endpoint`: every call
+    /// is another instance of the same runtime, as a second server of one checkout is.
+    fn slot_instance(net: &Arc<InProcess>, endpoint: &str) -> Arc<Cooperation> {
+        let identity = Arc::new(NodeIdentity::from_seed_hex(&"17".repeat(32), "test").unwrap());
+        let c = Cooperation::new(CooperationSetup {
+            identity,
+            runtime: crate::mesh::repository::runtime_id("r:1"),
+            repository: of_root_commits(&["root".into()]),
+            endpoints: vec![endpoint.into()],
+            version: "test".into(),
+            config: CooperationConfig {
+                heartbeat_seconds: 1,
+                expiry_seconds: 3,
+                ..CooperationConfig::default()
+            },
+            trust: TrustConfig {
+                policy: TrustPolicy::Tofu,
+                allow: vec![],
+            },
+            journal_path: None,
+            registry: Arc::new(MeshRegistry::new()),
+            transport: Arc::clone(net) as Arc<dyn LinkTransport>,
+            board: None,
+            checkout: CheckoutFacts::default(),
+        })
+        .unwrap();
+        net.runtimes
+            .lock()
+            .unwrap()
+            .insert(endpoint.into(), Arc::downgrade(&c));
+        c
+    }
+
+    /// The same two processes seen from the side that dials one of them: the peer dials x,
+    /// then y says hello. y is a second instance beside a live outbound link, so neither
+    /// side counts a restart, and the peer names x by the endpoint it dialed and y by its
+    /// card. When y goes quiet while the dialed x carries its rounds, y's link is dropped as
+    /// one restart. When everything goes quiet the peer expires with its links dropped, and a
+    /// third instance dialed after that is a restart, because nothing of the runtime is live
+    /// any more (I3606).
+    #[test]
+    fn a_dialed_instance_and_a_calling_one_keep_their_links_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        p.sync_with(&kx).expect("the dialed link still holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            0,
+            "y beside x is no restart"
+        );
+        assert_eq!(p.counters.reconnects.load(Ordering::Relaxed), 0);
+
+        let peer = &p.peers()[0];
+        let named: Vec<(String, Vec<String>, bool, bool)> = peer
+            .instances
+            .iter()
+            .map(|i| {
+                (
+                    i.instance.clone(),
+                    i.endpoints.clone(),
+                    i.inbound,
+                    i.outbound,
+                )
+            })
+            .collect();
+        let mut expected = vec![
+            (
+                x.card.instance.clone(),
+                vec!["r:1".to_string()],
+                false,
+                true,
+            ),
+            (
+                y.card.instance.clone(),
+                vec!["r:2".to_string()],
+                true,
+                false,
+            ),
+        ];
+        expected.sort();
+        assert_eq!(named, expected, "x by the endpoint dialed, y by its card");
+        let doubled = p.doubled_instances();
+        assert_eq!(doubled.len(), 1, "{doubled:?}");
+        assert!(!crate::mesh::doctor::instances_check(&doubled).ok);
+
+        // the side with the larger key does not dial a peer that calls it and is heard
+        let (high, low) = if p.runtime_key() > x.runtime_key() {
+            (&p, x.runtime_key().to_string())
+        } else {
+            (&x, p.runtime_key().to_string())
+        };
+        let _ = high.should_dial(&low);
+
+        // y goes quiet while the dialed x carries its rounds
+        let quiet_at = Instant::now();
+        while quiet_at.elapsed() < p.expiry() + Duration::from_millis(1500) {
+            p.sync_with(&kx).expect("x's link holds while y is silent");
+            std::thread::sleep(Duration::from_millis(400));
+        }
+        p.expire_links();
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            1,
+            "the quiet calling instance is one restart"
+        );
+        assert_eq!(
+            p.peers()[0].instances.len(),
+            1,
+            "only the dialed x is linked"
+        );
+
+        // y calls again, then everything goes quiet: the peer expires with its links dropped
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds again");
+        std::thread::sleep(p.expiry() + Duration::from_millis(500));
+        p.expire_links();
+        assert_eq!(p.counters.peers_expired.load(Ordering::Relaxed), 1);
+        assert!(
+            p.peers()[0].instances.is_empty(),
+            "no link outlives the expiry"
+        );
+        assert!(p.doubled_instances().is_empty());
+
+        // a third process of the runtime, dialed once nothing of it is live, is a restart
+        let z = slot_instance(&net, "r:3");
+        p.dial(&["r:3".into()]).unwrap();
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            2,
+            "z after silence"
+        );
+        assert_eq!(p.peers()[0].instances[0].instance, z.card.instance);
+    }
+
+    /// An instance the journal hears beating but no link of this runtime reaches is named
+    /// beside the linked ones with no endpoint, and a runtime only the journal hears as
+    /// doubled is named too; the check says which endpoints are not linked here (I3606).
+    #[test]
+    fn the_journal_names_what_no_link_reaches_test() {
+        let view = |instance: &str, endpoint: &str| InstanceView {
+            instance: instance.into(),
+            endpoints: vec![endpoint.into()],
+            inbound: true,
+            outbound: false,
+        };
+        let links = BTreeMap::from([(
+            "rt-a".to_string(),
+            BTreeMap::from([
+                ("i1".to_string(), view("i1", "a:1")),
+                ("i2".to_string(), view("i2", "a:2")),
+            ]),
+        )]);
+        let journal = vec![
+            ("rt-a".to_string(), vec!["i2".to_string(), "i3".to_string()]),
+            ("rt-b".to_string(), vec!["j1".to_string(), "j2".to_string()]),
+        ];
+        let doubled = merge_doubled(links, journal);
+        let named: Vec<(&str, Vec<&str>)> = doubled
+            .iter()
+            .map(|d| {
+                (
+                    d.runtime.as_str(),
+                    d.instances.iter().map(|i| i.instance.as_str()).collect(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            named,
+            vec![("rt-a", vec!["i1", "i2", "i3"]), ("rt-b", vec!["j1", "j2"])]
+        );
+        assert_eq!(
+            doubled[0].instances[1].endpoints,
+            vec!["a:2"],
+            "the link's endpoint stays"
+        );
+        assert!(doubled[0].instances[2].endpoints.is_empty());
+        let check = crate::mesh::doctor::instances_check(&doubled);
+        assert!(!check.ok);
+        assert!(
+            check.detail.contains("i3 (endpoints not linked here)"),
+            "{}",
+            check.detail
+        );
+        assert!(check.detail.contains("i1 at a:1"), "{}", check.detail);
+    }
+
     /// Two live processes of one runtime slot — one node key, one runtime id, two instances
     /// on two endpoints — both dial one peer. Each keeps its own link for ten rounds with no
     /// `unknown_link`, reconnect or restart on any side; `mesh peers` lists the runtime once
@@ -5715,38 +5916,7 @@ mod tests {
     fn two_instances_keep_their_links_test() {
         let net = Arc::new(InProcess::default());
         let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
-        let seed = "17".repeat(32);
-        let instance = |endpoint: &str| {
-            let identity = Arc::new(NodeIdentity::from_seed_hex(&seed, "test").unwrap());
-            let c = Cooperation::new(CooperationSetup {
-                identity,
-                runtime: crate::mesh::repository::runtime_id("r:1"),
-                repository: of_root_commits(&["root".into()]),
-                endpoints: vec![endpoint.into()],
-                version: "test".into(),
-                config: CooperationConfig {
-                    heartbeat_seconds: 1,
-                    expiry_seconds: 3,
-                    ..CooperationConfig::default()
-                },
-                trust: TrustConfig {
-                    policy: TrustPolicy::Tofu,
-                    allow: vec![],
-                },
-                journal_path: None,
-                registry: Arc::new(MeshRegistry::new()),
-                transport: Arc::clone(&net) as Arc<dyn LinkTransport>,
-                board: None,
-                checkout: CheckoutFacts::default(),
-            })
-            .unwrap();
-            net.runtimes
-                .lock()
-                .unwrap()
-                .insert(endpoint.into(), Arc::downgrade(&c));
-            c
-        };
-        let (x, y) = (instance("r:1"), instance("r:2"));
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
         assert_eq!(x.runtime_key(), y.runtime_key(), "one runtime slot");
         assert_ne!(x.card.instance, y.card.instance, "two processes");
         let kx = x.dial(&["p:1".into()]).unwrap();

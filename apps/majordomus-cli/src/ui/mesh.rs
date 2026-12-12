@@ -819,7 +819,8 @@ mod tests {
                                     "runtime": "77aa-r9",
                                     "instances": [
                                         { "instance": "77aa-r9-i1", "endpoints": ["10.0.0.7:7000"], "inbound": true, "outbound": true },
-                                        { "instance": "77aa-r9-i2", "endpoints": ["10.0.0.7:7001"], "inbound": true, "outbound": false }
+                                        { "instance": "77aa-r9-i2", "endpoints": ["10.0.0.7:7001"], "inbound": true, "outbound": false },
+                                        { "instance": "77aa-r9-i3", "endpoints": [], "inbound": false, "outbound": false }
                                     ]
                                 }
                             }
@@ -1070,8 +1071,8 @@ mod tests {
             .render();
         assert!(html.contains("Live instances"), "{html}");
         assert!(
-            html.contains("i1 (10.0.0.7:7000) · i2 (10.0.0.7:7001)"),
-            "both instances with their endpoints: {html}"
+            html.contains("i1 (10.0.0.7:7000) · i2 (10.0.0.7:7001) · i3"),
+            "each instance with its endpoints, and one only the journal hears: {html}"
         );
         let studio = render(&peers(), &events(), &claims(), Some("studio"))
             .main
