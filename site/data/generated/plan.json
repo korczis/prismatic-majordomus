@@ -45007,7 +45007,9 @@
       "blocked_by": [],
       "dependents": [],
       "scope": [
-        "apps/majordomus-cli/src/release/compat.rs"
+        "apps/majordomus-cli/src/release/compat.rs",
+        "docs/RELEASE.md",
+        "site/content/docs/release.md"
       ],
       "non_scope": [
         "Changing the bump policy"
@@ -118823,6 +118825,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2826",
+      "message": "shares docs/RELEASE.md with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2826",
       "message": "shares test/cases with I3123; they may not run concurrently"
     },
     {
@@ -121553,6 +121561,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2901",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2901",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -123317,6 +123331,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2902",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2902",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -125075,6 +125095,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2903",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2903",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -126810,6 +126836,12 @@
       "code": "scope_conflict",
       "subject": "I2904",
       "message": "shares .ai/repo/project with I3120; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2904",
+      "message": "shares docs with I3121; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -128555,6 +128587,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2908",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2908",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -130295,6 +130333,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2909",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2909",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -132012,6 +132056,12 @@
       "code": "scope_conflict",
       "subject": "I2910",
       "message": "shares .ai/repo/project with I3120; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2910",
+      "message": "shares docs with I3121; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -133739,6 +133789,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2911",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2911",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -135444,6 +135500,12 @@
       "code": "scope_conflict",
       "subject": "I2912",
       "message": "shares .ai/repo/project with I3120; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2912",
+      "message": "shares docs with I3121; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -137165,6 +137227,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2913",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2913",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -138863,6 +138931,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2914",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2914",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -140555,6 +140629,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2918",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2918",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -142236,6 +142316,12 @@
       "code": "scope_conflict",
       "subject": "I2919",
       "message": "shares .ai/repo/project with I3120; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2919",
+      "message": "shares docs with I3121; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -143975,6 +144061,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3003",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3003",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -145649,6 +145741,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3004",
+      "message": "shares docs with I3121; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3004",
       "message": "shares docs with I3123; they may not run concurrently"
     },
     {
@@ -147312,6 +147410,12 @@
       "code": "scope_conflict",
       "subject": "I3005",
       "message": "shares .ai/repo/project with I3120; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3005",
+      "message": "shares docs with I3121; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -151313,6 +151417,24 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3121",
+      "message": "shares docs/RELEASE.md with I3448; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3121",
+      "message": "shares site/content/docs/release.md with I3841; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3121",
+      "message": "shares docs/RELEASE.md with I4522; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3121",
       "message": "shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently"
     },
     {
@@ -151320,6 +151442,12 @@
       "code": "scope_conflict",
       "subject": "I3121",
       "message": "shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3121",
+      "message": "shares site/content/docs/release.md with I5079; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179442,7 +179570,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13082,
+      "count": 13103,
       "examples": [
         {
           "level": "WARN",
