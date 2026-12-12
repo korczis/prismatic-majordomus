@@ -70,8 +70,9 @@ trip at its gate and nothing here, so meet them before the first edit:
 - A new command owes its `EXAMPLES` entry in the same change; the derive refuses a command
   without one.
 - In a linked worktree, run the tool as `env -u MAJORDOMUS_SHARE majordomus ...`: a
-  `MAJORDOMUS_SHARE` inherited from the primary checkout's environment reads that
-  checkout's `share/`, and the commit hook then refuses the artifacts as stale.
+  `MAJORDOMUS_SHARE` inherited from the primary checkout's environment names that
+  checkout's `share/`, and `generate` and the commit hook refuse it (exit 15), naming this
+  worktree's own.
 - A commit subject is at most 100 characters (phase 17); `commit.validate` refuses a longer
   one in the commit-msg hook.
 

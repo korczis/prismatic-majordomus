@@ -530,7 +530,9 @@ Nothing registers a path: git is the registry, and adding a branch edits nothing
 worktree somewhere else is a typed diagnostic on every surface — the command line, MCP,
 `/api/v1/worktrees`, the Cockpit — and `worktree migrate` brings it home with its
 uncommitted work, fingerprinted before and after. The pre-commit hook refuses a feature
-branch committed from anywhere but its canonical worktree. Details:
+branch committed from anywhere but its canonical worktree, and `generate` and the same hook
+refuse a `MAJORDOMUS_SHARE` carried in from another worktree, naming this worktree's own
+`share/` and writing nothing. Details:
 [`docs/WORKTREES.md`](docs/WORKTREES.md); the decision: ADR 21.
 
 ## From a pull request to master
