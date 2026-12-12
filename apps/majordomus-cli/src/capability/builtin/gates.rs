@@ -972,7 +972,10 @@ mod tests {
         let p = prove_with(&repo, serde_json::json!({ "case": "checks/is_new.sh" })).unwrap();
         assert_eq!(p.verdict, gates::RegressionVerdict::Proved, "{}", p.finding);
         assert_eq!(p.case, "checks/is_new.sh");
-        assert_eq!((p.base.as_str(), p.head.as_str()), (head.as_str(), head.as_str()));
+        assert_eq!(
+            (p.base.as_str(), p.head.as_str()),
+            (head.as_str(), head.as_str())
+        );
         assert_eq!(p.command, "sh 'checks/is_new.sh' && echo ran 'is_new'");
         assert_eq!(p.head_tail, "ran is_new");
 
@@ -991,8 +994,11 @@ mod tests {
         let root = repo.root();
         std::fs::write(root.join("value.txt"), "new\n").unwrap();
         std::fs::write(root.join("is_new.sh"), "grep -qx new value.txt\n").unwrap();
-        let p = prove_with(&repo, serde_json::json!({ "case": "is_new.sh", "base": head }))
-            .unwrap();
+        let p = prove_with(
+            &repo,
+            serde_json::json!({ "case": "is_new.sh", "base": head }),
+        )
+        .unwrap();
         assert_eq!(p.command, "sh 'is_new.sh'");
         assert_eq!(p.verdict, gates::RegressionVerdict::Proved, "{}", p.finding);
         assert_eq!(
@@ -1014,7 +1020,10 @@ mod tests {
         assert!(escape.contains("InvalidInput"), "{escape}");
 
         let missing = regression_command(repo.root(), Some("no-such-profile")).unwrap_err();
-        assert!(missing.contains("'no-such-profile' has no file"), "{missing}");
+        assert!(
+            missing.contains("'no-such-profile' has no file"),
+            "{missing}"
+        );
         let record = gates::task_path(repo.root());
         let text = std::fs::read_to_string(&record).unwrap();
         std::fs::write(&record, text.replace("profile: debugging", "profile: gone")).unwrap();
@@ -1028,7 +1037,10 @@ mod tests {
         let cases = RegressionInput::benchmark_cases(&CaseContext {
             index: ctx.index.as_ref(),
         });
-        assert!(cases.is_empty(), "waived: it runs the repository's commands");
+        assert!(
+            cases.is_empty(),
+            "waived: it runs the repository's commands"
+        );
     }
 
     /// `gates.state` over a synthetic repository with no git: one gate reported by a task

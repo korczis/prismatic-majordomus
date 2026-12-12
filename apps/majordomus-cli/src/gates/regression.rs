@@ -173,7 +173,12 @@ pub(crate) fn command_for(template: &str, case: &str) -> String {
 /// The full commit id `rev` names at `root`, or `None`.
 fn resolve(root: &Path, rev: &str) -> Option<String> {
     let out = crate::git::read_only(root)
-        .args(["rev-parse", "--verify", "--quiet", &format!("{rev}^{{commit}}")])
+        .args([
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("{rev}^{{commit}}"),
+        ])
         .output()
         .ok()?;
     let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
@@ -219,7 +224,10 @@ fn run(dir: &Path, command: &str) -> Result<(i32, String), String> {
         .stdin(Stdio::null())
         .output()
         .map_err(|e| format!("sh could not be started in {}: {e}", dir.display()))?;
-    Ok((out.status.code().unwrap_or(-1), tail(&out.stdout, &out.stderr)))
+    Ok((
+        out.status.code().unwrap_or(-1),
+        tail(&out.stdout, &out.stderr),
+    ))
 }
 
 /// A path for the disposable worktree that nothing else holds.
@@ -289,9 +297,8 @@ pub(crate) fn prove(root: &Path, case: &str, base: &str, template: &str) -> Regr
         head_tail: String::new(),
     };
     if !root.join(case).is_file() {
-        proof.finding = format!(
-            "the regression case {case} is not a file in the working tree, so nothing ran"
-        );
+        proof.finding =
+            format!("the regression case {case} is not a file in the working tree, so nothing ran");
         return proof;
     }
     let Some(base_id) = resolved else {
@@ -392,7 +399,10 @@ mod tests {
         let p = prove(root, &case, "HEAD", DEFAULT_COMMAND);
         assert_eq!(p.verdict, RegressionVerdict::Proved, "{}", p.finding);
         assert_eq!(p.base, base);
-        assert_eq!(p.head, base, "nothing committed yet: the head is the same commit");
+        assert_eq!(
+            p.head, base,
+            "nothing committed yet: the head is the same commit"
+        );
         assert_eq!((p.base_exit, p.head_exit), (Some(1), Some(0)));
         assert!(p.finding.contains("fails on the base"), "{}", p.finding);
         assert_eq!(p.command, "sh 'test/value_is_new.sh'");
@@ -431,13 +441,21 @@ mod tests {
         let root = repo.path();
         let missing = prove(root, "test/none.sh", "HEAD", DEFAULT_COMMAND);
         assert_eq!(missing.verdict, RegressionVerdict::Unrunnable);
-        assert!(missing.finding.contains("not a file"), "{}", missing.finding);
+        assert!(
+            missing.finding.contains("not a file"),
+            "{}",
+            missing.finding
+        );
 
         let case = write_case(root, "value_is_new.sh", CHECKS_NEW);
         let nobase = prove(root, &case, "no-such-rev", DEFAULT_COMMAND);
         assert_eq!(nobase.verdict, RegressionVerdict::Unrunnable);
         assert_eq!(nobase.base, "no-such-rev");
-        assert!(nobase.finding.contains("names no commit"), "{}", nobase.finding);
+        assert!(
+            nobase.finding.contains("names no commit"),
+            "{}",
+            nobase.finding
+        );
 
         // a worktree that cannot be made at the base, and a case that cannot be copied into
         // one: both say so, and neither leaves a worktree behind
