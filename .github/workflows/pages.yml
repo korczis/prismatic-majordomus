@@ -297,7 +297,16 @@ jobs:
     runs-on: ubuntu-latest
     # Every inspector the screens link to, read at one commit, takes minutes rather than
     # seconds; the bound is behind the reading's own budget below, not instead of it.
-    timeout-minutes: 45
+    # Measured, not guessed (I5157). The last three green deploys of master spent 38:04
+    # (run 48144681584), 43:49 (48271314106) and 41:39 (48555260865) in this job, and on
+    # 2026-12-12 the 45 minutes it had then killed run 48971523869 at 45:02 (checkout 8:04,
+    # the UI 20:15, the Cockpit 6:09) before it uploaded pages-executable, so the deploy
+    # found no artifact, skipped publish and the site kept an older commit. A job that needs
+    # 38-44 minutes failed on runner variance alone. 70 is the slowest measured run times 1.6,
+    # and it is above the sum of this job's step bounds (63), so a slow step is killed by its
+    # own bound and named, never the whole job cancelled around it; test/cases/26_ci_wiring.sh
+    # holds both.
+    timeout-minutes: 70
     # This job reads and publishes nothing: the forge is asked what it holds (the open pull
     # requests, every deployment, every release, and the evidence artifact the validation of
     # this commit or its nearest ancestor recorded) so that the snapshot shows them, and no

@@ -92906,6 +92906,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5157",
+        "kind": "issue",
+        "label": "I5157",
+        "summary": "The ui-snapshot job of the Pages workflow is bounded with margin over the runs it measured",
+        "route": "/cockpit/objects/issue/i5157",
+        "source": ".ai/repo/project/issues/I5157.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "pages.yml bounds ui-snapshot at 70 minutes, with the three measured green runs and the failed run 48971523869 cited beside it",
+            "test/cases/26_ci_wiring.sh passes on the workflow and refuses a copy whose ui-snapshot bound is 45, naming the measured maximum",
+            "The next deploy of master that takes 38-44 minutes in ui-snapshot uploads pages-executable and publishes"
+          ],
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "26_ci_wiring"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Making the UI and Cockpit reads faster; the step 'the UI, read once at this commit' took 20:15 of its 22-minute bound on run 48971523869 and is its own question",
+            "A warm-row budget for ui-snapshot in .ai/repo/ci/pages.yaml; scripts/pages report does not measure that job as a row",
+            "The deploy job's message for a missing artifact, which already names the artifact and the skipped publish"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "risk": "A hang in a step without its own bound (setup-rust, setup-site, the build) now holds a runner 25 minutes longer before the job is cancelled.",
+          "scope": [
+            ".ai/repo/project/issues/I5157.yaml",
+            ".github/workflows/pages.yml",
+            "test/cases/26_ci_wiring.sh",
+            "site/content/plan/I5157.md"
+          ],
+          "serves": [],
+          "slug": "ui-snapshot-has-a-timeout-with-margin",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "bash test/run.sh 26_ci_wiring 97_pages_fast_path 3748_a_pages_step_bound_follows_its_budget 4380_an_optional_step_is_bounded_inside_its_own_bound",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167851,6 +167894,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5157",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5157",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181292,8 +181345,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10983,
       "acyclic": false,
       "truncated": false
     }

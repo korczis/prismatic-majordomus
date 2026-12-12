@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d8617d55742ab1488eed6975012050e86cd7cd4f30849b19fbce9b09fd37eb4c",
+    "fingerprint": "211bc3938cd3c52b3886a51aed23cbd12e59bf0315982a3b5a581e1d4ba95e74",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be95248e51828f22df12c847198f41b5f2df5ccbb80375012a429169a7b2dd23",
+    "fingerprint": "54c6f303d6e1776e979763d897497ad1038030c455838a077033f3acfd78ab3d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161536
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5157",
+        "kind": "issue",
+        "identity": "I5157",
+        "title": "The ui-snapshot job of the Pages workflow is bounded with margin over the runs it measured",
+        "description": "Raise the job bound of ui-snapshot in .github/workflows/pages.yml from 45 to 70 minutes, derived from its measured durations (1.6 x the slowest green run) and above the sum of its steps' bounds (63), with the measurements written beside it, and hold both in test/cases/26_ci_wiring.sh, which refuses the 45 that failed.",
+        "path": ".ai/repo/project/issues/I5157.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3683
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143064,7 +143075,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 40906
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -148448,7 +148459,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",

@@ -309,6 +309,29 @@ probe_step="$(awk '/^      - id: public$/ {f=1} f && /^        timeout-minutes: 
 [ "$probe_to" -lt "$(( probe_step * 60 ))" ] \
   || { echo "    the publication probe waits ${probe_to}s inside a step bounded at ${probe_step}min; the step kills it before it can say what the site is serving"; exit 1; }
 
+# 11b. the ui-snapshot job, which the deploy needs for its snapshots and the executable, has
+#     room for the runs it measured (I5157). Green deploys of master spent 38:04, 43:49 and
+#     41:39 in it; on 2026-12-12 its 45-minute bound killed run 48971523869 at 45:02 before it
+#     uploaded pages-executable, and the deploy skipped publish. Its bound must exceed the
+#     slowest measured run (43:49, so 44 min) by half again, and strictly exceed the sum of its
+#     steps' bounds, for the reason section 11 gives for the deploy job.
+ui_snapshot_bound() { # <workflow> -> the refusal on stdout, exit 1; nothing, exit 0
+  _job="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^    timeout-minutes: / {print $2; exit}' "$1")"
+  _steps="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^        timeout-minutes: / {s += $2} END {print s+0}' "$1")"
+  [ -n "$_job" ] || { echo "    the ui-snapshot job carries no timeout"; return 1; }
+  [ "$_job" -ge 66 ] \
+    || { echo "    the ui-snapshot job is bounded at $_job min, under 1.5 x its slowest measured run (44 min); runner variance kills it before it uploads pages-executable"; return 1; }
+  [ "$_job" -gt "$_steps" ] \
+    || { echo "    the ui-snapshot job is bounded at $_job min and its steps at $_steps min together; the job's bound fires first"; return 1; }
+}
+ui_snapshot_bound "$P" || exit 1
+sed '/^  ui-snapshot:$/,/^  [a-z-]*:$/ s/^    timeout-minutes: [0-9]*$/    timeout-minutes: 45/' "$P" > pages-45.yml
+cmp -s "$P" pages-45.yml && { echo "    the 45-minute mutation did not apply to the ui-snapshot job"; exit 1; }
+ui_snapshot_bound pages-45.yml > refusal.txt \
+  && { echo "    a ui-snapshot job bounded at 45 min, the bound that killed run 48971523869, is accepted"; exit 1; }
+grep -q 'bounded at 45 min, under 1.5 x its slowest measured run' refusal.txt \
+  || { echo "    the 45-minute ui-snapshot bound was refused for another reason:"; cat refusal.txt; exit 1; }
+
 # 12. a label that changes nothing starts no second verdict (I4347). `labeled` starts validate
 #     for every label; on 2026-10-28 six of eight trains (#2631, #2630, #2593, #2592, #2591,
 #     #2501) were opened with `--label train` and ran their head twice. Only ci:full and hold

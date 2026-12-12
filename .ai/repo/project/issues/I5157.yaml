@@ -1,0 +1,34 @@
+id: I5157
+milestone: ci-critical-path
+title: "The ui-snapshot job of the Pages workflow is bounded with margin over the runs it measured"
+slug: ui-snapshot-has-a-timeout-with-margin
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Raise the job bound of ui-snapshot in .github/workflows/pages.yml from 45 to 70 minutes, derived from its measured durations (1.6 x the slowest green run) and above the sum of its steps' bounds (63), with the measurements written beside it, and hold both in test/cases/26_ci_wiring.sh, which refuses the 45 that failed."
+why: "The last three green deploys of master spent 41:39 (run 48555260865), 43:49 (48271314106) and 38:04 (48144681584) in ui-snapshot, under a 45-minute bound. On 2026-12-12 the deploy run 48971523869 of master 84f3d183a009 hit it at 45:02 (checkout 8:04, 'the UI, read once at this commit' 20:15, 'the Cockpit, read once at this commit' 6:09) before the job uploaded the pages-executable artifact; the deploy job failed with 'Unable to download artifact(s): Artifact not found for name: pages-executable' and 'this run ended (publish: skipped) without pushing gh-pages', and production kept serving an older commit. A job that needs 38-44 minutes under 45 fails on ordinary runner variance. Its step bounds already summed to 63 minutes, so the job's bound, not a step's, was the one that fired, and it reported the job cancelled rather than naming a slow step."
+current_state: "Measured at 84f3d183a009: pages.yml ui-snapshot carries timeout-minutes: 45; its steps carry 10 (checkout), 8 (pull requests), 3 (forge), 3 (deployed stage), 8 (evidence), 22 (UI) and 9 (Cockpit), 63 together, beside unbounded setup-rust, setup-site and the cargo build. .ai/repo/ci/pages.yaml budgets no ui-snapshot row, scripts/ci/step-bound-check --budgets bounds only steps and jobs named after a warm row, and test/cases/26_ci_wiring.sh holds only the deploy job strictly above its steps' sum."
+desired_state: "ui-snapshot is bounded at 70 minutes with the measurements in a comment beside it; test/cases/26_ci_wiring.sh refuses a ui-snapshot bound under 1.5 x the slowest measured run (44 min) or not strictly above the sum of its steps' bounds, and proves the refusal on a copy of pages.yml bounded at 45."
+scope:
+  - ".ai/repo/project/issues/I5157.yaml"
+  - ".github/workflows/pages.yml"
+  - "test/cases/26_ci_wiring.sh"
+  - "site/content/plan/I5157.md"
+non_scope:
+  - "Making the UI and Cockpit reads faster; the step 'the UI, read once at this commit' took 20:15 of its 22-minute bound on run 48971523869 and is its own question"
+  - "A warm-row budget for ui-snapshot in .ai/repo/ci/pages.yaml; scripts/pages report does not measure that job as a row"
+  - "The deploy job's message for a missing artifact, which already names the artifact and the skipped publish"
+depends_on: []
+acceptance_criteria:
+  - "pages.yml bounds ui-snapshot at 70 minutes, with the three measured green runs and the failed run 48971523869 cited beside it"
+  - "test/cases/26_ci_wiring.sh passes on the workflow and refuses a copy whose ui-snapshot bound is 45, naming the measured maximum"
+  - "The next deploy of master that takes 38-44 minutes in ui-snapshot uploads pages-executable and publishes"
+validation:
+  - "bash test/run.sh 26_ci_wiring 97_pages_fast_path 3748_a_pages_step_bound_follows_its_budget 4380_an_optional_step_is_bounded_inside_its_own_bound"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "26_ci_wiring"
+risk: "A hang in a step without its own bound (setup-rust, setup-site, the build) now holds a runner 25 minutes longer before the job is cancelled."
+created_at: 2026-12-12
+updated_at: 2026-12-12
