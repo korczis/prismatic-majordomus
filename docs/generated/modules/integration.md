@@ -5,7 +5,28 @@
 
 Every open pull request classified against the current master — ready, needs refresh, waiting for checks, review or a dependency, draft, needs repair, conflicting, blocked, unsafe (auto-merge armed), redundant (its work is on master already), superseded (by a declared successor that landed, named in superseded_by), possibly redundant, other base or unknown — each with the master and head it was decided against, its reasons, its evidence, its risk and its overlaps, ranked deterministically; and the audit trail of the executor that merges the next provably safe one, one at a time. The relation to master is decided by git with this repository's own merge drivers, because the forge cannot run the derived-file driver. Read from the last recorded forge observation; the one exception is the dry-run proof, which observes the forge itself because the observation is part of what it proves moves nothing.
 
-Stability: experimental. Capabilities: 7.
+Stability: experimental. Capabilities: 8.
+
+## `integration.ci_janitor` — Which queued CI runs are dead weight
+
+Over one snapshot of the forge's unfinished workflow runs and open pull requests, written by `scripts/ci/release-path janitor` on the release path's schedule with the policy of .ai/repo/ci/release-path.yaml: every pull-request run of a governed workflow (validate, pr-meta) whose commit is no longer its pull request's head is cancelled as superseded; of two runs of one workflow on one commit the one furthest along is kept and the other cancelled as a duplicate; and when the trunk's validate has waited for a runner longer than the policy's minutes, every pull-request validate that holds no runner yields (cancelled, labelled ci:yielded, re-run by `release-path resume` once the trunk is no longer starved). Never acted on: a run whose event is not a pull request's (the trunk, the schedule, a dispatch), the release workflow, a record branch, the caller, and every run of a train top's current head. Each unfinished run of a governed workflow is answered as an act or as kept, with why. A pure decision: it reads the one file and reaches no network; the adapter carries the acts out.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| CLI | `majordomus prs janitor` |
+| cache | — |
+| benchmark | waived (external_dependency) |
+| provenance | builtin majordomus_cli::capability::builtin::integration |
+| tags | integration, ci, runners, queue |
+
+| input | type | required | description |
+|---|---|---|---|
+| `snapshot` | string | yes | The snapshot file (a `crate::integration::janitor::JanitorSnapshot` as JSON), read
+against the working directory: what `scripts/ci/release-path janitor` observed. |
+
+Output: `JanitorDecision`.
 
 ## `integration.cleanup` — What cleanup would do
 
