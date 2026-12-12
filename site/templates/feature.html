@@ -43,7 +43,7 @@
 {%- set has_usage = f.command_refs | length > 0 or usage | length > 0 -%}
 
 <div class="border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {% include "partials/breadcrumb.html" %}
     <h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">{{ f.title }}</h1>
     {#- the promise: the feature's one sentence, as its file declares it -#}
@@ -60,7 +60,7 @@
   </div>
 </div>
 
-<div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
 <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
   <div class="min-w-0">
     {#- ------------------------------------------------------------- what it is -#}

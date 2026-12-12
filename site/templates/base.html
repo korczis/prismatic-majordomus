@@ -102,7 +102,7 @@
 {#- Said on every page that is not the English original, and on no English page: the i18n pass
     reveals it in each translated copy and points its link at the original (ADR 0218). -#}
 <div data-i18n-notice hidden class="border-b border-default bg-neutral-secondary-soft">
-  <p class="mx-auto max-w-screen-xl px-4 py-2 text-xs text-body">This page was translated automatically from English, the only language this site is written in. <a href="{{ page_url }}" hreflang="en" lang="en" data-i18n-keep data-i18n-lang="en" class="font-medium underline">Read the original</a>.</p>
+  <p class="mx-auto max-w-screen-xl px-4 py-2 text-xs text-body lg:px-6">This page was translated automatically from English, the only language this site is written in. <a href="{{ page_url }}" hreflang="en" lang="en" data-i18n-keep data-i18n-lang="en" class="font-medium underline">Read the original</a>.</p>
 </div>
 <main id="main">
 {% block content %}{% endblock content %}
@@ -110,6 +110,11 @@
 {% include "partials/footer.html" %}
 {#- the site's one search, opened by the navbar's trigger on every page that extends this layout -#}
 {% include "partials/site-search.html" %}
+{#- Flowbite's own JavaScript drives the navbar's collapse and dropdowns (I5154); nav.js, after
+    it, adds the keyboard and the aria state Flowbite does not. Alpine stays for what Flowbite has
+    no component for: the x-data filters, pickers and copy buttons (the homepage's surface
+    picker, the install block, the Why diagnosis and filter, the changelog, the contract). -#}
+<script defer src="{{ get_url(path="js/flowbite.min.js") }}"></script>
 <script defer src="{{ get_url(path="js/nav.js") }}"></script>
 <script defer src="{{ get_url(path="js/search.js") }}"></script>
 <script src="{{ get_url(path="js/theme.js") }}"></script>

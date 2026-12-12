@@ -1,0 +1,70 @@
+id: I5154
+milestone: one-frame-one-kit-one-library-per-job
+title: "The site follows the theme on every band, Flowbite's own JavaScript drives the bar's menus, and one container shell gives the navbar and every block one left edge"
+slug: the-site-follows-the-theme-and-one-shell
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Four fixes to majordomus.dev, each refused by scripts/site-probe when it regresses. (1) The homepage's hero, refuses and install sections no longer carry the theme class (the 'dark stage' of e4a652f1, 2026-10-03): every surface follows the theme on <html>, and every colour inside them is a semantic token that switches. (2) Flowbite's own JavaScript, copied byte for byte from the pinned npm flowbite 4.0.2 by scripts/site-build (and by scripts/cockpit-assets for /ui and /cockpit, whose bar is the site's), drives the navbar's collapse and its dropdowns; site/nav.js keeps only what Flowbite 4.0.2 does not do (Escape with the focus returned, and aria-expanded on a dropdown's toggle), through window.FlowbiteInstances. (3) One shell: the navbar, the translation notice, every page header, page body and homepage section and the footer sit in `mx-auto max-w-screen-xl px-4 lg:px-6`, with `py-8 lg:py-16` for a section's rhythm. (4) Every `text-white` on the site is on a brand fill (`bg-brand`), which is correct in both themes."
+why: "The owner, 2026-12-12, verbatim: \"cely je to dojebany, nedoddrzuje flowbite llm best practices ... dark/light mode je rozbity, pulka se neprepina, prokliky nefunguje spravne / conainery a jejich padding je spatne\". Measured on production (commit 5602204) in Chrome: in light mode three homepage bands stayed dark (y 100-1300, 7000-8100 and 9750-10800 of 13069 px); no page loaded Flowbite's JavaScript while the navbar and the language switch carried its data attributes, driven by a hand-written site/nav.js; and at 1440 px the navbar's logo stood at x=96, homepage content at x=80 and page content at x=112."
+current_state: "site/templates/index.html set `stage = design.theme.class` and put it on <section id=hero>, <section id=refuses> and <section id=install>. site/templates/base.html loaded js/nav.js (77 lines re-implementing collapse and dropdown) and no Flowbite JS; scripts/cockpit-assets copied that file into share/ui and share/cockpit. The navbar used `px-3 py-3 sm:p-4`, pages `px-4 sm:px-6 lg:px-8` with `py-10`, homepage sections `py-16 lg:py-20`, the footer `p-4`. scripts/site-probe measured the toggle flipping html.dark, but not whether any band followed it, nor any left edge."
+desired_state: "After the toggle no element under <body> carries the theme class on the homepage or a documentation page, and every top-level section and the navbar read a different background in light and in dark. At a phone and a desktop width the navbar's content and every content container of the homepage and a documentation page start at one x. The mobile menu, a navbar dropdown and the language dropdown open and close by click through Flowbite's instances on the site; /ui and /cockpit load the same three bar scripts. scripts/site-probe --self-check names a forced-dark section and a misaligned container in its fixtures."
+scope:
+  - ".ai/repo/project/issues/I5154.yaml"
+  - "site/templates"
+  - "site/nav.js"
+  - "scripts/site-build"
+  - "scripts/site-probe"
+  - "scripts/site-check"
+  - "scripts/cockpit-assets"
+  - "scripts/lib/interaction-specs/nav-collapse.mjs"
+  - "scripts/lib/interaction-specs/nav-dropdown.mjs"
+  - "share/ui"
+  - "share/cockpit"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+  - "apps/majordomus-cli/src/ui/navbar.html"
+  - "apps/majordomus-cli/src/cockpit/mod.rs"
+  - ".ai/repo/rules/project/the-ui-wears-the-sites-navbar.v1.md"
+  - "share/design/kits/flowbite-pro.yaml"
+  - "test/cases/4334_the_ui_kit_is_checked_by_one_capability.sh"
+  - "site/data/homepage.toml"
+  - ".gitignore"
+  - "docs/DESIGN_SYSTEM.md"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - "docs/MAJORDOMUS_UI.md"
+  - "docs/COCKPIT.md"
+non_scope:
+  - "The kit's terminal and window figures (site/templates/kit/code.html, kit/dashboard.html), which are pictures of a terminal and of an application window and carry the theme class by design on the /kit/ pages"
+  - "Moving tabs, modal, drawer and tooltip onto Flowbite on /ui and /cockpit (I4536)"
+  - "The Pro sidebar drawer and page frame (I4538)"
+depends_on: []
+acceptance_criteria:
+  - "No template under site/templates puts the theme class on a homepage section; site-probe's route sweep refuses any element under <body> that carries it outside the kit's terminal and window figures"
+  - "site-probe's theme check: after the toggle is clicked to light on the homepage and on a documentation page, no element under <body> carries the theme class, and every top-level <section> and the navbar have a computed background whose luminance differs between light and dark"
+  - "site-probe's shell check: at a phone width and a desktop width, the left edge of the navbar's content and of every content container (mx-auto max-w-screen-xl) of the homepage and a documentation page are equal within 1 px"
+  - "site-probe's menu checks: the mobile menu, a navbar dropdown and the language dropdown open on click and close again, and window.FlowbiteInstances holds the Collapse and Dropdown instances that did it"
+  - "site-probe --self-check measures a page with a forced-dark section and a page with a misaligned container and names both"
+  - "base.html loads js/flowbite.min.js before js/nav.js; site/nav.js reads no data-collapse-toggle or data-dropdown-toggle attribute; scripts/cockpit-assets --check holds share/ui/vendor/flowbite.min.js and share/cockpit/vendor/flowbite.min.js to the npm build's bytes; majordomus design kit --check reports no S3 finding (the kit profile's `loaded` reads a Zola get_url script, case 4334)"
+  - "The homepage's asset budget (site/data/homepage.toml) holds Flowbite's JavaScript, raised with its measurement"
+  - "Every text-white under site/templates sits on a bg-brand fill"
+  - "site-probe's bar check: at 1280 and 1440 px the navbar is at most 80 px tall and every visible direct item of its container starts within 8 px of one top"
+  - "site-probe's sitemap check: each navbar dropdown's site-map item, and the first one inside the open mobile menu, hides the menus it was in and lands its #site-map-N target on screen below the bar"
+  - "site-probe's rhythm check: the homepage's bands (main > section) alternate two backgrounds, neighbours differing, in dark and in light; the intent-model disclosure is a neutral card"
+  - "The footer's site map gives a group more items than the tallest other group as many text columns (at most three) as keep it no longer than that group"
+validation:
+  - "scripts/site-probe --self-check"
+  - "SITE_PROBE_ONLY='/ /docs/install/ /guarantees/' scripts/site-probe"
+  - "scripts/interaction-probe --only '/ /docs/install/'"
+  - "scripts/cockpit-assets --check"
+  - "bash test/run.sh 4334_the_ui_kit_is_checked_by_one_capability"
+  - "scripts/ci/homepage-check"
+  - "scripts/ui navbar"
+  - "node ~/.claude/skills/flowbite-pro/verify.mjs ."
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "site_probe_theme_and_shell"
+serves:
+  - "one-kit-on-every-surface#flowbite-js-drives-behaviour"
+  - "one-kit-on-every-surface#one-page-frame"
+created_at: 2026-12-12
+updated_at: 2026-12-12

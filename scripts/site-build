@@ -448,6 +448,9 @@ cp "$ROOT/share/design/brand/social-card.png" "$SITE/static/images/social-card.p
 if [ "$NOCSS" = 0 ]; then
   [ -d "$ROOT/node_modules/tailwindcss" ] || { echo "site-build: node_modules absent; run: npm ci" >&2; exit 12; }
   cp "$ROOT/node_modules/alpinejs/dist/cdn.min.js" "$SITE/static/js/alpine.min.js"
+  # Flowbite's own JavaScript, byte for byte the pinned npm build: it drives the navbar's
+  # collapse and dropdowns on every page (I5154), and site/nav.js adds only what it lacks
+  cp "$ROOT/node_modules/flowbite/dist/flowbite.min.js" "$SITE/static/js/flowbite.min.js"
   cp "$ROOT/node_modules/mermaid/dist/mermaid.min.js" "$SITE/static/js/mermaid.min.js"
   # loaded on demand by graph.js, never by the base layout: it is the largest asset on the site
   cp "$ROOT/node_modules/cytoscape/dist/cytoscape.min.js" "$SITE/static/js/cytoscape.min.js"
@@ -590,7 +593,8 @@ jq -c --slurpfile exe "$SITE/data/generated/executable.json" '
           mcp: (.exposure.mcp.tool // null) } ]' \
   "$SITE/data/registry/registry.json" > "$SITE/static/graphs/surfaces.json"
 cp "$SITE/api-anchors.js" "$SITE/static/js/api-anchors.js"
-# the navbar's collapse and dropdowns, which Flowbite's 134 KB bundle used to do; loaded by base.html
+# the navbar's keyboard and aria state on top of Flowbite's collapse and dropdowns; loaded by
+# base.html after flowbite.min.js
 cp "$SITE/nav.js" "$SITE/static/js/nav.js"
 # the kit's behaviour (copy, tabs, the table of contents), loaded by the base layout
 cp "$SITE/kit.js" "$SITE/static/js/kit.js"

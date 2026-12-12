@@ -126,7 +126,7 @@ flowchart LR
   built --&gt;|"scripts/ui navbar --write"| copy["apps/majordomus-cli/src/ui/navbar.html&lt;br&gt;compiled in"]
   copy --&gt; shell["ui/shell.rs&lt;br&gt;every screen"]
   copy --&gt;|"@source"| css["share/ui/ui.css&lt;br&gt;the same utilities"]
-  sitejs["site/nav.js, site/theme.js"] --&gt;|"scripts/cockpit-assets"| uijs["share/ui/nav.js, theme.js"]
+  sitejs["flowbite.min.js (npm), site/nav.js, site/theme.js"] --&gt;|"scripts/cockpit-assets"| uijs["share/ui/vendor/flowbite.min.js, nav.js, theme.js"]
 </pre>
 
 
@@ -136,7 +136,7 @@ flowchart LR
 |---|---|
 | the markup | the site's partial over `site/data/nav.toml`, cut out of the built site by `scripts/ui navbar --write` into `apps/majordomus-cli/src/ui/navbar.html` and compiled in ([`ui/navbar.rs`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/apps/majordomus-cli/src/ui/navbar.rs)) |
 | the styles | the utilities that file names, compiled into `share/ui/ui.css` and `share/cockpit/cockpit.css` from the same Tailwind, Flowbite theme and design sheets as the site's `app.css` |
-| the menus and the theme toggle | the site's `nav.js` and `theme.js`, served from `share/ui/` and `share/cockpit/` as byte copies `scripts/cockpit-assets` writes and `--check` holds; the theme contract is on `<html>`, where the site's script reads it |
+| the menus and the theme toggle | Flowbite's JavaScript (`flowbite.min.js`, the pinned npm build), then the site's `nav.js` and `theme.js`, served from `share/ui/` and `share/cockpit/` as byte copies `scripts/cockpit-assets` writes and `--check` holds; the theme contract is on `<html>`, where the site's script reads it |
 | the search button | the surface's: on the UI it, `/` and Ctrl/Cmd+K lead to the tool bar's search; on the Cockpit it opens the palette |
 | the version in the badge | the executable's, where the site names the release it offers |
 | the product entry | the UI itself, where the site leads to its published snapshot |
@@ -520,7 +520,7 @@ The UI's files live in `share/ui/`.
 | File | How it is made | Committed |
 |---|---|---|
 | `ui.css` | compiled from `share/ui/src/ui.css` by `scripts/cockpit-assets`, beside the Cockpit's stylesheet; `--check` fails when either is stale | yes |
-| `nav.js`, `theme.js` | copied byte for byte from `site/nav.js` and `site/theme.js` by `scripts/cockpit-assets`; `--check` fails when either differs | yes |
+| `vendor/flowbite.min.js`, `nav.js`, `theme.js` | copied byte for byte from `node_modules/flowbite/dist/flowbite.min.js`, `site/nav.js` and `site/theme.js` by `scripts/cockpit-assets`; `--check` fails when any differs | yes |
 | `favicon.svg` | written from the canonical mark by `majordomus generate` | yes |
 | `vendor/cytoscape.min.js` | copied from the pinned npm package by `scripts/cockpit-assets`; a distribution without it is never asked for it, and each graph's table stands instead (I2900) | no |
 

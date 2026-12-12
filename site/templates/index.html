@@ -63,10 +63,6 @@
 {%- set doctrines = load_data(path="data/generated/doctrines.json") -%}
 {%- set blocking = doctrines.counts.blocking -%}
 {%- set base = config.base_url | trim_end(pat="/") -%}
-{#- the stages this page sets on the dark roles name the theme class the design declaration
-    gives (share/design/tokens.yaml `theme.class`), never a literal -#}
-{%- set design = load_data(path="data/registry/design.json") -%}
-{%- set stage = design.theme.class -%}
 {#- the verdict: the first time the recorded run's worker says it is done and the contract
     refuses it, and the last time, when every line passes. Both are steps of the one recorded
     run challenge.toml names; nothing here names a step or a check. -#}
@@ -97,9 +93,14 @@
     project's own plan, and a second action that opens it. "See it working" still leads to the
     recorded run, replayed step by step on /challenge/; the run's first verdict is told where
     the page argues it (refuses). -#}
-<section id="hero" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
+{#- The bands alternate strictly, the same in both themes, as Flowbite's marketing pages do
+    (a white band and a grey-50 one, in dark grey 900 and 800): neutral-primary for the hero and every
+    second band, neutral-secondary-soft between them, and no third surface but a card. Until
+    I5154 the bands mixed neutral-primary and neutral-primary-soft, which are the same white in
+    light and two unrelated darks in dark; scripts/site-probe `rhythm` holds the order. -#}
+<section id="hero" class="relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--mj-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--mj-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"></div>
-  <div class="mx-auto grid max-w-screen-xl gap-12 px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-12">
+  <div class="mx-auto grid max-w-screen-xl gap-12 px-4 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:px-6 lg:py-16">
     <div class="flex min-w-0 flex-col">
       <p class="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-default bg-neutral-primary-soft px-3 py-1 text-xs font-medium text-body">
         <span aria-hidden="true" class="h-2 w-2 rounded-full bg-success"></span>
@@ -199,8 +200,8 @@
 
   {#- the strip: what this repository measures about itself at this build, in a visitor's words, each
       figure derived from the product model or the recorded corpus, none typed here. -#}
-  <div class="border-t border-default bg-neutral-primary-soft">
-    <dl class="mx-auto grid max-w-screen-xl grid-cols-2 gap-px px-4 sm:px-6 md:grid-cols-4 lg:px-8" data-hero-figures>
+  <div class="border-t border-default bg-neutral-primary">
+    <dl class="mx-auto grid max-w-screen-xl grid-cols-2 gap-px px-4 md:grid-cols-4 lg:px-6" data-hero-figures>
       {%- set figures = [{"l": "blocking rules a machine enforces, not a reviewer", "v": blocking, "h": "/doctrines/", "k": "rules-blocking"}, {"l": "worked examples, each run to build this page", "v": cat.use_cases | length, "h": "/use-cases/", "k": ""}, {"l": "ways to work with it, from one source", "v": model.surfaces | length, "h": "/features/matrix/", "k": ""}, {"l": "AI coding tools it writes instructions for", "v": model.telemetry.providers, "h": "/docs/install/", "k": ""}] -%}
       {%- for f in figures %}
       <div class="min-w-0 px-2 py-5 sm:px-4"><dt class="text-xs leading-snug text-body"><a href="{{ get_url(path=f.h, trailing_slash=true) }}" class="hover:underline">{{ f.l }}</a></dt><dd{% if f.k %} data-figure="{{ f.k }}"{% endif %} class="mt-1 font-mono text-3xl font-bold tracking-tight text-heading">{{ f.v }}</dd></div>
@@ -215,8 +216,8 @@
     catalogue (data/registry/why.json), each with its own page — the way in for a reader who
     wants "what is in it for someone like me" rather than the argument. The whole catalogue
     of failure modes is one disclosure away. -#}
-<section id="recognise" class="scroll-mt-20 border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="recognise" class="scroll-mt-20 border-b border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="01" kicker={x.problem.kicker} title={m.recognise.title} lead={m.recognise.lead} /> }}
     <ul class="grid gap-4 lg:grid-cols-3" data-problems>
       {%- for pid in home.problems %}{% set ds = [d for d in model.domains if d.id == pid and d.status == "stable"] %}{% if ds | length %}{% set d = ds[0] %}
@@ -256,8 +257,8 @@
     own page, which carries the command and its output as the run printed them
     (site/data/generated/terminal.json; scripts/site-check holds each link to that). The
     transcripts were inline here until 2026-10 and are one click away now. -#}
-<section id="how" class="scroll-mt-20 border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="how" class="scroll-mt-20 border-b border-default bg-neutral-primary">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="02" kicker={m.workflow.kicker} title={m.workflow.title} lead={m.workflow.lead} /> }}
     <ol class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="The task lifecycle">
       {%- for w in term.walkthrough %}
@@ -283,8 +284,8 @@
 {#- 4. map — what a visitor can do with it, first half: what it controls, the domains the product is filed under, each opening onto
     the failure it answers, its features and the evidence behind them. The domains and their
     members are the layer's (ADR 0104); the partial names none of them. -#}
-<section id="map" class="scroll-mt-20 border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="map" class="scroll-mt-20 border-b border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="03" kicker={m.map.kicker} title={m.map.title} lead={m.map.lead} /> }}
     <p class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-body" aria-hidden="true">
       <span class="rounded-base border border-default bg-neutral-primary-soft px-2 py-1">{{ m.map.from }}</span><span class="text-body-subtle">&rarr;</span>
@@ -318,7 +319,7 @@
     as a snapshot read at this build's commit, never as a live reading.
     scripts/ci/homepage-check holds both directions (`interfaces`). -#}
 <section id="surfaces" class="scroll-mt-20 border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="04" kicker={m.surfaces.kicker} title={m.surfaces.title} lead={m.surfaces.lead} /> }}
     <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" data-interfaces>
       {%- for f in model.features | sort(attribute="weight") %}{% if f.status == "stable" and f.id in face_ids %}
@@ -415,8 +416,8 @@
 {%- set docs_index = load_data(path="data/generated/docs.json") -%}
 {%- set bb_docs = [d for d in docs_index.docs if d.path == bb.doc] -%}
 {%- if not bb_docs %}{{ throw(message="site/data/homepage.toml [blackboard] doc '" ~ bb.doc ~ "' is a path data/generated/docs.json does not route") }}{% endif -%}
-<section id="blackboard" class="scroll-mt-20 border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="blackboard" class="scroll-mt-20 border-b border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="05" kicker={m.blackboard.kicker} title={m.blackboard.title} lead={m.blackboard.lead} /> }}
     <div class="grid gap-4 lg:grid-cols-2">
       <div class="flex min-w-0 flex-col rounded-xl border border-brand-subtle bg-neutral-primary p-5" data-blackboard-served>
@@ -460,7 +461,7 @@
     model's, and the pages are the documentation's own projections of docs/MESH.md and
     docs/DISTRIBUTION.md. Nothing here is a count. -#}
 <section id="mesh" class="scroll-mt-20 border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="06" kicker="one mesh" title="Every machine you work on, one mesh." lead="Agents run on a laptop, a build box and a server. Majordomus links them, so what one machine claims, the others see." /> }}
     <ul class="grid gap-4 md:grid-cols-3" data-mesh-points>
       {%- for k in [{"id": "found", "h": "Found out of the box", "t": "A machine your repository has enrolled finds its peers without a command typed by hand, and reading the mesh never waits on a build."}, {"id": "hub", "h": "A hub to meet at", "t": "Meet at the hosted hub, which is optional, or run your own as a service of its host."}, {"id": "current", "h": "Current on your terms", "t": "A release is installed only after its provenance checks out, by a follower you consented to, and the mesh shows which version every runtime runs."}] %}
@@ -490,8 +491,8 @@
     contract line by line, which the hero carried until the hero showed the product instead. Every other
     refusal the lifecycle recorded is listed behind a disclosure, each with its command, its
     exit status and the scenario page that carries its output. None of it is written here. -#}
-<section id="refuses" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="refuses" class="relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="07" kicker={m.refuses.kicker} title={m.refuses.title} lead={m.refuses.lead} /> }}
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
     <ol class="hidden max-w-3xl min-w-0 space-y-3 sm:block" aria-label="What happened in the recorded run" data-recorded-story="{{ ch.use_case.id }}">
@@ -554,8 +555,8 @@
     First one sentence a manager can act on — what "declared" and "supported by a recorded
     run" each mean — then the two figures, counted apart; then the chain behind them, where
     this page came from, and what is not built, under the title the data gives it. -#}
-<section id="proof" class="scroll-mt-20 border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="proof" class="scroll-mt-20 border-b border-default bg-neutral-primary">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="08" kicker={x.proof.kicker} title={x.proof.title} lead={x.proof.lead} /> }}
     <p class="mb-6 max-w-3xl rounded-base border border-brand-subtle bg-brand-softer p-4 text-base leading-relaxed text-heading" data-proof-plain>{{ m.proof.plain }}</p>
     {#- A status is what docs/CLAIMS.yaml declares; how many guaranteed claims a recorded run
@@ -590,13 +591,13 @@
     {#- what is built and what is not, said in its title and opened by whoever wants the list:
         the honest half of the page stays on the page, and stops being a wall on a phone -#}
     {%- set ic = [c for c in caps.claims if c.id is starting_with(pat=x.direction.claim_prefix)] %}
-    <details class="group mt-6 min-w-0 rounded-base border border-warning-subtle bg-warning-soft">
+    <details class="group mt-6 min-w-0 rounded-base border border-default border-s-4 border-s-warning-subtle bg-neutral-primary-soft">
       <summary class="flex cursor-pointer list-none items-start justify-between gap-3 p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium [&::-webkit-details-marker]:hidden">
         <div class="min-w-0"><h3 class="text-lg font-bold leading-snug tracking-tight text-heading">{{ x.direction.planned_title }}</h3>
           <p class="mt-1 font-mono text-xs text-body">{% for sid in caps.status_order %}{% set n = [c for c in ic if c.status == sid] | length %}{% if n > 0 %}<span class="me-3" data-direction-count="{{ sid }}">{{ n }} {{ sid }}</span>{% endif %}{% endfor %}</p></div>
         <svg aria-hidden="true" class="mt-1 h-4 w-4 shrink-0 text-body-subtle transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
       </summary>
-      <div class="border-t border-warning-subtle px-5 pb-5 pt-4">
+      <div class="border-t border-default px-5 pb-5 pt-4">
       <p class="text-sm leading-relaxed text-heading">{{ x.direction.planned_lead }}</p>
       {#- What of the model is built and what is not, as docs/CLAIMS.yaml declares it: the claims
           whose id carries the prefix the data names, grouped by status in the matrix's own
@@ -631,8 +632,8 @@
 {#- 9. install — how to start: the one action. The commands are data/registry/distribution.json's, which
     the executable generates from share/distribution.yaml; homepage-check holds this section
     to carrying all of them. -#}
-<section id="install" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+<section id="install" class="relative isolate scroll-mt-20 overflow-hidden bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     {{ <landing_head number="09" kicker={m.install.kicker} title={m.install.title} lead={m.install.layer} /> }}
     {{ <install command={dist.install_command} next={dist.next_command} binary={dist.binary} install_dir={dist.install_dir} docs_href={get_url(path="/docs/install/", trailing_slash=true)} /> }}
     <p class="mt-4 text-sm text-body">Confirm what was installed: <code class="rounded-base border border-default bg-neutral-primary px-1.5 py-0.5 font-mono text-xs text-heading">{{ dist.verify_command }}</code></p>

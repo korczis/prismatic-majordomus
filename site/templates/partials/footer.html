@@ -5,18 +5,31 @@
     a route added to the navigation appears in the footer without anyone editing this file. Only
     the last column is hand-kept, and only because GitHub, the licence, the security policy and
     the contributing guide are files in the repository rather than routes on this site — there is
-    no group in nav.toml for them to come from. -#}
+    no group in nav.toml for them to come from.
+
+    Balance (I5154): a group is laid out in as many text columns as it needs to run no longer
+    than the tallest of the other groups (`reach`), at most three, and spans that many grid
+    columns; the grid holds them all on one row at xl. "How it works", 47 pages, was one column
+    about 1,500 px tall beside columns of 10 to 16. The landing target sits clear of the sticky
+    bar at every width (scroll-mt-32: the bar is 73 px on a desktop and up to 121 px where it
+    wraps). -#}
 {% set nav = load_data(path="data/nav.toml") %}
-<footer id="site-map" class="border-t border-default bg-neutral-primary-soft" aria-label="Site map">
-  <div class="mx-auto w-full max-w-screen-xl p-4 md:py-8">
-    <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+{%- set_global top = 0 -%}{%- set_global tops = 0 -%}{%- set_global reach = 0 -%}
+{%- for g in nav.groups %}{% set gi = g.items or [] %}{% set gn = gi | length %}{% if gn > top %}{% set_global top = gn %}{% endif %}{% endfor -%}
+{%- for g in nav.groups %}{% set gi = g.items or [] %}{% set gn = gi | length %}{% if gn == top %}{% set_global tops = tops + 1 %}{% elif gn > reach %}{% set_global reach = gn %}{% endif %}{% endfor -%}
+{%- if tops > 1 %}{% set_global reach = top %}{% endif -%}
+{%- if reach < 8 %}{% set_global reach = 8 %}{% endif -%}
+{%- set_global total = 1 -%}{%- for g in nav.groups %}{% set gi = g.items or [] %}{% set n = gi | length %}{% if n <= reach %}{% set_global total = total + 1 %}{% elif n <= 2 * reach %}{% set_global total = total + 2 %}{% else %}{% set_global total = total + 3 %}{% endif %}{% endfor -%}
+<footer id="site-map" class="border-t border-default bg-neutral-primary" aria-label="Site map">
+  <div class="mx-auto w-full max-w-screen-xl px-4 py-8 lg:px-6">
+    <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-3 {% if total <= 5 %}xl:grid-cols-5{% elif total == 6 %}xl:grid-cols-6{% elif total == 7 %}xl:grid-cols-7{% else %}xl:grid-cols-8{% endif %}">
       {% for g in nav.groups %}
       {#- a group with no items (Why) is a heading and nothing else: the heading is itself the link. -#}
-      {% set items = g.items or [] %}
-      <div class="min-w-0 scroll-mt-20" id="site-map-{{ loop.index }}">
+      {% set items = g.items or [] %}{% set n = items | length %}{% if n <= reach %}{% set span = 1 %}{% elif n <= 2 * reach %}{% set span = 2 %}{% else %}{% set span = 3 %}{% endif %}
+      <div class="min-w-0 scroll-mt-32{% if span == 2 %} sm:col-span-2{% elif span == 3 %} sm:col-span-2 md:col-span-3{% endif %}" id="site-map-{{ loop.index }}">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle"><a href="{{ get_url(path=g.href, trailing_slash=true) }}" class="hover:text-heading hover:underline">{{ g.label }}</a></h2>
         {% if items | length > 0 %}
-        <ul class="space-y-2 text-sm font-medium text-body">
+        <ul class="{% if span == 2 %}columns-2 {% elif span == 3 %}columns-2 md:columns-3 {% endif %}gap-x-6 text-sm font-medium text-body *:mb-2 *:break-inside-avoid">
           {% for i in items %}<li><a href="{{ get_url(path=i.href, trailing_slash=true) }}" class="hover:text-heading hover:underline">{{ i.label }}</a></li>{% endfor %}
         </ul>
         {% endif %}

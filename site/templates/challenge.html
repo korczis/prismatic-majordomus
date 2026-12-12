@@ -16,7 +16,7 @@
 {%- set repo = "https://github.com/" ~ dist.repository -%}
 {%- set base = config.base_url | trim_end(pat="/") -%}
 <section id="challenge" class="border-b border-default bg-neutral-primary" data-challenge="{{ ch.use_case.id }}">
-  <div class="mx-auto grid max-w-screen-xl gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
+  <div class="mx-auto grid max-w-screen-xl gap-10 px-4 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-6 lg:py-16">
     <div class="min-w-0">
       <p class="font-mono text-xs uppercase tracking-widest text-fg-brand">{{ cw.page.kicker }}</p>
       <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl lg:text-5xl">{{ cw.page.title }}</h1>
@@ -48,7 +48,7 @@
     the step's own decision lines (challenge.json `checks`, `verdict`); the whole output of
     each step is one disclosure away in the replay above and on the use case's page. -#}
 <section id="verdicts" class="border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     <h2 class="text-2xl font-bold tracking-tight text-heading sm:text-3xl">{{ cw.page.verdicts_title }}</h2>
     <p class="mt-3 max-w-3xl text-body">{{ cw.page.verdicts_lead }}</p>
     <ol class="mt-6 grid list-none gap-3 p-0">
@@ -74,7 +74,7 @@
 </section>
 
 <section id="compare" class="border-b border-default bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     <h2 class="text-2xl font-bold tracking-tight text-heading sm:text-3xl">{{ cw.page.compare_title }}</h2>
     <p class="mt-3 max-w-3xl text-body">{{ cw.page.compare_lead }}</p>
     <div class="mt-6 overflow-x-auto rounded-base border border-default" tabindex="0">
@@ -106,7 +106,7 @@
 </section>
 
 <section id="reproduce" class="border-b border-default bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     <h2 class="text-2xl font-bold tracking-tight text-heading sm:text-3xl">{{ cw.page.reproduce_title }}</h2>
     <p class="mt-3 max-w-3xl text-body">{{ cw.page.reproduce_lead }}</p>
     <ol class="mt-6 grid gap-4 lg:grid-cols-3">
@@ -119,7 +119,7 @@
 </section>
 
 <section id="inspect" class="bg-neutral-primary-soft">
-  <div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
     <h2 class="text-2xl font-bold tracking-tight text-heading sm:text-3xl">{{ cw.page.inspect_title }}</h2>
     <p class="mt-3 max-w-3xl text-body">{{ cw.page.inspect_lead }}</p>
     <div class="mt-6 grid gap-6 lg:grid-cols-2">

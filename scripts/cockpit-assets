@@ -4,19 +4,24 @@
 #
 # share/ui/ holds one compiled stylesheet, ui.css from share/ui/src/ui.css, committed and
 # drift-checked exactly as cockpit.css is, and ui.js, written by hand. Both directories also
-# hold two of the site's scripts, nav.js and theme.js, copied byte for byte: the bar every UI
-# screen and every Cockpit page wears is the site's (project.the-ui-wears-the-sites-navbar),
-# and so are the scripts it behaves by.
+# hold the three scripts the site's bar behaves by, copied byte for byte: Flowbite's own
+# JavaScript from the pinned npm package (vendor/flowbite.min.js, committed, which opens the
+# bar's menus), and
+# the site's nav.js and theme.js. The bar every UI screen and every Cockpit page wears is the
+# site's (project.the-ui-wears-the-sites-navbar), and so are the scripts it behaves by; --check
+# holds the Flowbite copies to the npm build's bytes (I5154).
 #
 # Two kinds of file live under share/cockpit/:
 #
 #   committed   cockpit.css        compiled here from share/cockpit/src/cockpit.css with the
 #                                  Tailwind CLI and Flowbite's theme; a generated artifact,
 #                                  drift-checked like every other one
-#               *.js, favicon.svg  written by hand, no build step
-#               vendor/alpine.csp.min.js
-#                                  copied verbatim from the pinned npm package; small, and
-#                                  the Cockpit's interaction needs it on a fresh clone
+#               *.js, favicon.svg  written by hand, no build step, but for nav.js and theme.js,
+#                                  copies of the site's
+#               vendor/alpine.csp.min.js, vendor/flowbite.min.js
+#                                  copied verbatim from the pinned npm packages; the
+#                                  Cockpit's interaction and the bar's menus need them on a
+#                                  fresh clone (share/ui/vendor/flowbite.min.js likewise)
 #
 #   built       vendor/cytoscape.min.js, vendor/three.module.min.js + three.core.min.js,
 #               vendor/p5.min.js
@@ -38,7 +43,9 @@ SRC="$OUT/src/cockpit.css"
 SHEETS="share/cockpit/src/cockpit.css share/cockpit/cockpit.css
 share/ui/src/ui.css share/ui/ui.css"
 # every committed byte copy: source, then the copy
-COPIES="site/nav.js share/ui/nav.js
+COPIES="node_modules/flowbite/dist/flowbite.min.js share/ui/vendor/flowbite.min.js
+node_modules/flowbite/dist/flowbite.min.js share/cockpit/vendor/flowbite.min.js
+site/nav.js share/ui/nav.js
 site/theme.js share/ui/theme.js
 site/nav.js share/cockpit/nav.js
 site/theme.js share/cockpit/theme.js

@@ -59,10 +59,12 @@ pub const STYLESHEET: &str = "cockpit.css";
 /// overview.
 pub const SHELL_SCRIPTS: &[&str] = &["palette.js"];
 
-/// The site's own scripts the bar at the top of every page behaves by — its menus, then its
-/// theme toggle — served as byte copies of `site/nav.js` and `site/theme.js` that
-/// `scripts/cockpit-assets` writes and checks (`project.the-ui-wears-the-sites-navbar`).
-pub(crate) const BAR_SCRIPTS: &[&str] = &["nav.js", "theme.js"];
+/// The site's own scripts the bar at the top of every page behaves by — Flowbite's
+/// JavaScript, which opens its menus, the site's keyboard and aria additions to it, then its
+/// theme toggle — served as byte copies of the pinned `flowbite/dist/flowbite.min.js`,
+/// `site/nav.js` and `site/theme.js` that `scripts/cockpit-assets` writes and checks
+/// (`project.the-ui-wears-the-sites-navbar`, I5154).
+pub(crate) const BAR_SCRIPTS: &[&str] = &["vendor/flowbite.min.js", "nav.js", "theme.js"];
 
 /// The vendored libraries the page modules load at run time, through `vendor()` and
 /// `vendorModule()` in `cockpit.js`. A run-time URL is not a static import the server can

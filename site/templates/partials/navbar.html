@@ -1,10 +1,18 @@
 {#- The bar: the site's top-level questions, each a menu of the few pages its group puts in
     the bar (site/data/nav.toml, `bar = true`), and one call to action. A group's menu is ONE
-    list, rendered once: beneath its toggle on a wide screen, and inline under it — an
-    accordion — inside the collapsed menu on a narrow one. site/nav.js opens and closes it at
-    every width, so nothing depends on hover. Each menu ends with a link to its group in the
+    list, rendered once, beneath its toggle at every width — inside the collapsed menu on a
+    narrow one. Flowbite's Dropdown opens and closes it and its Popper places it, so nothing
+    depends on hover; site/nav.js adds Escape and the toggle's aria-expanded (I5154). The
+    bar's container is the site's one shell, `mx-auto max-w-screen-xl px-4 lg:px-6`, the
+    same as every page header, page body and homepage section, so the logo and every
+    block's content share one left edge. Each menu ends with a link to its group in the
     footer's site map, which carries every item of the declaration; until 2026-10 the bar
     carried all of them itself, twice.
+
+    At 1280 px and wider the bar is ONE row: the logo, the menu and the actions fit the shell's
+    1232 px with the menu's entries set side by side by their own padding (no gap between them).
+    With the 8 px gap and the shell's lg:px-6 the English bar measured 1239 px and wrapped into
+    two rows, 121 px tall (I5154); scripts/site-probe `bar` refuses that at 1280 and 1440 px.
 
     An item that names a `surface` leads to the published copy of that surface when this
     build's publication holds one (build.json `snapshots`: the publication model's
@@ -33,7 +41,7 @@
 {% set nav_exact %}{% for g in nav.groups %}|{{ g.href }}|{% for i in (g.items or []) %}|{{ i.href }}|{% endfor %}{% endfor %}{% endset %}
 {% set exact_somewhere = ("|" ~ cp ~ "|") in nav_exact %}
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Main">
-  <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
+  <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 sm:py-4 lg:px-6">
     <a href="{{ get_url(path="/", trailing_slash=true) }}" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
       <span class="inline-flex h-6 w-6 shrink-0 text-heading sm:h-7 sm:w-7 [&>svg]:h-full [&>svg]:w-full" aria-hidden="true">{{ load_data(path="static/images/logo-mark.svg", format="plain") | safe }}</span>
       <span class="self-center whitespace-nowrap text-base font-semibold text-heading sm:text-xl">{{ project.short_name }}</span>
@@ -98,7 +106,7 @@
         replaces `space-x`, which puts a margin on the wrong side of a wrapped row and
         needed `rtl:space-x-reverse` to be right in the first place. -#}
     <div class="hidden w-full min-w-0 md:order-1 md:block md:w-auto" id="navbar-main">
-      <ul class="mt-4 flex flex-col rounded-base border border-default bg-neutral-secondary-soft p-4 font-medium md:mt-0 md:flex-row md:flex-wrap md:items-center md:gap-x-2 md:gap-y-1 md:border-0 md:bg-neutral-primary md:p-0">
+      <ul class="mt-4 flex flex-col rounded-base border border-default bg-neutral-secondary-soft p-4 font-medium md:mt-0 md:flex-row md:flex-wrap md:items-center md:gap-x-0 md:gap-y-1 md:border-0 md:bg-neutral-primary md:p-0">
         {% for g in nav.groups %}
         {% set items = g.items or [] %}
         {% set active = cp == g.href or cp in [i.href for i in items] or (not exact_somewhere and cp != "/" and [i for i in items if i.href != "/" and cp is starting_with(pat=i.href)] | length > 0) %}
@@ -108,8 +116,8 @@
         {% set shown = [i for i in items if i.bar or false] %}
         <li class="md:relative">
           <button id="nav-{{ loop.index }}" data-dropdown-toggle="nav-menu-{{ loop.index }}" type="button" aria-controls="nav-menu-{{ loop.index }}" class="flex w-full items-center justify-between rounded px-3 py-2 {% if active %}text-fg-brand{% else %}text-heading hover:bg-neutral-tertiary md:hover:bg-transparent md:hover:text-fg-brand{% endif %} focus:outline-none focus:ring-2 focus:ring-neutral-tertiary md:inline-flex md:w-auto" aria-expanded="false">{{ g.label }}<svg class="ms-1.5 h-3 w-3 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/></svg></button>
-          <div id="nav-menu-{{ loop.index }}" class="hidden md:absolute md:left-0 md:top-full md:z-10 md:mt-2 md:w-64 md:rounded-base md:border md:border-default-medium md:bg-neutral-primary-medium md:shadow-lg">
-            <ul class="pb-2 ps-3 text-sm font-medium text-body md:p-2" aria-labelledby="nav-{{ loop.index }}">
+          <div id="nav-menu-{{ loop.index }}" class="z-10 hidden w-64 rounded-base border border-default-medium bg-neutral-primary-medium shadow-lg md:absolute md:left-0 md:top-full md:mt-2">
+            <ul class="p-2 text-sm font-medium text-body" aria-labelledby="nav-{{ loop.index }}">
               {% for i in shown %}{% set held = [s for s in build.snapshots if s.id == i.surface] if build and build.snapshots and i.surface else [] %}<li>{% if held | length %}<a href="{{ config.base_url | trim_end(pat="/") }}{{ held[0].mount }}/" data-nav-snapshot="{{ held[0].id }}" class="block rounded px-3 py-2 hover:bg-neutral-tertiary-medium hover:text-heading md:p-2">{{ i.label }} <span data-nav-snapshot-note class="text-xs text-body-subtle">&middot; snapshot</span></a>{% else %}<a href="{{ get_url(path=i.href, trailing_slash=true) }}" class="block rounded px-3 py-2 hover:bg-neutral-tertiary-medium hover:text-heading md:p-2{% if cp == i.href %} text-fg-brand{% endif %}"{% if cp == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>{% endif %}</li>{% endfor %}
               <li class="mt-1 border-t border-default pt-1"><a href="#site-map-{{ loop.index }}" class="block rounded px-3 py-2 text-body-subtle hover:bg-neutral-tertiary-medium hover:text-heading md:p-2">All {{ items | length }} pages in the site map &darr;</a></li>
             </ul>

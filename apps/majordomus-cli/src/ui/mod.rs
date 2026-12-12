@@ -96,10 +96,11 @@ pub const STYLESHEET: &str = "ui.css";
 
 /// The script every screen loads.
 pub const SCRIPT: &str = "ui.js";
-/// The site's own scripts the bar every screen wears behaves by — its menus, then its theme
-/// toggle — served as byte copies of `site/nav.js` and `site/theme.js` that
-/// `scripts/cockpit-assets` writes and checks ([`navbar`]).
-pub(crate) const BAR_SCRIPTS: &[&str] = &["nav.js", "theme.js"];
+/// The site's own scripts the bar every screen wears behaves by — Flowbite's JavaScript, which
+/// opens its menus, the site's keyboard and aria additions to it, then its theme toggle —
+/// served as byte copies of the pinned `flowbite/dist/flowbite.min.js`, `site/nav.js` and
+/// `site/theme.js` that `scripts/cockpit-assets` writes and checks ([`navbar`], I5154).
+pub(crate) const BAR_SCRIPTS: &[&str] = &["vendor/flowbite.min.js", "nav.js", "theme.js"];
 
 /// The vendored graph library, loaded only by a screen that draws a graph.
 pub const GRAPH_LIB: &str = "vendor/cytoscape.min.js";

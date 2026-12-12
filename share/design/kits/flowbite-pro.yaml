@@ -110,8 +110,10 @@ wiring:
     play_cdn: '(cdn\.tailwindcss\.com|@tailwindcss/browser)'
     # Flowbite fetched from a CDN, with no package behind it.
     cdn_flowbite: '(src|href)=["'']https?://[^"'']*(cdn|unpkg|jsdelivr|cdnjs)[^"'']*flowbite[^"'']*["'']'
-  # S3: what proves Flowbite's JavaScript is loaded.
-  loaded: '((import|from)\s+["'']flowbite(/[^"'']*)?["'']|require\(\s*["'']flowbite(/[^"'']*)?["'']\s*\)|<script\b[^>]*\bsrc=["''][^"'']*flowbite[^"'']*\.js[^"'']*["'']|from\s+["'']flowbite-react["''])'
+  # S3: what proves Flowbite's JavaScript is loaded. A template may name the script through its
+  # generator's URL function, as a Zola layout does (`src="{{ get_url(path="js/flowbite.min.js")
+  # }}"`, the site's base.html since I5154), whose inner quotes the literal form cannot cross.
+  loaded: '((import|from)\s+["'']flowbite(/[^"'']*)?["'']|require\(\s*["'']flowbite(/[^"'']*)?["'']\s*\)|<script\b[^>]*\bsrc=["''][^"'']*flowbite[^"'']*\.js[^"'']*["'']|<script\b[^>]*\bsrc=["'']\{\{\s*get_url\(\s*path\s*=\s*["''][^"'']*flowbite[^"'']*\.js["'']|from\s+["'']flowbite-react["''])'
 
 # The usage markers: what shows that a surface's own files use the kit, rather than only
 # declaring and loading it.

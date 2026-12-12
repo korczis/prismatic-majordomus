@@ -266,9 +266,11 @@ and every page of the Cockpit wears that renderer's output:
   Tailwind entries (`share/ui/src/ui.css`, `share/cockpit/src/cockpit.css`) import what the
   site's does and name the copy as a source, so each compiled sheet carries exactly the rules
   the bar is written in;
-- **the behaviour** is the site's own `nav.js` and `theme.js`, served from `share/ui/` and
-  `share/cockpit/` as byte copies that `scripts/cockpit-assets --check` holds to their
-  originals.
+- **the behaviour** is the site's own: Flowbite's JavaScript (`flowbite.min.js`, the pinned
+  npm build), which opens and closes the collapse and the dropdowns, then `nav.js`, which adds
+  Escape and `aria-expanded` through Flowbite's instances, and `theme.js`, served from
+  `share/ui/` and `share/cockpit/` as byte copies that `scripts/cockpit-assets --check` holds
+  to their originals (I5154).
 
 `scripts/ui navbar` (run first by `scripts/ui audit`, the `ui-audit` gate) refuses a copy that
 is not the built bar, and compares the bar on the site's front page with the bar on `/ui` in a
@@ -435,9 +437,43 @@ ui:
       because: a render canvas, captured headless and never navigated
 ```
 
-This repository has not adopted the rule yet. Its site's navigation is `site/nav.js`, a
-hand-written drawer that S3 refuses, and the site, the Cockpit and `/ui` move onto the Pro
-shell in a later slice (ADR 0230, Consequences).
+This repository has not adopted the rule yet. Since I5154 the site's bar is driven by
+Flowbite's own JavaScript, loaded by `base.html` and by the bar of `/ui` and the Cockpit;
+`site/nav.js` reads no Flowbite attribute and only adds the keyboard and the `aria-expanded`
+state Flowbite 4.0.2 lacks. The site, the Cockpit and `/ui` move onto the Pro sidebar shell in
+a later slice (ADR 0230, Consequences).
+
+### The theme and the shell on the site
+
+Every surface of the site follows the theme class on `<html>` and nothing under `<body>`
+carries it: the homepage's "dark stage" (three bands that wore the class from 2026-10-03 and
+stayed dark in light mode) was removed by I5154, and every colour in those bands is a semantic
+token that switches. The kit's terminal and window figures (`templates/kit/code.html`,
+`kit/dashboard.html`) are the one exception, because they are pictures of a dark terminal and
+window. Every block of every page sits in one shell, Flowbite's
+`mx-auto max-w-screen-xl px-4 lg:px-6`, the navbar's, the page headers', the page bodies', the
+homepage's sections' and the footer's alike, with `py-8 lg:py-16` for a section's rhythm, so
+the logo and every block's content share one left edge at every width. `scripts/site-probe`
+refuses both regressions: its route sweep names an element that forces the theme and a
+container that does not start at the navbar's left edge, and its homepage checks click the
+toggle from dark to light on the homepage and a documentation page and name a band whose
+background did not change.
+
+The homepage's bands alternate two surfaces strictly, the same in both themes, as Flowbite's
+marketing pages do (`bg-white` / `bg-gray-50`, dark `gray-900` / `gray-800`): `neutral-primary`
+for the hero and every second band, `neutral-secondary-soft` between them, and no third surface
+but a card. Until I5154 the bands mixed `neutral-primary` and `neutral-primary-soft`, which are
+one white in light and two unrelated darks in dark; the probe's `rhythm` check holds the order.
+The "intent model, claim by claim" disclosure is a neutral card with a warning edge rather than a
+warning-filled band, whose dark fill read as a red panel among neutral ones.
+
+The bar is one row from 1280 px up (the probe's `bar` check: at most 80 px tall, every item
+within 8 px of one top, at 1280 and 1440 px); below that it wraps as Flowbite's navbar does,
+and the menu collapses below `md`. A link followed inside an open dropdown or the open mobile
+menu closes it through Flowbite's own instance (`site/nav.js`), so each dropdown's last item,
+"All N pages in the site map", lands its group on screen instead of under the menu that led
+there (the probe's `sitemap` check). The footer's site map lays a long group out in as many
+text columns as keep it no longer than the tallest other group, at most three.
 
 ## Troubleshooting
 

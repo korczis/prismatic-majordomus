@@ -50,10 +50,12 @@ surface had to imitate its output.
    design sheets the site's `app.css` compiles them from (`share/ui/src/ui.css` and
    `share/cockpit/src/cockpit.css`, each `@source` the copy). The bar
    sets its own text size, so a page that sets another on its body does not change it.
-3. **The same behaviour.** The bar's menus and theme toggle run on the site's own scripts,
-   `site/nav.js` and `site/theme.js`, served from `share/ui/` and `share/cockpit/` as byte copies that
-   `scripts/cockpit-assets` writes and `scripts/cockpit-assets --check` holds to their
-   originals; the page carries the theme contract on `<html>`, where the site's script reads
+3. **The same behaviour.** The bar's menus and theme toggle run on the site's own scripts:
+   Flowbite's JavaScript (`flowbite.min.js`, the pinned npm build), which opens and closes the
+   collapse and the dropdowns, `site/nav.js`, which adds Escape and `aria-expanded` through
+   Flowbite's instances (I5154), and `site/theme.js`, served from `share/ui/` and
+   `share/cockpit/` as byte copies that `scripts/cockpit-assets` writes and
+   `scripts/cockpit-assets --check` holds to their originals; the page carries the theme contract on `<html>`, where the site's script reads
    it. The bar's search button leads to the UI's own search, and in the Cockpit to its palette.
 4. **What the executable decides.** The version the badge names is the executable's; an
    entry the site leads to the published snapshot of a surface this process serves (the

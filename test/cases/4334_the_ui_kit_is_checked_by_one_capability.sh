@@ -11,6 +11,8 @@
 #   S2 the Play CDN loaded             exit 10, an S2 finding on the page
 #   S3 Flowbite's JS not loaded        exit 10, an S3 finding on the page
 #   S3 a script that reads data-*      exit 10, an S3 finding on that script
+#   S3 loaded through get_url          no S3 finding: a template naming flowbite.min.js through
+#                                      Zola's get_url loads it (the site's base.html, I5154)
 #   S4 daisyui declared                exit 10, an S4 finding; Alpine only reported
 #   S5 no fixed navbar, no sidebar,    exit 10, an S5 finding each
 #      no breadcrumb
@@ -139,6 +141,15 @@ expect S3 index.html "Flowbite's JavaScript not loaded"
 
 printf "document.querySelectorAll('[data-drawer-toggle]').forEach(b => b.onclick = open);\n" > src/nav.js
 expect S3 src/nav.js "a script that re-implements the drawer"
+
+# a template that names the script through its generator's URL function loads Flowbite as
+# well as a literal src does: Zola's get_url, as the site's base.html writes it (I5154)
+printf "console.log('no kit');\n" > src/main.js
+edit index.html '{ sub(/<\/body>/, "<script defer src=\"{{ get_url(path=\"js/flowbite.min.js\") }}\"></script></body>"); print }'
+out="$(kit)" || true
+printf '%s' "$out" | jq -e '[.findings[] | select(.signal == "S3")] | length == 0' >/dev/null \
+  || { echo "    a template loading Flowbite through get_url is refused under S3: $out"; exit 1; }
+git checkout -q -- . && git clean -qfd
 
 edit package.json '{ sub(/"flowbite": "\^4.0.1"/, "\"flowbite\": \"^4.0.1\", \"daisyui\": \"^5\", \"alpinejs\": \"3\""); print }'
 out="$(kit)" || true

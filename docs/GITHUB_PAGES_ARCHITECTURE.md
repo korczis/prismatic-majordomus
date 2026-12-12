@@ -351,11 +351,24 @@ semantic tokens (`bg-neutral-primary-soft`, `text-heading`, `border-default`, `r
 are used throughout. The theme names Inter first; it is not loaded, so the stack falls to the
 system font on purpose.
 
-Flowbite's JavaScript is not loaded. The only two things the site used it for, the navbar's
-mobile collapse (`data-collapse-toggle`) and its dropdowns (`data-dropdown-toggle`), are
-`site/nav.js`, about 2 KB, which `base.html` loads deferred and site-check requires exactly
-once per page. Removing the 134 KB bundle took the homepage from 338555 to 207140 bytes of
-scripts and stylesheets. Flowbite's styles stay; they are CSS, compiled into `app.css`.
+Flowbite's JavaScript drives the navbar's mobile collapse (`data-collapse-toggle`) and its
+dropdowns (`data-dropdown-toggle`, the language switch among them): `scripts/site-build`
+copies `node_modules/flowbite/dist/flowbite.min.js` (the pinned 4.0.2 build, 134 KB) to
+`static/js/flowbite.min.js`, and `base.html` loads it deferred, before `site/nav.js`. From
+2026-09 to 2026-12 the bundle was left out for the homepage's byte budget and `site/nav.js`
+re-implemented both behaviours; the owner's order of 2026-12-12 put Flowbite's own behaviour
+back (I5154). `site/nav.js` now reads no Flowbite attribute: through
+`window.FlowbiteInstances` it adds what Flowbite 4.0.2 does not do, Escape with the focus
+returned to the toggle, `aria-expanded` on a dropdown's toggle, and closing an open dropdown or
+mobile menu when a link inside it is followed (a same-page link such as "All N pages in the site
+map" otherwise left the menu open over its target), and site-check still
+requires it exactly once per page. Alpine stays for what Flowbite has no component for (the
+filters, pickers and copy buttons that carry `x-data`).
+
+Every surface follows the theme on `<html>` (no band carries the theme class itself), and every
+block sits in one shell, `mx-auto max-w-screen-xl px-4 lg:px-6` with `py-8 lg:py-16` for a
+section, the navbar's and the footer's included; `docs/DESIGN_SYSTEM.md` ("The theme and the
+shell on the site") says why and what refuses a regression.
 
 The homepage is a projection of `site/data/registry/product.json`, which the executable
 writes from the features of the layer, the capability registry and the web topology. Every
@@ -591,8 +604,12 @@ wrapper or a Typography container carrying `[&_pre]:overflow-x-auto` and
 `[&_table]:overflow-x-auto`. Grid items that hold code carry `min-w-0`. Validation is
 measured, not eyeballed: `scripts/site-probe` builds a copy under the deployment prefix, serves
 it locally, loads every route in headless Chrome inside iframes of 320, 390 and 1280 px and
-asserts `document.scrollWidth == clientWidth`, then exercises the mobile menu, a navigation
-dropdown and the theme toggle and counts rendered Mermaid diagrams. It runs in the Pages
+asserts `document.scrollWidth == clientWidth`, that no element under `<body>` carries the theme
+class and that every content container starts at the navbar's left edge, then clicks the theme
+toggle from dark to light on the homepage and a documentation page and names any band whose
+background did not switch, measures the one shell again at 1440 and 390 px, opens and closes
+the mobile menu, a navigation dropdown and the language dropdown by click and by Escape
+through Flowbite's instances, and counts rendered Mermaid diagrams. It runs in the Pages
 workflow and skips with a notice where no Chrome exists. `test/cases/09_site_mobile_first.sh`
 lints the built HTML for the structural causes of overflow without a browser.
 

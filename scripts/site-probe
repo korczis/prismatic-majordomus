@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # site-probe — measures the built site in a real browser: horizontal overflow at phone and desktop
 # widths on every route, the mobile menu, the navigation dropdowns, the theme toggle, and Mermaid
-# rendering, and that every heading is named by its own text (I4966).
+# rendering, and that every heading is named by its own text (I4966). Since I5154 also: on every
+# route, no element under <body> forces the theme class and every content container starts at
+# the navbar's left edge (one shell); on the homepage and one documentation page, every band
+# switches with the theme toggle; and the bar's menus open, close and answer Escape through
+# Flowbite's own instances and close when a link inside them is followed, and at 1280 and 1440
+# px the bar is one row.
 # Needs a Chrome/Chromium binary; without one it reports SKIP and exits 0, because a
 # missing browser is not a broken site. Exit 0 clean, 10 findings, 12 site/public missing.
 #
@@ -60,7 +65,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; PUB="$SITE/public";
 # shellcheck source=../lib/runnable.sh
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/.." && pwd)" || true
-usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; }
 # One shard of a route list: the lines whose position, counted from 1, is K modulo N. A stride
 # rather than N contiguous blocks, because the sorted list clusters its expensive pages (the
 # command reference, the registry) and a block would hand one shard all of them.
@@ -130,7 +135,7 @@ FIRST=0; [ "${SHARD%/*}" = 1 ] && FIRST=1
 # The self-check needs neither: it measures fixtures, not the site.
 DESIGN="$SITE/data/registry/design.json"
 if [ "$SELF" = 1 ]; then
-  WIDTHS="${SITE_PROBE_WIDTHS:-320 390 1280}"; DESIGN_FP=""
+  WIDTHS="${SITE_PROBE_WIDTHS:-320 390 1280}"; DESIGN_FP=""; THEME_CLASS=dark; THEME_KEY=color-theme
 else
   [ -f "$DESIGN" ] || { echo "site-probe: $DESIGN missing; run majordomus generate design" >&2; exit 12; }
   # SITE_PROBE_WIDTHS narrows or moves the set while a layout fix is iterated on — a
@@ -138,8 +143,11 @@ else
   # finding from CI is reproduced by naming its width. CI never sets it.
   WIDTHS="${SITE_PROBE_WIDTHS:-$(jq -r '.viewports | join(" ")' "$DESIGN")}"
   DESIGN_FP="$(jq -r '.design' "$DESIGN")"
+  # the class that means dark and the key the toggle stores it under, as the declaration
+  # gives them (share/design/tokens.yaml `theme`); the theme checks name neither
+  THEME_CLASS="$(jq -r '.theme.class' "$DESIGN")"; THEME_KEY="$(jq -r '.theme.storage_key' "$DESIGN")"
 fi
-export SITE_PROBE_WIDTHS="$WIDTHS" SITE_PROBE_DESIGN="$DESIGN_FP"
+export SITE_PROBE_WIDTHS="$WIDTHS" SITE_PROBE_DESIGN="$DESIGN_FP" SITE_PROBE_THEME_CLASS="$THEME_CLASS"
 CHROME=""
 for c in "${CHROME_BIN:-}" google-chrome google-chrome-stable chromium chromium-browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
   [ -n "$c" ] && { command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; } && { CHROME="$c"; break; }
@@ -153,9 +161,9 @@ mj_runs python3 || { echo "SKIP site-probe: $(mj_runs_why python3)"; exit 0; }
 # is a loop). Chrome fast-forwards the page's timers through --virtual-time-budget.
 TIMED_OUT="(timed out)"; SITE_PROBE_TIMEOUT="${SITE_PROBE_TIMEOUT:-90}"
 dump_title() {
-  local url="$1" width="$2" dom pid i=0
+  local url="$1" width="$2" budget="${3:-9000}" dom pid i=0
   dom="$(mktemp "${TMPDIR:-/tmp}/mj-probe-dom.XXXXXX")"
-  "$CHROME" --headless=new --disable-gpu --window-size="$width,1000" --virtual-time-budget=9000 --dump-dom "$url" > "$dom" 2>/dev/null &
+  "$CHROME" --headless=new --disable-gpu --window-size="$width,1000" --virtual-time-budget="$budget" --dump-dom "$url" > "$dom" 2>/dev/null &
   pid=$!
   while kill -0 "$pid" 2>/dev/null && [ "$i" -lt "$SITE_PROBE_TIMEOUT" ]; do sleep 1; i=$((i+1)); done
   if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; rm -f "$dom"; printf '%s' "$TIMED_OUT"; return 0; fi
@@ -215,7 +223,28 @@ function measure(f){
   const sq=s=>s.replace(/[;=|]/g,' ').replace(/\s+/g,' ').trim();
   const hs=[...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>sq(named(h))!==sq(shown(h)));
   const heads=hs.length?hs.length+':'+hs.slice(0,2).map(h=>h.tagName.toLowerCase()+(h.id?'#'+sq(h.id):'')+' shows \''+sq(shown(h)).slice(0,40)+'\' is named \''+sq(named(h)).slice(0,40)+'\'').join('|'):'none';
-  return 'vw='+vw+' sw='+sw+' mermaid='+svg+'/'+pres+' design='+(fp||'none')+' font='+font+' heads='+heads+' wide='+(x.concat(tx.slice(0,2)).join('|')||'none');
+  // where a box is, for a finding: the nearest element with an id, then the box itself
+  // the title is read back through dump-dom, which escapes `<`, `>` and `&` into entities
+  // whose `;` would split a frame, so a name keeps none of the characters the parse reads
+  const at=e=>{const i=e.closest('[id]');return ((i&&i!==e?'#'+i.id+'/':'')+nm(e)+(e.id?'#'+e.id:'')).replace(/[;&<>="'|\s]/g,'_')};
+  // the theme follows <html> (I5154): an element under <body> that carries the theme class
+  // stays dark whatever the reader chose. The kit's terminal and window figures are pictures
+  // of a terminal and of an application window and carry it by design (templates/kit/).
+  const fd=[...d.body.querySelectorAll('.'+TC)].filter(e=>!e.matches('.mj-term,.mj-window'));
+  const forced=fd.length?fd.length+':'+fd.slice(0,2).map(at).join('|'):'none';
+  // one shell (I5154): the navbar's content and every content container of the page
+  // (mx-auto max-w-screen-xl, outermost only) start at one x, its left edge plus its padding
+  const lx=e=>Math.round(e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft));
+  const bar=d.querySelector('nav[aria-label="Main"] .max-w-screen-xl');
+  let shell='none';
+  if(bar){
+    const x0=lx(bar);
+    const box=[...d.querySelectorAll('main .mx-auto.max-w-screen-xl, footer .mx-auto.max-w-screen-xl')]
+      .filter(e=>!(e.parentElement&&e.parentElement.closest('main .max-w-screen-xl, footer .max-w-screen-xl'))&&e.getClientRects().length);
+    const off=box.filter(e=>Math.abs(lx(e)-x0)>1);
+    if(off.length)shell=off.length+':'+off.slice(0,2).map(e=>at(e)+'@'+lx(e)).join('|')+'|navbar@'+x0;
+  }
+  return 'vw='+vw+' sw='+sw+' mermaid='+svg+'/'+pres+' design='+(fp||'none')+' font='+font+' forced='+forced+' shell='+shell+' heads='+heads+' wide='+(x.concat(tx.slice(0,2)).join('|')||'none');
 }
 JS
 )"
@@ -238,7 +267,7 @@ if [ "${1:-}" = --route ]; then
   cat > "$page" <<HTML
 <!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{height:900px;border:0;flex:none}</style>
 <div id=row>$frames</div>
-<script>const W=[$wlist];let loaded=0;
+<script>const W=[$wlist],TC='$SITE_PROBE_THEME_CLASS';let loaded=0;
 $MEASURE_JS
 W.forEach(w=>document.getElementById('f'+w).addEventListener('load',()=>{loaded++;if(loaded===W.length)setTimeout(()=>{document.title=W.map(w=>'w'+w+' '+measure(document.getElementById('f'+w))).join(' ;; ')},2500)}));</script>
 HTML
@@ -259,7 +288,15 @@ HTML
       # the markup does not change with the width, so the headings are asked about once
       hd="$(printf '%s' "$m" | sed -n 's/.* heads=\(.*\) wide=.*/\1/p')"
       [ "$hd" = none ] || printf 'FAIL %-10s %s\n' heading "$r: ${hd%%:*} heading(s) named by something other than their text: ${hd#*:} (reproduce: SITE_PROBE_ONLY='$r' scripts/site-probe)" >> "$out"
+      # and so is the theme class under <body>: an element that carries it stays dark when
+      # the reader chose light (I5154)
+      fd="$(printf '%s' "$m" | sed -n 's/.* forced=\([^ ]*\) .*/\1/p')"
+      [ "$fd" = none ] || printf 'FAIL %-10s %s\n' theme "$r: ${fd%%:*} element(s) under <body> carry the theme class '$SITE_PROBE_THEME_CLASS' and do not follow <html>: ${fd#*:} (reproduce: SITE_PROBE_ONLY='$r' scripts/site-probe)" >> "$out"
     fi
+    # one shell at every width (I5154): every content container starts where the navbar's
+    # content does
+    sh="$(printf '%s' "$m" | sed -n 's/.* shell=\([^ ]*\) .*/\1/p')"
+    [ "$sh" = none ] || printf 'FAIL %-10s %s\n' shell "$r @${w}px: ${sh%%:*} content container(s) do not start at the navbar's left edge: ${sh#*:} (one shell: mx-auto max-w-screen-xl px-4 lg:px-6)" >> "$out"
   done
   rm -f "$page"
   exit 0
@@ -290,6 +327,16 @@ fi
 #                announced as its slug.
 #   unlabelled   the same heading wrapped in the anchor site/templates/anchor-link.html
 #                renders, with no label. Not named: its name is its text.
+#
+# Four more hold the theme and the shell (I5154), judged on `forced=` and `shell=`:
+#
+#   forced       a section that carries the theme class itself — the homepage's "dark stage"
+#                of 2026-10-03, which stayed dark in light mode. Named.
+#   kitterm      the kit's terminal figure, which carries the class by design. Not named.
+#   misaligned   a navbar whose content starts 16 px in and a section container whose
+#                content starts 32 px in — the navbar's `px-3 sm:p-4` beside the pages'
+#                `px-4 sm:px-6 lg:px-8`. The section's container is named.
+#   aligned      the same two boxes with the one padding. Not named.
 if [ "$SELF" = 1 ]; then
   PORT="${SITE_PROBE_PORT:-}"
   if [ -z "$PORT" ]; then for c in 8791 8792 8793 8794 8795 8796; do lsof -ti ":$c" >/dev/null 2>&1 || { PORT=$c; break; }; done; fi
@@ -307,6 +354,10 @@ td{white-space:nowrap;padding:6px 30px;border:1px solid #ccc}
 code{font:14px/1.4 ui-monospace,monospace}
 .sr-only{position:absolute;left:900px;top:0;width:1px;overflow:hidden}
 pre.scroller{margin:0}
+.mx-auto{margin-left:auto;margin-right:auto}
+.max-w-screen-xl{max-width:1280px}
+.px-4{padding-left:16px;padding-right:16px}
+.px-8{padding-left:32px;padding-right:32px}
 CSS
   cat > "$WORK/srv/scroller.html" <<HTML
 <!doctype html><title>scroller</title><link rel=stylesheet href=fixture.css>
@@ -333,13 +384,32 @@ HTML
 <!doctype html><title>unlabelled</title><link rel=stylesheet href=fixture.css>
 <h2 id="the-hosted-hub"><a class="zola-anchor" href="#the-hosted-hub">The hosted hub</a></h2>
 HTML
-  FIXTURES='scroller escapee positioned prescroller labelled unlabelled'
+  cat > "$WORK/srv/forced.html" <<HTML
+<!doctype html><title>forced</title><link rel=stylesheet href=fixture.css>
+<main><section id="hero" class="dark"><p>a band that stays dark in light mode</p></section></main>
+HTML
+  cat > "$WORK/srv/kitterm.html" <<HTML
+<!doctype html><title>kitterm</title><link rel=stylesheet href=fixture.css>
+<main><figure class="mj-term dark"><pre>\$ majordomus check</pre></figure></main>
+HTML
+  cat > "$WORK/srv/misaligned.html" <<HTML
+<!doctype html><title>misaligned</title><link rel=stylesheet href=fixture.css>
+<nav aria-label="Main"><div class="mx-auto max-w-screen-xl px-4">Majordomus</div></nav>
+<main><section id="hero"><div class="mx-auto max-w-screen-xl px-8">the content</div></section></main>
+HTML
+  cat > "$WORK/srv/aligned.html" <<HTML
+<!doctype html><title>aligned</title><link rel=stylesheet href=fixture.css>
+<nav aria-label="Main"><div class="mx-auto max-w-screen-xl px-4">Majordomus</div></nav>
+<main><section id="hero"><div class="mx-auto max-w-screen-xl px-4">the content</div></section></main>
+<footer><div class="mx-auto max-w-screen-xl px-4">the site map</div></footer>
+HTML
+  FIXTURES='scroller escapee positioned prescroller labelled unlabelled forced kitterm misaligned aligned'
   frames=""; names=""; i=0
   for n in $FIXTURES; do frames="$frames<iframe id=f$i src=\"$n.html\"></iframe>"; names="$names'$n',"; i=$((i+1)); done
   cat > "$WORK/srv/run.html" <<HTML
 <!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{width:320px;height:900px;border:0;flex:none}</style>
 <div id=row>$frames</div>
-<script>const F=[$names];let loaded=0;
+<script>const F=[$names],TC='$THEME_CLASS';let loaded=0;
 $MEASURE_JS
 F.forEach((n,i)=>document.getElementById('f'+i).addEventListener('load',()=>{loaded++;if(loaded===F.length)setTimeout(()=>{document.title=F.map((n,j)=>n+' '+measure(document.getElementById('f'+j))).join(' ;; ')},1200)}));</script>
 HTML
@@ -359,8 +429,17 @@ HTML
       # the heading fixtures are judged on `heads=`, the field the heading check reads
       labelled)    want="1:h2#the-hosted-hub shows 'The hosted hub' is named 'Anchor link for: the-hosted-hub'"; deny='' ;;
       unlabelled)  want='none';          deny='' ;;
+      # the theme and shell fixtures are judged on `forced=` and `shell=`
+      forced)      want='1:section.dark#hero'; deny='' ;;
+      kitterm)     want='none';          deny='' ;;
+      misaligned)  want='1:#hero/div.mx-auto.max-w-screen-xl@32|navbar@16'; deny='' ;;
+      aligned)     want='none';          deny='' ;;
     esac
-    case "$n" in labelled|unlabelled) w="$(printf '%s' "$m" | sed -n 's/.* heads=\(.*\) wide=.*/\1/p')" ;; esac
+    case "$n" in
+      labelled|unlabelled) w="$(printf '%s' "$m" | sed -n 's/.* heads=\(.*\) wide=.*/\1/p')" ;;
+      forced|kitterm) w="$(printf '%s' "$m" | sed -n 's/.* forced=\([^ ]*\) .*/\1/p')" ;;
+      misaligned|aligned) w="$(printf '%s' "$m" | sed -n 's/.* shell=\([^ ]*\) .*/\1/p')" ;;
+    esac
     [ -n "$w" ] || { printf 'FAIL %-10s %s\n' selfcheck "$n: no measurement (the fixture did not load)"; fails=$((fails+1)); continue; }
     wrong=0
     printf '%s' "$w" | grep -qF -- "$want" || { printf 'FAIL %-10s %s\n' selfcheck "$n: '$want' must be named, measured '$w'"; wrong=1; }
@@ -494,25 +573,174 @@ for i in $(seq 1 "$n_routes"); do
 done
 ok overflow "$n route×width measurements without horizontal overflow (or listed above)"
 
-# behaviour on the homepage: mobile menu, one dropdown, theme toggle. One shard asks it, so a
-# split sweep reports each of these once.
+# behaviour on the homepage and on one documentation page: the theme toggle and what follows
+# it, the one shell at a desktop and a phone width, and the bar's menus driven by Flowbite.
+# One shard asks it, so a split sweep reports each of these once (I5154).
+#
+#   theme     the toggle is clicked from dark to light. In light no element under <body>
+#             carries the theme class (outside the kit's terminal and window figures), and
+#             the navbar, every top-level band of <main> and the footer read a background whose
+#             luminance differs between the two themes — a band that stays dark is named.
+#   rhythm    the bands of the page (main > section) alternate two backgrounds, each band's
+#             differing from its neighbour's, in dark and in light (Flowbite's marketing rhythm,
+#             white / gray-50 and gray-900 / gray-800); a page of one band says nothing.
+#   shell     at 1440 and 390 px the navbar's content and every content container start at one
+#             x (the `shell=` field of the sweep's measure, at a width the sweep does not use).
+#   bar       at 1280 and 1440 px the navbar is one row: its height is at most 80 px and every
+#             visible direct item of its container (the logo, the actions, the menu) starts
+#             within 8 px of one top. A bar wrapped into two rows at a desktop width is named
+#             with each item's top.
+#   menu      the mobile menu opens on click and says aria-expanded="true", Escape closes it and
+#             gives the focus back to its toggle, and a second click closes it again.
+#   dropdown  a navbar dropdown opens and closes on its toggle, and Escape closes it with the
+#             focus returned; the language dropdown opens and a click elsewhere closes it.
+#   sitemap   each dropdown's last item ("All N pages in the site map", #site-map-N) is clicked at
+#             1280 px, and the first one's inside the open mobile menu at 390 px: the menus it
+#             was in are hidden afterwards and the target's top lies on screen below the bar.
+#   flowbite  every one of those is Flowbite's: window.FlowbiteInstances holds the Collapse and
+#             Dropdown instances for the panels that moved. A hand-written toggle passes the
+#             clicks and fails this.
+# SITE_PROBE_DOCS names the documentation page (default /docs/install/).
 if [ "$FIRST" = 1 ]; then
-cat > "$WORK/srv/b.html" <<HTML
-<!doctype html><title>probe</title><iframe id=f src="$PREFIX/" style="width:390px;height:900px;border:0"></iframe>
-<script>document.getElementById('f').addEventListener('load',()=>{setTimeout(()=>{const d=document.getElementById('f').contentDocument,w=document.getElementById('f').contentWindow;
-const menu=d.getElementById('navbar-main');const mb=d.querySelector('[data-collapse-toggle="navbar-main"]');mb.click();
-const dark0=d.documentElement.classList.contains('dark');d.getElementById('theme-toggle').click();
-setTimeout(()=>{const dark1=d.documentElement.classList.contains('dark');document.title='menu='+(!menu.classList.contains('hidden')&&menu.getBoundingClientRect().height>0)+' expanded='+mb.getAttribute('aria-expanded')+' theme='+(dark0!==dark1)+' stored='+w.localStorage.getItem('color-theme')},800)},2500)});</script>
+DOCS="${SITE_PROBE_DOCS:-/docs/install/}"
+cat > "$WORK/srv/th.html" <<HTML
+<!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{width:1440px;height:900px;border:0;flex:none}</style>
+<div id=row><iframe id=f0></iframe><iframe id=f1></iframe></div>
+<script>const TC='$THEME_CLASS',KEY='$THEME_KEY',R=['$PREFIX/','$PREFIX$DOCS'];
+const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d',{willReadFrequently:true});
+const rgba=c=>{cx.clearRect(0,0,1,1);cx.fillStyle='rgba(0,0,0,0)';cx.fillStyle=c;cx.fillRect(0,0,1,1);return cx.getImageData(0,0,1,1).data};
+const lin=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)};
+const lum=p=>0.2126*lin(p[0])+0.7152*lin(p[1])+0.0722*lin(p[2]);
+// the background a band shows: its own, or the first ancestor's that is not transparent
+const bg=(w,e)=>{for(;e;e=e.parentElement){const p=rgba(w.getComputedStyle(e).backgroundColor);if(p[3]>0)return lum(p)}return 1};
+const bands=d=>[d.querySelector('nav[aria-label="Main"]'),...d.querySelectorAll('main > *'),d.querySelector('footer')].filter(e=>e&&e.offsetHeight>0);
+const nm=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className?'.'+String(e.className).split(' ')[0]:'');
+const forced=d=>[...d.body.querySelectorAll('.'+TC)].filter(e=>!e.matches('.mj-term,.mj-window'));
+// the rhythm of a page's bands (main > section): neighbours differ and no more than two
+// backgrounds alternate, in each theme
+const rhythm=(w,d)=>{const s=[...d.querySelectorAll('main > section')].filter(e=>e.offsetHeight>0),l=s.map(e=>bg(w,e));
+  const k=[...new Set(l.map(v=>v.toFixed(3)))].length,same=s.filter((e,j)=>j>0&&Math.abs(l[j]-l[j-1])<0.005).map(nm);
+  return s.length<2?'none':(k<=2&&!same.length?'ok':'k'+k+(same.length?'_after_'+same.slice(0,3).join('|'):'')).replace(/[;&<>="' ]/g,'_')};
+const out=[];let done=0;
+localStorage.setItem(KEY,'dark');
+R.forEach((r,i)=>{const f=document.getElementById('f'+i);f.addEventListener('load',()=>{setTimeout(()=>{
+  const d=f.contentDocument,w=f.contentWindow,h=d.documentElement,b=bands(d),dark=b.map(e=>bg(w,e));
+  const was=h.classList.contains(TC),rd=rhythm(w,d);d.getElementById('theme-toggle').click();
+  setTimeout(()=>{const light=b.map(e=>bg(w,e)),fd=forced(d),rl=rhythm(w,d);
+    const same=b.filter((e,j)=>Math.abs(dark[j]-light[j])<0.02).map(nm).map(s=>s.replace(/[;&<>="'| ]/g,'_'));
+    out[i]='r'+i+' dark0='+was+' light1='+!h.classList.contains(TC)+' bands='+b.length+' forced='+(fd.length?fd.length+':'+fd.slice(0,2).map(nm).join('|').replace(/[;&<>="' ]/g,'_'):'none')+' same='+(same.length?same.length+':'+same.slice(0,3).join('|'):'none')+' rhythm='+rd+','+rl;
+    if(++done===R.length)document.title=out.join(' ;; ')},900)},2500)});f.src=r});</script>
 HTML
-t="$(title_of "http://127.0.0.1:$PORT/b.html")"
-printf '%s' "$t" | grep -q 'menu=true expanded=true' && ok menu "mobile menu opens via the navbar's collapse (site/nav.js)" || bad menu "mobile menu did not open ($t)"
-printf '%s' "$t" | grep -q 'theme=true' && ok theme "theme toggle flips html.dark and persists" || bad theme "theme toggle did not flip ($t)"
-cat > "$WORK/srv/d.html" <<HTML
-<!doctype html><title>probe</title><iframe id=f src="$PREFIX/" style="width:1200px;height:800px;border:0"></iframe>
-<script>document.getElementById('f').addEventListener('load',()=>{setTimeout(()=>{const d=document.getElementById('f').contentDocument;const b=d.querySelector('[data-dropdown-toggle]');const m=d.getElementById(b.getAttribute('data-dropdown-toggle'));b.click();setTimeout(()=>{document.title='dropdown='+(!m.classList.contains('hidden')&&m.getBoundingClientRect().height>0)+' links='+m.querySelectorAll('a').length},700)},2500)});</script>
+t="$(title_of "http://127.0.0.1:$PORT/th.html")"
+for i in 0 1; do
+  r="/"; [ "$i" = 1 ] && r="$DOCS"
+  m="$(printf '%s' "$t" | tr ';' '\n' | sed -n "s/^ *r$i //p" | head -1)"
+  if [ -z "$m" ]; then bad theme "$r: no measurement of the theme toggle ($t)"; continue; fi
+  case "$m" in *"dark0=true light1=true"*) ;; *) bad theme "$r: the toggle did not move the page from dark to light ($m)"; continue ;; esac
+  fd="$(printf '%s' "$m" | sed -n 's/.* forced=\([^ ]*\) .*/\1/p')"; sm="$(printf '%s' "$m" | sed -n 's/.* same=\([^ ]*\).*/\1/p')"
+  nb="$(printf '%s' "$m" | sed -n 's/.* bands=\([0-9]*\).*/\1/p')"
+  [ "$fd" = none ] || bad theme "$r: in light mode ${fd%%:*} element(s) under <body> still carry the theme class '$THEME_CLASS': ${fd#*:}"
+  [ "$sm" = none ] || bad theme "$r: ${sm%%:*} band(s) read the same background in light and in dark: ${sm#*:}"
+  [ "$fd" = none ] && [ "$sm" = none ] && ok theme "$r: the toggle moves dark to light, the navbar and all $nb band(s) switch with it, no element under <body> forces the theme"
+  rh="$(printf '%s' "$m" | sed -n 's/.* rhythm=\([^ ]*\).*/\1/p')"
+  case "$rh" in
+    none,none) ;;
+    ok,ok) ok rhythm "$r: its bands alternate two backgrounds, neighbours always differing, in dark and in light" ;;
+    *) bad rhythm "$r: its bands do not alternate two backgrounds in both themes (dark,light: $rh)" ;;
+  esac
+done
+frames=""; for w in 1440 390; do for i in 0 1; do r="$PREFIX/"; [ "$i" = 1 ] && r="$PREFIX$DOCS"; frames="$frames<iframe id=f$w-$i src=\"$r\" style=\"width:${w}px\"></iframe>"; done; done
+cat > "$WORK/srv/al.html" <<HTML
+<!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{height:900px;border:0;flex:none}</style>
+<div id=row>$frames</div>
+<script>const TC='$THEME_CLASS',I=['1440-0','1440-1','390-0','390-1'];let loaded=0;
+$MEASURE_JS
+I.forEach(k=>document.getElementById('f'+k).addEventListener('load',()=>{loaded++;if(loaded===I.length)setTimeout(()=>{document.title=I.map(k=>'a'+k+' '+measure(document.getElementById('f'+k))).join(' ;; ')},2500)}));</script>
 HTML
-t="$(title_of "http://127.0.0.1:$PORT/d.html")"
-printf '%s' "$t" | grep -q 'dropdown=true' && ok dropdown "navigation dropdown opens (site/nav.js)" || bad dropdown "dropdown did not open ($t)"
+t="$(title_of "http://127.0.0.1:$PORT/al.html")"
+for k in 1440-0 1440-1 390-0 390-1; do
+  r="/"; case "$k" in *-1) r="$DOCS" ;; esac
+  m="$(printf '%s' "$t" | tr ';' '\n' | sed -n "s/^ *a$k //p" | head -1)"
+  sh="$(printf '%s' "$m" | sed -n 's/.* shell=\([^ ]*\) .*/\1/p')"
+  if [ -z "$sh" ]; then bad shell "$r @${k%-*}px: no measurement ($t)"
+  elif [ "$sh" = none ]; then ok shell "$r @${k%-*}px: the navbar's content and every content container start at one x"
+  else bad shell "$r @${k%-*}px: ${sh%%:*} content container(s) do not start at the navbar's left edge: ${sh#*:}"; fi
+done
+frames=""; for w in 1280 1440; do for i in 0 1; do r="$PREFIX/"; [ "$i" = 1 ] && r="$PREFIX$DOCS"; frames="$frames<iframe id=b$w-$i src=\"$r\" style=\"width:${w}px\"></iframe>"; done; done
+cat > "$WORK/srv/bar.html" <<HTML
+<!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{height:900px;border:0;flex:none}</style>
+<div id=row>$frames</div>
+<script>const I=['1280-0','1280-1','1440-0','1440-1'];let loaded=0;
+const nm=e=>(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')).replace(/[;&<>="'| ]/g,'_');
+function bar(f){const d=f.contentDocument,n=d.querySelector('nav[aria-label="Main"]');if(!n)return 'none';
+  const c=n.querySelector('.max-w-screen-xl')||n.firstElementChild,it=[...c.children].filter(e=>e.getBoundingClientRect().height>0);
+  const t=it.map(e=>Math.round(e.getBoundingClientRect().top)),lo=Math.min(...t),hi=Math.max(...t);
+  return 'h='+Math.round(n.getBoundingClientRect().height)+' spread='+(hi-lo)+' items='+it.map((e,j)=>nm(e)+'@'+t[j]).join('|')}
+I.forEach(k=>document.getElementById('b'+k).addEventListener('load',()=>{loaded++;if(loaded===I.length)setTimeout(()=>{document.title=I.map(k=>'b'+k+' '+bar(document.getElementById('b'+k))).join(' ;; ')},2500)}));</script>
+HTML
+t="$(title_of "http://127.0.0.1:$PORT/bar.html")"
+for k in 1280-0 1280-1 1440-0 1440-1; do
+  r="/"; case "$k" in *-1) r="$DOCS" ;; esac
+  m="$(printf '%s' "$t" | tr ';' '\n' | sed -n "s/^ *b$k //p" | head -1)"
+  h="$(printf '%s' "$m" | sed -n 's/^h=\([0-9]*\) .*/\1/p')"; sp="$(printf '%s' "$m" | sed -n 's/.* spread=\([0-9]*\) .*/\1/p')"
+  if [ -z "$h" ] || [ -z "$sp" ]; then bad bar "$r @${k%-*}px: no measurement of the navbar ($t)"
+  elif [ "$h" -le 80 ] && [ "$sp" -le 8 ]; then ok bar "$r @${k%-*}px: the navbar is one row, ${h} px tall, its items within ${sp} px of one top"
+  else bad bar "$r @${k%-*}px: the navbar wraps: ${h} px tall (at most 80), its items ${sp} px apart in top (at most 8): ${m##* items=}"; fi
+done
+cat > "$WORK/srv/mn.html" <<HTML
+<!doctype html><title>probe</title><style>body{margin:0}#row{display:flex;align-items:flex-start}iframe{height:900px;border:0;flex:none}</style>
+<div id=row><iframe id=fm src="$PREFIX/" style="width:390px"></iframe><iframe id=fd src="$PREFIX/" style="width:1280px"></iframe></div>
+<script>let loaded=0;const W=ms=>new Promise(r=>setTimeout(r,ms));
+const shown=m=>!m.classList.contains('hidden')&&m.getBoundingClientRect().height>0;
+const esc=(w,d)=>d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+async function run(){
+  const fm=document.getElementById('fm'),d=fm.contentDocument,w=fm.contentWindow,o=[];
+  const mb=d.querySelector('[data-collapse-toggle]'),menu=d.getElementById(mb.getAttribute('data-collapse-toggle'));
+  const reg=w.FlowbiteInstances;o.push('collapse_fb='+!!(reg&&reg.instanceExists('Collapse',menu.id)));
+  mb.click();await W(150);o.push('collapse_open='+(shown(menu)&&mb.getAttribute('aria-expanded')==='true'));
+  esc(w,d);await W(150);o.push('collapse_esc='+(!shown(menu)&&d.activeElement===mb));
+  mb.click();await W(150);mb.click();await W(150);o.push('collapse_close='+!shown(menu));
+  const fdd=document.getElementById('fd'),e=fdd.contentDocument,v=fdd.contentWindow,rg=v.FlowbiteInstances;
+  const nb=e.querySelector('#'+menu.id+' [data-dropdown-toggle]'),nmn=e.getElementById(nb.getAttribute('data-dropdown-toggle'));
+  o.push('dropdown_fb='+!!(rg&&rg.instanceExists('Dropdown',nmn.id)));
+  nb.click();await W(150);o.push('dropdown_open='+(shown(nmn)&&nb.getAttribute('aria-expanded')==='true'));
+  nb.click();await W(150);o.push('dropdown_close='+(!shown(nmn)&&nb.getAttribute('aria-expanded')==='false'));
+  nb.click();await W(150);esc(v,e);await W(150);o.push('dropdown_esc='+(!shown(nmn)&&e.activeElement===nb));
+  const lb=e.querySelector('[data-dropdown-toggle="language-menu"]'),lm=e.getElementById('language-menu');
+  o.push('language_fb='+!!(rg&&rg.instanceExists('Dropdown','language-menu')));
+  lb.click();await W(150);o.push('language_open='+shown(lm));
+  e.body.click();await W(150);o.push('language_close='+!shown(lm));
+  // each dropdown's site-map item: the menu hides and the target lands on screen, below the bar
+  const below=(d,w,t)=>{const n=d.querySelector('body nav'),y=t.getBoundingClientRect().top;return y>=n.getBoundingClientRect().bottom-2&&y<w.innerHeight};
+  // the jump itself, not its animation: smooth scrolling does not advance on headless Chrome's
+  // virtual clock, so the frames scroll at once (a real browser lands the same target, 80 px)
+  e.documentElement.style.scrollBehavior='auto';d.documentElement.style.scrollBehavior='auto';
+  const sm=[];for(const b of e.querySelectorAll('#'+menu.id+' [data-dropdown-toggle]')){
+    const m=e.getElementById(b.getAttribute('data-dropdown-toggle')),a=m.querySelector('a[href^="#site-map-"]');if(!a)continue;
+    b.click();await W(150);a.click();await W(1000);const t=e.getElementById(a.getAttribute('href').slice(1));
+    if(shown(m)||!t||!below(e,v,t))sm.push(b.id+(shown(m)?'_open':'')+(!t?'_notarget':(below(e,v,t)?'':'_y'+Math.round(t.getBoundingClientRect().top))))}
+  o.push('sitemap_dd='+(sm.length?sm.join('|'):'ok'));
+  fm.contentWindow.scrollTo(0,0);await W(300);
+  mb.click();await W(150);const mt=d.querySelector('#'+menu.id+' [data-dropdown-toggle]'),mm=d.getElementById(mt.getAttribute('data-dropdown-toggle')),ma=mm.querySelector('a[href^="#site-map-"]');
+  mt.click();await W(150);ma.click();await W(1000);const mtg=d.getElementById(ma.getAttribute('href').slice(1));
+  const mok=!shown(menu)&&!shown(mm)&&!!mtg&&below(d,w,mtg);
+  o.push('sitemap_mobile='+mok+(mok?'':' sitemap_mobile_was=menu_'+(shown(menu)?'open':'hidden')+'_dropdown_'+(shown(mm)?'open':'hidden')+'_target_'+(mtg?Math.round(mtg.getBoundingClientRect().top):'none')));
+  document.title=o.join(' ');
+}
+['fm','fd'].forEach(k=>document.getElementById(k).addEventListener('load',()=>{loaded++;if(loaded===2)setTimeout(()=>run().catch(x=>{document.title='error='+String(x).replace(/\s+/g,'_')}),2500)}));</script>
+HTML
+# the menus' run clicks every dropdown's site-map item and waits for each scroll, so it is given
+# more virtual time than one page's measurement
+t="$(dump_title "http://127.0.0.1:$PORT/mn.html" 1400 24000)"
+says() { printf '%s' "$t" | grep -q "$1=true"; }
+says collapse_open && says collapse_close && ok menu "the mobile menu opens on click with aria-expanded=\"true\" and closes on the next" || bad menu "the mobile menu did not open and close on its toggle ($t)"
+says collapse_esc && ok menu "Escape closes the open mobile menu and gives the focus back to its toggle" || bad menu "Escape did not close the mobile menu with the focus returned ($t)"
+says dropdown_open && says dropdown_close && ok dropdown "a navbar dropdown opens and closes on its toggle, aria-expanded following it" || bad dropdown "the navbar dropdown did not open and close on its toggle ($t)"
+says dropdown_esc && ok dropdown "Escape closes the open dropdown and gives the focus back to its toggle" || bad dropdown "Escape did not close the dropdown with the focus returned ($t)"
+says language_open && says language_close && ok dropdown "the language dropdown opens on click and a click elsewhere closes it" || bad dropdown "the language dropdown did not open and close ($t)"
+printf '%s' "$t" | grep -q 'sitemap_dd=ok' && ok sitemap "each dropdown's site-map item closes its menu and lands its target on screen below the bar" || bad sitemap "a dropdown's site-map item left its menu open or its target off screen: $(printf '%s' "$t" | sed -n 's/.*sitemap_dd=\([^ ]*\).*/\1/p')"
+says sitemap_mobile && ok sitemap "in the mobile menu the site-map item closes the menu and lands its target on screen below the bar" || bad sitemap "in the mobile menu the site-map item left the menu open or its target off screen: $(printf '%s' "$t" | sed -n 's/.*sitemap_mobile_was=\([^ ]*\).*/\1/p')"
+says collapse_fb && says dropdown_fb && says language_fb && ok flowbite "the collapse and both dropdowns are Flowbite's instances (window.FlowbiteInstances)" || bad flowbite "the bar's collapse or dropdowns are not Flowbite's instances; load js/flowbite.min.js before js/nav.js ($t)"
 fi
 
 # A sample that passes is not a verdict about the site. Saying which question was answered

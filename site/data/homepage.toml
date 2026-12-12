@@ -70,9 +70,17 @@ waits = ["I3230", "I2984", "I2985", "I2999"]
 # the Czech page builds to 172,629 bytes (validate run 47520477080, site job). The list cannot
 # honestly shrink, and nothing else on the page changed. 174000 leaves about 1.4 kB, the size of
 # two more listed issues; the next raise needs the same measurement.
+#
+# assets_bytes raised on 2026-12-12 (I5154), from 340000 to 380000, for Flowbite's own
+# JavaScript: the owner's order of that day ("nedoddrzuje flowbite llm best practices ...
+# prokliky nefunguje spravne") put the pinned flowbite.min.js (134,185 bytes) back in place of
+# the hand-written site/nav.js, which had replaced it for this budget in 2026-09. Measured on
+# the branch's build: the homepage loads 370,334 bytes of scripts and stylesheets in English and
+# in Czech (app.css 160,433, flowbite.min.js 134,185, alpine.min.js 55,744); 380000 leaves about
+# 9.6 kB.
 [budget]
 html_bytes = 174000
-assets_bytes = 340000
+assets_bytes = 380000
 inline_json_bytes = 8000
 
 # The capability words the hand-written copy (marketing.toml, manifesto.toml) may use only

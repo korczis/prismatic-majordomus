@@ -24,7 +24,7 @@
 {%- set areas = [a for a in catalogue.areas if a.count > 0] -%}
 {%- set base = config.base_url | trim_end(pat="/") -%}
 
-<div class="border-b border-default bg-neutral-primary-soft"><div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+<div class="border-b border-default bg-neutral-primary-soft"><div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
   {% include "partials/breadcrumb.html" %}
   <p class="mt-4 font-mono text-xs uppercase tracking-widest text-fg-brand">why · {{ public | length }} operational failure modes</p>
   <h1 class="mt-2 break-words text-3xl font-extrabold tracking-tight text-heading sm:text-4xl lg:text-5xl">{{ marketing.recognise.title }}</h1>
@@ -38,7 +38,7 @@
   </nav>
 </div></div>
 
-<div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
 
   {#- ------------------------------------------------------------------ who you are -#}
   {#- The audiences as tabs without a runtime: one radio per audience, the labels as pills,

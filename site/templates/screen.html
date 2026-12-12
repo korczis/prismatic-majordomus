@@ -28,7 +28,7 @@
 {%- set commands = load_data(path="data/generated/commands.json") -%}
 {%- set tones = [t.name for t in design.tones] -%}
 {%- set base = get_url(path="/", trailing_slash=true) -%}
-<div class="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
   <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
     {{ <trail items={[{"title": "Home", "href": base}, {"title": "Component kit", "href": base ~ "kit/"}, {"title": page.title, "href": ""}]} /> }}
     <span class="mj-tag">screen · composed of the kit</span>

@@ -530,6 +530,7 @@ scripts/cockpit-assets --check    # fail if the committed stylesheet differs fro
 | `favicon.svg` | yes | a generated copy of the canonical mark `share/design/brand/logo-mark.svg`, written by `majordomus generate design` |
 | `*.js` | yes | written by hand, no build step — but `nav.js` and `theme.js`, byte copies of the site's, written and checked by `scripts/cockpit-assets`: the bar at the top of every page is the site's, and so are its scripts ([`MAJORDOMUS_UI.md`](MAJORDOMUS_UI.md#the-navbar-comes-from-the-site)) |
 | `vendor/alpine.csp.min.js` | yes | the interaction depends on it and it is 70 kB |
+| `vendor/flowbite.min.js` | yes | Flowbite's own JavaScript, the pinned npm build, which opens the bar's menus; `scripts/cockpit-assets --check` holds it to the npm bytes (I5154) |
 | `vendor/{cytoscape,three.module,three.core,p5}.min.js` | no | ~2 MB, lazy, optional, every page complete without them |
 
 There are no utility classes in the Rust that renders the pages, and the one markup that has

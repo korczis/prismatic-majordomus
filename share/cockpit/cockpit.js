@@ -168,7 +168,8 @@ function storedTheme() {
 }
 
 // The bar at the top is the site's (project.the-ui-wears-the-sites-navbar), and so are its
-// menus and its theme toggle, which the site's own nav.js and theme.js run. Two things are the
+// menus and its theme toggle, which the site's own scripts run (flowbite.min.js, nav.js and
+// theme.js, copied by scripts/cockpit-assets). Two things are the
 // Cockpit's: the bar's search button, which the site's search script reveals on the site, is
 // revealed here and opens the palette; and the bar's height is written into --ui-bar, so the
 // sidebar stays in view beneath the bar.
