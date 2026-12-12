@@ -230,7 +230,7 @@ pub struct Context {
     /// at.
     pub reading: u64,
     /// Whether this call was asked by a caller on another host (ADR 0256). Set by the one
-    /// place each transport learns where a request came from ([`Context::for_remote`]) and
+    /// place each transport learns where a request came from (`Context::for_remote`) and
     /// carried into every capability the call reaches in this process, so that a page, an
     /// object resolve or a resource read that asks a capability in-process is refused what
     /// the route of that capability would refuse.
