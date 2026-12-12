@@ -4293,6 +4293,13 @@
         "test": "test/cases/84_distribution_model.sh"
       },
       {
+        "id": "executable-record-attribution",
+        "implementation": "apps/majordomus-cli/src/session/attribution.rs",
+        "route": "/guarantees/executable-record-attribution/",
+        "status": "guaranteed",
+        "test": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+      },
+      {
         "id": "context-selection-counted",
         "implementation": "apps/majordomus-cli/src/economics/context.rs",
         "route": "/guarantees/context-selection-counted/",
@@ -4888,10 +4895,10 @@
   },
   "counts": {
     "capabilities": 240,
-    "claims": 93,
+    "claims": 94,
     "modules": 63
   },
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "capabilities": [

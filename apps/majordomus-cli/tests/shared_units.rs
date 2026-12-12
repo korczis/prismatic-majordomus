@@ -103,10 +103,10 @@ fn the_lease_is_held_probed_published_and_released() {
     let (running, _endpoint) = bound(&f);
     let url = running.url();
     assert!(
-        !lease::probe(&url, std::path::Path::new("/somewhere/else")),
+        !lease::probe(&url, std::path::Path::new("/somewhere/else"), None),
         "another root is not this server"
     );
-    assert!(lease::probe(&url, &f.root()));
+    assert!(lease::probe(&url, &f.root(), None));
     held.publish(&url).unwrap();
     match lease::elect(&repo).unwrap() {
         Role::Peer { url: seen } => assert_eq!(seen, url),

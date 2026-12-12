@@ -5519,7 +5519,15 @@ pub const DEFAULT_IDLE_SECONDS: u64 = 900;
 /// // decides, and `DEFAULT_IDLE_SECONDS` when nothing is declared (I2701)
 /// let cli = Cli::try_parse_from(["majordomus", "serve", "ensure"]).unwrap();
 /// let Command::Serve(args) = cli.command else { panic!("serve") };
-/// assert!(matches!(args.command, Some(ServeCommand::Ensure { idle: None, .. })));
+/// assert!(matches!(
+///     args.command,
+///     Some(ServeCommand::Ensure { idle: None, fast_forward: false, .. })
+/// ));
+///
+/// // `--fast-forward` asks for the trunk fast-forward a plain ensure only offers (I4418)
+/// let cli = Cli::try_parse_from(["majordomus", "serve", "ensure", "--fast-forward"]).unwrap();
+/// let Command::Serve(args) = cli.command else { panic!("serve") };
+/// assert!(matches!(args.command, Some(ServeCommand::Ensure { fast_forward: true, .. })));
 ///
 /// // without a subcommand, `serve` serves; the defaults are the documented ones
 /// let cli = Cli::try_parse_from(["majordomus", "serve"]).unwrap();
@@ -5546,7 +5554,7 @@ pub enum ServeCommand {
         #[arg(long, value_enum, default_value_t = OutputFormat::Text)]
         format: OutputFormat,
     },
-    /// Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands
+    /// Make sure a ready server serves this checkout: start one when there is none or the lease is stale, wait for one that is starting, and report where it stands, with how far the checkout is behind its remote trunk and what was done about it
     Ensure {
         /// The port the started server asks for first, without it the one this checkout
         /// derives (8741 for the primary checkout); a taken one is replaced by a free one
@@ -5559,6 +5567,12 @@ pub enum ServeCommand {
         /// How long to wait for a server to become ready before reporting what stands
         #[arg(long, value_name = "SECONDS", default_value_t = 20)]
         wait: u64,
+        /// Fast-forward this checkout to its remote trunk as last fetched before converging,
+        /// when it holds the trunk branch, is strictly behind it and has no staged or
+        /// modified tracked file and no operation in progress; nothing is fetched, and
+        /// `checkout.fast_forward: off` refuses it (I4418)
+        #[arg(long)]
+        fast_forward: bool,
         /// Output shape
         #[arg(long, value_enum, default_value_t = OutputFormat::Text)]
         format: OutputFormat,

@@ -31,4 +31,15 @@ depends_on: []
 serves:
   - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-07T06:27:00Z
+started_at: 2026-12-07T06:25:50Z
+started_event: sha256:25278c3adf0852b20df3be59150738507b7588e0fbb6bdcd59369c7826b8ddf4
+completed_at: 2026-12-07T06:27:00Z
+completed_event: sha256:d2701962567b7991e598423dbe3d685f95eddb718ed9f832835490f6cb430b8d
+evidence:
+  - covers: "homepage_mesh_section_rendered"
+    type: ci
+    command: "scripts/site-check; scripts/ci/homepage-check"
+    result: "site and structure succeeded: validate run 47686610627 attempt 2 on 88395c65015, the head #3496 merged; majordomus.dev/ and /cs/ each render the mesh section (read 2026-12-07)"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-07T06:26:40Z

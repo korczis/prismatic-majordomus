@@ -72,7 +72,8 @@ const MESH_TRANSPORT: [&str; 3] = [
 /// Machine traffic, and nothing else, is:
 ///
 /// - the mesh transport: `POST /api/v1/mesh/link/hello`, `.../link/sync`, `/api/v1/mesh/register`;
-/// - a probe: `GET` or `HEAD /` carrying [`PROBE_HEADER`];
+/// - a probe: `GET` or `HEAD` of `/api/v1/live` (the route the lease probe asks, I2700) or
+///   of `/` (an older executable's probe) carrying [`PROBE_HEADER`];
 /// - a sibling's board gather: `GET /api/v1/peers?checkouts=this`, the one question a server
 ///   asks another checkout's server for its own board.
 ///
@@ -83,9 +84,11 @@ const MESH_TRANSPORT: [&str; 3] = [
 /// // another runtime linking, a probe, a sibling reading this board: not use
 /// assert!(!counts_as_use("POST", "/api/v1/mesh/link/sync", false));
 /// assert!(!counts_as_use("GET", "/", true));
+/// assert!(!counts_as_use("GET", "/api/v1/live", true));
 /// assert!(!counts_as_use("GET", "/api/v1/peers?checkouts=this", false));
 /// // a person on the home page, a client of the REST API, an MCP request: use
 /// assert!(counts_as_use("GET", "/", false));
+/// assert!(counts_as_use("GET", "/api/v1/live", false));
 /// assert!(counts_as_use("GET", "/api/v1/peers", false));
 /// assert!(counts_as_use("POST", "/mcp", false));
 /// assert!(counts_as_use("GET", "/api/v1/mesh/state", false));
@@ -99,7 +102,8 @@ pub fn counts_as_use(method: &str, target: &str, probe_header: bool) -> bool {
         return false;
     }
     let read = method.eq_ignore_ascii_case("GET") || method.eq_ignore_ascii_case("HEAD");
-    if read && path == "/" && probe_header {
+    let probed = path == "/" || path == crate::capability::builtin::health::LIVE_PATH;
+    if read && probed && probe_header {
         return false;
     }
     let sibling_board = read

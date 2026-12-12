@@ -187,8 +187,11 @@ result, and for every step the command, argv, stdin, exit code, expected exit co
 normalised output, every assertion with its result, and the timing. Normalised means the
 scenario repository's path, the tool's own path, the home directory, timestamps, task and
 session ids, record hashes and durations are replaced by placeholders; nothing behavioural
-is. Two runs of one scenario on one tool are byte-identical, which is what lets the site
-embed the evidence and `--check` prove it again.
+is. A step keeps at most 12000 bytes of its output: over that, the first and the last 6000
+bytes with a line naming how many were left out between them, so the findings and the
+verdict a command prints last are never the part that is cut. Two runs of one scenario on
+one tool are byte-identical, which is what lets the site embed the evidence and `--check`
+prove it again.
 
 Evidence is local state. The site generator does not read it: it runs every scenario
 itself, through the same command, and embeds the result in `site/data/generated/catalogue.json`.

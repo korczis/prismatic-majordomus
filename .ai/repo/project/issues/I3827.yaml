@@ -34,4 +34,16 @@ depends_on:
 serves:
   - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
 created_at: 2026-10-21
-updated_at: 2026-12-01
+updated_at: 2026-12-11T19:29:21Z
+started_at: 2026-12-11T19:28:37Z
+started_event: sha256:0c016e2217f4fd2adc5cc50939fb9581692d113c31eb66bbaae4b4f579d9543e
+verified_at: 2026-12-11T19:29:21Z
+verified_event: sha256:b3632ab5859361fd84c11f756d0a2ac967e8666cec90217c003370c7859ecc84
+evidence:
+  - covers: "hub_relays_a_claim"
+    type: ci
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 491_the_mesh_is_on_here"
+    result: "master validate run 48555260845 on 560220456eb: ok 491 (suite-shard 4, job 149706626955) accepts an https public hub and refuses a public http one; .ai/repo/mesh/majordomus.yaml names the hosted hub (ADR 0220); realised by PR 3344 (c18a071e44b). Criterion 3, two nodes on different networks exchanging a claim through the hub, is not observed here"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T19:29:07Z

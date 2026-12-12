@@ -97,6 +97,13 @@ out_of() { jq -r '.steps[] | select(.id == "nodes") | .output' "$1"; }
 out_of "$T/ev-without/list-the-nodes.json" | grep -q '^INFO knowledge .* the schema check was not asked for' || {
   echo "    the record does not say the schema check was not asked for"
   out_of "$T/ev-without/list-the-nodes.json"; exit 1; }
+# and an output over the recorder's bound keeps its closing lines: the cut keeps the head and
+# the tail and names what it left out, so a verdict printed last survives a long listing
+clip="$(MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" bash -c '. "$1/lib/usecase.sh" && mj_uc_clip "$2" 20' _ "$ROOT" "$(printf 'a%.0s' $(seq 1 30))END")"
+want="$(printf 'aaaaaaaaaa\n[... 13 bytes elided ...]\naaaaaaaEND')"
+[ "$clip" = "$want" ] || { echo "    a clipped recording lost its tail or its elision note:"; printf '%s\n' "$clip"; exit 1; }
+short="$(MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" bash -c '. "$1/lib/usecase.sh" && mj_uc_clip short 20' _ "$ROOT")"
+[ "$short" = short ] || { echo "    an output under the bound was changed: $short"; exit 1; }
 # and the recorder's normalisation no longer carries a mask for the line
 grep -q 'index could not be asked' "$ROOT/lib/usecase.sh" \
   && { echo "    lib/usecase.sh still masks the knowledge line"; exit 1; }

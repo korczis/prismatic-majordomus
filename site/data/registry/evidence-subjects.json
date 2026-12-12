@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -1654,6 +1654,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:executable-record-attribution",
+      "path": "/evidence/claims/executable-record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:executable-reference-derived",
       "path": "/evidence/claims/executable-reference-derived/"
     },
@@ -2051,6 +2056,11 @@
       "kind": "claim",
       "subject": "claim:overlap-report",
       "path": "/evidence/claims/overlap-report/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:owner-answer-record",
+      "path": "/evidence/claims/owner-answer-record/"
     },
     {
       "kind": "claim",
@@ -8974,6 +8984,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:executable-record-attribution": {
+      "kind": "claim",
+      "id": "executable-record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/executable-record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "apps/majordomus-cli/src/session/attribution.rs",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:executable-reference-derived": {
       "kind": "claim",
       "id": "executable-reference-derived",
@@ -10798,6 +10831,29 @@
             "docs/DESIGN.md",
             "lib/check.sh",
             "test/cases/04_start_check.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:owner-answer-record": {
+      "kind": "claim",
+      "id": "owner-answer-record",
+      "status": "guaranteed",
+      "page": "/evidence/claims/owner-answer-record/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SCHEMAS.md",
+            "lib/question.sh",
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh"
           ]
         }
       ],
@@ -14872,6 +14928,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15066,6 +15128,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         },
         {
@@ -18449,6 +18517,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:21_decision_question",
           "path": "test/cases/21_decision_question.sh",
@@ -18464,6 +18538,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         }
       ],
@@ -24848,6 +24928,27 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:majordomus.owner-answers-are-recorded": {
+      "kind": "rule",
+      "id": "majordomus.owner-answers-are-recorded",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/owner-answers-are-recorded.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:majordomus.policy-completeness": {
       "kind": "rule",
       "id": "majordomus.policy-completeness",
@@ -25500,6 +25601,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/3176_a_checkout_serves_the_current_trunk.sh",
+            ".ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure",
+          "path": "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh",
             ".ai/repo/rules/project/a-checkout-serves-the-current-trunk.v1.md"
           ]
         }

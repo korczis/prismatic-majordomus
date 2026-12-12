@@ -11,7 +11,7 @@ depends_on: [project.worktree-topology@1, project.derived-once@1]
 tags: [git, worktree, coordination, server, freshness, agents]
 
 x-majordomus:
-  tests: [test/cases/3176_a_checkout_serves_the_current_trunk.sh]
+  tests: [test/cases/3176_a_checkout_serves_the_current_trunk.sh, test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh]
 ---
 
 # Rationale
@@ -74,6 +74,23 @@ A typed `majordomus worktree update` that does this and refuses while a process 
 the checkout is the next slice; until it lands, the remedy each reading names is the
 sequence a person runs.
 
+**A checkout with nothing to lose is brought current by the server's own convergence.**
+`serve ensure` — which every session's start event and the shell entry run — measures the
+distance before it converges (I4418). A checkout is *eligible* when it holds the trunk
+branch, is strictly behind the remote-tracking trunk as last fetched (behind > 0, ahead 0),
+has no staged or modified tracked file, no merge, rebase, cherry-pick, revert or bisect in
+progress and no `index.lock`. `checkout.fast_forward` says what is done with it: `offer`
+(the default when absent) names `majordomus serve ensure --fast-forward` in the answer's
+`trunk` and as the MCP instructions' remedy; `apply` runs `git merge --ff-only` against the
+remote-tracking trunk before converging and answers `trunk.fast_forwarded` with the old and
+new commit; `off` reports the distance and moves nothing, asked or not. Nothing is fetched.
+A checkout that is not eligible is never moved: the answer names the condition that held it
+(`held`) and keeps the remedy with its rescue step; a fast-forward git refuses (an untracked
+file in the way) is answered in git's words (`refused`) with nothing moved and the server's
+standing and exit unchanged. `majordomus init` declares `checkout:` with `fast_forward:
+offer` and `trunk_distance` 20/200 (`share/skeleton/policy.yaml`), and doctor's `unjudged`
+line names that block; readers still supply no number of their own.
+
 # Proof
 
 - `test/cases/3176_a_checkout_serves_the_current_trunk.sh`: a fixture remote moved ahead of
@@ -81,5 +98,12 @@ sequence a person runs.
   trunk, judged `stale` and then `current` once fast-forwarded; doctor FAILs `clone/trunk`
   while stale and passes once current; a merge in progress is counted as present; a clone
   with no remote is `unmeasured`.
+- `test/cases/4418_a_clean_trunk_checkout_is_fast_forwarded_by_serve_ensure.sh`: `init`
+  declares the block and doctor WARNs 25 behind; a plain ensure offers the fast-forward and
+  the MCP instructions name it; `--fast-forward` and `apply` move a clean trunk checkout to
+  the remote-tracking trunk as last fetched, with no fetch; `off` reports the distance alone;
+  five checkouts with something to lose are held and named; a refused fast-forward moves
+  nothing; an undeclared distance points at the skeleton's block.
 - The unit tests of `apps/majordomus-cli/src/worktree/trunk.rs` and the doctests of `judge`,
-  `TrunkThresholds` and `CheckoutPolicy` hold every branch of the judgement.
+  `TrunkThresholds`, `CheckoutPolicy` and `FastForward` hold every branch of the judgement
+  and of the fast-forward.

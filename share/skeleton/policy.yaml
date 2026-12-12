@@ -196,6 +196,21 @@ use_cases:
 # Every entry here is reconciled by `majordomus doctor`: the path must resolve (on PATH,
 # repo-relative, or absolute in the hook line), be executable, and be invoked by the
 # artifact named in wired_by without its exit code being swallowed.
+# How far a checkout may be from the remote trunk (project.a-checkout-serves-the-current-trunk):
+# its shared server answers every session from the tree it holds, so a checkout behind the
+# trunk answers from a tree that is gone. Doctor, `worktree trunk` and the MCP instructions
+# judge the distance by these numbers; without them it is reported unjudged, never current.
+checkout:
+  # What `serve ensure` does with a checkout on the trunk branch that is strictly behind the
+  # remote trunk as last fetched, with nothing staged or modified and no operation in
+  # progress: off reports the distance; offer names `majordomus serve ensure --fast-forward`;
+  # apply fast-forwards it before the server converges. Nothing is fetched, and a checkout
+  # with anything to lose is never moved.
+  fast_forward: offer
+  trunk_distance:
+    warn_behind: 20                      # lagging: doctor warns
+    fail_behind: 200                     # stale: doctor fails, and the commit hook with it
+
 enforcement:
   - name: doctor-on-commit
     path: majordomus

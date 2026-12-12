@@ -285,7 +285,7 @@ before and after.
 
 **How it works.**
 
-- **The server.** Each checkout runs one shared server, chosen through a lease file. It survives a crash of its owner. `serve ensure` converges on one, and `serve status` reports whether it is ready, outdated or stale.
+- **The server.** Each checkout runs one shared server, chosen through a lease file. It survives a crash of its owner. `serve ensure` converges on one, and `serve status` reports whether it is ready, outdated or stale. Before converging, `serve ensure` measures how far the checkout is behind the remote trunk and offers (`checkout.fast_forward: offer`) or makes (`apply`, or `--fast-forward`) the fast-forward of a clean trunk checkout; it never fetches and never moves a checkout with anything to lose.
 - **Peers.** Every MCP client that attaches is a peer.
 - **Announcing.** A worker announces an intent and a scope with `majordomus_announce`.
 - **The board.** `majordomus_peers` gathers the boards of every worktree of the repository, stamps each peer with its checkout, and says whether the answer is complete.

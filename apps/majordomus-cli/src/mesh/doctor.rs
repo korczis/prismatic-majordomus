@@ -163,6 +163,61 @@ pub fn journal_check(tallies: &super::journal::JournalTallies) -> DoctorCheck {
     )
 }
 
+/// The `instances` check (I3606): whether every runtime this one hears is served by one
+/// process. Two live instances of one runtime are two servers of one checkout; each keeps its
+/// own link here, so the mesh no longer flaps between them, but one checkout should run one
+/// server (runtime-lifecycle), and which one stays is the owner's decision. It fails naming
+/// the runtime and both instances with their endpoints while both beat, and passes once one
+/// stops.
+///
+/// ```
+/// use majordomus_cli::mesh::cooperation::{DoubledRuntime, InstanceView};
+/// use majordomus_cli::mesh::doctor::instances_check;
+/// assert!(instances_check(&[]).ok);
+/// let at = |i: &str, e: &str| InstanceView {
+///     instance: i.into(), endpoints: vec![e.into()], inbound: true, outbound: false };
+/// let two = DoubledRuntime { runtime: "n-r".into(), instances: vec![at("i1", "h:1"), at("i2", "h:2")] };
+/// let check = instances_check(&[two]);
+/// assert!(!check.ok);
+/// assert!(check.detail.contains("n-r") && check.detail.contains("i1 at h:1") && check.detail.contains("i2 at h:2"), "{}", check.detail);
+/// ```
+pub fn instances_check(doubled: &[super::cooperation::DoubledRuntime]) -> DoctorCheck {
+    if doubled.is_empty() {
+        return DoctorCheck::pass(
+            "instances",
+            "every runtime this one hears is served by one process",
+        );
+    }
+    let named: Vec<String> = doubled
+        .iter()
+        .map(|d| {
+            let instances: Vec<String> = d
+                .instances
+                .iter()
+                .map(|i| {
+                    if i.endpoints.is_empty() {
+                        format!("{} (endpoints not linked here)", i.instance)
+                    } else {
+                        format!("{} at {}", i.instance, i.endpoints.join(", "))
+                    }
+                })
+                .collect();
+            format!(
+                "{} runs as {} live instances: {}",
+                d.runtime,
+                d.instances.len(),
+                instances.join("; ")
+            )
+        })
+        .collect();
+    DoctorCheck::fail(
+        "instances",
+        named.join(" | "),
+        "two processes serve one checkout: each claims and releases in a stream of its own, and a session attached to one is invisible to the other's board",
+        "stop the server that should not run: on that machine, `majordomus serve status` in the checkout names the leaseholder; stop the other process by its pid (which one stays is the owner's decision)",
+    )
+}
+
 /// The `session_beats` check (I3990): whether this runtime wrote every session beat its
 /// working exclusive holders were owed. A runtime withholds beats only when its limit per
 /// window is reached; a withheld beat is never silent, because a session that is not beaten

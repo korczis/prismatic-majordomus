@@ -972,6 +972,8 @@ mj_report_trunk_distance() {
     current) mj_ok clone "trunk" "$message" ;;
     lagging) mj_warn clone "trunk" "$message" "$remedy" ;;
     stale) mj_fail clone "trunk" "$message" "$remedy" ;;
+    unjudged) mj_info clone "trunk" "$standing: $message" \
+      "add a checkout: block declaring trunk_distance to $(mj_rel "$MJ_POLICY_FILE"); see share/skeleton/policy.yaml" ;;
     *) mj_info clone "trunk" "$standing: $message" "majordomus worktree trunk" ;;
   esac
   local_standing="$(printf '%s' "$out" | jq -r 'if .on_trunk then "" else .local_trunk_standing end')"

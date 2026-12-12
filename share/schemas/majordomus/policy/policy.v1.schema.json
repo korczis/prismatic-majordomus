@@ -565,6 +565,15 @@
               "description": "At or past this many commits behind, the checkout is stale: doctor fails, and with it the commit hook that runs doctor."
             }
           }
+        },
+        "fast_forward": {
+          "type": "string",
+          "enum": [
+            "off",
+            "offer",
+            "apply"
+          ],
+          "description": "What `serve ensure` does with a checkout on the trunk branch that is strictly behind its remote-tracking trunk as last fetched, with no staged or modified tracked file, no operation in progress and no index.lock (I4418). off reports the distance and moves nothing; offer (the default when absent) names `majordomus serve ensure --fast-forward`; apply runs `git merge --ff-only` before converging. Nothing is fetched, and a checkout with anything to lose is never moved."
         }
       }
     },
