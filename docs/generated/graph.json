@@ -97797,6 +97797,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "kind": "knowledge",
+        "label": "the-hosted-hub-was-exposed-and-its-key-revoked",
+        "summary": "2026-12-12: Gigalixir scaled the hosted hub to zero because its surface answered unauthenticated internet callers; its mesh key is revoked",
+        "route": "/cockpit/objects/knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "source": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-12",
+          "epistemics": "observed",
+          "tags": [
+            "security",
+            "incident",
+            "mesh",
+            "deployment"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "label": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -169101,6 +169121,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181292,8 +181317,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10982,
       "acyclic": false,
       "truncated": false
     }
