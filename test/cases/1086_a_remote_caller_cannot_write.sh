@@ -15,12 +15,18 @@
 #   POST plan/transition, executions/start, mesh/claims, peers/announce  -> 403 forbidden
 #   GET  repository                                                     -> 200
 #   POST plan/transition from 127.0.0.1                                 -> not 403
+#
+# Since I5155 a caller on another host reaches nothing without the access token, so the
+# server holds one and the remote requests present it: what is held here is that the token
+# authorises reading, never writing. Without it the same read is 401 (case 5202 holds the
+# whole of that layer).
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "no jq"
 command -v curl >/dev/null 2>&1 || skip "no curl"
 RB="$(rust_bin)" || rust_bin_exit $?
 MAJORDOMUS_SHARE="$ROOT/share"; MAJORDOMUS_LOG=error; export MAJORDOMUS_SHARE MAJORDOMUS_LOG
 unset MAJORDOMUS_HTTP_HOST
+MAJORDOMUS_HTTP_TOKEN="$(printf '%064d' 1086)"; export MAJORDOMUS_HTTP_TOKEN
 S="$(mktemp -d "${TMPDIR:-/tmp}/mj1086.XXXXXX")"
 PID=""
 trap '[ -n "$PID" ] && kill "$PID" 2>/dev/null; rm -rf "$S"' EXIT
@@ -58,7 +64,8 @@ done
 # status and body of one request
 call() { # method host path body
   curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' -X "$1" \
-    -H 'content-type: application/json' ${4:+--data "$4"} "http://$2:$PORT$3"
+    -H 'content-type: application/json' -H "Authorization: Bearer $MAJORDOMUS_HTTP_TOKEN" \
+    ${4:+--data "$4"} "http://$2:$PORT$3"
 }
 
 for route in plan/transition executions/start mesh/claims mesh/handovers/consume peers/announce; do
@@ -71,6 +78,9 @@ done
 
 status="$(call GET "$LAN" /api/v1/repository)"
 [ "$status" = 200 ] || { echo "    a remote read answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
+# the same read without the token is a stranger's
+status="$(curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' "http://$LAN:$PORT/api/v1/repository")"
+[ "$status" = 401 ] || { echo "    a remote read without the token answered $status, not 401"; exit 1; }
 
 status="$(call POST 127.0.0.1 /api/v1/plan/transition '{}')"
 [ "$status" != 403 ] || { echo "    the same write from loopback was refused as remote"; exit 1; }

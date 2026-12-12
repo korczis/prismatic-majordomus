@@ -388,6 +388,34 @@ export MAJORDOMUS_HTTP_HOST=0.0.0.0     # every interface; or one address of thi
 | `majordomus serve --deployment <id>` | the deployment object's `listen` block, and nothing else: a declared address is not overridden by a machine's environment |
 | any of the first three, in a linked worktree | `127.0.0.1` when only `MAJORDOMUS_HTTP_HOST` names an interface; a flag still binds where it says. The variable is the machine's face on its network, which is the primary checkout's server; a worktree's server serves its own sessions, and its mesh commands go through the primary's ([`MESH.md`](MESH.md#configuration)) |
 
+#### Another host needs the access token
+
+Binding an interface no longer opens the surface on it (I5155). A caller whose address is
+not loopback reaches only `GET /api/v1/live`, `GET /api/v1/ready`, `/robots.txt` and the
+three mesh routes whose input is a signed message (`mesh.register`, `mesh.link.hello`,
+`mesh.link.sync`), so machines still find and link to each other with no token anywhere.
+Everything else, `/mcp`, the API, the UI, the Cockpit, OpenAPI and Swagger included, answers
+`401 unauthorized` unless the request presents the token the server was started with:
+
+```sh
+# on the server's machine, from its secret store, never a tracked file
+export MAJORDOMUS_HTTP_TOKEN="$(security find-generic-password -s <org>.majordomus.http-token -w)"
+# from another host
+curl -H "Authorization: Bearer $MAJORDOMUS_HTTP_TOKEN" http://<host>:<port>/api/v1/repository
+```
+
+The token is at least 32 bytes; a shorter one stops the start and names the variable, never
+its value. It authorises reading: a holder is still refused every command a remote caller is
+refused. A caller on this machine needs no token, unless its request carries `Forwarded`,
+`X-Forwarded-For` or `X-Real-IP`: a proxy on this machine forwarded it, and it is judged as
+the other host it came from. A server that advertises an endpoint (`--advertise`) or serves a
+deployment object is behind its platform's proxy and takes no peer for this machine,
+loopback included; so does any server started with `MAJORDOMUS_HTTP_BEHIND_PROXY=1`, for a
+proxy on this machine that adds no forwarding header. Every response carries
+`X-Robots-Tag: noindex, nofollow`. The hosted hub served the open surface to the internet
+until its provider scaled it to zero on 2026-12-12
+(`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`).
+
 #### An enrolled machine is a mesh node
 
 A machine is *enrolled* when the trunk holds a committed copy of the mesh declaration, the

@@ -365,6 +365,9 @@ pub struct Router {
     /// Which git repository the served checkout belongs to, asked once: the index route
     /// answers it on every probe, and a probe must not cost a subprocess.
     git: Arc<std::sync::OnceLock<Option<crate::repository::GitIdentity>>>,
+    /// Who may reach this process from another host (I5155): none but the health and the
+    /// signed mesh routes unless a token was configured and is presented.
+    access: super::access::Access,
 }
 
 /// Which checkout a router is answering for, read from the repository model: the identity
@@ -453,7 +456,40 @@ impl Router {
             ui: None,
             served: Arc::new(Memo::default()),
             git: Arc::new(std::sync::OnceLock::new()),
+            access: super::access::Access::default(),
         }
+    }
+
+    /// The same router, answering a caller on another host by `access` (I5155). Without it
+    /// a router answers such a caller nothing but its health and the signed mesh routes.
+    pub fn with_access(mut self, access: super::access::Access) -> Self {
+        self.access = access;
+        self
+    }
+
+    /// Whether a caller on another host may reach `req` without the access token: a route
+    /// whose capability takes a signed message the handler verifies, or one of
+    /// [`super::access::OPEN_CAPABILITIES`]. Every other path, a page, a directory, `/mcp`,
+    /// OpenAPI, Swagger and the home page included, is closed to such a caller.
+    ///
+    /// ```
+    /// # use majordomus_cli::http::{Request, Router};
+    /// # fn example(router: Router) {
+    /// let stranger = |method: &str, path: &str| Request::parse_target(method, path, vec![])
+    ///     .with_remote(Some("203.0.113.9".parse().unwrap()));
+    /// assert_eq!(router.handle(&stranger("GET", "/api/v1/live")).status, 200);
+    /// assert_eq!(router.handle(&stranger("GET", "/ui/")).status, 401);
+    /// assert_eq!(router.handle(&stranger("POST", "/mcp")).status, 401);
+    /// # }
+    /// ```
+    fn open_to_strangers(req: &Request, ctx: &Context) -> bool {
+        let Some(method) = HttpMethod::parse(&req.method) else {
+            return false;
+        };
+        ctx.registry.by_http(method, &req.path).is_some_and(|c| {
+            c.execution.signed_input
+                || super::access::OPEN_CAPABILITIES.contains(&c.id.as_str())
+        })
     }
 
     /// The same router, serving the Cockpit's pages with its assets read from `share_dir`.
@@ -565,6 +601,8 @@ impl Router {
         if !super::ws::is_upgrade(req) {
             return None;
         }
+        let classified = self.access.classify(req);
+        let req = classified.as_ref().unwrap_or(req);
         // the upgrade is answered before `handle`, so it is refused here for the reason
         // `handle` refuses every other request a DNS-rebinding page sends: otherwise a page
         // whose domain was made to resolve to this machine follows every execution
@@ -627,8 +665,20 @@ impl Router {
     /// from another origin is refused before it reaches a handler. A client that is not a
     /// browser sends no `Origin` and is unaffected.
     pub fn handle(&self, req: &Request) -> Response {
+        // a request a proxy forwarded, or any request to a process behind one, is judged as
+        // another host's (I5155): the socket's loopback peer is the proxy, not the caller
+        let classified = self.access.classify(req);
+        let req = classified.as_ref().unwrap_or(req);
         if let Some(refusal) = Self::rebound(req) {
             return refusal;
+        }
+        // nothing here is for a crawler, and a crawler is told so without a token
+        if req.path == super::access::ROBOTS_PATH && req.method == "GET" {
+            return Response::new(
+                200,
+                "text/plain; charset=utf-8",
+                super::access::ROBOTS_TXT,
+            );
         }
         if let Some(refusal) = Self::local_only_page(req) {
             return refusal;
@@ -648,10 +698,19 @@ impl Router {
         } else {
             self.resolution()
         };
+        let stranger = req.is_remote() && !self.access.authenticated(req);
         let resolution = match &*held {
             Ok(resolution) => resolution,
+            // a stranger is not told why this process cannot answer
+            Err(_) if stranger => return self.access.refusal(),
             Err(reason) => return error_response(500, "internal", reason),
         };
+        // a caller on another host reaches nothing but the health and the signed mesh
+        // routes unless it presents the access token (I5155): closed by default, so binding
+        // every interface never hands the read surface to whoever reaches the port
+        if stranger && !Self::open_to_strangers(req, &resolution.ctx) {
+            return self.access.refusal();
+        }
         let Some((surface, bound)) = resolution.served.owner(&req.path) else {
             return error_response(
                 404,
@@ -1714,13 +1773,24 @@ mod tests {
             route("peers.list"),
             route("health.live"),
         );
-        let router = Router::new(ctx, "test").with_ui(None);
+        // the caller holds the access token (I5155), and still never reads the mesh
+        let token = "k".repeat(crate::http::access::MIN_TOKEN_BYTES);
+        let router = Router::new(ctx, "test")
+            .with_ui(None)
+            .with_access(crate::http::access::Access::with_token(Some(&token)).unwrap());
         let ask = |path: &str, from: &str| {
             router.handle(
                 &Request::parse_target("GET", path, Vec::new())
+                    .with_headers(vec![("Authorization".into(), format!("Bearer {token}"))])
                     .with_remote(Some(from.parse().unwrap())),
             )
         };
+        // without it, the same caller is a stranger and reaches no route at all
+        let stranger = router.handle(
+            &Request::parse_target("GET", &state, Vec::new())
+                .with_remote(Some("203.0.113.9".parse().unwrap())),
+        );
+        assert_eq!(stranger.status, 401, "{}", stranger.body.text());
         for path in [
             state.as_str(),
             peers.as_str(),

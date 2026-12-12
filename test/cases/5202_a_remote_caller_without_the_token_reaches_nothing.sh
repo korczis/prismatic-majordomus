@@ -1,0 +1,141 @@
+# majordomus-covers: none
+# majordomus-timeout: 300
+# A caller on another host reaches nothing without the access token (I5155).
+#
+# On 2026-12-12 Gigalixir scaled the hosted hub to zero: anonymous internet callers, some
+# of them hostile and some of them search-engine crawlers, were reading /mcp, /api/v1/*, /ui
+# and /cockpit, because `serve --host 0.0.0.0` answered every host that reached the port
+# (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md). Every
+# owner machine binds its mesh-facing interface the same way.
+#
+# A real server on every interface, asked from this machine's own address off loopback:
+#
+#   without MAJORDOMUS_HTTP_TOKEN
+#     GET /api/v1/repository, /ui/, /cockpit, /, /openapi.json, /swagger -> 401
+#     POST /mcp, POST /api/v1/peers/announce                            -> 401
+#     GET /api/v1/live, /api/v1/ready, /robots.txt                      -> 200
+#     POST /api/v1/mesh/link/hello (signed input)                       -> reaches its handler
+#     every response carries X-Robots-Tag: noindex, nofollow
+#     GET /api/v1/repository from 127.0.0.1                             -> 200
+#     the same with X-Forwarded-For (a proxy on this machine)           -> 401
+#   with MAJORDOMUS_HTTP_TOKEN
+#     the right bearer token reads; a wrong one, or none, is 401
+#   with MAJORDOMUS_HTTP_BEHIND_PROXY=1 even a loopback caller needs the token
+#   a token shorter than 32 bytes stops the start, naming the variable, and leaves no lease
+. "$ROOT/test/lib.sh"
+command -v jq >/dev/null 2>&1 || skip "no jq"
+command -v curl >/dev/null 2>&1 || skip "no curl"
+RB="$(rust_bin)" || rust_bin_exit $?
+MAJORDOMUS_SHARE="$ROOT/share"; MAJORDOMUS_LOG=error; export MAJORDOMUS_SHARE MAJORDOMUS_LOG
+unset MAJORDOMUS_HTTP_HOST MAJORDOMUS_HTTP_TOKEN MAJORDOMUS_HTTP_BEHIND_PROXY
+S="$(mktemp -d "${TMPDIR:-/tmp}/mj5202.XXXXXX")"
+PID=""
+lease=.ai/local/state/mcp/server.json
+stop() { [ -n "$PID" ] && { kill "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; }; PID=""; rm -f "$lease"; }
+trap 'stop; rm -rf "$S"' EXIT
+
+# this machine's address off loopback, as cases 1086 and 3861 find it; nothing is sent
+own_address() {
+  if command -v ip >/dev/null 2>&1; then
+    ip -4 -o route get 192.0.2.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p'
+  else
+    ifc="$(route -n get 192.0.2.1 2>/dev/null | awk '/interface:/{print $2}')"
+    [ -n "$ifc" ] && ipconfig getifaddr "$ifc" 2>/dev/null
+  fi
+}
+LAN="$(own_address || true)"
+case "$LAN" in
+  ''|127.*) echo "    this machine has no address off loopback to send from (got '$LAN')"; exit 1 ;;
+esac
+
+cp "$RB" "$S/majordomus"
+"$MJ" init >/dev/null
+git add -A >/dev/null && git commit -qm layer
+
+start() {
+  ( exec "$S/majordomus" serve --host 0.0.0.0 --port 0 --idle 0 --discovery filesystem </dev/null >"$S/serve.log" 2>&1 ) &
+  PID=$!
+  PORT=""
+  for _ in $(seq 1 150); do
+    PORT="$(jq -r --argjson pid "$PID" 'select(.pid == $pid) | .url // empty' "$lease" 2>/dev/null | sed -n 's/.*:\([0-9]*\)$/\1/p' || true)"
+    [ -n "$PORT" ] && break
+    sleep 0.2
+  done
+  [ -n "$PORT" ] || { echo "    the server did not publish an address"; cat "$S/serve.log"; exit 1; }
+}
+
+# status of one request; body in $S/body, headers in $S/headers
+req() { # method host path [authorization] [body]
+  curl -sS --max-time 30 -D "$S/headers" -o "$S/body" -w '%{http_code}' -X "$1" \
+    -H 'content-type: application/json' ${4:+-H "Authorization: $4"} ${5:+--data "$5"} \
+    "http://$2:$PORT$3" || true
+}
+expect() { # status method host path [authorization] [body]
+  local want="$1"; shift
+  local got; got="$(req "$@")"
+  if [ "$got" != "$want" ]; then
+    echo "    $1 $3 from $2 answered $got, not $want:"; sed 's/^/      /' "$S/body"; exit 1
+  fi
+  grep -qi '^x-robots-tag: noindex, nofollow' "$S/headers" \
+    || { echo "    $1 $3 from $2 is not marked noindex:"; sed 's/^/      /' "$S/headers"; exit 1; }
+}
+
+# ---------------------------------------------------------------- no token: a stranger reaches nothing
+start
+for path in /api/v1/repository /ui/ /cockpit / /openapi.json /swagger /api/v1/blackboard; do
+  expect 401 GET "$LAN" "$path"
+  jq -e '.error.code == "unauthorized"' "$S/body" >/dev/null \
+    || { echo "    GET $path: the refusal is not 'unauthorized':"; sed 's/^/      /' "$S/body"; exit 1; }
+  grep -qi '^www-authenticate: Bearer' "$S/headers" || { echo "    GET $path: no WWW-Authenticate"; exit 1; }
+done
+expect 401 POST "$LAN" /mcp '' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+expect 401 POST "$LAN" /api/v1/peers/announce '' '{"intent":"x"}'
+grep -q 'MAJORDOMUS_HTTP_TOKEN' "$S/body" \
+  || { echo "    the refusal does not name the variable that opens it:"; sed 's/^/      /' "$S/body"; exit 1; }
+# what a stranger still reaches: the health a platform polls, robots.txt, the signed mesh routes
+expect 200 GET "$LAN" /api/v1/live
+expect 200 GET "$LAN" /api/v1/ready
+expect 200 GET "$LAN" /robots.txt
+grep -q '^Disallow: /$' "$S/body" || { echo "    robots.txt does not disallow everything"; exit 1; }
+status="$(req POST "$LAN" /api/v1/mesh/link/hello '' '{"body":{},"sig":""}')"
+case "$status" in
+  401|403) echo "    the signed hello was refused by the caller's address ($status), not judged by its signature"; exit 1 ;;
+esac
+# this machine needs no token
+expect 200 GET 127.0.0.1 /api/v1/repository
+# unless a proxy on this machine forwarded the request: then it is the other host's
+status="$(curl -sS --max-time 30 -o "$S/body" -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.9' \
+  "http://127.0.0.1:$PORT/api/v1/repository" || true)"
+[ "$status" = 401 ] || { echo "    a forwarded loopback request answered $status, not 401"; exit 1; }
+stop
+
+# ---------------------------------------------------------------- a token: the holder reads
+MAJORDOMUS_HTTP_TOKEN="$(printf '%064d' 5202)"; export MAJORDOMUS_HTTP_TOKEN
+start
+expect 200 GET "$LAN" /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
+expect 401 GET "$LAN" /api/v1/repository "Bearer ${MAJORDOMUS_HTTP_TOKEN%?}x"
+expect 401 GET "$LAN" /api/v1/repository
+# and still writes nothing: the token authorises reading (case 1086 holds the rest)
+expect 403 POST "$LAN" /api/v1/peers/announce "Bearer $MAJORDOMUS_HTTP_TOKEN" '{"intent":"x"}'
+stop
+
+# ---------------------------------------------------------------- behind a proxy that strips the headers
+MAJORDOMUS_HTTP_BEHIND_PROXY=1; export MAJORDOMUS_HTTP_BEHIND_PROXY
+start
+expect 401 GET 127.0.0.1 /api/v1/repository
+expect 200 GET 127.0.0.1 /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
+expect 200 GET 127.0.0.1 /api/v1/live
+stop
+unset MAJORDOMUS_HTTP_BEHIND_PROXY
+
+# ---------------------------------------------------------------- a weak token stops the start
+MAJORDOMUS_HTTP_TOKEN=zq9wk; export MAJORDOMUS_HTTP_TOKEN
+if "$S/majordomus" serve --host 0.0.0.0 --port 0 --idle 5 --discovery filesystem </dev/null >"$S/weak.log" 2>&1; then
+  echo "    a server started with a 5-byte token:"; cat "$S/weak.log"; exit 1
+fi
+grep -q 'MAJORDOMUS_HTTP_TOKEN is 5 bytes' "$S/weak.log" \
+  || { echo "    the refusal does not name the variable and its length:"; cat "$S/weak.log"; exit 1; }
+grep -q 'zq9wk' "$S/weak.log" && { echo "    the refusal printed the token's value"; exit 1; }
+[ ! -f "$lease" ] || { echo "    a refused start left a lease:"; cat "$lease"; exit 1; }
+echo "    without the token a caller on another host reaches only the health, robots.txt and the signed mesh routes; with it, it reads and still writes nothing; a weak token stops the start"
+exit 0

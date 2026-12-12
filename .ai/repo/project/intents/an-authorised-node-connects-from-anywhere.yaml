@@ -27,5 +27,9 @@ satisfaction:
     criterion: "A node with no peers finds the mesh from the signed Pages manifest and refuses a stale, rolled-back or unsigned one (planned proof: apps/majordomus-cli/tests/mesh_bootstrap_manifest.rs (I3188))"
     evidence: command
     ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
+  - id: a-stranger-reaches-nothing
+    criterion: "A caller on another host that does not present the access token reaches only the health routes and the signed mesh routes; every page, /mcp, the API and the generated directories answer it 401, and every response is marked noindex (proof: apps/majordomus-cli/tests/remote_callers.rs and test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh (I5155))"
+    evidence: command
+    ref: "majordomus intent explain an-authorised-node-connects-from-anywhere"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-12

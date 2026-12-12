@@ -26,10 +26,18 @@ it is described as real.
   executable's `serve` and `mcp` bind `127.0.0.1`. Nothing tracked can change that: the one
   thing that moves it is `MAJORDOMUS_HTTP_HOST` in a machine's own environment, or `--host`
   on a command line, and a server bound beyond loopback says so in its log every time it
-  starts. The surface has no authentication, so a machine that names `0.0.0.0` hands every
-  host that reaches it the read surface and the declared writing commands
-  (`docs/MCP.md`, "The machine names the interface";
-  `test/cases/992_the_local_bind_is_the_machines_to_name.sh`).
+  starts. A caller on another host is closed out by default (I5155): without the access
+  token in `MAJORDOMUS_HTTP_TOKEN` (at least 32 bytes, sent as `Authorization: Bearer`) it
+  reaches only liveness, readiness, `/robots.txt` and the three mesh routes whose input is a
+  signed message the handler verifies; everything else, `/mcp`, the API, the UI and the
+  Cockpit included, answers 401. A holder of the token reads and still writes nothing but
+  through a signed mesh message. Every response is marked `X-Robots-Tag: noindex`. Until
+  2026-12-12 the surface had no authentication, and the hosted hub served it to the internet
+  until its provider scaled it to zero
+  (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`;
+  `docs/MCP.md`, "The machine names the interface";
+  `test/cases/992_the_local_bind_is_the_machines_to_name.sh`,
+  `test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh`).
 - **The mesh is off until a person turns it on.** The Rust executable's mesh (ADR 0050,
   ADR 0067) is the one declared exception on the executable's side: no discovery socket and
   no link opens until the repository commits a `mesh` declaration with `enabled: true`.

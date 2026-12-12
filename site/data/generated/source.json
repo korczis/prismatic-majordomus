@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "b3309467e0e2982467c871bc75f4eb2787b3f2ce2e2cd9abe6d38832a5297cce",
+  "source_hash": "b390e443f9af465daa9aabcfa858e4137fbed6aae1b82979de69dce0efbe2f2c",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -996,6 +996,7 @@
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
+    "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
     "test/cases/529_the_preflight_reads_the_one_verdict.sh",
     "test/cases/52_generated_artifact_typing.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
@@ -3111,6 +3112,8 @@
     ".ai/repo/project/issues/I5098.yaml",
     ".ai/repo/project/issues/I5100.yaml",
     ".ai/repo/project/issues/I5142.yaml",
-    ".ai/repo/project/issues/I5143.yaml"
+    ".ai/repo/project/issues/I5143.yaml",
+    ".ai/repo/project/issues/I5155.yaml",
+    ".ai/repo/project/issues/I5156.yaml"
   ]
 }

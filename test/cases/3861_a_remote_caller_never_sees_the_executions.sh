@@ -23,6 +23,9 @@ command -v curl >/dev/null 2>&1 || skip "no curl"
 RB="$(rust_bin)" || rust_bin_exit $?
 MAJORDOMUS_SHARE="$ROOT/share"; MAJORDOMUS_LOG=error; export MAJORDOMUS_SHARE MAJORDOMUS_LOG
 unset MAJORDOMUS_HTTP_HOST
+# the caller on another host holds the access token (I5155): what is held here is that even
+# then it never sees an execution
+MAJORDOMUS_HTTP_TOKEN="$(printf '%064d' 3861)"; export MAJORDOMUS_HTTP_TOKEN
 S="$(mktemp -d "${TMPDIR:-/tmp}/mj3861.XXXXXX")"
 PID=""
 trap '[ -n "$PID" ] && kill "$PID" 2>/dev/null; rm -rf "$S"' EXIT
@@ -59,7 +62,8 @@ done
 
 # status of one GET, its body in $S/body.json
 get() { # host path
-  curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' "http://$1:$PORT$2" || true
+  curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' \
+    -H "Authorization: Bearer $MAJORDOMUS_HTTP_TOKEN" "http://$1:$PORT$2" || true
 }
 # status of a WebSocket upgrade of the live channel; an accepted one is held open until the
 # bound, so only the status line is read
@@ -83,7 +87,7 @@ status="$(get "$LAN" /cockpit/executions)"
 status="$(upgrade "$LAN")"
 [ "$status" = 403 ] || { echo "    the live channel's upgrade answered a remote caller $status, not 403"; exit 1; }
 
-# ---------------------------------------------------------------- what an anonymous caller still reads
+# ---------------------------------------------------------------- what a caller holding the token still reads
 for path in /api/v1/live /api/v1/repository; do
   status="$(get "$LAN" "$path")"
   [ "$status" = 200 ] || { echo "    GET $path from $LAN answered $status, not 200"; sed 's/^/      /' "$S/body.json"; exit 1; }
@@ -95,5 +99,5 @@ status="$(get 127.0.0.1 /api/v1/executions)"
   || { echo "    this machine's executions.list answered $status:"; sed 's/^/      /' "$S/body.json"; exit 1; }
 status="$(upgrade 127.0.0.1)"
 [ "$status" = 101 ] || { echo "    the live channel did not open for this machine (status $status)"; exit 1; }
-echo "    a remote caller is refused every execution read, the live channel and its page; liveness and the repository still answer it"
+echo "    a remote caller is refused every execution read, the live channel and its page; with the token, liveness and the repository still answer it"
 exit 0

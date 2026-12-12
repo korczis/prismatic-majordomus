@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d8617d55742ab1488eed6975012050e86cd7cd4f30849b19fbce9b09fd37eb4c",
+    "fingerprint": "8a843ac598a44e228209ee272563f707a9ca0aba9d069fdca789981b74476e6e",
     "summary": {
-      "total": 4367,
+      "total": 4370,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4130,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4130
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4140
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4188,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1474,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be95248e51828f22df12c847198f41b5f2df5ccbb80375012a429169a7b2dd23",
+    "fingerprint": "6a1dc72cd975fc77fd8b51f0d5666598e6fa70c5cb054fd8e3412065dd297a1d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1474,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110096,7 +110096,7 @@
         "title": "Security",
         "path": "SECURITY.md",
         "source_class": "readme",
-        "bytes": 9527
+        "bytes": 10189
       },
       {
         "uri": "majordomus://document/docs/ADOPTION.md",
@@ -110528,7 +110528,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 92550
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161835
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114340,7 +114340,7 @@
         "path": ".ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2254
+        "bytes": 2772
       },
       {
         "uri": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
@@ -130887,6 +130887,28 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5155",
+        "kind": "issue",
+        "identity": "I5155",
+        "title": "A caller on another host without the access token reaches only the health and the signed mesh routes",
+        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is not loopback and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
+        "path": ".ai/repo/project/issues/I5155.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4638
+      },
+      {
+        "uri": "majordomus://issue/I5156",
+        "kind": "issue",
+        "identity": "I5156",
+        "title": "A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh",
+        "description": "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process.",
+        "path": ".ai/repo/project/issues/I5156.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3850
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142304,7 +142326,7 @@
         "identity": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "path": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "source_class": "case",
-        "bytes": 3603
+        "bytes": 4295
       },
       {
         "uri": "majordomus://test/test/cases/1087_the_site_offers_the_release_it_published.sh",
@@ -144976,7 +144998,7 @@
         "identity": "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
         "path": "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
         "source_class": "case",
-        "bytes": 5219
+        "bytes": 5501
       },
       {
         "uri": "majordomus://test/test/cases/386_a_plan_is_held_to_its_intent.sh",
@@ -146121,6 +146143,14 @@
         "path": "test/cases/51_derived_artifacts_committed.sh",
         "source_class": "case",
         "bytes": 5378
+      },
+      {
+        "uri": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "kind": "test",
+        "identity": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "path": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "source_class": "case",
+        "bytes": 7498
       },
       {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148448,7 +148478,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1474
     },
     {
       "name": "knowledge",
@@ -148610,7 +148640,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

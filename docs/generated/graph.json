@@ -23355,7 +23355,7 @@
             "A DHT, custom consensus or coordinator election before a two-node NAT test passes",
             "Browser-to-browser gossip"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-12-12"
         }
       },
       {
@@ -92906,6 +92906,96 @@
         }
       },
       {
+        "id": "majordomus://issue/I5155",
+        "kind": "issue",
+        "label": "I5155",
+        "summary": "A caller on another host without the access token reaches only the health and the signed mesh routes",
+        "route": "/cockpit/objects/issue/i5155",
+        "source": ".ai/repo/project/issues/I5155.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "evidence_required": [
+            "a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes",
+            "a_stranger_on_the_socket_gets_401_and_no_page_is_indexed",
+            "a_request_a_proxy_forwarded_is_another_hosts"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Closing each deny-list bypass on its own (I5156): the gate makes them reachable only to a token holder",
+            "A browser login for the UI on another host",
+            "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform"
+          ],
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/access.rs",
+            "apps/majordomus-cli/src/http/mod.rs",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "test/cases/1086_a_remote_caller_cannot_write.sh",
+            "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
+            "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+            "SECURITY.md",
+            "docs/MCP.md",
+            ".ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+          ],
+          "slug": "a-remote-caller-without-a-token-reaches-nothing",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
+            "bash test/run.sh 5202_a_remote_caller_without_the_token_reaches_nothing",
+            "bash test/run.sh 1086_a_remote_caller_cannot_write",
+            "bash test/run.sh 3861_a_remote_caller_never_sees_the_executions"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5156",
+        "kind": "issue",
+        "label": "I5156",
+        "summary": "A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh",
+        "route": "/cockpit/objects/issue/i5156",
+        "source": ".ai/repo/project/issues/I5156.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "desired_state": "Every route and page a remote caller reaches is decided by what it reads and runs, from the declared policy of every capability it calls.",
+          "evidence_required": [
+            "a_token_holder_reads_no_mesh_state_through_any_surface"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "The I5155 gate itself"
+          ],
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/capability/builtin/objects.rs",
+            "apps/majordomus-cli/src/capability/builtin/integration.rs",
+            "apps/majordomus-cli/src/capability/model.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/src/mcp/surface.rs",
+            "apps/majordomus-cli/src/ui/observatory.rs",
+            "apps/majordomus-cli/src/ui/dashboard.rs",
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+          ],
+          "slug": "the-remote-deny-list-has-no-bypass",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122475,6 +122565,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "kind": "test",
+        "label": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "route": "/cockpit/objects/test/test-cases-5202-a-remote-caller-without-the-token-reaches-nothing-sh",
+        "source": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -167851,6 +167948,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5155",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5155",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5156",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5156",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176216,6 +176333,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181292,8 +181414,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4855,
+      "edges": 10986,
       "acyclic": false,
       "truncated": false
     }
