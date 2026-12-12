@@ -147,6 +147,23 @@
         "decision_record_required": {
           "type": "boolean"
         },
+        "regression_proof": {
+          "description": "finish --outcome completed runs the case the task names (--regression-case) at the commit the task started at, in a disposable worktree with only the case applied, where it must fail, and at the head, where it must pass (gates.regression). A touched test path does not satisfy it.",
+          "type": "boolean"
+        },
+        "regression_command": {
+          "description": "How a regression case runs: {case} is replaced by the case's quoted repository-relative path and {name} by its quoted file stem. `sh {case}` when absent.",
+          "type": "string",
+          "minLength": 1
+        },
+        "note_sections": {
+          "description": "Sections a completed note of a task under this profile carries beside the policy's handover.required_sections, each a `# <title>` heading with a body (debugging: Root Cause).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "commands": {
           "description": "The repository's own checks, each under a name: `majordomus evidence record --verify <name>` runs the command at the repository root and records its exit, duration and tree digest, and an intent criterion cites it as `verify:<name>`. Read from the profile the policy's profiles.default names.",
           "type": "array",

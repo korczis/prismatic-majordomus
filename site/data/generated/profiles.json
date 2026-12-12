@@ -28,6 +28,9 @@
       "verification": {
         "verify_command_required": true,
         "regression_test_required": true,
+        "regression_proof": true,
+        "regression_command": "sh {case}",
+        "note_sections.0": "Root Cause",
         "decision_record_required": false
       },
       "output_contract": [

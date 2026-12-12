@@ -25,6 +25,20 @@ silent no-op. `context.*` switches the sections the context builder assembles;
 `verification.*` is what `majordomus finish` refuses to skip. Nothing here decides *what* a
 worker does; it decides how much the tool spends on helping.
 
+## A fix proves its regression case
+
+`debugging` sets `verification.regression_proof`: a task under it finishes `completed` only
+with `finish --regression-case <file>`, a case that fails at the commit the task started at
+(run in a disposable worktree with only the case file applied) and passes at the head. The
+executable's `gates.regression` runs it under `verification.regression_command` — here
+`bash test/run.sh {name}`, so a case under `test/cases/` is named by its file — and a case
+that passes on the base, fails on the head or cannot run is refused by name. A touched test
+file is not a proof. `verification.note_sections: [Root Cause]` asks the completed note for
+a `# Root Cause` section naming the observed failure, the mechanism and the violated
+invariant. `partial` and `blocked` owe neither. A case that fails at the base for a reason
+other than the defect (it needs a build the base worktree does not have) reads as failing
+there too, so name a case whose failure is the defect's.
+
 ## Who reads a profile
 
 No resolver exists yet. Each command opens the file itself: `start`, `check`, `context`,

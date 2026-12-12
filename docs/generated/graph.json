@@ -808,6 +808,15 @@
         "status": "query"
       },
       {
+        "id": "capability:gates.regression",
+        "kind": "capability",
+        "label": "gates.regression",
+        "summary": "Whether a fix's regression case fails without it",
+        "route": "/cockpit/capabilities/gates.regression",
+        "source": "apps/majordomus-cli/src/capability/builtin/gates.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:gates.state",
         "kind": "capability",
         "label": "gates.state",
@@ -127809,6 +127818,11 @@
         "kind": "projects"
       },
       {
+        "source": "capability:gates.regression",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
         "source": "capability:gates.state",
         "target": "projection:cockpit",
         "kind": "projects"
@@ -180500,6 +180514,11 @@
       },
       {
         "source": "module:gates",
+        "target": "capability:gates.regression",
+        "kind": "composes"
+      },
+      {
+        "source": "module:gates",
         "target": "capability:gates.state",
         "kind": "composes"
       },
@@ -181290,8 +181309,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10983,
       "acyclic": false,
       "truncated": false
     }

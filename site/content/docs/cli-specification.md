@@ -1952,7 +1952,8 @@ a run that failed prints the log's last 20 lines under `verify output, last <n> 
 line(s) of <log>:`, and any other run prints `verify output: <log>, <m> line(s)`. The
 contract lines stay as they were. The ledger records the log's path, size and line count
 (`log`, `log_bytes`, `log_lines`) and never the output itself. `--note <file>` supplies the
-completion note; otherwise the newest handover naming this task is used. `--check`
+completion note; otherwise the newest handover naming this task is used.
+`--regression-case <file>` names the case that proves a fix (below). `--check`
 evaluates scope and state without writing and exits `0` when no task is active or the
 task is already finished, so a pre-push hook never blocks a repository with nothing to
 enforce.
@@ -1976,10 +1977,24 @@ INFO finish      t-20261115205820-6a06 — already completed
 WARN pushed-tree t-20261115205820-6a06 — commit f7312a964c3e publishes tree 79829db9689457cbc40efc54c6dfe84af1d4947d, but main's last finished task verified tree 76fc358b92a9658b67248a3ade769f8e23269687 ("test -d .ai"): what is pushed is not what was verified. Re-run the verification over this tree (majordomus start, then finish --verify-command "test -d .ai"), or say why not where the push is reviewed (a merge of the trunk that CI judges, say)  [reproduce: git diff --stat 76fc358b92a9658b67248a3ade769f8e23269687 79829db9689457cbc40efc54c6dfe84af1d4947d]
 ```
 
-Profile requirements are also evaluated for `completed`: `regression_test_required`
-passes when a touched path looks like a test (`test/`, `spec/`, `_test.`, `.spec.`);
-`decision_record_required` passes when `decisions.md` contains `Task: <id>`. The
-regression check is deliberately crude and says so in its message.
+Profile requirements are also evaluated for `completed`. Under a profile that sets
+`verification.regression_proof` (the shipped `debugging` profile does), or whenever
+`--regression-case <file>` is given, the task proves its fix (I3309): the executable's
+`gates.regression` runs the named case under the profile's `verification.regression_command`
+(`{case}` is the case's quoted path, `{name}` its quoted file stem, `sh {case}` by default)
+twice — at the commit the task started at, in a disposable worktree with only the case file
+applied, where it must fail, and at the head, over the working tree, where it must pass. A
+case that also passes on the base is refused with a finding naming the case and the base
+commit; one that fails on the head, or that cannot be run, is refused as well, and no case
+named is refused however many test files the task touched. `task.finished` (and a
+`task.refused` whose case ran) carries `regression`: the case, the command, both revisions
+(`base_commit`, `head_commit`), both exits and the verdict. Such a profile's
+`verification.note_sections` (debugging: `Root Cause`, naming the observed failure, the mechanism and the violated invariant) are required
+in a completed note beside the policy's `handover.required_sections`. `partial` and
+`blocked` owe neither. Under a profile without the proof, `regression_test_required` passes
+when a touched path looks like a test (`test/`, `spec/`, `_test.`, `.spec.`), a deliberately
+crude check that says so in its message; `decision_record_required` passes when
+`decisions.md` contains `Task: <id>`.
 
 **Contract for `completed`:**
 

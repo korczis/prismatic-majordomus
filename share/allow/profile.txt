@@ -23,6 +23,9 @@
 ^verification\.verify_command_required$
 ^verification\.regression_test_required$
 ^verification\.decision_record_required$
+^verification\.regression_proof$
+^verification\.regression_command$
+^verification\.note_sections(\.[0-9]+)?$
 ^verification\.commands\.[0-9]+\.name$
 ^verification\.commands\.[0-9]+\.command$
 ^output_contract(\.[0-9]+)?$

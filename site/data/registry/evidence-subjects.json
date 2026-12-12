@@ -454,6 +454,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:gates.regression",
+      "path": "/evidence/capabilities/gates-regression/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:gates.state",
       "path": "/evidence/capabilities/gates-state/"
     },
@@ -5211,6 +5216,16 @@
       "kind": "capability",
       "id": "gates.policy",
       "page": "/evidence/capabilities/gates-policy/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:gates.regression": {
+      "kind": "capability",
+      "id": "gates.regression",
+      "page": "/evidence/capabilities/gates-regression/",
       "programs": [],
       "members": [],
       "routes": [],
