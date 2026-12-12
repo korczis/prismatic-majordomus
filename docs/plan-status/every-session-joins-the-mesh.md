@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [every-session-joins-the-mesh](https://majordomus.dev/plan/every-session-joins-the-mesh/) | ACTIVE | 4/7 | 3 | 0 | 0 | 0 | 0 | Any LLM session that starts in a repository with an enabled mesh is on the mesh from its first turn, told who works where on every machine and what waits for it, and a task built outside the mesh is refused by the repository's gates. |
+| [every-session-joins-the-mesh](https://majordomus.dev/plan/every-session-joins-the-mesh/) | ACTIVE | 4/8 | 4 | 0 | 0 | 0 | 0 | Any LLM session that starts in a repository with an enabled mesh is on the mesh from its first turn, told who works where on every machine and what waits for it, and a task built outside the mesh is refused by the repository's gates. |
 
 ## Issues
 
@@ -22,6 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3774](https://majordomus.dev/plan/i3774/) | READY | 0 | — | Every completed step of a session is announced on the mesh by the step itself, and the board, the monitor and the UI show it |
 | [I4587](https://majordomus.dev/plan/i4587/) | READY | 0 | — | An owner decision is announced over the mesh to every session of the repository, and an owner's deploy goes through the lane that owns the trunk |
 | [I4849](https://majordomus.dev/plan/i4849/) | READY | 0 | — | The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does |
+| [I5165](https://majordomus.dev/plan/i5165/) | READY | 0 | — | check claims the running task's mesh scope whenever a server can be reached, and otherwise names the act that cures what it met |
 
 ## Findings
 
@@ -63,6 +64,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I3774` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I3774` | shares docs/MESH.md with I5165; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MONITOR.md with I4633; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I4673; they may not run concurrently |
@@ -79,6 +81,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4587` | shares docs/MESH.md with I5165; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
@@ -87,3 +90,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4849` | shares docs/MESH.md with I5165; they may not run concurrently |

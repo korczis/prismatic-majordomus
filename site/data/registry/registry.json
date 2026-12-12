@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "67525f90592abe9a5ad3d0c32feeec38ca155b1cf6a5c6751830f7289f06f21a",
+    "fingerprint": "c6a9a9e516a7f93101152ab59522390099717f8f8eebb02947be90adb50f80b9",
     "summary": {
-      "total": 4368,
+      "total": 4370,
       "builtin": 240,
-      "declarative": 4128,
+      "declarative": 4130,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4128
+        "resource": 4130
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4138
+        "implemented": 4140
       },
       "mcp_tools": 220,
-      "mcp_resources": 4186,
+      "mcp_resources": 4188,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1473,
+        "capabilities": 1474,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c94098d6057b408d355763f0f27595fbb4d85c8d8d69aae2ad0f63c123190f09",
+    "fingerprint": "d731d615eb9c430998a9ee04bab69b65e762169b00219ed05ad01614492b183d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1473,
+      "issue": 1474,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110537,7 +110537,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118158
+        "bytes": 119062
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161404
+        "bytes": 161592
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110816,7 +110816,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 63372
+        "bytes": 63430
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -113782,7 +113782,7 @@
         "identity": "lib/check.sh",
         "path": "lib/check.sh",
         "source_class": "library",
-        "bytes": 22240
+        "bytes": 22648
       },
       {
         "uri": "majordomus://implementation/lib/checkpoint.sh",
@@ -113806,7 +113806,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 128625
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -130898,6 +130898,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5165",
+        "kind": "issue",
+        "identity": "I5165",
+        "title": "check claims the running task's mesh scope whenever a server can be reached, and otherwise names the act that cures what it met",
+        "description": "majordomus check claims an active, unclaimed task's scope on an enabled mesh whenever a server for the checkout can be reached: it brings the server up as start does, under start's switches, and asks through the executable every command runs or, when the tool's tree has none of its own generation, through the installed release. When it cannot, the FAIL mesh line names what the attempt met and its reproduce field the act that cures it.",
+        "path": ".ai/repo/project/issues/I5165.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3755
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143747,7 +143758,7 @@
         "identity": "test/cases/3068_a_task_off_the_mesh_is_refused.sh",
         "path": "test/cases/3068_a_task_off_the_mesh_is_refused.sh",
         "source_class": "case",
-        "bytes": 4594
+        "bytes": 4708
       },
       {
         "uri": "majordomus://test/test/cases/3069_an_edit_no_claim_covers_is_refused.sh",
@@ -146134,6 +146145,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "kind": "test",
+        "identity": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "source_class": "case",
+        "bytes": 7075
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148459,7 +148478,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1473
+      "objects": 1474
     },
     {
       "name": "knowledge",
@@ -148621,7 +148640,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

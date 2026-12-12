@@ -2113,36 +2113,85 @@ mj_web_composed() {
 # advisory claim of the mesh session `task-<id>` on this checkout's running server, so every
 # linked runtime on every machine sees what the task works on and reports an overlap; the key is
 # kept on the task record. `finish` closes the session, which ends its claims everywhere. An
-# exclusive claim before building stays the worker's own act. Silent, and never a failure, when
-# no server serves this checkout or its mesh does not run: the task is the repository's, the
-# mesh only tells others about it.
+# exclusive claim before building stays the worker's own act. Never a failure here when no
+# server serves this checkout or its mesh does not run: the task is the repository's, the mesh
+# only tells others about it, and the mesh doctrine judges what is missing.
+#
+# The executable that asks (I5165). First the one every command of this tool runs
+# (mj_rust_resolve: MAJORDOMUS_BIN, the tree's own when current, a release or a sibling of its
+# generation); MJ_MESH_BIN_STRICT=1 then. When there is none — a tool checkout on PATH with no
+# build of its own, which is how every repository but this one reaches the tool — the
+# installed release of another generation still asks: a task's advisory claim and its session
+# close are asked of the running server, write no file of any repository, and judge nothing
+# about the tool's tree, which is what ADR 0224 guards (the reasoning of ADR 0234's mesh
+# reads). MJ_MESH_BIN_VIA says which executable that was. With no executable at all,
+# MJ_MESH_WHY says why and MJ_MESH_FIX the act that cures it, and nothing is silent: until
+# I5165 the claim failed here unseen and the doctrine said "no shared server answered" to a
+# worker whose server was running, naming a repair that could not work.
 mj_mesh_task_bin() {
-  mj_has jq || return 1
+  [ -n "${MJ_MESH_BIN_RESOLVED:-}" ] && { [ -n "$MJ_MESH_BIN" ]; return; }
+  MJ_MESH_BIN=""; MJ_MESH_BIN_STRICT=0; MJ_MESH_BIN_VIA=""; MJ_MESH_BIN_WHY=""; MJ_MESH_BIN_FIX=""
+  MJ_MESH_BIN_RESOLVED=1
+  if ! mj_has jq; then
+    MJ_MESH_BIN_WHY="jq is not installed, and the claim's answer is read with it"
+    MJ_MESH_BIN_FIX="install jq (brew install jq), then majordomus check"
+    return 1
+  fi
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  MJ_MESH_BIN="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || MJ_MESH_BIN=""; [ -x "$MJ_MESH_BIN" ] || return 1
-  local share; share="$(mj_rust_share "$MJ_ROOT")"
+  local share refusal="" inst err
+  share="$(mj_rust_share "$MJ_ROOT")"
   [ -n "$share" ] && export MAJORDOMUS_SHARE="$share"
-  return 0
+  # the resolver prints the path on stdout and why it found none on stderr
+  err="$(mktemp "${TMPDIR:-/tmp}/mj-mesh-bin.XXXXXX")" || err=/dev/null
+  MJ_MESH_BIN="$(mj_rust_resolve "$MJ_HOME" '' 2>"$err")" || MJ_MESH_BIN=""
+  [ "$err" = /dev/null ] || { refusal="$(grep -v '^[[:space:]]*$' "$err" | head -n 1)"; rm -f "$err"; }
+  if [ -n "$MJ_MESH_BIN" ] && [ -x "$MJ_MESH_BIN" ]; then
+    MJ_MESH_BIN_STRICT=1; return 0
+  fi
+  if inst="$(mj_rust_installed "$MJ_HOME")"; then
+    MJ_MESH_BIN="$inst"
+    MJ_MESH_BIN_VIA="through the installed release $inst, as this tool's tree ($MJ_HOME) has no executable of its own generation"
+    return 0
+  fi
+  MJ_MESH_BIN=""
+  MJ_MESH_BIN_WHY="there is no majordomus executable to ask a server with: ${refusal:-$MJ_HOME has none} (and no installed release answers --version)"
+  MJ_MESH_BIN_FIX="just build in $MJ_HOME, or install a release (curl -fsSL https://majordomus.dev/install.sh | sh), then majordomus check"
+  return 1
+}
+
+# Is this repository a Majordomus source tree, whose server must answer from its own
+# generation? Every other repository is served by whatever release the person installed.
+mj_mesh_root_is_tool_tree() {
+  [ -f "$MJ_ROOT/apps/majordomus-cli/Cargo.toml" ]
 }
 
 # Always returns 0 (its callers run under set -e); MJ_MESH_CLAIMED says whether the scope is
-# now claimed, and MJ_MESH_WHY why not when it is not.
+# now claimed, and when it is not MJ_MESH_WHY says why and MJ_MESH_FIX the act that cures it.
 mj_mesh_task_claim() { # <task id> <scope, one path per word> <intent> <issue>
-  local id="$1" scope="$2" intent="$3" issue="$4" out key
-  MJ_MESH_CLAIMED=0; MJ_MESH_WHY=""
-  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to ask a server with (jq or the majordomus executable is missing)"; return 0; }
+  local id="$1" scope="$2" intent="$3" issue="$4" out key err said via=""
+  MJ_MESH_CLAIMED=0; MJ_MESH_WHY=""; MJ_MESH_FIX=""
+  mj_mesh_task_bin || { MJ_MESH_WHY="$MJ_MESH_BIN_WHY"; MJ_MESH_FIX="$MJ_MESH_BIN_FIX"; return 0; }
   set -- --session "task-$id" --advisory --task "$id" --repo "$MJ_ROOT" --format json
   [ -n "$intent" ] && set -- "$@" --intent "$intent"
   [ -n "$issue" ] && set -- "$@" --issue "$issue"
+  err="$(mktemp "${TMPDIR:-/tmp}/mj-mesh-claim.XXXXXX")" || err=/dev/null
   # shellcheck disable=SC2086 # the scope is one path per word
-  out="$("$MJ_MESH_BIN" mesh claim $scope "$@" 2>/dev/null)" || true
+  out="$("$MJ_MESH_BIN" mesh claim $scope "$@" 2>"$err")" || true
   key="$(printf '%s' "$out" | jq -r '.key // empty' 2>/dev/null || true)"
-  [ -n "$key" ] || { MJ_MESH_WHY="no shared server of this checkout answered with a running mesh"; return 0; }
+  # the claim's own last word, without the log lines a server-less run prints on the way
+  said="$(grep -v -E '^[0-9TZ:.-]+ +(INFO|DEBUG|TRACE) ' "$err" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -n 1)"
+  [ "$err" = /dev/null ] || rm -f "$err"
+  if [ -z "$key" ]; then
+    MJ_MESH_WHY="no shared server of this checkout answered with a running mesh${said:+ ($said)}"
+    MJ_MESH_FIX="majordomus serve ensure, then majordomus check (check claims the running task's scope once a server answers)"
+    return 0
+  fi
   printf 'mesh_claim: %s
 ' "$key" >> "$MJ_CUR"
   MJ_MESH_CLAIMED=1
-  mj_info mesh "task-$id" "the scope is claimed on every linked runtime (advisory) as $key" "majordomus mesh state --full"
+  [ -n "$MJ_MESH_BIN_VIA" ] && via=", asked $MJ_MESH_BIN_VIA"
+  mj_info mesh "task-$id" "the scope is claimed on every linked runtime (advisory) as $key$via" "majordomus mesh state --full"
   return 0
 }
 
@@ -2155,28 +2204,40 @@ mj_mesh_task_claim() { # <task id> <scope, one path per word> <intent> <issue>
 # switches (`session.ensure_server_on_start`; `MAJORDOMUS_RUNTIME=off` for one person's
 # shell). `serve ensure` is runtime-lifecycle's bounded election: one server per checkout, a
 # ready one left alone, nothing stopped, the wait its own `--wait`. What it starts is said on
-# stderr. Returns 0 when a ready server serves the checkout, 1 with MJ_MESH_WHY otherwise.
-mj_mesh_task_ensure_server() {
-  MJ_MESH_WHY=""
+# stderr. `check` does the same when the running task is still unclaimed (I5165), so the
+# repair it names is one command. Returns 0 when a ready server serves the checkout, 1 with
+# MJ_MESH_WHY and MJ_MESH_FIX otherwise.
+mj_mesh_task_ensure_server() { # [<the command asking: start or check>]
+  local cmd="${1:-start}" line log
+  MJ_MESH_WHY=""; MJ_MESH_FIX=""
   if [ "${MAJORDOMUS_RUNTIME:-}" = off ]; then
-    MJ_MESH_WHY="MAJORDOMUS_RUNTIME=off, so start brought no server up"; return 1
+    MJ_MESH_WHY="MAJORDOMUS_RUNTIME=off, so $cmd brought no server up"
+    MJ_MESH_FIX="unset MAJORDOMUS_RUNTIME and run majordomus check, or run majordomus serve ensure, then majordomus check"
+    return 1
   fi
   if [ "$(mj_pol session.ensure_server_on_start)" = false ]; then
-    MJ_MESH_WHY="session.ensure_server_on_start is false, so start brought no server up"; return 1
+    MJ_MESH_WHY="session.ensure_server_on_start is false, so $cmd brought no server up"
+    MJ_MESH_FIX="majordomus serve ensure, then majordomus check (check claims the running task's scope once a server answers)"
+    return 1
   fi
-  mj_mesh_task_bin || { MJ_MESH_WHY="there is no executable to bring a server up with (jq or the majordomus executable is missing)"; return 1; }
-  if mj_rust_stale "$MJ_HOME" "$MJ_MESH_BIN"; then
-    MJ_MESH_WHY="the executable is older than its sources, and no server is started from stale code (run: just build)"; return 1
+  mj_mesh_task_bin || { MJ_MESH_WHY="$MJ_MESH_BIN_WHY"; MJ_MESH_FIX="$MJ_MESH_BIN_FIX"; return 1; }
+  if [ "$MJ_MESH_BIN_STRICT" != 1 ] && mj_mesh_root_is_tool_tree; then
+    MJ_MESH_WHY="this Majordomus tree has no executable of its own generation, and no server of it is started from another release"
+    MJ_MESH_FIX="just build, then majordomus check (or bin/majordomus check from a worktree with a build)"
+    return 1
   fi
-  local line
   # whether a server already serves the checkout is serve ensure's to answer: it starts
   # one only when none does, and says so below ("started by this call")
   mkdir -p "$MJ_STATE_DIR/mcp" 2>/dev/null || true
-  line="$("$MJ_MESH_BIN" serve ensure --repo "$MJ_ROOT" 2>>"$MJ_STATE_DIR/mcp/ensure.log")" || true
+  log="$MJ_STATE_DIR/mcp/ensure.log"
+  line="$("$MJ_MESH_BIN" serve ensure --repo "$MJ_ROOT" 2>>"$log")" || true
   case "$line" in
-    ready\ *"(started by this call)"*) mj_err "start: $line" ;;
+    ready\ *"(started by this call)"*) mj_err "$cmd: $line" ;;
     ready\ *) ;;
-    *) MJ_MESH_WHY="serve ensure did not converge: ${line:-it said nothing} (log: $(mj_rel "$MJ_STATE_DIR/mcp/ensure.log"))"; return 1 ;;
+    *)
+      MJ_MESH_WHY="serve ensure did not converge: ${line:-it said nothing} (log: $(mj_rel "$log"))"
+      MJ_MESH_FIX="read $(mj_rel "$log"), then majordomus serve ensure and majordomus check"
+      return 1 ;;
   esac
   return 0
 }
@@ -2190,13 +2251,13 @@ mj_mesh_task_start_claim() { # <task id> <scope, one path per word> <intent> <is
     mj_mesh_task_claim "$@"
     return 0
   fi
-  local why=""
-  mj_mesh_task_ensure_server || why="$MJ_MESH_WHY"
+  local why="" fix=""
+  mj_mesh_task_ensure_server start || { why="$MJ_MESH_WHY"; fix="$MJ_MESH_FIX"; }
   mj_mesh_task_claim "$@"
   [ "$MJ_MESH_CLAIMED" = 1 ] && return 0
   mj_warn mesh "task-$1" \
     "the repository declares its mesh enabled and this task's scope is not claimed on it: ${why:-$MJ_MESH_WHY}; a completed finish, and the pre-push finish --check, refuse it until it is" \
-    "majordomus serve ensure, then majordomus check (check claims the running task's scope once a server answers)"
+    "${fix:-$MJ_MESH_FIX}"
   return 0
 }
 
@@ -2264,8 +2325,17 @@ mj_validate_task_on_the_mesh() {
     mj_doctrine_skip mesh "$id" "the scope was never claimed on the mesh; outcome is $MJ_FINISH_OUTCOME, not completed, so it is not refused"
     MJ_DOCTRINE_SKIPPED=1; return 0
   fi
+  # check and finish asked just now (MJ_MESH_WHY, MJ_MESH_FIX): the refusal names what that
+  # attempt met and the act that cures it (I5165). finish --check is a question that asks
+  # nothing, and says what check will do.
+  if [ -n "${MJ_MESH_WHY:-}" ]; then
+    mj_doctrine_fail mesh "$id" \
+      "the repository declares its mesh enabled and this task's scope was never claimed on it: $MJ_MESH_WHY; so no other machine saw what it works on" \
+      "${MJ_MESH_FIX:-majordomus serve ensure, then majordomus check}"
+    return 0
+  fi
   mj_doctrine_fail mesh "$id" \
     "the repository declares its mesh enabled and this task's scope was never claimed on it: no shared server answered when it started or since, so no other machine saw what it works on" \
-    "majordomus serve ensure, then majordomus check (check, and finish, claim the running task's scope once a server answers)"
+    "majordomus check (it brings this checkout's server up as start does and claims the running task's scope; by hand: majordomus serve ensure, then majordomus check)"
   return 0
 }

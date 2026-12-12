@@ -92954,6 +92954,52 @@
         }
       },
       {
+        "id": "majordomus://issue/I5165",
+        "kind": "issue",
+        "label": "I5165",
+        "summary": "check claims the running task's mesh scope whenever a server can be reached, and otherwise names the act that cures what it met",
+        "route": "/cockpit/objects/issue/i5165",
+        "source": ".ai/repo/project/issues/I5165.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With no executable of the tool tree's generation and an installed release of another one, check brings the server up and claims through that release, naming it",
+            "With no executable at all, check's FAIL mesh line names the missing executable and the build or install that cures it, not a server",
+            "With MAJORDOMUS_RUNTIME=off, check's FAIL mesh line names the switch and its undo",
+            "With the tree's own executable and no server, plain check claims, and finish --check names check as the repair",
+            "Case 5207 fails on origin/master's lib/common.sh and lib/check.sh"
+          ],
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "check_claims_through_any_executable_case"
+          ],
+          "milestone": "every-session-joins-the-mesh",
+          "non_scope": [
+            "Starting a server of a Majordomus source tree from a release of another generation (ADR 0224)",
+            "lib/rust_bin.sh's resolution order, which other open slices change",
+            "finish --check claiming anything: it stays a question"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "lib/common.sh",
+            "lib/check.sh",
+            "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+            "test/cases/3068_a_task_off_the_mesh_is_refused.sh",
+            "docs/MESH.md",
+            "docs/WORKTREES.md",
+            ".ai/repo/project/issues/I5165.yaml"
+          ],
+          "serves": [],
+          "slug": "check-claims-the-mesh-scope",
+          "validation": [
+            "bash test/run.sh 5207_check_claims_the_scope_through_any_executable 3068_a_task_off_the_mesh_is_refused 3151_a_task_is_claimed_when_it_starts",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122523,6 +122569,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "kind": "test",
+        "label": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "route": "/cockpit/objects/test/test-cases-5207-check-claims-the-scope-through-any-executable-sh",
+        "source": "test/cases/5207_check_claims_the_scope_through_any_executable.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -167909,6 +167962,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5165",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5165",
+        "target": "majordomus://milestone/every-session-joins-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176274,6 +176337,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181350,8 +181418,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4853,
-      "edges": 10983,
+      "nodes": 4855,
+      "edges": 10986,
       "acyclic": false,
       "truncated": false
     }

@@ -13539,6 +13539,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -19654,6 +19660,12 @@
           "via": "behaviour",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
           "category": "e2e"
         },
         {

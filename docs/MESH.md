@@ -743,11 +743,21 @@ only through a server that already answers.
 That claim is enforced (I2289, rule `majordomus.task-on-the-mesh`). On a repository whose
 tracked declaration says `enabled: true`, `check` reports an active task whose record carries
 no `mesh_claim` under `mesh`, and `finish --outcome completed` refuses it, the refusal recorded
-with the rule named. The state is repairable without ending the task: `majordomus serve
-ensure`, then `majordomus check`, which claims the running task's scope once a server answers
-and records the key; `finish` claims again first as well. `finish --check`, the pre-push gate,
-is a question and claims nothing. `partial`, `blocked`, `no_match` and `failed` are not
-refused, and a repository with no enabled mesh is not judged.
+with the rule named. The state is repairable without ending the task, by one command:
+`majordomus check` brings the checkout's server up as `start` does, under the same switches,
+claims the running task's scope and records the key (I5165); `finish` claims again first as
+well. The claim asks through the executable every command of the tool runs, and when the tool's
+tree has none of its own generation (a tool checkout on `PATH` with no build, which is how every
+other repository reaches the tool) through the installed release of another generation, saying
+so on the claim's `INFO mesh` line: an advisory claim is asked of the running server, writes no
+file of any repository and judges nothing about the tool's tree (the reasoning of ADR 0234). A
+server of a Majordomus source tree is still started only from an executable of its own
+generation. When the claim cannot happen, the `FAIL mesh` line says what the attempt met (the
+runtime switched off, no executable at all, a server that did not converge, the claim's own
+refusal) and its reproduce field the act that cures it, never a server that did not answer when
+the cause was elsewhere. `finish --check`, the pre-push gate, is a question and claims nothing.
+`partial`, `blocked`, `no_match` and `failed` are not refused, and a repository with no enabled
+mesh is not judged.
 
 An edit can be asked for its claim before it happens (I2735). With `session.edits_require_claim:
 true` in the policy, the provider's pre-tool hook (`.claude/hooks/majordomus-edit-guard`, for
