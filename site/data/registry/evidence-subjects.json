@@ -1654,6 +1654,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:executable-record-attribution",
+      "path": "/evidence/claims/executable-record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:executable-reference-derived",
       "path": "/evidence/claims/executable-reference-derived/"
     },
@@ -8968,6 +8973,29 @@
             "docs/EVIDENCE.md",
             "scripts/evidence-check",
             "test/cases/124_evidence.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:executable-record-attribution": {
+      "kind": "claim",
+      "id": "executable-record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/executable-record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "apps/majordomus-cli/src/session/attribution.rs",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
           ]
         }
       ],

@@ -173,6 +173,7 @@ Better prompts do not fix any of this.
 | **Scope** | `start` takes the paths a task may touch; `check` and `finish` fail on files outside them; other worktrees' overlapping claims are reported |
 | **Profiles** | one bundle per task class, each setting capability class, reasoning effort, verbosity, presentation, context toggles, verification, and checkpoint interval independently |
 | **Handover** | append-only records with computed front matter and required sections, created atomically, never staged; `--resolve` finds the right one for this worktree and branch and labels how far git has moved since |
+| **Attribution** | every durable record, written by the shell or by the executable over the CLI or MCP, names the episode of the worker that wrote it, never whichever episode opened last; a caller with no open episode names none |
 | **Finish** | a typed outcome and a contract evaluated line by line; nothing written when any line fails |
 | **Doctor** | proves the installation is real: policy parses, every declared enforcement is actually invoked by the hook it names without a swallowed exit code, every projection matches its own stamp, the always-loaded file is under budget |
 | **Watch** | reports drift between policy, projections, state, scope, and git, each finding with the command that reproduces it |

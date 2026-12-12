@@ -710,6 +710,12 @@ that names no open episode also names none. A record relates the active task unl
 different episode that is still open opened that task; then it is still written, with no
 task. `lib/common.sh` (`mj_record_attribution`) prepares this once per record, and
 `test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh` proves it.
+The executable's writers resolve the caller the same way (`session::attribution`, I4291):
+a plan transition, a continuity publish and a reasoning record, through `majordomus run`
+or the MCP tool, name the caller's own episode (over MCP, the episode of the connection
+that made the call) and never `state/session-current.yaml`, the checkout's pointer to
+whichever episode opened last; case 3049 runs a plan transition from each of two open
+episodes and from a caller with none.
 
 The identity is **supplied, never verified**. Majordomus records the session it was told
 about; it does not authenticate the worker behind it, and nothing here proves who a worker

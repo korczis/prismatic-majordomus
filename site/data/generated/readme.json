@@ -128,7 +128,6 @@
       "slug": "state",
       "claim_ids": [
         "ledger-integrity",
-        "record-attribution",
         "decision-attribution",
         "git-identity",
         "divergence-label",
@@ -479,6 +478,31 @@
         "majordomus.session-records",
         "majordomus.skill-integrity"
       ]
+    },
+    {
+      "title": "Attribution",
+      "text": "every durable record, written by the shell or by the executable over the CLI or MCP, names the episode of the worker that wrote it, never whichever episode opened last; a caller with no open episode names none",
+      "id": "attribution",
+      "readme_key": "Attribution",
+      "command": "session",
+      "implementation": "apps/majordomus-cli/src/session/attribution.rs",
+      "files": [
+        {
+          "path": ".ai/local/state/sessions-open",
+          "forge": null
+        }
+      ],
+      "order": 13,
+      "cli_anchor": "majordomus session",
+      "cli_route": "/docs/cli-specification/#majordomus-session",
+      "schema_anchor": ".ai/local/state/sessions-open/<provider session>.yaml",
+      "schema_route": "/docs/schemas/#ai-local-state-sessions-open-provider-session-yaml",
+      "slug": "attribution",
+      "claim_ids": [
+        "record-attribution",
+        "executable-record-attribution"
+      ],
+      "doctrine_ids": []
     }
   ]
 }

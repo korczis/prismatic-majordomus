@@ -177,6 +177,15 @@
       "note": "ADR 0164. The session is the identity the caller supplies (the provider session a hook names, MAJORDOMUS_PROVIDER_SESSION, or the provider's declared session variable), so it is supplied, never verified. A record proves which session Majordomus was told wrote it, not who the worker was; a process that sets another session's variable is attributed to that session. With several episodes open and no supplied identity, the record names no session rather than a guess. With no episode open at all, workers cannot be told apart and the active task is the caller's."
     },
     {
+      "id": "claim:executable-record-attribution",
+      "kind": "claim",
+      "label": "A record the executable writes (a plan transition, a continuity publish, a reasoning record), through the command line or MCP, names the caller's own episode and never the episode the checkout opened last",
+      "status": "guaranteed",
+      "route": "/guarantees/executable-record-attribution/",
+      "external": false,
+      "note": "I4291. The executable resolves the caller as the shell does (an explicit key from the MCP connection's episode, MJ_SESSION_KEY, the provider's session variable, or the one open episode); a key that names no open episode names none."
+    },
+    {
       "id": "claim:decision-attribution",
       "kind": "claim",
       "label": "A decision record without a task, a head and a reason is reported, and does not block",
@@ -2696,6 +2705,13 @@
       "external": false
     },
     {
+      "id": "impl:apps/majordomus-cli/src/session/attribution.rs",
+      "kind": "implementation",
+      "label": "apps/majordomus-cli/src/session/attribution.rs",
+      "route": null,
+      "external": false
+    },
+    {
       "id": "impl:apps/majordomus-cli/src/shared.rs",
       "kind": "implementation",
       "label": "apps/majordomus-cli/src/shared.rs",
@@ -4741,6 +4757,11 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:executable-record-attribution",
+      "target": "source:docs/CLI.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:decision-attribution",
       "target": "source:docs/DOCTRINE.md",
       "kind": "specified_by"
@@ -6001,6 +6022,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:executable-record-attribution",
+      "target": "impl:apps/majordomus-cli/src/session/attribution.rs",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:decision-attribution",
       "target": "impl:lib/check.sh",
       "kind": "implemented_by"
@@ -7197,6 +7223,11 @@
     },
     {
       "source": "claim:record-attribution",
+      "target": "test:test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:executable-record-attribution",
       "target": "test:test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
       "kind": "proved_by"
     },

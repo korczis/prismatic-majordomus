@@ -77,6 +77,16 @@ responsibilities:
     schema_anchor: .ai/local/state/handovers/<file>.md
     order: 6
 
+  - id: attribution
+    title: Attribution
+    readme_key: Attribution
+    command: session
+    files: [.ai/local/state/sessions-open]
+    implementation: apps/majordomus-cli/src/session/attribution.rs
+    cli_anchor: majordomus session
+    schema_anchor: .ai/local/state/sessions-open/<provider session>.yaml
+    order: 13
+
   - id: finish
     title: Finish
     readme_key: Finish
