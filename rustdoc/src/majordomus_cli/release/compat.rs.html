@@ -2572,5 +2572,262 @@
 <a href=#2572 id=2572 data-nosnippet>2572</a>        <span class="macro">assert_eq!</span>(last.version, <span class="string">"1.0.0-alpha.10"</span>);
 <a href=#2573 id=2573 data-nosnippet>2573</a>        <span class="macro">assert!</span>(last.recorded);
 <a href=#2574 id=2574 data-nosnippet>2574</a>    }
-<a href=#2575 id=2575 data-nosnippet>2575</a>}
+<a href=#2575 id=2575 data-nosnippet>2575</a>
+<a href=#2576 id=2576 data-nosnippet>2576</a>    <span class="comment">// ------------------------------------------------------------------------- properties
+<a href=#2577 id=2577 data-nosnippet>2577</a>
+<a href=#2578 id=2578 data-nosnippet>2578</a>    </span><span class="doccomment">/// The analyzer's invariants, over generated registries rather than chosen examples
+<a href=#2579 id=2579 data-nosnippet>2579</a>    /// (I3121).
+<a href=#2580 id=2580 data-nosnippet>2580</a>    ///
+<a href=#2581 id=2581 data-nosnippet>2581</a>    /// The cases above name the rows of the compatibility matrix; these hold the laws every
+<a href=#2582 id=2582 data-nosnippet>2582</a>    /// row relies on, at proptest's default case count: a surface diffed with itself is empty,
+<a href=#2583 id=2583 data-nosnippet>2583</a>    /// the registry's order is not the contract, anything new is at least a minor, anything
+<a href=#2584 id=2584 data-nosnippet>2584</a>    /// gone is a major from 1.0.0, and normalising a schema twice is normalising it once.
+<a href=#2585 id=2585 data-nosnippet>2585</a>    </span><span class="kw">mod </span>properties {
+<a href=#2586 id=2586 data-nosnippet>2586</a>        <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#2587 id=2587 data-nosnippet>2587</a>        <span class="kw">use </span>proptest::prelude::<span class="kw-2">*</span>;
+<a href=#2588 id=2588 data-nosnippet>2588</a>        <span class="kw">use </span>serde_json::json;
+<a href=#2589 id=2589 data-nosnippet>2589</a>
+<a href=#2590 id=2590 data-nosnippet>2590</a>        <span class="doccomment">/// A key a schema object may carry: the prose keys normalisation drops, the
+<a href=#2591 id=2591 data-nosnippet>2591</a>        /// constraint keys it must keep, and arbitrary names.
+<a href=#2592 id=2592 data-nosnippet>2592</a>        </span><span class="kw">fn </span>schema_key() -&gt; <span class="kw">impl </span>Strategy&lt;Value = String&gt; {
+<a href=#2593 id=2593 data-nosnippet>2593</a>            <span class="macro">prop_oneof!</span>[
+<a href=#2594 id=2594 data-nosnippet>2594</a>                prop::sample::select(<span class="macro">vec!</span>[
+<a href=#2595 id=2595 data-nosnippet>2595</a>                    <span class="string">"description"</span>,
+<a href=#2596 id=2596 data-nosnippet>2596</a>                    <span class="string">"title"</span>,
+<a href=#2597 id=2597 data-nosnippet>2597</a>                    <span class="string">"$comment"</span>,
+<a href=#2598 id=2598 data-nosnippet>2598</a>                    <span class="string">"examples"</span>,
+<a href=#2599 id=2599 data-nosnippet>2599</a>                    <span class="string">"example"</span>,
+<a href=#2600 id=2600 data-nosnippet>2600</a>                    <span class="string">"type"</span>,
+<a href=#2601 id=2601 data-nosnippet>2601</a>                    <span class="string">"properties"</span>,
+<a href=#2602 id=2602 data-nosnippet>2602</a>                    <span class="string">"required"</span>,
+<a href=#2603 id=2603 data-nosnippet>2603</a>                    <span class="string">"enum"</span>,
+<a href=#2604 id=2604 data-nosnippet>2604</a>                    <span class="string">"items"</span>,
+<a href=#2605 id=2605 data-nosnippet>2605</a>                    <span class="string">"oneOf"</span>,
+<a href=#2606 id=2606 data-nosnippet>2606</a>                    <span class="string">"additionalProperties"</span>,
+<a href=#2607 id=2607 data-nosnippet>2607</a>                ])
+<a href=#2608 id=2608 data-nosnippet>2608</a>                .prop_map(str::to_string),
+<a href=#2609 id=2609 data-nosnippet>2609</a>                <span class="string">"[a-z]{1,6}"</span>,
+<a href=#2610 id=2610 data-nosnippet>2610</a>            ]
+<a href=#2611 id=2611 data-nosnippet>2611</a>        }
+<a href=#2612 id=2612 data-nosnippet>2612</a>
+<a href=#2613 id=2613 data-nosnippet>2613</a>        <span class="doccomment">/// Any JSON value, nested a few levels, standing in for a schema.
+<a href=#2614 id=2614 data-nosnippet>2614</a>        </span><span class="kw">fn </span>json_value() -&gt; <span class="kw">impl </span>Strategy&lt;Value = Value&gt; {
+<a href=#2615 id=2615 data-nosnippet>2615</a>            <span class="kw">let </span>leaf = <span class="macro">prop_oneof!</span>[
+<a href=#2616 id=2616 data-nosnippet>2616</a>                Just(Value::Null),
+<a href=#2617 id=2617 data-nosnippet>2617</a>                any::&lt;bool&gt;().prop_map(Value::from),
+<a href=#2618 id=2618 data-nosnippet>2618</a>                any::&lt;i64&gt;().prop_map(Value::from),
+<a href=#2619 id=2619 data-nosnippet>2619</a>                <span class="string">"[a-z ]{0,8}"</span>.prop_map(Value::from),
+<a href=#2620 id=2620 data-nosnippet>2620</a>            ];
+<a href=#2621 id=2621 data-nosnippet>2621</a>            leaf.prop_recursive(<span class="number">4</span>, <span class="number">48</span>, <span class="number">5</span>, |inner| {
+<a href=#2622 id=2622 data-nosnippet>2622</a>                <span class="macro">prop_oneof!</span>[
+<a href=#2623 id=2623 data-nosnippet>2623</a>                    prop::collection::vec(inner.clone(), <span class="number">0</span>..<span class="number">4</span>).prop_map(Value::Array),
+<a href=#2624 id=2624 data-nosnippet>2624</a>                    prop::collection::vec((schema_key(), inner), <span class="number">0</span>..<span class="number">5</span>)
+<a href=#2625 id=2625 data-nosnippet>2625</a>                        .prop_map(|pairs| Value::Object(pairs.into_iter().collect())),
+<a href=#2626 id=2626 data-nosnippet>2626</a>                ]
+<a href=#2627 id=2627 data-nosnippet>2627</a>            })
+<a href=#2628 id=2628 data-nosnippet>2628</a>        }
+<a href=#2629 id=2629 data-nosnippet>2629</a>
+<a href=#2630 id=2630 data-nosnippet>2630</a>        <span class="doccomment">/// One public capability in the registry's own shape, with every binding and both
+<a href=#2631 id=2631 data-nosnippet>2631</a>        /// contracts optional.
+<a href=#2632 id=2632 data-nosnippet>2632</a>        </span><span class="kw">fn </span>capability(id: String) -&gt; <span class="kw">impl </span>Strategy&lt;Value = Value&gt; {
+<a href=#2633 id=2633 data-nosnippet>2633</a>            (
+<a href=#2634 id=2634 data-nosnippet>2634</a>                prop::sample::select(<span class="macro">vec!</span>[<span class="string">"query"</span>, <span class="string">"command"</span>]),
+<a href=#2635 id=2635 data-nosnippet>2635</a>                proptest::option::of(<span class="string">"[a-z_]{1,8}"</span>),
+<a href=#2636 id=2636 data-nosnippet>2636</a>                proptest::option::of(<span class="string">"majordomus://[a-z]{1,6}"</span>),
+<a href=#2637 id=2637 data-nosnippet>2637</a>                proptest::option::of(prop::collection::vec(<span class="string">"[a-z]{1,6}"</span>, <span class="number">1</span>..<span class="number">3</span>)),
+<a href=#2638 id=2638 data-nosnippet>2638</a>                proptest::option::of((
+<a href=#2639 id=2639 data-nosnippet>2639</a>                    prop::sample::select(<span class="macro">vec!</span>[<span class="string">"GET"</span>, <span class="string">"POST"</span>]),
+<a href=#2640 id=2640 data-nosnippet>2640</a>                    <span class="string">"/api/v1/[a-z]{1,8}"</span>,
+<a href=#2641 id=2641 data-nosnippet>2641</a>                )),
+<a href=#2642 id=2642 data-nosnippet>2642</a>                proptest::option::of(json_value()),
+<a href=#2643 id=2643 data-nosnippet>2643</a>                proptest::option::of(json_value()),
+<a href=#2644 id=2644 data-nosnippet>2644</a>            )
+<a href=#2645 id=2645 data-nosnippet>2645</a>                .prop_map(<span class="kw">move </span>|(kind, tool, uri, cli, http, input, output)| {
+<a href=#2646 id=2646 data-nosnippet>2646</a>                    <span class="kw">let </span><span class="kw-2">mut </span>mcp = serde_json::Map::new();
+<a href=#2647 id=2647 data-nosnippet>2647</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(tool) = tool {
+<a href=#2648 id=2648 data-nosnippet>2648</a>                        mcp.insert(<span class="string">"tool"</span>.into(), <span class="macro">json!</span>(tool));
+<a href=#2649 id=2649 data-nosnippet>2649</a>                    }
+<a href=#2650 id=2650 data-nosnippet>2650</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(uri) = uri {
+<a href=#2651 id=2651 data-nosnippet>2651</a>                        mcp.insert(<span class="string">"resource"</span>.into(), <span class="macro">json!</span>({<span class="string">"uri"</span>: uri}));
+<a href=#2652 id=2652 data-nosnippet>2652</a>                    }
+<a href=#2653 id=2653 data-nosnippet>2653</a>                    <span class="kw">let </span><span class="kw-2">mut </span>exposure = serde_json::Map::new();
+<a href=#2654 id=2654 data-nosnippet>2654</a>                    exposure.insert(<span class="string">"mcp"</span>.into(), Value::Object(mcp));
+<a href=#2655 id=2655 data-nosnippet>2655</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(path) = cli {
+<a href=#2656 id=2656 data-nosnippet>2656</a>                        exposure.insert(<span class="string">"cli"</span>.into(), <span class="macro">json!</span>({<span class="string">"path"</span>: path}));
+<a href=#2657 id=2657 data-nosnippet>2657</a>                    }
+<a href=#2658 id=2658 data-nosnippet>2658</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>((method, path)) = http {
+<a href=#2659 id=2659 data-nosnippet>2659</a>                        exposure.insert(<span class="string">"http"</span>.into(), <span class="macro">json!</span>({<span class="string">"method"</span>: method, <span class="string">"path"</span>: path}));
+<a href=#2660 id=2660 data-nosnippet>2660</a>                    }
+<a href=#2661 id=2661 data-nosnippet>2661</a>                    <span class="kw">let </span><span class="kw-2">mut </span>c = <span class="macro">json!</span>({
+<a href=#2662 id=2662 data-nosnippet>2662</a>                        <span class="string">"id"</span>: id,
+<a href=#2663 id=2663 data-nosnippet>2663</a>                        <span class="string">"kind"</span>: kind,
+<a href=#2664 id=2664 data-nosnippet>2664</a>                        <span class="string">"visibility"</span>: <span class="string">"public"</span>,
+<a href=#2665 id=2665 data-nosnippet>2665</a>                        <span class="string">"exposure"</span>: exposure,
+<a href=#2666 id=2666 data-nosnippet>2666</a>                    });
+<a href=#2667 id=2667 data-nosnippet>2667</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(schema) = input {
+<a href=#2668 id=2668 data-nosnippet>2668</a>                        c[<span class="string">"input"</span>] = <span class="macro">json!</span>({<span class="string">"schema"</span>: schema});
+<a href=#2669 id=2669 data-nosnippet>2669</a>                    }
+<a href=#2670 id=2670 data-nosnippet>2670</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(schema) = output {
+<a href=#2671 id=2671 data-nosnippet>2671</a>                        c[<span class="string">"output"</span>] = <span class="macro">json!</span>({<span class="string">"schema"</span>: schema});
+<a href=#2672 id=2672 data-nosnippet>2672</a>                    }
+<a href=#2673 id=2673 data-nosnippet>2673</a>                    c
+<a href=#2674 id=2674 data-nosnippet>2674</a>                })
+<a href=#2675 id=2675 data-nosnippet>2675</a>        }
+<a href=#2676 id=2676 data-nosnippet>2676</a>
+<a href=#2677 id=2677 data-nosnippet>2677</a>        <span class="doccomment">/// A registry's capability list: distinct ids, in id order.
+<a href=#2678 id=2678 data-nosnippet>2678</a>        </span><span class="kw">fn </span>registry(sizes: std::ops::Range&lt;usize&gt;) -&gt; <span class="kw">impl </span>Strategy&lt;Value = Vec&lt;Value&gt;&gt; {
+<a href=#2679 id=2679 data-nosnippet>2679</a>            prop::collection::btree_set(<span class="string">"[a-c]\\.[a-z]{1,5}"</span>, sizes)
+<a href=#2680 id=2680 data-nosnippet>2680</a>                .prop_flat_map(|ids| ids.into_iter().map(capability).collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;())
+<a href=#2681 id=2681 data-nosnippet>2681</a>        }
+<a href=#2682 id=2682 data-nosnippet>2682</a>
+<a href=#2683 id=2683 data-nosnippet>2683</a>        <span class="doccomment">/// The same value with every object's keys in reverse order, at every depth: a
+<a href=#2684 id=2684 data-nosnippet>2684</a>        /// generator that emits them differently.
+<a href=#2685 id=2685 data-nosnippet>2685</a>        </span><span class="kw">fn </span>reverse_keys(v: <span class="kw-2">&amp;</span>Value) -&gt; Value {
+<a href=#2686 id=2686 data-nosnippet>2686</a>            <span class="kw">match </span>v {
+<a href=#2687 id=2687 data-nosnippet>2687</a>                Value::Object(map) =&gt; Value::Object(
+<a href=#2688 id=2688 data-nosnippet>2688</a>                    map.iter()
+<a href=#2689 id=2689 data-nosnippet>2689</a>                        .rev()
+<a href=#2690 id=2690 data-nosnippet>2690</a>                        .map(|(k, v)| (k.clone(), reverse_keys(v)))
+<a href=#2691 id=2691 data-nosnippet>2691</a>                        .collect(),
+<a href=#2692 id=2692 data-nosnippet>2692</a>                ),
+<a href=#2693 id=2693 data-nosnippet>2693</a>                Value::Array(items) =&gt; Value::Array(items.iter().map(reverse_keys).collect()),
+<a href=#2694 id=2694 data-nosnippet>2694</a>                other =&gt; other.clone(),
+<a href=#2695 id=2695 data-nosnippet>2695</a>            }
+<a href=#2696 id=2696 data-nosnippet>2696</a>        }
+<a href=#2697 id=2697 data-nosnippet>2697</a>
+<a href=#2698 id=2698 data-nosnippet>2698</a>        <span class="doccomment">/// The impact a list of changes amounts to.
+<a href=#2699 id=2699 data-nosnippet>2699</a>        </span><span class="kw">fn </span>worst(found: <span class="kw-2">&amp;</span>[SurfaceChange]) -&gt; Impact {
+<a href=#2700 id=2700 data-nosnippet>2700</a>            found.iter().map(|c| c.impact).max().unwrap_or(Impact::None)
+<a href=#2701 id=2701 data-nosnippet>2701</a>        }
+<a href=#2702 id=2702 data-nosnippet>2702</a>
+<a href=#2703 id=2703 data-nosnippet>2703</a>        <span class="doccomment">/// Whether a prose key survives anywhere in a value.
+<a href=#2704 id=2704 data-nosnippet>2704</a>        </span><span class="kw">fn </span>carries_prose(v: <span class="kw-2">&amp;</span>Value) -&gt; bool {
+<a href=#2705 id=2705 data-nosnippet>2705</a>            <span class="kw">const </span>PROSE: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str] = <span class="kw-2">&amp;</span>[<span class="string">"description"</span>, <span class="string">"title"</span>, <span class="string">"$comment"</span>, <span class="string">"examples"</span>, <span class="string">"example"</span>];
+<a href=#2706 id=2706 data-nosnippet>2706</a>            <span class="kw">match </span>v {
+<a href=#2707 id=2707 data-nosnippet>2707</a>                Value::Object(map) =&gt; map
+<a href=#2708 id=2708 data-nosnippet>2708</a>                    .iter()
+<a href=#2709 id=2709 data-nosnippet>2709</a>                    .any(|(k, v)| PROSE.contains(<span class="kw-2">&amp;</span>k.as_str()) || carries_prose(v)),
+<a href=#2710 id=2710 data-nosnippet>2710</a>                Value::Array(items) =&gt; items.iter().any(carries_prose),
+<a href=#2711 id=2711 data-nosnippet>2711</a>                <span class="kw">_ </span>=&gt; <span class="bool-val">false</span>,
+<a href=#2712 id=2712 data-nosnippet>2712</a>            }
+<a href=#2713 id=2713 data-nosnippet>2713</a>        }
+<a href=#2714 id=2714 data-nosnippet>2714</a>
+<a href=#2715 id=2715 data-nosnippet>2715</a>        <span class="macro">proptest!</span> {
+<a href=#2716 id=2716 data-nosnippet>2716</a>            <span class="doccomment">/// A surface diffed with itself names no change, whatever it carries.
+<a href=#2717 id=2717 data-nosnippet>2717</a>            </span><span class="attr">#[test]
+<a href=#2718 id=2718 data-nosnippet>2718</a>            </span><span class="kw">fn </span>a_surface_diffed_with_itself_is_empty(caps <span class="kw">in </span>registry(<span class="number">0</span>..<span class="number">6</span>)) {
+<a href=#2719 id=2719 data-nosnippet>2719</a>                <span class="kw">let </span>s = surface(Value::Array(caps));
+<a href=#2720 id=2720 data-nosnippet>2720</a>                <span class="kw">let </span>found = diff(<span class="kw-2">&amp;</span>s, <span class="kw-2">&amp;</span>s);
+<a href=#2721 id=2721 data-nosnippet>2721</a>                <span class="macro">prop_assert!</span>(found.is_empty(), <span class="string">"{found:?}"</span>);
+<a href=#2722 id=2722 data-nosnippet>2722</a>            }
+<a href=#2723 id=2723 data-nosnippet>2723</a>
+<a href=#2724 id=2724 data-nosnippet>2724</a>            <span class="doccomment">/// The registry's enumeration order, and a schema's key order, are not the
+<a href=#2725 id=2725 data-nosnippet>2725</a>            /// contract: the same capabilities in another order are no change.
+<a href=#2726 id=2726 data-nosnippet>2726</a>            </span><span class="attr">#[test]
+<a href=#2727 id=2727 data-nosnippet>2727</a>            </span><span class="kw">fn </span>reordering_a_surface_is_no_change(
+<a href=#2728 id=2728 data-nosnippet>2728</a>                (caps, shuffled) <span class="kw">in </span>registry(<span class="number">0</span>..<span class="number">6</span>)
+<a href=#2729 id=2729 data-nosnippet>2729</a>                    .prop_flat_map(|caps| (Just(caps.clone()), Just(caps).prop_shuffle()))
+<a href=#2730 id=2730 data-nosnippet>2730</a>            ) {
+<a href=#2731 id=2731 data-nosnippet>2731</a>                <span class="kw">let </span>reordered: Vec&lt;Value&gt; = shuffled.iter().map(reverse_keys).collect();
+<a href=#2732 id=2732 data-nosnippet>2732</a>                <span class="kw">let </span>found = changes(Value::Array(caps), Value::Array(reordered));
+<a href=#2733 id=2733 data-nosnippet>2733</a>                <span class="macro">prop_assert!</span>(found.is_empty(), <span class="string">"{found:?}"</span>);
+<a href=#2734 id=2734 data-nosnippet>2734</a>            }
+<a href=#2735 id=2735 data-nosnippet>2735</a>
+<a href=#2736 id=2736 data-nosnippet>2736</a>            <span class="doccomment">/// A capability that was not there before, or a binding a capability did not
+<a href=#2737 id=2737 data-nosnippet>2737</a>            /// have, breaks nobody and still moves the contract: at least a minor, under
+<a href=#2738 id=2738 data-nosnippet>2738</a>            /// either policy.
+<a href=#2739 id=2739 data-nosnippet>2739</a>            </span><span class="attr">#[test]
+<a href=#2740 id=2740 data-nosnippet>2740</a>            </span><span class="kw">fn </span>adding_a_distinct_atom_is_at_least_minor(
+<a href=#2741 id=2741 data-nosnippet>2741</a>                caps <span class="kw">in </span>registry(<span class="number">0</span>..<span class="number">6</span>),
+<a href=#2742 id=2742 data-nosnippet>2742</a>                extra <span class="kw">in </span><span class="string">"new\\.[a-z]{1,5}"</span>.prop_flat_map(capability),
+<a href=#2743 id=2743 data-nosnippet>2743</a>                at <span class="kw">in </span>any::&lt;prop::sample::Index&gt;(),
+<a href=#2744 id=2744 data-nosnippet>2744</a>                tool <span class="kw">in </span><span class="string">"fresh_[a-z]{1,6}"</span>,
+<a href=#2745 id=2745 data-nosnippet>2745</a>            ) {
+<a href=#2746 id=2746 data-nosnippet>2746</a>                <span class="kw">let </span>id = extra[<span class="string">"id"</span>].as_str().expect(<span class="string">"an id"</span>).to_string();
+<a href=#2747 id=2747 data-nosnippet>2747</a>                <span class="kw">let </span><span class="kw-2">mut </span>grown = caps.clone();
+<a href=#2748 id=2748 data-nosnippet>2748</a>                grown.insert(at.index(caps.len() + <span class="number">1</span>), extra);
+<a href=#2749 id=2749 data-nosnippet>2749</a>                <span class="kw">let </span>found = changes(Value::Array(caps.clone()), Value::Array(grown));
+<a href=#2750 id=2750 data-nosnippet>2750</a>                <span class="macro">prop_assert!</span>(worst(<span class="kw-2">&amp;</span>found) &gt;= Impact::Minor, <span class="string">"{found:?}"</span>);
+<a href=#2751 id=2751 data-nosnippet>2751</a>                <span class="macro">prop_assert!</span>(
+<a href=#2752 id=2752 data-nosnippet>2752</a>                    found.iter().any(|c| c.direction == Direction::Added &amp;&amp; c.id == id),
+<a href=#2753 id=2753 data-nosnippet>2753</a>                    <span class="string">"the new capability is named: {found:?}"
+<a href=#2754 id=2754 data-nosnippet>2754</a>                </span>);
+<a href=#2755 id=2755 data-nosnippet>2755</a>                <span class="kw">for </span>base <span class="kw">in </span>[<span class="string">"0.5.0"</span>, <span class="string">"1.2.0"</span>] {
+<a href=#2756 id=2756 data-nosnippet>2756</a>                    <span class="kw">let </span>policy = Policy::for_version(Version::parse(base).expect(<span class="string">"a version"</span>));
+<a href=#2757 id=2757 data-nosnippet>2757</a>                    <span class="macro">prop_assert!</span>(policy.required_of(worst(<span class="kw-2">&amp;</span>found)) &gt;= Impact::Minor);
+<a href=#2758 id=2758 data-nosnippet>2758</a>                }
+<a href=#2759 id=2759 data-nosnippet>2759</a>
+<a href=#2760 id=2760 data-nosnippet>2760</a>                <span class="comment">// A binding added to a capability that already existed: the same law.
+<a href=#2761 id=2761 data-nosnippet>2761</a>                </span><span class="kw">let </span>untooled = caps.iter().position(|c| c[<span class="string">"exposure"</span>][<span class="string">"mcp"</span>].get(<span class="string">"tool"</span>).is_none());
+<a href=#2762 id=2762 data-nosnippet>2762</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(i) = untooled {
+<a href=#2763 id=2763 data-nosnippet>2763</a>                    <span class="kw">let </span><span class="kw-2">mut </span>bound = caps.clone();
+<a href=#2764 id=2764 data-nosnippet>2764</a>                    bound[i][<span class="string">"exposure"</span>][<span class="string">"mcp"</span>][<span class="string">"tool"</span>] = <span class="macro">json!</span>(tool);
+<a href=#2765 id=2765 data-nosnippet>2765</a>                    <span class="kw">let </span>found = changes(Value::Array(caps), Value::Array(bound));
+<a href=#2766 id=2766 data-nosnippet>2766</a>                    <span class="macro">prop_assert!</span>(worst(<span class="kw-2">&amp;</span>found) &gt;= Impact::Minor, <span class="string">"{found:?}"</span>);
+<a href=#2767 id=2767 data-nosnippet>2767</a>                    <span class="macro">prop_assert!</span>(
+<a href=#2768 id=2768 data-nosnippet>2768</a>                        found.iter().any(|c| c.direction == Direction::Added
+<a href=#2769 id=2769 data-nosnippet>2769</a>                            &amp;&amp; c.surface == SurfaceKind::McpTool
+<a href=#2770 id=2770 data-nosnippet>2770</a>                            &amp;&amp; c.id == tool),
+<a href=#2771 id=2771 data-nosnippet>2771</a>                        <span class="string">"{found:?}"
+<a href=#2772 id=2772 data-nosnippet>2772</a>                    </span>);
+<a href=#2773 id=2773 data-nosnippet>2773</a>                }
+<a href=#2774 id=2774 data-nosnippet>2774</a>            }
+<a href=#2775 id=2775 data-nosnippet>2775</a>
+<a href=#2776 id=2776 data-nosnippet>2776</a>            <span class="doccomment">/// A capability, or a binding of one, that is gone breaks whoever held it: from
+<a href=#2777 id=2777 data-nosnippet>2777</a>            /// 1.0.0 that is a major, and nothing less is allowed to ship it.
+<a href=#2778 id=2778 data-nosnippet>2778</a>            </span><span class="attr">#[test]
+<a href=#2779 id=2779 data-nosnippet>2779</a>            </span><span class="kw">fn </span>removing_an_atom_is_at_least_major_from_1_0(
+<a href=#2780 id=2780 data-nosnippet>2780</a>                caps <span class="kw">in </span>registry(<span class="number">1</span>..<span class="number">6</span>),
+<a href=#2781 id=2781 data-nosnippet>2781</a>                at <span class="kw">in </span>any::&lt;prop::sample::Index&gt;(),
+<a href=#2782 id=2782 data-nosnippet>2782</a>                (major, minor, patch) <span class="kw">in </span>(<span class="number">1u64</span>..<span class="number">20</span>, <span class="number">0u64</span>..<span class="number">50</span>, <span class="number">0u64</span>..<span class="number">50</span>),
+<a href=#2783 id=2783 data-nosnippet>2783</a>            ) {
+<a href=#2784 id=2784 data-nosnippet>2784</a>                <span class="kw">let </span>policy = Policy::for_version(
+<a href=#2785 id=2785 data-nosnippet>2785</a>                    Version::parse(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{major}.{minor}.{patch}"</span>)).expect(<span class="string">"a version"</span>),
+<a href=#2786 id=2786 data-nosnippet>2786</a>                );
+<a href=#2787 id=2787 data-nosnippet>2787</a>                <span class="macro">prop_assert_eq!</span>(policy.mode, Mode::Semver);
+<a href=#2788 id=2788 data-nosnippet>2788</a>
+<a href=#2789 id=2789 data-nosnippet>2789</a>                <span class="kw">let </span>i = at.index(caps.len());
+<a href=#2790 id=2790 data-nosnippet>2790</a>                <span class="kw">let </span>id = caps[i][<span class="string">"id"</span>].as_str().expect(<span class="string">"an id"</span>).to_string();
+<a href=#2791 id=2791 data-nosnippet>2791</a>                <span class="kw">let </span><span class="kw-2">mut </span>shrunk = caps.clone();
+<a href=#2792 id=2792 data-nosnippet>2792</a>                shrunk.remove(i);
+<a href=#2793 id=2793 data-nosnippet>2793</a>                <span class="kw">let </span>found = changes(Value::Array(caps.clone()), Value::Array(shrunk));
+<a href=#2794 id=2794 data-nosnippet>2794</a>                <span class="macro">prop_assert!</span>(worst(<span class="kw-2">&amp;</span>found) &gt;= Impact::Major, <span class="string">"{found:?}"</span>);
+<a href=#2795 id=2795 data-nosnippet>2795</a>                <span class="macro">prop_assert_eq!</span>(policy.required_of(worst(<span class="kw-2">&amp;</span>found)), Impact::Major);
+<a href=#2796 id=2796 data-nosnippet>2796</a>                <span class="macro">prop_assert!</span>(
+<a href=#2797 id=2797 data-nosnippet>2797</a>                    found.iter().any(|c| c.direction == Direction::Removed &amp;&amp; c.id == id),
+<a href=#2798 id=2798 data-nosnippet>2798</a>                    <span class="string">"the removed capability is named: {found:?}"
+<a href=#2799 id=2799 data-nosnippet>2799</a>                </span>);
+<a href=#2800 id=2800 data-nosnippet>2800</a>
+<a href=#2801 id=2801 data-nosnippet>2801</a>                <span class="comment">// A binding taken from a capability that survives: the same law.
+<a href=#2802 id=2802 data-nosnippet>2802</a>                </span><span class="kw">if let </span><span class="prelude-val">Some</span>(tool) = caps[i][<span class="string">"exposure"</span>][<span class="string">"mcp"</span>].get(<span class="string">"tool"</span>).cloned() {
+<a href=#2803 id=2803 data-nosnippet>2803</a>                    <span class="kw">let </span><span class="kw-2">mut </span>unbound = caps.clone();
+<a href=#2804 id=2804 data-nosnippet>2804</a>                    unbound[i][<span class="string">"exposure"</span>][<span class="string">"mcp"</span>]
+<a href=#2805 id=2805 data-nosnippet>2805</a>                        .as_object_mut()
+<a href=#2806 id=2806 data-nosnippet>2806</a>                        .expect(<span class="string">"the mcp exposure is an object"</span>)
+<a href=#2807 id=2807 data-nosnippet>2807</a>                        .remove(<span class="string">"tool"</span>);
+<a href=#2808 id=2808 data-nosnippet>2808</a>                    <span class="kw">let </span>found = changes(Value::Array(caps), Value::Array(unbound));
+<a href=#2809 id=2809 data-nosnippet>2809</a>                    <span class="macro">prop_assert!</span>(worst(<span class="kw-2">&amp;</span>found) &gt;= Impact::Major, <span class="string">"{found:?}"</span>);
+<a href=#2810 id=2810 data-nosnippet>2810</a>                    <span class="macro">prop_assert_eq!</span>(policy.required_of(worst(<span class="kw-2">&amp;</span>found)), Impact::Major);
+<a href=#2811 id=2811 data-nosnippet>2811</a>                    <span class="macro">prop_assert!</span>(
+<a href=#2812 id=2812 data-nosnippet>2812</a>                        found.iter().any(|c| c.direction == Direction::Removed
+<a href=#2813 id=2813 data-nosnippet>2813</a>                            &amp;&amp; c.surface == SurfaceKind::McpTool
+<a href=#2814 id=2814 data-nosnippet>2814</a>                            &amp;&amp; <span class="prelude-val">Some</span>(c.id.as_str()) == tool.as_str()),
+<a href=#2815 id=2815 data-nosnippet>2815</a>                        <span class="string">"{found:?}"
+<a href=#2816 id=2816 data-nosnippet>2816</a>                    </span>);
+<a href=#2817 id=2817 data-nosnippet>2817</a>                }
+<a href=#2818 id=2818 data-nosnippet>2818</a>            }
+<a href=#2819 id=2819 data-nosnippet>2819</a>
+<a href=#2820 id=2820 data-nosnippet>2820</a>            <span class="doccomment">/// Normalisation is a fixed point: normalising its output changes nothing, and
+<a href=#2821 id=2821 data-nosnippet>2821</a>            /// no prose key survives it at any depth.
+<a href=#2822 id=2822 data-nosnippet>2822</a>            </span><span class="attr">#[test]
+<a href=#2823 id=2823 data-nosnippet>2823</a>            </span><span class="kw">fn </span>normalisation_is_idempotent(v <span class="kw">in </span>json_value()) {
+<a href=#2824 id=2824 data-nosnippet>2824</a>                <span class="kw">let </span>once = normalise(<span class="kw-2">&amp;</span>v);
+<a href=#2825 id=2825 data-nosnippet>2825</a>                <span class="macro">prop_assert_eq!</span>(<span class="kw-2">&amp;</span>normalise(<span class="kw-2">&amp;</span>once), <span class="kw-2">&amp;</span>once);
+<a href=#2826 id=2826 data-nosnippet>2826</a>                <span class="macro">prop_assert!</span>(!carries_prose(<span class="kw-2">&amp;</span>once), <span class="string">"{once}"</span>);
+<a href=#2827 id=2827 data-nosnippet>2827</a>                <span class="comment">// and the order a generator emitted keys in does not reach the result
+<a href=#2828 id=2828 data-nosnippet>2828</a>                </span><span class="macro">prop_assert_eq!</span>(normalise(<span class="kw-2">&amp;</span>reverse_keys(<span class="kw-2">&amp;</span>v)), once);
+<a href=#2829 id=2829 data-nosnippet>2829</a>            }
+<a href=#2830 id=2830 data-nosnippet>2830</a>        }
+<a href=#2831 id=2831 data-nosnippet>2831</a>    }
+<a href=#2832 id=2832 data-nosnippet>2832</a>}
 </code></pre></div></section></main></body></html>
