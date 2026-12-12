@@ -315,7 +315,7 @@ probe_step="$(awk '/^      - id: public$/ {f=1} f && /^        timeout-minutes: 
 #     uploaded pages-executable, and the deploy skipped publish. Its bound must exceed the
 #     slowest measured run (43:49, so 44 min) by half again, and strictly exceed the sum of its
 #     steps' bounds, for the reason section 11 gives for the deploy job.
-ui_snapshot_bound() { # <workflow> -> the refusal on stdout, exit 1; nothing, exit 0
+ui_snapshot_bound() { # <workflow> -> the refusal on stdout and status 1, or nothing and status 0
   _job="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^    timeout-minutes: / {print $2; exit}' "$1")"
   _steps="$(awk '$0 == "  ui-snapshot:" {f=1; next} /^  [a-z-]+:$/ {f=0} f && /^        timeout-minutes: / {s += $2} END {print s+0}' "$1")"
   [ -n "$_job" ] || { echo "    the ui-snapshot job carries no timeout"; return 1; }
