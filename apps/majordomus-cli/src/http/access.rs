@@ -20,6 +20,31 @@
 //! (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`). This
 //! module is the gate that was missing. The token authorises reading only: a capability
 //! that refuses a remote caller (`admits_remote`) still refuses one that holds the token.
+//!
+//! The token is honoured only where the policy declares `remote_callers.reads: token` with a
+//! reason, and never behind an ingress (ADR 0256). The lifecycle, from the declaration to a
+//! judged request:
+//!
+//! ```
+//! use majordomus_cli::http::access::{Access, RemoteCallers, RemoteReads};
+//! use majordomus_cli::http::Request;
+//! let token = "t".repeat(32);
+//! let declared = RemoteCallers { reads: RemoteReads::Token, reason: Some("the owner's tailnet".into()) };
+//! let access = Access::declared(Some(&token), &declared, false).unwrap();
+//! let from = |address: &str, bearer: Option<&str>| {
+//!     let headers = bearer.map(|t| vec![("Authorization".to_string(), format!("Bearer {t}"))]);
+//!     Request::parse_target("GET", "/api/v1/repository", vec![])
+//!         .with_headers(headers.unwrap_or_default())
+//!         .with_remote(Some(address.parse().unwrap()))
+//! };
+//! // this machine is judged as it arrived; another host must present the token
+//! assert!(access.classify(&from("127.0.0.1", None)).is_none());
+//! assert!(access.authenticated(&from("203.0.113.9", Some(&token))));
+//! assert!(!access.authenticated(&from("203.0.113.9", None)));
+//! assert_eq!(access.refusal().status, 401);
+//! // behind an ingress the same declaration opens nothing
+//! assert!(!Access::declared(Some(&token), &declared, true).unwrap().configured());
+//! ```
 
 use super::router::{Request, Response};
 
@@ -42,6 +67,14 @@ pub const OPEN_CAPABILITIES: &[&str] = &["health.live", "health.ready"];
 
 /// What the policy's `remote_callers.reads` declares a caller on another host may read
 /// (ADR 0256).
+///
+/// ```
+/// use majordomus_cli::http::access::RemoteReads;
+/// assert_eq!(RemoteReads::default(), RemoteReads::None, "nothing unless declared");
+/// let r: RemoteReads = serde_json::from_str(r#""token""#).unwrap();
+/// assert_eq!(r, RemoteReads::Token);
+/// assert!(serde_json::from_str::<RemoteReads>(r#""everything""#).is_err());
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RemoteReads {
@@ -134,6 +167,13 @@ impl Access {
     /// endpoint or serves a deployment object, or because [`BEHIND_PROXY_ENV`] is `1` (a
     /// proxy on this machine that strips the forwarding headers). The variable can only
     /// close the door; opening it is the policy's (ADR 0256).
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::{Access, RemoteCallers};
+    /// // behind an ingress nothing is opened, whatever the environment holds
+    /// let hub = Access::from_declaration(&RemoteCallers::default(), true).unwrap();
+    /// assert!(!hub.configured());
+    /// ```
     pub fn from_declaration(
         declared: &RemoteCallers,
         behind_ingress: bool,
@@ -214,6 +254,14 @@ impl Access {
     /// The policy for `token`: none is no token, and a value shorter than
     /// [`MIN_TOKEN_BYTES`] or holding a character a header cannot carry is an error, so a
     /// typo cannot open a weak door.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// assert!(Access::with_token(Some(&"t".repeat(32))).unwrap().configured());
+    /// assert!(!Access::with_token(None).unwrap().configured());
+    /// assert!(Access::with_token(Some("short")).unwrap_err().contains("5 bytes"));
+    /// assert!(Access::with_token(Some(&"\u{e9}".repeat(32))).is_err(), "not printable ASCII");
+    /// ```
     pub fn with_token(token: Option<&str>) -> Result<Self, String> {
         let token = token.map(str::trim).filter(|t| !t.is_empty());
         match token {
@@ -236,6 +284,15 @@ impl Access {
 
     /// The same policy for a process behind a platform's proxy (a hosted deployment): no
     /// peer is taken for this machine, loopback included.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Request;
+    /// let loopback = Request::parse_target("GET", "/", vec![])
+    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
+    /// assert!(Access::default().classify(&loopback).is_none());
+    /// assert!(Access::default().behind_proxy().classify(&loopback).is_some());
+    /// ```
     pub fn behind_proxy(mut self) -> Self {
         self.loopback_is_local = false;
         self
@@ -275,12 +332,32 @@ impl Access {
         )
     }
 
-    /// Whether a token is configured.
+    /// Whether a token is configured, which is what decides whether a caller on another
+    /// host can be authenticated at all: without one every such caller is a stranger.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// assert!(!Access::default().configured());
+    /// ```
     pub fn configured(&self) -> bool {
         self.token.is_some()
     }
 
-    /// Whether `req` presents the configured token as `Authorization: Bearer <token>`.
+    /// Whether `req` presents the configured token as `Authorization: Bearer <token>`,
+    /// compared in constant time; no token configured authenticates nobody.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Request;
+    /// let token = "t".repeat(32);
+    /// let ask = |value: String| Request::parse_target("GET", "/", vec![])
+    ///     .with_headers(vec![("Authorization".to_string(), value)]);
+    /// let access = Access::with_token(Some(&token)).unwrap();
+    /// assert!(access.authenticated(&ask(format!("bearer {token}"))));
+    /// assert!(!access.authenticated(&ask(format!("Bearer {token}x"))));
+    /// assert!(!access.authenticated(&ask(token.clone())), "no scheme");
+    /// assert!(!Access::default().authenticated(&ask(format!("Bearer {token}"))));
+    /// ```
     pub fn authenticated(&self, req: &Request) -> bool {
         let Some(token) = self.token.as_deref() else {
             return false;

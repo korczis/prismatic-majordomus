@@ -154,7 +154,8 @@ fn strangers_reach(
     address: &str,
     headers: &[(&str, &str)],
 ) -> (Vec<String>, Vec<String>) {
-    let mut open = Vec::new();
+    // a set: one capability may be named by several requests of the inventory
+    let mut open = std::collections::BTreeSet::new();
     let mut leaked = Vec::new();
     for asked in inventory(ctx) {
         let r = router.handle(&from(address, &asked.req, headers));
@@ -173,13 +174,13 @@ fn strangers_reach(
         let capability = HttpMethod::parse(&asked.req.method)
             .and_then(|m| ctx.registry.by_http(m, &asked.req.path));
         match capability {
-            Some(c) => open.push(c.id.as_str().to_string()),
+            Some(c) => {
+                open.insert(c.id.as_str().to_string());
+            }
             None => leaked.push(format!("{} answered {}", asked.what, r.status)),
         }
     }
-    open.sort();
-    open.dedup();
-    (open, leaked)
+    (open.into_iter().collect(), leaked)
 }
 
 /// A router over `ctx` with every surface this process can serve, judged by `access`.
@@ -451,14 +452,15 @@ fn unlisted() -> Executable {
     }
 }
 
-/// `dummy.self_opened`: a capability that opens itself to strangers by declaring a signed
-/// input, without the allowlist changing.
+/// `dummy.self_opened`: a command that opens itself to strangers by declaring a signed input,
+/// without the allowlist changing.
 fn self_opened() -> Executable {
     capability! {
-        id: "dummy.self_opened", title: "Self-opened", description: "Opens itself.",
+        id: "dummy.self_opened", kind: crate::capability::CapabilityKind::Command,
+        title: "Self-opened", description: "Opens itself.",
         input: Empty, output: Value,
         stability: Stability::Experimental,
-        exposure: Exposure { mcp: None, http: crate::capability::builtin::get("/api/v1/dummy/opened"), cli: None },
+        exposure: Exposure { mcp: None, http: crate::capability::builtin::post("/api/v1/dummy/opened"), cli: None },
         tags: [],
         handler: answer,
     }
