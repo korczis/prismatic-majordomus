@@ -10,11 +10,11 @@
 // The viewer's run names the node that runs it, offers no Cancel and no Deliver, and a cancel
 // sent to the viewer's node is refused by name while the run is not touched.
 import { randomBytes, createPrivateKey, createPublicKey } from 'node:crypto';
-import { spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serve } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
 
 export const says = 'a second node followed the run through its own trusted node: its page showed '
   + 'the same events in the same order as the origin\'s, named the node running it, offered no '
@@ -57,23 +57,6 @@ function clone(w, root, keys, seed) {
   const adapter = join(root, '.forge', 'worker.sh');
   copyFileSync(fileURLToPath(new URL('../worker.sh', import.meta.url)), adapter);
   return adapter;
-}
-
-function serve(w, root, env) {
-  const child = spawn(w.mj, ['serve', '--repo', root, '--port', '0'], {
-    cwd: root,
-    env: { ...process.env, ...env },
-    stdio: ['pipe', 'ignore', 'pipe'],
-  });
-  return new Promise((resolve, reject) => {
-    let said = '';
-    child.stderr.on('data', (chunk) => {
-      said += chunk;
-      const at = said.match(/listening on (http:\/\/127\.0\.0\.1:\d+)/);
-      if (at) resolve({ child, base: at[1] });
-    });
-    child.on('exit', (code) => reject(new Error(`the step's server exited ${code}: ${said}`)));
-  });
 }
 
 const json = async (r) => r.json();

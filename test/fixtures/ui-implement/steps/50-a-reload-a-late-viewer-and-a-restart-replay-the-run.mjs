@@ -28,20 +28,34 @@ const block = (page, label) => page.locator(
 
 // a server of this step's own over `root`, and its address once it listens (step 60 serves its
 // own the same way)
+// A step's server listens on loopback whatever the clone's mesh declaration says: a clone that
+// trusts its own node key is enrolled, and an enrolled server binds every interface (ADR 0234)
+// unless MAJORDOMUS_HTTP_HOST opts out. A server that never says where it listens fails the
+// step by name within a minute rather than holding the walk until the job's bound kills it.
 export function serve(w, root, env) {
   const child = spawn(w.mj, ['serve', '--repo', root, '--port', '0'], {
     cwd: root,
-    env: { ...process.env, ...env },
+    env: { ...process.env, MAJORDOMUS_HTTP_HOST: '127.0.0.1', ...env },
     stdio: ['pipe', 'ignore', 'pipe'],
   });
   return new Promise((resolve, reject) => {
     let said = '';
+    const late = setTimeout(() => {
+      child.kill('SIGTERM');
+      reject(new Error(`the step's server said no loopback address in 60 s: ${said.slice(-2000)}`));
+    }, 60000);
     child.stderr.on('data', (chunk) => {
       said += chunk;
       const at = said.match(/listening on (http:\/\/127\.0\.0\.1:\d+)/);
-      if (at) resolve({ child, base: at[1] });
+      if (at) {
+        clearTimeout(late);
+        resolve({ child, base: at[1] });
+      }
     });
-    child.on('exit', (code) => reject(new Error(`the step's server exited ${code}: ${said}`)));
+    child.on('exit', (code) => {
+      clearTimeout(late);
+      reject(new Error(`the step's server exited ${code}: ${said}`));
+    });
   });
 }
 

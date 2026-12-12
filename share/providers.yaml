@@ -192,8 +192,11 @@ providers:
         # what the run's prompt asks of the worker beyond editing: test, then commit. acceptEdits
         # alone refuses every shell command in a headless run, so a worker wrote its change and
         # could neither run it nor commit it (I3121 through the intent IDE, 2026-12-11)
+        # and a repository whose commit hook refuses stale derived data owes its derive before the
+        # commit: scripts/derive here, or the offload where the machine is below its disk floor
+        # (I3309 through the intent IDE, 2026-12-12, stopped with its work uncommitted)
         - "--allowedTools"
-        - "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(cargo build:*),Bash(cargo test:*),Bash(cargo fmt:*),Bash(cargo clippy:*),Bash(bash test/run.sh:*),Bash(bin/majordomus:*)"
+        - "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(cargo build:*),Bash(cargo test:*),Bash(cargo fmt:*),Bash(cargo clippy:*),Bash(bash test/run.sh:*),Bash(bin/majordomus:*),Bash(scripts/derive:*),Bash(majordomus offload derive:*)"
       usage: "stream-json"
       evidence: "https://code.claude.com/docs/en/headless — `claude -p` runs non-interactively; --output-format stream-json (with --verbose) writes one JSON message per line, whose assistant messages carry usage and whose final result message carries usage and total_cost_usd; --permission-mode acceptEdits lets it edit files in its working directory without asking. https://code.claude.com/docs/en/cli-reference — --allowedTools lists the tools that run without asking, a Bash rule by command prefix (`Bash(git commit:*)`). Read 2026-12-11 against the I4881 adapter."
   codex:

@@ -845,7 +845,8 @@ pub fn committed(worktree: &Path) -> Result<(), String> {
             .output()
             .ok()
             .filter(|o| o.status.success())
-            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            // the end only: a porcelain line starts with its status column, often a space
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim_end().to_string())
     };
     let changed = git(&["status", "--porcelain", "--untracked-files=no"])
         .ok_or_else(|| format!("{} is not a git worktree", worktree.display()))?;
@@ -939,6 +940,9 @@ mod tests {
             "Bash(git add:*)",
             "Bash(git commit:*)",
             "Bash(cargo test:*)",
+            // this repository's commit hook refuses stale derived data (I3309)
+            "Bash(scripts/derive:*)",
+            "Bash(majordomus offload derive:*)",
         ] {
             assert!(
                 args.contains(allowed),
