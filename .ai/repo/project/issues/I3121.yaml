@@ -10,6 +10,8 @@ current_state: "compat.rs: 33 #[test]s on master 707a04c (same grep). proptest i
 desired_state: "Five named properties in the lib suite."
 scope:
   - "apps/majordomus-cli/src/release/compat.rs"
+  - "docs/RELEASE.md"
+  - "site/content/docs/release.md"
 non_scope:
   - "Changing the bump policy"
 serves:

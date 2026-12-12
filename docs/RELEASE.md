@@ -74,6 +74,14 @@ out by breaking. The rule is `project.the-version-is-measured@2`; the gate is `v
 selected by the `rust`, `rust-generated` and `distribution` path classes so that it runs
 before a change lands rather than only on a full plan.
 
+**The engine's laws are properties, not examples.** The named cases in `compat.rs` are the rows
+of the compatibility matrix; the laws every row relies on are held by property tests over
+generated surfaces and schemas, at proptest's default case count: a surface diffed with itself
+is empty, the registry's order is not the contract (reordering a surface is no change), anything
+new is at least a minor, anything gone is a major from 1.0.0, and normalising a schema twice is
+normalising it once. A measured version that broke one of them would be a wrong version with
+every example still green (I3121, `cargo test --lib release::compat`).
+
 ### Where a removal is written down
 
 Neither of the two documents that would hold it is authored, so the answer is not "write it

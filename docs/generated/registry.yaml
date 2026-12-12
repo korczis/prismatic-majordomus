@@ -178,7 +178,7 @@ modules:
     description: "Every open pull request classified against the current master — ready, needs refresh, waiting for checks, review or a dependency, draft, needs repair, conflicting, blocked, unsafe (auto-merge armed), redundant (its work is on master already), superseded (by a declared successor that landed, named in superseded_by), possibly redundant, other base or unknown — each with the master and head it was decided against, its reasons, its evidence, its risk and its overlaps, ranked deterministically; and the audit trail of the executor that merges the next provably safe one, one at a time. The relation to master is decided by git with this repository's own merge drivers, because the forge cannot run the derived-file driver. Read from the last recorded forge observation; the one exception is the dry-run proof, which observes the forge itself because the observation is part of what it proves moves nothing."
     stability: experimental
     source: builtin
-    capabilities: 7
+    capabilities: 8
   - id: intent_realization
     title: Intent realization
     description: "Which work realises which intent: every task of this checkout's ledger with the episodes, providers and handovers that carried it, every closed session record and every claim on the peer board, joined through the plan to the intents they serve, each link marked declared, observed, derived or inferred; each intent's unmet criteria with the issues serving them; and the drift between closed work and current evidence. Derived on every read and stored nowhere, so an intent outlives every session and provider that worked on it."
@@ -27988,6 +27988,167 @@ capabilities:
       cancellable: false
       concurrency: unrestricted
     source_path: apps/majordomus-cli/src/capability/builtin/health.rs
+  - id: integration.ci_janitor
+    module: integration
+    kind: query
+    title: Which queued CI runs are dead weight
+    description: "Over one snapshot of the forge's unfinished workflow runs and open pull requests, written by `scripts/ci/release-path janitor` on the release path's schedule with the policy of .ai/repo/ci/release-path.yaml: every pull-request run of a governed workflow (validate, pr-meta) whose commit is no longer its pull request's head is cancelled as superseded; of two runs of one workflow on one commit the one furthest along is kept and the other cancelled as a duplicate; and when the trunk's validate has waited for a runner longer than the policy's minutes, every pull-request validate that holds no runner yields (cancelled, labelled ci:yielded, re-run by `release-path resume` once the trunk is no longer starved). Never acted on: a run whose event is not a pull request's (the trunk, the schedule, a dispatch), the release workflow, a record branch, the caller, and every run of a train top's current head. Each unfinished run of a governed workflow is answered as an act or as kept, with why. A pure decision: it reads the one file and reaches no network; the adapter carries the acts out."
+    input:
+      name: CiJanitorInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          snapshot:
+            type: string
+            description: "The snapshot file (a `crate::integration::janitor::JanitorSnapshot` as JSON), read\nagainst the working directory: what `scripts/ci/release-path janitor` observed."
+        required:
+          - snapshot
+        description: "The input of `integration.ci_janitor`: the snapshot its adapter wrote."
+        title: CiJanitorInput
+    output:
+      name: JanitorDecision
+      schema:
+        type: object
+        properties:
+          observed_at:
+            type: string
+            description: When the forge was read.
+          acts:
+            type: array
+            items:
+              "$ref": "#/$defs/JanitorAct"
+            description: "Every act, by run id."
+          kept:
+            type: array
+            items:
+              "$ref": "#/$defs/JanitorKept"
+            description: "Every unfinished run of a governed workflow left alone, by run id."
+          trunk:
+            anyOf:
+              - "$ref": "#/$defs/TrunkWait"
+              - type: "null"
+            description: "The trunk's validate that has waited longest for a runner, when one waits."
+          trunk_starved:
+            type: boolean
+            description: "Whether the trunk's verdict is starved: while it is, `release-path resume` re-requests\nnothing, or the runs that yielded would take the runners straight back."
+        required:
+          - observed_at
+          - acts
+          - kept
+          - trunk_starved
+        description: "The janitor's answer."
+        title: JanitorDecision
+        "$defs":
+          JanitorAct:
+            type: object
+            properties:
+              run:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: The run.
+              act:
+                "$ref": "#/$defs/JanitorActKind"
+                description: What is done to it.
+              workflow:
+                type: string
+                description: Its workflow file.
+              pr:
+                type:
+                  - integer
+                  - "null"
+                format: uint64
+                minimum: 0
+                description: Its pull request.
+              head_sha:
+                type: string
+                description: The commit it judges.
+              reason:
+                type: string
+                description: "Why, in one sentence a person can follow."
+            required:
+              - run
+              - act
+              - workflow
+              - head_sha
+              - reason
+            description: "One act, with why."
+          JanitorActKind:
+            oneOf:
+              - type: string
+                const: cancel
+                description: "Cancelled: it can decide nothing anybody waits for."
+              - type: string
+                const: yield
+                description: "Cancelled, labelled `ci:yielded` and told why, so `release-path resume` runs it again\nonce the trunk's verdict has its runners."
+            description: What is done to a run.
+          JanitorKept:
+            type: object
+            properties:
+              run:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: The run.
+              reason:
+                type: string
+                description: Why it is not touched.
+            required:
+              - run
+              - reason
+            description: "One unfinished run of a governed workflow left alone, with why."
+          TrunkWait:
+            type: object
+            properties:
+              run:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: The run that has waited longest.
+              waiting_since:
+                type: string
+                description: "Since when, RFC 3339 UTC: its creation while it is queued, its oldest queued job's\ncreation while it runs."
+              waited_minutes:
+                type: integer
+                format: uint64
+                minimum: 0
+                description: "How long, in minutes."
+              starved:
+                type: boolean
+                description: "Whether that is past the policy's `master_wait_minutes`."
+            required:
+              - run
+              - waiting_since
+              - waited_minutes
+              - starved
+            description: "How long the trunk's validate has waited for a runner."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::integration
+    exposure:
+      cli:
+        path:
+          - prs
+          - janitor
+    availability: runtime
+    visibility: developer
+    stability: experimental
+    tags:
+      - integration
+      - ci
+      - runners
+      - queue
+    benchmark:
+      policy: waived
+      reason: external_dependency
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/integration.rs
   - id: integration.cleanup
     module: integration
     kind: query
