@@ -603,7 +603,7 @@ fn remedy_of(
 }
 
 /// The command that fast-forwards an eligible checkout: what an offer names (I4418).
-pub const FAST_FORWARD_COMMAND: &str = "majordomus serve ensure --fast-forward";
+pub(crate) const FAST_FORWARD_COMMAND: &str = "majordomus serve ensure --fast-forward";
 
 /// Why the checkout measured as `d` may not be fast-forwarded to its remote trunk, or
 /// `None` when it may: it holds the trunk branch, is strictly behind the remote-tracking
@@ -611,7 +611,7 @@ pub const FAST_FORWARD_COMMAND: &str = "majordomus serve ensure --fast-forward";
 /// merge, rebase, cherry-pick, revert or bisect in progress, and no `index.lock`. A
 /// fast-forward of such a checkout loses nothing (I4418); anything else is never moved, and
 /// the answer names the first condition that held it.
-pub fn fast_forward_refusal(worktree: &Path, d: &TrunkDistance) -> Option<String> {
+pub(crate) fn fast_forward_refusal(worktree: &Path, d: &TrunkDistance) -> Option<String> {
     let (Some(remote), Some(c)) = (d.remote_trunk.as_deref(), d.checkout) else {
         return Some(format!("no remote trunk: {}", d.message));
     };
@@ -628,17 +628,27 @@ pub fn fast_forward_refusal(worktree: &Path, d: &TrunkDistance) -> Option<String
         ));
     }
     if c.behind == 0 {
-        return Some(format!("not behind {remote}: there is nothing to fast-forward"));
+        return Some(format!(
+            "not behind {remote}: there is nothing to fast-forward"
+        ));
     }
     if let Some(op) = operation_in_progress(worktree) {
         return Some(format!("an operation in progress: {op}"));
     }
     let status = ["status", "--porcelain", "-z", "--untracked-files=no"];
-    let Some(status) = git::try_run(worktree, &status).ok().filter(|o| o.status == Some(0))
+    let Some(status) = git::try_run(worktree, &status)
+        .ok()
+        .filter(|o| o.status == Some(0))
     else {
-        return Some("uncommitted tracked changes could not be ruled out: git status refused".into());
+        return Some(
+            "uncommitted tracked changes could not be ruled out: git status refused".into(),
+        );
     };
-    let changed = status.stdout.split(|b| *b == 0).filter(|e| !e.is_empty()).count();
+    let changed = status
+        .stdout
+        .split(|b| *b == 0)
+        .filter(|e| !e.is_empty())
+        .count();
     (changed > 0)
         .then(|| format!("uncommitted tracked changes: {changed} path(s) staged or modified"))
 }
@@ -647,7 +657,10 @@ pub fn fast_forward_refusal(worktree: &Path, d: &TrunkDistance) -> Option<String
 /// a merge, rebase, cherry-pick, revert or bisect, or another git command holding the index.
 fn operation_in_progress(worktree: &Path) -> Option<&'static str> {
     const MARKS: [(&str, &str); 7] = [
-        ("index.lock", "index.lock exists: another git command holds the index"),
+        (
+            "index.lock",
+            "index.lock exists: another git command holds the index",
+        ),
         ("MERGE_HEAD", "a merge"),
         ("rebase-merge", "a rebase"),
         ("rebase-apply", "a rebase or an am"),
@@ -671,7 +684,7 @@ fn operation_in_progress(worktree: &Path) -> Option<&'static str> {
 /// `git merge --ff-only`, nothing fetched. Answers the old and the new `HEAD`, or git's own
 /// words when it refuses (an untracked file in the way, for one), and then nothing moved.
 /// Ask [`fast_forward_refusal`] first: this runs whatever it is given.
-pub fn fast_forward(
+pub(crate) fn fast_forward(
     worktree: &Path,
     remote_trunk: &str,
 ) -> std::result::Result<(String, String), String> {
@@ -681,14 +694,17 @@ pub fn fast_forward(
     let merge = ["merge", "--ff-only", "--quiet", target.as_str()];
     let out = git::try_run(worktree, &merge).map_err(|e| e.to_string())?;
     if out.status != Some(0) {
-        return Err(format!("git merge --ff-only {target} refused: {}", out.stderr));
+        return Err(format!(
+            "git merge --ff-only {target} refused: {}",
+            out.stderr
+        ));
     }
     Ok((from, head()))
 }
 
 /// What the checkout's policy declares for `checkout.fast_forward`: the declared mode, and
 /// `offer` when nothing is declared or the policy cannot be read.
-pub fn fast_forward_declared_at(root: &Path) -> crate::policy::FastForward {
+pub(crate) fn fast_forward_declared_at(root: &Path) -> crate::policy::FastForward {
     crate::repository::Repository::discover(root)
         .ok()
         .and_then(|r| crate::policy::LoadedPolicy::load(&r).ok())
@@ -698,13 +714,13 @@ pub fn fast_forward_declared_at(root: &Path) -> crate::policy::FastForward {
 
 /// The remedy a reader of the distance is handed: [`FAST_FORWARD_COMMAND`] when the policy
 /// is not `off` and the checkout may be fast-forwarded, the measured remedy otherwise.
-pub fn remedy_offered(
+pub(crate) fn remedy_offered(
     worktree: &Path,
     d: &TrunkDistance,
     mode: crate::policy::FastForward,
 ) -> Option<String> {
-    let eligible = mode != crate::policy::FastForward::Off
-        && fast_forward_refusal(worktree, d).is_none();
+    let eligible =
+        mode != crate::policy::FastForward::Off && fast_forward_refusal(worktree, d).is_none();
     if eligible {
         Some(format!("{FAST_FORWARD_COMMAND} (it loses nothing)"))
     } else {
@@ -714,7 +730,7 @@ pub fn remedy_offered(
 
 /// Old and new `HEAD` of a fast-forward `serve ensure` made.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct FastForwarded {
+pub(crate) struct FastForwarded {
     /// The commit `HEAD` named before.
     pub from: String,
     /// The commit it names now: the remote-tracking trunk as last fetched.
@@ -725,7 +741,7 @@ pub struct FastForwarded {
 /// call did about it (I4418). `eligible`, `held` and `command` are absent under
 /// `checkout.fast_forward: off`, which reports the distance and nothing else.
 #[derive(Debug, Clone, Serialize)]
-pub struct EnsureTrunk {
+pub(crate) struct EnsureTrunk {
     /// The judged standing, after any fast-forward this call made.
     pub standing: TrunkStanding,
     /// The remote-tracking trunk counted against.
@@ -763,11 +779,13 @@ pub struct EnsureTrunk {
 impl EnsureTrunk {
     /// Measure the checkout at `worktree` and, when `mode` is `apply` or `asked` is set
     /// under any mode but `off`, fast-forward it if it is eligible. Nothing is fetched.
-    pub fn ensure(worktree: &Path, mode: crate::policy::FastForward, asked: bool) -> Self {
+    pub(crate) fn ensure(worktree: &Path, mode: crate::policy::FastForward, asked: bool) -> Self {
         use crate::policy::FastForward;
         let before = measure_checkout(worktree);
         let off = mode == FastForward::Off;
-        let held = (!off).then(|| fast_forward_refusal(worktree, &before)).flatten();
+        let held = (!off)
+            .then(|| fast_forward_refusal(worktree, &before))
+            .flatten();
         let held = match (off, asked) {
             (true, true) => Some("checkout.fast_forward is off: nothing is moved".into()),
             _ => held,
@@ -807,7 +825,7 @@ impl EnsureTrunk {
     /// nothing to say: a checkout at its remote trunk that this call did not move. Why a
     /// checkout was held is said only when the call asked for the fast-forward; otherwise
     /// the distance alone is named, as it is under `off`.
-    pub fn phrase(&self) -> Option<String> {
+    pub(crate) fn phrase(&self) -> Option<String> {
         let remote = self.remote_trunk.as_deref().unwrap_or("the remote trunk");
         if let Some(f) = &self.fast_forwarded {
             return Some(format!(
@@ -820,9 +838,14 @@ impl EnsureTrunk {
             Some(b) => format!("trunk {b} commit(s) behind {remote}"),
             None => format!("trunk not behind {remote}"),
         };
-        let remedy = self.remedy.as_deref().unwrap_or("bring the checkout current");
+        let remedy = self
+            .remedy
+            .as_deref()
+            .unwrap_or("bring the checkout current");
         match (&self.command, &self.refused, &self.held) {
-            (Some(c), _, _) => Some(format!("{distance}: `{c}` fast-forwards it, losing nothing")),
+            (Some(c), _, _) => Some(format!(
+                "{distance}: `{c}` fast-forwards it, losing nothing"
+            )),
             (_, Some(why), _) => Some(format!("{distance}, the fast-forward was refused: {why}")),
             (_, _, Some(h)) if self.asked => {
                 Some(format!("{distance}, not fast-forwarded ({h}): {remedy}"))
@@ -1453,21 +1476,32 @@ mod tests {
         let (dir, clone) = remote_and_clone(1);
         let origin = dir.path().join("origin");
         for i in 0..3 {
-            git(&origin, &["commit", "-q", "--allow-empty", "-m", &format!("n{i}")]);
+            git(
+                &origin,
+                &["commit", "-q", "--allow-empty", "-m", &format!("n{i}")],
+            );
         }
         git(&clone, &["fetch", "-q"]);
         let fetched = answer(&clone, &["rev-parse", "origin/master"]).unwrap();
         // the origin moves on after the last fetch: nothing here fetches it
-        git(&origin, &["commit", "-q", "--allow-empty", "-m", "after the fetch"]);
+        git(
+            &origin,
+            &["commit", "-q", "--allow-empty", "-m", "after the fetch"],
+        );
         let d = measure_checkout(&clone);
         assert_eq!(fast_forward_refusal(&clone, &d), None, "{}", d.message);
         let before = git::head_of(&clone).unwrap().unwrap();
         let (from, to) = fast_forward(&clone, "origin/master").unwrap();
-        assert_eq!((from.as_str(), to.as_str()), (before.as_str(), fetched.as_str()));
+        assert_eq!(
+            (from.as_str(), to.as_str()),
+            (before.as_str(), fetched.as_str())
+        );
         let after = measure_checkout(&clone);
         assert_eq!(after.checkout.map(|c| c.behind), Some(0));
         assert!(
-            fast_forward_refusal(&clone, &after).unwrap().starts_with("not behind origin/master"),
+            fast_forward_refusal(&clone, &after)
+                .unwrap()
+                .starts_with("not behind origin/master"),
             "a current checkout has nothing to fast-forward"
         );
     }
@@ -1483,36 +1517,59 @@ mod tests {
             git(&origin, &["add", "tracked"]);
             git(&origin, &["commit", "-q", "-m", "tracked"]);
             git(&clone, &["pull", "-q", "--ff-only"]);
-            git(&origin, &["commit", "-q", "--allow-empty", "-m", "ahead of the clone"]);
+            git(
+                &origin,
+                &["commit", "-q", "--allow-empty", "-m", "ahead of the clone"],
+            );
             git(&clone, &["fetch", "-q"]);
             prepare(&clone);
             let d = measure_checkout(&clone);
             fast_forward_refusal(&clone, &d).expect("not eligible")
         };
         let modified = refusal(&|c| std::fs::write(c.join("tracked"), "two\n").unwrap());
-        assert_eq!(modified, "uncommitted tracked changes: 1 path(s) staged or modified");
+        assert_eq!(
+            modified,
+            "uncommitted tracked changes: 1 path(s) staged or modified"
+        );
         let staged = refusal(&|c| {
             std::fs::write(c.join("new"), "n\n").unwrap();
             git(c, &["add", "new"]);
         });
-        assert!(staged.starts_with("uncommitted tracked changes: 1"), "{staged}");
+        assert!(
+            staged.starts_with("uncommitted tracked changes: 1"),
+            "{staged}"
+        );
         let ahead = refusal(&|c| git(c, &["commit", "-q", "--allow-empty", "-m", "mine"]));
-        assert!(ahead.starts_with("ahead of the remote trunk: 1 commit(s)"), "{ahead}");
+        assert!(
+            ahead.starts_with("ahead of the remote trunk: 1 commit(s)"),
+            "{ahead}"
+        );
         let feature = refusal(&|c| git(c, &["checkout", "-q", "-b", "feature/x"]));
-        assert_eq!(feature, "not the trunk branch: this checkout's HEAD is not master");
+        assert_eq!(
+            feature,
+            "not the trunk branch: this checkout's HEAD is not master"
+        );
         let locked = refusal(&|c| std::fs::write(c.join(".git/index.lock"), "").unwrap());
-        assert!(locked.starts_with("an operation in progress: index.lock exists"), "{locked}");
+        assert!(
+            locked.starts_with("an operation in progress: index.lock exists"),
+            "{locked}"
+        );
         let bisecting = refusal(&|c| std::fs::write(c.join(".git/BISECT_LOG"), "").unwrap());
         assert_eq!(bisecting, "an operation in progress: a bisect");
         let lonely = tempfile::tempdir().unwrap();
         git(lonely.path(), &["init", "-q", "-b", "master"]);
         git(lonely.path(), &["commit", "-q", "--allow-empty", "-m", "c"]);
         let d = measure_checkout(lonely.path());
-        assert!(fast_forward_refusal(lonely.path(), &d).unwrap().starts_with("no remote trunk: "));
+        assert!(fast_forward_refusal(lonely.path(), &d)
+            .unwrap()
+            .starts_with("no remote trunk: "));
         // a distance read elsewhere, asked of a directory git does not know
         let mut d = measure_checkout(&remote_and_clone(1).1);
         d.on_trunk = true;
-        d.checkout = Some(Distance { behind: 1, ahead: 0 });
+        d.checkout = Some(Distance {
+            behind: 1,
+            ahead: 0,
+        });
         let away = tempfile::tempdir().unwrap();
         assert_eq!(
             fast_forward_refusal(away.path(), &d).as_deref(),
@@ -1532,13 +1589,23 @@ mod tests {
         git(&clone, &["fetch", "-q"]);
         std::fs::write(clone.join("added"), "mine\n").unwrap();
         let d = measure_checkout(&clone);
-        assert_eq!(fast_forward_refusal(&clone, &d), None, "an untracked file is not a condition");
+        assert_eq!(
+            fast_forward_refusal(&clone, &d),
+            None,
+            "an untracked file is not a condition"
+        );
         let before = git::head_of(&clone).unwrap();
         let why = fast_forward(&clone, "origin/master").unwrap_err();
-        assert!(why.starts_with("git merge --ff-only refs/remotes/origin/master refused: "), "{why}");
+        assert!(
+            why.starts_with("git merge --ff-only refs/remotes/origin/master refused: "),
+            "{why}"
+        );
         assert!(why.contains("untracked"), "{why}");
         assert_eq!(git::head_of(&clone).unwrap(), before);
-        assert_eq!(std::fs::read_to_string(clone.join("added")).unwrap(), "mine\n");
+        assert_eq!(
+            std::fs::read_to_string(clone.join("added")).unwrap(),
+            "mine\n"
+        );
         assert!(fast_forward(&dir.path().join("nowhere"), "origin/master").is_err());
     }
 
@@ -1547,14 +1614,17 @@ mod tests {
     /// alone, and the one-line clause says each (I4418).
     #[test]
     fn the_ensure_step_offers_applies_or_reports_by_the_policy() {
-        use crate::policy::FastForward;
         use super::fixture::layered_with;
+        use crate::policy::FastForward;
         let head = |p: &Path| git::head_of(p).unwrap().unwrap();
         let (repo, _origin) = layered_with(3, "");
         assert_eq!(fast_forward_declared_at(repo.root()), FastForward::Offer);
         let before = head(repo.root());
         let offer = EnsureTrunk::ensure(repo.root(), FastForward::Offer, false);
-        assert_eq!((offer.behind, offer.ahead, offer.eligible), (Some(3), Some(0), Some(true)));
+        assert_eq!(
+            (offer.behind, offer.ahead, offer.eligible),
+            (Some(3), Some(0), Some(true))
+        );
         assert_eq!(offer.command.as_deref(), Some(FAST_FORWARD_COMMAND));
         assert_eq!(head(repo.root()), before, "an offer moves nothing");
         assert_eq!(
@@ -1562,7 +1632,10 @@ mod tests {
             Some("trunk 3 commit(s) behind origin/master: `majordomus serve ensure --fast-forward` fast-forwards it, losing nothing")
         );
         let json = serde_json::to_value(&offer).unwrap();
-        assert!(json.get("fast_forwarded").is_none() && json.get("asked").is_none(), "{json}");
+        assert!(
+            json.get("fast_forwarded").is_none() && json.get("asked").is_none(),
+            "{json}"
+        );
         let d = measure_checkout(repo.root());
         assert_eq!(
             remedy_offered(repo.root(), &d, FastForward::Offer).as_deref(),
@@ -1574,13 +1647,23 @@ mod tests {
         let f = moved.fast_forwarded.clone().expect("a fast-forward");
         assert_eq!(f.from, before);
         assert_eq!(f.to, head(repo.root()));
-        assert_eq!((moved.behind, moved.command.clone(), moved.remedy.clone()), (Some(0), None, None));
+        assert_eq!(
+            (moved.behind, moved.command.clone(), moved.remedy.clone()),
+            (Some(0), None, None)
+        );
         assert_eq!(
             moved.phrase(),
-            Some(format!("trunk fast-forwarded {}..{} to origin/master", &f.from[..12], &f.to[..12]))
+            Some(format!(
+                "trunk fast-forwarded {}..{} to origin/master",
+                &f.from[..12],
+                &f.to[..12]
+            ))
         );
         // now current, and not asked: nothing to say
-        assert_eq!(EnsureTrunk::ensure(repo.root(), FastForward::Offer, false).phrase(), None);
+        assert_eq!(
+            EnsureTrunk::ensure(repo.root(), FastForward::Offer, false).phrase(),
+            None
+        );
 
         let (applied, _origin) = layered_with(2, "checkout:\n  fast_forward: apply\n");
         assert_eq!(fast_forward_declared_at(applied.root()), FastForward::Apply);
@@ -1592,8 +1675,14 @@ mod tests {
         let quiet = EnsureTrunk::ensure(off.root(), FastForward::Off, false);
         let json = serde_json::to_value(&quiet).unwrap();
         assert_eq!(json["behind"], 3);
-        assert!(json.get("eligible").is_none() && json.get("command").is_none(), "{json}");
-        assert_eq!(quiet.phrase().as_deref(), Some("trunk 3 commit(s) behind origin/master"));
+        assert!(
+            json.get("eligible").is_none() && json.get("command").is_none(),
+            "{json}"
+        );
+        assert_eq!(
+            quiet.phrase().as_deref(),
+            Some("trunk 3 commit(s) behind origin/master")
+        );
         let asked = EnsureTrunk::ensure(off.root(), FastForward::Off, true);
         assert_eq!(head(off.root()), before, "off moves nothing, asked or not");
         assert!(
@@ -1614,8 +1703,8 @@ mod tests {
     /// git's words on one line; neither moves (I4418).
     #[test]
     fn a_held_or_refused_checkout_is_named_and_unmoved() {
-        use crate::policy::FastForward;
         use super::fixture::layered_with;
+        use crate::policy::FastForward;
         let (repo, origin) = layered_with(1, "");
         let origin = origin.path().join("origin");
         std::fs::write(origin.join("added"), "theirs\n").unwrap();
@@ -1648,6 +1737,9 @@ mod tests {
         );
         // held but not asked: the distance alone
         let quiet = EnsureTrunk::ensure(repo.root(), FastForward::Offer, false);
-        assert_eq!(quiet.phrase().as_deref(), Some("trunk 2 commit(s) behind origin/master"));
+        assert_eq!(
+            quiet.phrase().as_deref(),
+            Some("trunk 2 commit(s) behind origin/master")
+        );
     }
 }

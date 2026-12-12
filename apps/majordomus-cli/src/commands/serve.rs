@@ -805,7 +805,9 @@ fn ensure(
 ) -> Result<u8> {
     let c = converge_with(repo, port, idle, wait, layer)?;
     let reason = not_ready(&c, wait);
-    report(c.standing, c.document, reason, c.started, &c.log, format, trunk)
+    report(
+        c.standing, c.document, reason, c.started, &c.log, format, trunk,
+    )
 }
 
 /// Why a convergence did not reach a ready server, in the words `serve ensure` prints:
