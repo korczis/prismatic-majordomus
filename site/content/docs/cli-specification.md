@@ -255,7 +255,7 @@ server answering for this checkout is current (I2707). The runtime is read by:
 | Question | Where it is read |
 | --- | --- |
 | Is the server answering for this checkout current, or stale? | `majordomus serve status` |
-| Is the mesh healthy here: identity, trust, link, runtime, journal? | `majordomus mesh doctor` |
+| Is the mesh healthy here: identity, trust, link, runtime, instances, journal? | `majordomus mesh doctor` |
 | What does the server report about itself, the mesh included? | `GET /api/v1/health` (`health.report`) |
 | Can this process answer: lease held, executable current? | `GET /api/v1/ready` (`health.ready`) |
 

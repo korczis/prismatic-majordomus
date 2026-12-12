@@ -447,7 +447,10 @@ other, a handover published on one is consumed on another, and the claims of a r
 that stops beating expire everywhere. Exclusivity is admission on the runtime that takes the
 claim plus a deterministic naming of the winner when two claims meet, not a lock across
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
-again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
+again (milestone `mesh-journal-converges`). Two processes serving one checkout are two live
+instances of one runtime: each keeps its own link, so neither re-handshakes, `mesh peers` lists
+the runtime once with both instances and their endpoints, and `mesh doctor`'s `instances`
+check names them. The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
 posture — nothing leaves the machine — holds until a person decides otherwise. This
 repository's declaration also lists one public hub over TLS: the server on Gigalixir at
@@ -474,7 +477,7 @@ flowchart LR
 ```sh
 majordomus mesh doctor      # every prerequisite on this machine, with impact and remedy
 majordomus mesh identity    # this machine's node id and public key (for allowlists)
-majordomus mesh peers       # machines → runtimes → sessions → claims, and each link's state
+majordomus mesh peers       # machines → runtimes (each live instance) → sessions → claims, and links
 majordomus mesh claim apps --session s1 --issue '#184'   # exits 10 when a claim elsewhere holds it
 majordomus mesh verify      # a live round with every peer, and whether the state converged
 ```
