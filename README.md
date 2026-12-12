@@ -533,6 +533,16 @@ uncommitted work, fingerprinted before and after. The pre-commit hook refuses a 
 branch committed from anywhere but its canonical worktree. Details:
 [`docs/WORKTREES.md`](docs/WORKTREES.md); the decision: ADR 21.
 
+A checkout also says how far it is behind the remote trunk, and the server it starts does not
+answer from an old tree in silence. `serve ensure` — which every session start runs — measures
+the distance first; a checkout on the trunk branch that is clean and strictly behind the trunk
+as last fetched is offered `majordomus serve ensure --fast-forward`, or fast-forwarded before
+the server converges when the policy says `checkout.fast_forward: apply` (this repository does).
+Nothing is fetched, and a checkout with anything to lose — staged or modified files, a local
+commit, a feature branch, an operation in progress — is never moved; the answer names what held
+it. `majordomus init` declares the thresholds and `fast_forward: offer`
+([`docs/WORKTREES.md`](docs/WORKTREES.md#serve-ensure-brings-a-clean-trunk-checkout-current)).
+
 ## From a pull request to master
 
 Implemented is not delivered. One engine, `majordomus prs` (ADR 0101), takes every open pull

@@ -45,7 +45,10 @@ nothing is told, truthfully and uselessly, that it promises nothing.
 
 On a repository whose mesh is enabled, `start` claims the scope on the mesh as the session
 `task-<id>`, and first ensures this checkout's shared server (`serve ensure`, bounded, said on
-stderr), because a fresh worktree has none. A start that could not claim reports `WARN mesh`
+stderr), because a fresh worktree has none. That `serve ensure` also answers how far the
+checkout is behind the remote trunk, and under `checkout.fast_forward: apply` fast-forwards a
+clean trunk checkout first; a linked worktree on a feature branch is never moved
+(`project.a-checkout-serves-the-current-trunk`). A start that could not claim reports `WARN mesh`
 with the reason; repair it without finishing: `majordomus serve ensure`, then `majordomus
 check`, which claims the running task's scope. Until then `finish --outcome completed` and the
 pre-push `finish --check` refuse it (rule `majordomus.task-on-the-mesh`, `docs/MESH.md`).
