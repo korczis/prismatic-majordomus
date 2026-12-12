@@ -76555,8 +76555,6 @@
             "Case 4337 refuses a changed SKILL.md body whose version did not rise against the merge-base",
             "Case 391 refuses a skill body that names a provider, and an implement skill whose phase 1 drops one of its four refusals"
           ],
-          "completed_at": "2026-12-11T19:26:46Z",
-          "completed_event": "sha256:d09b0f49bed35f42bc405c8643f10cceea09a489c0e9eac2207b5207cbfc6a94",
           "created_at": "2026-10-28",
           "evidence_required": [
             "suite"
@@ -76584,9 +76582,7 @@
             "the-layer-evolves-when-it-is-due#evolution-does-not-feed-itself"
           ],
           "slug": "the-evolve-skill-harvests-what-sessions-only-remembered",
-          "started_at": "2026-12-11T19:24:06Z",
-          "started_event": "sha256:e02a3a1ce3f9e7c91dc4a1092bc2b6b54131d55bc9c11a32d44fdfd3169628f6",
-          "updated_at": "2026-12-11T19:26:46Z",
+          "updated_at": "2026-10-29",
           "validation": [
             "env -u MAJORDOMUS_SHARE majordomus knowledge check",
             "env -u MAJORDOMUS_SHARE majordomus skills check",
@@ -76594,9 +76590,7 @@
             "env -u MAJORDOMUS_SHARE bash test/run.sh 391_skills_are_proven_capabilities",
             "env -u MAJORDOMUS_SHARE bash test/run.sh 4337_a_changed_skill_raises_its_version",
             "bin/majordomus plan validate"
-          ],
-          "verified_at": "2026-12-11T19:24:56Z",
-          "verified_event": "sha256:1af736e2f7d35c819fe472ec352ffcfac5d4390b1eb16259250990713469d4e7"
+          ]
         }
       },
       {
