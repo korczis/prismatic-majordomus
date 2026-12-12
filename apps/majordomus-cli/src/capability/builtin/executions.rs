@@ -669,9 +669,9 @@ fn executions_follow(
         .follow(&ctx.mesh, &input.node, id.clone())
         .map_err(|e| match e {
             FollowError::NotFound(why) => CapabilityError::NotFound(why),
-            FollowError::NotActive(why) | FollowError::Refused(why) => {
-                CapabilityError::Refused(why)
-            }
+            // a mesh that does not run here and a follow the relay refuses are both refusals,
+            // and each error displays its own reason
+            refused => CapabilityError::Refused(refused.to_string()),
         })?;
     let links = ExecutionLinks::relayed(ctx, &id, follow.origin.clone());
     Ok(FollowedExecution { follow, links })
