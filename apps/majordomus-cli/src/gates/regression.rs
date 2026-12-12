@@ -172,7 +172,9 @@ pub(crate) fn command_for(template: &str, case: &str) -> String {
 
 /// The full commit id `rev` names at `root`, or `None`.
 fn resolve(root: &Path, rev: &str) -> Option<String> {
-    let out = crate::git::read_only(root)
+    // One chain rather than a `?` on the spawn: git that cannot be started and git that
+    // answers no are the same `None`, and no test can keep git from starting.
+    crate::git::read_only(root)
         .args([
             "rev-parse",
             "--verify",
@@ -180,9 +182,10 @@ fn resolve(root: &Path, rev: &str) -> Option<String> {
             &format!("{rev}^{{commit}}"),
         ])
         .output()
-        .ok()?;
-    let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    (out.status.success() && !id.is_empty()).then_some(id)
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
+        .filter(|id| !id.is_empty())
 }
 
 /// A git command at `root` that may write its metadata (a worktree is added and removed).
@@ -252,12 +255,15 @@ fn run_at_base(
         .args(["worktree", "add", "--detach", "--quiet"])
         .arg(&wt)
         .arg(base)
-        .output()
-        .map_err(|e| format!("git worktree add could not be started: {e}"))?;
-    if !added.status.success() {
+        .output();
+    // One branch for git that cannot be started and git that refuses, the reason kept
+    // either way: no test can keep git from starting, and both mean no worktree.
+    if !added.as_ref().is_ok_and(|o| o.status.success()) {
+        let reason = added.as_ref().map_or_else(ToString::to_string, |o| {
+            String::from_utf8_lossy(&o.stderr).trim().to_string()
+        });
         return Err(format!(
-            "a worktree at the base could not be made: {}",
-            String::from_utf8_lossy(&added.stderr).trim()
+            "a worktree at the base could not be made: {reason}"
         ));
     }
     let dest = wt.join(case);
@@ -467,6 +473,100 @@ mod tests {
         assert!(uncopied.contains("could not be copied"), "{uncopied}");
         let list = git(root).args(["worktree", "list"]).output().unwrap();
         assert_eq!(String::from_utf8_lossy(&list.stdout).lines().count(), 1);
+    }
+
+    /// Only `proved` proves the fix; every other verdict, unknown included, does not.
+    #[test]
+    fn only_a_proved_verdict_proves_the_fix() {
+        assert!(RegressionVerdict::Proved.proves());
+        for v in [
+            RegressionVerdict::PassesOnBase,
+            RegressionVerdict::FailsOnHead,
+            RegressionVerdict::Unrunnable,
+        ] {
+            assert!(!v.proves(), "{v:?}");
+        }
+    }
+
+    /// A case the base's checkout has no directory for (a file stands where its parent
+    /// would be) cannot be run there: the proof is unrunnable, names the base, and leaves
+    /// no worktree behind.
+    #[test]
+    fn a_case_the_base_has_no_place_for_is_unrunnable_at_the_base() {
+        let repo = repository();
+        let root = repo.path();
+        let g = |args: &[&str]| {
+            let out = git(root).args(args).output().unwrap();
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+        };
+        std::fs::write(
+            root.join("test"),
+            "a file where the case's directory goes\n",
+        )
+        .unwrap();
+        g(&["add", "-A"]);
+        g(&["commit", "-qm", "test is a file"]);
+        let base = resolve(root, "HEAD").unwrap();
+        std::fs::remove_file(root.join("test")).unwrap();
+        let case = write_case(root, "value_is_new.sh", CHECKS_NEW);
+        let p = prove(root, &case, "HEAD", DEFAULT_COMMAND);
+        assert_eq!(p.verdict, RegressionVerdict::Unrunnable);
+        assert_eq!((p.base_exit, p.head_exit), (None, None));
+        assert!(
+            p.finding
+                .contains(&format!("could not be run at the base {base}")),
+            "{}",
+            p.finding
+        );
+        assert!(p.finding.contains("could not be copied"), "{}", p.finding);
+        let list = git(root).args(["worktree", "list"]).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&list.stdout).lines().count(), 1);
+    }
+
+    /// A checkout that is gone by the time the head's run starts cannot run the case there:
+    /// the base's exit is kept, the head's is absent, and the proof is unrunnable.
+    #[test]
+    fn a_checkout_gone_before_the_head_run_is_unrunnable_at_the_head() {
+        let repo = repository();
+        let outer = tempfile::tempdir().unwrap();
+        let link = outer.path().join("checkout");
+        std::os::unix::fs::symlink(repo.path(), &link).unwrap();
+        let case = write_case(repo.path(), "value_is_new.sh", CHECKS_NEW);
+        // the run at the base removes the link the head's run would start in
+        let template = format!("sh {{case}}; rm {}", quote(&link.to_string_lossy()));
+        let p = prove(&link, &case, "HEAD", &template);
+        assert!(!link.exists(), "the base's run removed the checkout's link");
+        assert_eq!(p.verdict, RegressionVerdict::Unrunnable);
+        assert_eq!((p.base_exit, p.head_exit), (Some(0), None));
+        assert!(
+            p.finding.contains("could not be run at the head"),
+            "{}",
+            p.finding
+        );
+    }
+
+    /// A worktree git refuses to remove (its `.git` file is gone) is still removed: the
+    /// directory is deleted and its record pruned, and the run's own result stands.
+    #[test]
+    fn a_worktree_git_cannot_remove_is_deleted_and_pruned() {
+        let repo = repository();
+        let root = repo.path();
+        let base = resolve(root, "HEAD").unwrap();
+        let case = write_case(root, "value_is_new.sh", CHECKS_NEW);
+        let (exit, wt) = run_at_base(root, &base, &case, "rm .git && pwd; exit 3")
+            .expect("the run itself went through");
+        assert_eq!(exit, 3);
+        assert!(wt.contains("mj-regression-"), "{wt}");
+        assert!(
+            !Path::new(&wt).exists(),
+            "the worktree's directory is deleted: {wt}"
+        );
+        let list = git(root).args(["worktree", "list"]).output().unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&list.stdout).lines().count(),
+            1,
+            "the refused worktree is pruned: {list:?}"
+        );
     }
 
     #[test]

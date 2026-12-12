@@ -1045,6 +1045,37 @@ mod tests {
         );
     }
 
+    /// A profile the task names whose command cannot be read is an error, never the default:
+    /// a file that does not parse, one that is not text, a profiles directory that cannot be
+    /// listed and a layer gone from under the context each say so and where.
+    #[test]
+    fn a_profile_that_cannot_be_read_is_an_error_never_the_default() {
+        let (repo, _) = regression_repository(Some("sh {case}"));
+        let ctx = repo.context().unwrap();
+        let profiles = repo.root().join(".ai/repo/profiles");
+        let profile = profiles.join("debugging.yaml");
+
+        std::fs::write(&profile, "verification:\n\tregression_command: true\n").unwrap();
+        let unparsed = regression_command(&ctx, Some("debugging")).unwrap_err();
+        assert!(
+            unparsed.contains("debugging.yaml") && unparsed.contains("tab character"),
+            "{unparsed}"
+        );
+
+        std::fs::write(&profile, b"name: \xff\xfe\n").unwrap();
+        let unread = regression_command(&ctx, Some("debugging")).unwrap_err();
+        assert!(unread.contains("debugging.yaml"), "{unread}");
+
+        std::fs::remove_dir_all(&profiles).unwrap();
+        std::fs::write(&profiles, "a file where the profiles directory goes\n").unwrap();
+        let unlisted = regression_command(&ctx, Some("debugging")).unwrap_err();
+        assert!(unlisted.contains("profiles"), "{unlisted}");
+
+        std::fs::remove_file(repo.root().join(".ai/manifest.yaml")).unwrap();
+        let gone = regression_command(&ctx, Some("debugging")).unwrap_err();
+        assert!(gone.contains("manifest.yaml"), "{gone}");
+    }
+
     /// `gates.state` over a synthetic repository with no git: one gate reported by a task
     /// that is no longer open, one gate never reported. The reported one stands on its run,
     /// the other is `queued` and named as never reported, and what could not be had — the
