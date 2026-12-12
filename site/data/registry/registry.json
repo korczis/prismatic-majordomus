@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d8617d55742ab1488eed6975012050e86cd7cd4f30849b19fbce9b09fd37eb4c",
+    "fingerprint": "af56c98ad6ad0aa86f58d8a5bc2f3809307e16246e4701494762a2498810a1bc",
     "summary": {
-      "total": 4367,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be95248e51828f22df12c847198f41b5f2df5ccbb80375012a429169a7b2dd23",
+    "fingerprint": "038243f3c04b24479c189691bfd957bc19e9a4b33ea6d0aa5e494e6000c91af7",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110186,7 +110186,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 53256
+        "bytes": 54585
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161487
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5163",
+        "kind": "issue",
+        "identity": "I5163",
+        "title": "The fan-ins run where the ci verdict runs",
+        "description": "Let the jobs of .github/workflows/validate.yml that build nothing and only join their shards' reports (suite, site-probe, interactions, ui) or record the run (evidence) run where vars.MJ_AGGREGATE_RUNNER points, behind the same fork guard and hosted fallback as the ci verdict, so that a green head's last hops never wait in the account's hosted queue.",
+        "path": ".ai/repo/project/issues/I5163.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5083
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146123,6 +146134,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "kind": "test",
+        "identity": "test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "path": "test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "source_class": "case",
+        "bytes": 6621
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148448,7 +148467,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148610,7 +148629,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

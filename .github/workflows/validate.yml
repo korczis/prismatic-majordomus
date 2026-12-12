@@ -707,7 +707,9 @@ jobs:
     # already carries one of its own (test/run.sh, `majordomus-timeout:`); it stays the
     # number .ai/repo/ci/suite.yaml declares (case 417) and bounds every shard below too.
     timeout-minutes: 225
-    runs-on: ubuntu-latest
+    # I5163: a fan-in, so it runs where the ci verdict runs (vars.MJ_AGGREGATE_RUNNER, behind the
+    # fork guard; hosted when unset). See the ci job and case 5206.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1175,7 +1177,9 @@ jobs:
     needs: [plan, suite, rust, coverage, build]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.plan.outputs.shell_suite == 'true' || needs.plan.outputs.rust_check == 'true' || needs.plan.outputs.rust_integration == 'true') }}
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    # I5163: a fan-in, so it runs where the ci verdict runs (vars.MJ_AGGREGATE_RUNNER, behind the
+    # fork guard; hosted when unset). See the ci job and case 5206.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
       # `gh workflow run pages.yml`, and nothing else of Actions
@@ -1541,7 +1545,9 @@ jobs:
     needs: [plan, site-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.site_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    # I5163: a fan-in, so it runs where the ci verdict runs (vars.MJ_AGGREGATE_RUNNER, behind the
+    # fork guard; hosted when unset). See the ci job and case 5206.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     env:
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
     steps:
@@ -1644,7 +1650,9 @@ jobs:
     needs: [plan, interaction-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.interaction_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    # I5163: a fan-in, so it runs where the ci verdict runs (vars.MJ_AGGREGATE_RUNNER, behind the
+    # fork guard; hosted when unset). See the ci job and case 5206.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1847,7 +1855,9 @@ jobs:
     if: ${{ !cancelled() && needs.plan.outputs.ui_audit == 'true' }}
     # the join is seconds; the report needs the executable, which the Rust cache restores
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    # I5163: a fan-in, so it runs where the ci verdict runs (vars.MJ_AGGREGATE_RUNNER, behind the
+    # fork guard; hosted when unset). See the ci job and case 5206.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1857,6 +1867,13 @@ jobs:
         with:
           pattern: ui-audit-shard-*
           path: shards
+      # I5163: the union is a Node module (scripts/lib/ui-shard.mjs). A hosted image carries
+      # Node; a self-hosted runner's service need not have it on its PATH, so there it is set
+      # up at the major setup-site pins.
+      - if: runner.environment == 'self-hosted'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       # Every visit of the plan, driven by exactly one of the four shards, and the verdict the
       # single audit gave: any finding fails. Needs no browser and no build, so a shard that
       # failed or never ran is told here, by name, whatever else happened.
@@ -2243,6 +2260,16 @@ jobs:
     # owner points vars.MJ_AGGREGATE_RUNNER (a runner label, e.g. lundra). Unset, it is hosted
     # as before, and a fork's pull request always is: a fork never runs on the repository's own
     # machines. The remedy for an offline pool is to unset the variable.
+    #
+    # I5163: the fan-ins before it read the same variable — suite, site-probe, interactions and
+    # ui join their shards' reports, evidence records the run — each 0.3-1.3 minutes of work.
+    # Hosted, they queued behind the account's builds after every shard had passed: over the
+    # 112 validate runs of 2026-12-10..12 the median wait for a runner was 51 minutes (suite),
+    # 43 (ui), 11 (ci) and 9 (evidence), the 90th percentile 45-190, and a green run's verdict
+    # arrived a median 18 and a mean 50 minutes (at most 246) after its last real job ended.
+    # Moved together, the run's last hops (shards -> union -> evidence -> ci) meet no hosted queue.
+    # The shards themselves stay on vars.MJ_SHARD_RUNNER (case 5057): every one of them on
+    # lundra once took it to load 67 and dropped both runners.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4

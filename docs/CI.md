@@ -648,6 +648,25 @@ change that is likely to be platform-dependent — the shell tool, the distribut
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
 
+### Where the Linux jobs run
+
+Two repository variables, each a runner label, move work off the account's hosted queue;
+unset, every job is hosted, and a fork's pull request always is.
+
+- `MJ_SHARD_RUNNER`: the five shard matrices (`suite-shard`, `rust`, `site-probe-shard`,
+  `interaction-probe-shard`, `ui-shard`; case 5057). A runner named here must carry what the
+  hosted image gives them: passwordless `sudo apt-get` and `google-chrome`. Pointing every
+  shard at lundra (8 cores, 15 GB) once drove it to load 67 and dropped both its runners.
+- `MJ_AGGREGATE_RUNNER`: the fan-ins, which build nothing and join what the shards wrote
+  (`suite`, `site-probe`, `interactions`, `ui`), record the run (`evidence`) and give the
+  verdict (`ci`); case 5206 derives them as every non-matrix job that needs a shard matrix.
+  Each is 0.3-1.3 minutes of work. Hosted, over the 112 validate runs of 2026-12-10..12 they
+  waited a median 9-51 minutes for a runner after every shard had passed, and a green run's
+  verdict arrived a median 18 and at most 246 minutes after its last real job (I5163). On the
+  repository's own runner the tail is minutes. The `ui` fan-in sets Node up there, since a
+  runner's service need not carry it; the others need bash, jq, gh and python3. The remedy for
+  an offline pool is to unset the variable.
+
 ## Telemetry and budgets
 
 Every job writes a summary (`scripts/ci/summary`): the plan's selection, the cache hits,
