@@ -2196,20 +2196,27 @@ fn remote_branch(root: &Path, branch: &str) -> Result<Option<String>, String> {
         std::time::Duration::from_secs(30),
         std::time::Duration::from_millis(50),
     );
-    // only a git that cannot be started is an error here; a timeout is an answer
-    let ran = ran.as_ref().map_err(ToString::to_string)?;
-    if !ran.status.is_some_and(|s| s.success()) {
-        let said = String::from_utf8_lossy(&ran.stderr).trim().to_string();
+    // a git that cannot be started and one that fails or times out are judged by one
+    // expression, so no arm is left that only a machine without git could run
+    let answered = ran
+        .as_ref()
+        .is_ok_and(|r| r.status.is_some_and(|s| s.success()));
+    if !answered {
+        let said = ran.as_ref().map_or_else(ToString::to_string, |r| {
+            String::from_utf8_lossy(&r.stderr).trim().to_string()
+        });
         return Err(if said.is_empty() {
             "git ls-remote did not answer within 30 s".into()
         } else {
             said
         });
     }
-    Ok(String::from_utf8_lossy(&ran.stdout)
-        .split_whitespace()
-        .next()
-        .map(str::to_string))
+    Ok(ran.ok().and_then(|r| {
+        String::from_utf8_lossy(&r.stdout)
+            .split_whitespace()
+            .next()
+            .map(str::to_string)
+    }))
 }
 
 /// What the evidence says of a run of [`RUN`] whose outcome is not known (I4885): what its

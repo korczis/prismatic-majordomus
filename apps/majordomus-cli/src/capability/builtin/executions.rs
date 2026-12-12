@@ -606,14 +606,16 @@ fn executions_reconcile(
         )));
     };
     let said = found.iter().map(|d| d.summary.clone()).collect();
-    let settled = store
+    // the refusal is a value, not an early return: only a race with another client can make
+    // the store refuse here, and [`refused_reconcile`] is tested on its own
+    store
         .reconcile(&id, found, outcome)
-        .map_err(refused_reconcile(&id))?;
-    Ok(ReconcileReport {
-        outcome: settled.state.as_str().to_string(),
-        found: said,
-        execution: ExecutionView::of(ctx, settled),
-    })
+        .map(|settled| ReconcileReport {
+            outcome: settled.state.as_str().to_string(),
+            found: said,
+            execution: ExecutionView::of(ctx, settled),
+        })
+        .map_err(refused_reconcile(&id))
 }
 
 /// What a reconcile the store refused answers: another client settled the run first, or it
@@ -1790,5 +1792,23 @@ mod tests {
             ctx.mesh.relays().mirror().get(&id).is_none(),
             "nothing followed"
         );
+    }
+
+    /// A process whose mesh cooperation does not run follows no run of another node: the
+    /// follow is refused and says where a run of another node is followed from.
+    #[test]
+    fn a_follow_where_the_mesh_does_not_cooperate_is_refused() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let e = executions_follow(
+            &ctx,
+            FollowInput {
+                execution: ExecutionId::fresh().to_string(),
+                node: "node-b".into(),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(e.code(), "refused", "{e}");
+        assert!(e.to_string().contains("cooperation does not run"), "{e}");
     }
 }
