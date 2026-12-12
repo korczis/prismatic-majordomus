@@ -340,12 +340,13 @@ impl BenchmarkCases for RegressionInput {
 /// The command the profile `profile` runs a regression case under: its
 /// `verification.regression_command`, or `sh {case}` when it declares none or no profile is
 /// named. A profile the task names and the repository does not have is an error, never the
-/// default: a misread declaration must not run something else.
-fn regression_command(root: &Path, profile: Option<&str>) -> Result<String, String> {
+/// default: a misread declaration must not run something else. The repository is the
+/// context's, never discovered here.
+fn regression_command(ctx: &Context, profile: Option<&str>) -> Result<String, String> {
     let Some(name) = profile.filter(|p| !p.is_empty()) else {
         return Ok(regression::DEFAULT_COMMAND.to_string());
     };
-    let repository = crate::repository::Repository::open(root).map_err(|e| e.to_string())?;
+    let repository = ctx.repository().map_err(|e| e.to_string())?;
     let file = crate::policy::profile_files(&repository)
         .map_err(|e| e.to_string())?
         .into_iter()
@@ -382,7 +383,7 @@ fn gates_regression(
             ));
         }
     };
-    let command = regression_command(&root, task.as_ref().map(|t| t.profile.as_str()))
+    let command = regression_command(ctx, task.as_ref().map(|t| t.profile.as_str()))
         .map_err(CapabilityError::Refused)?;
     Ok(regression::prove(&root, &input.case, &base, &command))
 }
@@ -1002,11 +1003,11 @@ mod tests {
         assert_eq!(p.command, "sh 'is_new.sh'");
         assert_eq!(p.verdict, gates::RegressionVerdict::Proved, "{}", p.finding);
         assert_eq!(
-            regression_command(root, None).unwrap(),
+            regression_command(&repo.context().unwrap(), None).unwrap(),
             regression::DEFAULT_COMMAND
         );
         assert_eq!(
-            regression_command(root, Some("")).unwrap(),
+            regression_command(&repo.context().unwrap(), Some("")).unwrap(),
             regression::DEFAULT_COMMAND
         );
     }
@@ -1019,7 +1020,8 @@ mod tests {
         let escape = prove_with(&repo, serde_json::json!({ "case": "../x.sh" })).unwrap_err();
         assert!(escape.contains("InvalidInput"), "{escape}");
 
-        let missing = regression_command(repo.root(), Some("no-such-profile")).unwrap_err();
+        let missing =
+            regression_command(&repo.context().unwrap(), Some("no-such-profile")).unwrap_err();
         assert!(
             missing.contains("'no-such-profile' has no file"),
             "{missing}"
