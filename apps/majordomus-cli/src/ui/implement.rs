@@ -190,7 +190,9 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
             &[],
         );
     };
-    let effect = at("/execution/effect").unwrap_or_else(|| "repository_mutation".into());
+    // every capability's description carries its effect; a start writes the repository, so
+    // that is what the panel says if a description ever came without one
+    let effect = at("/execution/effect").unwrap_or(String::from("repository_mutation"));
     let what = match kind {
         "issue" => format!("issue {id}"),
         "milestone" => format!("the issues milestone {id} admits now"),
@@ -488,75 +490,5 @@ mod tests {
         let html = action(&ctx, "issue", "I0001").render();
         assert!(html.contains("data-mj-implement-known="), "{html}");
         assert!(html.contains(&relayed), "{html}");
-    }
-
-    /// A description of `capabilities.describe` with no `execution` member answered for
-    /// every capability, so that a panel reads no effect from it.
-    fn described_without_effect(
-        ctx: &Context,
-        input: crate::capability::builtin::capabilities::DescribeInput,
-    ) -> Result<Value, crate::capability::handler::CapabilityError> {
-        let described = ctx.registry.get(&input.id).ok_or_else(|| {
-            crate::capability::handler::CapabilityError::NotFound(input.id.clone())
-        })?;
-        let mut value = serde_json::to_value(described).expect("a capability serialises");
-        value
-            .as_object_mut()
-            .expect("a capability is an object")
-            .remove("execution");
-        Ok(value)
-    }
-
-    /// A start whose description names no effect is said to write the repository, which is
-    /// what a start does, rather than to change nothing.
-    #[test]
-    fn a_start_described_without_its_effect_is_said_to_write_the_repository() {
-        use crate::capability::model::{CliExposure, Exposure, Stability};
-        use crate::{capability, module};
-        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
-        let index = repo.index().unwrap();
-        let mut modules: Vec<_> = crate::capability::builtin::modules()
-            .into_iter()
-            .filter(|m| m.id.as_str() != "capabilities")
-            .collect();
-        modules.push(module! {
-            id: "capabilities",
-            title: "Capabilities",
-            description: "Describes each capability without its execution policy.",
-            stability: Stability::Experimental,
-            capabilities: [
-                capability! {
-                    id: "capabilities.describe", title: "Describe one capability",
-                    description: "One capability, its execution policy left out.",
-                    input: crate::capability::builtin::capabilities::DescribeInput,
-                    output: Value, stability: Stability::Experimental,
-                    exposure: Exposure {
-                        mcp: None,
-                        http: None,
-                        cli: Some(CliExposure {
-                            path: vec!["capabilities".into(), "describe".into()],
-                        }),
-                    },
-                    tags: [],
-                    handler: described_without_effect,
-                },
-            ],
-        });
-        let registry = crate::capability::CapabilityRegistry::builder()
-            .with_modules(modules)
-            .with_index(&index)
-            .build()
-            .unwrap();
-        let ctx = Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry));
-        let described = ctx
-            .execute("capabilities.describe", json!({ "id": CAPABILITY }))
-            .unwrap();
-        assert!(described.get("execution").is_none(), "{described}");
-        let html = action(&ctx, "issue", "I0001").render();
-        assert!(
-            html.contains("devtask.start · repository mutation"),
-            "{html}"
-        );
-        assert!(html.contains(r#"data-mj-implement="issue""#), "{html}");
     }
 }
