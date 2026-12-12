@@ -93243,6 +93243,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5167",
+        "kind": "issue",
+        "label": "I5167",
+        "summary": "Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+        "route": "/cockpit/objects/issue/i5167",
+        "source": ".ai/repo/project/issues/I5167.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "only_the_release_deploy_holds_the_path_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The first-red self-cancel of a pull request's run (I2664), which accounts for most cancelled validate jobs and is by design",
+            "Changing when the evidence refresh dispatches pages",
+            "Changing yield, preempt or resume beyond what counts as the release deploy"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "debugging",
+          "scope": [
+            ".ai/repo/project/issues/I5167.yaml",
+            ".ai/repo/ci/release-path.yaml",
+            ".github/workflows/pages.yml",
+            ".github/workflows/release.yml",
+            "scripts/ci/release-path",
+            "test/cases/3027_the_release_path_goes_first.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "only-the-release-deploy-holds-the-path",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring",
+            "actionlint .github/workflows/pages.yml .github/workflows/release.yml"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168373,6 +168414,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5167",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5167",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181849,8 +181900,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11018,
       "acyclic": false,
       "truncated": false
     }

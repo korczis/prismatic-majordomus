@@ -508,7 +508,13 @@ of them by hand. The release path is three kinds of run, read from what GitHub l
 than from the release workflow: a run of `release.yml`, the validate run on a
 `release/record-<tag>` branch (the early reading the release dispatches, and the record pull
 request's own run once a person starts it), and a `pages.yml` run of master that the
-release's token dispatched. While any of them is queued or running:
+release's token dispatched under the name `pages (the release deploy)`. The release asks for that
+run with `-f cause=release`, and `pages.yml`'s `run-name` turns the cause into the name, because
+the list GitHub answers carries a run's name and never its inputs (I5167). The same token
+dispatches `pages.yml` for validate's evidence refresh on master, and until that name existed
+the refresh was read as the release deploy: on 2026-12-12 every pull request's validate that
+planned while it waited for a runner cancelled itself (#3616, #3625, #3627, #3442, #3628). The
+name is the model's `pages_release_title`. While any of them is queued or running:
 
 - a pull request's validate yields at the first step of its plan job, before any job of its
   own asks for a runner: it labels its pull request `ci:yielded`, comments which run it yielded

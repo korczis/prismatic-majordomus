@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "7f90f293231b0f74ff7089acb31cfa3da34916748d89bbd02fdaade9b9b53e41",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "31b9bf82dda39ad2daa6c9cf899de9a79bcb072d4c8d9476426ae6d59b3784a4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
+      "issue": 1477,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57571
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161945
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131267,6 +131267,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5167",
+        "kind": "issue",
+        "identity": "I5167",
+        "title": "Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+        "description": "scripts/ci/release-path counts a pages.yml run of master as the release deploy only when the release dispatched it, which it says in the run's name: release.yml dispatches pages with cause=release, pages.yml's run-name turns that into the model's pages_release_title, and the enforcer requires that title beside the token and the branch.",
+        "path": ".ai/repo/project/issues/I5167.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4252
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143861,7 +143872,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 24724
+        "bytes": 27852
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -148861,7 +148872,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1477
     },
     {
       "name": "knowledge",
