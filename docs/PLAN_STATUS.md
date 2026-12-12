@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `e3c746ad2cd8`.
+Generated from canonical inputs `534809685826`.
 
 ## Milestones
 
@@ -606,7 +606,7 @@ Generated from canonical inputs `e3c746ad2cd8`.
 
 ## Findings
 
-13142 finding(s), each on the page of the milestone its subject is or belongs to:
+13144 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -615,7 +615,7 @@ Generated from canonical inputs `e3c746ad2cd8`.
 | [`M004`](plan-status/M004.md) | 375 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 317 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 145 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 282 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 283 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 43 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
@@ -641,7 +641,7 @@ Generated from canonical inputs `e3c746ad2cd8`.
 | [`automation`](plan-status/automation.md) | 122 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 514 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 515 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 24 |

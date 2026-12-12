@@ -17,6 +17,8 @@ scope:
   - ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
   - "docs/CLI.md"
   - "docs/BACKLOG.md"
+  - "docs/BUILD_CACHE.md"
+  - "README.md"
 acceptance_criteria:
   - "A local build with five builders running refuses, naming the count and the override"
   - "A local build below 35 GiB free refuses, naming the free space and the override"

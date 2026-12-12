@@ -520,6 +520,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4880; they may not run concurrently |
+| WARN | `scope_conflict` | `I3825` | shares docs/BUILD_CACHE.md with I5016; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I4357; they may not run concurrently |

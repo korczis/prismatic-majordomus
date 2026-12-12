@@ -693,6 +693,13 @@ just bench-coverage             # every operation is a benchmark target; the den
 just bench-run                  # time every operation: directly, over MCP (a real child), over HTTP (a real socket)
 ```
 
+A build on a workstation is bounded by the machine: it refuses to start beside five other
+builds or below 35 GiB free, and the refusal names the limit it met and the free space it saw.
+CI and an offloaded derive keep a 5 GiB floor, because an offload host is admitted by its own
+declared floor; `MAJORDOMUS_MIN_FREE_MB` overrides either. The limits are clause 7 of
+[`project.the-cooperation-model-is-the-owners-word`](.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md),
+held in [`lib/rust_bin.sh`](lib/rust_bin.sh).
+
 **Declare once, derive everything.** A capability is one `capability!` block in its
 module's file; modules compose capabilities with `module!`, the root composes modules
 with `compose_modules!`, and MCP, HTTP, OpenAPI, Swagger UI, the Cockpit, the command line,
