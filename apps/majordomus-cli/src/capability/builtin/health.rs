@@ -332,9 +332,9 @@ fn mesh_readiness_of(
     }
 }
 
-/// The path [`liveness`] is served at: the route a hosting platform polls and the one the
-/// lease probe asks (I2700). Named once, so the router's no-waiting route, the probe and
-/// the declaration cannot drift apart.
+/// The path the liveness capability (`health.live`) is served at: the route a hosting
+/// platform polls and the one the lease probe asks (I2700). Named once, so the router's
+/// no-waiting route, the probe and the declaration cannot drift apart.
 pub const LIVE_PATH: &str = "/api/v1/live";
 
 /// Liveness. No filesystem, no index traversal, no network: what this process holds in
