@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "9afbd78559be4550a577f34eab14be2932db76039c4c686cdea02d768b98854a",
+    "fingerprint": "605a3907bb8ab4979a6365f7007aefaf0ffe72da6ffb446d258fb4deff26e369",
     "summary": {
       "total": 4368,
       "builtin": 240,
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "eaf3b76454553d0ae57484845c5e1445a4a2d245c72d98ac20ef96b6dcc2f025",
+    "fingerprint": "b57e7f9edf83f1b1eddd6d1d79fda4ab7d016942ad3617fea2466afcc5798c17",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -130890,12 +130890,12 @@
         "uri": "majordomus://issue/I5153",
         "kind": "issue",
         "identity": "I5153",
-        "title": "The generation refusal names the untracked files of the crate, so a red case in CI says what was untracked",
+        "title": "The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
         "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
         "path": ".ai/repo/project/issues/I5153.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3119
+        "bytes": 3669
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144147,7 +144147,7 @@
         "identity": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "path": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "source_class": "case",
-        "bytes": 7615
+        "bytes": 8915
       },
       {
         "uri": "majordomus://test/test/cases/3287_a_provider_declares_its_usage_seam.sh",

@@ -21,7 +21,9 @@
 #   2  the same commit read from a shared ~/.cache/majordomus-master-bin/<sha>/ path
 #   3  a crate file edited, uncommitted: MAJORDOMUS_BIN is not used, naming why, and with no
 #      executable of the tree the gate exits 12 naming `just build`, NOT JUDGED here
-#   4  an untracked file in the crate: the same;  5  no build commit known: the same
+#   4  an untracked file in the crate: the same, naming it; 4b the crate's ignored artifact
+#      directory (rust-check --artifact dist): the executable is used;  5  no build commit known:
+#      the same as 3
 #   6  no MAJORDOMUS_BIN at all: the tree's own executable when it is current, NOT JUDGED when
 #      it is missing — and cargo is never called, in any of the six
 . "$ROOT/test/lib.sh"
@@ -102,6 +104,22 @@ not_judged_naming_the_build
 grep -q 'the crate has untracked files (1: apps/majordomus-cli/src/new.rs)' "$T/out" \
   || fail "the reason does not name the untracked file: $(cat "$T/out")"
 rm repo/apps/majordomus-cli/src/new.rs
+
+# ---------------------------------------------------------------- 4b. the artifact rust-check leaves in the crate
+# `scripts/rust-check --artifact dist` changes into the crate first, so CI's rust job leaves
+# apps/majordomus-cli/dist/ beside the sources. Not ignored, it refused the job's own executable
+# and every installed release in the plan-record cases after it: case 582 failed on every pull
+# request at master 560220456eb, and the reason above named the two files (I5153). The root
+# .gitignore ignores it; the fixture takes that very line, so dropping it fails here.
+grep -qx '/apps/majordomus-cli/dist/' "$ROOT/.gitignore" \
+  || fail "the root .gitignore does not ignore the crate's artifact directory /apps/majordomus-cli/dist/"
+printf '/apps/majordomus-cli/dist/\n' >> repo/.gitignore
+mkdir -p repo/apps/majordomus-cli/dist
+printf 'exe\n' > repo/apps/majordomus-cli/dist/majordomus
+printf '{}\n' > repo/apps/majordomus-cli/dist/majordomus-cli.json
+MAJORDOMUS_BIN="$T/stand-in/majordomus" MAJORDOMUS_BIN_COMMIT="$built" push
+borrowed || fail "the crate's ignored artifact directory refused the executable: $(cat "$T/out")"
+rm -r repo/apps/majordomus-cli/dist
 
 # ---------------------------------------------------------------- 5. no build commit known
 ( unset MAJORDOMUS_BIN_COMMIT; MAJORDOMUS_BIN="$T/stand-in/majordomus" push ) || exit 1

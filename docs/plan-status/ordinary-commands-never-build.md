@@ -19,7 +19,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4914](https://majordomus.dev/plan/i4914/) | READY | 0 | — | A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it |
 | [I4965](https://majordomus.dev/plan/i4965/) | READY | 0 | — | generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does |
 | [I5076](https://majordomus.dev/plan/i5076/) | READY | 0 | — | A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT |
-| [I5153](https://majordomus.dev/plan/i5153/) | DONE | 0 | — | The generation refusal names the untracked files of the crate, so a red case in CI says what was untracked |
+| [I5153](https://majordomus.dev/plan/i5153/) | DONE | 0 | — | The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored |
 
 ## Findings
 
