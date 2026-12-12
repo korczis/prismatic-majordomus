@@ -2231,10 +2231,17 @@ mj_rust_reasoning_report() {
 # not answer. Past $MAJORDOMUS_MONITOR_BRIEF_SECONDS (default $MJ_MONITOR_BRIEF_SECONDS_DEFAULT)
 # the monitor is stopped and the line says it was not read, so a missing summary is told
 # rather than mistaken for a quiet hour.
+#
+# The stream lives in the checkout's shared server, so a checkout whose lease names no server
+# asks nothing and prints nothing. That is decided from the lease before anything runs, never
+# from how long the monitor took: on a loaded host a monitor that exits at once for want of a
+# server can still outrun the bound, and the same scenario would then read `not read` on one
+# machine and nothing on another (the derived context transcripts, site/data/generated).
 MJ_MONITOR_BRIEF_SECONDS_DEFAULT=3
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
+  jq -e '(.url // "") != ""' "$mj_mb_root/.ai/local/state/mcp/server.json" >/dev/null 2>&1 || return 0
   mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
