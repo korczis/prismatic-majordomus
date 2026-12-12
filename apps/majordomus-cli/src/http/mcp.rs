@@ -20,6 +20,27 @@ use crate::peers::{PeerId, Transport};
 
 use super::router::{Request, Response};
 
+/// How a session is named in a log line: never its id, which is the credential every later
+/// request of the session presents (`Mcp-Session-Id`), but a digest of it that tells two
+/// sessions apart and lets a line be matched to a session whose id one already holds (ADR
+/// 0256). A log is read by more people than a request is sent by.
+///
+/// ```
+/// use majordomus_cli::http::mcp::session_label;
+/// let id = "0123456789abcdef0123456789abcdef";
+/// let label = session_label(id);
+/// assert!(label.starts_with("sha256:") && label.len() == "sha256:".len() + 12);
+/// assert!(!label.contains(id) && !label.contains(&id[..8]));
+/// assert_eq!(label, session_label(id), "one session, one label");
+/// assert_ne!(label, session_label("another"));
+/// ```
+pub fn session_label(id: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(id.as_bytes());
+    let hex: String = digest.iter().take(6).map(|b| format!("{b:02x}")).collect();
+    format!("sha256:{hex}")
+}
+
 /// The path of the endpoint.
 pub const PATH: &str = "/mcp";
 
@@ -180,7 +201,7 @@ impl McpEndpoint {
             self.sessions().remove(&id);
             self.surface.context().episodes.detach(&session.peer);
             self.surface.context().peers.detach(&session.peer);
-            tracing::info!(session = %id, peer = %session.peer, "session handed on: this server lost the lease");
+            tracing::info!(session = %session_label(&id), peer = %session.peer, "session handed on: this server lost the lease");
             return Response::error(
                 404,
                 "session_not_found",
@@ -242,7 +263,7 @@ impl McpEndpoint {
             }
             sessions.insert(id.clone(), Arc::clone(&session));
         }
-        tracing::info!(session = %id, peer = %peer, remote, "http session opened");
+        tracing::info!(session = %session_label(&id), peer = %peer, remote, "http session opened");
         Some((id, session))
     }
 
@@ -262,7 +283,7 @@ impl McpEndpoint {
                 // is a deliberate `episodes.detach`, the reaper, or the server stopping.
                 self.surface.context().episodes.detach(&s.peer);
                 self.surface.context().peers.detach(&s.peer);
-                tracing::info!(session = %id, peer = %s.peer, "http session closed by the client");
+                tracing::info!(session = %session_label(id), peer = %s.peer, "http session closed by the client");
                 Response::new(204, "application/json", String::new())
             }
             None => Response::error(404, "session_not_found", "no such session"),
@@ -289,7 +310,7 @@ impl McpEndpoint {
         sessions.retain(|id, s| {
             let idle = lock(&s.last_seen).elapsed();
             if idle > timeout {
-                tracing::info!(session = %id, peer = %s.peer, idle_seconds = idle.as_secs(), "http session expired");
+                tracing::info!(session = %session_label(id), peer = %s.peer, idle_seconds = idle.as_secs(), "http session expired");
                 gone.push(s.peer.clone());
                 false
             } else {

@@ -30,10 +30,11 @@ acceptance_criteria:
   - "A forged uid, branch, root, checkout id or context id in a frame loses to the identity the host derived"
   - "A session handle replayed after detach, and a root swapped after registration, are refused"
   - "The fabric_cross_context baseline cases of PR #3124 assert the refusal"
+  - "The first layer of this authorisation is delivered by I5159 (ADR 0256): the caller's remoteness is part of the capability context (Context::is_remote), every in-process call made on a remote caller's behalf is refused what the capability's own route refuses (CapabilityExecutor::run checks Context::admits), and its cached answers are kept apart from this machine's; per-caller identity and scopes remain (I4481, I1205)"
 validation:
   - "majordomus plan validate"
   - "cargo test --test fabric_cross_context"
 evidence_required:
   - "scoped_authority_negative_tests"
 created_at: 2026-11-25
-updated_at: 2026-11-25
+updated_at: 2026-12-12

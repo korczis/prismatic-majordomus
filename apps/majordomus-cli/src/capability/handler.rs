@@ -140,6 +140,31 @@ impl CapabilityError {
              that ends on loopback"
         ))
     }
+
+    /// The refusal a caller on another host meets for a capability whose policy does not
+    /// admit it: [`CapabilityError::remote`] for one that changes something, and the mesh's
+    /// own sentence for a read only this machine may make (ADR 0220 decision 4). Every
+    /// transport and every in-process reader answers with this one (ADR 0256).
+    ///
+    /// ```
+    /// use majordomus_cli::capability::{CapabilityError, CapabilityKind, ExecutionPolicy};
+    /// let local = ExecutionPolicy::classify(CapabilityKind::Query).reads_only_locally();
+    /// let e = CapabilityError::beyond_loopback("mesh.status", local);
+    /// assert_eq!(e.code(), "forbidden");
+    /// assert!(e.to_string().contains("only to a caller on this machine"));
+    /// let write = ExecutionPolicy::classify(CapabilityKind::Command);
+    /// assert!(CapabilityError::beyond_loopback("x.y", write).to_string().contains("changes something"));
+    /// ```
+    pub fn beyond_loopback(id: &str, policy: super::ExecutionPolicy) -> Self {
+        if !policy.local_only {
+            return Self::remote(id);
+        }
+        CapabilityError::Forbidden(format!(
+            "'{id}' reads this machine's working state (the mesh, its sessions or this \
+             process's executions), which this server answers only to a caller on this \
+             machine (ADR 0220, ADR 0256): read it through your own trusted node"
+        ))
+    }
 }
 
 /// What a handler may read: the index of the repository, the registry it belongs to, the
@@ -204,6 +229,12 @@ pub struct Context {
     /// registry fingerprint covers what is declared and not the git state an index was read
     /// at.
     pub reading: u64,
+    /// Whether this call was asked by a caller on another host (ADR 0256). Set by the one
+    /// place each transport learns where a request came from ([`Context::for_remote`]) and
+    /// carried into every capability the call reaches in this process, so that a page, an
+    /// object resolve or a resource read that asks a capability in-process is refused what
+    /// the route of that capability would refuse.
+    pub remote: bool,
 }
 
 /// The number the next [`Context::new`] takes as its [`Context::reading`].
@@ -260,6 +291,7 @@ impl Context {
             web,
             mesh: Arc::new(crate::mesh::MeshRuntime::new()),
             reading: READINGS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+            remote: false,
         }
     }
 
@@ -348,6 +380,43 @@ impl Context {
             web: Arc::clone(&self.web),
             mesh: Arc::clone(&self.mesh),
             reading: self.reading,
+            remote: self.remote,
+        }
+    }
+
+    /// The same context, asked by a caller on another host: what a transport hands the
+    /// capabilities it runs for a request whose peer is not this machine (ADR 0256).
+    ///
+    /// Every capability reached through it, directly or by another capability, a page or a
+    /// resource read, is refused when its declared policy refuses a caller beyond loopback
+    /// ([`Context::admits`]): the check of the route is repeated wherever the call lands, so
+    /// a path that forgot to ask it is closed anyway (defense in depth behind the gate of
+    /// `crate::http::access`).
+    pub(crate) fn for_remote(&self) -> Self {
+        Context {
+            remote: true,
+            ..self.same()
+        }
+    }
+
+    /// Whether this call was asked by a caller on another host ([`Context::for_remote`]).
+    pub(crate) fn is_remote(&self) -> bool {
+        self.remote
+    }
+
+    /// Whether this context may run `id`: always for a caller on this machine; for one on
+    /// another host, only when the capability's declared policy admits it
+    /// ([`super::ExecutionPolicy::admits_remote`]). An id the registry does not hold is
+    /// left to the executor, which answers it as not found.
+    pub(crate) fn admits(&self, id: &str) -> Result<(), CapabilityError> {
+        if !self.remote {
+            return Ok(());
+        }
+        match self.registry.get(id) {
+            Some(c) if !c.execution.admits_remote() => {
+                Err(CapabilityError::beyond_loopback(id, c.execution))
+            }
+            _ => Ok(()),
         }
     }
 

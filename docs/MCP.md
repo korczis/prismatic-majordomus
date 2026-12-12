@@ -404,14 +404,33 @@ export MAJORDOMUS_HTTP_TOKEN="$(security find-generic-password -s <org>.majordom
 curl -H "Authorization: Bearer $MAJORDOMUS_HTTP_TOKEN" http://<host>:<port>/api/v1/repository
 ```
 
+The token is honoured only where `.ai/repo/policy.yaml` declares it, with the reason
+(ADR 0256); an exported token nobody declared stops the start instead of opening reads:
+
+```yaml
+remote_callers:
+  reads: token        # none (the default) | token
+  reason: "who reads from another host, and from where"
+```
+
 The token is at least 32 bytes; a shorter one stops the start and names the variable, never
 its value. It authorises reading: a holder is still refused every command a remote caller is
-refused. A caller on this machine needs no token, unless its request carries `Forwarded`,
+refused, and every capability its policy keeps on this machine, however it is asked. A tool,
+a resource read (`resources/read` of `majordomus://mesh` or `majordomus://executions`), an
+object resolve or a screen that reads one of them in-process is refused with the sentence its
+route answers, because the caller's remoteness travels with the call. An MCP session id is
+the session's credential and is never logged; a log line names a session by a digest
+(`sha256:` and twelve hex digits). A caller on this machine needs no token, unless its request carries `Forwarded`,
 `X-Forwarded-For` or `X-Real-IP`: a proxy on this machine forwarded it, and it is judged as
 the other host it came from. A server that advertises an endpoint (`--advertise`) or serves a
 deployment object is behind its platform's proxy and takes no peer for this machine,
-loopback included; so does any server started with `MAJORDOMUS_HTTP_BEHIND_PROXY=1`, for a
-proxy on this machine that adds no forwarding header. Every response carries
+loopback included, and honours no token at all: the hosted hub answers a stranger its health
+and the signed mesh routes and nothing else. So does any server started with
+`MAJORDOMUS_HTTP_BEHIND_PROXY=1`, for a proxy on this machine that adds no forwarding header.
+No forwarded header is ever believed. Remote MCP clients get standard credentials next: the
+server becomes an OAuth 2.1 resource server as the MCP authorization specification requires
+(Protected Resource Metadata, RFC 9728; an external authorization server found by RFC 8414 or
+OIDC discovery; tokens bound to this resource by RFC 8707; I3285). Every response carries
 `X-Robots-Tag: noindex, nofollow`. The hosted hub served the open surface to the internet
 until its provider scaled it to zero on 2026-12-12
 (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`).

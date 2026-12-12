@@ -18,9 +18,12 @@
 #     every response carries X-Robots-Tag: noindex, nofollow
 #     GET /api/v1/repository from 127.0.0.1                             -> 200
 #     the same with X-Forwarded-For (a proxy on this machine)           -> 401
-#   with MAJORDOMUS_HTTP_TOKEN
+#   with MAJORDOMUS_HTTP_TOKEN and no `remote_callers` in the policy
+#     the start is refused, naming the policy key, and leaves no lease (ADR 0256)
+#   with MAJORDOMUS_HTTP_TOKEN and `remote_callers.reads: token` with a reason
 #     the right bearer token reads; a wrong one, or none, is 401
-#   with MAJORDOMUS_HTTP_BEHIND_PROXY=1 even a loopback caller needs the token
+#   with MAJORDOMUS_HTTP_BEHIND_PROXY=1 a loopback caller is another host's, and the
+#     token opens nothing: behind an ingress only the health and the mesh routes answer
 #   a token shorter than 32 bytes stops the start, naming the variable, and leaves no lease
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "no jq"
@@ -109,8 +112,20 @@ status="$(curl -sS --max-time 30 -o "$S/body" -w '%{http_code}' -H 'X-Forwarded-
 [ "$status" = 401 ] || { echo "    a forwarded loopback request answered $status, not 401"; exit 1; }
 stop
 
-# ---------------------------------------------------------------- a token: the holder reads
+# ---------------------------------------------------------------- a token nobody declared stops the start
 MAJORDOMUS_HTTP_TOKEN="$(printf '%064d' 5202)"; export MAJORDOMUS_HTTP_TOKEN
+if "$S/majordomus" serve --host 0.0.0.0 --port 0 --idle 5 --discovery filesystem </dev/null >"$S/undeclared.log" 2>&1; then
+  echo "    a server honoured a token the policy does not declare:"; cat "$S/undeclared.log"; exit 1
+fi
+grep -q 'remote_callers.reads' "$S/undeclared.log" \
+  || { echo "    the refusal does not name the policy key:"; cat "$S/undeclared.log"; exit 1; }
+grep -q "$MAJORDOMUS_HTTP_TOKEN" "$S/undeclared.log" && { echo "    the refusal printed the token's value"; exit 1; }
+[ ! -f "$lease" ] || { echo "    a refused start left a lease:"; cat "$lease"; exit 1; }
+
+# ---------------------------------------------------------------- declared: the holder reads
+printf '%s\n' 'remote_callers:' '  reads: token' '  reason: "case 5202 reads from this machine'"'"'s own address off loopback"' \
+  >> .ai/repo/policy.yaml
+git add -A >/dev/null && git commit -qm 'declare remote reads'
 start
 expect 200 GET "$LAN" /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
 expect 401 GET "$LAN" /api/v1/repository "Bearer ${MAJORDOMUS_HTTP_TOKEN%?}x"
@@ -123,8 +138,11 @@ stop
 MAJORDOMUS_HTTP_BEHIND_PROXY=1; export MAJORDOMUS_HTTP_BEHIND_PROXY
 start
 expect 401 GET 127.0.0.1 /api/v1/repository
-expect 200 GET 127.0.0.1 /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
+expect 401 GET 127.0.0.1 /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
 expect 200 GET 127.0.0.1 /api/v1/live
+expect 200 GET 127.0.0.1 /api/v1/ready
+jq -e '.mesh == null' "$S/body" >/dev/null \
+  || { echo "    readiness told a caller on another host the mesh's verdict:"; cat "$S/body"; exit 1; }
 stop
 unset MAJORDOMUS_HTTP_BEHIND_PROXY
 
@@ -137,5 +155,5 @@ grep -q 'MAJORDOMUS_HTTP_TOKEN is 5 bytes' "$S/weak.log" \
   || { echo "    the refusal does not name the variable and its length:"; cat "$S/weak.log"; exit 1; }
 grep -q 'zq9wk' "$S/weak.log" && { echo "    the refusal printed the token's value"; exit 1; }
 [ ! -f "$lease" ] || { echo "    a refused start left a lease:"; cat "$lease"; exit 1; }
-echo "    without the token a caller on another host reaches only the health, robots.txt and the signed mesh routes; with it, it reads and still writes nothing; a weak token stops the start"
+echo "    without the token a caller on another host reaches only the health, robots.txt and the signed mesh routes; a token the policy does not declare stops the start; declared, it reads and still writes nothing; behind a proxy it opens nothing; a weak token stops the start"
 exit 0

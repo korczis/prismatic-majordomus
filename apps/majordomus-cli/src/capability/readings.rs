@@ -483,7 +483,10 @@ pub(crate) fn read_shared(
     input: Value,
     patience: Patience,
 ) -> Latest<Arc<Value>> {
-    if bypassed() {
+    // a caller on another host is answered by the executor itself, never from a reading
+    // this machine's callers made: the executor refuses what it may not read, and keeps its
+    // answers apart from this machine's (ADR 0256)
+    if bypassed() || ctx.is_remote() {
         let started = Instant::now();
         let value = ctx.execute(id, input).map_err(|e| e.to_string());
         return Latest::now(value.map(Arc::new), started.elapsed());

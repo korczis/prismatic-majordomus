@@ -48,6 +48,9 @@ esac
 
 cp "$RB" "$S/majordomus"
 "$MJ" init >/dev/null
+# the token is honoured only where the policy declares remote reads, with a reason (ADR 0256)
+printf '%s\n' 'remote_callers:' '  reads: token' '  reason: "case 3861 reads with the token from this machine'"'"'s own address off loopback"' \
+  >> .ai/repo/policy.yaml
 git add -A >/dev/null && git commit -qm layer
 
 ( exec "$S/majordomus" serve --host 0.0.0.0 --port 0 --idle 0 --discovery filesystem </dev/null >"$S/serve.log" 2>&1 ) &

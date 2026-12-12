@@ -1151,9 +1151,20 @@ impl Router {
             };
         };
         if req.is_remote() && !c.execution.admits_remote() {
-            let e = CapabilityError::remote(c.id.as_str());
+            let e = CapabilityError::beyond_loopback(c.id.as_str(), c.execution);
             return error_response(403, e.code(), &e.to_string());
         }
+        // the call runs as the caller's: one from another host reaches, through this
+        // capability, nothing its own route would refuse (ADR 0256). A capability whose
+        // input is signed verified its caller itself and runs as this machine's, because
+        // the mesh link it serves reads the journal on the signer's behalf.
+        let remote_ctx;
+        let ctx = if req.is_remote() && !c.execution.signed_input {
+            remote_ctx = Arc::new(ctx.for_remote());
+            &remote_ctx
+        } else {
+            ctx
+        };
         let input = match method {
             HttpMethod::Get => {
                 let (props, _) = c.input.properties();

@@ -269,17 +269,22 @@ impl SharedServer {
         share_dir: Option<&std::path::Path>,
         hosting: &MeshHosting,
     ) -> Result<Self> {
-        // Who may reach this process from another host (I5155), read before anything is
-        // bound: a token too short to be one stops the start instead of opening a weak door.
-        let access = crate::http::access::Access::from_env()
+        // Who may reach this process from another host (I5155, ADR 0256), decided before
+        // anything is bound: what the policy declares, and whether this process is behind an
+        // ingress. One that advertises an endpoint or serves a deployment object is reached
+        // through its platform's proxy, so no peer of it is this machine, loopback included,
+        // and it admits no token at all. A policy that cannot be read declares nothing, and
+        // nothing is opened; a token nobody declared, or one too short, stops the start.
+        let declared = live
+            .current()
+            .repository()
+            .ok()
+            .and_then(|repository| crate::policy::LoadedPolicy::load(&repository).ok())
+            .map(|loaded| loaded.policy.remote_callers)
+            .unwrap_or_default();
+        let behind_ingress = hosting.advertise.is_some() || declared_by.is_some();
+        let access = crate::http::access::Access::from_declaration(&declared, behind_ingress)
             .map_err(|reason| crate::error::Error::Http { reason })?;
-        // a process that advertises an endpoint or serves a deployment object is reached
-        // through its platform's proxy, so no peer of it is this machine, loopback included
-        let access = if hosting.advertise.is_some() || declared_by.is_some() {
-            access.behind_proxy()
-        } else {
-            access
-        };
         // Three ways to arrive at a socket, and they are not interchangeable: a canonical
         // object declared this address (bind it, say which object said so), the port is a
         // convenience (take a free one when it is taken), or the port is what was asked

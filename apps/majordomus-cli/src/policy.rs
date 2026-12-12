@@ -182,6 +182,11 @@ pub struct Policy {
     /// (ADR 0157, I3952). Absent keeps the executable's default.
     #[serde(default)]
     pub build_cache: BuildCachePolicy,
+    /// `remote_callers:` — what a caller on another host may read of this repository's
+    /// server, and why (ADR 0256). Absent reads nothing: a caller on another host reaches
+    /// only the health and the signed mesh routes.
+    #[serde(default)]
+    pub remote_callers: crate::http::access::RemoteCallers,
 }
 
 /// `build_cache:` — what the machine-wide archive level of `mesh build-cache ensure` may hold.

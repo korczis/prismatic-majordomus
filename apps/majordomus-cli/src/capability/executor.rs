@@ -190,6 +190,9 @@ impl CapabilityExecutor {
     ) -> Result<Arc<Value>, CapabilityError> {
         Counters::bump(&COUNTERS.executions);
         let policy = policy.ok_or_else(|| CapabilityError::NotFound(format!("capability {id}")))?;
+        // a caller on another host is refused here whatever path brought the call: a route,
+        // a tool, a page, an object resolve or another capability (ADR 0256)
+        ctx.admits(id)?;
         let policy = if bypassed() {
             CachePolicy::Disabled
         } else {
@@ -416,6 +419,14 @@ fn key_of(ctx: &Context, id: &str, input: &Value, policy: CachePolicy) -> Option
             let checkout = super::checkout::fingerprint(root)?;
             format!("reading {} checkout {checkout}", ctx.reading)
         }
+    };
+    // an answer made for a caller on another host is kept apart from one made for this
+    // machine: a capability that embeds what only this machine may read embeds it in the
+    // local answer alone, and the remote caller never meets that answer in the cache
+    let state = if ctx.is_remote() {
+        format!("{state} remote")
+    } else {
+        state
     };
     Some(CacheKey {
         id: id.to_string(),

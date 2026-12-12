@@ -2831,6 +2831,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/capability/handler.rs",
+        "kind": "file",
+        "label": "handler.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/capability/handler.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/capability/model.rs",
         "kind": "file",
         "label": "model.rs",
@@ -3284,6 +3292,22 @@
         "label": "graph.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/graph.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/http/access.rs",
+        "kind": "file",
+        "label": "access.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/http/access.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/http/access/walk.rs",
+        "kind": "file",
+        "label": "walk.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/http/access/walk.rs",
         "external": true
       },
       {
@@ -7694,9 +7718,9 @@
         "summary": "A caller beyond loopback reads, and changes nothing it cannot authenticate",
         "route": "/cockpit/objects/adr/adr-0126",
         "source": ".ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
-        "status": "proposed",
+        "status": "superseded",
         "facts": {
-          "date": "2026-10-09",
+          "date": "2026-12-12",
           "related": [
             "file:.ai/repo/adrs/0003-shared-mcp-server-peers-and-client-autostart.md",
             "file:.ai/repo/adrs/0040-development-semantics-are-capabilities-of-one-runtime.md",
@@ -7708,6 +7732,7 @@
             "test:apps/majordomus-cli/tests/remote_callers.rs",
             "test:test/cases/1086_a_remote_caller_cannot_write.sh"
           ],
+          "superseded_by": "adr-0256",
           "tags": [
             "security",
             "mesh",
@@ -10204,6 +10229,46 @@
             "capabilities",
             "verification",
             "architecture"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0256",
+        "kind": "adr",
+        "label": "adr-0256",
+        "summary": "A caller on another host is denied by default at the boundary, the capability check is defense in depth, and credentials follow the MCP authorization spec and OIDC",
+        "route": "/cockpit/objects/adr/adr-0256",
+        "source": ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
+        "status": "accepted",
+        "facts": {
+          "date": "2026-12-12",
+          "related": [
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/adrs/0067-mesh-cooperation-is-authenticated-links-and-one-replicated-journal.md",
+            "rule:project.remote-callers-are-denied-by-default",
+            "rule:project.mesh-cooperation-is-authenticated",
+            "file:apps/majordomus-cli/src/http/access.rs",
+            "file:apps/majordomus-cli/src/http/router.rs",
+            "file:apps/majordomus-cli/src/capability/handler.rs",
+            "file:apps/majordomus-cli/src/capability/executor.rs",
+            "file:apps/majordomus-cli/src/mcp/surface.rs",
+            "file:.ai/repo/policy.yaml",
+            "file:SECURITY.md",
+            "file:apps/majordomus-cli/src/http/access/walk.rs",
+            "file:docs/ACCESS.md",
+            "test:apps/majordomus-cli/tests/remote_callers.rs",
+            "test:test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh"
+          ],
+          "supersedes": [
+            "adr-0126"
+          ],
+          "tags": [
+            "security",
+            "http",
+            "mcp",
+            "mesh"
           ]
         }
       },
@@ -17717,6 +17782,14 @@
         "summary": "Security",
         "route": "/cockpit/objects/document/security-md",
         "source": "SECURITY.md"
+      },
+      {
+        "id": "majordomus://document/docs/ACCESS.md",
+        "kind": "document",
+        "label": "docs/ACCESS.md",
+        "summary": "Access — who may call a Majordomus server",
+        "route": "/cockpit/objects/document/docs-access-md",
+        "source": "docs/ACCESS.md"
       },
       {
         "id": "majordomus://document/docs/ADOPTION.md",
@@ -32531,13 +32604,6 @@
         "route": "/cockpit/objects/issue/i1201",
         "source": ".ai/repo/project/issues/I1201.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "The schema expresses one flow shape, and both objects validate against it without a per-provider escape hatch",
-            "Credentials are named, never carried: each object states the environment variable names and holds no value",
-            "The directory satisfies the recursive README and front-matter doctrine of the layer",
-            "The allow-list is generated from the schema by majordomus generate rather than written by hand",
-            "majordomus doctor reports the new kind and both objects with no diagnostic"
-          ],
           "created_at": "2026-09-08",
           "current_state": "There is no identity kind, no .ai/repo/identity directory and no notion of a provider anywhere in the layer or the executable.",
           "evidence_required": [
@@ -32562,7 +32628,7 @@
             "share/skeleton"
           ],
           "slug": "identity-provider-kind",
-          "updated_at": "2026-09-08",
+          "updated_at": "2026-12-12",
           "validation": [
             "majordomus generate --check",
             "bin/majordomus doctor",
@@ -32770,12 +32836,6 @@
         "route": "/cockpit/objects/issue/i1206",
         "source": ".ai/repo/project/issues/I1206.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "The policy states the requirement per effect class, and no route names its own requirement",
-            "A capability added with a mutating effect is refused to an anonymous caller with no edit to the HTTP layer, proved by a test capability",
-            "The OpenAPI document carries the security scheme and marks the operations that require it, generated rather than written",
-            "The Cockpit disables what the caller may not invoke and states the reason it is disabled"
-          ],
           "created_at": "2026-09-08",
           "current_state": "Every route is served to everyone; the fly-deployment milestone therefore forbids exposing any mutating operation to the browser.",
           "depends_on": [
@@ -32805,7 +32865,7 @@
             "apps/majordomus-cli/tests"
           ],
           "slug": "identity-exposure-policy",
-          "updated_at": "2026-09-08",
+          "updated_at": "2026-12-12",
           "validation": [
             "cargo test --workspace --all-features",
             "majordomus generate --check",
@@ -32821,12 +32881,6 @@
         "route": "/cockpit/objects/issue/i1207",
         "source": ".ai/repo/project/issues/I1207.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "The sentinel sweep covers every output surface the repository produces, enumerated from the registry rather than listed by hand where that is possible",
-            "A deliberate regression that renders a secret is caught by the test, proved by a negative case",
-            "Hostile provider metadata renders as text on every surface, with no escape and no truncation that hides it",
-            "The gate runs in CI on every change"
-          ],
           "created_at": "2026-09-08",
           "current_state": "No credentials exist yet, so no test can leak one.",
           "depends_on": [
@@ -32852,7 +32906,7 @@
             ".ai/repo/ci/gates.yaml"
           ],
           "slug": "identity-no-leakage",
-          "updated_at": "2026-09-08",
+          "updated_at": "2026-12-12",
           "validation": [
             "bash test/run.sh",
             "cargo test --workspace --all-features"
@@ -55744,7 +55798,7 @@
             "the-mesh-is-operated-from-any-device#reachable-privately"
           ],
           "slug": "the-external-url-is-one-fact",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-12",
           "validation": [
             "majordomus plan validate",
             "cargo test --lib deploy",
@@ -59158,14 +59212,6 @@
         "route": "/cockpit/objects/issue/i3285",
         "source": ".ai/repo/project/issues/I3285.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A request through the vendor listener runs a read capability and is refused a repository_mutation one",
-            "A request arriving on the loopback listener with a forwarding header is refused remote-only reads' privileges, not granted loopback ones",
-            "No credential appears in output or logs",
-            "An ADR amending ADR 0126 defines how a vendor reader authenticates (OAuth for a ChatGPT or a claude.ai connector) before the vendor listener admits any caller",
-            "A successful local loopback MCP read or native subscription account probe is not accepted as evidence that a remote vendor connector authenticates or can reach the listener",
-            "The vendor listener never exposes native-client subscription credentials, local workspace message bodies or a credential-bearing provider proxy"
-          ],
           "created_at": "2026-10-18",
           "current_state": "MCP over HTTP exists on the shared server; I2123 (runtime-trust) covers remote reads; nothing declares a vendor caller.",
           "depends_on": [
@@ -59193,7 +59239,7 @@
             "what-a-workspace-decides-reaches-the-repository-with-its-source#a-vendor-reads-and-never-writes"
           ],
           "slug": "a-workspace-reads-the-plan",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-12",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_host"
@@ -79581,15 +79627,6 @@
         "route": "/cockpit/objects/issue/i4481",
         "source": ".ai/repo/project/issues/I4481.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "With the MCP ceiling set to read, majordomus_plan_transition is refused with policy_denied and the issue record is byte-identical afterwards",
-            "The same call over HTTP and from the command line is refused or admitted according to that transport's own ceiling, with the same error code and fields",
-            "The handler of a refused capability is not entered, proved by a capability whose handler records its call",
-            "Editing the ceiling between two calls changes the second answer without restarting the server",
-            "capabilities.list reports each capability's admission per transport, and it agrees with what a call then does for every capability of the registry",
-            "A policy without the key passes every existing transport test unchanged, and a ceiling naming an unknown effect fails policy validation",
-            "The ceiling and I1206's rule for an anonymous reader are stated in one policy section over effect classes, and neither reads a key the other declares differently"
-          ],
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -79622,7 +79659,7 @@
             "apps/majordomus-cli/src/capability/executor.rs"
           ],
           "slug": "the-policy-names-an-effect-ceiling",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-12-12",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability",
@@ -86044,12 +86081,6 @@
         "route": "/cockpit/objects/issue/i4727",
         "source": ".ai/repo/project/issues/I4727.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A client of A calling B's capabilities by a guessed id is refused a write always, and a read unless an existing policy grants it",
-            "A forged uid, branch, root, checkout id or context id in a frame loses to the identity the host derived",
-            "A session handle replayed after detach, and a root swapped after registration, are refused",
-            "The fabric_cross_context baseline cases of PR #3124 assert the refusal"
-          ],
           "created_at": "2026-11-25",
           "current_state": "Observed 2026-11-25: PR #3124 adds apps/majordomus-cli/tests/fabric_cross_context.rs, two cases in which a client of checkout A moves an issue in checkout B over HTTP and over MCP; open, as a draft.",
           "depends_on": [
@@ -86081,7 +86112,7 @@
           "traces": [
             "https://github.com/korczis/prismatic-majordomus/pull/3124"
           ],
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-12-12",
           "validation": [
             "majordomus plan validate",
             "cargo test --test fabric_cross_context"
@@ -89352,13 +89383,6 @@
         "route": "/cockpit/objects/issue/i4884",
         "source": ".ai/repo/project/issues/I4884.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A trusted node relays a run started on another node and its local page shows the same events in the same order as the starting node's page",
-            "A caller that is neither loopback nor a trusted node identity is refused on /events and on the executions reads with the router's named reason",
-            "A start, cancel or confirmation sent through a relay is refused",
-            "The number of subscribers per run is bounded and a refused subscriber is told why",
-            "The decision admitting trusted nodes' reads is recorded before the code admits them"
-          ],
           "created_at": "2026-11-30",
           "current_state": "Verified on ce920ad21fc: mesh nodes authenticate each other for claims, handovers and reviews (docs/MESH.md); no node relays another node's executions; I1205 (web sign-in) is planned and not built.",
           "depends_on": [
@@ -89389,7 +89413,7 @@
             "any-work-is-implemented-from-the-ui-through-the-mesh#several-computers-watch-one-run"
           ],
           "slug": "several-computers-watch-one-run",
-          "updated_at": "2026-11-30",
+          "updated_at": "2026-12-12",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers",
             "majordomus plan validate"
@@ -92992,6 +93016,115 @@
           "updated_at": "2026-12-12",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5159",
+        "kind": "issue",
+        "label": "I5159",
+        "summary": "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's own check",
+        "route": "/cockpit/objects/issue/i5159",
+        "source": ".ai/repo/project/issues/I5159.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [
+            "I5155"
+          ],
+          "evidence_required": [
+            "the_boundary_walk_admits_only_the_allowlist",
+            "a_token_holder_reads_no_local_only_capability_through_any_surface"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Credentials for people and MCP clients: OAuth 2.1 resource server for /mcp (I3285), OIDC with passkeys for the browser (web-sign-in, I1201-I1208)",
+            "Trusting forwarded headers or a verified ingress identity (I3196)",
+            "Per-capability scopes (I4481, I1206)",
+            "The seed leaving the environment (I4935, PR #3423)",
+            "The production probe of the hub from another host (I5160)",
+            "Scaling or deploying the hosted hub"
+          ],
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/handler.rs",
+            "apps/majordomus-cli/src/capability/executor.rs",
+            "apps/majordomus-cli/src/capability/readings.rs",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/capability/builtin/observatory.rs",
+            "apps/majordomus-cli/src/capability/builtin/health.rs",
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/mcp/surface.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/src/ui/mod.rs",
+            "apps/majordomus-cli/src/cockpit/mod.rs",
+            "apps/majordomus-cli/src/policy.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            ".ai/repo/policy.yaml",
+            ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
+            ".ai/repo/rules/project/project.remote-callers-are-denied-by-default.md",
+            "SECURITY.md",
+            "docs/MCP.md",
+            "docs/MESH.md",
+            "site/content"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+          ],
+          "slug": "remote-callers-are-denied-by-default",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib http::access",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5160",
+        "kind": "issue",
+        "label": "I5160",
+        "summary": "Before the hosted hub is declared up, a probe from another host proves it answers a stranger only the allowlist, and that its ingress reaches it from a non-loopback address or is judged remote anyway",
+        "route": "/cockpit/objects/issue/i5160",
+        "source": ".ai/repo/project/issues/I5160.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Run from another host against the hub's public URL, the probe exits 0 only when every declared route answers a stranger 401 but the allowlist, and names each route that did not",
+            "A forged X-Forwarded-For or X-Real-IP naming 127.0.0.1 is still answered 401",
+            "The probe fails, naming the commit, when the hub serves a commit other than the trunk's, and is void when the hub redeploys during it",
+            "The deploy workflow scales the hub above zero only after the probe passed against the same build"
+          ],
+          "created_at": "2026-12-12",
+          "current_state": "The hub stays at 0 replicas (2026-12-12). No probe walks the hub from another host; served.observe reads the commit only.",
+          "depends_on": [
+            "I5159"
+          ],
+          "desired_state": "A production probe in the deploy workflow's verify job, a need of the scale-up, refuses a hub that answers a stranger anything but the allowlist.",
+          "evidence_required": [
+            "the_hub_answers_a_stranger_only_the_allowlist_from_another_host"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Credentials (I3285, web-sign-in)",
+            "Changing the boundary itself (I5155, I5159)"
+          ],
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts",
+            ".github/workflows",
+            "apps/majordomus-cli/src/capability/builtin/served.rs",
+            "test/cases"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+          ],
+          "slug": "the-hub-is-probed-from-another-host",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "majordomus plan validate"
           ]
         }
       },
@@ -111199,6 +111332,26 @@
             "changelog",
             "version",
             "projections"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
+        "kind": "rule",
+        "label": "project.remote-callers-are-denied-by-default@1",
+        "summary": "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's check",
+        "route": "/cockpit/objects/rule/project-remote-callers-are-denied-by-default-1",
+        "source": ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [],
+          "tags": [
+            "security",
+            "http",
+            "mcp",
+            "mesh",
+            "doctrine"
           ]
         }
       },
@@ -138748,6 +138901,101 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/capability/executor.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/capability/handler.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/http/access.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/http/access/walk.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/http/router.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "file:apps/majordomus-cli/src/mcp/surface.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0067",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "supersedes"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://document/SECURITY.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://document/docs/ACCESS.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://policy/.ai/repo/policy.yaml",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://rule/project.mesh-cooperation-is-authenticated@2",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "test:apps/majordomus-cli/tests/remote_callers.rs",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -144894,6 +145142,11 @@
       },
       {
         "source": "majordomus://document/SECURITY.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/ACCESS.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -167968,6 +168221,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5159",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5159",
+        "target": "majordomus://issue/I5155",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5159",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5160",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5160",
+        "target": "majordomus://issue/I5159",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5160",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -172346,6 +172629,11 @@
         "source": "majordomus://rule/project.release-is-a-projection@2",
         "target": "majordomus://rule/project.interfaces-are-projections@1",
         "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
+        "target": "kind:rule",
+        "kind": "is_a"
       },
       {
         "source": "majordomus://rule/project.review-is-recorded-not-claimed@1",
@@ -181414,8 +181702,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4855,
-      "edges": 10986,
+      "nodes": 4863,
+      "edges": 11013,
       "acyclic": false,
       "truncated": false
     }

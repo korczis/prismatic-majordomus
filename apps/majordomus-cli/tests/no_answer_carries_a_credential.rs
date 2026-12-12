@@ -341,3 +341,66 @@ fn the_redaction_module_names_only_and_all_of_its_callers() {
         "`public_text` is called at {publishers:?}: the module documentation says nothing does"
     );
 }
+
+/// What a test's subscriber was handed, every line of it.
+#[derive(Clone, Default)]
+struct Captured(Arc<std::sync::Mutex<Vec<u8>>>);
+
+impl std::io::Write for Captured {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// An MCP session id is the session's only credential, so no log line names it: the opening,
+/// the client's close and every other line carry its digest instead (ADR 0256).
+#[test]
+fn no_log_line_names_an_mcp_session_id() {
+    let f = Fixture::new();
+    let app = common::load_app(&f);
+    let endpoint = Arc::new(McpEndpoint::new(
+        app.context.clone(),
+        "test",
+        "http://127.0.0.1:0".into(),
+    ));
+    let captured = Captured::default();
+    let writer = captured.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_ansi(false)
+        .with_max_level(tracing::Level::TRACE)
+        .with_writer(move || writer.clone())
+        .finish();
+    let session = tracing::subscriber::with_default(subscriber, || {
+        let opened = endpoint.handle(&Request::parse_target(
+            "POST",
+            "/mcp",
+            json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize",
+                    "params": { "protocolVersion": "2025-06-18", "capabilities": {},
+                                "clientInfo": { "name": "unit", "version": "0" } } })
+            .to_string()
+            .into_bytes(),
+        ));
+        let session = opened
+            .headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("mcp-session-id"))
+            .map(|(_, v)| v.clone())
+            .expect("a session");
+        let closed = endpoint.handle(
+            &Request::parse_target("DELETE", "/mcp", Vec::new())
+                .with_headers(vec![("Mcp-Session-Id".into(), session.clone())]),
+        );
+        assert_eq!(closed.status, 204);
+        session
+    });
+    let log = String::from_utf8(captured.0.lock().unwrap().clone()).unwrap();
+    assert!(log.contains("http session opened"), "{log}");
+    assert!(log.contains("http session closed by the client"), "{log}");
+    assert!(!log.contains(&session), "the session id was logged: {log}");
+    let label = majordomus_cli::http::mcp::session_label(&session);
+    assert_eq!(log.matches(&label).count(), 2, "{log}");
+}

@@ -28,10 +28,12 @@ acceptance_criteria:
   - "An ADR amending ADR 0126 defines how a vendor reader authenticates (OAuth for a ChatGPT or a claude.ai connector) before the vendor listener admits any caller"
   - "A successful local loopback MCP read or native subscription account probe is not accepted as evidence that a remote vendor connector authenticates or can reach the listener"
   - "The vendor listener never exposes native-client subscription credentials, local workspace message bodies or a credential-bearing provider proxy"
+  - "ADR 0256 is the ADR amending ADR 0126 that this issue waits for: the MCP surface becomes an OAuth 2.1 resource server per the MCP authorization specification, publishing Protected Resource Metadata (RFC 9728) at /.well-known/oauth-protected-resource, naming an external authorization server found by RFC 8414 or OIDC discovery, accepting only tokens whose audience is this resource (RFC 8707), and answering 401 with a WWW-Authenticate challenge naming the metadata and 403 for insufficient scope"
+  - "A stock MCP client (Claude Code or claude.ai custom connector) completes the authorization-code flow with PKCE against the declared authorization server and calls a read tool; the same client without a token gets 401, and the boundary walk of apps/majordomus-cli/src/http/access/walk.rs still admits a stranger only ADR 0256's allowlist"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_host"
 evidence_required:
   - "case_a_vendor_caller_reads_only"
 created_at: 2026-10-18
-updated_at: 2026-10-22
+updated_at: 2026-12-12

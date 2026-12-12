@@ -25,6 +25,7 @@ acceptance_criteria:
   - The directory satisfies the recursive README and front-matter doctrine of the layer
   - The allow-list is generated from the schema by majordomus generate rather than written by hand
   - majordomus doctor reports the new kind and both objects with no diagnostic
+  - "Browser sign-in follows ADR 0256: OIDC with passkeys (WebAuthn) offered by the identity provider, an HttpOnly, Secure, SameSite=Strict session cookie, CSRF protection on every state-changing request, and no bearer token in a URL or in storage a script can read"
 validation:
   - majordomus generate --check
   - bin/majordomus doctor
@@ -35,4 +36,4 @@ evidence_required:
   - allow_list_generated
 risk: "A schema shaped around Google will need an escape hatch for Facebook the same day. The schema is written against the OpenID Connect flow, and any field only one provider can fill is evidence the shape is wrong."
 created_at: 2026-09-08
-updated_at: 2026-09-08
+updated_at: 2026-12-12

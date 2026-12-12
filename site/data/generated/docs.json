@@ -332,6 +332,12 @@
       "route": "/docs/offload/"
     },
     {
+      "path": "ACCESS.md",
+      "audience": "everyone, operators",
+      "summary": "who may call a Majordomus server: this machine in full, a caller on another host only liveness, readiness and the signed mesh routes unless the policy declares token reads with a reason; the check repeated behind the gate on every surface, the hub behind its ingress, and the OAuth, passkey, ingress and scope slices that come next (ADR 0256)",
+      "route": "/docs/access/"
+    },
+    {
       "path": "MCP.md",
       "audience": "everyone, MCP clients",
       "summary": "the read-only MCP surface of the Rust executable: what it serves, what decides that, how it fails, what it refuses to serve",

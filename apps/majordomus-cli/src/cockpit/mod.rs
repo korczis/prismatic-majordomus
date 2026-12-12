@@ -176,7 +176,12 @@ impl Cockpit {
 
         // One reading of the repository for the whole page: the navigation and the page
         // itself must be two views of one generation, never two generations side by side.
-        let ctx = self.live.current();
+        // a page asked from another host reads as that caller (ADR 0256): what its
+        // capabilities refuse such a caller, the page cannot show
+        let ctx = match self.live.current() {
+            ctx if req.is_remote() => Arc::new(ctx.for_remote()),
+            ctx => ctx,
+        };
         let page = self.route(&ctx, req);
         let navigation = nav::build(&ctx, &req.path);
         let scripts = SHELL_SCRIPTS

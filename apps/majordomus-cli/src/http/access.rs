@@ -40,6 +40,38 @@ pub const MIN_TOKEN_BYTES: usize = 32;
 /// input is signed: what a platform's health check polls.
 pub const OPEN_CAPABILITIES: &[&str] = &["health.live", "health.ready"];
 
+/// What the policy's `remote_callers.reads` declares a caller on another host may read
+/// (ADR 0256).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RemoteReads {
+    /// Nothing but the health and the signed mesh routes: the default.
+    #[default]
+    None,
+    /// What each capability's policy admits beyond loopback, to a holder of the access token.
+    Token,
+}
+
+/// The policy's `remote_callers:` block: what a caller on another host may read, and why.
+///
+/// ```
+/// use majordomus_cli::http::access::{RemoteCallers, RemoteReads};
+/// assert_eq!(RemoteCallers::default().reads, RemoteReads::None, "absent reads nothing");
+/// let p: RemoteCallers = serde_json::from_str(r#"{"reads": "token", "reason": "tailnet"}"#).unwrap();
+/// assert_eq!(p.reads, RemoteReads::Token);
+/// assert!(serde_json::from_str::<RemoteCallers>(r#"{"reads": "everything"}"#).is_err());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RemoteCallers {
+    /// `remote_callers.reads:`.
+    #[serde(default)]
+    pub reads: RemoteReads,
+    /// `remote_callers.reason:` — who reads from another host, and from where.
+    #[serde(default)]
+    pub reason: Option<String>,
+}
+
 /// The access policy of one server process: the token it accepts from another host, if any.
 ///
 /// ```
@@ -96,22 +128,92 @@ impl std::fmt::Debug for Access {
 }
 
 impl Access {
-    /// The policy from [`TOKEN_ENV`]: unset or empty is no token, and a value shorter than
-    /// [`MIN_TOKEN_BYTES`] is an error, so a typo cannot open a weak door. With
-    /// [`BEHIND_PROXY_ENV`] set to `1`, no peer is taken for this machine: the operator of a
-    /// proxy on this machine that strips the forwarding headers says so there.
-    pub fn from_env() -> Result<Self, String> {
-        let value = std::env::var(TOKEN_ENV).ok();
-        let access = Self::with_token(value.as_deref())?;
-        Ok(
-            match std::env::var(BEHIND_PROXY_ENV).as_deref().map(str::trim) {
-                Ok("1") => access.behind_proxy(),
-                _ => access,
-            },
-        )
+    /// The policy of this process, from what is declared and what it was started with
+    /// ([`Access::declared`]): the token in [`TOKEN_ENV`], the policy's `remote_callers:`
+    /// block, and whether the process is behind an ingress — because it advertises a public
+    /// endpoint or serves a deployment object, or because [`BEHIND_PROXY_ENV`] is `1` (a
+    /// proxy on this machine that strips the forwarding headers). The variable can only
+    /// close the door; opening it is the policy's (ADR 0256).
+    pub fn from_declaration(
+        declared: &RemoteCallers,
+        behind_ingress: bool,
+    ) -> Result<Self, String> {
+        let token = std::env::var(TOKEN_ENV).ok();
+        let behind = behind_ingress
+            || matches!(
+                std::env::var(BEHIND_PROXY_ENV).as_deref().map(str::trim),
+                Ok("1")
+            );
+        Self::declared(token.as_deref(), declared, behind)
     }
 
-    /// The policy for `token`, with the same rules as [`Access::from_env`].
+    /// The policy for `token` under the declaration `declared` (ADR 0256):
+    ///
+    /// - behind an ingress, nobody on another host is authenticated, whatever the token and
+    ///   the declaration say: a hosted process owes a stranger nothing but its health and the
+    ///   signed mesh routes, and the token is ignored with a warning;
+    /// - `reads: none` (the default) with a token set is an error, so a token nobody
+    ///   declared cannot open reads by being exported;
+    /// - `reads: token` without a reason is an error;
+    /// - `reads: token` admits the holder of the token ([`Access::with_token`]).
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::{Access, RemoteCallers, RemoteReads};
+    /// let token = "t".repeat(32);
+    /// let open = RemoteCallers { reads: RemoteReads::Token, reason: Some("the owner's tailnet".into()) };
+    /// assert!(Access::declared(Some(&token), &open, false).unwrap().configured());
+    /// // nothing declared: a token is refused, never silently honoured
+    /// assert!(Access::declared(Some(&token), &RemoteCallers::default(), false).is_err());
+    /// // nothing declared and no token: closed, as by default
+    /// assert!(!Access::declared(None, &RemoteCallers::default(), false).unwrap().configured());
+    /// // behind an ingress the token is ignored: closed
+    /// assert!(!Access::declared(Some(&token), &open, true).unwrap().configured());
+    /// // a declaration without its reason is refused
+    /// let silent = RemoteCallers { reads: RemoteReads::Token, reason: Some("  ".into()) };
+    /// assert!(Access::declared(Some(&token), &silent, false).is_err());
+    /// ```
+    pub fn declared(
+        token: Option<&str>,
+        declared: &RemoteCallers,
+        behind_ingress: bool,
+    ) -> Result<Self, String> {
+        let token = token.map(str::trim).filter(|t| !t.is_empty());
+        if behind_ingress {
+            if token.is_some() {
+                tracing::warn!(
+                    "{TOKEN_ENV} is set and ignored: this process is behind an ingress, and a \
+                     caller on another host reads nothing here but the health and the signed \
+                     mesh routes (ADR 0256)"
+                );
+            }
+            return Ok(Access::default().behind_proxy());
+        }
+        match declared.reads {
+            RemoteReads::None if token.is_some() => Err(format!(
+                "{TOKEN_ENV} is set, and the policy declares no remote reads \
+                 (`remote_callers.reads` is `none` or absent in .ai/repo/policy.yaml): unset \
+                 it, or declare `reads: token` with the reason (ADR 0256)"
+            )),
+            RemoteReads::None => Ok(Access::default()),
+            RemoteReads::Token
+                if declared
+                    .reason
+                    .as_deref()
+                    .is_none_or(|r| r.trim().is_empty()) =>
+            {
+                Err(
+                    "the policy declares `remote_callers.reads: token` without a reason: \
+                     say who reads from another host, and from where (ADR 0256)"
+                        .to_string(),
+                )
+            }
+            RemoteReads::Token => Self::with_token(token),
+        }
+    }
+
+    /// The policy for `token`: none is no token, and a value shorter than
+    /// [`MIN_TOKEN_BYTES`] or holding a character a header cannot carry is an error, so a
+    /// typo cannot open a weak door.
     pub fn with_token(token: Option<&str>) -> Result<Self, String> {
         let token = token.map(str::trim).filter(|t| !t.is_empty());
         match token {
@@ -240,3 +342,11 @@ pub const ROBOTS_TXT: &str = "User-agent: *\nDisallow: /\n";
 
 /// The path [`ROBOTS_TXT`] is served at, to every caller.
 pub const ROBOTS_PATH: &str = "/robots.txt";
+
+/// The walk ADR 0256 and rule `project.remote-callers-are-denied-by-default` name as their
+/// proof: every route, page, directory, MCP method, tool and resource a caller could name,
+/// derived from the registry, the web topology, the UI's screens and panels, the Cockpit's
+/// navigation and the MCP surface, never typed here, asked as a stranger, as a holder of the
+/// token and as this machine.
+#[cfg(test)]
+mod walk;

@@ -580,6 +580,23 @@
         }
       }
     },
+    "remote_callers": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a caller on another host may read of this repository's server (ADR 0256). Absent, or reads: none, is the default: such a caller reaches only the health and the signed mesh routes. reads: token admits a holder of the access token (MAJORDOMUS_HTTP_TOKEN) to the reads each capability's policy admits, never a write, and only with a written reason. A process behind an ingress (one that advertises a public endpoint or serves a deployment object) admits no token whatever this says.",
+      "required": ["reads"],
+      "properties": {
+        "reads": {
+          "enum": ["none", "token"],
+          "description": "none: a caller on another host reads nothing but the health and the signed mesh routes. token: one presenting the access token reads what each capability admits beyond loopback."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why remote reads are opened: who reads, from where. Required by reads: token."
+        }
+      }
+    },
     "server": {
       "type": "object",
       "additionalProperties": false,

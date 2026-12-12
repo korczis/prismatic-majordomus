@@ -550,7 +550,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_observatory_capture"), http: get("/api/v1/observatory/capture"), cli: None },
                 tags: ["observatory", "mesh", "ui"],
                 handler: capture,
-            },
+            }
+            // the mesh this process has live, read only from this machine (ADR 0256)
+            .reads_only_locally(),
             capability! {
                 id: "observatory.replay",
                 title: "Observatory replay",
@@ -572,7 +574,9 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_observatory_events"), http: get("/api/v1/observatory/events"), cli: None },
                 tags: ["observatory", "mesh", "ui"],
                 handler: events,
-            },
+            }
+            // the mesh this process has live, read only from this machine (ADR 0256)
+            .reads_only_locally(),
         ],
     }
 }

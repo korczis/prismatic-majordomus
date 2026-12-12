@@ -128,6 +128,10 @@ pub enum SurfaceError {
     #[error("internal: {0}")]
     /// The handler itself failed.
     Internal(String),
+    #[error("forbidden: {0}")]
+    /// The reader may not read this from where it is: a resource only a caller on this
+    /// machine reads, asked from another host (ADR 0256).
+    Forbidden(String),
 }
 
 /// The tool and resource listings, computed once per shared listing and served from
@@ -351,9 +355,27 @@ impl Surface {
     /// as JSON. The resolution is `objects.get`'s ([`builtin::resolve`]), so the tool, the
     /// HTTP route and this read answer one URI alike.
     pub fn read(&self, uri: &str) -> Result<ResourceContent, SurfaceError> {
+        self.read_from(uri, false)
+    }
+
+    /// Read one resource, saying whether the reader is on another host: such a reader is
+    /// refused a resource whose capability its policy does not admit, with the sentence
+    /// the HTTP route and the tool answer (ADR 0256). The resolve itself runs as the
+    /// reader, so the refusal holds however the URI is spelled.
+    pub(crate) fn read_from(
+        &self,
+        uri: &str,
+        remote: bool,
+    ) -> Result<ResourceContent, SurfaceError> {
         let ctx = self.context();
+        let ctx = if remote {
+            Arc::new(ctx.for_remote())
+        } else {
+            ctx
+        };
         let resolved = builtin::resolve(&ctx, uri).map_err(|e| match e {
             CapabilityError::NotFound(_) => SurfaceError::UnknownResource(uri.to_string()),
+            CapabilityError::Forbidden(reason) => SurfaceError::Forbidden(reason),
             other => SurfaceError::Internal(other.to_string()),
         })?;
         Ok(ResourceContent {
@@ -396,13 +418,21 @@ impl Surface {
             .by_mcp_tool(name)
             .ok_or_else(|| SurfaceError::UnknownTool(name.to_string()))?;
         if remote && !c.execution.admits_remote() {
-            let e = CapabilityError::remote(c.id.as_str());
+            let e = CapabilityError::beyond_loopback(c.id.as_str(), c.execution);
             return Ok(ToolOutcome::Refused {
                 code: e.code(),
                 reason: e.to_string(),
             });
         }
-        match ctx.execute(c.id.as_str(), args.clone()) {
+        // the tool runs as its caller: one on another host reaches, through it, nothing its
+        // own call would be refused (ADR 0256). A signed input verified its caller itself.
+        let id = c.id.as_str().to_string();
+        let ctx = if remote && !c.execution.signed_input {
+            Arc::new(ctx.for_remote())
+        } else {
+            ctx
+        };
+        match ctx.execute(&id, args.clone()) {
             Ok(v) => Ok(ToolOutcome::Ok(v)),
             Err(CapabilityError::Internal(e)) => Err(SurfaceError::Internal(e)),
             Err(e) => Ok(ToolOutcome::Refused {

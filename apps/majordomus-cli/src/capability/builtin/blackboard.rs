@@ -1060,7 +1060,10 @@ pub fn module() -> ModuleDescriptor {
                 exposure: Exposure { mcp: mcp("majordomus_blackboard"), http: get("/api/v1/blackboard"), cli: Some(CliExposure { path: vec!["blackboard".into()] }) },
                 tags: ["peers", "mesh", "monitor", "coordination"],
                 handler: snapshot,
-            },
+            }
+            // the mesh's working state, joined: sessions, claims, handovers and machines
+            // read only from this machine (ADR 0220 decision 4, ADR 0256)
+            .reads_only_locally(),
         ],
     }
 }

@@ -402,6 +402,18 @@ checkout:
 build_cache:
   local_max_gib: 20
 
+# ---------------------------------------------------------------- callers on another host
+# What a caller on another host may read of a server of this repository (ADR 0256). Without
+# this block nothing: such a caller reaches only /api/v1/live, /api/v1/ready and the signed
+# mesh routes (mesh.register, mesh.link.hello, mesh.link.sync), and every other route, page,
+# directory and MCP method answers 401. `token` admits a holder of MAJORDOMUS_HTTP_TOKEN (from
+# the Keychain, at least 32 bytes) to the reads each capability admits beyond loopback; a
+# holder still writes nothing and reads none of the mesh's working state. A process behind an
+# ingress (the hosted hub, which advertises its public URL) admits no token at all.
+remote_callers:
+  reads: token
+  reason: "The owner opens /ui, the API and MCP of his own machines from his other devices over the tailnet (ADR 0204), holding the token from the Keychain; nobody else holds it, and the hosted hub, behind its ingress, answers no token"
+
 # ---------------------------------------------------------------- the shared server's lease
 # One server serves a checkout, and a lease file decides which process owns it. These four
 # numbers are what a contest between two processes is judged by, and until 2026-09-15 all

@@ -1527,6 +1527,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/blackboard.rs
   - id: board.snapshot
     module: board
@@ -48611,6 +48612,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/observatory.rs
   - id: observatory.events
     module: observatory
@@ -48697,6 +48699,7 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+      local_only: true
     source_path: apps/majordomus-cli/src/capability/builtin/observatory.rs
   - id: observatory.replay
     module: observatory

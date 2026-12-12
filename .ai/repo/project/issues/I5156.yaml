@@ -28,6 +28,7 @@ acceptance_criteria:
   - "/ui/observatory and the dashboard show a remote token holder no mesh state"
   - "No query a remote caller may run starts git fetch, git ls-remote or gh"
   - "A remote address over its request rate is answered 429"
+  - "Delivered by I5159 (ADR 0256): the caller's remoteness travels with every in-process call (Context::for_remote), so blackboard.snapshot, observatory.capture and observatory.events are local-only, MCP resources/read and /api/v1/object of a local-only resource answer forbidden, /ui and /cockpit read as the caller, and readiness carries no mesh verdict to a remote caller; what remains here is the git and gh queries, the per-address rate limit, mesh.register's answer and churn, mesh.link.hello's order of checks, the router's generation resolution before the gate, and the inheritance of MAJORDOMUS_HTTP_TOKEN by child processes"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
 evidence_required:
