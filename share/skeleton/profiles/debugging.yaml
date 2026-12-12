@@ -20,6 +20,9 @@ context:
 verification:
   verify_command_required: true
   regression_test_required: true
+  regression_proof: true
+  regression_command: "sh {case}"
+  note_sections: [Root Cause]
   decision_record_required: false
 checkpoint_interval: 15m
 output_contract: [outcome, changes, verification, blockers, next_action]

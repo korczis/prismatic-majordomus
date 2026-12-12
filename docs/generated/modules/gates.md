@@ -5,7 +5,7 @@
 
 Completion as a state the repository decides rather than a claim a worker makes: the validation gates this repository declares in its CI model, which of them a task's own change set selects, what each one last reported, whether that verdict still describes the tree it was taken over, and therefore whether the task may be called finished. A gate that has never reported is `queued` and not `pass`, a run whose files have changed since is `stale` and refuses exactly as a failure does, and a gate the change cannot affect is `exempt` rather than unknown.
 
-Stability: behaviorally_verified. Capabilities: 4.
+Stability: behaviorally_verified. Capabilities: 5.
 
 ## `gates.completion` — Whether this task may be called finished
 
@@ -76,6 +76,26 @@ The one definition of done: the stages of the work in order, every question a ta
 Input: none.
 
 Output: `CompletionPolicyReport`.
+
+## `gates.regression` — Whether a fix's regression case fails without it
+
+The regression proof a debugging task finishes `completed` with (I3309): the case the task names is run twice under the command its profile declares (`verification.regression_command`, `sh {case}` by default) — at the commit the task started at, in a disposable worktree with only the case file applied, where it must fail, and at the head, over the working tree as it stands, where it must pass. `proved` is the only verdict that lets the task finish; `passes_on_base` names a case that does not detect the defect, `fails_on_head` one the fix does not make pass, and `unrunnable` what could not be run on both sides, never a pass. The answer names the case, both revisions, both exits and the last lines each run printed. It runs the repository's own commands, so it is offered on no surface of its own: `majordomus finish` asks it through `majordomus run`.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::gates |
+| tags | gates, completion, tasks, evidence |
+
+| input | type | required | description |
+|---|---|---|---|
+| `case` | string | yes | The case file, repository-relative: the test the fix makes pass. |
+| `base` | string or null | no | The commit the case must fail at. Absent means the commit the active task started at. |
+
+Output: `RegressionProof`.
 
 ## `gates.state` — How each gate last went
 

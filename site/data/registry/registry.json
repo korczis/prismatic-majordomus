@@ -6,19 +6,19 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "c61d45aaac7ff662a625642b6d2d2cc6e8abad0c618a263c1ffcf736a04bcc8a",
+    "fingerprint": "6f1fc436a107899c3cb5654dfd90791080be6d75bcb00311850746235f13d32e",
     "summary": {
-      "total": 4367,
-      "builtin": 240,
+      "total": 4368,
+      "builtin": 241,
       "declarative": 4127,
       "by_kind": {
-        "command": 46,
+        "command": 47,
         "query": 194,
         "resource": 4127
       },
       "by_stability": {
         "behaviorally_verified": 156,
-        "experimental": 74,
+        "experimental": 75,
         "implemented": 4137
       },
       "mcp_tools": 220,
@@ -27,7 +27,7 @@
       "cli_commands": 135,
       "modules": 97,
       "benchmark_required": 189,
-      "benchmark_waived": 51,
+      "benchmark_waived": 52,
       "cached": 55
     },
     "builtin": [
@@ -37840,6 +37840,158 @@
           "effect": "read",
           "cancellable": false,
           "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs"
+      },
+      {
+        "id": "gates.regression",
+        "module": "gates",
+        "kind": "command",
+        "title": "Whether a fix's regression case fails without it",
+        "description": "The regression proof a debugging task finishes `completed` with (I3309): the case the task names is run twice under the command its profile declares (`verification.regression_command`, `sh {case}` by default) — at the commit the task started at, in a disposable worktree with only the case file applied, where it must fail, and at the head, over the working tree as it stands, where it must pass. `proved` is the only verdict that lets the task finish; `passes_on_base` names a case that does not detect the defect, `fails_on_head` one the fix does not make pass, and `unrunnable` what could not be run on both sides, never a pass. The answer names the case, both revisions, both exits and the last lines each run printed. It runs the repository's own commands, so it is offered on no surface of its own: `majordomus finish` asks it through `majordomus run`.",
+        "input": {
+          "name": "RegressionInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "type": "string",
+                "description": "The case file, repository-relative: the test the fix makes pass."
+              },
+              "base": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The commit the case must fail at. Absent means the commit the active task started at."
+              }
+            },
+            "required": [
+              "case"
+            ],
+            "description": "Which regression case to prove, and against which commit (I3309).\n\nThe command the case runs under is not part of the input: it is the active task's\nprofile's `verification.regression_command`, so what runs is what the repository declares.\n\n```\nuse majordomus_cli::capability::builtin::gates::RegressionInput;\n\nlet input: RegressionInput =\n    serde_json::from_value(serde_json::json!({ \"case\": \"test/cases/42_parser.sh\" })).unwrap();\nassert_eq!(input.case, \"test/cases/42_parser.sh\");\nassert!(input.base.is_none(), \"absent: the commit the active task started at\");\n// a command is not an input: it comes from the profile\nassert!(serde_json::from_value::<RegressionInput>(\n    serde_json::json!({ \"case\": \"a.sh\", \"command\": \"true\" })\n)\n.is_err());\n```",
+            "title": "RegressionInput"
+          }
+        },
+        "output": {
+          "name": "RegressionProof",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "case": {
+                "type": "string",
+                "description": "The case, repository-relative, as the task named it."
+              },
+              "command": {
+                "type": "string",
+                "description": "The command both runs used, with the case substituted."
+              },
+              "base": {
+                "type": "string",
+                "description": "The commit the case must fail at: the task's starting commit, resolved. As given when\nit does not resolve."
+              },
+              "head": {
+                "type": "string",
+                "description": "The commit checked out at the head when the case ran there; the run covers the working\ntree, uncommitted changes included. Empty when git could not say."
+              },
+              "base_exit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "The case's exit at the base; -1 when a signal ended it. Absent when it did not run."
+              },
+              "head_exit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "The case's exit at the head; -1 when a signal ended it. Absent when it did not run."
+              },
+              "verdict": {
+                "$ref": "#/$defs/RegressionVerdict",
+                "description": "What the two runs say about the fix."
+              },
+              "finding": {
+                "type": "string",
+                "description": "One sentence naming the case, the revisions and why the verdict is what it is."
+              },
+              "base_tail": {
+                "type": "string",
+                "description": "The last lines the base run printed."
+              },
+              "head_tail": {
+                "type": "string",
+                "description": "The last lines the head run printed."
+              }
+            },
+            "required": [
+              "case",
+              "command",
+              "base",
+              "head",
+              "verdict",
+              "finding"
+            ],
+            "description": "The record of a regression proof: the case, the command it ran under, both revisions,\nboth exits and the verdict they fold to.\n\n```\nuse majordomus_cli::gates::{RegressionProof, RegressionVerdict};\n\nlet proof: RegressionProof = serde_json::from_value(serde_json::json!({\n    \"case\": \"test/cases/42_parser.sh\",\n    \"command\": \"sh 'test/cases/42_parser.sh'\",\n    \"base\": \"1111111111111111111111111111111111111111\",\n    \"head\": \"2222222222222222222222222222222222222222\",\n    \"base_exit\": 1,\n    \"head_exit\": 0,\n    \"verdict\": \"proved\",\n    \"finding\": \"fails at the base and passes at the head\"\n}))\n.unwrap();\nassert!(proof.verdict.proves());\nassert_eq!(proof.base_exit, Some(1));\nassert!(proof.base_tail.is_empty(), \"no output kept is no output written\");\n```",
+            "title": "RegressionProof",
+            "$defs": {
+              "RegressionVerdict": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "proved",
+                    "description": "It fails at the base and passes at the head: the fix is what makes it pass."
+                  },
+                  {
+                    "type": "string",
+                    "const": "passes_on_base",
+                    "description": "It passes at the base as well, so it does not detect the defect."
+                  },
+                  {
+                    "type": "string",
+                    "const": "fails_on_head",
+                    "description": "It fails at the base and at the head: the fix does not make it pass."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unrunnable",
+                    "description": "It could not be run on both sides, and the finding says why. Never a pass."
+                  }
+                ],
+                "description": "What two runs of a regression case say about a fix.\n\nOnly `RegressionVerdict::Proved` lets a task finish `completed`; every other word names\nwhy the case is not evidence of the fix.\n\n```\nuse majordomus_cli::gates::RegressionVerdict;\n\nassert!(RegressionVerdict::Proved.proves());\n// a case the old code already passes does not detect the defect\nassert!(!RegressionVerdict::PassesOnBase.proves());\nassert!(!RegressionVerdict::FailsOnHead.proves());\nassert!(!RegressionVerdict::Unrunnable.proves());\nassert_eq!(\n    serde_json::to_value(RegressionVerdict::PassesOnBase).unwrap(),\n    \"passes_on_base\"\n);\n```"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::gates"
+        },
+        "exposure": {},
+        "availability": "runtime",
+        "visibility": "internal",
+        "stability": "experimental",
+        "tags": [
+          "gates",
+          "completion",
+          "tasks",
+          "evidence"
+        ],
+        "benchmark": {
+          "policy": "waived",
+          "reason": "destructive"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "process_state",
+          "cancellable": false,
+          "concurrency": "serial"
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs"
       },
@@ -101900,11 +102052,12 @@
         "description": "Completion as a state the repository decides rather than a claim a worker makes: the validation gates this repository declares in its CI model, which of them a task's own change set selects, what each one last reported, whether that verdict still describes the tree it was taken over, and therefore whether the task may be called finished. A gate that has never reported is `queued` and not `pass`, a run whose files have changed since is `stale` and refuses exactly as a failure does, and a gate the change cannot affect is `exempt` rather than unknown.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 4,
+        "capabilities": 5,
         "capability_ids": [
           "gates.completion",
           "gates.model",
           "gates.policy",
+          "gates.regression",
           "gates.state"
         ],
         "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs",
@@ -102769,7 +102922,7 @@
     ]
   },
   "index": {
-    "fingerprint": "82a2d25268f16f35708d36cbf7313fb45e3ad1a2eb51b0ff91cc95b8d59f1304",
+    "fingerprint": "06e7fc1a5d8fb5b7086204c1fc8ce7a076fccb8d8ee0685151972637761dffe4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -109063,7 +109216,7 @@
         "path": ".ai/repo/profiles/README.md",
         "section": "profiles",
         "source_class": "context",
-        "bytes": 1970
+        "bytes": 2972
       },
       {
         "uri": "majordomus://context/ai.repo.project",
@@ -110195,7 +110348,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 153194
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -113878,7 +114031,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 32603
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -136790,7 +136943,7 @@
         "path": ".ai/repo/profiles/debugging.yaml",
         "section": "profiles",
         "source_class": "profile",
-        "bytes": 652
+        "bytes": 755
       },
       {
         "uri": "majordomus://profile/deep-work",
@@ -142800,7 +142953,7 @@
         "identity": "test/cases/16_profiles.sh",
         "path": "test/cases/16_profiles.sh",
         "source_class": "case",
-        "bytes": 2975
+        "bytes": 7009
       },
       {
         "uri": "majordomus://test/test/cases/170_provider_lifecycle_declared.sh",
@@ -201445,6 +201598,14 @@
           "cases": 1
         },
         {
+          "subject": "gates.regression",
+          "module": "gates",
+          "transport": "direct",
+          "state": "waived",
+          "cases": 0,
+          "reason": "destructive"
+        },
+        {
           "subject": "gates.state",
           "module": "gates",
           "transport": "direct",
@@ -204793,10 +204954,10 @@
       ],
       "tallies": {
         "direct": {
-          "required": 240,
+          "required": 241,
           "covered": 189,
           "missing": 0,
-          "waived": 51,
+          "waived": 52,
           "inapplicable": 0
         },
         "http": {
@@ -204821,10 +204982,10 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 698,
+          "required": 699,
           "covered": 574,
           "missing": 0,
-          "waived": 124,
+          "waived": 125,
           "inapplicable": 0
         }
       }

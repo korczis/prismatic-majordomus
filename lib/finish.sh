@@ -12,6 +12,8 @@
 . "$MJ_LIB_DIR/handover.sh"
 
 MJ_FINISH_OUTCOME=""; MJ_FINISH_VERIFY=""; MJ_FINISH_NOTE=""
+# the regression case the task names, and the proof gates.regression answered (I3309)
+MJ_FINISH_CASE=""; MJ_FINISH_REGRESSION=""
 MJ_FINISH_VEXIT=""; MJ_FINISH_VSECS=""; MJ_FINISH_VTREE=""
 MJ_FINISH_VLOG=""; MJ_FINISH_VLOG_BYTES=""; MJ_FINISH_VLOG_LINES=""
 # How many verify logs state/verify/ keeps, and how many of a refused run's last lines are shown.
@@ -19,17 +21,20 @@ MJ_FINISH_VLOGS_KEPT=20; MJ_FINISH_VLOG_TAIL=20
 export MJ_FINISH_OUTCOME
 
 mj_cmd_finish() {
-  local outcome="" verify="" check=0 note="" pushed="" pushed_given=0
+  local outcome="" verify="" check=0 note="" pushed="" pushed_given=0 rcase=""
   while [ $# -gt 0 ]; do case "$1" in
     --outcome) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--outcome needs a value"; outcome="$2"; shift 2 ;;
     --outcome=*) outcome="${1#--outcome=}"; shift ;;
     --verify-command) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--verify-command needs a command"; verify="$2"; shift 2 ;;
     --note) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--note needs a file"; note="$2"; shift 2 ;;
+    --regression-case) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--regression-case needs a case file"; rcase="$2"; shift 2 ;;
+    --regression-case=*) rcase="${1#--regression-case=}"; shift ;;
     --check) check=1; shift ;;
     --pushed) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--pushed needs the commits a push publishes (\"\" for none)"; pushed="$2"; pushed_given=1; shift 2 ;;
     --pushed=*) pushed="${1#--pushed=}"; pushed_given=1; shift ;;
     --help|-h) cat <<H
 usage: majordomus finish --outcome <completed|partial|blocked|no_match|failed> [--verify-command "<cmd>"] [--note <file>]
+                         [--regression-case <file>]
        majordomus finish --check [--pushed "<commits>"]
   evaluates every line of the finish contract, prints pass/fail for each, refuses (10) if any fails
   --verify-command  the project's own verification; its command, exit code, duration and the
@@ -37,7 +42,14 @@ usage: majordomus finish --outcome <completed|partial|blocked|no_match|failed> [
                     Its output is kept in .ai/local/state/verify/ (the newest 20 runs); finish
                     names the log, and a run that failed prints the log's last lines.
                     A command that cannot verify anything (true, :, exit 0, only echo) is refused
-  --note            a completion note (required sections as a handover); otherwise the newest handover for this task is used
+  --note            a completion note (required sections as a handover, and the profile's
+                    verification.note_sections: Root Cause under debugging); otherwise the newest
+                    handover for this task is used
+  --regression-case the case file (repository-relative) that proves the fix: under a profile with
+                    verification.regression_proof (debugging) completed runs it at the commit the
+                    task started at, in a disposable worktree with only the case applied, where it
+                    must fail, and at the head, where it must pass (gates.regression); the task
+                    record names the case and both revisions
   --check           evaluate the current task against scope and state without writing; exit 0 when no task is active.
                     With no task active, or the task finished, the tree a push publishes is compared with
                     the tree this branch's last finished task verified, at verification.pushed_tree_unverified
@@ -89,6 +101,7 @@ H
   local again="finish --outcome $outcome"
   [ -n "$verify" ] && again="$again --verify-command \"$verify\""
   [ -n "$note" ] && again="$again --note $note"
+  [ -n "$rcase" ] && again="$again --regression-case $rcase"
   mj_task_attribution_or_refuse "$again"
   local sid="$MJ_RECORD_SESSION"
 
@@ -102,6 +115,7 @@ H
     mkdir -p "$MJ_STATE_DIR/completed" && cat "$note" > "$staged" && note="$staged"
   fi
   MJ_FINISH_OUTCOME="$outcome"; MJ_FINISH_VERIFY="$verify"; MJ_FINISH_NOTE="$note"
+  MJ_FINISH_CASE="$rcase"; MJ_FINISH_REGRESSION=""
   MJ_FINISH_VEXIT=""; MJ_FINISH_VSECS=""; MJ_FINISH_VTREE=""
   MJ_FINISH_VLOG=""; MJ_FINISH_VLOG_BYTES=""; MJ_FINISH_VLOG_LINES=""
   # A scope that `start` could not claim — no server answered then — is claimed now, before
@@ -138,6 +152,8 @@ H
     # A refusal whose verification ran carries the run, as task.finished does: which command,
     # its exit, its seconds and where its output is (I3123).
     [ -n "$MJ_FINISH_VEXIT" ] && fields="$fields,\"verify\":$(mj_finish_verify_json "$verify")"
+    # and one whose regression case ran carries its proof: the case, both revisions, both exits
+    [ -n "$MJ_FINISH_REGRESSION" ] && fields="$fields,\"regression\":$MJ_FINISH_REGRESSION"
     mj_ledger_append task.refused "$fields" "$sid"
     if [ "$MJ_JSON" != 1 ]; then
       printf 'finish: refused, %s unmet\n' "$unmet"
@@ -167,6 +183,7 @@ H
   cps="$(find "$MJ_STATE_DIR/checkpoints" -name '*.md' -exec grep -l "^task_id: $id$" {} + \
     2>/dev/null | wc -l | tr -d ' ')"
   local fields="\"task_id\":\"$id\",\"outcome\":\"$outcome\",\"contract\":$contract"
+  [ -n "$MJ_FINISH_REGRESSION" ] && fields="$fields,\"regression\":$MJ_FINISH_REGRESSION"
   mj_ledger_append task.finished "$fields,\"verify\":$vj,\"checkpoints\":$cps" "$sid"
   mj_mesh_task_release "$id"
   [ "$MJ_JSON" = 1 ] || { mj_finish_verify_report; printf 'finish: %s %s\n' "$id" "$outcome"; }
@@ -382,7 +399,11 @@ mj_validate_note() {
   local id nf="" need_sec miss; id="$(mj_cur id)"
   mj_finish_selected || { mj_doctrine_skip note "$id" "not in verification.finish_requires"; MJ_DOCTRINE_SKIPPED=1; return 0; }
   case "$MJ_FINISH_OUTCOME" in
-    completed) need_sec="$(mj_ylist "$MJ_POL_FLAT" handover.required_sections | tr '\n' '|')" ;;
+    # the policy's sections for every profile, and the profile's own beside them: a debugging
+    # task's completed note says its Root Cause (I3309); partial and blocked owe what they did
+    completed) need_sec="$(mj_ylist "$MJ_POL_FLAT" handover.required_sections | tr '\n' '|')"
+      [ -n "${MJ_PRO_FLAT:-}" ] && \
+        need_sec="$need_sec$(mj_ylist "$MJ_PRO_FLAT" verification.note_sections | tr '\n' '|')" ;;
     partial|blocked) need_sec="Next Action|" ;;
     *) need_sec="Reason|" ;;
   esac
@@ -400,7 +421,12 @@ mj_validate_profile_requirements() {
   local id profile any=0; id="$(mj_cur id)"; profile="$(mj_cur profile)"
   if [ "$MJ_FINISH_OUTCOME" != completed ]; then
     mj_doctrine_skip regression "$id" "profile requirements apply to completed only"; MJ_DOCTRINE_SKIPPED=1; return 0; fi
-  if [ "$(mj_pro verification.regression_test_required)" = true ]; then
+  # A profile that asks for a regression proof gets one, and so does a task that names a case
+  # under any profile: a touched test path is no longer read as the proof there (I3309).
+  if [ "$(mj_pro verification.regression_proof)" = true ] || [ -n "$MJ_FINISH_CASE" ]; then
+    any=1
+    mj_finish_regression_proof "$id" "$profile"
+  elif [ "$(mj_pro verification.regression_test_required)" = true ]; then
     any=1
     if mj_git_touched "$(mj_cur head)" | grep -qiE '(^|/)(test|tests|spec|specs)(/|_|\.|$)|_test\.|\.test\.|_spec\.|\.spec\.'; then
       mj_doctrine_ok regression "$id" "a test path was touched"
@@ -412,6 +438,71 @@ mj_validate_profile_requirements() {
     else mj_doctrine_fail decisions "$id" "profile $profile requires an entry 'Task: $id' in decisions.md" "grep -n 'Task:' $(mj_rel "$MJ_STATE_DIR")/decisions.md"; fi
   fi
   [ "$any" = 0 ] && { mj_doctrine_skip regression "$id" "profile $profile adds no requirement beyond the shared contract"; MJ_DOCTRINE_SKIPPED=1; }
+  return 0
+}
+
+# mj_finish_regression_proof <task> <profile>
+#
+# A fix proves its regression case fails without it (I3309). Until this, a debugging task
+# passed when any touched path looked like a test, so an unrelated test edit read as the
+# regression test and a case that also passed on the old code read exactly like one that
+# caught the bug. The judgement is the executable's, `gates.regression`
+# (apps/majordomus-cli/src/gates/regression.rs): it runs the case the task names at the
+# commit the task started at, in a disposable worktree with only the case file applied, where
+# it must fail, and at the head, where it must pass, under the profile's
+# verification.regression_command. This function asks it and reports; it judges nothing
+# itself. A proof that cannot be had refuses completed, as an unread gate does: completed
+# needs a proof that was read. The answer is kept in MJ_FINISH_REGRESSION for the ledger.
+mj_finish_regression_proof() {
+  local id="$1" profile="$2" subject="$MJ_FINISH_CASE" root="$MJ_ROOT" bin share input out errf
+  local rc=0 verdict finding why base
+  if [ -z "$subject" ]; then
+    mj_doctrine_fail regression "$id" \
+      "profile $profile requires a regression proof: name the case that fails without the fix and passes with it; a touched test file is not one" \
+      "majordomus finish --outcome completed --regression-case <case file> --verify-command \"<cmd>\""
+    return 0
+  fi
+  # shellcheck source=rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
+  if [ ! -x "$bin" ] || ! command -v jq >/dev/null 2>&1; then
+    mj_doctrine_fail regression "$id" \
+      "the regression proof of $subject needs this tree's executable and jq (unknown, never a pass)" \
+      "just build"
+    return 0
+  fi
+  share="$(mj_rust_share "$MJ_ROOT")"
+  [ -n "$share" ] || { [ -f "$MJ_BIN_DIR/../share/kinds.yaml" ] && share="$MJ_BIN_DIR/../share"; }
+  input="{\"case\":\"$(mj_json_esc "$subject")\"}"
+  errf="$(mktemp "${TMPDIR:-/tmp}/mj.regression.XXXXXX")"
+  # The case is the repository's own command, run as the verify command is: in the caller's
+  # environment, so no MJ_* variable of this process points it at this checkout while it runs
+  # in the base worktree.
+  out="$( [ -z "$share" ] || export MAJORDOMUS_SHARE="$share"
+          mj_verify_env_is_the_callers
+          "$bin" run gates.regression --input "$input" --quiet --format json --repo "$root" \
+            2>"$errf" )" || rc=$?
+  why="$(tail -n 3 "$errf" 2>/dev/null | tr '\n' ' ' | sed 's/ *$//')"; rm -f "$errf"
+  out="$(printf '%s' "$out" | jq -c '.output // empty' 2>/dev/null)" || out=""
+  verdict="$(printf '%s' "$out" | jq -r '.verdict // empty' 2>/dev/null)"
+  if [ "$rc" != 0 ] || [ -z "$verdict" ]; then
+    mj_doctrine_fail regression "$id" \
+      "the regression proof of $subject could not be had (gates.regression, exit $rc${why:+: $why}); completed needs a proof that was read" \
+      "$bin run gates.regression --input '$input' --repo $root"
+    return 0
+  fi
+  finding="$(printf '%s' "$out" | jq -r '.finding')"
+  base="$(printf '%s' "$out" | jq -r '.base')"
+  # the revisions are base_commit and head_commit in the ledger: head is an envelope key there
+  MJ_FINISH_REGRESSION="$(printf '%s' "$out" | jq -c '{case, command, base_commit: .base,
+    head_commit: .head, base_exit, head_exit, verdict}')"
+  case "$verdict" in
+    proved) mj_doctrine_ok regression "$id" "$finding" ;;
+    passes_on_base) mj_doctrine_fail regression "$id" "$finding" \
+      "write a case that reproduces the defect: it must fail at $base (git worktree add --detach <dir> $base) and pass here" ;;
+    *) mj_doctrine_fail regression "$id" "$finding" \
+      "$bin run gates.regression --input '$input' --format json --repo $root" ;;
+  esac
   return 0
 }
 

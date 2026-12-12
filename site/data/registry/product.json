@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "9e3e1744ca9a053a4c299e53dd72be85cde3c0bdcda590a90257e0c636bd83f8",
+  "fingerprint": "ca957e4d7128702fe073ee817694a9a584f175c49f0d6a7d14e0e2b10f113ab8",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -2574,7 +2574,7 @@
         "use_cases": 9,
         "rules": 12,
         "enforced_rules": 10,
-        "capabilities": 6,
+        "capabilities": 7,
         "moments": 31
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 160,
+        "capabilities": 161,
         "moments": 38
       },
       "evidence": {
@@ -8638,6 +8638,12 @@
               "route": "GET /api/v1/gates/policy"
             },
             {
+              "id": "gates.regression",
+              "title": "Whether a fix's regression case fails without it",
+              "kind": "command",
+              "stability": "experimental"
+            },
+            {
               "id": "gates.state",
               "title": "How each gate last went",
               "kind": "query",
@@ -8682,7 +8688,7 @@
       "moments": [],
       "backlinks": [],
       "counts": {
-        "capabilities": 4,
+        "capabilities": 5,
         "mcp_tools": 4,
         "mcp_resources": 4,
         "http_routes": 4,
@@ -8825,6 +8831,12 @@
               "tool": "majordomus_completion_policy",
               "resource": "majordomus://gates/policy",
               "route": "GET /api/v1/gates/policy"
+            },
+            {
+              "id": "gates.regression",
+              "title": "Whether a fix's regression case fails without it",
+              "kind": "command",
+              "stability": "experimental"
             },
             {
               "id": "gates.state",
@@ -9194,7 +9206,7 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 6,
+        "capabilities": 7,
         "mcp_tools": 6,
         "mcp_resources": 6,
         "http_routes": 6,
@@ -11595,6 +11607,12 @@
               "route": "GET /api/v1/gates/policy"
             },
             {
+              "id": "gates.regression",
+              "title": "Whether a fix's regression case fails without it",
+              "kind": "command",
+              "stability": "experimental"
+            },
+            {
               "id": "gates.state",
               "title": "How each gate last went",
               "kind": "query",
@@ -12179,7 +12197,7 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 119,
+        "capabilities": 120,
         "mcp_tools": 104,
         "mcp_resources": 18,
         "http_routes": 110,
@@ -19039,8 +19057,8 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4367,
-    "builtin": 240,
+    "capabilities": 4368,
+    "builtin": 241,
     "declarative": 4127,
     "modules": 63,
     "mcp_tools": 220,

@@ -1,8 +1,9 @@
 //! The `gates` module: completion as a state the repository decides.
 //!
-//! Four capabilities: the model, the policy, and the completion they decide, which split the
-//! way [`super::obligations`] splits, for the same reason; and the state of every declared
-//! gate's last run, which answers the question none of them does.
+//! Five capabilities: the model, the policy, and the completion they decide, which split the
+//! way [`super::obligations`] splits, for the same reason; the state of every declared
+//! gate's last run, which answers the question none of them does; and the regression proof a
+//! debugging task finishes with.
 //!
 //! **The model is declared.** `.ai/repo/ci/gates.yaml` is this repository's CI model: every
 //! validation gate, the job that runs it, the command it runs, and the path classes that
@@ -37,18 +38,29 @@
 //! different surface, and no surface can be persuaded that "done" is true because an agent
 //! said so.
 //!
+//! **A fix proves its case.** `gates.regression` is the one capability here that runs
+//! something: the regression case a debugging task names, once at the commit the task
+//! started at (where it must fail) and once at the head (where it must pass), under the
+//! command the task's profile declares (I3309). Because it runs the repository's commands it
+//! is offered on no transport of its own; `finish` asks it through `majordomus run`.
+//!
 //! ```
 //! use majordomus_cli::capability::builtin::gates::module;
 //!
-//! // the whole module, as every projection reads it: four capabilities, none with a
+//! // the whole module, as every projection reads it: five capabilities, none with a
 //! // command-line arm of its own (`majordomus run <id>` reaches each, and `check` and
 //! // `finish` are the command line's answer about completion)
 //! let m = module();
 //! let ids: Vec<&str> = m.capabilities.iter().map(|c| c.capability.id.as_str()).collect();
-//! assert_eq!(ids, ["gates.model", "gates.policy", "gates.completion", "gates.state"]);
+//! assert_eq!(
+//!     ids,
+//!     ["gates.model", "gates.policy", "gates.completion", "gates.state", "gates.regression"]
+//! );
 //! for entry in &m.capabilities {
 //!     assert!(entry.capability.exposure.cli.is_none());
-//!     assert!(entry.capability.exposure.http.is_some());
+//!     // every reading is served over HTTP; the one that runs commands is served nowhere
+//!     let runs_commands = entry.capability.id.as_str() == "gates.regression";
+//!     assert_eq!(entry.capability.exposure.http.is_some(), !runs_commands);
 //! }
 //! ```
 
@@ -60,9 +72,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::capability::benchmark::{BenchmarkCases, CaseContext, NamedCase};
 use crate::capability::handler::{CapabilityError, Context};
-use crate::capability::model::{CachePolicy, Exposure, McpExposure, McpResource, Stability};
+use crate::capability::model::{
+    BenchmarkPolicy, CachePolicy, CapabilityKind, Exposure, McpExposure, McpResource, Stability,
+    WaiverReason,
+};
 use crate::capability::module::ModuleDescriptor;
-use crate::gates::{self, judge, model, Completion, CompletionPolicy, GateStateReport};
+use crate::gates::{
+    self, judge, model, regression, Completion, CompletionPolicy, GateStateReport, RegressionProof,
+};
 use crate::{capability, module};
 
 use super::get;
@@ -283,7 +300,92 @@ impl BenchmarkCases for CompletionInput {
     }
 }
 
+/// Which regression case to prove, and against which commit (I3309).
+///
+/// The command the case runs under is not part of the input: it is the active task's
+/// profile's `verification.regression_command`, so what runs is what the repository declares.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::gates::RegressionInput;
+///
+/// let input: RegressionInput =
+///     serde_json::from_value(serde_json::json!({ "case": "test/cases/42_parser.sh" })).unwrap();
+/// assert_eq!(input.case, "test/cases/42_parser.sh");
+/// assert!(input.base.is_none(), "absent: the commit the active task started at");
+/// // a command is not an input: it comes from the profile
+/// assert!(serde_json::from_value::<RegressionInput>(
+///     serde_json::json!({ "case": "a.sh", "command": "true" })
+/// )
+/// .is_err());
+/// ```
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RegressionInput {
+    /// The case file, repository-relative: the test the fix makes pass.
+    pub case: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The commit the case must fail at. Absent means the commit the active task started at.
+    pub base: Option<String>,
+}
+
+impl BenchmarkCases for RegressionInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // waived: it makes a worktree and runs the repository's own case in it, twice
+        Vec::new()
+    }
+}
+
 // ---------------------------------------------------------------- handlers
+
+/// The command the profile `profile` runs a regression case under: its
+/// `verification.regression_command`, or `sh {case}` when it declares none or no profile is
+/// named. A profile the task names and the repository does not have is an error, never the
+/// default: a misread declaration must not run something else.
+fn regression_command(root: &Path, profile: Option<&str>) -> Result<String, String> {
+    let Some(name) = profile.filter(|p| !p.is_empty()) else {
+        return Ok(regression::DEFAULT_COMMAND.to_string());
+    };
+    let repository = crate::repository::Repository::open(root).map_err(|e| e.to_string())?;
+    let file = crate::policy::profile_files(&repository)
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .find(|p| p.file_stem().is_some_and(|s| s == name));
+    let Some(path) = file else {
+        return Err(format!(
+            "the task's profile '{name}' has no file, so its regression command cannot be read"
+        ));
+    };
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let map = crate::metadata::yaml::parse_mapping(&text)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(map
+        .get("verification")
+        .and_then(|v| v.get("regression_command"))
+        .and_then(crate::metadata::yaml::scalar_string)
+        .filter(|c| !c.trim().is_empty())
+        .unwrap_or_else(|| regression::DEFAULT_COMMAND.to_string()))
+}
+
+fn gates_regression(
+    ctx: &Context,
+    input: RegressionInput,
+) -> Result<RegressionProof, CapabilityError> {
+    regression::validate_case(&input.case).map_err(CapabilityError::InvalidInput)?;
+    let root = PathBuf::from(&ctx.index.repository.root);
+    let task = super::continuity::read_task(&gates::task_path(&root));
+    let base = match (input.base, task.as_ref()) {
+        (Some(base), _) => base,
+        (None, Some(t)) if !t.head.is_empty() => t.head.clone(),
+        _ => {
+            return Err(CapabilityError::Refused(
+                "no base was given and no active task names the commit it started at".into(),
+            ));
+        }
+    };
+    let command = regression_command(&root, task.as_ref().map(|t| t.profile.as_str()))
+        .map_err(CapabilityError::Refused)?;
+    Ok(regression::prove(&root, &input.case, &base, &command))
+}
 
 /// The vocabulary the distribution ships, read the way every other reader locates it.
 fn vocabulary(ctx: &Context) -> Result<Vec<Obligation>, String> {
@@ -748,6 +850,20 @@ pub fn module() -> ModuleDescriptor {
                 cache: CachePolicy::Disabled,
                 handler: gates_state,
             },
+            capability! {
+                id: "gates.regression",
+                kind: CapabilityKind::Command,
+                title: "Whether a fix's regression case fails without it",
+                description: "The regression proof a debugging task finishes `completed` with (I3309): the case the task names is run twice under the command its profile declares (`verification.regression_command`, `sh {case}` by default) — at the commit the task started at, in a disposable worktree with only the case file applied, where it must fail, and at the head, over the working tree as it stands, where it must pass. `proved` is the only verdict that lets the task finish; `passes_on_base` names a case that does not detect the defect, `fails_on_head` one the fix does not make pass, and `unrunnable` what could not be run on both sides, never a pass. The answer names the case, both revisions, both exits and the last lines each run printed. It runs the repository's own commands, so it is offered on no surface of its own: `majordomus finish` asks it through `majordomus run`.",
+                input: RegressionInput,
+                output: RegressionProof,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: None, cli: None },
+                tags: ["gates", "completion", "tasks", "evidence"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: gates_regression,
+            },
         ],
     }
 }
@@ -760,15 +876,159 @@ mod tests {
     fn the_module_declares_what_it_claims() {
         let m = module();
         assert_eq!(m.id.as_str(), "gates");
-        assert_eq!(m.capabilities.len(), 4);
+        assert_eq!(m.capabilities.len(), 5);
         for e in &m.capabilities {
             assert_eq!(e.capability.id.namespace(), "gates");
+            if e.capability.id.as_str() == "gates.regression" {
+                // it runs the repository's commands: no transport offers it, and it is a
+                // command, never a cached reading
+                assert!(e.capability.exposure.is_empty());
+                assert_eq!(e.capability.kind, CapabilityKind::Command);
+                assert!(matches!(e.capability.cache, CachePolicy::Disabled));
+                continue;
+            }
             assert!(
                 e.capability.exposure.mcp.is_some() && e.capability.exposure.http.is_some(),
                 "{} must be readable on every surface without one recomputing it",
                 e.capability.id
             );
         }
+    }
+
+    // ------------------------------------------------------------ the regression proof
+
+    /// A synthetic repository committed to git, with a `debugging` profile that declares
+    /// `command` as its regression command (or none), and an active task under it.
+    fn regression_repository(
+        command: Option<&str>,
+    ) -> (crate::synthetic::SyntheticRepository, String) {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let root = repo.root().to_path_buf();
+        let declared = command
+            .map(|c| format!("verification:\n  regression_command: \"{c}\"\n"))
+            .unwrap_or_default();
+        std::fs::write(
+            root.join(".ai/repo/profiles/debugging.yaml"),
+            format!(
+                "name: debugging\ndescription: d\ncapability: strong\neffort: high\n\
+                 verbosity: concise\npresentation: engineering\ncheckpoint_interval: 15m\n\
+                 {declared}"
+            ),
+        )
+        .unwrap();
+        std::fs::write(root.join("value.txt"), "old\n").unwrap();
+        let git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .output()
+                .expect("git");
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "t@example.com"]);
+        git(&["config", "user.name", "t"]);
+        git(&["config", "commit.gpgsign", "false"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "base"]);
+        let head = git(&["rev-parse", "HEAD"]);
+        let record = gates::task_path(&root);
+        std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+        std::fs::write(
+            &record,
+            format!(
+                "id: t-fix\ntask: \"fix\"\nprofile: debugging\noutcome: active\n\
+                 started_at: 2026-12-11T00:00:00Z\nhead: {head}\n"
+            ),
+        )
+        .unwrap();
+        (repo, head)
+    }
+
+    fn prove_with(
+        repo: &crate::synthetic::SyntheticRepository,
+        input: serde_json::Value,
+    ) -> Result<RegressionProof, String> {
+        let ctx = repo.context().unwrap();
+        ctx.execute("gates.regression", input)
+            .map(|v| serde_json::from_value(v).expect("a regression proof"))
+            .map_err(|e| format!("{e:?}"))
+    }
+
+    /// The case runs under the profile's command, at the task's own starting commit by
+    /// default: a case that fails there and passes on the fixed tree is proved, and the
+    /// answer names the case and both revisions.
+    #[test]
+    fn the_regression_proof_runs_the_profiles_command_at_the_tasks_base() {
+        let (repo, head) = regression_repository(Some("sh {case} && echo ran {name}"));
+        let root = repo.root();
+        std::fs::write(root.join("value.txt"), "new\n").unwrap();
+        std::fs::create_dir_all(root.join("checks")).unwrap();
+        std::fs::write(root.join("checks/is_new.sh"), "grep -qx new value.txt\n").unwrap();
+        let p = prove_with(&repo, serde_json::json!({ "case": "checks/is_new.sh" })).unwrap();
+        assert_eq!(p.verdict, gates::RegressionVerdict::Proved, "{}", p.finding);
+        assert_eq!(p.case, "checks/is_new.sh");
+        assert_eq!((p.base.as_str(), p.head.as_str()), (head.as_str(), head.as_str()));
+        assert_eq!(p.command, "sh 'checks/is_new.sh' && echo ran 'is_new'");
+        assert_eq!(p.head_tail, "ran is_new");
+
+        // an unrelated case that passes on the base too is refused, naming the base
+        std::fs::write(root.join("checks/unrelated.sh"), "exit 0\n").unwrap();
+        let p = prove_with(&repo, serde_json::json!({ "case": "checks/unrelated.sh" })).unwrap();
+        assert_eq!(p.verdict, gates::RegressionVerdict::PassesOnBase);
+        assert!(p.finding.contains(&head[..12]), "{}", p.finding);
+    }
+
+    /// A profile that declares no command runs the case as a script; a base given names the
+    /// commit instead of the task's.
+    #[test]
+    fn a_profile_without_a_command_runs_the_case_as_a_script() {
+        let (repo, head) = regression_repository(None);
+        let root = repo.root();
+        std::fs::write(root.join("value.txt"), "new\n").unwrap();
+        std::fs::write(root.join("is_new.sh"), "grep -qx new value.txt\n").unwrap();
+        let p = prove_with(&repo, serde_json::json!({ "case": "is_new.sh", "base": head }))
+            .unwrap();
+        assert_eq!(p.command, "sh 'is_new.sh'");
+        assert_eq!(p.verdict, gates::RegressionVerdict::Proved, "{}", p.finding);
+        assert_eq!(
+            regression_command(root, None).unwrap(),
+            regression::DEFAULT_COMMAND
+        );
+        assert_eq!(
+            regression_command(root, Some("")).unwrap(),
+            regression::DEFAULT_COMMAND
+        );
+    }
+
+    /// What cannot be judged is refused before anything runs: a path outside the
+    /// repository, no base to run at, a profile the task names and the repository lacks.
+    #[test]
+    fn a_regression_proof_that_cannot_be_asked_is_refused_before_anything_runs() {
+        let (repo, _) = regression_repository(None);
+        let escape = prove_with(&repo, serde_json::json!({ "case": "../x.sh" })).unwrap_err();
+        assert!(escape.contains("InvalidInput"), "{escape}");
+
+        let missing = regression_command(repo.root(), Some("no-such-profile")).unwrap_err();
+        assert!(missing.contains("'no-such-profile' has no file"), "{missing}");
+        let record = gates::task_path(repo.root());
+        let text = std::fs::read_to_string(&record).unwrap();
+        std::fs::write(&record, text.replace("profile: debugging", "profile: gone")).unwrap();
+        let refused = prove_with(&repo, serde_json::json!({ "case": "x.sh" })).unwrap_err();
+        assert!(refused.contains("'gone' has no file"), "{refused}");
+
+        std::fs::remove_file(&record).unwrap();
+        let no_base = prove_with(&repo, serde_json::json!({ "case": "x.sh" })).unwrap_err();
+        assert!(no_base.contains("no active task"), "{no_base}");
+        let ctx = repo.context().unwrap();
+        let cases = RegressionInput::benchmark_cases(&CaseContext {
+            index: ctx.index.as_ref(),
+        });
+        assert!(cases.is_empty(), "waived: it runs the repository's commands");
     }
 
     /// `gates.state` over a synthetic repository with no git: one gate reported by a task

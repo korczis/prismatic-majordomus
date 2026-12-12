@@ -60,6 +60,7 @@ pub(crate) mod done;
 pub(crate) mod judge;
 pub(crate) mod model;
 pub(crate) mod policy;
+pub(crate) mod regression;
 pub(crate) mod stage;
 pub(crate) mod state;
 
@@ -78,6 +79,7 @@ pub use judge::{Gate, GateRun, GateStatus};
 pub(crate) use model::GateModel;
 pub use model::{GateClass, GateClassMatch, GateDecl, GatePlan, GatePlanMode, Lane};
 pub use policy::{CompletionPolicy, QuestionDecl, QuestionSource, StageDecl, POLICY_FILE};
+pub use regression::{RegressionProof, RegressionVerdict};
 pub use stage::{derive_stage, LifecycleStage, StageReport, StageState};
 pub use state::{GateState, GateStateReport};
 

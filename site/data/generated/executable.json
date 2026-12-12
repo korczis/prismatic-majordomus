@@ -1445,6 +1445,23 @@
       "tool": "majordomus_completion_policy"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "gates.regression",
+      "kind": "command",
+      "module": "gates",
+      "module_route": "/registry/modules/gates/",
+      "resource": null,
+      "route": "/registry/capabilities/gates-regression/",
+      "slug": "gates-regression",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/gates.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/gates.rs",
+      "tests": [],
+      "title": "Whether a fix's regression case fails without it",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/gates/#op-gates-state",
       "claims": [],
       "cli": null,
@@ -4887,7 +4904,7 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
+    "capabilities": 241,
     "claims": 93,
     "modules": 63
   },
@@ -5576,6 +5593,11 @@
           "id": "gates.policy",
           "route": "/registry/capabilities/gates-policy/",
           "slug": "gates-policy"
+        },
+        {
+          "id": "gates.regression",
+          "route": "/registry/capabilities/gates-regression/",
+          "slug": "gates-regression"
         },
         {
           "id": "gates.state",
