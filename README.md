@@ -177,6 +177,7 @@ Better prompts do not fix any of this.
 | **Doctor** | proves the installation is real: policy parses, every declared enforcement is actually invoked by the hook it names without a swallowed exit code, every projection matches its own stamp, the always-loaded file is under budget |
 | **Watch** | reports drift between policy, projections, state, scope, and git, each finding with the command that reproduces it |
 | **Plan** | milestones are outcome specifications and issues are execution contracts; status, execution waves and the next ready issue are derived from the dependency graph, never stored |
+| **Owner answers** | `question record` keeps an answer the owner gave as a tracked record under `.ai/repo/answers/`: the question, the options offered and the answer verbatim, checked byte for byte against the provider's transcript when one is given, with who asked and when; other records cite it as `owner-answer:<id>` instead of retyping it |
 
 Every row above is backed by a case in [`test/cases/`](test/cases/). The README is not
 allowed to say more than the tests do. The layer is the repository's, not the tool's:

@@ -126,3 +126,13 @@ responsibilities:
     cli_anchor: majordomus init
     schema_anchor: .ai/manifest.yaml
     order: 11
+
+  - id: owner-answers
+    title: Owner answers
+    readme_key: Owner answers
+    command: question
+    files: [.ai/repo/answers]
+    implementation: lib/question.sh
+    cli_anchor: majordomus question
+    schema_anchor: .ai/repo/answers/<id>.yaml
+    order: 12

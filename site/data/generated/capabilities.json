@@ -261,6 +261,19 @@
       "test_case": "21_decision_question"
     },
     {
+      "id": "owner-answer-record",
+      "claim": "An answer the owner gave is a tracked record that holds the question, the options and the answer byte for byte, refuses a selection or free text the provider transcript does not hold, and is reported when its stored text no longer matches its digest",
+      "source": "docs/SCHEMAS.md",
+      "implementation": "lib/question.sh",
+      "test": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+      "status": "guaranteed",
+      "note": "I4669. Written by question record into .ai/repo/answers/, never edited; a correction is a new record that names the old one in supersedes, and other records cite it as owner-answer:<id>.",
+      "responsibility": "owner-answers",
+      "source_route": "/docs/schemas/",
+      "command": "question",
+      "test_case": "4669_an_owner_answer_carries_its_provenance"
+    },
+    {
       "id": "blocker-store",
       "claim": "An entry in the questions store that does not parse blocks acceptance exactly as an unresolved question does",
       "source": "docs/DOCTRINE.md",

@@ -1,5 +1,6 @@
 # majordomus-covers: question doctor
 # majordomus-negative: question doctor
+# claims: owner-answer-record
 # An owner's answer is a tracked, verbatim record with its provenance (I4669, rule
 # majordomus.owner-answers-are-recorded). On 2026-11-25 a lead session relayed three owner
 # answers to its workers. The relay said that two English questions had been translated, and

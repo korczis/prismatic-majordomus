@@ -186,6 +186,15 @@
       "note": "decisions.md is hand-editable by design, so an unattributable entry is a warning. finish still refuses when a profile requires a record it cannot find."
     },
     {
+      "id": "claim:owner-answer-record",
+      "kind": "claim",
+      "label": "An answer the owner gave is a tracked record that holds the question, the options and the answer byte for byte, refuses a selection or free text the provider transcript does not hold, and is reported when its stored text no longer matches its digest",
+      "status": "guaranteed",
+      "route": "/guarantees/owner-answer-record/",
+      "external": false,
+      "note": "I4669. Written by question record into .ai/repo/answers/, never edited; a correction is a new record that names the old one in supersedes, and other records cite it as owner-answer:<id>."
+    },
+    {
       "id": "claim:blocker-store",
       "kind": "claim",
       "label": "An entry in the questions store that does not parse blocks acceptance exactly as an unresolved question does",
@@ -4159,6 +4168,13 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/45_github_projection.sh"
     },
     {
+      "id": "test:test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+      "kind": "test",
+      "label": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/4669_an_owner_answer_carries_its_provenance.sh"
+    },
+    {
       "id": "test:test/cases/486_rustdoc_composition.sh",
       "kind": "test",
       "label": "test/cases/486_rustdoc_composition.sh",
@@ -4743,6 +4759,11 @@
     {
       "source": "claim:decision-attribution",
       "target": "source:docs/DOCTRINE.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:owner-answer-record",
+      "target": "source:docs/SCHEMAS.md",
       "kind": "specified_by"
     },
     {
@@ -6006,6 +6027,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:owner-answer-record",
+      "target": "impl:lib/question.sh",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:blocker-store",
       "target": "impl:lib/check.sh",
       "kind": "implemented_by"
@@ -7203,6 +7229,11 @@
     {
       "source": "claim:decision-attribution",
       "target": "test:test/cases/21_decision_question.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:owner-answer-record",
+      "target": "test:test/cases/4669_an_owner_answer_carries_its_provenance.sh",
       "kind": "proved_by"
     },
     {

@@ -339,8 +339,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 71423 | `d32280f227f9cf10` |
 | `docs/generated/economics.md` | `economics` | markdown | 15717 | `fd7311c582a3b4ce` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 59098 | `7e33d96aa0ebd89c` |
-| `docs/generated/entities.json` | `entities` | json | 765228 | `e04286cb592e284c` |
-| `docs/generated/graph.json` | `graph` | json | 7347397 | `1e70271a55d72394` |
+| `docs/generated/entities.json` | `entities` | json | 765228 | `e82ffe411827061b` |
+| `docs/generated/graph.json` | `graph` | json | 7352393 | `2f032d6b7bc449a0` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -471,10 +471,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `25940dc11ce75c83` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 903523 | `8c46d56210fc9901` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `a948c1552a0a75d8` |
-| `site/data/registry/product.json` | `site-product` | json | 794869 | `b798a70b5715c0fc` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9673250 | `d10ae1afc1912379` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 904352 | `746912286a81c273` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `5234f83349a259f7` |
+| `site/data/registry/product.json` | `site-product` | json | 795024 | `c26d4f0794cafa86` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9674975 | `7cf433dbf1a92452` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |
