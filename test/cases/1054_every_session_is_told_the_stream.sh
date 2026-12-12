@@ -78,34 +78,53 @@ done
 
 # ---------------------------------------------------------------- 5. a monitor that does not answer never holds the start
 # The read is bounded (I2405): a monitor that hangs is stopped at the budget, the briefing goes
-# on, and its line says the summary was not read rather than show a quiet hour. The checkout
-# here has a lease naming a server, so the brief asks; what the server would say is the stub's.
-printf '#!/bin/sh\necho $$ > "%s/slow.pid"\nexec sleep 30\n' "$T" > "$T/bin/slow-monitor"
+# on, and its line says the summary was not read rather than show a quiet hour. The stub is the
+# executable: `serve status` answers with the address in $T/status-url (none when it is absent),
+# the one reading of the lease the brief may ask for, and `monitor` hangs.
+cat > "$T/bin/slow-monitor" <<STUB
+#!/bin/sh
+if [ "\$1" = serve ]; then
+  url="\$(cat "$T/status-url" 2>/dev/null)"
+  if [ -n "\$url" ]; then printf '{"servers":[{"this_checkout":true,"lease":{"url":"%s"}}]}\n' "\$url"
+  else printf '{"servers":[{"this_checkout":true,"lease":null}]}\n'; fi
+  exit 0
+fi
+echo \$\$ > "$T/slow.pid"
+exec sleep 30
+STUB
 chmod +x "$T/bin/slow-monitor"
-brief() { # <checkout> — the brief of that checkout, with the stub as the executable
+brief() { # [<server-url>] — the brief of $R, with the stub as the executable
   MAJORDOMUS_BIN="$T/bin/slow-monitor" MAJORDOMUS_MONITOR_BRIEF_SECONDS=1 MJ_LIB_DIR="$ROOT/lib" \
-    bash -c '. "$MJ_LIB_DIR/common.sh" 2>/dev/null; . "$MJ_LIB_DIR/rust_bin.sh"; mj_rust_monitor_brief "$1"' _ "$1" 2>/dev/null
+    bash -c '. "$MJ_LIB_DIR/common.sh" 2>/dev/null; . "$MJ_LIB_DIR/rust_bin.sh"; mj_rust_monitor_brief "$1" "" "$2"' _ "$R" "${1:-}" 2>/dev/null
 }
-LEASED="$T/leased"
-mkdir -p "$LEASED/.ai/local/state/mcp"
-printf '{"url":"http://127.0.0.1:9","pid":1}\n' > "$LEASED/.ai/local/state/mcp/server.json"
-START="$(date +%s)"
-LINE="$(brief "$LEASED")"
-ELAPSED=$(( $(date +%s) - START ))
-[ "$ELAPSED" -le 5 ] || { echo "    a hung monitor held the brief for ${ELAPSED} s, past its 1 s budget"; exit 1; }
-grep -q '^not read: majordomus monitor did not answer within 1 s' <<<"$LINE" \
-  || { echo "    the bounded brief does not say the monitor was not read: '$LINE'"; exit 1; }
-SLOW="$(cat "$T/slow.pid" 2>/dev/null)"
-[ -n "$SLOW" ] || { echo "    the stub monitor never ran"; exit 1; }
-if kill -0 "$SLOW" 2>/dev/null; then kill "$SLOW" 2>/dev/null; echo "    the hung monitor $SLOW outlived its budget"; exit 1; fi
+bounded() { # <what> [<server-url>] — the brief returns within its budget and says it was not read
+  rm -f "$T/slow.pid"
+  local start elapsed line slow
+  start="$(date +%s)"
+  line="$(brief "${2:-}")"
+  elapsed=$(( $(date +%s) - start ))
+  [ "$elapsed" -le 5 ] || { echo "    $1: a hung monitor held the brief for ${elapsed} s, past its 1 s budget"; exit 1; }
+  grep -q '^not read: majordomus monitor did not answer within 1 s' <<<"$line" \
+    || { echo "    $1: the bounded brief does not say the monitor was not read: '$line'"; exit 1; }
+  slow="$(cat "$T/slow.pid" 2>/dev/null)"
+  [ -n "$slow" ] || { echo "    $1: the stub monitor never ran"; exit 1; }
+  if kill -0 "$slow" 2>/dev/null; then kill "$slow" 2>/dev/null; echo "    $1: the hung monitor $slow outlived its budget"; exit 1; fi
+}
+# serve status names a server for this checkout
+printf 'http://127.0.0.1:9\n' > "$T/status-url"
+bounded "a server serve status names"
+# the caller already holds the address (the start event's serve ensure): status is not asked,
+# so its answer of no server does not stop the read
+rm -f "$T/status-url"
+bounded "a server the caller names" "http://127.0.0.1:9"
 
-# ---------------------------------------------------------------- 6. no lease, no ask: the same answer on every machine
-# Whether the brief asks is read from the lease, never from how long the monitor took: the
+# ---------------------------------------------------------------- 6. no server, no ask: the same answer on every machine
+# Whether the brief asks is decided before the monitor runs, never from how long it took: the
 # derived context transcripts run with no server, and a slow host must print what a fast one
-# does — nothing — rather than `not read` (#3607's first validate, site/data/generated).
-rm -f "$T/slow.pid"
-UNLEASED="$T/unleased"
-mkdir -p "$UNLEASED/.ai/local/state/mcp"
-LINE="$(brief "$UNLEASED")"
-[ -z "$LINE" ] || { echo "    a checkout with no server lease got a monitor line: '$LINE'"; exit 1; }
-[ ! -f "$T/slow.pid" ] || { echo "    the monitor was started for a checkout with no server lease"; exit 1; }
+# does — nothing — rather than `not read` (#3607's first validate, site/data/generated). Where
+# the server is comes from `serve status`, never from the lease file read here
+# (project.the-lease-is-read-once; #3607's second push, lease-reader).
+rm -f "$T/slow.pid" "$T/status-url"
+LINE="$(brief)"
+[ -z "$LINE" ] || { echo "    a checkout with no server got a monitor line: '$LINE'"; exit 1; }
+[ ! -f "$T/slow.pid" ] || { echo "    the monitor was started for a checkout with no server"; exit 1; }

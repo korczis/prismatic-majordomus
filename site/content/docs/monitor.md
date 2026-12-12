@@ -190,7 +190,9 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   last hour, the signals for you, and those that ask for attention. The read is bounded to
   `MAJORDOMUS_MONITOR_BRIEF_SECONDS` (default 3): a monitor that does not answer in time is
   stopped, the start goes on, and the line says `not read` instead of showing a quiet hour.
-  A checkout whose lease names no server asks nothing and gets no line, on every machine.
+  A checkout with no server asks nothing and gets no line, on every machine; where the
+  server is comes from `serve status` (the start event's own `serve ensure` at session start),
+  never from reading the lease file.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
 ## What it is not

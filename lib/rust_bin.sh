@@ -2240,19 +2240,30 @@ mj_rust_reasoning_report() {
 # the monitor is stopped and the line says it was not read, so a missing summary is told
 # rather than mistaken for a quiet hour.
 #
-# The stream lives in the checkout's shared server, so a checkout whose lease names no server
-# asks nothing and prints nothing. That is decided from the lease before anything runs, never
-# from how long the monitor took: on a loaded host a monitor that exits at once for want of a
-# server can still outrun the bound, and the same scenario would then read `not read` on one
-# machine and nothing on another (the derived context transcripts, site/data/generated).
+# The stream lives in the checkout's shared server, so a checkout with no server asks nothing
+# and prints nothing. That is decided before the monitor runs, never from how long it took: on
+# a loaded host a monitor that exits at once for want of a server can still outrun the bound,
+# and the same scenario would then read `not read` on one machine and nothing on another (the
+# derived context transcripts, site/data/generated). A caller that already holds the server's
+# address passes it as <server-url>; otherwise `serve status` answers for this checkout, the
+# one reader of the lease (project.the-lease-is-read-once), never a parse of the file here.
+#
+# mj_rust_monitor_brief <root> [home] [server-url]
 MJ_MONITOR_BRIEF_SECONDS_DEFAULT=3
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
-  jq -e '(.url // "") != ""' "$mj_mb_root/.ai/local/state/mcp/server.json" >/dev/null 2>&1 || return 0
   mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
+  mj_mb_url="${3:-}"
+  if [ -z "$mj_mb_url" ]; then
+    mj_mb_url="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
+      "$mj_mb_bin" serve status --repo "$mj_mb_root" --checkouts this --format json ) 2>/dev/null </dev/null \
+      | jq -r '[.servers[]? | select(.this_checkout == true) | .lease.url // empty] | .[0] // empty' 2>/dev/null)" \
+      || mj_mb_url=""
+  fi
+  [ -n "$mj_mb_url" ] || return 0
   mj_mb_secs="${MAJORDOMUS_MONITOR_BRIEF_SECONDS:-$MJ_MONITOR_BRIEF_SECONDS_DEFAULT}"
   case "$mj_mb_secs" in ''|*[!0-9]*|0) mj_mb_secs="$MJ_MONITOR_BRIEF_SECONDS_DEFAULT" ;; esac
   mj_mb_tmp="$(mktemp "${TMPDIR:-/tmp}/mj.mb.XXXXXX")" || return 0
