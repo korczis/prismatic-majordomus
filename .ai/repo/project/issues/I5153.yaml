@@ -1,0 +1,41 @@
+id: I5153
+milestone: ordinary-commands-never-build
+title: "The generation refusal names the untracked files of the crate, so a red case in CI says what was untracked"
+slug: the-untracked-crate-refusal-names-its-files
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason."
+why: "On 2026-12-11 every pull request validated on master 560220456eb failed one step, rust (3) plan-record-cases, on case 582_the_done_guard_holds_in_both_engines (runs 48876167979, 48879147635, 48867867885, 48875183306): plan done refused the case's stand-in release with 'the crate has untracked files'. The red step self-cancelled each run. The same master passed on 2026-12-10 (run 48555260845), and the case passes locally; four suspect cases that run in the real root were run beside a 0.2 s poll of the crate's untracked files and left none. The runner's tree is gone before anyone reads the log, so the reason must carry the paths itself."
+current_state: "lib/rust_bin.sh mj_rust_same_generation sets MJ_RUST_GENERATION_WHY to 'the crate has untracked files' and names none of them; case 3248 asserts only that sentence."
+desired_state: "The reason reads 'the crate has untracked files (<count>: <up to three paths>)', and case 3248 fails unless the untracked file it plants is named. The next CI failure of case 582 names the file the runner held, and the cause is filed or fixed from that name."
+scope:
+  - "lib/rust_bin.sh"
+  - "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh"
+  - ".ai/repo/project/issues/I5153.yaml"
+non_scope:
+  - "Changing what counts as of this tree's generation: an untracked file in the crate still refuses"
+  - "Removing or skipping case 582"
+depends_on: []
+acceptance_criteria:
+  - "mj_rust_same_generation's reason for an untracked crate names the count and at most three untracked paths"
+  - "Case 3248 plants one untracked file in the crate and fails unless the reason names it"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 3248_a_pre_push_gate_does_not_wait_on_another_build"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "untracked_crate_reason_names_its_files_case"
+serves: []
+created_at: 2026-12-12
+started_at: 2026-12-12T00:28:32Z
+started_event: sha256:e29d53ccb8ba1829151530005e31aeacf73a07f96b414fedc24848e0e7d3e2bf
+updated_at: 2026-12-12T00:29:25Z
+completed_at: 2026-12-12T00:29:25Z
+completed_event: sha256:635b52d8f3688eed9eda5eb5ee37f45140e1c609a29ead8a18b0c43ca7a7f597
+evidence:
+  - covers: "untracked_crate_reason_names_its_files_case"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 3248_a_pre_push_gate_does_not_wait_on_another_build 33_stale_executable"
+    result: "both pass; with origin/master's lib/rust_bin.sh case 3248 fails: the reason does not name the untracked file apps/majordomus-cli/src/new.rs"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-12T00:29:09Z

@@ -99,7 +99,8 @@ git -C repo checkout -q -- apps/majordomus-cli/src/main.rs
 printf 'pub fn new() {}\n' > repo/apps/majordomus-cli/src/new.rs
 MAJORDOMUS_BIN="$T/stand-in/majordomus" MAJORDOMUS_BIN_COMMIT="$built" push
 not_judged_naming_the_build
-grep -q 'the crate has untracked files' "$T/out" || fail "the reason is not named: $(cat "$T/out")"
+grep -q 'the crate has untracked files (1: apps/majordomus-cli/src/new.rs)' "$T/out" \
+  || fail "the reason does not name the untracked file: $(cat "$T/out")"
 rm repo/apps/majordomus-cli/src/new.rs
 
 # ---------------------------------------------------------------- 5. no build commit known
