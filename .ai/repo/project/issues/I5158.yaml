@@ -1,0 +1,33 @@
+id: I5158
+milestone: ci-critical-path
+title: "The release fixture reads its targets from a here-string, so a found target never fails the fixture"
+slug: the-release-fixture-reads-its-targets-without-a-pipe-race
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "scripts/release-fixture's triple_of and artifact_of give awk the published list as a here-string instead of piping printf into an awk that exits on its first match, so their status is awk's answer alone and a fixture release never dies on a target it found."
+why: "Validate run 48963153413 (job 150616357769, suite-shard 1) failed case 1017_the_installer_installs_what_the_libc_can_load on 2026-12-12 with 'the fixture release could not be built' and 'scripts/release-fixture: line 95: printf: write error: Broken pipe'. bash writes the printf a line at a time; awk exits on its first match; a printf still writing gets SIGPIPE, and under the script's set -o pipefail the function fails with 141 though the match was printed. It depends on scheduling, so it reds pull requests that do not touch the installer. It is the I3949 lesson (an early-exit reader under pipefail) in a reader pipefail-check does not look for: awk with exit."
+current_state: "Measured at origin/master 84f3d183a00 on 2026-12-12: scripts/release-fixture (set -euo pipefail) lines 93-98 pipe printf '%s\\n' \"$published\" into awk '... { ...; exit }' in triple_of and artifact_of, both called inside command substitutions whose status ends the script (lines 108, 115, 139). A sweep of scripts/, lib/ and test/lib.sh for printf or echo piped into an awk that exits early found the same spelling only in scripts that set no pipefail (generate-site-data:951, ci-plan:222 and :637, pages:834, ci/release-check:347) and in lib/rust_bin.sh:712, whose one caller reads it inside `if !` where the status is not read."
+desired_state: "triple_of and artifact_of read the list from a here-string; case 5203 drives the two functions as the script defines them, under set -euo pipefail, against a list larger than a pipe holds whose first line is the target asked for, and they answer with status 0 and nothing on stderr."
+scope:
+  - "scripts/release-fixture"
+  - "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh"
+  - ".ai/repo/project/issues/I5158.yaml"
+non_scope:
+  - "The early-exit awk spellings in scripts that set no pipefail, whose status is awk's own"
+  - "Teaching scripts/ci/pipefail-check to refuse a pipe into an awk that exits early (its I3949 check reads grep -q only)"
+  - "What release-fixture builds, or what case 1017 asserts"
+depends_on: []
+acceptance_criteria:
+  - "scripts/release-fixture pipes nothing into triple_of's or artifact_of's awk"
+  - "Case 5203 fails against origin/master's release-fixture (exit 141 or a Broken pipe write error) and passes with the change, in five runs out of five"
+  - "Case 1017 passes with the change"
+validation:
+  - "bash test/run.sh 5203_the_release_fixture_reads_its_targets_without_a_pipe_race"
+  - "bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load"
+  - "majordomus plan validate"
+evidence_required:
+  - suite
+serves: []
+created_at: 2026-12-12
+updated_at: 2026-12-12

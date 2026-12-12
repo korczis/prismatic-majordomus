@@ -90,11 +90,15 @@ published="$("$mj" distribution --repo "$ROOT" targets --format json 2>/dev/null
 targets="$(printf '%s\n' "$published" | awk 'NF == 3 { print $1 }')"
 [ -n "$targets" ] || die "the distribution model publishes no target" 10
 
-triple_of() { printf '%s\n' "$published" | awk -v id="$1" '$1 == id { print $2; exit }'; }
+# awk reads the list from a here-string, never from a printf through a pipe: awk exits on its
+# first match, a printf still writing (bash writes stdout a line at a time) gets SIGPIPE, and
+# under pipefail the function fails with 141, so the fixture dies on a match it found. Case
+# 1017 failed so in run 48963153413 (I5158); a here-string has no second process to kill.
+triple_of() { awk -v id="$1" '$1 == id { print $2; exit }' <<<"$published"; }
 artifact_of() {
-  printf '%s\n' "$published" | awk -v id="$1" -v tag="$tag" '
+  awk -v id="$1" -v tag="$tag" '
     $1 == id { n = $3; i = index(n, "{tag}"); if (i) n = substr(n, 1, i - 1) tag substr(n, i + 5)
-               print n; exit }'
+               print n; exit }' <<<"$published"
 }
 
 # This machine's target is packed for real. The others are copies of it under their own

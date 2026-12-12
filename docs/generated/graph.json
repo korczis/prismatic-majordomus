@@ -92906,6 +92906,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5158",
+        "kind": "issue",
+        "label": "I5158",
+        "summary": "The release fixture reads its targets from a here-string, so a found target never fails the fixture",
+        "route": "/cockpit/objects/issue/i5158",
+        "source": ".ai/repo/project/issues/I5158.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/release-fixture pipes nothing into triple_of's or artifact_of's awk",
+            "Case 5203 fails against origin/master's release-fixture (exit 141 or a Broken pipe write error) and passes with the change, in five runs out of five",
+            "Case 1017 passes with the change"
+          ],
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The early-exit awk spellings in scripts that set no pipefail, whose status is awk's own",
+            "Teaching scripts/ci/pipefail-check to refuse a pipe into an awk that exits early (its I3949 check reads grep -q only)",
+            "What release-fixture builds, or what case 1017 asserts"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/release-fixture",
+            "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+            ".ai/repo/project/issues/I5158.yaml"
+          ],
+          "serves": [],
+          "slug": "the-release-fixture-reads-its-targets-without-a-pipe-race",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "bash test/run.sh 5203_the_release_fixture_reads_its_targets_without_a_pipe_race",
+            "bash test/run.sh 1017_the_installer_installs_what_the_libc_can_load",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122475,6 +122517,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "kind": "test",
+        "label": "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "route": "/cockpit/objects/test/test-cases-5203-the-release-fixture-reads-its-targets-without-a-pipe-race-sh",
+        "source": "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -167851,6 +167900,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5158",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5158",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176216,6 +176275,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181292,8 +181356,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4854,
+      "edges": 10984,
       "acyclic": false,
       "truncated": false
     }

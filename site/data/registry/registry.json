@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d8617d55742ab1488eed6975012050e86cd7cd4f30849b19fbce9b09fd37eb4c",
+    "fingerprint": "8f2bff36147db1df4355d654ca272659b9efe0bb777bab97f7f99d3dec733fed",
     "summary": {
-      "total": 4367,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be95248e51828f22df12c847198f41b5f2df5ccbb80375012a429169a7b2dd23",
+    "fingerprint": "56a21f2d8c565a395677db6138023fe7a98529fb7e8519eb79072e35d38368d3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161545
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5158",
+        "kind": "issue",
+        "identity": "I5158",
+        "title": "The release fixture reads its targets from a here-string, so a found target never fails the fixture",
+        "description": "scripts/release-fixture's triple_of and artifact_of give awk the published list as a here-string instead of piping printf into an awk that exits on its first match, so their status is awk's answer alone and a fixture release never dies on a target it found.",
+        "path": ".ai/repo/project/issues/I5158.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3213
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146123,6 +146134,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "kind": "test",
+        "identity": "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "path": "test/cases/5203_the_release_fixture_reads_its_targets_without_a_pipe_race.sh",
+        "source_class": "case",
+        "bytes": 3377
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148448,7 +148467,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148610,7 +148629,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",
