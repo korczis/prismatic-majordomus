@@ -413,8 +413,8 @@ jobs:
       # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
       - name: pinned shellcheck
         run: |
-          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
-          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          v="$(sed -n 's/^SHELLCHECK_PIN=//p' scripts/ci/shell-lint)"
+          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_PIN" >&2; exit 1; }
           curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
             | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
           shellcheck --version
@@ -508,8 +508,8 @@ jobs:
       # shell-lint refuses in CI to lint with any other, and a local run warns by both names.
       - name: pinned shellcheck
         run: |
-          v="$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci/shell-lint)"
-          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_VERSION" >&2; exit 1; }
+          v="$(sed -n 's/^SHELLCHECK_PIN=//p' scripts/ci/shell-lint)"
+          [ -n "$v" ] || { echo "scripts/ci/shell-lint declares no SHELLCHECK_PIN" >&2; exit 1; }
           curl -sSL --max-time 120 "https://github.com/koalaman/shellcheck/releases/download/v${v}/shellcheck-v${v}.linux.$(uname -m).tar.xz" \
             | sudo tar xJ --strip-components=1 -C /usr/local/bin "shellcheck-v${v}/shellcheck"
           shellcheck --version

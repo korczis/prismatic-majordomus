@@ -823,6 +823,8 @@ tool's allow-lists under `share/allow/` are generated from those schemas.
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the generated [`AGENTS.md`](AGENTS.md).
 The best contribution is often a deletion. Run `bash test/run.sh` (`just test` runs it with
 the Rust gate and the site data check); every behaviour has a success and a failure case.
+The shell gate, `scripts/ci/shell-lint`, lints with the shellcheck release it pins, the one
+CI installs; a local run with another release warns and names both.
 The [`justfile`](justfile) lists what a person runs here, routed to the Rust executable
 wherever it can do the job and to the shell tool for the lifecycle; `just` alone lists the
 recipes. This repository supervises itself: `bin/majordomus doctor` runs in its own
