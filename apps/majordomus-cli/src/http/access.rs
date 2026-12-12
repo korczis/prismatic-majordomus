@@ -103,10 +103,12 @@ impl Access {
     pub fn from_env() -> Result<Self, String> {
         let value = std::env::var(TOKEN_ENV).ok();
         let access = Self::with_token(value.as_deref())?;
-        Ok(match std::env::var(BEHIND_PROXY_ENV).as_deref().map(str::trim) {
-            Ok("1") => access.behind_proxy(),
-            _ => access,
-        })
+        Ok(
+            match std::env::var(BEHIND_PROXY_ENV).as_deref().map(str::trim) {
+                Ok("1") => access.behind_proxy(),
+                _ => access,
+            },
+        )
     }
 
     /// The policy for `token`, with the same rules as [`Access::from_env`].

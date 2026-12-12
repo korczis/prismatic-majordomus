@@ -487,8 +487,7 @@ impl Router {
             return false;
         };
         ctx.registry.by_http(method, &req.path).is_some_and(|c| {
-            c.execution.signed_input
-                || super::access::OPEN_CAPABILITIES.contains(&c.id.as_str())
+            c.execution.signed_input || super::access::OPEN_CAPABILITIES.contains(&c.id.as_str())
         })
     }
 
@@ -674,11 +673,7 @@ impl Router {
         }
         // nothing here is for a crawler, and a crawler is told so without a token
         if req.path == super::access::ROBOTS_PATH && req.method == "GET" {
-            return Response::new(
-                200,
-                "text/plain; charset=utf-8",
-                super::access::ROBOTS_TXT,
-            );
+            return Response::new(200, "text/plain; charset=utf-8", super::access::ROBOTS_TXT);
         }
         if let Some(refusal) = Self::local_only_page(req) {
             return refusal;

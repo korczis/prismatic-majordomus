@@ -530,10 +530,17 @@ fn a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes() 
                     address,
                     Request::parse_target(method, path, Vec::new()),
                 ));
-                assert_eq!(r.status, 401, "{method} {path} from {address}: {}", r.body.text());
+                assert_eq!(
+                    r.status,
+                    401,
+                    "{method} {path} from {address}: {}",
+                    r.body.text()
+                );
                 assert_eq!(body(&r)["error"]["code"], json!("unauthorized"));
                 assert!(
-                    r.headers.iter().any(|(n, v)| n == "WWW-Authenticate" && v.starts_with("Bearer")),
+                    r.headers
+                        .iter()
+                        .any(|(n, v)| n == "WWW-Authenticate" && v.starts_with("Bearer")),
                     "{method} {path}: a 401 names the scheme"
                 );
             }
@@ -588,7 +595,11 @@ fn a_wrong_or_misspelled_token_is_a_stranger() {
             .status
     };
     assert_eq!(read(&format!("Bearer {TOKEN}")), 200);
-    assert_eq!(read(&format!("bearer {TOKEN}")), 200, "the scheme is case-insensitive");
+    assert_eq!(
+        read(&format!("bearer {TOKEN}")),
+        200,
+        "the scheme is case-insensitive"
+    );
     assert_eq!(read(&format!("Bearer {}x", &TOKEN[..31])), 401);
     assert_eq!(read(&format!("Bearer {TOKEN}0")), 401);
     assert_eq!(read(&format!("Basic {TOKEN}")), 401);
@@ -601,7 +612,8 @@ fn a_request_a_proxy_forwarded_is_another_hosts() {
     let f = Fixture::new();
     let (app, _, _) = router(&f);
     let plain = Router::new(app.context.clone(), "test");
-    let hosted = Router::new(app.context.clone(), "test").with_access(Access::default().behind_proxy());
+    let hosted =
+        Router::new(app.context.clone(), "test").with_access(Access::default().behind_proxy());
     let ask = |router: &Router, headers: Vec<(String, String)>, path: &str| {
         router
             .handle(&stranger(
@@ -611,19 +623,35 @@ fn a_request_a_proxy_forwarded_is_another_hosts() {
             .status
     };
     // a reverse proxy on this machine: the socket says loopback, the header says otherwise
-    for header in ["Forwarded", "X-Forwarded-For", "X-Real-IP", "x-forwarded-for"] {
+    for header in [
+        "Forwarded",
+        "X-Forwarded-For",
+        "X-Real-IP",
+        "x-forwarded-for",
+    ] {
         let h = vec![(header.to_string(), "203.0.113.9".to_string())];
-        assert_eq!(ask(&plain, h.clone(), "/api/v1/repository"), 401, "{header}");
-        assert_eq!(ask(&plain, h, "/api/v1/live"), 200, "{header}: liveness stays open");
+        assert_eq!(
+            ask(&plain, h.clone(), "/api/v1/repository"),
+            401,
+            "{header}"
+        );
+        assert_eq!(
+            ask(&plain, h, "/api/v1/live"),
+            200,
+            "{header}: liveness stays open"
+        );
     }
-    assert_eq!(ask(&plain, vec![], "/api/v1/repository"), 200, "this machine itself");
+    assert_eq!(
+        ask(&plain, vec![], "/api/v1/repository"),
+        200,
+        "this machine itself"
+    );
     // behind a platform's proxy no peer is this machine, whatever it sends
     assert_eq!(ask(&hosted, vec![], "/api/v1/repository"), 401);
     assert_eq!(ask(&hosted, vec![], "/api/v1/ready"), 200);
     // and the token still opens it
-    let with_token = Router::new(app.context.clone(), "test").with_access(
-        Access::with_token(Some(TOKEN)).unwrap().behind_proxy(),
-    );
+    let with_token = Router::new(app.context.clone(), "test")
+        .with_access(Access::with_token(Some(TOKEN)).unwrap().behind_proxy());
     let bearer = vec![("Authorization".to_string(), format!("Bearer {TOKEN}"))];
     assert_eq!(ask(&with_token, bearer, "/api/v1/repository"), 200);
     // the live channel's upgrade is judged the same way
@@ -633,7 +661,10 @@ fn a_request_a_proxy_forwarded_is_another_hosts() {
             ("Connection".into(), "Upgrade".into()),
             ("Upgrade".into(), "websocket".into()),
             ("Sec-WebSocket-Version".into(), "13".into()),
-            ("Sec-WebSocket-Key".into(), "dGhlIHNhbXBsZSBub25jZQ==".into()),
+            (
+                "Sec-WebSocket-Key".into(),
+                "dGhlIHNhbXBsZSBub25jZQ==".into(),
+            ),
             ("X-Forwarded-For".into(), "203.0.113.9".into()),
         ])
         .with_remote(Some("127.0.0.1".parse().unwrap()));
@@ -656,7 +687,11 @@ fn this_machine_needs_no_token() {
         assert_eq!(r.status, 200, "{address}: {}", r.body.text());
     }
     // a request built in this process has no address, and is this machine's
-    let r = without_token.handle(&Request::parse_target("GET", "/api/v1/repository", Vec::new()));
+    let r = without_token.handle(&Request::parse_target(
+        "GET",
+        "/api/v1/repository",
+        Vec::new(),
+    ));
     assert_eq!(r.status, 200, "{}", r.body.text());
 }
 
