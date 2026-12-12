@@ -3747,9 +3747,40 @@ impl Cooperation {
     /// serving one checkout — with each instance's endpoints; and every runtime the journal
     /// hears beating as more than one instance, with the endpoints the link table knows of
     /// each. What `mesh doctor`'s `instances` check reads (I3606).
+    ///
+    /// A runtime alone in the mesh is no doubled instance:
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    ///
+    /// use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// use majordomus_cli::mesh::identity::NodeIdentity;
+    /// use majordomus_cli::mesh::link::HttpTransport;
+    /// use majordomus_cli::mesh::registry::MeshRegistry;
+    /// use majordomus_cli::mesh::repository::of_root_commits;
+    ///
+    /// let cooperation = Cooperation::new(CooperationSetup {
+    ///     identity: Arc::new(NodeIdentity::ephemeral().unwrap()),
+    ///     runtime: "0000000000000001".into(),
+    ///     repository: of_root_commits(&["root".into()]),
+    ///     endpoints: vec!["127.0.0.1:9".into()],
+    ///     version: "doc".into(),
+    ///     config: CooperationConfig::default(),
+    ///     trust: TrustConfig::default(),
+    ///     journal_path: None,
+    ///     registry: Arc::new(MeshRegistry::new()),
+    ///     transport: Arc::new(HttpTransport),
+    ///     board: None,
+    ///     checkout: CheckoutFacts::default(),
+    /// })
+    /// .unwrap();
+    /// assert!(cooperation.doubled_instances().is_empty());
+    /// ```
     pub fn doubled_instances(&self) -> Vec<DoubledRuntime> {
         let expiry = self.expiry();
-        let mut doubled: BTreeMap<String, Vec<InstanceView>> = BTreeMap::new();
+        // Keyed by runtime, then by instance: the map orders both, so no sort is needed.
+        let mut doubled: BTreeMap<String, BTreeMap<String, InstanceView>> = BTreeMap::new();
         let table = self.table.lock().expect("cooperation table");
         for (key, peer) in &table.peers {
             let live = peer.live_instances(expiry, "");
@@ -3757,6 +3788,7 @@ impl Cooperation {
                 let instances = instances_of(peer)
                     .into_iter()
                     .filter(|i| live.contains(&i.instance))
+                    .map(|i| (i.instance.clone(), i))
                     .collect();
                 doubled.insert(key.clone(), instances);
             }
@@ -3765,20 +3797,20 @@ impl Cooperation {
         for (runtime, instances) in doubled_runtimes(&self.streams()) {
             let known = doubled.entry(runtime).or_default();
             for instance in instances {
-                if !known.iter().any(|i| i.instance == instance) {
-                    known.push(InstanceView {
-                        instance,
-                        endpoints: vec![],
-                        inbound: false,
-                        outbound: false,
-                    });
-                }
+                known.entry(instance.clone()).or_insert(InstanceView {
+                    instance,
+                    endpoints: vec![],
+                    inbound: false,
+                    outbound: false,
+                });
             }
-            known.sort_by(|a, b| a.instance.cmp(&b.instance));
         }
         doubled
             .into_iter()
-            .map(|(runtime, instances)| DoubledRuntime { runtime, instances })
+            .map(|(runtime, instances)| DoubledRuntime {
+                runtime,
+                instances: instances.into_values().collect(),
+            })
             .collect()
     }
 
