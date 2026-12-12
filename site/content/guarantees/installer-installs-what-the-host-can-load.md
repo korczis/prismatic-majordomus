@@ -1,7 +1,7 @@
 +++
 title = "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts"
 description = "A glibc build needs the glibc it was linked against or newer. A machine with an older one"
-weight = 266
+weight = 272
 [extra]
 claim_id = "installer-installs-what-the-host-can-load"
 status = "guaranteed"
