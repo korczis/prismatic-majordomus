@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "8539ef8756b63c50603da2800c087cb39e1d9c0a58aa0630fe39ec3351217b7e",
+    "fingerprint": "9f2b1514ebb2f5e5ef76579ff57af096bd1fd792e7bf07ca71ad85f422bc6db7",
     "summary": {
-      "total": 4368,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4128,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4128
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4138
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4186,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102170,7 +102170,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1473,
+        "capabilities": 1474,
         "capability_ids": []
       },
       {
@@ -102901,7 +102901,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3616cace8193e15c287412306012a34bb335bb6c22a6cf471b31e4f042a9a019",
+    "fingerprint": "6f0804c8710818d87b1cb090b81b79606698d4850741b0267e21b3b4199e7a90",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102941,7 +102941,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1473,
+      "issue": 1474,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110750,7 +110750,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161537
+        "bytes": 161544
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114194,7 +114194,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124378
+        "bytes": 124909
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -131030,6 +131030,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5153",
+        "kind": "issue",
+        "identity": "I5153",
+        "title": "The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
+        "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+        "path": ".ai/repo/project/issues/I5153.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3669
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144279,7 +144290,7 @@
         "identity": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "path": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "source_class": "case",
-        "bytes": 7555
+        "bytes": 8915
       },
       {
         "uri": "majordomus://test/test/cases/3287_a_provider_declares_its_usage_seam.sh",
@@ -148591,7 +148602,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1473
+      "objects": 1474
     },
     {
       "name": "knowledge",
