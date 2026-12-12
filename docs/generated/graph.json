@@ -92904,6 +92904,54 @@
         }
       },
       {
+        "id": "majordomus://issue/I5153",
+        "kind": "issue",
+        "label": "I5153",
+        "summary": "The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
+        "route": "/cockpit/objects/issue/i5153",
+        "source": ".ai/repo/project/issues/I5153.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "mj_rust_same_generation's reason for an untracked crate names the count and at most three untracked paths",
+            "Case 3248 plants one untracked file in the crate and fails unless the reason names it",
+            "The root .gitignore ignores /apps/majordomus-cli/dist/, and case 3248 fails without that line"
+          ],
+          "completed_at": "2026-12-12T00:29:25Z",
+          "completed_event": "sha256:635b52d8f3688eed9eda5eb5ee37f45140e1c609a29ead8a18b0c43ca7a7f597",
+          "created_at": "2026-12-12",
+          "current_state": "lib/rust_bin.sh mj_rust_same_generation sets MJ_RUST_GENERATION_WHY to 'the crate has untracked files' and names none of them; case 3248 asserts only that sentence.",
+          "depends_on": [],
+          "evidence_required": [
+            "untracked_crate_reason_names_its_files_case"
+          ],
+          "milestone": "ordinary-commands-never-build",
+          "non_scope": [
+            "Changing what counts as of this tree's generation: an untracked file in the crate that is not ignored still refuses",
+            "Removing or skipping case 582"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            ".gitignore",
+            "lib/rust_bin.sh",
+            "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
+            ".ai/repo/project/issues/I5153.yaml"
+          ],
+          "serves": [
+            "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
+          ],
+          "slug": "the-untracked-crate-refusal-names-its-files",
+          "started_at": "2026-12-12T00:28:32Z",
+          "started_event": "sha256:e29d53ccb8ba1829151530005e31aeacf73a07f96b414fedc24848e0e7d3e2bf",
+          "updated_at": "2026-12-12T00:29:25Z",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 3248_a_pre_push_gate_does_not_wait_on_another_build",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -167849,6 +167897,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5153",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5153",
+        "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -181290,8 +181348,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4853,
+      "edges": 10983,
       "acyclic": false,
       "truncated": false
     }
