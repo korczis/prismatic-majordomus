@@ -546,15 +546,18 @@ impl ExecutionEngine {
                 ),
             }),
         );
+        // as in submit_with: a held execution is queued, and the store evicts only finished
+        // ones, so it is there unless a cancel and a full store forgot it in between; the
+        // refusal for that is made either way
+        let forgotten =
+            SubmitError::Unavailable("the execution was forgotten as it was created".into());
         self.store
             .get(&id)
             .map(|execution| Submitted {
                 execution,
                 deduplicated: false,
             })
-            .ok_or_else(|| {
-                SubmitError::Unavailable("the execution was forgotten as it was created".into())
-            })
+            .ok_or(forgotten)
     }
 
     /// Move an execution [`Self::hold`] recorded forward with the input placement composed
@@ -1343,6 +1346,117 @@ mod tests {
             .executions
             .store()
             .place_input(&gone.id, serde_json::json!({})));
+    }
+
+    /// A hold is refused for an issue id that is not one and for a capability there is not,
+    /// with nothing recorded, and a repeated hold under its key is answered the execution the
+    /// first one recorded.
+    #[test]
+    fn a_hold_refuses_a_bad_issue_and_an_unknown_capability_and_answers_a_repeat_with_the_first() {
+        let (_repo, ctx) = context(false);
+        let hold = |capability: &str, key: &str, issue: Option<&str>| {
+            ctx.executions.hold(
+                &ctx,
+                capability,
+                serde_json::json!({ "steps": 1 }),
+                Actor::of(ActorKind::Http),
+                StartOptions {
+                    idempotency_key: Some(IdempotencyKey::parse(key).unwrap()),
+                    issue: issue.map(str::to_string),
+                },
+                "nobody has room",
+            )
+        };
+        let bad = hold("executions.demonstrate", "k1", Some("two words")).unwrap_err();
+        assert_eq!(bad.code(), "validation_error");
+        let unknown = hold("no.such.capability", "k1", None).unwrap_err();
+        assert!(
+            matches!(&unknown, SubmitError::UnknownCapability(id) if id == "no.such.capability"),
+            "{unknown}"
+        );
+        assert!(ctx.executions.store().is_empty(), "nothing was recorded");
+
+        let first = hold("executions.demonstrate", "k1", Some("I4004")).unwrap();
+        assert!(!first.deduplicated);
+        let again = hold("executions.demonstrate", "k1", Some("I4004")).unwrap();
+        assert!(again.deduplicated, "the key answers the first");
+        assert_eq!(again.execution.id, first.execution.id);
+        assert_eq!(again.execution.state, ExecutionState::Queued);
+        assert_eq!(ctx.executions.store().len(), 1, "one execution, not two");
+    }
+
+    /// A context whose `executions.demonstrate` declares its `delay_ms` sensitive: what an
+    /// input carrying a secret looks like to the engine, while the handler still runs it.
+    fn context_with_a_sensitive_input() -> (crate::synthetic::SyntheticRepository, Context) {
+        let (repo, ctx) = context(false);
+        let modules = crate::capability::builtin::modules()
+            .into_iter()
+            .map(|mut m| {
+                for e in &mut m.capabilities {
+                    if e.capability.id.as_str() == "executions.demonstrate" {
+                        let delay = &mut e.capability.input.schema["properties"]["delay_ms"];
+                        assert!(delay.is_object(), "the schema names delay_ms");
+                        delay["x-majordomus-sensitive"] = Value::Bool(true);
+                    }
+                }
+                m
+            })
+            .collect();
+        let registry = crate::capability::CapabilityRegistry::builder()
+            .with_modules(modules)
+            .build()
+            .unwrap();
+        let mut ctx = (*ctx).clone();
+        ctx.registry = Arc::new(registry);
+        (repo, ctx)
+    }
+
+    /// An input with a sensitive value is kept redacted, by a start and by a hold alike, and
+    /// the start still runs with the value it was given.
+    #[test]
+    fn a_sensitive_input_is_kept_redacted_by_a_start_and_by_a_hold() {
+        let (_repo, ctx) = context_with_a_sensitive_input();
+        let started = ctx
+            .executions
+            .submit_with(
+                &ctx,
+                "executions.demonstrate",
+                serde_json::json!({ "steps": 1, "delay_ms": 0 }),
+                Actor::of(ActorKind::Internal),
+                StartOptions {
+                    idempotency_key: Some(IdempotencyKey::parse("secret-start").unwrap()),
+                    issue: None,
+                },
+            )
+            .unwrap();
+        assert!(!started.deduplicated);
+        assert_eq!(
+            started.execution.input["delay_ms"],
+            crate::execution::redact::REDACTED
+        );
+        assert_eq!(started.execution.input["steps"], 1, "the rest is kept");
+        let done = until(&ctx, &started.execution.id, |e| e.state.is_final());
+        assert_eq!(done.state, ExecutionState::Succeeded, "{done:#?}");
+
+        let held = ctx
+            .executions
+            .hold(
+                &ctx,
+                "executions.demonstrate",
+                serde_json::json!({ "delay_ms": 5 }),
+                Actor::of(ActorKind::Http),
+                StartOptions {
+                    idempotency_key: Some(IdempotencyKey::parse("secret-hold").unwrap()),
+                    issue: None,
+                },
+                "nobody has room",
+            )
+            .unwrap();
+        assert_eq!(held.execution.state, ExecutionState::Queued);
+        assert_eq!(
+            held.execution.input["delay_ms"],
+            crate::execution::redact::REDACTED
+        );
     }
 
     #[test]

@@ -1668,7 +1668,7 @@ fn one_at_a_time(repository: &str, key: &str) -> std::sync::Arc<std::sync::Mutex
     let mut gates = GATES
         .get_or_init(Mutex::default)
         .lock()
-        .unwrap_or_else(|e| e.into_inner());
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     gates.retain(|_, gate| Arc::strong_count(gate) > 1);
     Arc::clone(gates.entry(format!("{repository}\u{1f}{key}")).or_default())
 }
@@ -2195,8 +2195,9 @@ fn remote_branch(root: &Path, branch: &str) -> Result<Option<String>, String> {
         &mut cmd,
         std::time::Duration::from_secs(30),
         std::time::Duration::from_millis(50),
-    )
-    .map_err(|e| e.to_string())?;
+    );
+    // only a git that cannot be started is an error here; a timeout is an answer
+    let ran = ran.as_ref().map_err(ToString::to_string)?;
     if !ran.status.is_some_and(|s| s.success()) {
         let said = String::from_utf8_lossy(&ran.stderr).trim().to_string();
         return Err(if said.is_empty() {
@@ -5381,6 +5382,207 @@ mod tests {
                 .to_string()
                 .contains("origin could not be asked"),
             "{answer}"
+        );
+    }
+
+    /// A run of the issue under no key, or under a key that names no attempt of it, is no
+    /// attempt: a request starts under the issue's default key until a run of an attempt is
+    /// held, and then under that attempt's (I4885).
+    #[test]
+    fn a_run_under_no_key_or_a_foreign_key_is_no_attempt_of_its_issue() {
+        use crate::execution::{Actor, ActorKind, ExecutionId, Idempotency, Seed};
+        let repo = crate::synthetic::SyntheticRepository::planned();
+        let ctx = repo.context().unwrap();
+        let store = ctx.executions.store();
+        let input = || serde_json::json!({ "issue": "I0001" });
+        let seed = || Seed {
+            capability: RUN,
+            title: "A run",
+            input: input(),
+            cancellable: true,
+            actor: Actor::of(ActorKind::Internal),
+            repository: crate::execution::engine::repository_of(&ctx),
+        };
+        let keyed = |key: &str| {
+            Some(Idempotency {
+                key: IdempotencyKey::parse(key).unwrap(),
+                digest: key.to_string(),
+            })
+        };
+        store.create(
+            ExecutionId::fresh(),
+            RUN,
+            "A run",
+            input(),
+            true,
+            Actor::of(ActorKind::Internal),
+            crate::execution::engine::repository_of(&ctx),
+        );
+        store
+            .create_once(ExecutionId::fresh(), seed(), keyed("click-7"))
+            .unwrap();
+        assert_eq!(key_for(&ctx, "I0001", false), default_key("I0001"));
+        assert_eq!(key_for(&ctx, "I0001", true), default_key("I0001"));
+        store
+            .create_once(
+                ExecutionId::fresh(),
+                seed(),
+                keyed(&attempt_key("I0001", 2)),
+            )
+            .unwrap();
+        assert_eq!(key_for(&ctx, "I0001", false), attempt_key("I0001", 2));
+    }
+
+    /// A request that panicked while it held its key's gate leaves the gate poisoned, and
+    /// the next request under that key still takes it and is answered (I4878).
+    #[test]
+    fn a_key_whose_gate_a_panic_poisoned_is_still_answered() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let repository = crate::execution::engine::repository_of(&ctx).id;
+        let gate = one_at_a_time(&repository, "k-poisoned");
+        let held = Arc::clone(&gate);
+        let _ = std::thread::spawn(move || {
+            let _guard = held.lock().unwrap();
+            panic!("a request that panicked under its key");
+        })
+        .join();
+        assert!(gate.is_poisoned());
+        let answer = implement(
+            &ctx,
+            &request("I0001", Some("k-poisoned")),
+            worker_of(&ctx),
+            &roomy(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(answer.idempotency_key, "k-poisoned");
+        assert_eq!(answer.standing, ImplementStanding::Queued);
+    }
+
+    /// A run of `RUN` for I0001 on `ctx`, started and with `steps` kept after `lines` lines
+    /// of output, read back as the store holds it.
+    fn run_with_output(
+        ctx: &Context,
+        lines: usize,
+        steps: &[(&str, bool, &str)],
+    ) -> crate::execution::Execution {
+        use crate::execution::{EventPayload, LogStream};
+        let store = ctx.executions.store();
+        let id = crate::execution::ExecutionId::fresh();
+        store.create(
+            id.clone(),
+            RUN,
+            "A run",
+            serde_json::json!({ "issue": "I0001", "branch": "feature/I0001-long" }),
+            true,
+            crate::execution::Actor::of(crate::execution::ActorKind::Internal),
+            crate::execution::engine::repository_of(ctx),
+        );
+        store.publish(&id, EventPayload::Started);
+        for n in 0..lines {
+            store.publish(
+                &id,
+                EventPayload::Log {
+                    stream: LogStream::Handler,
+                    message: format!("line {n}"),
+                },
+            );
+        }
+        for (name, ok, detail) in steps {
+            store.publish(
+                &id,
+                EventPayload::StepCompleted {
+                    name: name.to_string(),
+                    ok: *ok,
+                    detail: Some(detail.to_string()),
+                },
+            );
+        }
+        store.get(&id).unwrap()
+    }
+
+    /// A lost run's kept events are read past their first page: a validation kept failing
+    /// after more than a thousand lines of output still decides that it failed (I4885).
+    #[test]
+    fn a_lost_run_is_reconciled_from_every_page_of_its_kept_events() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let run = run_with_output(&ctx, 1_200, &[("validation", false, "`sh x` exited 1")]);
+        assert!(
+            ctx.executions
+                .store()
+                .events(&run.id, 0, 1_000)
+                .unwrap()
+                .more
+        );
+        let (found, outcome) = reconcile_run(&ctx, &run);
+        assert_eq!(
+            found[0].summary,
+            "the kept events record its validation failing: `sh x` exited 1"
+        );
+        match outcome {
+            Some(crate::execution::EventPayload::Failed { error }) => {
+                assert_eq!(error.code, "validation_failed")
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// A run whose every event the store's bound dropped has nothing kept to read: no
+    /// validation and no push are said to be kept, and nothing decides its outcome (I4885).
+    #[test]
+    fn a_run_whose_events_were_all_dropped_keeps_nothing_to_reconcile_from() {
+        let repo = planned_with(&[]);
+        let mut ctx = (*repo.context().unwrap()).clone();
+        ctx.executions = Arc::new(crate::execution::ExecutionEngine::new(
+            crate::execution::Limits {
+                max_events: 0,
+                ..crate::execution::Limits::default()
+            },
+        ));
+        let run = run_with_output(&ctx, 0, &[("validation", false, "`sh x` exited 1")]);
+        assert!(ctx
+            .executions
+            .store()
+            .events(&run.id, 0, 1_000)
+            .unwrap()
+            .events
+            .is_empty());
+        let (found, outcome) = reconcile_run(&ctx, &run);
+        assert_eq!(found[0].summary, "the kept events record no validation");
+        assert_eq!(found[1].summary, "the kept events record no push");
+        assert!(outcome.is_none(), "{outcome:?}");
+    }
+
+    /// A git that ends without a word while asking origin is said not to have answered,
+    /// rather than with an empty reason (I4885).
+    #[test]
+    fn an_origin_that_ends_git_without_a_word_is_said_not_to_have_answered() {
+        let dir = tempfile::tempdir().unwrap();
+        let (up, work) = (dir.path().join("up"), dir.path().join("w"));
+        let git = |args: &[&str]| {
+            assert!(std::process::Command::new("git")
+                .args(args)
+                .status()
+                .unwrap()
+                .success());
+        };
+        git(&["init", "-q", "--bare", up.to_str().unwrap()]);
+        git(&["init", "-q", work.to_str().unwrap()]);
+        let w = work.to_str().unwrap();
+        git(&["-C", w, "remote", "add", "origin", up.to_str().unwrap()]);
+        // the program origin is asked through ends the git that asked it, and says nothing
+        git(&[
+            "-C",
+            w,
+            "config",
+            "remote.origin.uploadpack",
+            "kill -9 $PPID; true",
+        ]);
+        assert_eq!(
+            remote_branch(&work, "feature/x"),
+            Err("git ls-remote did not answer within 30 s".to_string())
         );
     }
 }

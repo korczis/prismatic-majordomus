@@ -1025,6 +1025,66 @@ mod tests {
         assert!(ready["data"].get("dropped").is_none(), "{ready}");
     }
 
+    /// A run this node follows on another node is served from the mirror over the same
+    /// channel: the origin's events replayed from the cursor, with the origin's sequences, and
+    /// the channel ended, letting go of the mirror, when the client hangs up.
+    #[test]
+    fn a_relayed_run_is_replayed_from_the_mirror_and_the_channel_ends_with_the_client() {
+        use crate::mesh::relay::{Mirror, RelayAnswer, RelayOrigin};
+        let (origin_store, id) = store_with_one();
+        let origin = RelayOrigin {
+            runtime: "n-r".into(),
+            node: "n".into(),
+            name: "a".into(),
+        };
+        let held = origin_store.events(&id, 0, 10).expect("held").events;
+        let mirror = Arc::new(Mirror::default());
+        let applied = mirror.apply(
+            &origin,
+            RelayAnswer {
+                execution: id.to_string(),
+                origin: origin.clone(),
+                nonce: String::new(),
+                ts: 0,
+                snapshot: origin_store.get(&id),
+                events: held.iter().map(|e| (**e).clone()).collect(),
+                last_sequence: 0,
+                more: false,
+                truncated: false,
+                dropped: None,
+                relays: 1,
+            },
+        );
+        assert_eq!(applied, 4, "created, started, progress, completed");
+        let accepted = accept_from(
+            Arc::clone(&mirror) as Arc<dyn EventSource>,
+            &upgrade_request(&format!("{PATH}?execution={id}&after=1")),
+            SNAPSHOT,
+        )
+        .expect("accepted");
+        let sink = SharedSink::new(10);
+        accepted.serve_until(Box::new(sink.clone()), || true);
+        let frames = sink.frames();
+        let ready: serde_json::Value = serde_json::from_str(&frames[0]).unwrap();
+        assert_eq!(ready["type"], "stream.ready");
+        assert_eq!(ready["data"]["replayed"], 3);
+        assert_eq!(
+            of(&sequences(&frames), &id),
+            [2, 3, 4],
+            "from the cursor on"
+        );
+        assert_eq!(
+            of(&sequences(&frames), &id),
+            held[1..].iter().map(|e| e.sequence).collect::<Vec<_>>(),
+            "the origin's own sequences"
+        );
+        assert_eq!(
+            Arc::strong_count(&mirror),
+            1,
+            "the ended channel holds no mirror"
+        );
+    }
+
     /// A connection that follows every execution replays nothing: there is no single
     /// cursor across executions, and a client that needs history asks per execution.
     #[test]

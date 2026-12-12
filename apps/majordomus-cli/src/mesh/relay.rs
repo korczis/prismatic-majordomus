@@ -557,15 +557,17 @@ impl Relays {
                  (MAX_FOLLOWED); one ends when its run does"
             )));
         }
-        // the oldest record of a follower that ended makes room; a live one never does
-        while followers.len() >= MAX_FOLLOWED {
-            let ended = followers
-                .iter()
-                .find(|(_, f)| !f.standing().following.live())
-                .map(|(k, _)| k.clone());
-            if let Some(k) = ended {
-                followers.remove(&k);
-            }
+        // the oldest records of followers that ended make room; a live one never does. Fewer
+        // than MAX_FOLLOWED are live (checked above, under this lock), so there are enough
+        let excess = (followers.len() + 1).saturating_sub(MAX_FOLLOWED);
+        let ended: Vec<_> = followers
+            .iter()
+            .filter(|(_, f)| !f.standing().following.live())
+            .map(|(k, _)| k.clone())
+            .take(excess)
+            .collect();
+        for k in ended {
+            followers.remove(&k);
         }
         let follower = Arc::new(Follower::new(origin.clone()));
         followers.insert(id.clone(), Arc::clone(&follower));
@@ -601,9 +603,7 @@ fn read(store: &ExecutionStore, id: &ExecutionId, after: u64, wait: Duration) ->
     let quiet = store
         .events(id, after, RELAY_PAGE)
         .is_some_and(|p| p.events.is_empty());
-    if quiet {
-        let _ = rx.recv_timeout(wait);
-    }
+    let _ = quiet.then(|| rx.recv_timeout(wait));
     store.unsubscribe(subscriber);
     store.events(id, after, RELAY_PAGE)
 }
@@ -1862,5 +1862,121 @@ mod tests {
         assert_eq!(live.standing().following, Following::Following);
         live.stop.store(true, Ordering::SeqCst);
         t.join().unwrap();
+    }
+
+    /// A node id that two linked runtimes share names no one run's origin: the follow is
+    /// refused not found, listing both runtimes so the caller can name one by its key.
+    #[test]
+    fn a_node_with_two_linked_runtimes_is_not_followed_by_its_node_id() {
+        let net = Arc::new(Net::default());
+        let seed = "07".repeat(32);
+        let shared = || NodeIdentity::from_seed_hex(&seed, "test").unwrap();
+        let own = NodeIdentity::ephemeral().unwrap();
+        let keys = vec![
+            shared().public.public_key.clone(),
+            own.public.public_key.clone(),
+        ];
+        let first = runtime(&net, "origin:1", shared(), keys.clone());
+        let second = runtime(&net, "origin:2", shared(), keys.clone());
+        let viewer = runtime(&net, "viewer:1", own, keys);
+        viewer
+            .dial(&["origin:1".into()])
+            .expect("linked to the first");
+        viewer
+            .dial(&["origin:2".into()])
+            .expect("linked to the second");
+        let peers = viewer.peers();
+        assert_eq!(peers.len(), 2, "two runtimes of one node");
+        assert_eq!(peers[0].node, peers[1].node);
+        let mesh = Arc::new(MeshRuntime::new());
+        mesh.attach_cooperation(Arc::clone(&viewer));
+        let e = mesh
+            .relays()
+            .follow(&mesh, &peers[0].node, ExecutionId::fresh())
+            .unwrap_err();
+        let why = match e {
+            FollowError::NotFound(why) => why,
+            other => panic!("not refused as not found: {other}"),
+        };
+        assert!(why.contains("names 2 linked runtime(s) here: "), "{why}");
+        assert!(why.contains(first.runtime_key()), "{why}");
+        assert!(why.contains(second.runtime_key()), "{why}");
+        mesh.stop();
+    }
+
+    /// A read of a run the origin's store does not hold answers no page, at once, however
+    /// long the request may wait.
+    #[test]
+    fn a_read_of_a_run_the_store_does_not_hold_answers_nothing_without_waiting() {
+        let store = ExecutionStore::new(Limits::default());
+        let started = Instant::now();
+        assert!(read(&store, &ExecutionId::fresh(), 0, RELAY_WAIT).is_none());
+        assert!(started.elapsed() < RELAY_WAIT, "it did not wait");
+        assert_eq!(store.subscribers(), 0, "nothing was subscribed");
+    }
+
+    /// An answer filled from no page carries no event, keeps the follower's cursor as its last
+    /// sequence, and says nothing more follows.
+    #[test]
+    fn an_answer_filled_from_no_page_carries_nothing_and_keeps_the_cursor() {
+        let id = ExecutionId::fresh();
+        let mut answer = RelayAnswer {
+            execution: id.to_string(),
+            origin: RelayOrigin {
+                runtime: "n-r".into(),
+                node: "n".into(),
+                name: String::new(),
+            },
+            nonce: String::new(),
+            ts: 0,
+            snapshot: None,
+            events: Vec::new(),
+            last_sequence: 7,
+            more: false,
+            truncated: false,
+            dropped: None,
+            relays: 0,
+        };
+        answer.fill(None);
+        assert!(answer.events.is_empty());
+        assert_eq!(answer.last_sequence, 7);
+        assert!(!answer.more && !answer.truncated && answer.dropped.is_none());
+    }
+
+    /// The mirror lists the runs it holds newest first: the run it first held last comes
+    /// first, whatever their ids and capabilities say.
+    #[test]
+    fn the_mirror_lists_the_run_it_held_last_first() {
+        let mirror = Mirror::default();
+        let origin = RelayOrigin {
+            runtime: "n-r".into(),
+            node: "n".into(),
+            name: "a".into(),
+        };
+        let store = ExecutionStore::new(Limits::default());
+        let held: Vec<ExecutionId> = (0..3)
+            .map(|_| {
+                let id = ExecutionId::fresh();
+                store.create_once(id.clone(), seed(), None).unwrap();
+                let answer = RelayAnswer {
+                    execution: id.to_string(),
+                    origin: origin.clone(),
+                    nonce: String::new(),
+                    ts: 0,
+                    snapshot: store.get(&id),
+                    events: Vec::new(),
+                    last_sequence: 0,
+                    more: false,
+                    truncated: false,
+                    dropped: None,
+                    relays: 1,
+                };
+                mirror.apply(&origin, answer);
+                id
+            })
+            .collect();
+        let listed: Vec<ExecutionId> = mirror.list(None).into_iter().map(|(e, _)| e.id).collect();
+        let newest_first: Vec<ExecutionId> = held.into_iter().rev().collect();
+        assert_eq!(listed, newest_first);
     }
 }

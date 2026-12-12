@@ -649,6 +649,30 @@ mod tests {
         );
     }
 
+    /// An issue's delivery is its row of the milestone's flight beside the latest release,
+    /// and an issue the flight does not hold is said to be none of its milestone's.
+    #[test]
+    fn an_issue_the_flight_does_not_hold_is_said_to_be_none_of_its_milestones() {
+        let flight = crate::ui::deployments::tests::answer(
+            FLIGHT,
+            Ok(serde_json::json!({
+                "inspected": { "issues": [
+                    { "issue": "I0001", "title": "The work", "status": "ACTIVE", "stage": "merged" }
+                ] },
+                "release": { "latest": "v1.2.3", "source": "tags" },
+            })),
+        );
+        let held = issue_delivery(&flight, "I0001").render();
+        assert!(held.contains("Delivery of I0001"), "{held}");
+        assert!(held.contains("Latest release v1.2.3 (from tags)"), "{held}");
+        let other = issue_delivery(&flight, "I0999").render();
+        assert!(
+            other.contains("I0999 is not among its milestone"),
+            "{other}"
+        );
+        assert!(!other.contains("Latest release"), "{other}");
+    }
+
     /// A plan with no dependency and no intent says so rather than drawing empty tables.
     #[test]
     fn a_plan_without_dependencies_or_intents_says_so() {

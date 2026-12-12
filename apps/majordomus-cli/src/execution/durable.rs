@@ -467,7 +467,13 @@ impl WorkerRecord {
 /// The start time of process `pid`, as `ps -o lstart= -p <pid>` prints it: asked of that one
 /// pid, never of a pattern. `None` when `ps` cannot say.
 pub(crate) fn started_of(pid: u32) -> Option<String> {
-    let mut cmd = std::process::Command::new("ps");
+    started_by("ps", pid)
+}
+
+/// [`started_of`] asked of `program`: a parameter so that a test can be a machine where the
+/// program cannot be started.
+fn started_by(program: &str, pid: u32) -> Option<String> {
+    let mut cmd = std::process::Command::new(program);
     cmd.args(["-o", "lstart=", "-p", &pid.to_string()]);
     let ran =
         crate::process::run_bounded(&mut cmd, Duration::from_secs(5), Duration::from_millis(20))
@@ -665,6 +671,14 @@ mod tests {
         )
     }
 
+    /// A machine whose `ps` cannot be started says nothing about a start time, rather than
+    /// guessing; this process's own start time is read where `ps` runs.
+    #[test]
+    fn a_start_time_is_none_when_ps_cannot_run() {
+        assert_eq!(started_by("/no/such/ps", std::process::id()), None);
+        assert!(started_of(std::process::id()).is_some_and(|t| !t.is_empty()));
+    }
+
     #[test]
     fn a_file_reads_back_its_last_snapshot_and_its_events_and_counts_what_it_cannot_read() {
         let dir = tempfile::tempdir().unwrap();
@@ -837,6 +851,103 @@ mod tests {
         let blocked = dir.path().join("blocked");
         std::fs::write(&blocked, "a file").unwrap();
         assert!(ExecutionJournal::in_dir(&blocked.join("executions")).is_err());
+    }
+
+    /// A file that takes the bytes but cannot keep them (the null device, which no sync
+    /// reaches) fails a write that asks for durability, and a directory that cannot be synced
+    /// fails the sync of its names: durability that did not happen is an error, never assumed.
+    #[test]
+    fn a_sync_the_disk_refuses_is_an_error_not_a_durable_write() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        std::os::unix::fs::symlink("/dev/null", journal.file(&id)).unwrap();
+        assert!(
+            journal.accept(head(&snapshot(&id), 1)).is_err(),
+            "the file's data cannot be synced"
+        );
+        assert!(
+            journal.append_event(&log(&id, 1), false).is_ok(),
+            "a line that asks for no sync is written"
+        );
+        assert!(journal.append_event(&log(&id, 2), true).is_err());
+        assert_eq!(journal.syncs(), 0, "no sync is counted that did not happen");
+
+        let unsyncable = ExecutionJournal {
+            dir: PathBuf::from("/dev/null"),
+            syncs: AtomicU64::new(0),
+        };
+        assert!(
+            unsyncable.sync_dir().is_err(),
+            "it opens, and does not sync"
+        );
+        assert_eq!(unsyncable.syncs(), 0);
+        assert!(WorkerRecord::of(1, dir.path())
+            .write(Path::new("/dev/null"))
+            .is_err());
+    }
+
+    /// A disk that is full fails every write of the journal and of a worker's file as an
+    /// error: the accepted snapshot, an appended line and the worker's name (Linux, whose
+    /// `/dev/full` is such a disk).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_full_disk_fails_every_write_as_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        std::os::unix::fs::symlink("/dev/full", journal.file(&id)).unwrap();
+        let accepted = journal.accept(head(&snapshot(&id), 1)).unwrap_err();
+        assert_eq!(accepted.raw_os_error(), Some(28), "ENOSPC: {accepted}");
+        let appended = journal.append_event(&log(&id, 1), false).unwrap_err();
+        assert_eq!(appended.raw_os_error(), Some(28), "ENOSPC: {appended}");
+        assert_eq!(journal.syncs(), 0);
+        let named = WorkerRecord::of(1, dir.path())
+            .write(Path::new("/dev/full"))
+            .unwrap_err();
+        assert_eq!(named.raw_os_error(), Some(28), "ENOSPC: {named}");
+    }
+
+    /// A compaction whose new file is written but cannot take the old one's name (the
+    /// directory no longer admits a change of names) is an error, and the old file is still
+    /// the whole one.
+    #[test]
+    fn a_compaction_that_cannot_rename_leaves_the_old_file_whole() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(&dir.path().join("executions")).unwrap();
+        let id = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&id), 1)).unwrap();
+        journal.append_event(&log(&id, 1), true).unwrap();
+        // the partial is there before the directory is closed to new names, so it can be
+        // written again; only the rename then needs what the directory refuses
+        let partial = journal.dir().join(format!("{id}.jsonl.partial"));
+        std::fs::write(&partial, "").unwrap();
+        let mode = |m: u32| std::fs::Permissions::from_mode(m);
+        std::fs::set_permissions(journal.dir(), mode(0o555)).unwrap();
+        let probe = journal.dir().join("probe");
+        if std::fs::File::create(&probe).is_ok() {
+            // a privileged user ignores the directory's mode: nothing to provoke here
+            let _ = std::fs::remove_file(&probe);
+            std::fs::set_permissions(journal.dir(), mode(0o755)).unwrap();
+            return;
+        }
+        let mut now = snapshot(&id);
+        now.last_sequence = 1;
+        let refused = journal.compact(head(&now, 1), 0);
+        std::fs::set_permissions(journal.dir(), mode(0o755)).unwrap();
+        let refused = refused.unwrap_err();
+        assert_eq!(
+            refused.kind(),
+            std::io::ErrorKind::PermissionDenied,
+            "{refused}"
+        );
+        let read = journal.read(&id).unwrap().unwrap();
+        assert_eq!(
+            read.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
+            [1],
+            "the old file, whole"
+        );
     }
 
     #[test]

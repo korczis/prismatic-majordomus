@@ -1589,9 +1589,11 @@ impl ExecutionStore {
                     "see the server's log and the journal's write_failures in executions.list".into(),
                 ),
             });
-            if let Some((e, d)) = self.publish_locked(inner, id, said) {
-                traced(&e, d);
-            }
+            // the record is there and not recovered (both were read under this lock above),
+            // and a diagnostic implies no transition, so the diagnostic is always published
+            self.publish_locked(inner, id, said)
+                .into_iter()
+                .for_each(|(e, d)| traced(&e, d));
         }
         Some((event, deliveries))
     }

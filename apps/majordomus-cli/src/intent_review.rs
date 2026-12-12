@@ -1389,4 +1389,48 @@ mod tests {
             .starts_with(".ai/repo/project/gaps/other-name.yaml: schema 'majordomus.gap/v1'"));
         assert_eq!(f[1].message, ".ai/repo/project/gaps/x.yaml: malformed yaml");
     }
+
+    /// Only an error the index raised against a gap or critique file is an invalid record:
+    /// one with no file, one under another directory and a warning are not, and a repeated
+    /// diagnostic is one finding, named against the intent its file declares or its stem.
+    #[test]
+    fn only_an_error_against_a_gap_or_critique_file_is_an_invalid_record() {
+        use crate::Diagnostic;
+        assert!(InvalidRecord::from_diagnostic("docs/x.md", None, "m").is_none());
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let mut index = repo.index().unwrap();
+        // read again by `all` for the intent it declares
+        let file = repo.root().join(GAPS_DIR).join("b.yaml");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, "intent: y\n").unwrap();
+        let critique = format!("{CRITIQUES_DIR}/a.yaml");
+        let gap = format!("{GAPS_DIR}/b.yaml");
+        index.diagnostics = vec![
+            Diagnostic::error("schema", None, "no file"),
+            Diagnostic::error("schema", Some("docs/x.md".into()), "elsewhere"),
+            Diagnostic::warning("schema", Some(critique.clone()), "only a warning"),
+            Diagnostic::error("schema", Some(gap.clone()), "bad gap"),
+            Diagnostic::error("schema", Some(gap.clone()), "bad gap"),
+            Diagnostic::error("schema", Some(critique.clone()), "bad critique"),
+        ];
+        let invalid = InvalidRecord::all(&index);
+        let got: Vec<(&str, &str, &str, &str)> = invalid
+            .iter()
+            .map(|r| {
+                (
+                    r.kind,
+                    r.intent.as_str(),
+                    r.source.as_str(),
+                    r.message.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (CRITIQUE, "a", critique.as_str(), "bad critique"),
+                (GAP, "y", gap.as_str(), "bad gap"),
+            ]
+        );
+    }
 }

@@ -1313,4 +1313,18 @@ mod tests {
         std::fs::write(root.join("worker.pid"), "1\n").unwrap();
         assert_eq!(committed(&root), Ok(()));
     }
+
+    /// A directory git does not know is refused as no worktree at all, before anything is
+    /// asked of a trunk.
+    #[test]
+    fn a_directory_that_is_not_a_git_worktree_is_refused_as_such() {
+        let dir = tempfile::tempdir().unwrap();
+        let plain = dir.path().join("plain");
+        std::fs::create_dir_all(&plain).unwrap();
+        let refused = committed(&plain).unwrap_err();
+        assert_eq!(
+            refused,
+            format!("{} is not a git worktree", plain.display())
+        );
+    }
 }

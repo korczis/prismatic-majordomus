@@ -241,8 +241,14 @@ impl Confirmations {
 
 /// 128 random bits in hex; [`clock_bytes`] when the system has no randomness to give.
 fn token() -> String {
+    token_from(getrandom::getrandom)
+}
+
+/// 128 bits from `fill` in hex, or [`clock_bytes`] when `fill` cannot give them: the source
+/// is a parameter so that a test can be a system without randomness.
+fn token_from<E>(fill: impl FnOnce(&mut [u8]) -> Result<(), E>) -> String {
     let mut bytes = [0u8; 16];
-    let bytes = if getrandom::getrandom(&mut bytes).is_ok() {
+    let bytes = if fill(&mut bytes).is_ok() {
         bytes
     } else {
         clock_bytes()
@@ -275,6 +281,24 @@ mod tests {
             issue: issue.into(),
             key: key.into(),
         }
+    }
+
+    /// A system with no randomness still gets a token: 32 hex digits from the clock and a
+    /// counter, never the same twice in a process.
+    #[test]
+    fn a_system_without_randomness_gets_a_clock_token_unique_in_the_process() {
+        let none = |_: &mut [u8]| Err(());
+        let (a, b) = (token_from(none), token_from(none));
+        assert_eq!(a.len(), 32, "{a}");
+        assert!(a.chars().all(|c| c.is_ascii_hexdigit()), "{a}");
+        assert_ne!(a, b);
+        assert_eq!(
+            token_from(|b: &mut [u8]| {
+                b.fill(0xab);
+                Ok::<(), ()>(())
+            }),
+            "ab".repeat(16)
+        );
     }
 
     #[test]
@@ -323,6 +347,26 @@ mod tests {
         let _ = book.issue("issue:I2", Vec::new());
         let forgotten = book.check(&old.token, "issue:I1", &one).unwrap_err();
         assert!(forgotten.contains("did not issue"), "{forgotten}");
+    }
+
+    /// A panic while the book was held poisons its lock, and the book still answers what it
+    /// issued: every entry is one insert, so what a poisoned lock holds is whole.
+    #[test]
+    fn a_panic_while_the_book_was_held_leaves_it_answering() {
+        let book = Confirmations::default();
+        let one = [bound("I1", "implement-I1")];
+        let issued = book.issue("issue:I1", one.to_vec());
+        let panicked = std::thread::scope(|s| {
+            s.spawn(|| {
+                let _held = book.lock();
+                panic!("a panic while the book is held");
+            })
+            .join()
+        });
+        assert!(panicked.is_err());
+        assert!(book.grants.is_poisoned());
+        assert!(book.check(&issued.token, "issue:I1", &one).is_ok());
+        assert_eq!(book.len(), 1);
     }
 
     #[test]

@@ -454,8 +454,9 @@ fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, 
         ),
     };
     let missing = || CapabilityError::NotFound(format!("no execution {id} in this process"));
-    let snapshot = snapshot.ok_or_else(missing)?;
-    let page = page.ok_or_else(missing)?;
+    // a snapshot and a page of the same run, or neither: the store evicts only inside a
+    // create, so one without the other is a run forgotten between the two reads
+    let (snapshot, page) = snapshot.zip(page).ok_or_else(missing)?;
     Ok(EventHistory {
         execution_id: id.to_string(),
         state: snapshot.state,
@@ -607,12 +608,20 @@ fn executions_reconcile(
     let said = found.iter().map(|d| d.summary.clone()).collect();
     let settled = store
         .reconcile(&id, found, outcome)
-        .map_err(|e| CapabilityError::Refused(format!("{id}: {e}")))?;
+        .map_err(refused_reconcile(&id))?;
     Ok(ReconcileReport {
         outcome: settled.state.as_str().to_string(),
         found: said,
         execution: ExecutionView::of(ctx, settled),
     })
+}
+
+/// What a reconcile the store refused answers: another client settled the run first, or it
+/// is gone; the refusal names the run and what the store said.
+fn refused_reconcile(
+    id: &ExecutionId,
+) -> impl FnOnce(crate::execution::store::ReconcileError) -> CapabilityError + '_ {
+    move |e| CapabilityError::Refused(format!("{id}: {e}"))
 }
 
 // ---------------------------------------------------------------- executions.follow
@@ -1644,5 +1653,142 @@ mod tests {
             .render();
         assert!(html.contains("the flag is set"), "{html}");
         assert!(!html.contains("majordomus run, process"), "{html}");
+    }
+
+    /// A run of another node, held in this context's mirror as its origin answered it: running,
+    /// or finished when `settle` says so, on an origin named `name`.
+    fn mirrored(ctx: &Context, name: &str, settle: bool) -> ExecutionId {
+        use crate::execution::EventPayload;
+        use crate::mesh::relay::{RelayAnswer, RelayOrigin};
+        let elsewhere = crate::execution::ExecutionStore::new(crate::execution::Limits::default());
+        let id = ExecutionId::fresh();
+        elsewhere.create(
+            id.clone(),
+            "executions.demonstrate",
+            "Demonstrate an execution",
+            serde_json::json!({}),
+            true,
+            Actor::of(ActorKind::Internal),
+            repository_of(ctx),
+        );
+        elsewhere.publish(&id, EventPayload::Started);
+        if settle {
+            elsewhere.publish(
+                &id,
+                EventPayload::Completed {
+                    output: serde_json::json!(1),
+                },
+            );
+        }
+        let origin = RelayOrigin {
+            runtime: "n-r".into(),
+            node: "n".into(),
+            name: name.into(),
+        };
+        let events = elsewhere.events(&id, 0, 10).expect("held").events;
+        ctx.mesh.relays().mirror().apply(
+            &origin,
+            RelayAnswer {
+                execution: id.to_string(),
+                origin: origin.clone(),
+                nonce: String::new(),
+                ts: 0,
+                snapshot: elsewhere.get(&id),
+                events: events.iter().map(|e| (**e).clone()).collect(),
+                last_sequence: 0,
+                more: false,
+                truncated: false,
+                dropped: None,
+                relays: 1,
+            },
+        );
+        id
+    }
+
+    /// The list's state filter holds for the runs this node follows on others as for its own:
+    /// a relayed run is listed under its own state and under no other.
+    #[test]
+    fn a_relayed_run_is_listed_only_under_the_state_it_is_in() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let running = mirrored(&ctx, "a", false);
+        let done = mirrored(&ctx, "a", true);
+        let relayed = |state: Option<ExecutionState>| -> Vec<ExecutionId> {
+            let input = ListInput {
+                state,
+                capability: None,
+                limit: None,
+            };
+            executions_list(&ctx, input)
+                .expect("a list")
+                .relayed
+                .into_iter()
+                .map(|v| v.execution.id)
+                .collect()
+        };
+        assert_eq!(
+            relayed(None),
+            [done.clone(), running.clone()],
+            "newest first"
+        );
+        assert_eq!(relayed(Some(ExecutionState::Succeeded)), [done]);
+        assert_eq!(relayed(Some(ExecutionState::Running)), [running]);
+        assert!(relayed(Some(ExecutionState::Queued)).is_empty());
+    }
+
+    /// A cancel of a run relayed here read-only is refused and sends the caller to the node
+    /// that runs it, by its name, or as unnamed when its card names none.
+    #[test]
+    fn a_cancel_of_a_relayed_run_names_the_node_that_runs_it_even_an_unnamed_one() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        for (name, said) in [("", "n-r (unnamed)"), ("lundra", "n-r (lundra)")] {
+            let id = mirrored(&ctx, name, false);
+            let e = executions_cancel(&ctx, CancelInput { id: id.to_string() }).unwrap_err();
+            assert_eq!(e.code(), "forbidden", "{e}");
+            assert!(e.to_string().contains(said), "{e}");
+            assert!(e.to_string().contains("never through a relay"), "{e}");
+        }
+    }
+
+    /// A reconcile the store refuses, because another settled the run first, is answered as
+    /// a refusal naming the run and what the store said, never applied twice.
+    #[test]
+    fn a_reconcile_the_store_refuses_is_a_refusal_naming_the_run() {
+        let id = ExecutionId::fresh();
+        let said = refused_reconcile(&id)(crate::execution::store::ReconcileError::NotUnknown(
+            crate::execution::ExecutionState::Failed,
+        ));
+        match said {
+            CapabilityError::Refused(why) => {
+                let expected = format!("{id}: its outcome is known: it is failed");
+                assert!(why.starts_with(&expected), "{why}")
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// A follow that names a runtime this node is not linked to is answered not found, with
+    /// how many linked runtimes the name matched, and starts nothing.
+    #[test]
+    fn a_follow_of_a_node_that_is_not_linked_is_not_found() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        crate::mesh::testing::attach(&ctx, crate::mesh::testing::cooperation());
+        let id = ExecutionId::fresh();
+        let e = executions_follow(
+            &ctx,
+            FollowInput {
+                execution: id.to_string(),
+                node: "nobody".into(),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(e.code(), "not_found", "{e}");
+        assert!(e.to_string().contains("'nobody' names 0 linked"), "{e}");
+        assert!(
+            ctx.mesh.relays().mirror().get(&id).is_none(),
+            "nothing followed"
+        );
     }
 }
