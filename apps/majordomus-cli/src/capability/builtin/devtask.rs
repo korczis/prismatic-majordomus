@@ -2023,12 +2023,13 @@ fn prompt_of(ctx: &Context, input: &RunInput) -> String {
             .join("\n")
     };
     format!(
-        "Implement {} ({}) in this worktree, on branch {}.\n\nObjective: {}\n\nAcceptance criteria:\n{}\n\nCommit what you change, and leave no tracked change uncommitted: only committed work is validated and pushed, and a run that leaves none is refused. Do not push. When you exit, the run validates the work with:\n{}\nand pushes the branch if every command passes.",
+        "Implement {} ({}) in this worktree, on branch {}.\n\nObjective: {}\n\nAcceptance criteria:\n{}\n\nCommit what you change, each commit's subject naming {} (what the repository's delivery reads to know which commit did an issue's work), and leave no tracked change uncommitted: only committed work is validated and pushed, and a run that leaves none is refused. When the repository's commit hook asks for derived files to be regenerated, regenerate them as it says and commit them too. Do not push. When you exit, the run validates the work with:\n{}\nand pushes the branch if every command passes.",
         input.issue,
         field("title"),
         input.branch,
         field("objective"),
         list("acceptance_criteria"),
+        input.issue,
         list("validation"),
     )
 }
@@ -4387,6 +4388,24 @@ mod tests {
         std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
         path.to_string_lossy().into_owned()
+    }
+
+    /// The worker is asked to name its issue in every commit's subject, because delivery reads
+    /// an issue's work from the commits that name it: a run whose commit named nothing was
+    /// delivered as a pull request whose merge proved more than its head (I3121, #3614).
+    #[test]
+    fn the_workers_prompt_asks_for_commits_that_name_the_issue_and_their_derived_files() {
+        let repo = planned_with(&[]);
+        let ctx = repo.context().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let prompt = prompt_of(&ctx, &bare_run(dir.path(), "sh"));
+        assert!(prompt.starts_with("Implement I0001 "), "{prompt}");
+        assert!(
+            prompt.contains("each commit's subject naming I0001"),
+            "{prompt}"
+        );
+        assert!(prompt.contains("regenerate them as it says"), "{prompt}");
+        assert!(prompt.contains("Do not push."), "{prompt}");
     }
 
     #[test]
