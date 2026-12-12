@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `8124fa9eeaea`.
+Generated from canonical inputs `066e006bf7e9`.
 
 ## Milestones
 
@@ -607,7 +607,7 @@ Generated from canonical inputs `8124fa9eeaea`.
 
 ## Findings
 
-13189 finding(s), each on the page of the milestone its subject is or belongs to:
+13210 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -631,7 +631,7 @@ Generated from canonical inputs `8124fa9eeaea`.
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 547 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 93 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 232 |
-| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 61 |
+| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 65 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 35 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 833 |
@@ -655,7 +655,7 @@ Generated from canonical inputs `8124fa9eeaea`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 79 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4616 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4632 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 26 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
@@ -677,7 +677,7 @@ Generated from canonical inputs `8124fa9eeaea`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 57 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 73 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 287 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 288 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 517 |
 | [`test-evidence`](plan-status/test-evidence.md) | 32 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
