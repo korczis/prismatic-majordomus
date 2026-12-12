@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "83af718e4baa3ffde9cd7098aceec8d775b38be7c11d404bc37348a9baaeab2d",
+    "fingerprint": "f2d0f839e847889c38ca9a2c697c9f9dc64a73d91e10de00aa4a78ec2be1455b",
     "summary": {
-      "total": 4367,
+      "total": 4368,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4128,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4128
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4138
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4186,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "13d54acfa5991c46825fdecf1e3159dd28061ff71ef30993d6d998eb6e6de196",
+    "fingerprint": "c71273b11a7f3b38222e58031b6fc3d752aa45615febb92f42c44e302f9e0bd5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110087,7 +110087,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 51484
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161191
+        "bytes": 161198
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110690,7 +110690,7 @@
         "title": "The release — a changelog nobody writes, and one writer for the version",
         "path": "docs/RELEASE.md",
         "source_class": "document",
-        "bytes": 48260
+        "bytes": 48899
       },
       {
         "uri": "majordomus://document/docs/ROADMAP.md",
@@ -111779,7 +111779,7 @@
         "title": "A gap that leaves a criterion unanswered is refused, and an issue serving an intent that started without a critique or while a blocking finding is open fails intent validation",
         "path": "docs/claims/intent-plan-reviewed.md",
         "source_class": "claim_page",
-        "bytes": 1604
+        "bytes": 1819
       },
       {
         "uri": "majordomus://document/docs/claims/intent-preflight-names-the-intent.md",
@@ -114062,7 +114062,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124378
+        "bytes": 124909
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -121303,7 +121303,7 @@
         "path": ".ai/repo/project/issues/I3121.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1589
+        "bytes": 1646
       },
       {
         "uri": "majordomus://issue/I3122",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5153",
+        "kind": "issue",
+        "identity": "I5153",
+        "title": "The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
+        "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+        "path": ".ai/repo/project/issues/I5153.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3669
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -138446,7 +138457,7 @@
         "path": ".ai/repo/rules/project/a-plan-carries-the-intent-it-serves.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 4437,
+        "bytes": 4636,
         "tags": [
           "intent",
           "project",
@@ -144136,7 +144147,7 @@
         "identity": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "path": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "source_class": "case",
-        "bytes": 7555
+        "bytes": 8915
       },
       {
         "uri": "majordomus://test/test/cases/3287_a_provider_declares_its_usage_seam.sh",
@@ -148448,7 +148459,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",

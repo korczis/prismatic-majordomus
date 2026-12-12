@@ -627,6 +627,11 @@ promise: a milestone whose dependencies are not accepted is blocked, and finishi
 issue inside it does not release it. [`docs/ROADMAP.md`](docs/ROADMAP.md) explains how the
 ordering, the gate and the claim linkage are derived.
 
+The plan of an intent is held to the gap a worker observed and the critique of the plan before
+its work starts (`majordomus intent validate`); a gap or critique file that fails its schema is
+named as `gap_invalid` or `critique_invalid`, never read as no critique
+([`docs/PLANNING.md`](docs/PLANNING.md)).
+
 ## Interfaces
 
 The Rust executable under [`apps/majordomus-cli/`](apps/majordomus-cli/) exposes the same
