@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "5705519b33d64cf604fa289cb06cc9c7f6bda989d7b303c91d2979fc41020990",
+    "fingerprint": "249c0eef3bf069c233679570df91c32db18ffc1f189b528feb6d180442e7e1eb",
     "summary": {
-      "total": 4368,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4128,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4128
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4138
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4186,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1bdde8255cfab44abd6e42c25096748415b932da144b9b1ea67f497edfba3f5f",
+    "fingerprint": "884fc30f774fba581c8b3c2e4e99cee1edb79ccc194ceb295fb6cf7187e7ef56",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161404
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110690,7 +110690,7 @@
         "title": "The release — a changelog nobody writes, and one writer for the version",
         "path": "docs/RELEASE.md",
         "source_class": "document",
-        "bytes": 48260
+        "bytes": 48899
       },
       {
         "uri": "majordomus://document/docs/ROADMAP.md",
@@ -114062,7 +114062,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 127684
+        "bytes": 128215
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -121303,7 +121303,7 @@
         "path": ".ai/repo/project/issues/I3121.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1589
+        "bytes": 1646
       },
       {
         "uri": "majordomus://issue/I3122",
@@ -130885,6 +130885,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5681
+      },
+      {
+        "uri": "majordomus://issue/I5153",
+        "kind": "issue",
+        "identity": "I5153",
+        "title": "The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
+        "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+        "path": ".ai/repo/project/issues/I5153.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3669
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144136,7 +144147,7 @@
         "identity": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "path": "test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
         "source_class": "case",
-        "bytes": 7555
+        "bytes": 8915
       },
       {
         "uri": "majordomus://test/test/cases/3287_a_provider_declares_its_usage_seam.sh",
@@ -148456,7 +148467,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",
