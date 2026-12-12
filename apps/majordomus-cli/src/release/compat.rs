@@ -2572,4 +2572,261 @@ mod tests {
         assert_eq!(last.version, "1.0.0-alpha.10");
         assert!(last.recorded);
     }
+
+    // ------------------------------------------------------------------------- properties
+
+    /// The analyzer's invariants, over generated registries rather than chosen examples
+    /// (I3121).
+    ///
+    /// The cases above name the rows of the compatibility matrix; these hold the laws every
+    /// row relies on, at proptest's default case count: a surface diffed with itself is empty,
+    /// the registry's order is not the contract, anything new is at least a minor, anything
+    /// gone is a major from 1.0.0, and normalising a schema twice is normalising it once.
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+        use serde_json::json;
+
+        /// A key a schema object may carry: the prose keys normalisation drops, the
+        /// constraint keys it must keep, and arbitrary names.
+        fn schema_key() -> impl Strategy<Value = String> {
+            prop_oneof![
+                prop::sample::select(vec![
+                    "description",
+                    "title",
+                    "$comment",
+                    "examples",
+                    "example",
+                    "type",
+                    "properties",
+                    "required",
+                    "enum",
+                    "items",
+                    "oneOf",
+                    "additionalProperties",
+                ])
+                .prop_map(str::to_string),
+                "[a-z]{1,6}",
+            ]
+        }
+
+        /// Any JSON value, nested a few levels, standing in for a schema.
+        fn json_value() -> impl Strategy<Value = Value> {
+            let leaf = prop_oneof![
+                Just(Value::Null),
+                any::<bool>().prop_map(Value::from),
+                any::<i64>().prop_map(Value::from),
+                "[a-z ]{0,8}".prop_map(Value::from),
+            ];
+            leaf.prop_recursive(4, 48, 5, |inner| {
+                prop_oneof![
+                    prop::collection::vec(inner.clone(), 0..4).prop_map(Value::Array),
+                    prop::collection::vec((schema_key(), inner), 0..5)
+                        .prop_map(|pairs| Value::Object(pairs.into_iter().collect())),
+                ]
+            })
+        }
+
+        /// One public capability in the registry's own shape, with every binding and both
+        /// contracts optional.
+        fn capability(id: String) -> impl Strategy<Value = Value> {
+            (
+                prop::sample::select(vec!["query", "command"]),
+                proptest::option::of("[a-z_]{1,8}"),
+                proptest::option::of("majordomus://[a-z]{1,6}"),
+                proptest::option::of(prop::collection::vec("[a-z]{1,6}", 1..3)),
+                proptest::option::of((
+                    prop::sample::select(vec!["GET", "POST"]),
+                    "/api/v1/[a-z]{1,8}",
+                )),
+                proptest::option::of(json_value()),
+                proptest::option::of(json_value()),
+            )
+                .prop_map(move |(kind, tool, uri, cli, http, input, output)| {
+                    let mut mcp = serde_json::Map::new();
+                    if let Some(tool) = tool {
+                        mcp.insert("tool".into(), json!(tool));
+                    }
+                    if let Some(uri) = uri {
+                        mcp.insert("resource".into(), json!({"uri": uri}));
+                    }
+                    let mut exposure = serde_json::Map::new();
+                    exposure.insert("mcp".into(), Value::Object(mcp));
+                    if let Some(path) = cli {
+                        exposure.insert("cli".into(), json!({"path": path}));
+                    }
+                    if let Some((method, path)) = http {
+                        exposure.insert("http".into(), json!({"method": method, "path": path}));
+                    }
+                    let mut c = json!({
+                        "id": id,
+                        "kind": kind,
+                        "visibility": "public",
+                        "exposure": exposure,
+                    });
+                    if let Some(schema) = input {
+                        c["input"] = json!({"schema": schema});
+                    }
+                    if let Some(schema) = output {
+                        c["output"] = json!({"schema": schema});
+                    }
+                    c
+                })
+        }
+
+        /// A registry's capability list: distinct ids, in id order.
+        fn registry(sizes: std::ops::Range<usize>) -> impl Strategy<Value = Vec<Value>> {
+            prop::collection::btree_set("[a-c]\\.[a-z]{1,5}", sizes)
+                .prop_flat_map(|ids| ids.into_iter().map(capability).collect::<Vec<_>>())
+        }
+
+        /// The same value with every object's keys in reverse order, at every depth: a
+        /// generator that emits them differently.
+        fn reverse_keys(v: &Value) -> Value {
+            match v {
+                Value::Object(map) => Value::Object(
+                    map.iter()
+                        .rev()
+                        .map(|(k, v)| (k.clone(), reverse_keys(v)))
+                        .collect(),
+                ),
+                Value::Array(items) => Value::Array(items.iter().map(reverse_keys).collect()),
+                other => other.clone(),
+            }
+        }
+
+        /// The impact a list of changes amounts to.
+        fn worst(found: &[SurfaceChange]) -> Impact {
+            found.iter().map(|c| c.impact).max().unwrap_or(Impact::None)
+        }
+
+        /// Whether a prose key survives anywhere in a value.
+        fn carries_prose(v: &Value) -> bool {
+            const PROSE: &[&str] = &["description", "title", "$comment", "examples", "example"];
+            match v {
+                Value::Object(map) => map
+                    .iter()
+                    .any(|(k, v)| PROSE.contains(&k.as_str()) || carries_prose(v)),
+                Value::Array(items) => items.iter().any(carries_prose),
+                _ => false,
+            }
+        }
+
+        proptest! {
+            /// A surface diffed with itself names no change, whatever it carries.
+            #[test]
+            fn a_surface_diffed_with_itself_is_empty(caps in registry(0..6)) {
+                let s = surface(Value::Array(caps));
+                let found = diff(&s, &s);
+                prop_assert!(found.is_empty(), "{found:?}");
+            }
+
+            /// The registry's enumeration order, and a schema's key order, are not the
+            /// contract: the same capabilities in another order are no change.
+            #[test]
+            fn reordering_a_surface_is_no_change(
+                (caps, shuffled) in registry(0..6)
+                    .prop_flat_map(|caps| (Just(caps.clone()), Just(caps).prop_shuffle()))
+            ) {
+                let reordered: Vec<Value> = shuffled.iter().map(reverse_keys).collect();
+                let found = changes(Value::Array(caps), Value::Array(reordered));
+                prop_assert!(found.is_empty(), "{found:?}");
+            }
+
+            /// A capability that was not there before, or a binding a capability did not
+            /// have, breaks nobody and still moves the contract: at least a minor, under
+            /// either policy.
+            #[test]
+            fn adding_a_distinct_atom_is_at_least_minor(
+                caps in registry(0..6),
+                extra in "new\\.[a-z]{1,5}".prop_flat_map(capability),
+                at in any::<prop::sample::Index>(),
+                tool in "fresh_[a-z]{1,6}",
+            ) {
+                let id = extra["id"].as_str().expect("an id").to_string();
+                let mut grown = caps.clone();
+                grown.insert(at.index(caps.len() + 1), extra);
+                let found = changes(Value::Array(caps.clone()), Value::Array(grown));
+                prop_assert!(worst(&found) >= Impact::Minor, "{found:?}");
+                prop_assert!(
+                    found.iter().any(|c| c.direction == Direction::Added && c.id == id),
+                    "the new capability is named: {found:?}"
+                );
+                for base in ["0.5.0", "1.2.0"] {
+                    let policy = Policy::for_version(Version::parse(base).expect("a version"));
+                    prop_assert!(policy.required_of(worst(&found)) >= Impact::Minor);
+                }
+
+                // A binding added to a capability that already existed: the same law.
+                let untooled = caps.iter().position(|c| c["exposure"]["mcp"].get("tool").is_none());
+                if let Some(i) = untooled {
+                    let mut bound = caps.clone();
+                    bound[i]["exposure"]["mcp"]["tool"] = json!(tool);
+                    let found = changes(Value::Array(caps), Value::Array(bound));
+                    prop_assert!(worst(&found) >= Impact::Minor, "{found:?}");
+                    prop_assert!(
+                        found.iter().any(|c| c.direction == Direction::Added
+                            && c.surface == SurfaceKind::McpTool
+                            && c.id == tool),
+                        "{found:?}"
+                    );
+                }
+            }
+
+            /// A capability, or a binding of one, that is gone breaks whoever held it: from
+            /// 1.0.0 that is a major, and nothing less is allowed to ship it.
+            #[test]
+            fn removing_an_atom_is_at_least_major_from_1_0(
+                caps in registry(1..6),
+                at in any::<prop::sample::Index>(),
+                (major, minor, patch) in (1u64..20, 0u64..50, 0u64..50),
+            ) {
+                let policy = Policy::for_version(
+                    Version::parse(&format!("{major}.{minor}.{patch}")).expect("a version"),
+                );
+                prop_assert_eq!(policy.mode, Mode::Semver);
+
+                let i = at.index(caps.len());
+                let id = caps[i]["id"].as_str().expect("an id").to_string();
+                let mut shrunk = caps.clone();
+                shrunk.remove(i);
+                let found = changes(Value::Array(caps.clone()), Value::Array(shrunk));
+                prop_assert!(worst(&found) >= Impact::Major, "{found:?}");
+                prop_assert_eq!(policy.required_of(worst(&found)), Impact::Major);
+                prop_assert!(
+                    found.iter().any(|c| c.direction == Direction::Removed && c.id == id),
+                    "the removed capability is named: {found:?}"
+                );
+
+                // A binding taken from a capability that survives: the same law.
+                if let Some(tool) = caps[i]["exposure"]["mcp"].get("tool").cloned() {
+                    let mut unbound = caps.clone();
+                    unbound[i]["exposure"]["mcp"]
+                        .as_object_mut()
+                        .expect("the mcp exposure is an object")
+                        .remove("tool");
+                    let found = changes(Value::Array(caps), Value::Array(unbound));
+                    prop_assert!(worst(&found) >= Impact::Major, "{found:?}");
+                    prop_assert_eq!(policy.required_of(worst(&found)), Impact::Major);
+                    prop_assert!(
+                        found.iter().any(|c| c.direction == Direction::Removed
+                            && c.surface == SurfaceKind::McpTool
+                            && Some(c.id.as_str()) == tool.as_str()),
+                        "{found:?}"
+                    );
+                }
+            }
+
+            /// Normalisation is a fixed point: normalising its output changes nothing, and
+            /// no prose key survives it at any depth.
+            #[test]
+            fn normalisation_is_idempotent(v in json_value()) {
+                let once = normalise(&v);
+                prop_assert_eq!(&normalise(&once), &once);
+                prop_assert!(!carries_prose(&once), "{once}");
+                // and the order a generator emitted keys in does not reach the result
+                prop_assert_eq!(normalise(&reverse_keys(&v)), once);
+            }
+        }
+    }
 }
