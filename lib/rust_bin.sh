@@ -242,8 +242,16 @@ mj_rust_same_generation() {
     MJ_RUST_GENERATION_WHY="its commit $MJ_RUST_BUILT is not in this repository"
   elif ! git -C "$mj_sg_root" diff --quiet "$MJ_RUST_BUILT" -- $MJ_RUST_CRATE_INPUTS 2>/dev/null; then
     MJ_RUST_GENERATION_WHY="the crate differs from $(printf '%.11s' "$MJ_RUST_BUILT")"
-  elif [ -n "$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
-    MJ_RUST_GENERATION_WHY="the crate has untracked files"
+  else
+    # The untracked paths are named, at most three and their count: on 2026-12-11 case 582
+    # failed in CI on every pull request at one master with "the crate has untracked files"
+    # alone, and the runner's tree is gone by the time anyone reads the log (I5153).
+    mj_sg_untracked="$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)"
+    if [ -n "$mj_sg_untracked" ]; then
+      mj_sg_count="$(printf '%s\n' "$mj_sg_untracked" | wc -l | tr -d ' ')"
+      mj_sg_named="$(printf '%s\n' "$mj_sg_untracked" | head -n 3 | paste -sd ',' - | sed 's/,/, /g')"
+      MJ_RUST_GENERATION_WHY="the crate has untracked files ($mj_sg_count: $mj_sg_named)"
+    fi
   fi
   [ -z "$MJ_RUST_GENERATION_WHY" ]
 }
