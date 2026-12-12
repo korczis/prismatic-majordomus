@@ -86,6 +86,9 @@ expect_grep 'legacy mobile client'
 
 # do the work the handover asked for, answer the question, and complete
 echo "regression" >> test/auth_test
+# the fix itself, and the case that proves it: it fails at the commit this task started at
+echo "state" >> lib/auth/callback
+echo 'grep -qx state lib/auth/callback' > test/callback_keeps_state.sh
 printf 'test written and failing for the recorded reason\n' | "$MJ" checkpoint >/dev/null
 "$MJ" question add "should the old URI form keep working after 4.2?" >/dev/null
 expect_exit 10 "$MJ" finish --outcome completed --verify-command "test -d .ai"
@@ -99,10 +102,12 @@ expect_grep 'matches more than one question'
 expect_exit 10 "$MJ" finish --outcome completed --verify-command "test -d .ai"
 expect_grep 'legacy mobile client'
 "$MJ" question resolve "legacy mobile client" --answer "no; the 3.x client was retired before 4.0" >/dev/null
-printf '# Objective\nFix the OAuth callback.\n# Current State\nFixed and covered.\n# Next Action\nnone\n' | "$MJ" handover >/dev/null
-expect_exit 0 "$MJ" finish --outcome completed --verify-command "test -d .ai"
+printf '# Objective\nFix the OAuth callback.\n# Current State\nFixed and covered.\n# Next Action\nnone\n# Root Cause\nobserved: state mismatch; mechanism: the callback dropped state; invariant: it keeps it\n' \
+  | "$MJ" handover >/dev/null
+expect_exit 0 "$MJ" finish --outcome completed --verify-command "test -d .ai" \
+  --regression-case test/callback_keeps_state.sh
 expect_grep 'OK +verification .* exit 0'
-expect_grep 'OK +regression .* a test path was touched'
+expect_grep 'OK +regression .* test/callback_keeps_state.sh fails on the base'
 expect_grep '^outcome: completed$' .ai/local/state/current.yaml
 
 # =================================================================== 2. history reconstructs it

@@ -34,20 +34,24 @@ expect_grep 'FAIL verification .* false — exit 1'
 # a check asks and does not claim, so it writes nothing
 "$MJ" finish --check >/dev/null 2>&1 || true
 [ "$(refusals)" = 2 ] || { echo "    finish --check wrote a refusal; a check is a question, not a claim"; exit 1; }
-# handover supplies the note; regression test path is required by debugging profile
-printf '# Objective\no\n# Current State\nc\n# Next Action\nn\n' | "$MJ" handover >/dev/null
+# handover supplies the note, with the root cause the debugging profile asks of it; the
+# profile also asks for a regression proof (I3309), a named case, and none is named yet
+printf '# Objective\no\n# Current State\nc\n# Next Action\nn\n# Root Cause\nobserved: lib/a lacked b; mechanism: never appended; invariant: lib/a ends in b\n' \
+  | "$MJ" handover >/dev/null
 # The verify command is the project's own verification, run as a worker would run it. The
 # outcome being claimed is finish's own state: a `check` the verify command runs must not
 # see it, or that check judges its obligations and gates as a completed finish and refuses.
 venv="$(mktemp "${TMPDIR:-/tmp}/mj-venv.XXXXXX")"
 expect_exit 10 "$MJ" finish --outcome completed --verify-command "env > '$venv'"
 expect_grep 'OK +note'
-expect_grep 'FAIL regression .* no test path'
+expect_grep 'FAIL regression .* requires a regression proof'
 grep -q '^PATH=' "$venv" || { echo "    the verify command did not run"; exit 1; }
 grep -q '^MJ_FINISH_OUTCOME=' "$venv" \
   && { echo "    the verify command inherited $(grep '^MJ_FINISH_OUTCOME=' "$venv")"; exit 1; }
 rm -f "$venv"
 echo t2 >> test/a_test
+# the case that proves the fix: it fails at the commit the task started at and passes now
+echo 'grep -qx b lib/a' > test/a_is_fixed.sh
 # three claims of done refused so far: no verify command, a failing one, a regression path missing
 [ "$(refusals)" = 3 ] || { echo "    three refused finishes left $(refusals) task.refused line(s)"; exit 1; }
 # A verification command that cannot verify anything is refused before it runs, whatever it
@@ -65,8 +69,9 @@ for vacuous in "true" ":" "exit 0" "   " "true && echo ok" "echo verified"; do
     || { echo "    '$vacuous' left $(refusals) task.refused line(s), not $((3 + vacuous_shapes))"; exit 1; }
 done
 # ... and a real command that happens to include a no-op part is still a real command
-expect_exit 0 "$MJ" finish --outcome completed --verify-command "true && test -f test/a_test"
-expect_grep 'OK +regression'
+expect_exit 0 "$MJ" finish --outcome completed --verify-command "true && test -f test/a_test" \
+  --regression-case test/a_is_fixed.sh
+expect_grep 'OK +regression .* test/a_is_fixed.sh fails on the base'
 expect_grep 'finish: t-.* completed'
 expect_grep '^outcome: completed$' .ai/local/state/current.yaml
 expect_grep '"event":"task.finished".*"outcome":"completed".*"majordomus.verification-integrity":"pass".*"verify":\{"command":"true && test -f test/a_test","exit":0' .ai/local/state/ledger.jsonl

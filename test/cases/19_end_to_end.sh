@@ -80,7 +80,8 @@ expect_grep 'Next Action'
 id2="$(awk '/^id:/{print $2}' .ai/local/state/current.yaml)"
 echo 'retry' >> src/a.py
 printf 'Task: %s\n\nKept the seam.\n' "$id2" >> .ai/local/state/decisions.md
-printf '# Objective\no\n# Current State\nc\n# Next Action\nn\n' | "$MJ" handover >/dev/null
+printf '# Objective\no\n# Current State\nc\n# Next Action\nn\n# Root Cause\nobserved: a.py never retried; mechanism: no seam; invariant: a.py retries\n' \
+  | "$MJ" handover >/dev/null
 expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'FAIL verification .* requires --verify-command'
 expect_grep 'blocking doctrines:'
@@ -90,13 +91,18 @@ expect_grep 'majordomus.verification-integrity'
 expect_exit 10 "$MJ" finish --outcome completed --verify-command "exit 3"
 expect_grep 'FAIL verification .* exit 3'
 
-# --- the debugging profile also demands a regression test
-expect_exit 10 "$MJ" finish --outcome completed --verify-command "test -d .ai"
-expect_grep 'FAIL regression'
+# --- the debugging profile also demands a regression proof (I3309): a touched test file is
+# not one; a named case that fails at the commit the task started at and passes at the head is
 echo 'assert' >> test/a_test.py
+expect_exit 10 "$MJ" finish --outcome completed --verify-command "test -d .ai"
+expect_grep 'FAIL regression .* requires a regression proof'
+echo 'grep -qx retry src/a.py' > test/retry_seam.sh
 
 # --- everything satisfied: finish is accepted and recorded
-expect_exit 0 "$MJ" finish --outcome completed --verify-command "test -d .ai"
+expect_exit 0 "$MJ" finish --outcome completed --verify-command "test -d .ai" \
+  --regression-case test/retry_seam.sh
+expect_grep 'OK +regression .* test/retry_seam.sh'
+expect_grep '"verdict":"proved"' .ai/local/state/ledger.jsonl
 expect_grep 'OK +verification .* exit 0'
 expect_grep "finish: $id2 completed"
 expect_grep '^outcome: completed$' .ai/local/state/current.yaml
