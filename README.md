@@ -748,7 +748,9 @@ page at `/`, the UI at `/ui`, the documentation at `/docs/`, the Cockpit at `/co
 `/swagger`, the OpenAPI document, MCP over HTTP at `/mcp`); every later `majordomus mcp` in the same repository
 attaches to it instead of starting another, and the server ends when its last client
 leaves. It writes one file, a lease under `.ai/local/state/mcp/`, and nothing under the
-tracked tree. Loopback is the default and no tracked file alone can move it: a machine whose
+tracked tree. A client asks the server the lease names its cheap liveness route,
+`/api/v1/live`, before attaching: alive, serving this checkout, and still the leaseholder by
+the digest of the lease's token, so a server holding another lease is never taken for it. Loopback is the default and no tracked file alone can move it: a machine whose
 key the trunk's committed, enabled mesh declaration lists binds every interface, because it is
 a mesh node its peers must dial (ADR 234), and any other machine that should be reachable
 exports `MAJORDOMUS_HTTP_HOST=0.0.0.0` in its own environment, and every server started there

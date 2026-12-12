@@ -135,8 +135,12 @@ run first died on a silent peer.
    rather than a silence (stage 09, `apps/majordomus-cli/tests/health_server.rs`). The
    readiness answers are named rather than merged: four questions about four subjects, each
    pointed at its owner in `docs/MCP.md` ("Four readings of \"ready\"") and in the module
-   doc where the four meet (`src/capability/builtin/health.rs`). The shell tool's `doctor`
-   still does not know the lease exists.
+   doc where the four meet (`src/capability/builtin/health.rs`). The lease probe no longer
+   asks `GET /`: it asks the liveness route, `GET /api/v1/live`, whether the server is alive,
+   serves this checkout, holds a lease and holds this one by its token's digest, and judges an
+   older server that does not answer those by its index as before (I2700,
+   `apps/majordomus-cli/tests/lease_busy.rs`). The shell tool's `doctor` still does not know
+   the lease exists.
    Reproduce: `bin/majordomus-cli --help | grep -c -E 'status|ensure|stop'`;
    `curl -s "$MAJORDOMUS_URL/api/v1/health" | jq '.checks[] | select(.id=="server")'`.
 
