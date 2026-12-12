@@ -93517,6 +93517,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5163",
+        "kind": "issue",
+        "label": "I5163",
+        "summary": "The fan-ins run where the ci verdict runs",
+        "route": "/cockpit/objects/issue/i5163",
+        "source": ".ai/repo/project/issues/I5163.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "fan_ins_run_where_the_verdict_runs_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Setting vars.MJ_AGGREGATE_RUNNER: a repository setting, reported to the owner with the evidence",
+            "The shard matrices (MJ_SHARD_RUNNER, case 5057) and the heavy single jobs",
+            "The external cancels of pull request runs"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5163.yaml",
+            ".github/workflows/validate.yml",
+            "test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+            "docs/CI.md",
+            "site/content/plan/I5163.md"
+          ],
+          "serves": [],
+          "slug": "the-fan-ins-run-where-the-verdict-runs",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5206_the_fan_ins_run_where_the_verdict_runs 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring",
+            "scripts/ci/step-bound-check",
+            "actionlint .github/workflows/validate.yml",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123169,6 +123209,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "kind": "test",
+        "label": "test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "route": "/cockpit/objects/test/test-cases-5206-the-fan-ins-run-where-the-verdict-runs-sh",
+        "source": "test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -168690,6 +168737,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5163",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5163",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177090,6 +177147,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5206_the_fan_ins_run_where_the_verdict_runs.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182166,8 +182228,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4874,
-      "edges": 11017,
+      "nodes": 4876,
+      "edges": 11020,
       "acyclic": false,
       "truncated": false
     }
