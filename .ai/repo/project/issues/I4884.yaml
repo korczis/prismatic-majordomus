@@ -15,9 +15,16 @@ scope:
   - "apps/majordomus-cli/src/http/router.rs"
   - "apps/majordomus-cli/src/http/events.rs"
   - "apps/majordomus-cli/src/capability/builtin/executions.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
   - "apps/majordomus-cli/src/mesh"
+  - "apps/majordomus-cli/src/ui/implement.rs"
+  - "share/cockpit/moves.js"
   - ".ai/repo/adrs"
   - "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "test/fixtures/ui-implement/steps"
+  - "docs/MESH.md"
+  - "docs/EXECUTIONS.md"
   - ".ai/repo/project/issues/I4884.yaml"
 non_scope:
   - "Browser sign-in without a node (I1205, web-sign-in)"
@@ -31,10 +38,16 @@ acceptance_criteria:
   - "A start, cancel or confirmation sent through a relay is refused"
   - "The number of subscribers per run is bounded and a refused subscriber is told why"
   - "The decision admitting trusted nodes' reads is recorded before the code admits them"
+  - "A remote cancel is not admitted: a relayed run's links carry no cancel, and the viewer's node refuses executions.cancel of it naming the runtime that runs it (ADR 0244 decision 3)"
+  - "A viewer keeps following while the node that runs the work is killed and restarted, and resumes from its cursor through that node's replay to the same history"
+  - "A second node's /ui page follows the run in a real browser, event for event with the origin's page (case 4873, step 70)"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::relay"
   - "majordomus plan validate"
 evidence_required:
   - "apps/majordomus-cli/tests/execution_remote_viewers.rs"
+  - "test/fixtures/ui-implement/steps/70-a-second-node-s-page-follows-the-run.mjs"
+  - ".ai/repo/adrs/0244-a-trusted-node-reads-another-node-s-executions-through-a-sig.md"
 created_at: 2026-11-30
-updated_at: 2026-11-30
+updated_at: 2026-12-01

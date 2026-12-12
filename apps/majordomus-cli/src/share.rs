@@ -288,6 +288,61 @@ struct ProviderEntry {
     prompt_capture: bool,
     #[serde(default)]
     offers: Option<ProviderOffersEntry>,
+    /// How the provider runs headless as a worker (I4881); read by [`worker_declarations`].
+    #[serde(default)]
+    worker: Option<WorkerDeclaration>,
+}
+
+/// How a provider runs headless as a worker adapter (I4881): the `worker:` block of its entry
+/// in `share/providers.yaml`. `{prompt}` in an argument is replaced by the assignment's
+/// prompt; with none the prompt is appended last. `usage` names the seam the run reads token
+/// and cost figures from (`stream-json`), so that the run's bounds can be enforced.
+///
+/// ```
+/// use majordomus_cli::share::WorkerDeclaration;
+/// let w: WorkerDeclaration = serde_json::from_value(serde_json::json!({
+///     "program": "claude", "args": ["-p", "{prompt}"], "usage": "stream-json",
+///     "evidence": "https://code.claude.com/docs/en/headless" })).unwrap();
+/// assert_eq!(w.args[1], "{prompt}");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkerDeclaration {
+    /// The program, on `PATH` or as a path.
+    pub program: String,
+    /// Its arguments.
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// The seam usage is read from: `stream-json`.
+    pub usage: String,
+    /// Where the invocation was verified.
+    pub evidence: String,
+}
+
+/// Every provider's worker declaration in `<share>/providers.yaml`, by provider id; empty for
+/// a distribution without the file. A file that does not parse is an error naming it.
+///
+/// ```
+/// let dir = tempfile::tempdir().unwrap();
+/// std::fs::write(dir.path().join("providers.yaml"), "providers:\n  x:\n    worker:\n      program: x\n      usage: stream-json\n      evidence: e\n").unwrap();
+/// let w = majordomus_cli::share::worker_declarations(dir.path()).unwrap();
+/// assert_eq!(w["x"].program, "x");
+/// assert!(majordomus_cli::share::worker_declarations(&dir.path().join("none")).unwrap().is_empty());
+/// ```
+pub fn worker_declarations(
+    share: &Path,
+) -> std::result::Result<std::collections::BTreeMap<String, WorkerDeclaration>, String> {
+    let path = share.join(PROVIDERS_FILE);
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Ok(Default::default());
+    };
+    let file: ProvidersFile = crate::metadata::yaml::parse_into(&text)
+        .map_err(|reason| format!("{}: {reason}", path.display()))?;
+    Ok(file
+        .providers
+        .into_iter()
+        .filter_map(|(id, entry)| entry.worker.map(|w| (id, w)))
+        .collect())
 }
 
 /// The `offers:` block of one provider entry, as written.

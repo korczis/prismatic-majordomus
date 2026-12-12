@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Benchmark targets and coverage
 
 Every externally callable operation is a benchmark target, derived from the registry: each executable capability directly and on every transport its exposure declares, with the cases its input type provides, plus the transports' own operations. Nothing below is listed by hand; `majordomus bench coverage` computes the same table live, `majordomus bench` times it, and `capabilities validate` fails when a requirement is missing.
@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 240 | 189 | 0 | 51 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 248 | 190 | 0 | 58 |
+| http | 231 | 188 | 0 | 43 |
+| mcp | 226 | 184 | 0 | 42 |
 | system | 14 | 14 | 0 | 0 |
-| total | 698 | 574 | 0 | 124 |
+| total | 719 | 576 | 0 | 143 |
 
 ## Capabilities
 
@@ -61,10 +61,12 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `devcontext.compile` | devcontext | query | process, 16 entries | covered | covered | covered | `no-seed`, `issue`, `milestone`, `intent`, `source-ranges` |
 | `devcontext.explain` | devcontext | query | process, 8 entries | covered | covered | covered | `policy`, `absent` |
 | `devcontext.policy` | devcontext | query | — | covered | covered | covered | `default` |
+| `devtask.deliver` | devtask | command | — | waived | — | — | — |
 | `devtask.implement` | devtask | command | — | waived | waived | waived | — |
 | `devtask.issue` | devtask | query | — | covered | covered | covered | `records-only`, `with-git` |
 | `devtask.milestone` | devtask | query | — | covered | covered | covered | `first-milestone` |
 | `devtask.run` | devtask | command | — | waived | — | — | — |
+| `devtask.start` | devtask | command | — | waived | waived | waived | — |
 | `directories.list` | directories | query | process, 8 entries, 5s | covered | covered | covered | `whole-tree`, `one-directory`, `effective-everywhere`, `owed` |
 | `distribution.artifact` | distribution | query | — | covered | covered | covered | `first-published-target` |
 | `distribution.build` | distribution | query | — | covered | covered | covered | `default` |
@@ -93,9 +95,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `executions.cancel` | executions | command | — | waived | waived | waived | — |
 | `executions.demonstrate` | executions | query | — | covered | covered | covered | `immediate` |
 | `executions.events` | executions | query | — | waived | waived | waived | — |
+| `executions.follow` | executions | command | — | waived | waived | waived | — |
 | `executions.get` | executions | query | — | waived | waived | waived | — |
 | `executions.list` | executions | query | — | covered | covered | covered | `recent` |
 | `executions.protocol` | executions | query | — | covered | covered | covered | `default` |
+| `executions.reconcile` | executions | command | — | waived | waived | waived | — |
 | `executions.report` | executions | command | — | waived | — | waived | — |
 | `executions.start` | executions | command | — | covered | covered | covered | `demonstrate` |
 | `gates.completion` | gates | query | — | covered | covered | covered | `this-task`, `one-source-file`, `a-document`, `everything-on-demand` |
@@ -154,6 +158,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `mesh.hub.update` | mesh | command | — | waived | — | — | — |
 | `mesh.identity` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.link.hello` | mesh | command | — | covered | — | covered | `malformed` |
+| `mesh.link.relay` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.link.sync` | mesh | command | — | covered | — | covered | `malformed` |
 | `mesh.nodes` | mesh | query | — | covered | covered | covered | `default` |
 | `mesh.peer` | mesh | query | — | covered | covered | covered | `unknown` |
@@ -244,6 +249,9 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `trace.commit` | trace | query | — | covered | covered | covered | `head` |
 | `trace.issue` | trace | query | — | covered | covered | covered | `first-issue` |
 | `trace.report` | trace | query | — | covered | covered | covered | `default`, `ten` |
+| `watchdog.act` | watchdog | command | — | waived | waived | waived | — |
+| `watchdog.carrier` | watchdog | command | — | waived | waived | waived | — |
+| `watchdog.status` | watchdog | query | — | waived | waived | waived | — |
 | `web.surfaces` | web | query | process, 2 entries, 5s | covered | covered | covered | `default` |
 | `why.areas` | why | query | process, 4 entries | covered | covered | covered | `default` |
 | `why.audiences` | why | query | process, 4 entries | covered | covered | covered | `default` |

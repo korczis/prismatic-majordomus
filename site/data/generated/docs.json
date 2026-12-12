@@ -362,6 +362,12 @@
       "route": "/docs/monitor/"
     },
     {
+      "path": "WATCHDOG.md",
+      "audience": "everyone, operators, agents",
+      "summary": "the watchdog: which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, the one safe retry, escalation to the owner off the watched host, the carrier helper, and where it runs durably",
+      "route": "/docs/watchdog/"
+    },
+    {
       "path": "BLACKBOARD.md",
       "audience": "everyone, operators, agents",
       "summary": "the peer blackboard: who works on what across every checkout's board and every linked machine, one projection of the board, the mesh journal and the monitor — workers keyed by explicit identifiers, the claims that meet, the reviews and handovers that wait, and what could not be read",

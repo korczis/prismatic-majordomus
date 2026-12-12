@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The watchdog on a macOS hub, as a LaunchAgent: the same command as
+  .github/workflows/watchdog.yml, every fifteen minutes, off GitHub's runner pool
+  (docs/WATCHDOG.md). Copy to ~/Library/LaunchAgents/, set WorkingDirectory to the hub's
+  checkout and the PATH to where `majordomus` and `gh` are installed, then
+  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/cz.majordomus.watchdog.plist`.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>cz.majordomus.watchdog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>majordomus</string>
+    <string>watchdog</string>
+    <string>act</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/REPLACE_ME/prismatic-majordomus</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/tmp/majordomus-watchdog.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/majordomus-watchdog.log</string>
+</dict>
+</plist>

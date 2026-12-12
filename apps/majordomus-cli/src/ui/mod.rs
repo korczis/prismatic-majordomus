@@ -49,6 +49,7 @@ pub(crate) mod evidence;
 pub(crate) mod governance;
 pub(crate) mod icons;
 pub(crate) mod idd;
+pub(crate) mod implement;
 pub(crate) mod intent;
 pub(crate) mod issues;
 pub(crate) mod knowledge;
@@ -396,6 +397,9 @@ impl Ui {
                     .contains(&route)
                     .then(|| self.view(&ctx, route, &panel.query, false).main)
             });
+            // and no process stands behind it, so a move there is drawn disabled and says
+            // "live only", leading to where it is made (I2910)
+            screen.main = view::live_only(screen.main);
         }
         if behind {
             screen.main = crate::cockpit::html::el("div")

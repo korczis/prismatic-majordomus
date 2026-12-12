@@ -41,6 +41,7 @@
     "op-devtask-implement": "docs/api/devtask/",
     "op-devtask-issue": "docs/api/devtask/",
     "op-devtask-milestone": "docs/api/devtask/",
+    "op-devtask-start": "docs/api/devtask/",
     "op-directories-list": "docs/api/directories/",
     "op-distribution-artifact": "docs/api/distribution/",
     "op-distribution-build": "docs/api/distribution/",
@@ -67,9 +68,11 @@
     "op-executions-cancel": "docs/api/executions/",
     "op-executions-demonstrate": "docs/api/executions/",
     "op-executions-events": "docs/api/executions/",
+    "op-executions-follow": "docs/api/executions/",
     "op-executions-get": "docs/api/executions/",
     "op-executions-list": "docs/api/executions/",
     "op-executions-protocol": "docs/api/executions/",
+    "op-executions-reconcile": "docs/api/executions/",
     "op-executions-report": "docs/api/executions/",
     "op-executions-start": "docs/api/executions/",
     "op-gates-completion": "docs/api/gates/",
@@ -122,6 +125,7 @@
     "op-mesh-hub": "docs/api/mesh/",
     "op-mesh-identity": "docs/api/mesh/",
     "op-mesh-link-hello": "docs/api/mesh/",
+    "op-mesh-link-relay": "docs/api/mesh/",
     "op-mesh-link-sync": "docs/api/mesh/",
     "op-mesh-nodes": "docs/api/mesh/",
     "op-mesh-peer": "docs/api/mesh/",
@@ -209,6 +213,9 @@
     "op-trace-commit": "docs/api/trace/",
     "op-trace-issue": "docs/api/trace/",
     "op-trace-report": "docs/api/trace/",
+    "op-watchdog-act": "docs/api/watchdog/",
+    "op-watchdog-carrier": "docs/api/watchdog/",
+    "op-watchdog-status": "docs/api/watchdog/",
     "op-web-surfaces": "docs/api/web/",
     "op-why-areas": "docs/api/why/",
     "op-why-audiences": "docs/api/why/",
@@ -224,10 +231,12 @@
     "op-worktree-topology": "docs/api/worktree/",
     "op-worktree-trunk": "docs/api/worktree/",
     "op-worktree-uncommitted": "docs/api/worktree/",
+    "schema-ActInput": "docs/api/watchdog/",
     "schema-ActiveTask": "docs/api/shared/",
     "schema-Actor": "docs/api/shared/",
     "schema-ActorKind": "docs/api/shared/",
     "schema-AdmitCommand": "docs/api/mesh/",
+    "schema-AdmittedIssue": "docs/api/devtask/",
     "schema-AdrRef": "docs/api/product/",
     "schema-AdvisorCapacity": "docs/api/reasoning/",
     "schema-AdvisorCircuit": "docs/api/reasoning/",
@@ -512,6 +521,7 @@
     "schema-DriftedObject": "docs/api/objects/",
     "schema-DropReason": "docs/api/pack/",
     "schema-DroppedFile": "docs/api/pack/",
+    "schema-DroppedRange": "docs/api/executions/",
     "schema-DryRunProof": "docs/api/integration/",
     "schema-Durability": "docs/api/mesh/",
     "schema-EconomicsCheck": "docs/api/economics/",
@@ -639,6 +649,10 @@
     "schema-FlightIssue": "docs/api/plan/",
     "schema-FlightMilestone": "docs/api/plan/",
     "schema-FlightRelease": "docs/api/plan/",
+    "schema-FollowInput": "docs/api/executions/",
+    "schema-FollowStanding": "docs/api/executions/",
+    "schema-FollowedExecution": "docs/api/executions/",
+    "schema-Following": "docs/api/executions/",
     "schema-Fonts": "docs/api/design/",
     "schema-FoundBy": "docs/api/server/",
     "schema-Freshness": "docs/api/shared/",
@@ -771,6 +785,7 @@
     "schema-IssuePurpose": "docs/api/intents/",
     "schema-IssueTrace": "docs/api/trace/",
     "schema-JobMedian": "docs/api/delivery/",
+    "schema-JournalStatus": "docs/api/executions/",
     "schema-JournalTallies": "docs/api/mesh/",
     "schema-JudgedCommit": "docs/api/commit/",
     "schema-Judgement": "docs/api/served/",
@@ -796,6 +811,7 @@
     "schema-LedgerMark": "docs/api/knowledge-base/",
     "schema-LeftBranch": "docs/api/integration/",
     "schema-LeftBranchReport": "docs/api/integration/",
+    "schema-LeftIssue": "docs/api/devtask/",
     "schema-Level": "docs/api/mesh/",
     "schema-Libc": "docs/api/distribution/",
     "schema-LifecycleStage": "docs/api/gates/",
@@ -905,6 +921,7 @@
     "schema-Node": "docs/api/graph/",
     "schema-NodeId": "docs/api/mesh/",
     "schema-NodeList": "docs/api/mesh/",
+    "schema-NodeObservation": "docs/api/devtask/",
     "schema-NodeRecord": "docs/api/mesh/",
     "schema-ObjectList": "docs/api/objects/",
     "schema-ObjectProvenance": "docs/api/shared/",
@@ -954,6 +971,9 @@
     "schema-PeerVerdict": "docs/api/mesh/",
     "schema-PeerView": "docs/api/mesh/",
     "schema-PhaseTotals": "docs/api/perf/",
+    "schema-Placement": "docs/api/devtask/",
+    "schema-PlacementCandidate": "docs/api/devtask/",
+    "schema-PlacementRefusal": "docs/api/devtask/",
     "schema-Plan": "docs/api/plan/",
     "schema-PlanCounts": "docs/api/plan/",
     "schema-PlanEdge": "docs/api/plan/",
@@ -1067,6 +1087,8 @@
     "schema-ReasoningSummary": "docs/api/environment/",
     "schema-ReasoningTotals": "docs/api/reasoning/",
     "schema-Recommendation": "docs/api/why/",
+    "schema-ReconcileInput": "docs/api/executions/",
+    "schema-ReconcileReport": "docs/api/executions/",
     "schema-Record": "docs/api/continuity/",
     "schema-RecordInput": "docs/api/continuity/",
     "schema-RecordView": "docs/api/continuity/",
@@ -1087,6 +1109,7 @@
     "schema-Relation": "docs/api/continuity/",
     "schema-RelationDirection": "docs/api/entity/",
     "schema-RelationToMaster": "docs/api/integration/",
+    "schema-RelayOrigin": "docs/api/shared/",
     "schema-ReleaseAllocation": "docs/api/release/",
     "schema-ReleaseArtifactView": "docs/api/distribution/",
     "schema-ReleaseBaseline": "docs/api/release/",
@@ -1256,6 +1279,7 @@
     "schema-Standing": "docs/api/worktree/",
     "schema-StartInput": "docs/api/executions/",
     "schema-StartPoint": "docs/api/worktree/",
+    "schema-StartStanding": "docs/api/devtask/",
     "schema-StartedExecution": "docs/api/shared/",
     "schema-State": "docs/api/repository/",
     "schema-StateView": "docs/api/session-domain/",
@@ -1372,12 +1396,29 @@
     "schema-ViolationCode": "docs/api/quality/",
     "schema-Vocabulary": "docs/api/obligations/",
     "schema-WaiverReason": "docs/api/capabilities/",
+    "schema-WatchdogAct": "docs/api/watchdog/",
+    "schema-WatchdogAction": "docs/api/watchdog/",
+    "schema-WatchdogCarrier": "docs/api/watchdog/",
+    "schema-WatchdogCarrierInput": "docs/api/watchdog/",
+    "schema-WatchdogCarrierRecorded": "docs/api/watchdog/",
+    "schema-WatchdogDeadline": "docs/api/watchdog/",
+    "schema-WatchdogFinding": "docs/api/watchdog/",
+    "schema-WatchdogReport": "docs/api/watchdog/",
+    "schema-WatchdogSource": "docs/api/watchdog/",
+    "schema-WatchdogStallKind": "docs/api/watchdog/",
+    "schema-WatchdogStanding": "docs/api/watchdog/",
     "schema-WhoEvidence": "docs/api/mesh/",
     "schema-WhoOwner": "docs/api/mesh/",
     "schema-WhoReport": "docs/api/mesh/",
+    "schema-WorkBounds": "docs/api/devtask/",
+    "schema-WorkConfirmation": "docs/api/devtask/",
     "schema-WorkItem": "docs/api/proceed/",
+    "schema-WorkKind": "docs/api/devtask/",
     "schema-WorkOrder": "docs/api/proceed/",
     "schema-WorkStanding": "docs/api/worktree/",
+    "schema-WorkStartAnswer": "docs/api/devtask/",
+    "schema-WorkStartInput": "docs/api/devtask/",
+    "schema-WorkerBounds": "docs/api/devtask/",
     "schema-WorkflowCatalogue": "docs/api/environment/",
     "schema-WorkflowDescriptor": "docs/api/environment/",
     "schema-WorkflowEntrypoint": "docs/api/environment/",
@@ -1447,15 +1488,16 @@
     "tag-shell": "docs/api/shell/",
     "tag-skills": "docs/api/skills/",
     "tag-trace": "docs/api/trace/",
+    "tag-watchdog": "docs/api/watchdog/",
     "tag-web": "docs/api/web/",
     "tag-why": "docs/api/why/",
     "tag-worktree": "docs/api/worktree/"
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
-    "tags": 62
+    "operations": 231,
+    "schemas": 1198,
+    "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1489,7 +1531,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.0",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1540,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -1592,6 +1634,7 @@
     "devtask.implement": "devtask",
     "devtask.issue": "devtask",
     "devtask.milestone": "devtask",
+    "devtask.start": "devtask",
     "directories.list": "directories",
     "distribution.artifact": "distribution",
     "distribution.build": "distribution",
@@ -1618,9 +1661,11 @@
     "executions.cancel": "executions",
     "executions.demonstrate": "executions",
     "executions.events": "executions",
+    "executions.follow": "executions",
     "executions.get": "executions",
     "executions.list": "executions",
     "executions.protocol": "executions",
+    "executions.reconcile": "executions",
     "executions.report": "executions",
     "executions.start": "executions",
     "gates.completion": "gates",
@@ -1673,6 +1718,7 @@
     "mesh.hub": "mesh",
     "mesh.identity": "mesh",
     "mesh.link.hello": "mesh",
+    "mesh.link.relay": "mesh",
     "mesh.link.sync": "mesh",
     "mesh.nodes": "mesh",
     "mesh.peer": "mesh",
@@ -1760,6 +1806,9 @@
     "trace.commit": "trace",
     "trace.issue": "trace",
     "trace.report": "trace",
+    "watchdog.act": "watchdog",
+    "watchdog.carrier": "watchdog",
+    "watchdog.status": "watchdog",
     "web.surfaces": "web",
     "why.areas": "why",
     "why.audiences": "why",
@@ -1779,10 +1828,12 @@
   "openapi": "3.1.0",
   "schema": 1,
   "schema_homes": {
+    "ActInput": "watchdog",
     "ActiveTask": "shared",
     "Actor": "shared",
     "ActorKind": "shared",
     "AdmitCommand": "mesh",
+    "AdmittedIssue": "devtask",
     "AdrRef": "product",
     "AdvisorCapacity": "reasoning",
     "AdvisorCircuit": "reasoning",
@@ -2067,6 +2118,7 @@
     "DriftedObject": "objects",
     "DropReason": "pack",
     "DroppedFile": "pack",
+    "DroppedRange": "executions",
     "DryRunProof": "integration",
     "Durability": "mesh",
     "EconomicsCheck": "economics",
@@ -2194,6 +2246,10 @@
     "FlightIssue": "plan",
     "FlightMilestone": "plan",
     "FlightRelease": "plan",
+    "FollowInput": "executions",
+    "FollowStanding": "executions",
+    "FollowedExecution": "executions",
+    "Following": "executions",
     "Fonts": "design",
     "FoundBy": "server",
     "Freshness": "shared",
@@ -2326,6 +2382,7 @@
     "IssuePurpose": "intents",
     "IssueTrace": "trace",
     "JobMedian": "delivery",
+    "JournalStatus": "executions",
     "JournalTallies": "mesh",
     "JudgedCommit": "commit",
     "Judgement": "served",
@@ -2351,6 +2408,7 @@
     "LedgerMark": "knowledge-base",
     "LeftBranch": "integration",
     "LeftBranchReport": "integration",
+    "LeftIssue": "devtask",
     "Level": "mesh",
     "Libc": "distribution",
     "LifecycleStage": "gates",
@@ -2460,6 +2518,7 @@
     "Node": "graph",
     "NodeId": "mesh",
     "NodeList": "mesh",
+    "NodeObservation": "devtask",
     "NodeRecord": "mesh",
     "ObjectList": "objects",
     "ObjectProvenance": "shared",
@@ -2509,6 +2568,9 @@
     "PeerVerdict": "mesh",
     "PeerView": "mesh",
     "PhaseTotals": "perf",
+    "Placement": "devtask",
+    "PlacementCandidate": "devtask",
+    "PlacementRefusal": "devtask",
     "Plan": "plan",
     "PlanCounts": "plan",
     "PlanEdge": "plan",
@@ -2622,6 +2684,8 @@
     "ReasoningSummary": "environment",
     "ReasoningTotals": "reasoning",
     "Recommendation": "why",
+    "ReconcileInput": "executions",
+    "ReconcileReport": "executions",
     "Record": "continuity",
     "RecordInput": "continuity",
     "RecordView": "continuity",
@@ -2642,6 +2706,7 @@
     "Relation": "continuity",
     "RelationDirection": "entity",
     "RelationToMaster": "integration",
+    "RelayOrigin": "shared",
     "ReleaseAllocation": "release",
     "ReleaseArtifactView": "distribution",
     "ReleaseBaseline": "release",
@@ -2811,6 +2876,7 @@
     "Standing": "worktree",
     "StartInput": "executions",
     "StartPoint": "worktree",
+    "StartStanding": "devtask",
     "StartedExecution": "shared",
     "State": "repository",
     "StateView": "session-domain",
@@ -2927,12 +2993,29 @@
     "ViolationCode": "quality",
     "Vocabulary": "obligations",
     "WaiverReason": "capabilities",
+    "WatchdogAct": "watchdog",
+    "WatchdogAction": "watchdog",
+    "WatchdogCarrier": "watchdog",
+    "WatchdogCarrierInput": "watchdog",
+    "WatchdogCarrierRecorded": "watchdog",
+    "WatchdogDeadline": "watchdog",
+    "WatchdogFinding": "watchdog",
+    "WatchdogReport": "watchdog",
+    "WatchdogSource": "watchdog",
+    "WatchdogStallKind": "watchdog",
+    "WatchdogStanding": "watchdog",
     "WhoEvidence": "mesh",
     "WhoOwner": "mesh",
     "WhoReport": "mesh",
+    "WorkBounds": "devtask",
+    "WorkConfirmation": "devtask",
     "WorkItem": "proceed",
+    "WorkKind": "devtask",
     "WorkOrder": "proceed",
     "WorkStanding": "worktree",
+    "WorkStartAnswer": "devtask",
+    "WorkStartInput": "devtask",
+    "WorkerBounds": "devtask",
     "WorkflowCatalogue": "environment",
     "WorkflowDescriptor": "environment",
     "WorkflowEntrypoint": "environment",
@@ -2945,6 +3028,42 @@
     "Written": "mesh"
   },
   "schemas": [
+    {
+      "description": "The input of `watchdog.act`.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "ActInput",
+      "properties": [
+        {
+          "description": "Say what would be done and do nothing.",
+          "name": "dry_run",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "The GitHub login an escalation names, so that its owner is notified (default: the\nrepository's owner).",
+          "name": "mention",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Act on this snapshot instead of the sources; only with `dry_run`.",
+          "name": "observed",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.act"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
     {
       "description": "The active task of this checkout, when there is one.",
       "home": "shared",
@@ -3169,6 +3288,49 @@
       "used_by": [],
       "used_by_schemas": [
         "FirewallReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One issue the work admits now, under the key it starts with and on the branch its work\nwill be on: what a preview shows a person before they confirm.\n\n```\nuse majordomus_cli::capability::builtin::devtask::AdmittedIssue;\nlet a = AdmittedIssue { issue: \"I1\".into(), title: \"T\".into(),\n    idempotency_key: \"implement-I1\".into(), branch: \"feature/I1-t\".into() };\nassert_eq!(serde_json::to_value(&a).unwrap()[\"idempotency_key\"], \"implement-I1\");\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "AdmittedIssue",
+      "properties": [
+        {
+          "description": "The issue.",
+          "name": "issue",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The key its execution is held under.",
+          "name": "idempotency_key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The branch its work is on.",
+          "name": "branch",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
       ],
       "values": [],
       "variants": []
@@ -18833,6 +18995,35 @@
       "variants": []
     },
     {
+      "description": "A run of an execution's events the bound dropped, `from` to `to`, both included (I4883).\n\n```\nuse majordomus_cli::execution::DroppedRange;\nlet gone = DroppedRange { from: 1, to: 40 };\nassert_eq!(serde_json::to_value(gone).unwrap(), serde_json::json!({ \"from\": 1, \"to\": 40 }));\n```",
+      "home": "executions",
+      "is_enum": false,
+      "name": "DroppedRange",
+      "properties": [
+        {
+          "description": "The first sequence dropped.",
+          "name": "from",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The last sequence dropped.",
+          "name": "to",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "EventHistory"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "The verdict: what was compared, what moved, and what the cycle observed.",
       "home": "integration",
       "is_enum": false,
@@ -22496,6 +22687,7 @@
         "devtask.implement",
         "devtask.issue",
         "devtask.milestone",
+        "devtask.start",
         "directories.list",
         "distribution.model",
         "distribution.artifact",
@@ -22523,8 +22715,10 @@
         "executions.cancel",
         "executions.demonstrate",
         "executions.events",
+        "executions.follow",
         "executions.get",
         "executions.protocol",
+        "executions.reconcile",
         "executions.report",
         "executions.start",
         "gates.model",
@@ -22571,6 +22765,7 @@
         "mesh.hub",
         "mesh.identity",
         "mesh.link.hello",
+        "mesh.link.relay",
         "mesh.link.sync",
         "mesh.nodes",
         "mesh.peer",
@@ -22663,6 +22858,9 @@
         "trace.report",
         "trace.commit",
         "trace.issue",
+        "watchdog.status",
+        "watchdog.act",
+        "watchdog.carrier",
         "web.surfaces",
         "why.list",
         "why.areas",
@@ -22799,6 +22997,15 @@
           "refs": [],
           "required": true,
           "type": "boolean"
+        },
+        {
+          "description": "The events between the cursor and this page that the bound dropped, by sequence\n(I4883): absent when nothing was.",
+          "name": "dropped",
+          "refs": [
+            "DroppedRange"
+          ],
+          "required": false,
+          "type": "DroppedRange | null"
         }
       ],
       "type": "object",
@@ -24650,12 +24857,22 @@
           "refs": [],
           "required": true,
           "type": "string"
+        },
+        {
+          "description": "The node that runs it, for an execution this node follows on another (I4884, ADR\n0244): this node serves its snapshot, history and live channel read-only, and `cancel`\nis empty, because a stop is asked on the node that runs it. Absent for this node's own.",
+          "name": "origin",
+          "refs": [
+            "RelayOrigin"
+          ],
+          "required": false,
+          "type": "RelayOrigin | null"
         }
       ],
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
         "ExecutionView",
+        "FollowedExecution",
         "StartedExecution"
       ],
       "values": [],
@@ -24709,6 +24926,24 @@
             "ExecutionView"
           ],
           "required": true,
+          "type": "array of ExecutionView"
+        },
+        {
+          "description": "What the execution journal said when this server started (I4480): how many\nexecutions an earlier server accepted were read back, how many of them now read\n`unknown_outcome`, and how many lines could not be read. Absent when this process\nkeeps no journal (a command run alone, not a server).",
+          "name": "journal",
+          "refs": [
+            "JournalStatus"
+          ],
+          "required": false,
+          "type": "JournalStatus | null"
+        },
+        {
+          "description": "The executions this node follows on other nodes (I4884, `executions.follow`), newest\nfirst, under the same filter, each read-only with links that name the node running it.\nAbsent when it follows none.",
+          "name": "relayed",
+          "refs": [
+            "ExecutionView"
+          ],
+          "required": false,
           "type": "array of ExecutionView"
         }
       ],
@@ -25080,6 +25315,7 @@
       "used_by_schemas": [
         "CancelReport",
         "ExecutionList",
+        "ReconcileReport",
         "ReportAnswer"
       ],
       "values": [],
@@ -26552,6 +26788,153 @@
         "PlanFlight"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `executions.follow`: which execution, on which linked node.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "FollowInput",
+      "properties": [
+        {
+          "description": "The execution's id, as the node that runs it names it.",
+          "name": "execution",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as\n`mesh.cooperation` lists it), or its node id when that node has one runtime linked.",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.follow"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a follower says about the run it follows: where it stands, and why when it is not\nsimply following.\n\n```\nuse majordomus_cli::mesh::relay::{FollowStanding, Following};\nlet wire = serde_json::json!({ \"following\": \"retrying\", \"detail\": \"origin restarting\" });\nlet standing: FollowStanding = serde_json::from_value(wire).unwrap();\nassert_eq!(standing.following, Following::Retrying);\nlet quiet = FollowStanding { following: Following::Following, detail: None };\nassert!(serde_json::to_value(&quiet).unwrap().get(\"detail\").is_none(), \"no detail, no key\");\n```",
+      "home": "executions",
+      "is_enum": false,
+      "name": "FollowStanding",
+      "properties": [
+        {
+          "description": "Where it stands.",
+          "name": "following",
+          "refs": [
+            "Following"
+          ],
+          "required": true,
+          "type": "Following"
+        },
+        {
+          "description": "Why, when it retries or was refused.",
+          "name": "detail",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "FollowedExecution"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `executions.follow`: who runs it, where the follower stands, and this node's\nown links to read it by.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "FollowedExecution",
+      "properties": [
+        {
+          "description": "The execution followed.",
+          "name": "execution",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The runtime it runs on.",
+          "name": "origin",
+          "refs": [
+            "RelayOrigin"
+          ],
+          "required": true,
+          "type": "RelayOrigin"
+        },
+        {
+          "description": "Whether this request started the follower; `false` when it was already following.",
+          "name": "started",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Where the follower stands.",
+          "name": "standing",
+          "refs": [
+            "FollowStanding"
+          ],
+          "required": true,
+          "type": "FollowStanding"
+        },
+        {
+          "description": "This node's links to the execution: its snapshot, history and live channel, read-only,\nnaming the node that runs it.",
+          "name": "links",
+          "refs": [
+            "ExecutionLinks"
+          ],
+          "required": true,
+          "type": "ExecutionLinks"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.follow"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Where a followed run stands, as the follower says it.\n\n```\nuse majordomus_cli::mesh::relay::Following;\nassert_eq!(serde_json::to_value(Following::Retrying).unwrap(), \"retrying\");\nassert!(Following::Following.live() && Following::Retrying.live());\nassert!(!Following::Ended.live() && !Following::Refused.live());\n```",
+      "home": "executions",
+      "is_enum": true,
+      "name": "Following",
+      "properties": [],
+      "type": "\"following\" | \"retrying\" | \"ended\" | \"refused\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "FollowStanding"
+      ],
+      "values": [
+        {
+          "description": "The last round was answered and applied.",
+          "value": "following"
+        },
+        {
+          "description": "The last round failed and the next is coming: the origin restarting, unlinked for now,\nor a bound full there.",
+          "value": "retrying"
+        },
+        {
+          "description": "The run reached its end at the origin and the mirror holds it all.",
+          "value": "ended"
+        },
+        {
+          "description": "The origin refused the follower, or answered what it could not believe; nothing more is\nasked.",
+          "value": "refused"
+        }
+      ],
       "variants": []
     },
     {
@@ -29767,7 +30150,7 @@
       "variants": []
     },
     {
-      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet pending = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Pending,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&pending).unwrap();\nassert_eq!(json[\"standing\"], \"pending\");\nassert!(json.get(\"execution\").is_none(), \"nothing was started, and nothing says so\");\n```",
+      "description": "The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \"I4003\".into(), standing: ImplementStanding::Queued,\n    idempotency_key: \"implement-I4003\".into(), branch: \"feature/I4003-x\".into(),\n    steps: vec![], pending: Some(\"no worker is attached\".into()),\n    worker: None, worktree: None, execution: None, placement: None,\n};\nlet json = serde_json::to_value(&queued).unwrap();\nassert_eq!(json[\"standing\"], \"queued\");\nassert!(json.get(\"worktree\").is_none(), \"nothing was made, and nothing says so\");\n```",
       "home": "devtask",
       "is_enum": false,
       "name": "ImplementAnswer",
@@ -29780,7 +30163,7 @@
           "type": "string"
         },
         {
-          "description": "`started`, `deduplicated` or `pending`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).",
+          "description": "`started`, `deduplicated` or `queued` (`pending` only from a server before I4880). A\nrefusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).",
           "name": "standing",
           "refs": [
             "ImplementStanding"
@@ -29812,7 +30195,7 @@
           "type": "array of ImplementStep"
         },
         {
-          "description": "Why the request is pending; absent otherwise.",
+          "description": "Why the run waits rather than runs: since I4880 the run is then held `queued` under\nthe key and this says why (no worker is attached); absent when it started. The name is\nthe one this answer has always carried, so a client that read it keeps reading it.",
           "name": "pending",
           "refs": [],
           "required": false,
@@ -29840,13 +30223,24 @@
           ],
           "required": false,
           "type": "StartedExecution | null"
+        },
+        {
+          "description": "Where the run was placed, or why nowhere (I4881): every candidate asked, the one\nchosen, and each refusal naming the node and the limit it is at.",
+          "name": "placement",
+          "refs": [
+            "Placement"
+          ],
+          "required": false,
+          "type": "Placement | null"
         }
       ],
       "type": "object",
       "used_by": [
         "devtask.implement"
       ],
-      "used_by_schemas": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
       "values": [],
       "variants": []
     },
@@ -29876,6 +30270,13 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "Implement it again (I4885): with no key, the request starts under the next attempt's,\n`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome\nis not known, so that it is a new execution and never the lost one; a latest run that\nis still going is the answer, as it is without `again`. Without `again` and without a\nkey, a request is answered the latest attempt's run.",
+          "name": "again",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
         }
       ],
       "type": "object",
@@ -29887,12 +30288,12 @@
       "variants": []
     },
     {
-      "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"pending\"]);\n```",
+      "description": "Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec<String> = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued, ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\"started\", \"deduplicated\", \"queued\", \"pending\"]);\n```",
       "home": "devtask",
       "is_enum": true,
       "name": "ImplementStanding",
       "properties": [],
-      "type": "\"started\" | \"deduplicated\" | \"pending\"",
+      "type": "\"started\" | \"deduplicated\" | \"queued\" | \"pending\"",
       "used_by": [],
       "used_by_schemas": [
         "ImplementAnswer"
@@ -29907,7 +30308,11 @@
           "value": "deduplicated"
         },
         {
-          "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: nothing was created, and the request may be sent again by a worker.",
+          "description": "Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881).",
+          "value": "queued"
+        },
+        {
+          "description": "What a request with no worker answered before I4880, when nothing was created. It is no\nlonger answered (such a request is `Self::Queued`); the word stays in the contract so\nthat an answer an older server gave still reads.",
           "value": "pending"
         }
       ],
@@ -31634,7 +32039,7 @@
           "value": "not_run"
         },
         {
-          "description": "The reference resolves, and this kind of evidence (`command`, `deployment`) is not\nderivable from the ledger, so it never meets a criterion by itself. A `command` that\ncites a declared verification (`verify:<name>`) is derivable, and is never this.",
+          "description": "The reference resolves, and nothing the ledger holds can settle it, so it never meets\na criterion by itself: a `deployment`, and a `command` criterion whose reference is\n`majordomus intent explain <its own intent>` — a placeholder for a proof still planned,\nbecause that command exits 0 whatever it finds. A `test` or `command` that cites a\ndeclared verification (`verify:<name>`) is derivable, and is never this.",
           "value": "not_derivable"
         },
         {
@@ -32958,11 +33363,11 @@
           "value": "satisfied"
         },
         {
-          "description": "A criterion the ledger or the claim join can settle (`test`, `claim`) is not met.",
+          "description": "A criterion the ledger or the claim join can settle (`test`, `claim`, `command`) is\nnot met.",
           "value": "unsatisfied"
         },
         {
-          "description": "Every unmet criterion is of a kind the ledger cannot yet settle (`command`,\n`deployment`), or the intent declares no criterion: the evidence cannot answer.",
+          "description": "Every unmet criterion is one the ledger cannot settle (a `deployment`, or a `command`\nthat is a placeholder and reads `not_derivable`), or the intent declares no criterion:\nthe evidence cannot answer.",
           "value": "unknown"
         }
       ],
@@ -33739,6 +34144,70 @@
       "used_by": [],
       "used_by_schemas": [
         "TrendsReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the journal said when the store opened it, for `executions.list` and the log.\n\n```\nuse majordomus_cli::execution::JournalStatus;\nlet status = JournalStatus::default();\nassert_eq!((status.recovered, status.damaged_lines), (0, 0));\n```",
+      "home": "executions",
+      "is_enum": false,
+      "name": "JournalStatus",
+      "properties": [
+        {
+          "description": "The directory, relative to the checkout's root.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many executions were read back when this server started.",
+          "name": "recovered",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many of those had not finished and now read `unknown_outcome`: the process that\naccepted them ended, and whether their work happened is not known.",
+          "name": "unknown_outcome",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many lines could not be read (a torn last line, a line of another version) and\nwere passed over.",
+          "name": "damaged_lines",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many files held nothing an execution could be rebuilt from, and were removed.",
+          "name": "unreadable_files",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many writes to the journal failed since this server started. A failed write never\nfails an execution; it is counted here and logged, and the first one of each execution\nis said on it as an `execution.diagnostic` `journal_write_failed` (I4885).",
+          "name": "write_failures",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Why this server stopped writing its journal, once it did (I4885): it no longer holds\nits checkout's lease, so the journal is its successor's to write. Absent while it\nwrites.",
+          "name": "closed",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ExecutionList"
       ],
       "values": [],
       "variants": []
@@ -35242,6 +35711,35 @@
       "variants": []
     },
     {
+      "description": "One issue the work leaves now, and why, in the words of what decided it: the readiness,\nthe wave that serialised it, or the refusal `devtask.implement` gave on the way.\n\n```\nuse majordomus_cli::capability::builtin::devtask::LeftIssue;\nlet l = LeftIssue { issue: \"I2\".into(), why: \"blocked: waits for I1\".into() };\nassert_eq!(serde_json::to_value(&l).unwrap()[\"why\"], \"blocked: waits for I1\");\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "LeftIssue",
+      "properties": [
+        {
+          "description": "The issue.",
+          "name": "issue",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why it is not started now, in the words of what decided it.",
+          "name": "why",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "How one check of `mesh hub status` came out.",
       "home": "mesh",
       "is_enum": true,
@@ -35655,6 +36153,7 @@
       "type": "object",
       "used_by": [
         "mesh.link.hello",
+        "mesh.link.relay",
         "mesh.link.sync"
       ],
       "used_by_schemas": [],
@@ -41070,6 +41569,42 @@
       "variants": []
     },
     {
+      "description": "What a node can say about itself now; `None` for a figure it cannot report.\n\n```\nuse majordomus_cli::execution::placement::Observation;\nlet o = Observation { free_mb: Some(1), builders: None, available_mem_mb: None };\nassert_eq!(serde_json::to_value(&o).unwrap()[\"free_mb\"], 1);\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "NodeObservation",
+      "properties": [
+        {
+          "description": "Free MiB on the volume the run would build on.",
+          "name": "free_mb",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "Builds running on the node.",
+          "name": "builders",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "Available MiB of memory.",
+          "name": "available_mem_mb",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PlacementCandidate"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One discovered node: the canonical record every surface projects.",
       "home": "mesh",
       "is_enum": false,
@@ -43943,6 +44478,204 @@
       "used_by": [],
       "used_by_schemas": [
         "CounterSnapshot"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `place`: the candidate the run goes to with every one passed over before\nit, or, when none has room, every candidate's refusal naming its node and limit.\n\n```\nuse majordomus_cli::execution::placement::{place, Limits, Placement};\nmatch place(&[], &Limits::defaults(), \"1.0.0\") {\n    Placement::Refused { refused } => assert!(refused.is_empty()),\n    other => panic!(\"{other:?}\"),\n}\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "Placement",
+      "properties": [],
+      "type": "one of 2 variants",
+      "used_by": [],
+      "used_by_schemas": [
+        "ImplementAnswer"
+      ],
+      "values": [],
+      "variants": [
+        {
+          "description": "The run goes to this candidate; `refused` names every one passed over before it.",
+          "properties": [
+            {
+              "description": "The chosen candidate.",
+              "name": "candidate",
+              "refs": [
+                "PlacementCandidate"
+              ],
+              "required": true,
+              "type": "PlacementCandidate"
+            },
+            {
+              "description": "The candidates before it, and why each was passed over.",
+              "name": "refused",
+              "refs": [
+                "PlacementRefusal"
+              ],
+              "required": true,
+              "type": "array of PlacementRefusal"
+            },
+            {
+              "description": "",
+              "name": "standing",
+              "refs": [],
+              "required": true,
+              "type": "\"chosen\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "No candidate passes; each one's refusal.",
+          "properties": [
+            {
+              "description": "Every candidate's refusal, in the order they were asked.",
+              "name": "refused",
+              "refs": [
+                "PlacementRefusal"
+              ],
+              "required": true,
+              "type": "array of PlacementRefusal"
+            },
+            {
+              "description": "",
+              "name": "standing",
+              "refs": [],
+              "required": true,
+              "type": "\"refused\""
+            }
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "description": "One place a run could go.\n\n```\nuse majordomus_cli::execution::placement::{Candidate, Observation};\nlet o = Observation { free_mb: None, builders: None, available_mem_mb: None };\nlet c = Candidate::here(\"n1\", \"p2\", \"1.0.0\", o);\nassert!(c.here && c.asked && c.live && c.conflict.is_none());\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "PlacementCandidate",
+      "properties": [
+        {
+          "description": "The node, as the mesh names it (`this node` when it has no mesh identity).",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Who would work there: a peer of the board (`p3`) or an adapter (`adapter:claude-code`).",
+          "name": "worker",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the node is this one.",
+          "name": "here",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether it asked for work. A node that did not is never chosen (I4891 is placement\non a node that did not ask).",
+          "name": "asked",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Whether the node is live, as `mesh.nodes` sees it.",
+          "name": "live",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The executable version it runs, when known.",
+          "name": "version",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "A live claim it holds that conflicts with the issue's, naming its holder.",
+          "name": "conflict",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What it reports about itself; `None` when nothing does (no outcome record).",
+          "name": "observation",
+          "refs": [
+            "NodeObservation"
+          ],
+          "required": false,
+          "type": "NodeObservation | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Placement"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Why one candidate was not chosen: the node, the limit it is at, what it has, the bound\nand where the bound was read, and all of that in one sentence.\n\n```\nuse majordomus_cli::execution::placement::Refusal;\nlet r = Refusal { node: \"n\".into(), worker: \"p1\".into(), limit: \"disk floor\".into(),\n    observed: \"1 MB free\".into(), bound: \"5120 MB (x)\".into(), reason: \"n is at its disk floor\".into() };\nassert_eq!(serde_json::to_value(&r).unwrap()[\"limit\"], \"disk floor\");\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "PlacementRefusal",
+      "properties": [
+        {
+          "description": "The node.",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The worker that would have worked there.",
+          "name": "worker",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The limit: `asked`, `liveness`, `version`, `claim`, `report`, `disk floor`,\n`builder limit` or `memory gate`.",
+          "name": "limit",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the node has.",
+          "name": "observed",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The bound, with its source.",
+          "name": "bound",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The refusal in one sentence, naming the node and the limit.",
+          "name": "reason",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "Placement"
       ],
       "values": [],
       "variants": []
@@ -50640,6 +51373,66 @@
       "variants": []
     },
     {
+      "description": "The input of `executions.reconcile`.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "ReconcileInput",
+      "properties": [
+        {
+          "description": "The execution's id: one whose outcome is not known.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.reconcile"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `executions.reconcile`: what the evidence said, and where it left the\nexecution.",
+      "home": "executions",
+      "is_enum": false,
+      "name": "ReconcileReport",
+      "properties": [
+        {
+          "description": "`succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not.",
+          "name": "outcome",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What was found, one line each, as the execution's own diagnostics now say it too.",
+          "name": "found",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The execution as it stands after.",
+          "name": "execution",
+          "refs": [
+            "ExecutionView"
+          ],
+          "required": true,
+          "type": "ExecutionView"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "executions.reconcile"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One durable record of the local half, as much of it as a reader needs to decide whether\nto open the file.",
       "home": "continuity",
       "is_enum": false,
@@ -51831,6 +52624,43 @@
           "type": "object"
         }
       ]
+    },
+    {
+      "description": "The runtime a relayed execution runs on: what a viewer's links name as the node serving it.\n\n```\nuse majordomus_cli::mesh::relay::RelayOrigin;\nlet origin = RelayOrigin { runtime: \"n-r\".into(), node: \"n\".into(), name: \"a\".into() };\nassert_eq!(serde_json::to_value(&origin).unwrap()[\"runtime\"], \"n-r\");\n```",
+      "home": "shared",
+      "is_enum": false,
+      "name": "RelayOrigin",
+      "properties": [
+        {
+          "description": "`<node>-<runtime>`: the runtime's durable identity on the mesh.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The node: the digest of its key.",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The node's display name.",
+          "name": "name",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ExecutionLinks",
+        "FollowedExecution"
+      ],
+      "values": [],
+      "variants": []
     },
     {
       "description": "Whether the integration executor allocates the version when it lands a pull request.\n\n```\nuse majordomus_cli::release::landing::Allocation;\n// a policy that says nothing changes nothing: a pull request raises its own version\nassert_eq!(Allocation::default(), Allocation::Off);\nlet a: Allocation = serde_json::from_str(\"\\\"landing\\\"\").unwrap();\nassert_eq!(a.as_str(), \"landing\");\n```",
@@ -59593,6 +60423,7 @@
       "type": "object",
       "used_by": [
         "mesh.link.hello",
+        "mesh.link.relay",
         "mesh.link.sync"
       ],
       "used_by_schemas": [
@@ -61151,6 +61982,29 @@
           "type": "object"
         }
       ]
+    },
+    {
+      "description": "Whether an answer is a preview or the starts it confirmed.\n\n```\nuse majordomus_cli::capability::builtin::devtask::StartStanding;\nassert_eq!(serde_json::to_value(StartStanding::Preview).unwrap(), \"preview\");\n```",
+      "home": "devtask",
+      "is_enum": true,
+      "name": "StartStanding",
+      "properties": [],
+      "type": "\"preview\" | \"started\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [
+        {
+          "description": "Nothing started: this is what would, and the confirmation that starts it.",
+          "value": "preview"
+        },
+        {
+          "description": "The confirmed starts were made; `started` holds each answer.",
+          "value": "started"
+        }
+      ],
+      "variants": []
     },
     {
       "description": "The answer of `executions.start`: the execution, flattened as every other execution\nanswer is, and whether this start began it or was answered one its idempotency key had\nalready started.\n\n```\nuse majordomus_cli::capability::builtin::StartedExecution;\nuse majordomus_cli::synthetic::SyntheticRepository;\nlet repo = SyntheticRepository::small().unwrap();\nlet ctx = repo.context().unwrap();\nlet input = serde_json::json!({\n    \"capability\": \"executions.demonstrate\",\n    \"input\": { \"steps\": 1, \"delay_ms\": 0 },\n    \"idempotency_key\": \"click-1\",\n});\nlet start = || -> StartedExecution {\n    serde_json::from_value(ctx.execute(\"executions.start\", input.clone()).unwrap()).unwrap()\n};\nlet (first, again) = (start(), start());\nassert!(!first.deduplicated && again.deduplicated);\nassert_eq!(first.view.execution.id, again.view.execution.id);\n```",
@@ -67353,6 +68207,591 @@
       "variants": []
     },
     {
+      "description": "What was done about one finding.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogAct",
+      "properties": [
+        {
+          "description": "The finding's key.",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`rerun`, `escalated`, `already` (escalated or rerun before), `planned` (a dry run) or\n`failed`.",
+          "name": "did",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where, or why not.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What the watchdog does about a finding. The only automatic recovery is a rerun of the\nfailed jobs of a trunk run that has never been retried and publishes nothing; everything\nelse is escalated to a person.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogAction",
+      "properties": [],
+      "type": "one of 3 variants",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogFinding"
+      ],
+      "values": [],
+      "variants": [
+        {
+          "description": "Nothing: the work is within its deadline.",
+          "properties": [
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"nothing\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Rerun the failed jobs of this run, once.",
+          "properties": [
+            {
+              "description": "The run's id.",
+              "name": "run",
+              "refs": [],
+              "required": true,
+              "type": "integer (uint64)"
+            },
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"rerun_failed\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Tell the owner, off the host the work runs on.",
+          "properties": [
+            {
+              "description": "",
+              "name": "do",
+              "refs": [],
+              "required": true,
+              "type": "\"escalate\""
+            }
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "description": "A carrier's record: the state it is in, since when, how long it may stay, and the\nprocess that carries it.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrier",
+      "properties": [
+        {
+          "description": "The carrier's name: `release-v1.5.0`, `landing-3430`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is in, one line: `waiting for master ci`.",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When it entered that state, Unix seconds: its last progress.",
+          "name": "entered",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How long it may stay in it, in seconds.",
+          "name": "deadline",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The process that carries it, on the machine that wrote the record.",
+          "name": "pid",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The machine that wrote the record.",
+          "name": "host",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Whether it recorded its end; a finished carrier is no finding.",
+          "name": "done",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "The mesh session it beats and claims under.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogCarrierRecorded"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a carrier asks to record.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrierInput",
+      "properties": [
+        {
+          "description": "The carrier's name: `release-v1.5.0`, `landing-3430`. Letters, digits, `.`, `-`, `_`.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is entering or is in, one line. Absent with `done`.",
+          "name": "state",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How long it may stay in that state: seconds, or `90m`, `4h`. Default 3h.",
+          "name": "deadline",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The process that carries it (default: none recorded).",
+          "name": "pid",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The mesh session it beats and claims under.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The carrier has finished; its record stays, read as done.",
+          "name": "done",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.carrier"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What was recorded, and whether it was progress.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogCarrierRecorded",
+      "properties": [
+        {
+          "description": "The record as it now stands.",
+          "name": "record",
+          "refs": [
+            "WatchdogCarrier"
+          ],
+          "required": true,
+          "type": "WatchdogCarrier"
+        },
+        {
+          "description": "Where it is kept.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether the state changed: a repeated state is a beat, not progress.",
+          "name": "progressed",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.carrier"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The deadline one state of one kind is held to, and why it is that long.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogDeadline",
+      "properties": [
+        {
+          "description": "The kind it applies to.",
+          "name": "kind",
+          "refs": [
+            "WatchdogStallKind"
+          ],
+          "required": true,
+          "type": "WatchdogStallKind"
+        },
+        {
+          "description": "The state, as the source names it (`queued`, `in_progress`, a carrier's state, ...).",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How long the work may stay in that state, in seconds.",
+          "name": "seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "What says the work is done.",
+          "name": "done_when",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why the deadline is that long.",
+          "name": "why",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One piece of waiting work, judged.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogFinding",
+      "properties": [
+        {
+          "description": "A key that stays the same while the work stays in the same state: what an escalation\nis deduplicated by (`trunk_run:47113579011:queued`).",
+          "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The kind of work.",
+          "name": "kind",
+          "refs": [
+            "WatchdogStallKind"
+          ],
+          "required": true,
+          "type": "WatchdogStallKind"
+        },
+        {
+          "description": "What it is, one line.",
+          "name": "subject",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state it is in.",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it stands.",
+          "name": "standing",
+          "refs": [
+            "WatchdogStanding"
+          ],
+          "required": true,
+          "type": "WatchdogStanding"
+        },
+        {
+          "description": "How long it has been in that state, in seconds.",
+          "name": "age_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How long it may be, in seconds; absent where the source decides (a suspended claim).",
+          "name": "deadline_seconds",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "What the watchdog does about it.",
+          "name": "action",
+          "refs": [
+            "WatchdogAction"
+          ],
+          "required": true,
+          "type": "WatchdogAction"
+        },
+        {
+          "description": "What decided it, one line.",
+          "name": "evidence",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The command that shows it again.",
+          "name": "reproduce",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where to look.",
+          "name": "link",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The watchdog's answer: every finding, how each source was read, the deadlines it was\njudged by and, after `watchdog act`, what was done.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogReport",
+      "properties": [
+        {
+          "description": "When it was judged, RFC 3339.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "One sentence: how many pieces of work are stalled.",
+          "name": "summary",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many findings are not merely waiting.",
+          "name": "stalled",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Every piece of waiting work, stalled first.",
+          "name": "findings",
+          "refs": [
+            "WatchdogFinding"
+          ],
+          "required": true,
+          "type": "array of WatchdogFinding"
+        },
+        {
+          "description": "Each source, read or not and why.",
+          "name": "sources",
+          "refs": [
+            "WatchdogSource"
+          ],
+          "required": true,
+          "type": "array of WatchdogSource"
+        },
+        {
+          "description": "The deadlines the model declares.",
+          "name": "deadlines",
+          "refs": [
+            "WatchdogDeadline"
+          ],
+          "required": true,
+          "type": "array of WatchdogDeadline"
+        },
+        {
+          "description": "What `watchdog act` did; empty for `watchdog status`.",
+          "name": "acts",
+          "refs": [
+            "WatchdogAct"
+          ],
+          "required": false,
+          "type": "array of WatchdogAct"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "watchdog.status",
+        "watchdog.act"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Whether one source could be read.",
+      "home": "watchdog",
+      "is_enum": false,
+      "name": "WatchdogSource",
+      "properties": [
+        {
+          "description": "`github`, `carriers`, `mesh` or `release`.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Whether it was read.",
+          "name": "read",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why not, or what was read.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The kind of waiting work a finding is about.",
+      "home": "watchdog",
+      "is_enum": true,
+      "name": "WatchdogStallKind",
+      "properties": [],
+      "type": "\"trunk_run\" | \"carrier\" | \"claim\" | \"release\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogDeadline",
+        "WatchdogFinding"
+      ],
+      "values": [
+        {
+          "description": "A workflow run on the trunk, queued or running; done when GitHub says `completed`.",
+          "value": "trunk_run"
+        },
+        {
+          "description": "A release or landing carrier in a named state; done when it records its end.",
+          "value": "carrier"
+        },
+        {
+          "description": "An exclusive mesh claim; done when it is released. Its holder's progress is the\nsession's beat, judged by the mesh itself (I3990).",
+          "value": "claim"
+        },
+        {
+          "description": "Landed work past the last release; done when a release is tagged.",
+          "value": "release"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "Where one piece of waiting work stands.",
+      "home": "watchdog",
+      "is_enum": true,
+      "name": "WatchdogStanding",
+      "properties": [],
+      "type": "\"waiting\" | \"failed\" | \"orphaned\" | \"overdue\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WatchdogFinding"
+      ],
+      "values": [
+        {
+          "description": "Moving, or waiting within its deadline.",
+          "value": "waiting"
+        },
+        {
+          "description": "Finished and failed: a retry or a person decides what comes next.",
+          "value": "failed"
+        },
+        {
+          "description": "Its holder is gone and it never recorded its end.",
+          "value": "orphaned"
+        },
+        {
+          "description": "Past its deadline in the state it is in.",
+          "value": "overdue"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One source of evidence, and what it gave.",
       "home": "mesh",
       "is_enum": false,
@@ -67548,6 +68987,91 @@
       "variants": []
     },
     {
+      "description": "The bounds of a start, as policy data declares them (`worker:` of `.ai/repo/policy.yaml`):\neach run's own, the fan-out's together, and what each of the admitted runs is held to,\nwhich is the smaller of its own and its share of the fan-out's.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkBounds;\nuse majordomus_cli::policy::WorkerPolicy;\nlet p = WorkerPolicy { max_tokens_per_run: Some(100), max_tokens_per_fan_out: Some(150), ..Default::default() };\nlet b = WorkBounds::of(&p, 3);\nassert_eq!((b.each.max_tokens, b.runs), (Some(50), 3));\nassert!(b.summary().contains(\"50 tokens\"));\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkBounds",
+      "properties": [
+        {
+          "description": "One run's own bounds.",
+          "name": "per_run",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "Every run of the fan-out together.",
+          "name": "per_fan_out",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "How many runs the start admits.",
+          "name": "runs",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "What each run is held to.",
+          "name": "each",
+          "refs": [
+            "WorkerBounds"
+          ],
+          "required": true,
+          "type": "WorkerBounds"
+        },
+        {
+          "description": "Where the bounds were read.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The confirmation a preview hands out, which only this server can admit and only for the\nwork the preview named.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkConfirmation;\nlet c = WorkConfirmation { token: \"ab\".into(), expires_in_seconds: 300 };\nassert_eq!(serde_json::to_value(&c).unwrap()[\"expires_in_seconds\"], 300);\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkConfirmation",
+      "properties": [
+        {
+          "description": "What the confirmed request sends back as `confirmation`.",
+          "name": "token",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many seconds it stands from the preview.",
+          "name": "expires_in_seconds",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One unit of ordered work: a capability, its input, and what a worker needs to run it.",
       "home": "proceed",
       "is_enum": false,
@@ -67616,6 +69140,34 @@
         "WorkOrder"
       ],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a page asks to implement: one issue, a milestone or an intent.\n\n```\nuse majordomus_cli::capability::builtin::devtask::WorkKind;\nassert_eq!(WorkKind::Milestone.as_str(), \"milestone\");\nassert_eq!(serde_json::to_value(WorkKind::Intent).unwrap(), \"intent\");\n```",
+      "home": "devtask",
+      "is_enum": true,
+      "name": "WorkKind",
+      "properties": [],
+      "type": "\"issue\" | \"milestone\" | \"intent\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkStartAnswer",
+        "WorkStartInput"
+      ],
+      "values": [
+        {
+          "description": "One issue of the plan.",
+          "value": "issue"
+        },
+        {
+          "description": "A milestone: the issues its waves admit now.",
+          "value": "milestone"
+        },
+        {
+          "description": "An intent: the issues the waves of its milestones admit now.",
+          "value": "intent"
+        }
+      ],
       "variants": []
     },
     {
@@ -67747,6 +69299,193 @@
           "value": "abandoned"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "The answer of `devtask.start`: on a preview, what would start and the confirmation that\nstarts exactly it; on a confirmed start, `devtask.implement`'s answer for each issue. The\neffect and what a start does travel on both, so a page shows them in the server's words.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};\nlet preview = WorkStartAnswer { kind: WorkKind::Issue, id: \"I1\".into(), title: \"T\".into(),\n    standing: StartStanding::Preview, effect: \"repository_mutation\".into(), does: \"…\".into(),\n    admitted: vec![], left: vec![], confirmation: None, started: vec![], bounds: None };\nlet json = serde_json::to_value(&preview).unwrap();\nassert_eq!(json[\"standing\"], \"preview\");\nassert!(json.get(\"started\").is_none(), \"a preview started nothing, and says nothing of it\");\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkStartAnswer",
+      "properties": [
+        {
+          "description": "What was asked for.",
+          "name": "kind",
+          "refs": [
+            "WorkKind"
+          ],
+          "required": true,
+          "type": "WorkKind"
+        },
+        {
+          "description": "Its id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`preview` or `started`.",
+          "name": "standing",
+          "refs": [
+            "StartStanding"
+          ],
+          "required": true,
+          "type": "StartStanding"
+        },
+        {
+          "description": "The effect of the capability that starts each issue, as its descriptor classifies it.",
+          "name": "effect",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What a confirmed start does, in words.",
+          "name": "does",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The issues it admits now, each under its key.",
+          "name": "admitted",
+          "refs": [
+            "AdmittedIssue"
+          ],
+          "required": true,
+          "type": "array of AdmittedIssue"
+        },
+        {
+          "description": "Every issue it leaves, and why.",
+          "name": "left",
+          "refs": [
+            "LeftIssue"
+          ],
+          "required": true,
+          "type": "array of LeftIssue"
+        },
+        {
+          "description": "On a preview that admits something: the confirmation that starts exactly it.",
+          "name": "confirmation",
+          "refs": [
+            "WorkConfirmation"
+          ],
+          "required": false,
+          "type": "WorkConfirmation | null"
+        },
+        {
+          "description": "On a confirmed start: `devtask.implement`'s answer for each admitted issue, one\nexecution each.",
+          "name": "started",
+          "refs": [
+            "ImplementAnswer"
+          ],
+          "required": false,
+          "type": "array of ImplementAnswer"
+        },
+        {
+          "description": "The token and cost bounds each run is held to, shown on the preview before anything\nstarts (I4881).",
+          "name": "bounds",
+          "refs": [
+            "WorkBounds"
+          ],
+          "required": false,
+          "type": "WorkBounds | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "devtask.start"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `devtask.start`: what to implement and, once the server confirmed it, the\nconfirmation.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};\nlet input: WorkStartInput = serde_json::from_str(r#\"{\"kind\":\"issue\",\"id\":\"I4880\"}\"#).unwrap();\nassert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkStartInput",
+      "properties": [
+        {
+          "description": "`issue`, `milestone` or `intent`.",
+          "name": "kind",
+          "refs": [
+            "WorkKind"
+          ],
+          "required": true,
+          "type": "WorkKind"
+        },
+        {
+          "description": "Its id, as the canonical model spells it.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The key an issue starts under; `implement-<issue>`, `devtask.implement`'s own default,\nwhen absent, so that a double click and a second tab are one execution. Only an issue\ntakes one: a milestone's and an intent's issues each start under their own default.",
+          "name": "idempotency_key",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The confirmation a preview of exactly this work handed out. Absent, the answer is the\npreview and nothing starts; present, it must be one this server issued for this\nsubject, these issues and these keys, or nothing starts and the reason is given.",
+          "name": "confirmation",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Implement it again (I4885): each admitted issue whose latest run has ended, or whose\noutcome is not known, is previewed and started under its next attempt's key\n(`implement-<issue>-attempt-<n>`), never the key of the run before it.",
+          "name": "again",
+          "refs": [],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "devtask.start"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```",
+      "home": "devtask",
+      "is_enum": false,
+      "name": "WorkerBounds",
+      "properties": [
+        {
+          "description": "The tokens the run may use.",
+          "name": "max_tokens",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
+          "description": "The estimated cost the run may reach, in US cents.",
+          "name": "max_cost_cents",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WorkBounds"
+      ],
+      "values": [],
       "variants": []
     },
     {
@@ -71145,7 +72884,7 @@
           "cache_detail": "",
           "cli": "",
           "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/devtask/implement\" -H \"content-type: application/json\" -d '{\"issue\":\"I0001\"}'",
-          "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
+          "description": "Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.",
           "home": "devtask",
           "id": "devtask.implement",
           "kind": "command",
@@ -71353,6 +73092,70 @@
           "result_schema": "MilestoneGraph",
           "stability": "behaviorally_verified",
           "summary": "One milestone as an executable dependency graph"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [],
+          "body_schema": "WorkStartInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/devtask/start\" -H \"content-type: application/json\" -d '{}'",
+          "description": "What a page's Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-<issue>` unless an issue's request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).",
+          "home": "devtask",
+          "id": "devtask.start",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_devtask_start",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/devtask/start",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::devtask",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each: the result.",
+              "schema": "WorkStartAnswer",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WorkStartAnswer",
+          "stability": "experimental",
+          "summary": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each"
         }
       ],
       "slug": "devtask"
@@ -73340,6 +75143,70 @@
           "benchmark": "waived",
           "benchmark_reason": "transient_state",
           "body_examples": [],
+          "body_schema": "FollowInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/executions/follow\" -H \"content-type: application/json\" -d '{}'",
+          "description": "Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only.",
+          "home": "executions",
+          "id": "executions.follow",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_execution_follow",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/executions/follow",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::executions",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Follow an execution another node runs: the result.",
+              "schema": "FollowedExecution",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "FollowedExecution",
+          "stability": "experimental",
+          "summary": "Follow an execution another node runs"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [],
           "body_schema": "",
           "cache": "disabled",
           "cache_detail": "",
@@ -73454,6 +75321,70 @@
           "result_schema": "ProtocolReport",
           "stability": "behaviorally_verified",
           "summary": "The live channel's contract"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [],
+          "body_schema": "ReconcileInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/executions/reconcile\" -H \"content-type: application/json\" -d '{}'",
+          "description": "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+          "home": "executions",
+          "id": "executions.reconcile",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_execution_reconcile",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/executions/reconcile",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::executions",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Reconcile an outcome that is not known: the result.",
+              "schema": "ReconcileReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ReconcileReport",
+          "stability": "behaviorally_verified",
+          "summary": "Reconcile an outcome that is not known"
         },
         {
           "benchmark": "waived",
@@ -77035,6 +78966,75 @@
           "cache": "disabled",
           "cache_detail": "",
           "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/link/relay\" -H \"content-type: application/json\" -d '{\"body\":{},\"sig\":\"\"}'",
+          "description": "What a trusted runtime of this repository posts to follow one execution this runtime holds, for a person watching it on another computer through that runtime (I4884, ADR 0244): a request signed by the requesting node's key under its own domain, naming its card, the runtime it asks, the execution and the last sequence it holds. Admitted only when the card is well-formed, the signature is its key's, the timestamp is within the skew, the request is addressed to this runtime, the repository is this one, the key is trusted here and a slot is free among the 8 relays one run admits; the first check that fails decides the refusal, by the link protocol's typed codes, counted and listed with the other refused link messages. Answered, signed, with the execution's snapshot and its events after the cursor, read from the same store and through the same replay as this node's own live channel, held open up to 3 s when there is none yet. It reads: nothing in it starts, cancels or confirms anything, and the only state it changes is the relay's slot.",
+          "home": "mesh",
+          "id": "mesh.link.relay",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/link/relay",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Relay one execution to a trusted node: the result.",
+              "schema": "LinkReply",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "LinkReply",
+          "stability": "experimental",
+          "summary": "Relay one execution to a trusted node"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [
+            {
+              "case": "malformed",
+              "json": "{\"body\":{},\"sig\":\"\"}"
+            }
+          ],
+          "body_schema": "Signed",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
           "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/link/sync\" -H \"content-type: application/json\" -d '{\"body\":{},\"sig\":\"\"}'",
           "description": "The replication round a linked runtime posts every heartbeat, signed under its link id with a rising counter: its marks and the events this runtime lacks. Ingested — verified end to end, deduplicated, applied in stream order — and answered, signed, with this runtime's marks and the events the peer lacks. An unknown link or a restarted peer is told to say hello again.",
           "home": "mesh",
@@ -78384,7 +80384,7 @@
       "slug": "models"
     },
     {
-      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+      "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
       "name": "monitor",
       "operations": [
         {
@@ -83348,6 +85348,213 @@
         }
       ],
       "slug": "trace"
+    },
+    {
+      "description": "Which waiting work is stalled, on what evidence, and the bounded response to it: a deadline for each kind of wait (a queued or running run on master, a release or landing carrier in a named state, an exclusive mesh claim, landed work waiting for a release), progress rather than a heartbeat as the proof of life, one rerun of a failed trunk check that publishes nothing, and an escalation once per state on a GitHub issue and into the mesh, off the host the work runs on (I3182, I4009).",
+      "name": "watchdog",
+      "operations": [
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "external_dependency",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog status",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/watchdog\"",
+          "description": "Every queued or running workflow run on master, every failed one whose workflow has not since passed, every carrier record of this machine, every exclusive mesh claim and the release currency, each judged against the deadline of its own kind and state: waiting, failed, orphaned (its process is gone and it never recorded its end) or overdue, with its age, deadline, evidence, the command that shows it again and what `watchdog.act` would do. A source that cannot be read is listed with its reason, never answered as quiet. Reads only; `observed` replays a snapshot.",
+          "home": "watchdog",
+          "id": "watchdog.status",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_status",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Judge this snapshot (a file inside the repository) instead of reading the sources:\nwhat a fixture replays.",
+              "examples": [],
+              "name": "observed",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "path": "/api/v1/watchdog",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Which waiting work is stalled: the result.",
+              "schema": "WatchdogReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogReport",
+          "stability": "experimental",
+          "summary": "Which waiting work is stalled"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "destructive",
+          "body_examples": [
+            {
+              "case": "dry-run",
+              "json": "{\"dry_run\":true}"
+            }
+          ],
+          "body_schema": "ActInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog act",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/watchdog/act\" -H \"content-type: application/json\" -d '{\"dry_run\":true}'",
+          "description": "Reads as watchdog.status does, then acts: reruns the failed jobs of a trunk check run whose first attempt failed, once (GitHub's attempt counter and this machine's ledger both bound it; a release or deploy run is never rerun), and escalates every overdue, orphaned or failed finding not escalated before in the same state — one comment on the open issue labelled `watchdog` (opened when there is none) with a marker per finding, the `stalled` label on that issue while anything is stalled and off it once nothing is, and a review request into the mesh when this process holds it. `dry_run` says what it would do and does nothing.",
+          "home": "watchdog",
+          "id": "watchdog.act",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_act",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/watchdog/act",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Recover what is safe to repeat, escalate the rest: the result.",
+              "schema": "WatchdogReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogReport",
+          "stability": "experimental",
+          "summary": "Recover what is safe to repeat, escalate the rest"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "destructive",
+          "body_examples": [
+            {
+              "case": "a-state",
+              "json": "{\"name\":\"bench\",\"state\":\"waiting\",\"done\":false}"
+            }
+          ],
+          "body_schema": "WatchdogCarrierInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "watchdog carrier",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/watchdog/carrier\" -H \"content-type: application/json\" -d '{\"name\":\"bench\",\"state\":\"waiting\",\"done\":false}'",
+          "description": "Records a release or landing carrier's state, the deadline it declares for that state, its process and its mesh session in this user's state directory, where watchdog.status reads it. Recording the state it is already in keeps the moment it entered it: a beat is not progress, so a carrier that repeats one state past its deadline reads overdue. `done` records its end.",
+          "home": "watchdog",
+          "id": "watchdog.carrier",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_watchdog_carrier",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/watchdog/carrier",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::watchdog",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Record the state a carrier is in: the result.",
+              "schema": "WatchdogCarrierRecorded",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WatchdogCarrierRecorded",
+          "stability": "experimental",
+          "summary": "Record the state a carrier is in"
+        }
+      ],
+      "slug": "watchdog"
     },
     {
       "description": "What this repository exposes over HTTP, resolved from the producers that make it rather than from a register anybody maintains: the routes the executable answers itself, the documentation build, and every generated report that declared its own mount. The same resolution serves the router, renders the home page and composes a publication.",

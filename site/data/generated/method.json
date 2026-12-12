@@ -38,7 +38,7 @@
     }
   ],
   "diagrams": {
-    "axes": "flowchart TD\n    I[\"Intent<br/><small>one task, started once</small>\"]\n    A0[\"Profile<br/><small>4 profiles</small>\"]\n    A1[\"Workflow<br/><small>4 workflows</small>\"]\n    C[\"Capability<br/><small>240 · declared once</small>\"]\n    I --> A0 --> A1 --> C\n    S0[\"Command line<br/><small>135 of 240</small>\"]\n    C --> S0\n    S1[\"HTTP + OpenAPI<br/><small>224 of 240</small>\"]\n    C --> S1\n    S2[\"MCP tools and resources<br/><small>220 of 240</small>\"]\n    C --> S2\n    M([\"Model<br/><small>chosen per run · named in no file of the layer</small>\"])\n    A1 -. \"executed by\" .-> M",
+    "axes": "flowchart TD\n    I[\"Intent<br/><small>one task, started once</small>\"]\n    A0[\"Profile<br/><small>4 profiles</small>\"]\n    A1[\"Workflow<br/><small>4 workflows</small>\"]\n    C[\"Capability<br/><small>248 · declared once</small>\"]\n    I --> A0 --> A1 --> C\n    S0[\"Command line<br/><small>138 of 248</small>\"]\n    C --> S0\n    S1[\"HTTP + OpenAPI<br/><small>231 of 248</small>\"]\n    C --> S1\n    S2[\"MCP tools and resources<br/><small>226 of 248</small>\"]\n    C --> S2\n    M([\"Model<br/><small>chosen per run · named in no file of the layer</small>\"])\n    A1 -. \"executed by\" .-> M",
     "governance": "flowchart TD\n    L0[\"Doctrine<br/><small>10 principles · years</small>\"]\n    L1[\"Policy<br/><small>3 projections · months to years</small>\"]\n    L2[\"Rule<br/><small>50 rules · months</small>\"]\n    L3[\"Enforcement<br/><small>50 validators · the implementation that answers it</small>\"]\n    L4[\"Diagnostic<br/><small>4 reporting commands · one run</small>\"]\n    L0 --> L1 --> L2 --> L3 --> L4\n    L4 -. \"exit 10 · the commit does not land\" .-> L2"
   },
   "example": {
@@ -62,9 +62,9 @@
   "exposure": {
     "by_module": [
       {
-        "capabilities": 37,
+        "capabilities": 38,
         "cli": 14,
-        "http": 31,
+        "http": 32,
         "mcp": 29,
         "module": "mesh"
       },
@@ -76,18 +76,18 @@
         "module": "plan"
       },
       {
+        "capabilities": 10,
+        "cli": 6,
+        "http": 10,
+        "mcp": 9,
+        "module": "executions"
+      },
+      {
         "capabilities": 8,
         "cli": 7,
         "http": 8,
         "mcp": 8,
         "module": "continuity"
-      },
-      {
-        "capabilities": 8,
-        "cli": 6,
-        "http": 8,
-        "mcp": 7,
-        "module": "executions"
       },
       {
         "capabilities": 8,
@@ -116,6 +116,13 @@
         "http": 7,
         "mcp": 7,
         "module": "intents"
+      },
+      {
+        "capabilities": 6,
+        "cli": 2,
+        "http": 4,
+        "mcp": 4,
+        "module": "devtask"
       },
       {
         "capabilities": 6,
@@ -186,13 +193,6 @@
         "http": 4,
         "mcp": 4,
         "module": "commit"
-      },
-      {
-        "capabilities": 4,
-        "cli": 2,
-        "http": 3,
-        "mcp": 3,
-        "module": "devtask"
       },
       {
         "capabilities": 4,
@@ -305,6 +305,13 @@
         "http": 3,
         "mcp": 3,
         "module": "trace"
+      },
+      {
+        "capabilities": 3,
+        "cli": 3,
+        "http": 3,
+        "mcp": 3,
+        "module": "watchdog"
       },
       {
         "capabilities": 2,
@@ -503,14 +510,14 @@
         "module": "web"
       }
     ],
-    "capabilities": 240,
+    "capabilities": 248,
     "combinations": [
       {
-        "count": 120,
+        "count": 123,
         "surfaces": "cli + http + mcp"
       },
       {
-        "count": 98,
+        "count": 101,
         "surfaces": "http + mcp"
       },
       {
@@ -518,32 +525,32 @@
         "surfaces": "cli"
       },
       {
-        "count": 6,
+        "count": 7,
         "surfaces": "http"
       },
       {
         "count": 2,
-        "surfaces": "cli + mcp"
+        "surfaces": ""
       },
       {
-        "count": 1,
-        "surfaces": ""
+        "count": 2,
+        "surfaces": "cli + mcp"
       }
     ],
-    "modules": 63,
+    "modules": 64,
     "surfaces": [
       {
-        "count": 135,
+        "count": 138,
         "id": "cli",
         "label": "Command line"
       },
       {
-        "count": 224,
+        "count": 231,
         "id": "http",
         "label": "HTTP + OpenAPI"
       },
       {
-        "count": 220,
+        "count": 226,
         "id": "mcp",
         "label": "MCP tools and resources"
       }

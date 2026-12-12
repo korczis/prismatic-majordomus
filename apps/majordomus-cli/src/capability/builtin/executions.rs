@@ -65,6 +65,11 @@ pub struct ExecutionLinks {
     pub websocket: String,
     /// The page a person opens.
     pub cockpit: String,
+    /// The node that runs it, for an execution this node follows on another (I4884, ADR
+    /// 0244): this node serves its snapshot, history and live channel read-only, and `cancel`
+    /// is empty, because a stop is asked on the node that runs it. Absent for this node's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<crate::mesh::relay::RelayOrigin>,
 }
 
 impl ExecutionLinks {
@@ -84,6 +89,20 @@ impl ExecutionLinks {
             cancel: route("executions.cancel"),
             websocket: format!("{}?execution={query}", crate::http::events::PATH),
             cockpit: format!("{}/executions/{query}", crate::cockpit::PREFIX),
+            origin: None,
+        }
+    }
+
+    /// The links of an execution this node follows on `origin`: its own reads, and no cancel.
+    pub(crate) fn relayed(
+        ctx: &Context,
+        id: &ExecutionId,
+        origin: crate::mesh::relay::RelayOrigin,
+    ) -> Self {
+        ExecutionLinks {
+            cancel: String::new(),
+            origin: Some(origin),
+            ..ExecutionLinks::of(ctx, id)
         }
     }
 }
@@ -103,6 +122,28 @@ impl ExecutionView {
         let links = ExecutionLinks::of(ctx, &execution.id);
         ExecutionView { execution, links }
     }
+
+    fn relayed(
+        ctx: &Context,
+        execution: Execution,
+        origin: crate::mesh::relay::RelayOrigin,
+    ) -> Self {
+        let links = ExecutionLinks::relayed(ctx, &execution.id, origin);
+        ExecutionView { execution, links }
+    }
+}
+
+/// The executions this node follows on other nodes, newest first, of `capability` when one is
+/// named, each with links that name the node running it (I4884): what `executions.list`
+/// answers beside this node's own, and what the run panel follows.
+pub fn relayed_views(ctx: &Context, capability: Option<&str>) -> Vec<ExecutionView> {
+    ctx.mesh
+        .relays()
+        .mirror()
+        .list(capability)
+        .into_iter()
+        .map(|(execution, origin)| ExecutionView::relayed(ctx, execution, origin))
+        .collect()
 }
 
 fn parse_id(text: &str) -> Result<ExecutionId, CapabilityError> {
@@ -282,6 +323,17 @@ pub struct ExecutionList {
     pub live_channels: usize,
     /// The executions, newest first.
     pub executions: Vec<ExecutionView>,
+    /// What the execution journal said when this server started (I4480): how many
+    /// executions an earlier server accepted were read back, how many of them now read
+    /// `unknown_outcome`, and how many lines could not be read. Absent when this process
+    /// keeps no journal (a command run alone, not a server).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<crate::execution::JournalStatus>,
+    /// The executions this node follows on other nodes (I4884, `executions.follow`), newest
+    /// first, under the same filter, each read-only with links that name the node running it.
+    /// Absent when it follows none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub relayed: Vec<ExecutionView>,
 }
 
 fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, CapabilityError> {
@@ -298,6 +350,12 @@ fn executions_list(ctx: &Context, input: ListInput) -> Result<ExecutionList, Cap
         executions: executions
             .into_iter()
             .map(|e| ExecutionView::of(ctx, e))
+            .collect(),
+        journal: store.journal_status(),
+        relayed: relayed_views(ctx, input.capability.as_deref())
+            .into_iter()
+            .filter(|v| input.state.is_none_or(|s| v.execution.state == s))
+            .take(limit)
             .collect(),
     })
 }
@@ -325,9 +383,13 @@ fn executions_get(ctx: &Context, input: GetInput) -> Result<ExecutionView, Capab
         .store()
         .get(&id)
         .map(|e| ExecutionView::of(ctx, e))
+        .or_else(|| {
+            let (execution, origin) = ctx.mesh.relays().mirror().get(&id)?;
+            Some(ExecutionView::relayed(ctx, execution, origin))
+        })
         .ok_or_else(|| {
             CapabilityError::NotFound(format!(
-                "no execution {id} in this process; executions live as long as the server that ran them"
+                "no execution {id} here; a server keeps what it and the servers of this checkout before it accepted, as long as the bound holds them"
             ))
         })
 }
@@ -370,19 +432,31 @@ pub struct EventHistory {
     pub more: bool,
     /// Whether events before this page had already been dropped by the store's bound.
     pub truncated: bool,
+    /// The events between the cursor and this page that the bound dropped, by sequence
+    /// (I4883): absent when nothing was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropped: Option<crate::execution::DroppedRange>,
 }
 
 fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, CapabilityError> {
     let id = parse_id(&input.id)?;
     let store = ctx.executions.store();
     store.abandon_silent(REPORT_SILENCE);
-    let snapshot = store
-        .get(&id)
-        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
     let limit = input.limit.unwrap_or(MAX_EVENTS).min(MAX_EVENTS);
-    let page = store
-        .events(&id, input.after.unwrap_or(0), limit)
-        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
+    let after = input.after.unwrap_or(0);
+    let mirror = ctx.mesh.relays().mirror();
+    // this node's own, or one it follows on another node (I4884), read the same way
+    let (snapshot, page) = match store.get(&id) {
+        Some(snapshot) => (Some(snapshot), store.events(&id, after, limit)),
+        None => (
+            mirror.get(&id).map(|(e, _)| e),
+            mirror.events(&id, after, limit),
+        ),
+    };
+    let missing = || CapabilityError::NotFound(format!("no execution {id} in this process"));
+    // a snapshot and a page of the same run, or neither: the store evicts only inside a
+    // create, so one without the other is a run forgotten between the two reads
+    let (snapshot, page) = snapshot.zip(page).ok_or_else(missing)?;
     Ok(EventHistory {
         execution_id: id.to_string(),
         state: snapshot.state,
@@ -390,6 +464,7 @@ fn executions_events(ctx: &Context, input: EventsInput) -> Result<EventHistory, 
         last_sequence: page.last_sequence,
         more: page.more,
         truncated: page.truncated,
+        dropped: page.dropped,
     })
 }
 
@@ -429,6 +504,21 @@ fn executions_cancel(ctx: &Context, input: CancelInput) -> Result<CancelReport, 
         Some(peer) => peer.to_string(),
         None => "client".to_string(),
     };
+    // a run this node follows on another is read here and stopped there (I4884, ADR 0244)
+    if ctx.executions.store().get(&id).is_none() {
+        if let Some(origin) = ctx.mesh.relays().mirror().origin_of(&id) {
+            return Err(CapabilityError::Forbidden(format!(
+                "{id} runs on {} ({}) and is relayed here read-only: a cancel is asked on the \
+                 node that runs it, never through a relay (ADR 0244)",
+                origin.runtime,
+                if origin.name.is_empty() {
+                    "unnamed"
+                } else {
+                    &origin.name
+                }
+            )));
+        }
+    }
     let outcome = match ctx.executions.cancel(&id, &by) {
         CancelOutcome::Requested => "requested",
         CancelOutcome::AlreadyRequested => "already_requested",
@@ -450,6 +540,141 @@ fn executions_cancel(ctx: &Context, input: CancelInput) -> Result<CancelReport, 
         cancellable,
         execution: ExecutionView::of(ctx, execution),
     })
+}
+
+// ---------------------------------------------------------------- executions.reconcile
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `executions.reconcile`.
+pub struct ReconcileInput {
+    /// The execution's id: one whose outcome is not known.
+    pub id: String,
+}
+
+impl BenchmarkCases for ReconcileInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        Vec::new()
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// The answer of `executions.reconcile`: what the evidence said, and where it left the
+/// execution.
+pub struct ReconcileReport {
+    /// `succeeded` or `failed` when the evidence decided it, `unknown_outcome` when it did not.
+    pub outcome: String,
+    /// What was found, one line each, as the execution's own diagnostics now say it too.
+    pub found: Vec<String>,
+    /// The execution as it stands after.
+    pub execution: ExecutionView,
+}
+
+/// The evidence an outcome that is not known can be read from, by the capability that ran:
+/// what the run leaves behind, read and never made. A capability with none named here stays
+/// of unknown outcome until a person reads it.
+fn evidence_of(
+    ctx: &Context,
+    execution: &Execution,
+) -> Option<(
+    Vec<crate::execution::ExecutionDiagnostic>,
+    Option<crate::execution::EventPayload>,
+)> {
+    (execution.capability == super::devtask::RUN)
+        .then(|| super::devtask::reconcile_run(ctx, execution))
+}
+
+fn executions_reconcile(
+    ctx: &Context,
+    input: ReconcileInput,
+) -> Result<ReconcileReport, CapabilityError> {
+    let id = parse_id(&input.id)?;
+    let store = ctx.executions.store();
+    let execution = store
+        .get(&id)
+        .ok_or_else(|| CapabilityError::NotFound(format!("no execution {id} in this process")))?;
+    if execution.state != ExecutionState::UnknownOutcome {
+        return Err(CapabilityError::Refused(format!(
+            "not_unknown: {id} is {}; only an outcome that is not known is reconciled",
+            execution.state.as_str()
+        )));
+    }
+    let Some((found, outcome)) = evidence_of(ctx, &execution) else {
+        return Err(CapabilityError::Refused(format!(
+            "no_evidence: {} names no evidence its outcome can be read from; {id} stays of unknown outcome",
+            execution.capability
+        )));
+    };
+    let said = found.iter().map(|d| d.summary.clone()).collect();
+    // the refusal is a value, not an early return: only a race with another client can make
+    // the store refuse here, and [`refused_reconcile`] is tested on its own
+    store
+        .reconcile(&id, found, outcome)
+        .map(|settled| ReconcileReport {
+            outcome: settled.state.as_str().to_string(),
+            found: said,
+            execution: ExecutionView::of(ctx, settled),
+        })
+        .map_err(refused_reconcile(&id))
+}
+
+/// What a reconcile the store refused answers: another client settled the run first, or it
+/// is gone; the refusal names the run and what the store said.
+fn refused_reconcile(
+    id: &ExecutionId,
+) -> impl FnOnce(crate::execution::store::ReconcileError) -> CapabilityError + '_ {
+    move |e| CapabilityError::Refused(format!("{id}: {e}"))
+}
+
+// ---------------------------------------------------------------- executions.follow
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `executions.follow`: which execution, on which linked node.
+pub struct FollowInput {
+    /// The execution's id, as the node that runs it names it.
+    pub execution: String,
+    /// The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as
+    /// `mesh.cooperation` lists it), or its node id when that node has one runtime linked.
+    pub node: String,
+}
+
+impl BenchmarkCases for FollowInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        Vec::new()
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// The answer of `executions.follow`: who runs it, where the follower stands, and this node's
+/// own links to read it by.
+pub struct FollowedExecution {
+    /// The execution, its origin, and the follower.
+    #[serde(flatten)]
+    pub follow: crate::mesh::relay::FollowAnswer,
+    /// This node's links to the execution: its snapshot, history and live channel, read-only,
+    /// naming the node that runs it.
+    pub links: ExecutionLinks,
+}
+
+fn executions_follow(
+    ctx: &Context,
+    input: FollowInput,
+) -> Result<FollowedExecution, CapabilityError> {
+    use crate::mesh::relay::FollowError;
+    let id = parse_id(&input.execution)?;
+    let follow = ctx
+        .mesh
+        .relays()
+        .follow(&ctx.mesh, &input.node, id.clone())
+        .map_err(|e| match e {
+            FollowError::NotFound(why) => CapabilityError::NotFound(why),
+            // a mesh that does not run here and a follow the relay refuses are both refusals,
+            // and each error displays its own reason
+            refused => CapabilityError::Refused(refused.to_string()),
+        })?;
+    let links = ExecutionLinks::relayed(ctx, &id, follow.origin.clone());
+    Ok(FollowedExecution { follow, links })
 }
 
 // ---------------------------------------------------------------- executions.report
@@ -871,6 +1096,32 @@ pub fn module() -> ModuleDescriptor {
                 handler: executions_cancel,
             },
             capability! {
+                id: "executions.reconcile",
+                kind: CapabilityKind::Command,
+                title: "Reconcile an outcome that is not known",
+                description: "The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.",
+                input: ReconcileInput,
+                output: ReconcileReport,
+                stability: Stability::BehaviorallyVerified,
+                exposure: Exposure { mcp: mcp("majordomus_execution_reconcile"), http: post("/api/v1/executions/reconcile"), cli: None },
+                tags: ["executions", "control-plane"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: executions_reconcile,
+            },
+            capability! {
+                id: "executions.follow",
+                kind: CapabilityKind::Command,
+                title: "Follow an execution another node runs",
+                description: "Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only.",
+                input: FollowInput,
+                output: FollowedExecution,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_execution_follow"), http: post("/api/v1/executions/follow"), cli: None },
+                tags: ["executions", "control-plane", "mesh"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: executions_follow,
+            },
+            capability! {
                 id: "executions.report",
                 kind: CapabilityKind::Command,
                 title: "Report an execution another process runs",
@@ -994,6 +1245,18 @@ mod tests {
                 "executions.cancel",
                 Some("majordomus_execution_cancel"),
                 "/api/v1/executions/cancel",
+                CapabilityKind::Command,
+            ),
+            (
+                "executions.reconcile",
+                Some("majordomus_execution_reconcile"),
+                "/api/v1/executions/reconcile",
+                CapabilityKind::Command,
+            ),
+            (
+                "executions.follow",
+                Some("majordomus_execution_follow"),
+                "/api/v1/executions/follow",
                 CapabilityKind::Command,
             ),
             (
@@ -1122,6 +1385,7 @@ mod tests {
                 "stream.ready",
                 "stream.heartbeat",
                 "stream.lagged",
+                "stream.resynced",
                 "stream.resync",
                 "stream.closing"
             ],
@@ -1391,5 +1655,160 @@ mod tests {
             .render();
         assert!(html.contains("the flag is set"), "{html}");
         assert!(!html.contains("majordomus run, process"), "{html}");
+    }
+
+    /// A run of another node, held in this context's mirror as its origin answered it: running,
+    /// or finished when `settle` says so, on an origin named `name`.
+    fn mirrored(ctx: &Context, name: &str, settle: bool) -> ExecutionId {
+        use crate::execution::EventPayload;
+        use crate::mesh::relay::{RelayAnswer, RelayOrigin};
+        let elsewhere = crate::execution::ExecutionStore::new(crate::execution::Limits::default());
+        let id = ExecutionId::fresh();
+        elsewhere.create(
+            id.clone(),
+            "executions.demonstrate",
+            "Demonstrate an execution",
+            serde_json::json!({}),
+            true,
+            Actor::of(ActorKind::Internal),
+            repository_of(ctx),
+        );
+        elsewhere.publish(&id, EventPayload::Started);
+        if settle {
+            elsewhere.publish(
+                &id,
+                EventPayload::Completed {
+                    output: serde_json::json!(1),
+                },
+            );
+        }
+        let origin = RelayOrigin {
+            runtime: "n-r".into(),
+            node: "n".into(),
+            name: name.into(),
+        };
+        let events = elsewhere.events(&id, 0, 10).expect("held").events;
+        ctx.mesh.relays().mirror().apply(
+            &origin,
+            RelayAnswer {
+                execution: id.to_string(),
+                origin: origin.clone(),
+                nonce: String::new(),
+                ts: 0,
+                snapshot: elsewhere.get(&id),
+                events: events.iter().map(|e| (**e).clone()).collect(),
+                last_sequence: 0,
+                more: false,
+                truncated: false,
+                dropped: None,
+                relays: 1,
+            },
+        );
+        id
+    }
+
+    /// The list's state filter holds for the runs this node follows on others as for its own:
+    /// a relayed run is listed under its own state and under no other.
+    #[test]
+    fn a_relayed_run_is_listed_only_under_the_state_it_is_in() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let running = mirrored(&ctx, "a", false);
+        let done = mirrored(&ctx, "a", true);
+        let relayed = |state: Option<ExecutionState>| -> Vec<ExecutionId> {
+            let input = ListInput {
+                state,
+                capability: None,
+                limit: None,
+            };
+            executions_list(&ctx, input)
+                .expect("a list")
+                .relayed
+                .into_iter()
+                .map(|v| v.execution.id)
+                .collect()
+        };
+        assert_eq!(
+            relayed(None),
+            [done.clone(), running.clone()],
+            "newest first"
+        );
+        assert_eq!(relayed(Some(ExecutionState::Succeeded)), [done]);
+        assert_eq!(relayed(Some(ExecutionState::Running)), [running]);
+        assert!(relayed(Some(ExecutionState::Queued)).is_empty());
+    }
+
+    /// A cancel of a run relayed here read-only is refused and sends the caller to the node
+    /// that runs it, by its name, or as unnamed when its card names none.
+    #[test]
+    fn a_cancel_of_a_relayed_run_names_the_node_that_runs_it_even_an_unnamed_one() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        for (name, said) in [("", "n-r (unnamed)"), ("lundra", "n-r (lundra)")] {
+            let id = mirrored(&ctx, name, false);
+            let e = executions_cancel(&ctx, CancelInput { id: id.to_string() }).unwrap_err();
+            assert_eq!(e.code(), "forbidden", "{e}");
+            assert!(e.to_string().contains(said), "{e}");
+            assert!(e.to_string().contains("never through a relay"), "{e}");
+        }
+    }
+
+    /// A reconcile the store refuses, because another settled the run first, is answered as
+    /// a refusal naming the run and what the store said, never applied twice.
+    #[test]
+    fn a_reconcile_the_store_refuses_is_a_refusal_naming_the_run() {
+        let id = ExecutionId::fresh();
+        let said = refused_reconcile(&id)(crate::execution::store::ReconcileError::NotUnknown(
+            crate::execution::ExecutionState::Failed,
+        ));
+        match said {
+            CapabilityError::Refused(why) => {
+                let expected = format!("{id}: its outcome is known: it is failed");
+                assert!(why.starts_with(&expected), "{why}")
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// A follow that names a runtime this node is not linked to is answered not found, with
+    /// how many linked runtimes the name matched, and starts nothing.
+    #[test]
+    fn a_follow_of_a_node_that_is_not_linked_is_not_found() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        crate::mesh::testing::attach(&ctx, crate::mesh::testing::cooperation());
+        let id = ExecutionId::fresh();
+        let e = executions_follow(
+            &ctx,
+            FollowInput {
+                execution: id.to_string(),
+                node: "nobody".into(),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(e.code(), "not_found", "{e}");
+        assert!(e.to_string().contains("'nobody' names 0 linked"), "{e}");
+        assert!(
+            ctx.mesh.relays().mirror().get(&id).is_none(),
+            "nothing followed"
+        );
+    }
+
+    /// A process whose mesh cooperation does not run follows no run of another node: the
+    /// follow is refused and says where a run of another node is followed from.
+    #[test]
+    fn a_follow_where_the_mesh_does_not_cooperate_is_refused() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let e = executions_follow(
+            &ctx,
+            FollowInput {
+                execution: ExecutionId::fresh().to_string(),
+                node: "node-b".into(),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(e.code(), "refused", "{e}");
+        assert!(e.to_string().contains("cooperation does not run"), "{e}");
     }
 }
