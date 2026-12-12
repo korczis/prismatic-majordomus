@@ -772,3 +772,38 @@ rz_json() {
   local err="$T/rz_json.err"
   rz "$@" --format json 2> "$err" || { printf '    rz %s failed:\n' "$*" >&2; cat "$err" >&2; return 1; }
 }
+
+# A `mkdir` that answers as uutils coreutils 0.8.0 does, the `mkdir` of Ubuntu 26.04 and so
+# of GitHub's ubuntu-latest (uutils #13970, I5161, I5162), written into the directory given
+# for a case to put first on PATH. It runs the real `mkdir` underneath and lets every call
+# with an option or more than one path through untouched, so `mkdir -p` is the real one.
+#   mkdir_that_lies DIR    exits 0 whenever the one directory it was given exists afterwards,
+#                          so a lock somebody holds is reported free, every time
+#   mkdir_that_races DIR   refuses a path its stat finds, and otherwise calls mkdir(2) after
+#                          the window a loaded runner opens and answers 0 for a directory
+#                          however the call went: the race two lockers really run
+mkdir_that_lies() {
+  local real; real="$(command -v mkdir)"
+  command mkdir -p "$1"
+  cat > "$1/mkdir" <<LIES
+#!/bin/sh
+[ \$# = 1 ] || exec "$real" "\$@"
+case "\$1" in -*) exec "$real" "\$@" ;; esac
+"$real" "\$1" 2>/dev/null
+[ -d "\$1" ]
+LIES
+  chmod +x "$1/mkdir"
+}
+mkdir_that_races() {
+  local real; real="$(command -v mkdir)"
+  command mkdir -p "$1"
+  cat > "$1/mkdir" <<RACES
+#!/bin/sh
+[ \$# = 1 ] || exec "$real" "\$@"
+case "\$1" in -*) exec "$real" "\$@" ;; esac
+[ -e "\$1" ] && { echo "mkdir: cannot create directory '\$1': File exists" >&2; exit 1; }
+sleep 0.02
+"$real" "\$1" 2>/dev/null || [ -d "\$1" ]
+RACES
+  chmod +x "$1/mkdir"
+}

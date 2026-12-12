@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d8617d55742ab1488eed6975012050e86cd7cd4f30849b19fbce9b09fd37eb4c",
+    "fingerprint": "939f33b8df6cbd8f12a47d6cbf90b23701fb083f4b51abd3fcf131b3a90fd2ee",
     "summary": {
-      "total": 4367,
+      "total": 4369,
       "builtin": 240,
-      "declarative": 4127,
+      "declarative": 4129,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4127
+        "resource": 4129
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4137
+        "implemented": 4139
       },
       "mcp_tools": 220,
-      "mcp_resources": 4185,
+      "mcp_resources": 4187,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102038,7 +102038,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1472,
+        "capabilities": 1473,
         "capability_ids": []
       },
       {
@@ -102675,7 +102675,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 735,
+        "capabilities": 736,
         "capability_ids": []
       },
       {
@@ -102769,7 +102769,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be95248e51828f22df12c847198f41b5f2df5ccbb80375012a429169a7b2dd23",
+    "fingerprint": "348e0bf8efc818dd10fc7317b83351516815bc691efd95649e2c0d5123d167ba",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102809,7 +102809,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1472,
+      "issue": 1473,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -102823,7 +102823,7 @@
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 735,
+      "test": 736,
       "use-case": 50,
       "workspace": 1
     },
@@ -110321,7 +110321,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 51151
+        "bytes": 51524
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -110618,7 +110618,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161397
+        "bytes": 161563
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113806,7 +113806,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 125747
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -113966,7 +113966,7 @@
         "identity": "lib/machine_lock.sh",
         "path": "lib/machine_lock.sh",
         "source_class": "library",
-        "bytes": 13709
+        "bytes": 14012
       },
       {
         "uri": "majordomus://implementation/lib/mermaid.awk",
@@ -130887,6 +130887,17 @@
         "bytes": 5681
       },
       {
+        "uri": "majordomus://issue/I5162",
+        "kind": "issue",
+        "identity": "I5162",
+        "title": "No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+        "description": "Every remaining shell lock that took exclusion from `mkdir`'s exit status holds instead on an owner file created with the shell's noclobber redirection (O_CREAT|O_EXCL): mj_lock_take in lib/common.sh (through the shared mj_dir_lock_take, which scripts/github-sync's apply lock also uses), the installer's prefix lock in share/install/install.sh.in and so in the public site/static/install.sh, and the derive's machine lock in lib/machine_lock.sh. A `mkdir` that exits 0 for a directory that already exists lets no second process in.",
+        "path": ".ai/repo/project/issues/I5162.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4957
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146123,6 +146134,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "kind": "test",
+        "identity": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "path": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "source_class": "case",
+        "bytes": 7944
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -147184,7 +147203,7 @@
         "identity": "test/cases/894_github_sync_applies_only_the_trunk.sh",
         "path": "test/cases/894_github_sync_applies_only_the_trunk.sh",
         "source_class": "case",
-        "bytes": 15003
+        "bytes": 15534
       },
       {
         "uri": "majordomus://test/test/cases/895_a_finished_task_does_not_satisfy_an_intent.sh",
@@ -148448,7 +148467,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1472
+      "objects": 1473
     },
     {
       "name": "knowledge",
@@ -148610,7 +148629,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 735
+      "objects": 736
     },
     {
       "name": "use-case",

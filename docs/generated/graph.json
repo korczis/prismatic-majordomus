@@ -92906,6 +92906,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5162",
+        "kind": "issue",
+        "label": "I5162",
+        "summary": "No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+        "route": "/cockpit/objects/issue/i5162",
+        "source": ".ai/repo/project/issues/I5162.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "lib/common.sh",
+            "lib/machine_lock.sh",
+            "scripts/github-sync",
+            "share/install/install.sh.in",
+            "site/static/install.sh",
+            "test/lib.sh",
+            "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+            "test/cases/894_github_sync_applies_only_the_trunk.sh",
+            ".ai/repo/project/issues/I5162.yaml"
+          ],
+          "serves": [],
+          "slug": "no-lock-trusts-mkdirs-exit-status",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "bash test/run.sh 5205_no_lock_trusts_mkdirs_exit_status 894_github_sync_applies_only_the_trunk",
+            "bash test/run.sh 1018_one_derive_at_a_time_and_no_orphans 220_exactly_once_close 4798_an_interrupted_update_recovers 85_installer",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122475,6 +122513,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "kind": "test",
+        "label": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "route": "/cockpit/objects/test/test-cases-5205-no-lock-trusts-mkdirs-exit-status-sh",
+        "source": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -167851,6 +167896,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5162",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5162",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176216,6 +176271,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181292,8 +181352,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4852,
-      "edges": 10981,
+      "nodes": 4854,
+      "edges": 10984,
       "acyclic": false,
       "truncated": false
     }

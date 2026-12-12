@@ -213,8 +213,11 @@ mj_lock_acquire() {
       && [ "$MJ_Q_FIRST" != "$MJ_LOCK_TICKET" ] && [ ! -d "$MJ_LOCK_DIR" ]; then
       ahead="$(cat "$MJ_Q_FIRST" 2>/dev/null || true)"
       why="the lock is free and ${ahead:-an earlier derive} arrived first (place ${MJ_Q_POS:-?} of $MJ_Q_COUNT in the queue)"
-    elif mkerr="$(mkdir "$MJ_LOCK_DIR" 2>&1)"; then
-      printf '%s\n' "$MJ_LOCK_LINE" > "$MJ_LOCK_DIR/owner"
+    elif mkerr="$(mkdir "$MJ_LOCK_DIR" 2>&1)" \
+      && ( set -C; printf '%s\n' "$MJ_LOCK_LINE" > "$MJ_LOCK_DIR/owner" ) 2>/dev/null; then
+      # The owner file is the exclusion, created O_EXCL by noclobber; `mkdir` answering 0 is
+      # not (I5162): uutils coreutils 0.8.0, the `mkdir` of Ubuntu 26.04, exits 0 when the
+      # directory already exists (uutils #13970). A loser finds the winner's owner below.
       MJ_LOCK_HOLD=own
       mj_lock_leave_queue
       [ "$waited" = 0 ] || mj_lock_say "lock taken after ${waited}s"

@@ -599,12 +599,24 @@ validate_archive() {
 # it, so a lock whose holder is gone is taken over at once rather than waited on, and
 # everything an installation writes beside the installed trees carries its process id and
 # is swept by the next one that holds the lock (I3178).
+#
+# The lock is held by whoever creates its pid file, not by whoever `mkdir` answers 0: the
+# pid is written without clobbering (noclobber opens it O_EXCL, in every POSIX sh), so of
+# every installation that reaches it exactly one names itself. `mkdir`'s exit status cannot
+# decide it alone, because uutils coreutils 0.8.0, the `mkdir` of Ubuntu 26.04, exits 0 when
+# the directory already exists (uutils #13970, fixed after 0.8.0), and every waiter would
+# take a live lock (I5162).
+take_lock() {
+  mkdir "$MJ_LOCK" 2>/dev/null || return 1
+  ( set -C; printf '%s\n' "$$" > "$MJ_LOCK/pid" ) 2>/dev/null
+}
+
 lock_prefix() {
   MJ_LOCK="$MJ_PREFIX/.lock"
   lock_wait=${MAJORDOMUS_LOCK_WAIT:-120}
   is_digits "$lock_wait" || fail "MAJORDOMUS_LOCK_WAIT is not a number of seconds: $lock_wait"
   waited=0
-  while ! mkdir "$MJ_LOCK" 2>/dev/null; do
+  while ! take_lock; do
     if lock_stale "$MJ_LOCK"; then
       break_stale_lock
       continue
@@ -621,7 +633,6 @@ lock_prefix() {
     waited=$((waited + 1))
   done
   MJ_HOLD_LOCK=1
-  printf '%s\n' "$$" > "$MJ_LOCK/pid"
 }
 
 # The process a lock names, or nothing when it names none (an installer older than the pid,

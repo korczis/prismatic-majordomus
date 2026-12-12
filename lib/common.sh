@@ -1622,7 +1622,8 @@ mj_cleanup() {
   # A lock this process is holding goes with it. Releasing here and not only at the end of
   # the critical section is what makes the lock crash-safe for every exit a command has:
   # mj_die, a failed `set -e` command, an interrupt from the test runner's bound.
-  [ -n "${MJ_HELD_LOCK:-}" ] && rmdir "${MJ_HELD_LOCK}" 2>/dev/null
+  # (not by mj_lock_release, whose name lib/machine_lock.sh gives its own lock)
+  mj_held_lock_drop
   return 0
 }
 trap mj_cleanup EXIT
@@ -1646,13 +1647,34 @@ if [ -z "${MJ_TMP_ROOT_DEFER:-}" ] && [ -z "$MJ_TMP_ROOT" ] && [ "${BASH_SUBSHEL
 fi
 
 # ---------------------------------------------------------------- mutual exclusion
-# One named lock, taken by creating a directory, which is the one filesystem operation
-# POSIX guarantees is atomic and which works on every filesystem this tool runs on. The
-# shape is `adr propose`'s, generalised here because a second command needed it: a
+# One named lock: a directory with an `owner` file inside naming the process that holds it.
+# The shape is `adr propose`'s, generalised here because a second command needed it: a
 # check-then-write over a shared store is not exactly-once unless the check and the write
 # are inside the same critical section, and `session close` proved that by publishing two
 # canonical records for one episode when two of a provider's end events arrived together.
 #
+# The owner file, not the directory, is the exclusion. It is created by the shell's
+# noclobber redirection, which opens it O_CREAT|O_EXCL, so of every process that reaches it
+# exactly one creates it; the directory is only where the owner lives. `mkdir`'s exit status
+# is not enough to hold a lock on (I5162, after I5161): Ubuntu 26.04, which is GitHub's
+# ubuntu-latest, ships `mkdir` from uutils coreutils 0.8.0, which answers 0 when mkdir(2)
+# fails on a path that is a directory (uutils issue #13970, fixed upstream after 0.8.0), so
+# `while ! mkdir "$lock"` let every waiter in. The kernel still refuses the loser, and O_EXCL
+# is the answer that reaches the shell unaltered by any `mkdir` binary.
+#
+#   mj_dir_lock_take DIR LINE -> 0 when this process took DIR: `mkdir` answered 0 and this
+#                                process, of every process it answered 0 to, created
+#                                DIR/owner holding LINE. A loser leaves DIR to its owner.
+#   mj_dir_lock_drop DIR      -> removes DIR/owner, then DIR
+mj_dir_lock_take() {
+  mkdir "$1" 2>/dev/null || return 1
+  ( set -C; printf '%s\n' "$2" > "$1/owner" ) 2>/dev/null
+}
+mj_dir_lock_drop() {
+  rm -f "$1/owner" 2>/dev/null
+  rmdir "$1" 2>/dev/null || true
+}
+
 # It never blocks for ever and it never refuses. A lock older than MJ_LOCK_STALE seconds
 # belonged to a process that died holding it, and waiting on a dead process is a worse
 # failure than proceeding without the guarantee — so the wait is bounded, a stale lock is
@@ -1660,17 +1682,17 @@ fi
 # stopped. The guard inside the section stays correct without the lock; it is only narrower.
 #
 #   mj_lock_take PATH   -> 0 took it · 1 proceeded without it (bounded wait expired)
-#   mj_lock_release     -> releases whatever this process holds
+#   mj_lock_release     -> releases the lock this process holds, while its owner names it
 MJ_HELD_LOCK=""
 MJ_LOCK_WAIT="${MJ_LOCK_WAIT:-100}"      # tenths of a second
 MJ_LOCK_STALE="${MJ_LOCK_STALE:-60}"     # seconds before a held lock is called abandoned
 mj_lock_take() {
   local lock="$1" waited=0 age
   mkdir -p "$(dirname "$lock")" 2>/dev/null || true
-  while ! mkdir "$lock" 2>/dev/null; do
+  while ! mj_dir_lock_take "$lock" "$$"; do
     age="$(mj_file_age_secs "$lock")"
     if [ -n "$age" ] && [ "$age" -gt "$MJ_LOCK_STALE" ]; then
-      rmdir "$lock" 2>/dev/null || true
+      mj_dir_lock_drop "$lock"
       continue
     fi
     waited=$((waited + 1))
@@ -1684,8 +1706,12 @@ mj_lock_take() {
   return 0
 }
 mj_lock_release() {
+  mj_held_lock_drop
+}
+mj_held_lock_drop() {
   [ -n "${MJ_HELD_LOCK:-}" ] || return 0
-  rmdir "$MJ_HELD_LOCK" 2>/dev/null || true
+  # a lock broken as stale and taken by another process is that process's now
+  [ "$(cat "$MJ_HELD_LOCK/owner" 2>/dev/null)" != "$$" ] || mj_dir_lock_drop "$MJ_HELD_LOCK"
   MJ_HELD_LOCK=""
   return 0
 }
