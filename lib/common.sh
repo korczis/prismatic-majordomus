@@ -2156,7 +2156,7 @@ mj_mesh_task_bin() {
   fi
   MJ_MESH_BIN=""
   MJ_MESH_BIN_WHY="there is no majordomus executable to ask a server with: ${refusal:-$MJ_HOME has none} (and no installed release answers --version)"
-  MJ_MESH_BIN_FIX="just build in $MJ_HOME, or install a release (curl -fsSL https://majordomus.dev/install.sh | sh), then majordomus check"
+  MJ_MESH_BIN_FIX="just build in $MJ_HOME, or install a release with the installer at https://majordomus.dev/install.sh, then majordomus check"
   return 1
 }
 
