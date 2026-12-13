@@ -22,11 +22,11 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
-use crate::peers::parse_rfc3339;
+use crate::peers::{parse_rfc3339, rfc3339};
 
 use super::{
     MonitorSeverity, MonitorSignal, MonitorSource, MonitorSourceHealth, Reader, SourceRead,
@@ -49,7 +49,24 @@ const TRUNK: &str = "master";
 pub(crate) struct Fetched {
     pub(crate) prs: Value,
     pub(crate) runs: Value,
+    /// Why `runs` is empty without being asked: GitHub's REST quota is spent, so the runs are
+    /// held until it resets while the pull requests, a GraphQL read with a quota of its own,
+    /// are still read. `None` when the runs were read.
+    pub(crate) runs_held: Option<String>,
 }
+
+/// How long the runs are held when the quota's reset cannot be read.
+const HOLD_UNKNOWN: Duration = Duration::from_secs(300);
+
+/// The longest hold: GitHub's REST quota is a window of one hour.
+const HOLD_MAX: Duration = Duration::from_secs(3600);
+
+/// Per repository, until when its workflow runs are not asked of GitHub's REST API, and the
+/// note a page says meanwhile. `gh pr list` is GraphQL and `gh run list` and `gh run view` are
+/// REST: the two quotas are separate, and on 2026-12-13 REST stood at 0 of 5000 while GraphQL
+/// had 4376 left. A fetch that kept asking `gh run list` every [`TTL`] while REST was spent
+/// failed whole, pull requests included, and spent nothing but the wait for the reset.
+static REST_HELD: Mutex<Option<HashMap<PathBuf, (Instant, String)>>> = Mutex::new(None);
 
 type Fetch = Result<Fetched, (MonitorSourceHealth, String)>;
 
@@ -212,6 +229,60 @@ fn fetch_waiting(program: &str, root: &Path, wait: Duration) -> Fetch {
     fetched
 }
 
+/// Whether `gh`'s failure says GitHub's REST quota is spent: the primary hourly limit or a
+/// secondary one.
+///
+/// ```text
+/// rest_quota_spent("gh run failed: HTTP 403: API rate limit exceeded for user ID 1.") == true
+/// rest_quota_spent("gh run failed: You have exceeded a secondary rate limit") == true
+/// rest_quota_spent("gh run failed: HTTP 403: Resource not accessible by integration") == false
+/// ```
+pub(crate) fn rest_quota_spent(message: &str) -> bool {
+    let m = message.to_ascii_lowercase();
+    m.contains("api rate limit exceeded") || m.contains("secondary rate limit")
+}
+
+/// The note of a hold on `key`'s runs while it lasts.
+fn held(key: &Path) -> Option<String> {
+    let mut holds = lock(&REST_HELD);
+    let map = holds.as_mut()?;
+    match map.get(key) {
+        Some((until, note)) if Instant::now() < *until => Some(note.clone()),
+        _ => {
+            map.remove(key);
+            None
+        }
+    }
+}
+
+/// Hold `key`'s runs until GitHub's REST quota resets, as `gh api rate_limit` says (a read the
+/// quota does not count), at most [`HOLD_MAX`], or for [`HOLD_UNKNOWN`] when it cannot say;
+/// returns the note a page says meanwhile.
+fn hold(program: &str, root: &Path, key: &Path, reason: &str) -> String {
+    let now = SystemTime::now();
+    let wait = run(
+        program,
+        root,
+        &["api", "rate_limit", "--jq", ".resources.core.reset"],
+    )
+    .ok()
+    .and_then(|reset| reset.as_u64())
+    .and_then(|reset| {
+        (UNIX_EPOCH + Duration::from_secs(reset))
+            .duration_since(now)
+            .ok()
+    })
+    .map_or(HOLD_UNKNOWN, |wait| wait.min(HOLD_MAX));
+    let note = format!(
+        "workflow runs held until {}: GitHub's REST quota is spent ({reason}); pull requests are still read, over GraphQL, whose quota is separate",
+        rfc3339(now + wait)
+    );
+    lock(&REST_HELD)
+        .get_or_insert_with(HashMap::new)
+        .insert(key.to_path_buf(), (Instant::now() + wait, note.clone()));
+    note
+}
+
 fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
     let prs = run(
         program,
@@ -227,21 +298,33 @@ fn fetch_now(program: &str, root: &Path, key: &Path) -> Fetch {
             "number,title,state,createdAt,mergedAt,closedAt,headRefName,author,url",
         ],
     )?;
-    let runs = run(
-        program,
-        root,
-        &[
-            "run",
-            "list",
-            "--limit",
-            &WINDOW.to_string(),
-            "--json",
-            "databaseId,workflowName,displayTitle,status,conclusion,event,headBranch,updatedAt,url",
-        ],
-    )?;
+    // the runs are REST: while a hold lasts they are not asked, and a spent quota starts one
+    // instead of failing the pull requests already read
+    let (runs, runs_held) = match held(key) {
+        Some(note) => (json!([]), Some(note)),
+        None => match run(
+            program,
+            root,
+            &[
+                "run",
+                "list",
+                "--limit",
+                &WINDOW.to_string(),
+                "--json",
+                "databaseId,workflowName,displayTitle,status,conclusion,event,headBranch,updatedAt,url",
+            ],
+        ) {
+            Ok(runs) => (with_deploy_jobs(program, root, key, runs), None),
+            Err((_, reason)) if rest_quota_spent(&reason) => {
+                (json!([]), Some(hold(program, root, key, &reason)))
+            }
+            Err(failed) => return Err(failed),
+        },
+    };
     Ok(Fetched {
         prs,
-        runs: with_deploy_jobs(program, root, key, runs),
+        runs,
+        runs_held,
     })
 }
 
@@ -357,6 +440,7 @@ pub(crate) fn fold(
     if let Some(after) = after {
         read.high = Some(read.high.map_or(after, |h| h.max(after)));
     }
+    read.note = fetched.runs_held.clone();
     read
 }
 
@@ -527,6 +611,7 @@ mod tests {
 
     fn fetched() -> Fetched {
         Fetched {
+            runs_held: None,
             prs: json!([
                 {"number": 868, "title": "fix: the lab image survives", "state": "MERGED",
                  "createdAt": "2026-10-10T19:00:00Z", "mergedAt": "2026-10-10T20:00:00Z",
@@ -584,6 +669,7 @@ mod tests {
     #[test]
     fn a_cancelled_run_is_news_and_a_deployed_pages_run_needs_help_rather_than_failed() {
         let fetched = Fetched {
+            runs_held: None,
             prs: json!([]),
             runs: json!([
                 {"status": "completed", "conclusion": "cancelled", "workflowName": "ci",
@@ -679,6 +765,200 @@ mod tests {
         program
     }
 
+    /// A program standing in for `gh` whose REST quota is spent: `pr list` (GraphQL) answers,
+    /// `run list` fails as GitHub does at 0 of 5000, and `api rate_limit` prints the contents of
+    /// the file `reset` (a Unix second) or fails when it is absent. Every call's first two
+    /// words are counted in `calls`.
+    fn spent_gh(dir: &Path) -> PathBuf {
+        let program = dir.join("spent-gh");
+        std::fs::write(
+            &program,
+            concat!(
+                "#!/bin/sh\n",
+                "echo \"$1 $2\" >> \"$(dirname \"$0\")/calls\"\n",
+                "case \"$1\" in\n",
+                "  pr) echo '[{\"number\": 5, \"title\": \"t\", \"state\": \"OPEN\", ",
+                "\"createdAt\": \"2026-10-10T20:00:00Z\", \"headRefName\": \"fix/x\", \"author\": {}}]' ;;\n",
+                "  run) echo 'HTTP 403: API rate limit exceeded for user ID 1.' >&2; exit 1 ;;\n",
+                "  api) [ -e \"$(dirname \"$0\")/reset\" ] || { echo 'gh: offline' >&2; exit 1; }\n",
+                "       cat \"$(dirname \"$0\")/reset\" ;;\n",
+                "esac\n"
+            ),
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        program
+    }
+
+    /// The calls of `word` (e.g. "run list") a fake `gh` in `dir` has answered.
+    fn calls_of(dir: &Path, word: &str) -> usize {
+        std::fs::read_to_string(dir.join("calls"))
+            .unwrap_or_default()
+            .lines()
+            .filter(|l| l.starts_with(word))
+            .count()
+    }
+
+    /// Forget `root`'s cached fetch and hold, as a TTL running out and a test ending do.
+    fn forget(root: &Path) {
+        let key = repository_key(root);
+        if let Some(cache) = lock(&CACHE).as_mut() {
+            cache.remove(&key);
+        }
+        if let Some(holds) = lock(&REST_HELD).as_mut() {
+            holds.remove(&key);
+        }
+    }
+
+    fn unix_now() -> u64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+    }
+
+    #[test]
+    fn a_spent_rest_quota_is_told_from_any_other_refusal() {
+        assert!(rest_quota_spent(
+            "gh run failed: HTTP 403: API rate limit exceeded for user ID 373331."
+        ));
+        assert!(rest_quota_spent(
+            "gh run failed: You have exceeded a secondary rate limit."
+        ));
+        assert!(!rest_quota_spent(
+            "gh run failed: HTTP 403: Resource not accessible by integration"
+        ));
+        assert!(!rest_quota_spent("gh run failed: gh: no runs today"));
+    }
+
+    /// REST spent, GraphQL not: the pull requests are still read, the runs are held with a
+    /// note naming when the quota resets, and the page says so rather than failing whole.
+    #[test]
+    #[cfg(unix)]
+    fn a_spent_rest_quota_holds_the_runs_and_keeps_the_pull_requests() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        let reset = unix_now() + 120;
+        std::fs::write(dir.path().join("reset"), reset.to_string()).unwrap();
+        let program = spent_gh(dir.path());
+        forget(&root);
+
+        let fetched =
+            fetch_with(program.to_str().unwrap(), &root).expect("REST spent is no failure");
+        assert_eq!(fetched.prs[0]["number"], 5, "the GraphQL read survives");
+        assert_eq!(fetched.runs, json!([]));
+        let note = fetched.runs_held.clone().expect("the runs are held");
+        assert!(note.contains("REST quota is spent"), "{note}");
+        assert!(note.contains("over GraphQL"), "{note}");
+        let until = rfc3339(UNIX_EPOCH + Duration::from_secs(reset));
+        assert!(
+            note.contains(&until),
+            "the hold ends when the quota resets: {note}"
+        );
+
+        let reader = Reader::default();
+        let read = fold(&fetched, None, 0, &reader);
+        assert_eq!(
+            read.note.as_deref(),
+            Some(note.as_str()),
+            "the page says it"
+        );
+        assert_eq!(read.signals.len(), 1, "the pull request is still news");
+        forget(&root);
+    }
+
+    /// The measurement this change answers to: ten readers' fetches, each after the cache's
+    /// TTL ran out, while REST stays spent. Before, each fetch asked `gh run list` again and
+    /// failed whole (ten REST calls, ten pages without their pull requests); now the first
+    /// fetch asks once, holds, and the other nine ask REST nothing.
+    #[test]
+    #[cfg(unix)]
+    fn a_spent_quota_costs_one_rest_call_per_hold_not_one_per_ttl() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(dir.path().join("reset"), (unix_now() + 600).to_string()).unwrap();
+        let program = spent_gh(dir.path());
+        let program = program.to_str().unwrap();
+        forget(&root);
+
+        for _ in 0..10 {
+            let fetched = fetch_with(program, &root).expect("every page is answered");
+            assert_eq!(fetched.prs[0]["number"], 5);
+            assert!(fetched.runs_held.is_some());
+            // the TTL runs out: drop the cached fetch, keep the hold
+            if let Some(cache) = lock(&CACHE).as_mut() {
+                cache.remove(&repository_key(&root));
+            }
+        }
+        assert_eq!(
+            calls_of(dir.path(), "pr list"),
+            10,
+            "pull requests every time"
+        );
+        assert_eq!(
+            calls_of(dir.path(), "run list"),
+            1,
+            "REST once per hold, not once per TTL"
+        );
+        assert_eq!(
+            calls_of(dir.path(), "api rate_limit"),
+            1,
+            "the reset asked once, at no cost"
+        );
+        forget(&root);
+    }
+
+    /// A reset that cannot be read holds for [`HOLD_UNKNOWN`], and one further away than the
+    /// quota's hour holds for [`HOLD_MAX`] at most.
+    #[test]
+    #[cfg(unix)]
+    fn a_hold_is_bounded_whatever_the_reset_says() {
+        let _cache = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        let program = spent_gh(dir.path());
+        let program = program.to_str().unwrap();
+        let held_for = |root: &Path| {
+            lock(&REST_HELD)
+                .as_ref()
+                .and_then(|h| h.get(&repository_key(root)))
+                .map(|(until, _)| until.saturating_duration_since(Instant::now()))
+                .expect("a hold")
+        };
+
+        forget(&root);
+        fetch_with(program, &root).expect("answered");
+        let unknown = held_for(&root);
+        assert!(
+            unknown <= HOLD_UNKNOWN && unknown > HOLD_UNKNOWN - Duration::from_secs(10),
+            "{unknown:?}"
+        );
+
+        forget(&root);
+        std::fs::write(dir.path().join("reset"), (unix_now() + 7200).to_string()).unwrap();
+        fetch_with(program, &root).expect("answered");
+        let capped = held_for(&root);
+        assert!(
+            capped <= HOLD_MAX && capped > HOLD_MAX - Duration::from_secs(10),
+            "{capped:?}"
+        );
+
+        forget(&root);
+        std::fs::write(dir.path().join("reset"), (unix_now() - 5).to_string()).unwrap();
+        fetch_with(program, &root).expect("answered");
+        assert!(
+            held_for(&root) <= HOLD_UNKNOWN,
+            "a reset already past holds as an unknown one"
+        );
+        forget(&root);
+    }
+
     #[test]
     #[cfg(unix)]
     fn a_fetch_asks_twice_and_is_shared_per_root_until_it_is_stale() {
@@ -731,6 +1011,7 @@ mod tests {
         seed(
             dir.path(),
             Fetched {
+                runs_held: None,
                 prs: json!([{"number": 9}]),
                 runs: json!([]),
             },
@@ -834,6 +1115,7 @@ mod tests {
         seed(
             dir.path(),
             Fetched {
+                runs_held: None,
                 prs: json!([{"number": 9}]),
                 runs: json!([]),
             },
@@ -1049,6 +1331,7 @@ mod tests {
     #[test]
     fn a_moment_without_its_time_is_no_moment_and_a_release_is_named_so() {
         let fetched = Fetched {
+            runs_held: None,
             prs: json!([
                 {"number": 1, "title": "no dates", "state": "OPEN", "headRefName": "a"},
                 {"number": 2, "title": "closed, no date", "state": "CLOSED",

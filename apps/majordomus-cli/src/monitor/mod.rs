@@ -353,6 +353,10 @@ pub(crate) struct SourceRead<P> {
     pub(crate) high: Option<P>,
     /// How many records were read and folded away.
     pub(crate) suppressed: u64,
+    /// What of the source was not read although the rest was, said on the source's state as
+    /// its `reason` while the state stays `ok`: GitHub's workflow runs held back while the REST
+    /// quota is spent, with its pull requests still read over GraphQL.
+    pub(crate) note: Option<String>,
 }
 
 impl<P> Default for SourceRead<P> {
@@ -361,6 +365,7 @@ impl<P> Default for SourceRead<P> {
             signals: Vec::new(),
             high: None,
             suppressed: 0,
+            note: None,
         }
     }
 }
@@ -527,7 +532,7 @@ fn lane<P>(
             states.push(MonitorSourceState {
                 source,
                 state: MonitorSourceHealth::Ok,
-                reason: None,
+                reason: read.note,
                 signals: 0,
                 suppressed: read.suppressed,
             });
@@ -661,6 +666,7 @@ mod tests {
         };
         Reads {
             mesh: Ok(SourceRead {
+                note: None,
                 high: mesh.last().map(|(l, _)| pos(*l)),
                 signals: mesh
                     .into_iter()
@@ -669,6 +675,7 @@ mod tests {
                 suppressed: 3,
             }),
             executor: Ok(SourceRead {
+                note: None,
                 high: executor.last().map(|(n, _)| *n),
                 signals: executor
                     .into_iter()
@@ -677,6 +684,7 @@ mod tests {
                 suppressed: 1,
             }),
             github: Ok(SourceRead {
+                note: None,
                 high: github.last().map(|(g, _)| *g),
                 signals: github
                     .into_iter()

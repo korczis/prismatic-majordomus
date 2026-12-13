@@ -308,6 +308,7 @@ mod tests {
         github::seed(
             Path::new(&ctx.index.repository.root),
             Fetched {
+                runs_held: None,
                 prs: json!([{"number": 5, "title": "1b's fix", "state": "OPEN",
                              "createdAt": "2026-10-10T20:05:00Z", "headRefName": "fix/x",
                              "author": {"login": "korczis"}}]),
