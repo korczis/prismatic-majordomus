@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 8/17 | 9 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
+| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 9/17 | 8 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
 
 ## Issues
 
@@ -23,7 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2415](https://majordomus.dev/plan/i2415/) | DONE | 0 | — | A mesh review request carries a body, can be withdrawn, and expires |
 | [I3770](https://majordomus.dev/plan/i3770/) | READY | 0 | — | A server that lost its checkout lease answers every mesh read by naming the server that holds it, never with an empty mesh |
 | [I3835](https://majordomus.dev/plan/i3835/) | READY | 0 | — | A node the mesh lists as trusted and present but cannot link is said so, with why, on every surface that names it |
-| [I3837](https://majordomus.dev/plan/i3837/) | READY | 1 | I2410 | A case that enables the mesh declares its tailnet provider off, so it stays hermetic on a machine that runs Tailscale |
+| [I3837](https://majordomus.dev/plan/i3837/) | DONE | 1 | I2410 | A case that enables the mesh declares its tailnet provider off, so it stays hermetic on a machine that runs Tailscale |
 | [I4327](https://majordomus.dev/plan/i4327/) | READY | 0 | — | A session can declare that it takes reviews, an open review request lists who may answer it, and a repository with no eligible reviewer is a finding |
 | [I4571](https://majordomus.dev/plan/i4571/) | DONE | 0 | — | A server whose own key was not trusted opens its mesh when the trunk's trust.allow gains the key, without a restart |
 | [I4572](https://majordomus.dev/plan/i4572/) | DONE | 0 | — | mesh doctor fails a runtime that is closed while the declaration trusts this machine's key, and names the stale server as the cause |
@@ -95,19 +95,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3835` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3835` | shares apps/majordomus-cli/src/mesh with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I3835` | shares apps/majordomus-cli/src/mesh with I5142; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I3932; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I3940; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I3992; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4001; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4004; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4332; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4342; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4353; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4523; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4703; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4787; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4790; they may not run concurrently |
-| WARN | `scope_conflict` | `I3837` | shares test/cases with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/capability/builtin with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/capability/builtin with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I4327` | shares apps/majordomus-cli/src/mesh/journal.rs with I4343; they may not run concurrently |

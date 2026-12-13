@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `5004c386796b`.
+Generated from canonical inputs `767bd55d7fcf`.
 
 ## Milestones
 
@@ -122,7 +122,7 @@ Generated from canonical inputs `5004c386796b`.
 | [the-mesh-is-measured-against-one-agent](https://majordomus.dev/plan/the-mesh-is-measured-against-one-agent/) | BLOCKED | 0/5 | 0 | 5 | 0 | 0 | 0 | The runner runs a coordinated-workers arm; batch tasks compose existing corpus tasks; a registered suite compares it with a single agent; the verdict on wall time is allowed only under a non-inferiority guard on accepted share, and is published on the T4 row. | [`plan-status/the-mesh-is-measured-against-one-agent.md`](plan-status/the-mesh-is-measured-against-one-agent.md) |
 | [the-mesh-is-operated-from-any-device](https://majordomus.dev/plan/the-mesh-is-operated-from-any-device/) | PLANNED | 0/2 | 1 | 1 | 0 | 0 | 0 | From a phone, a desktop or a Claude Code session the owner sees which nodes, sessions and tasks are live, what is blocked and why, and performs an authorised action whose result and evidence come back live; the page is a client of the persistent runtime, so closing it or ending a session loses nothing and changes nothing. | [`plan-status/the-mesh-is-operated-from-any-device.md`](plan-status/the-mesh-is-operated-from-any-device.md) |
 | [the-mesh-is-operated-from-one-page](https://majordomus.dev/plan/the-mesh-is-operated-from-one-page/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | /ui reads any linked runtime and says which runtime every reading came from, and one mutating operation is authorised, audited and streamed back. | [`plan-status/the-mesh-is-operated-from-one-page.md`](plan-status/the-mesh-is-operated-from-one-page.md) |
-| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 8/17 | 9 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. | [`plan-status/the-mesh-works-out-of-the-box.md`](plan-status/the-mesh-works-out-of-the-box.md) |
+| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 9/17 | 8 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. | [`plan-status/the-mesh-works-out-of-the-box.md`](plan-status/the-mesh-works-out-of-the-box.md) |
 | [the-plan-says-what-a-fix-unblocks](https://majordomus.dev/plan/the-plan-says-what-a-fix-unblocks/) | PLANNED | 0/5 | 3 | 2 | 0 | 0 | 0 | One counterfactual evaluator (plan.impact), a published impact page, set preview and blocked classes, all from plan.rs's readiness rules. | [`plan-status/the-plan-says-what-a-fix-unblocks.md`](plan-status/the-plan-says-what-a-fix-unblocks.md) |
 | [the-product-shows-what-it-caught](https://majordomus.dev/plan/the-product-shows-what-it-caught/) | BLOCKED | 0/4 | 0 | 4 | 0 | 0 | 0 | One read over the ledger answers what finish caught and what it cost, a refusal nobody answered is separated from a caught one, /ui shows it, and the benchmark gains an acceptance metric beside its token metric. | [`plan-status/the-product-shows-what-it-caught.md`](plan-status/the-product-shows-what-it-caught.md) |
 | [the-proof-scorecard-is-published](https://majordomus.dev/plan/the-proof-scorecard-is-published/) | PLANNED | 0/6 | 1 | 5 | 0 | 0 | 0 | economics.proof computes six rows from committed records and is served by CLI, HTTP, MCP, /ui/evidence and the site economics page; a guaranteed claim and a homepage value word stand only while the settling test reads passed. | [`plan-status/the-proof-scorecard-is-published.md`](plan-status/the-proof-scorecard-is-published.md) |
@@ -371,7 +371,6 @@ Generated from canonical inputs `5004c386796b`.
 - `I3827` (an-authorised-node-connects-from-anywhere, wave 3) — The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere
 - `I3835` (the-mesh-works-out-of-the-box, wave 0) — A node the mesh lists as trusted and present but cannot link is said so, with why, on every surface that names it
 - `I3836` (development-runtime, wave 0) — An offload derive observes the bundle's base commit, not its throwaway snapshot, so what it derives passes CI's check
-- `I3837` (the-mesh-works-out-of-the-box, wave 1) — A case that enables the mesh declares its tailnet provider off, so it stays hermetic on a machine that runs Tailscale
 - `I3841` (a-change-is-judged-in-minutes, wave 0) — The plan's graph is drawn by milestone, so /plan/dag/ answers the site probe within its budget however large the backlog grows
 - `I3861` (a-claim-stands-only-on-its-evidence, wave 0) — The economics methodology names an interval the calculator does not compute, and ADR 0082 reads a finding it has no run for
 - `I3910` (landing-survives-any-session, wave 0) — The integration executor fast-forwards master to every green head, a combined top included, and nothing else lands
@@ -608,20 +607,20 @@ Generated from canonical inputs `5004c386796b`.
 
 ## Findings
 
-13291 finding(s), each on the page of the milestone its subject is or belongs to:
+13261 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 40 |
 | [`M003`](plan-status/M003.md) | 11 |
-| [`M004`](plan-status/M004.md) | 382 |
+| [`M004`](plan-status/M004.md) | 381 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 324 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 151 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 282 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 281 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 44 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
-| [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
+| [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 2 |
 | [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 20 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
@@ -633,25 +632,25 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 93 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 231 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
-| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
+| [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 34 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 841 |
-| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 840 |
+| [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 9 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 210 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
-| [`automation`](plan-status/automation.md) | 125 |
+| [`automation`](plan-status/automation.md) | 124 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 526 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 525 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 24 |
-| [`development-runtime`](plan-status/development-runtime.md) | 964 |
+| [`development-runtime`](plan-status/development-runtime.md) | 963 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 61 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 69 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
-| [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
+| [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 7 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 5 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
@@ -676,20 +675,20 @@ Generated from canonical inputs `5004c386796b`.
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 2 |
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 37 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
-| [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 57 |
+| [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 56 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 73 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 290 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 520 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 287 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 519 |
 | [`test-evidence`](plan-status/test-evidence.md) | 31 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-host-knows-its-runtimes`](plan-status/the-host-knows-its-runtimes.md) | 1 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 6 |
-| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 194 |
+| [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 181 |
 | [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 43 |
 | [`the-proof-scorecard-is-published`](plan-status/the-proof-scorecard-is-published.md) | 3 |
 | [`the-proof-tests-are-registered-before-they-run`](plan-status/the-proof-tests-are-registered-before-they-run.md) | 11 |
 | [`the-server-runs-on-an-async-stack`](plan-status/the-server-runs-on-an-async-stack.md) | 2 |
-| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 10 |
+| [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 9 |
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 25 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 20 |

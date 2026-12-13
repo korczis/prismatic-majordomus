@@ -276,7 +276,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3122` | shares apps/majordomus-cli/src/evidence/coverage.rs with I3124; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares scripts/generate-site-data with I3176; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares test/cases/10_site_data.sh with I3825; they may not run concurrently |
-| WARN | `scope_conflict` | `I3122` | shares scripts/ci/evidence-collect with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares scripts/rust-coverage with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares apps/majordomus-cli/src/ui/evidence.rs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I3163; they may not run concurrently |
