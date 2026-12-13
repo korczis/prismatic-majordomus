@@ -27,6 +27,9 @@ provenance:
     - file:SECURITY.md
     - file:docs/MCP.md
     - file:.ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md
+    - file:.ai/repo/mesh/majordomus.yaml
+    - file:deploy/gigalixir/Procfile
+    - file:.github/workflows/provider.yml
 ---
 
 # Incident 2026-12-12: the hosted hub was exposed and its key revoked
@@ -69,3 +72,30 @@ published until that matrix holds on the actually-deployed artifact. The lesson 
 `visibility: public` and a running replica are presentation and operational facts, not an
 authorisation decision; the surface is safe only when an unauthenticated request provably
 reaches nothing at the origin.
+
+## What the provider reported and what was observed
+
+- On 2026-12-12 at 12:19Z Gigalixir support notified the owner that unauthenticated requests
+  from the public internet were reaching `/mcp`, `/api/v1/*`, `/ui` and `/cockpit` of the app
+  `prismatic-majordomus` and getting data back, some of them from sources the provider considers
+  potentially malicious and some from search-engine crawlers. The notice recommended rotating
+  sensitive values if the read surface could reveal runtime configuration.
+- `gigalixir ps` at 12:56Z: `replicas_desired: 0`, `replicas_running: 0`, no pods.
+- The newest release was version 52, commit `dfd92cec326`, deployed 2026-12-11T09:50Z by
+  `.github/workflows/provider.yml`. That workflow pushes a new slug after every green master and
+  never scales, so the app stays at zero until somebody scales it.
+- The app held one configuration value, `MAJORDOMUS_MESH_NODE_SEED`: the seed of the hub's
+  Ed25519 mesh key `99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e`. The key
+  is treated as compromised: it left `trust.allow`, the hosted URL left `rendezvous.endpoints`,
+  and `test/cases/491_the_mesh_is_on_here.sh` refuses either coming back.
+- The Procfile started `majordomus serve --host 0.0.0.0` with no authentication. The repository
+  is public, so the tree the hub served is not secret; the seed, the mesh journal the hub folded
+  (sessions, claims, reviews, published handover bodies) and the effect of any writing command a
+  stranger could invoke are.
+
+## What must hold before a hosted hub returns
+
+1. Nobody scales the app up or sets a seed on it until I5155 is on master, deployed and verified
+   from another host, and the acceptance matrix above holds on the deployed artifact.
+2. A new seed is minted and its key is listed in `trust.allow` in one change. The old key never
+   returns.
