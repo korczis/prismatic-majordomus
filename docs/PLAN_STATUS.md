@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `5004c386796b`.
+Generated from canonical inputs `5324fcdbbcee`.
 
 ## Milestones
 
@@ -78,7 +78,7 @@ Generated from canonical inputs `5004c386796b`.
 | [external-workspaces](https://majordomus.dev/plan/external-workspaces/) | ACTIVE | 2/12 | 1 | 9 | 0 | 0 | 0 | A workspace is a declared object of the layer — vendor, identity, what the operator authorised, which browser profile reaches it, which capabilities it is expected to have — and rides the existing kind pipeline onto every surface with no code that special-cases it. Its content is synced by the Node tooling layer that already drives the system browser, lands under `.ai/local/workspaces/`, carries provenance and a support level on every record, and is read back through exactly one capability shaped like `continuity`: served, never published. A sync is incremental from a durable checkpoint, idempotent on replay, fails closed when an observed contract breaks, and never writes a credential anywhere. | [`plan-status/external-workspaces.md`](plan-status/external-workspaces.md) |
 | [fabric-is-decided-and-the-legacy-is-measured](https://majordomus.dev/plan/fabric-is-decided-and-the-legacy-is-measured/) | ACTIVE | 1/2 | 0 | 0 | 0 | 1 | 0 | ADR 0199, amended into Fabric's decision, is accepted by the owner and narrows ADR 0001, 0003 and 0044 only for the opt-in host mode (G0); a reproducible script measures the legacy per-checkout runtime at L1, L2 and L3 in disposable fixtures and its first baseline is attached as evidence (G1). No host-agent code lands before G0, and no efficiency claim is made before G1. | [`plan-status/fabric-is-decided-and-the-legacy-is-measured.md`](plan-status/fabric-is-decided-and-the-legacy-is-measured.md) |
 | [fabric-local-pilot](https://majordomus.dev/plan/fabric-local-pilot/) | BLOCKED | 0/5 | 0 | 5 | 0 | 0 | 0 | A developer with 2 unrelated repositories, 10 worktrees and 20 MCP sessions opts in to one user-scoped host agent, enters each directory with no build or network call, attaches with the existing MCP configuration, runs only the capabilities authorised for that context, sees each identity, and stops or uninstalls the agent while the standalone fallback stays correct. No remote mutation and no automatic update. The process, RSS and listener differences are measured against the G1 baseline. | [`plan-status/fabric-local-pilot.md`](plan-status/fabric-local-pilot.md) |
-| [failure-is-visible](https://majordomus.dev/plan/failure-is-visible/) | ACTIVE | 5/8 | 3 | 0 | 0 | 0 | 0 | A client can tell running from ready from mesh-healthy from degraded on one endpoint; no client can hold a worker past a declared deadline; each failure class in a published table names its test or its stated limitation. | [`plan-status/failure-is-visible.md`](plan-status/failure-is-visible.md) |
+| [failure-is-visible](https://majordomus.dev/plan/failure-is-visible/) | ACTIVE | 6/8 | 2 | 0 | 0 | 0 | 0 | A client can tell running from ready from mesh-healthy from degraded on one endpoint; no client can hold a worker past a declared deadline; each failure class in a published table names its test or its stated limitation. | [`plan-status/failure-is-visible.md`](plan-status/failure-is-visible.md) |
 | [finished-work-reaches-a-verified-release](https://majordomus.dev/plan/finished-work-reaches-a-verified-release/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | Work does not end when it is written or merged. A finished change flows to master, to a release whose version the public contract decided, and to every surface that publishes it, at the pace work is finished; the flow is measured, its backlog is loud before it is large, a red trunk holds it, and nothing calls a change delivered before its publication is observed. | [`plan-status/finished-work-reaches-a-verified-release.md`](plan-status/finished-work-reaches-a-verified-release.md) |
 | [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 11 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. | [`plan-status/fly-deployment.md`](plan-status/fly-deployment.md) |
 | [foundation](https://majordomus.dev/plan/foundation/) | DONE | 0/0 | 0 | 0 | 0 | 0 | 0 | A repository carries one policy, a small set of profiles, durable task state, and a set of commands that refuse work which does not meet a declared contract — with every rule dispatched from a registry that proves it reaches the command claiming to run it. | [`plan-status/foundation.md`](plan-status/foundation.md) |
@@ -312,7 +312,6 @@ Generated from canonical inputs `5004c386796b`.
 - `I3307` (a-provider-carries-the-contract-natively, wave 0) — The default MCP tools/list stays within a declared byte budget, and a full schema is fetched per tool
 - `I3308` (a-provider-carries-the-contract-natively, wave 0) — Zed validates and completes .ai files against the repository's own schemas
 - `I3309` (a-test-fails-when-the-code-is-wrong, wave 0) — A fix finishes completed only with a named regression case that fails on the task's base and passes on its head
-- `I3310` (failure-is-visible, wave 0) — majordomus start refuses a task, owner or reason that the task record cannot hold, and writes nothing
 - `I3312` (development-runtime, wave 0) — An ADR may name the paths it governs, and the compiled context for those paths includes it
 - `I3314` (capability-graph, wave 0) — An object's read names the commit that last changed its file, and its page lists the commits that changed it
 - `I3315` (fly-deployment, wave 0) — The image smoke completes an MCP initialize on /mcp and a WebSocket upgrade on /events, not only a ready probe
@@ -608,7 +607,7 @@ Generated from canonical inputs `5004c386796b`.
 
 ## Findings
 
-13291 finding(s), each on the page of the milestone its subject is or belongs to:
+13235 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -617,7 +616,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`M004`](plan-status/M004.md) | 382 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 324 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 151 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 282 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 281 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 44 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
@@ -635,7 +634,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 841 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 839 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 210 |
@@ -654,9 +653,9 @@ Generated from canonical inputs `5004c386796b`.
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 5 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
-| [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
+| [`failure-is-visible`](plan-status/failure-is-visible.md) | 41 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4664 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4648 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |

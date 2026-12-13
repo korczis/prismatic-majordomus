@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "e1b4011dba09d02eb0cf348f958164df3e7107eb716327feecc7685b5ffe2ff5",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "cdf46b45e23b621b38d60d98ad89ed167ae33bf17666f712ec8f16744d65bf31",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110477,7 +110477,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152314
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161658
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114142,7 +114142,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 125571
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -114454,7 +114454,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 16572
+        "bytes": 17403
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -123553,7 +123553,7 @@
         "path": ".ai/repo/project/issues/I3310.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2266
+        "bytes": 4577
       },
       {
         "uri": "majordomus://issue/I3311",
@@ -135856,7 +135856,7 @@
         "path": ".ai/repo/project/milestones/failure-is-visible.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 5821
+        "bytes": 6503
       },
       {
         "uri": "majordomus://milestone/finished-work-reaches-a-verified-release",
@@ -145856,6 +145856,14 @@
         "bytes": 5122
       },
       {
+        "uri": "majordomus://test/test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "kind": "test",
+        "identity": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "source_class": "case",
+        "bytes": 3261
+      },
+      {
         "uri": "majordomus://test/test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "kind": "test",
         "identity": "test/cases/4235_an_evidence_token_is_matched_whole.sh",
@@ -146181,7 +146189,7 @@
         "identity": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
         "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
         "source_class": "case",
-        "bytes": 2994
+        "bytes": 3059
       },
       {
         "uri": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",
