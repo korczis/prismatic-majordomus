@@ -33,7 +33,7 @@
     {%- endfor %}
   </ul>
   {%- if section.content %}
-  <div class="format mt-10 max-w-3xl break-words dark:format-invert lg:format-lg">{{ section.content | safe }}</div>
+  <div class="format mt-10 max-w-3xl break-words dark:format-invert lg:format-lg [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline">{{ section.content | safe }}</div>
   {%- endif %}
 </div>
 {% endblock content %}
