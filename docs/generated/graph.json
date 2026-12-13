@@ -29765,7 +29765,6 @@
             "Each rule reuses an existing rule where one already covers the constraint rather than adding a near-duplicate"
           ],
           "created_at": "2026-09-06",
-          "current_state": "Project rules exist for benchmarkable commands, derived files, hot paths, scope declaration, shared-server resilience and more, each with a check. None concerns deployment.",
           "depends_on": [],
           "desired_state": "Each deployment rule exists as a rule object with a check that executes, and a violation is refused rather than reported in a document nobody reads.",
           "evidence_required": [
@@ -29784,10 +29783,15 @@
           "profile": "deep-work",
           "risk": "Seven new rules is a lot of doctrine for one subsystem. Any constraint an existing rule already covers should be referenced rather than restated.",
           "scope": [
-            ".ai/repo/rules/project"
+            ".ai/repo/rules/project",
+            ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+            "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+            ".ai/repo/project/issues/I0925.yaml"
           ],
           "slug": "deployment-doctrine",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-13T01:53:18Z",
+          "started_event": "sha256:a6379626d03f6c7217df751650ea9d5eaa43889de76bdaf10b3812491d0c8522",
+          "updated_at": "2026-12-13T02:18:13Z",
           "validation": [
             "bin/majordomus doctor",
             "bash test/run.sh"
@@ -109592,6 +109596,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-deployment-is-checked@1",
+        "kind": "rule",
+        "label": "project.a-deployment-is-checked@1",
+        "summary": "A deployment is checked before it runs",
+        "route": "/cockpit/objects/rule/project-a-deployment-is-checked-1",
+        "source": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.derived-files-regenerated@1",
+            "project.generated-artifacts-are-typed@1"
+          ],
+          "tags": [
+            "deployment",
+            "security",
+            "generated"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "rule",
         "label": "project.a-derive-offload-waits-its-turn@1",
@@ -122908,6 +122933,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "kind": "test",
+        "label": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "route": "/cockpit/objects/test/test-cases-5293-a-deployment-is-checked-before-it-runs-sh",
+        "source": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -171654,6 +171686,21 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.derived-files-regenerated@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.generated-artifacts-are-typed@1",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "target": "kind:rule",
         "kind": "is_a"
@@ -176834,6 +176881,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181915,8 +181967,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4875,
-      "edges": 11019,
+      "nodes": 4877,
+      "edges": 11023,
       "acyclic": false,
       "truncated": false
     }

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 11 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
+| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 10 | 11 | 1 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. |
 
 ## Issues
 
@@ -39,7 +39,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I0922](https://majordomus.dev/plan/i0922/) | CANCELLED | 6 | I0930 | The memory hypothesis is tested, not asserted |
 | [I0923](https://majordomus.dev/plan/i0923/) | BLOCKED | 6 | I0930 | Cold start and endpoint cost are benchmark targets like everything else |
 | [I0924](https://majordomus.dev/plan/i0924/) | CANCELLED | 1 | I0901 | The decision is recorded where architecture decisions are recorded |
-| [I0925](https://majordomus.dev/plan/i0925/) | READY | 0 | — | Every deployment rule is a check that runs |
+| [I0925](https://majordomus.dev/plan/i0925/) | ACTIVE | 0 | — | Every deployment rule is a check that runs |
 | [I0926](https://majordomus.dev/plan/i0926/) | READY | 3 | I0903 | The deployment documentation is generated and reachable |
 | [I0927](https://majordomus.dev/plan/i0927/) | READY | 3 | I0903 | The cockpit shows the deployment from the same data |
 | [I0928](https://majordomus.dev/plan/i0928/) | BLOCKED | 6 | I0919, I0921, I0930 | A pull request cannot merge a deployment that would not work |
@@ -59,10 +59,41 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I1980; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I1990; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I1997; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I1999; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2059; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2115; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2148; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2350; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2714; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I2826; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2901; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2902; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2903; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2904; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2908; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2909; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2910; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2911; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2912; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2913; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2914; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2918; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I2919; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I3003; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I3004; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3087; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3089; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3110; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3118; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I3246; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I3318; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares .ai/repo/project/issues/I0925.yaml with I3373; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I0925` | shares test/cases/5293_a_deployment_is_checked_before_it_runs.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3767; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3910; they may not run concurrently |
 | WARN | `scope_conflict` | `I0925` | shares .ai/repo/rules/project with I3974; they may not run concurrently |

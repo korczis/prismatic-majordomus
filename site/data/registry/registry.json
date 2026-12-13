@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6be14638d0c639e6a7838b94634edbb2182713fd455e13a4faccc0e3340b70bf",
+    "fingerprint": "5c55cbff56a4864ae9cb78530f5d0f52fa4c49a9d85943498cd4eb113d11c815",
     "summary": {
-      "total": 4390,
+      "total": 4392,
       "builtin": 241,
-      "declarative": 4149,
+      "declarative": 4151,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4149
+        "resource": 4151
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4159
+        "implemented": 4161
       },
       "mcp_tools": 220,
-      "mcp_resources": 4207,
+      "mcp_resources": 4209,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102735,7 +102735,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8b1a9b86ff896fe2a4211eb0eb7d38155dd8fb412094bb71b49c1d9e6161b052",
+    "fingerprint": "ede43fafaecd8b723f86ab2abef908a9e22dcda9855c94a0e57d8cf07376b270",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103040,12 +103040,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160978
+        "bytes": 160896
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -116293,7 +116293,7 @@
         "path": ".ai/repo/project/issues/I0925.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2352
+        "bytes": 5075
       },
       {
         "uri": "majordomus://issue/I0926",
@@ -138719,6 +138719,22 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.a-deployment-is-checked@1",
+        "kind": "rule",
+        "identity": "project.a-deployment-is-checked@1",
+        "title": "A deployment is checked before it runs",
+        "description": "Every constraint on a deployment of this repository's executable is refused by a check that executes in CI — its files generated from the one object, no credential in it, a non-root image, a health route that a capability serves — and a constraint another rule already holds is referenced, never restated.",
+        "path": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4107,
+        "tags": [
+          "deployment",
+          "security",
+          "generated"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "rule",
         "identity": "project.a-derive-offload-waits-its-turn@1",
@@ -146560,6 +146576,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "kind": "test",
+        "identity": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "path": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "source_class": "case",
+        "bytes": 4909
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148982,7 +149006,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -149047,7 +149071,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",

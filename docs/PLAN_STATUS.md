@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `e3d7c524cd65`.
+Generated from canonical inputs `50368bcc0f78`.
 
 ## Milestones
 
@@ -80,7 +80,7 @@ Generated from canonical inputs `e3d7c524cd65`.
 | [fabric-local-pilot](https://majordomus.dev/plan/fabric-local-pilot/) | BLOCKED | 0/5 | 0 | 5 | 0 | 0 | 0 | A developer with 2 unrelated repositories, 10 worktrees and 20 MCP sessions opts in to one user-scoped host agent, enters each directory with no build or network call, attaches with the existing MCP configuration, runs only the capabilities authorised for that context, sees each identity, and stops or uninstalls the agent while the standalone fallback stays correct. No remote mutation and no automatic update. The process, RSS and listener differences are measured against the G1 baseline. | [`plan-status/fabric-local-pilot.md`](plan-status/fabric-local-pilot.md) |
 | [failure-is-visible](https://majordomus.dev/plan/failure-is-visible/) | ACTIVE | 5/8 | 3 | 0 | 0 | 0 | 0 | A client can tell running from ready from mesh-healthy from degraded on one endpoint; no client can hold a worker past a declared deadline; each failure class in a published table names its test or its stated limitation. | [`plan-status/failure-is-visible.md`](plan-status/failure-is-visible.md) |
 | [finished-work-reaches-a-verified-release](https://majordomus.dev/plan/finished-work-reaches-a-verified-release/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | Work does not end when it is written or merged. A finished change flows to master, to a release whose version the public contract decided, and to every surface that publishes it, at the pace work is finished; the flow is measured, its backlog is loud before it is large, a red trunk holds it, and nothing calls a change delivered before its publication is observed. | [`plan-status/finished-work-reaches-a-verified-release.md`](plan-status/finished-work-reaches-a-verified-release.md) |
-| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 11 | 11 | 0 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. | [`plan-status/fly-deployment.md`](plan-status/fly-deployment.md) |
+| [fly-deployment](https://majordomus.dev/plan/fly-deployment/) | ACTIVE | 8/30 | 10 | 11 | 1 | 0 | 9 | One canonical deployment object under .ai/repo/deployments/ describes the image; a typed Rust model parses and validates it; the Dockerfile, its ignore file, the GHCR image that docker-image.yml and release.yml build, its smoke derived from the route registry, the doctor checks, the documentation and the cockpit view are projections of that object and of the capability registry, each checked for drift. The published image runs as a non-root user, carries no secret and no developer path, answers live and ready in its smoke, and has measured size, cold-start and memory baselines. Re-scoped 2026-10-14 from a Fly.io deployment, which the owner disconnected on 2026-10-12. | [`plan-status/fly-deployment.md`](plan-status/fly-deployment.md) |
 | [foundation](https://majordomus.dev/plan/foundation/) | DONE | 0/0 | 0 | 0 | 0 | 0 | 0 | A repository carries one policy, a small set of profiles, durable task state, and a set of commands that refuse work which does not meet a declared contract — with every rule dispatched from a registry that proves it reaches the command claiming to run it. | [`plan-status/foundation.md`](plan-status/foundation.md) |
 | [idd-reads-at-a-glance](https://majordomus.dev/plan/idd-reads-at-a-glance/) | ACTIVE | 8/27 | 18 | 1 | 0 | 0 | 0 | The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on. | [`plan-status/idd-reads-at-a-glance.md`](plan-status/idd-reads-at-a-glance.md) |
 | [idd-workspace](https://majordomus.dev/plan/idd-workspace/) | DONE | 6/6 | 0 | 0 | 0 | 0 | 0 | One screen of the UI, /ui/idd, starts from an intent and shows its milestones, their issues with status and blockers, the waves the dependencies allow and the dependency graph, each entity a link to its inspector, and every ready issue one click from the move that starts it; delivery and the live channel follow as the capabilities beneath them land. | [`plan-status/idd-workspace.md`](plan-status/idd-workspace.md) |
@@ -166,7 +166,6 @@ Generated from canonical inputs `e3d7c524cd65`.
 - `I0907` (fly-deployment, wave 2) — The running process says what it is, from an allowlist
 - `I0908` (fly-deployment, wave 2) — A hosted process has no repository, and says so instead of failing
 - `I0909` (fly-deployment, wave 3) — The production image is a generated projection of the build specification
-- `I0925` (fly-deployment, wave 0) — Every deployment rule is a check that runs
 - `I0926` (fly-deployment, wave 3) — The deployment documentation is generated and reachable
 - `I0927` (fly-deployment, wave 3) — The cockpit shows the deployment from the same data
 - `I1007` (capability-graph, wave 3) — The site renders the same graph, generated once
@@ -603,7 +602,7 @@ Generated from canonical inputs `e3d7c524cd65`.
 
 ## Findings
 
-13123 finding(s), each on the page of the milestone its subject is or belongs to:
+13154 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -650,7 +649,7 @@ Generated from canonical inputs `e3d7c524cd65`.
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 5 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 43 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
-| [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
+| [`fly-deployment`](plan-status/fly-deployment.md) | 59 |
 | [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4568 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
