@@ -83,7 +83,9 @@ The work between `start` and `finish` follows the repository's skills, each read
 `majordomus skills explain <id>` or as the resource named here: a change to the tree follows
 `majordomus://skill/implement`; removing a file, branch, worktree, record or process that
 this task did not create follows `majordomus://skill/assess-before-deleting`; the final
-report and every handover body follow `majordomus://skill/report-verification-state`.
+report and every handover body follow `majordomus://skill/report-verification-state`; a
+progress report to the owner, however often it is asked for, follows
+`majordomus://skill/progress-report`, which reads every fact at the moment of drawing.
 A change that is implemented and pushed is not yet delivered: bringing its branch current
 with master follows `majordomus://skill/rebaser`, which picks the cheapest safe strategy from
 the integration engine's own assessment and never rewrites a published branch, and taking
