@@ -66,7 +66,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2487; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2488; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I2750; they may not run concurrently |
-| WARN | `scope_conflict` | `I1953` | shares test/cases with I3604; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I3975; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I1953` | shares test/cases with I4499; they may not run concurrently |
@@ -79,15 +78,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1954` | shares test/cases/94_ci_plan.sh with I4493; they may not run concurrently |
 | WARN | `scope_conflict` | `I1954` | shares test/cases with I4499; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2295; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I2586; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2589; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2599; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2600; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2603; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2606; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares scripts/ci/run-plan with I2848; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I2902; they may not run concurrently |
@@ -110,10 +101,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3118; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I3322; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I2293` | shares test/cases/1030_a_fixture_cannot_write_the_repository_it_runs_in.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares test/run.sh with I3930; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2293` | shares lib/doctor.sh with I4323; they may not run concurrently |

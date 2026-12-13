@@ -82,9 +82,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2148; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I2293; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I2294; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I2295; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2586; they may not run concurrently |

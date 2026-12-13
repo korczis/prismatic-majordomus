@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `63aa503d3c82`.
+Generated from canonical inputs `938328cfa967`.
 
 ## Milestones
 
@@ -598,13 +598,13 @@ Generated from canonical inputs `63aa503d3c82`.
 
 ## Findings
 
-14242 finding(s), each on the page of the milestone its subject is or belongs to:
+14176 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 18 |
 | [`M003`](plan-status/M003.md) | 10 |
-| [`M004`](plan-status/M004.md) | 331 |
+| [`M004`](plan-status/M004.md) | 330 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 286 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 153 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 265 |
@@ -625,20 +625,20 @@ Generated from canonical inputs `63aa503d3c82`.
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 62 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 32 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 4 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 1225 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 1212 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 20 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 189 |
-| [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 4 |
+| [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 3 |
 | [`automation`](plan-status/automation.md) | 117 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 32 |
 | [`capability-graph`](plan-status/capability-graph.md) | 16 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 493 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 490 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 7 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 18 |
-| [`development-runtime`](plan-status/development-runtime.md) | 1010 |
-| [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 71 |
+| [`development-runtime`](plan-status/development-runtime.md) | 991 |
+| [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 69 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 66 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 8 |
@@ -650,7 +650,7 @@ Generated from canonical inputs `63aa503d3c82`.
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 22 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 139 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 15 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 251 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 248 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 23 |
 | [`memory-and-context-intelligence`](plan-status/memory-and-context-intelligence.md) | 1 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 75 |
@@ -666,9 +666,9 @@ Generated from canonical inputs `63aa503d3c82`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 55 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 67 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 310 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 298 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 649 |
-| [`test-evidence`](plan-status/test-evidence.md) | 88 |
+| [`test-evidence`](plan-status/test-evidence.md) | 76 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-host-knows-its-runtimes`](plan-status/the-host-knows-its-runtimes.md) | 2 |
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 5 |

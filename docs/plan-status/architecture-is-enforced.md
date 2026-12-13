@@ -38,4 +38,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I3090` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3091` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I3604` | shares .github/workflows/validate.yml with I3975; they may not run concurrently |
-| WARN | `scope_conflict` | `I3604` | shares test/cases/3604_every_page_is_audited_by_exactly_one_shard.sh with I4493; they may not run concurrently |

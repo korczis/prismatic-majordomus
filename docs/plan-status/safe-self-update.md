@@ -37,16 +37,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2350; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2586; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2589; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2599; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2600; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2603; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2606; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I2747; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I2846; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares docs/DISTRIBUTION.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares docs/DISTRIBUTION.md with I2902; they may not run concurrently |
@@ -67,9 +58,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I3154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I3155; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares docs/DISTRIBUTION.md with I3315; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .githooks/pre-push with I3774; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .githooks/pre-push with I4357; they may not run concurrently |

@@ -34,7 +34,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/mesh/briefing.rs with I2690; they may not run concurrently |
+| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I2690; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I2874; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3040; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3444; they may not run concurrently |
@@ -43,14 +43,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3771; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3774; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/mesh/briefing.rs with I3835; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4327; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4343; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4466; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/tests/mesh_briefing.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4581; they may not run concurrently |
 | WARN | `scope_conflict` | `I2285` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4622; they may not run concurrently |
