@@ -13,6 +13,8 @@
 #                                      docs/PLAN_STATUS.md and its milestone pages under
 #                                      docs/plan-status/ (by input hash, which covers
 #                                      docs/generated/registry.json and openapi.json)
+#   scripts/pages observed             site/data/generated/delivery.json observes HEAD or an
+#                                      ancestor of it, never an offload's throwaway input (I4718)
 #   scripts/gitattributes --check      .gitattributes: the merge policy is a projection of
 #                                      what the two generators above actually write
 #   scripts/rules-package check        share/standard/majordomus/manifest.yaml: every rule
@@ -70,6 +72,10 @@ printf '==> derive-check: scripts/generate-site-data --check\n'
 # whole side of a merge without a conflict marker, and a generated file with no line conflicts
 # on every integration over a fingerprint neither branch decides. It was a hand list until
 # 2026-09-12 and was wrong in both directions at once.
+# The input hash covers the canonical inputs, not the commit delivery.json observes, and an
+# observation of a commit no push publishes is refused by CI a round trip later (I4718).
+printf '==> derive-check: scripts/pages observed\n'
+"$ROOT/scripts/pages" observed || rc=10
 printf '==> derive-check: scripts/gitattributes --check\n'
 "$ROOT/scripts/gitattributes" --check || rc=10
 printf '==> derive-check: scripts/rules-package check\n'

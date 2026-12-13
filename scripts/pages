@@ -7,6 +7,8 @@
 #   scripts/pages check                   every static check over the output, without a second generation
 #   scripts/pages fingerprint             the canonical input hash of this tree
 #   scripts/pages current                 is site/data/generated current for this tree? (exit 0/10)
+#   scripts/pages observed                does delivery.json observe a commit this tree descends
+#                                         from? (exit 0/10; `current` runs it too)
 #   scripts/pages paths                   the paths a push must touch for the site to be able to change
 #   scripts/pages budget [--json]         the controlled budgets, from the model
 #   scripts/pages benchmark [-n N] [--write-baseline]
@@ -238,6 +240,45 @@ cmd_derived() {
   return 10
 }
 
+# The observation. delivery.json names the commit its delivery was observed at, and only a
+# commit the push publishes can be reproduced by CI's --check: an offloaded derive that ran on
+# its throwaway input (a `git stash create` snapshot, or a merge in progress written by
+# commit-tree) observes a commit that never reaches origin, the input hash above still matches,
+# and CI refused it a full round trip later (#3100, #3107, train #3112; I4718). So the commit
+# hook asks here, in milliseconds: the observed commit must be HEAD or an ancestor of it, and
+# in a merge in progress an ancestor of one of the commits the merge will have as parents.
+# A tree with no delivery.json, no observation or no HEAD has nothing to judge, and a shallow
+# clone cannot tell an absent ancestor from a throwaway one, so it says so and passes.
+cmd_observed() {
+  local f="$ROOT/site/data/generated/delivery.json" at head mh tip ok=""
+  [ -f "$f" ] || return 0
+  at="$(jq -r '.observed.commit // empty' "$f" 2>/dev/null)" || at=""
+  [ -n "$at" ] || return 0
+  head="$(git -C "$ROOT" rev-parse --verify --quiet 'HEAD^{commit}' 2>/dev/null)" || return 0
+  if ! git -C "$ROOT" cat-file -e "$at^{commit}" 2>/dev/null \
+    && [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+    printf 'pages: delivery.json observes %s, which this shallow clone does not hold; not judged\n' "${at:0:12}" >&2
+    return 0
+  fi
+  # the parents the commit being made will have: HEAD, and in a merge every MERGE_HEAD
+  mh="$(git -C "$ROOT" rev-parse --git-path MERGE_HEAD 2>/dev/null)" || mh=""
+  case "$mh" in /*) ;; ?*) mh="$ROOT/$mh" ;; esac
+  for tip in "$head" $( [ -n "$mh" ] && [ -f "$mh" ] && cat "$mh" ); do
+    if git -C "$ROOT" merge-base --is-ancestor "$at" "$tip" 2>/dev/null; then ok=1; break; fi
+  done
+  if [ -n "$ok" ]; then
+    [ -n "${MJ_PAGES_QUIET:-}" ] || printf 'pages: delivery.json observes %s, which this tree descends from\n' "${at:0:12}"
+    return 0
+  fi
+  printf 'pages: site/data/generated/delivery.json observes %s, which is neither HEAD (%s) nor an ancestor of it%s\n' \
+    "$at" "${head:0:12}" "$( [ -n "$mh" ] && [ -f "$mh" ] && printf ' nor of the merge in progress')" >&2
+  printf '       no push publishes that commit, so CI'"'"'s derived-data check cannot reproduce the file.\n' >&2
+  printf '       The usual cause is an offloaded derive that observed its throwaway input commit.\n' >&2
+  printf '       Repair: MAJORDOMUS_BIN_COMMIT=%s bin/majordomus --json plan delivery --at %s\n' "$head" "$head" >&2
+  printf '       written to site/data/generated/delivery.json and committed, or derive again with\n       majordomus offload derive, which observes the worktree'"'"'s HEAD (MJ_DERIVE_OBSERVE).\n' >&2
+  return 10
+}
+
 # THE RECORD. `pages current` is the generation check the pre-commit hook runs on every commit,
 # and its verdict is recorded at .ai/local/state/generation/check.json, which the preflight's
 # `verification.docs` check reads (apps/majordomus-cli/src/environment/preflight.rs,
@@ -267,8 +308,10 @@ record_generation() {   # <exit status of the check>
 }
 
 cmd_current_recorded() {
-  local rc=0
+  local rc=0 orc=0
+  cmd_observed || orc=$?
   cmd_current "$@" && cmd_derived "$@" || rc=$?
+  [ "$rc" = 0 ] && rc="$orc"
   record_generation "$rc"
   return "$rc"
 }
@@ -2128,6 +2171,7 @@ case "${1:-}" in
   check)       shift; cmd_check "$@" ;;
   fingerprint) shift; cmd_fingerprint "$@" ;;
   current)     shift; cmd_current_recorded "$@" ;;
+  observed)    shift; cmd_observed "$@" ;;
   derived)     shift; cmd_derived "$@" ;;
   paths)       shift; cmd_paths "$@" ;;
   checkout)    shift; cmd_checkout "$@" ;;

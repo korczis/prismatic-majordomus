@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "c094de10e6b0538032abe2dc0092ad86f793c8b304316e68747a53ecc6b11c67",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "1869fdb8dcfdf85724457b35b0bd74b68756a4576aecb0c26195701b765d54f3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110720,7 +110720,7 @@
         "title": "GitHub Pages performance",
         "path": "docs/GITHUB_PAGES_PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 30392
+        "bytes": 31146
       },
       {
         "uri": "majordomus://document/docs/GUIDE.md",
@@ -146224,6 +146224,14 @@
         "bytes": 7777
       },
       {
+        "uri": "majordomus://test/test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "kind": "test",
+        "identity": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "path": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "source_class": "case",
+        "bytes": 4134
+      },
+      {
         "uri": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
         "kind": "test",
         "identity": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

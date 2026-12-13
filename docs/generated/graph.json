@@ -122586,6 +122586,13 @@
         "source": "test/cases/46_cross_surface.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "kind": "test",
+        "label": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "route": "/cockpit/objects/test/test-cases-4718-a-delivery-observing-a-throwaway-commit-is-refused-locally-sh",
+        "source": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
         "kind": "test",
         "label": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
@@ -176573,6 +176580,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
