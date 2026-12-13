@@ -1166,7 +1166,8 @@ impl ProofRecord for TrialRecord {
     }
 }
 
-/// How a trial ended.
+/// How a trial ended: the verdict its test gave, recorded so that a claim of economy is
+/// counted only over trials that reached what they were asked.
 ///
 /// ```
 /// use majordomus_cli::economics::proof::TrialOutcome;
