@@ -75854,6 +75854,8 @@
             "design-check fails a planted review template that uses a raw palette class (for example bg-blue-600) instead of a token, naming the file and the class",
             "design-check fails a planted file that is a byte-for-byte copy of a Flowbite Pro source, naming it, and passes on the tree"
           ],
+          "completed_at": "2026-12-13T01:11:41Z",
+          "completed_event": "sha256:6996a7a90a877b646b9846f16e4dc49570979d32530cf5e04917f2bf5e247768",
           "created_at": "2026-10-28",
           "depends_on": [],
           "evidence_required": [
@@ -75871,13 +75873,16 @@
           "scope": [
             ".ai/repo/project/issues/I4316.yaml",
             ".ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md",
-            "scripts/ci/design-check"
+            "scripts/ci/design-check",
+            "test/cases/107_design_tokens.sh"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#findings-are-published-at-their-commit"
           ],
           "slug": "review-surfaces-start-from-flowbite-pro",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-13T01:04:37Z",
+          "started_event": "sha256:2966751bce4c8254a30098e999ce0edbd07fdc36c2b0b5b88bdc040f354edcc4",
+          "updated_at": "2026-12-13T01:11:41Z",
           "validation": [
             "MAJORDOMUS_SHARE=$PWD/share scripts/ci/design-check",
             "bin/majordomus adr check"

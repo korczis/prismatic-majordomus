@@ -183,3 +183,68 @@ expect_grep 'reads the family --mj-nosuch-\*, of which the declaration emits not
 rm -f share/cockpit/graph.js
 git add -A >/dev/null 2>&1
 expect_exit 0 "$DC" --root "$T"
+
+# --- 10. a review surface starts from a Flowbite Pro block and commits none of it (I4316,
+# ADR 0036's amendment of 2026-12-13). The kit here is fictitious: the licensed file and its
+# kit-evidence/v1 line are written by this case, and no real kit's bytes are in it.
+mkdir -p site/templates
+# a review template that reaches for the palette is refused, naming the file and the class
+printf '{# flowbite-pro-block: dashboard/stats-cards #}\n<div class="bg-blue-600">x</div>\n' > site/templates/quality.html
+git add -A >/dev/null 2>&1
+expect_exit 10 "$DC" --root "$T"
+expect_grep 'site/templates/quality.html:2  a raw palette utility bg-blue-600;'
+# on a token it passes; with no evidence anywhere the gate says it compared nothing
+printf '{# flowbite-pro-block: dashboard/stats-cards #}\n<div class="mj-surface">x</div>\n' > site/templates/quality.html
+git add -A >/dev/null 2>&1
+expect_exit 0 env -u MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO "$DC" --root "$T"
+expect_grep '^OK   no kit-evidence/v1 here .*: no file was compared with Flowbite Pro'
+# the comment that says which block a template adapts must name one
+printf '{# flowbite-pro-block: #}\n<div class="mj-surface">x</div>\n' > site/templates/quality.html
+git add -A >/dev/null 2>&1
+expect_exit 10 "$DC" --root "$T"
+expect_grep 'site/templates/quality.html:1  flowbite-pro-block: names no block'
+printf '{# flowbite-pro-block: dashboard/stats-cards #}\n<div class="mj-surface">x</div>\n' > site/templates/quality.html
+
+# the licensed source and its fingerprints, kept outside the fixture tree
+KIT="$(mktemp -d "${TMPDIR:-/tmp}/mj107.XXXXXX")"; trap 'rm -rf "$KIT"' EXIT
+printf '<section class="examplekit-stats">\n  <dl>pro</dl>\n</section>\n' > "$KIT/stats.html"
+exact="$(sha256_of_file "$KIT/stats.html")"
+norm="$(LC_ALL=C tr '\t\r\n' '   ' < "$KIT/stats.html" | LC_ALL=C tr -s ' ' | mj_sha256_hex)"
+printf '# kit-evidence/v1\n%s\t%s\tflowbite-pro/blocks/stats.html\n' "$exact" "$norm" > "$KIT/evidence.tsv"
+git add -A >/dev/null 2>&1
+expect_exit 0 "$DC" --root "$T" --evidence "$KIT/evidence.tsv"
+expect_grep '^OK   [0-9]+ tracked UI file\(s\) compared with 1 licensed source\(s\) from '
+# a byte-for-byte copy of the licensed file is refused, naming the file and its source
+cp "$KIT/stats.html" site/templates/stats.html
+git add -A >/dev/null 2>&1
+expect_exit 10 "$DC" --root "$T" --evidence "$KIT/evidence.tsv"
+expect_grep 'site/templates/stats.html  is the Flowbite Pro source flowbite-pro/blocks/stats.html'
+expect_no_grep 'quality.html  is the Flowbite Pro source'
+# reformatted, it is the same source
+printf '<section class="examplekit-stats">\r\n\t<dl>pro</dl>\r\n</section>\r\n' > site/templates/stats.html
+git add -A >/dev/null 2>&1
+expect_exit 10 "$DC" --root "$T" --evidence "$KIT/evidence.tsv"
+expect_grep 'site/templates/stats.html  is the Flowbite Pro source'
+# a relative --evidence is read from where the gate was called
+cd "$KIT"
+expect_exit 10 "$DC" --root "$T" --evidence evidence.tsv
+cd "$T"
+expect_grep 'site/templates/stats.html  is the Flowbite Pro source'
+# the CI secret, base64(gzip(kit-evidence/v1)), judges as the file does
+SECRET="$(gzip -c "$KIT/evidence.tsv" | base64 | tr -d '\n')"
+expect_exit 10 env MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO="$SECRET" "$DC" --root "$T"
+expect_grep 'site/templates/stats.html  is the Flowbite Pro source'
+expect_grep 'from MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO'
+# evidence that is not kit-evidence/v1 is an error, never a pass
+expect_exit 2 env MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO=not-base64-gzip "$DC" --root "$T"
+expect_grep 'MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO  is not base64\(gzip\(kit-evidence/v1\)\)'
+printf 'no header\n' > "$KIT/bad.tsv"
+expect_exit 2 "$DC" --root "$T" --evidence "$KIT/bad.tsv"
+expect_grep 'is not kit-evidence/v1'
+expect_exit 2 "$DC" --root "$T" --evidence "$KIT/absent.tsv"
+expect_grep 'the kit evidence cannot be read'
+expect_exit 2 "$DC" --root "$T" --no-such-flag
+expect_grep 'unknown argument --no-such-flag'
+rm -f site/templates/stats.html site/templates/quality.html
+git add -A >/dev/null 2>&1
+expect_exit 0 "$DC" --root "$T" --evidence "$KIT/evidence.tsv"

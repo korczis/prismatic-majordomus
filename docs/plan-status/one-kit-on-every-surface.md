@@ -32,7 +32,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4306; they may not run concurrently |
-| WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares share/ui with I4483; they may not run concurrently |
 | WARN | `scope_conflict` | `I3793` | shares share/ui with I4494; they may not run concurrently |
