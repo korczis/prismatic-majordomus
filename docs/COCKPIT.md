@@ -49,7 +49,7 @@ pages still render, say so, and remain fully usable.
 |---|---|---|
 | `/cockpit` | the four questions first (is it healthy, what changed, what is broken, what needs action), then repository identity, git state, index state, the registry counted, every diagnostic, the health summary | `dashboard.overview`, `repository.info`, `health.report` |
 | `/cockpit/capabilities` | every capability, filtered by module, kind, source or text | the registry |
-| `/cockpit/capabilities/<id>` | one descriptor in full: schemas, projections, cache and benchmark policy, provenance, examples, and a form that runs it | the descriptor and its `BenchmarkCases` |
+| `/cockpit/capabilities/<id>` | one descriptor in full: schemas, the projections it has (an interface it is not projected through has no row), cache and benchmark policy, provenance with its repository-relative source, examples when it declares benchmark cases (no card when it declares none), and a form that runs it; the address is its id, never its title (I1012) | the descriptor and its `BenchmarkCases` |
 | `/cockpit/commands` | every command this repository offers, from whichever program offers it, and where each one is projected | `commands.list` |
 | `/cockpit/executions` | what this process has run and is running, with the counts beside it; follows the live channel and updates itself | `executions.list` |
 | `/cockpit/executions/<id>` | one execution: its state, steps, progress, diagnostics, live output, output or error, and the input as it was stored; a stable URL a reload restores from | `executions.get`, `executions.events` |

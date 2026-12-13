@@ -992,103 +992,115 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
 
     let descriptor = card(
         "Descriptor",
-        facts(vec![
-            ("Canonical id", Node::Element(mono(c.id.as_str()))),
-            ("Module", Node::Element(mono(c.module.as_str()))),
-            ("Kind", Node::Element(kind_badge(c.kind))),
-            (
-                "Stability",
-                Node::Element(badge(
-                    if c.stability.executable() {
-                        "ok"
-                    } else {
-                        "warn"
-                    },
-                    format!("{:?}", c.stability).to_lowercase(),
-                )),
-            ),
-            ("Provenance", Node::Element(provenance_badge(c))),
-            ("Source", Node::Element(mono(c.provenance.source_path()))),
-            (
-                "Cache",
-                Node::Element(mono(match &c.cache {
-                    crate::capability::CachePolicy::Disabled => "disabled".to_string(),
-                    crate::capability::CachePolicy::Process {
-                        max_entries,
-                        ttl_seconds: None,
-                    } => format!("process, {max_entries} entries, no expiry"),
-                    other => other.summary(),
-                })),
-            ),
-            (
-                "Benchmark",
-                Node::Element(mono(match &c.benchmark {
-                    crate::capability::BenchmarkPolicy::Required => "required".to_string(),
-                    crate::capability::BenchmarkPolicy::RequiredWhen { precondition } => {
-                        format!("required when: {}", word(precondition))
-                    }
-                    crate::capability::BenchmarkPolicy::Waived { reason } => {
-                        format!("waived: {}", word(reason))
-                    }
-                })),
-            ),
-            (
-                "Tags",
-                Node::Element(if c.tags.is_empty() {
-                    el("span").text("-")
-                } else {
-                    el("span")
-                        .class("mj-marks")
-                        .children(c.tags.iter().map(tag).collect::<Vec<_>>())
-                }),
-            ),
-        ]),
+        facts(
+            [
+                ("Canonical id", Node::Element(mono(c.id.as_str()))),
+                ("Module", Node::Element(mono(c.module.as_str()))),
+                ("Kind", Node::Element(kind_badge(c.kind))),
+                (
+                    "Stability",
+                    Node::Element(badge(
+                        if c.stability.executable() {
+                            "ok"
+                        } else {
+                            "warn"
+                        },
+                        format!("{:?}", c.stability).to_lowercase(),
+                    )),
+                ),
+                ("Provenance", Node::Element(provenance_badge(c))),
+                ("Source", Node::Element(mono(c.provenance.source_path()))),
+                (
+                    "Cache",
+                    Node::Element(mono(match &c.cache {
+                        crate::capability::CachePolicy::Disabled => "disabled".to_string(),
+                        crate::capability::CachePolicy::Process {
+                            max_entries,
+                            ttl_seconds: None,
+                        } => format!("process, {max_entries} entries, no expiry"),
+                        other => other.summary(),
+                    })),
+                ),
+                (
+                    "Benchmark",
+                    Node::Element(mono(match &c.benchmark {
+                        crate::capability::BenchmarkPolicy::Required => "required".to_string(),
+                        crate::capability::BenchmarkPolicy::RequiredWhen { precondition } => {
+                            format!("required when: {}", word(precondition))
+                        }
+                        crate::capability::BenchmarkPolicy::Waived { reason } => {
+                            format!("waived: {}", word(reason))
+                        }
+                    })),
+                ),
+            ]
+            .into_iter()
+            // a fact the capability does not have is no row, rather than a row reading "-" (I1012)
+            .chain((!c.tags.is_empty()).then(|| {
+                (
+                    "Tags",
+                    Node::Element(
+                        el("span")
+                            .class("mj-marks")
+                            .children(c.tags.iter().map(tag).collect::<Vec<_>>()),
+                    ),
+                )
+            }))
+            .collect(),
+        ),
     );
 
+    // the interfaces the capability is projected through, and no row for one it is not: an
+    // absent projection is absent from the page rather than a row reading "not exposed" (I1012)
+    let projected: Vec<El> = [
+        projection_row(
+            "MCP tool",
+            c.exposure.mcp.as_ref().and_then(|m| m.tool.clone()),
+            None,
+        ),
+        projection_row(
+            "MCP resource",
+            c.exposure
+                .mcp
+                .as_ref()
+                .and_then(|m| m.resource.as_ref())
+                .map(|r| r.uri.clone()),
+            None,
+        ),
+        projection_row(
+            "HTTP",
+            c.exposure
+                .http
+                .as_ref()
+                .map(|h| format!("{} {}", h.method.as_str(), h.path)),
+            c.exposure.http.as_ref().map(|_| {
+                format!(
+                    "{}#/{}/{}",
+                    crate::http::swagger::SWAGGER_PATH,
+                    c.module,
+                    c.id
+                )
+            }),
+        ),
+        projection_row(
+            "Command line",
+            c.exposure
+                .cli
+                .as_ref()
+                .map(|cli| format!("majordomus {}", cli.path.join(" "))),
+            None,
+        ),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     let projections = card(
         "Projections",
-        table(
-            &["Interface", "As", "Where"],
-            vec![
-                projection_row(
-                    "MCP tool",
-                    c.exposure.mcp.as_ref().and_then(|m| m.tool.clone()),
-                    None,
-                ),
-                projection_row(
-                    "MCP resource",
-                    c.exposure
-                        .mcp
-                        .as_ref()
-                        .and_then(|m| m.resource.as_ref())
-                        .map(|r| r.uri.clone()),
-                    None,
-                ),
-                projection_row(
-                    "HTTP",
-                    c.exposure
-                        .http
-                        .as_ref()
-                        .map(|h| format!("{} {}", h.method.as_str(), h.path)),
-                    c.exposure.http.as_ref().map(|_| {
-                        format!(
-                            "{}#/{}/{}",
-                            crate::http::swagger::SWAGGER_PATH,
-                            c.module,
-                            c.id
-                        )
-                    }),
-                ),
-                projection_row(
-                    "Command line",
-                    c.exposure
-                        .cli
-                        .as_ref()
-                        .map(|cli| format!("majordomus {}", cli.path.join(" "))),
-                    None,
-                ),
-            ],
-        ),
+        if projected.is_empty() {
+            nothing("No transport projects this capability: it is listed in the registry and reached by none.")
+        } else {
+            table(&["Interface", "As", "Where"], projected)
+        },
     );
 
     let schemas = card(
@@ -1115,12 +1127,8 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
         .cases(c.id.as_str())
         .map(|provider| provider(&crate::capability::CaseContext::of(ctx)))
         .unwrap_or_default();
-    let examples = if cases.is_empty() {
-        card(
-            "Examples",
-            nothing("This capability declares no benchmark cases, so it has no examples."),
-        )
-    } else {
+    // a capability with no benchmark case has no examples, and no Examples card (I1012)
+    let examples = (!cases.is_empty()).then(|| {
         card(
             "Examples",
             el("div")
@@ -1154,7 +1162,7 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
                         .collect::<Vec<_>>(),
                 ),
         )
-    };
+    });
 
     // the route that starts an execution, from the registry that declares it: the page
     // names no path of its own
@@ -1189,8 +1197,10 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
             .child(descriptor)
             .child(runner)
             .child(projections)
-            .child(schemas)
-            .child(examples);
+            .child(schemas);
+        if let Some(examples) = examples {
+            body = body.child(examples);
+        }
         body
     })
     .subtitle(c.title.clone())
@@ -1208,22 +1218,18 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
     page
 }
 
-fn projection_row(interface: &str, value: Option<String>, docs: Option<String>) -> El {
-    match value {
-        Some(v) => row(vec![
-            text_cell(interface),
-            cell(mono(v)),
-            cell(match docs {
-                Some(href) => link(href, "Swagger"),
-                None => el("span").text("-"),
-            }),
-        ]),
-        None => row(vec![
-            text_cell(interface),
-            cell(el("span").class("mj-muted").text("not exposed")),
-            cell(el("span").text("-")),
-        ]),
-    }
+/// One interface a capability is projected through, or nothing when it is not: the page
+/// shows the projections there are, never a row for one that is absent (I1012).
+fn projection_row(interface: &str, value: Option<String>, docs: Option<String>) -> Option<El> {
+    let v = value?;
+    Some(row(vec![
+        text_cell(interface),
+        cell(mono(v)),
+        cell(match docs {
+            Some(href) => link(href, "Swagger"),
+            None => el("span").text("-"),
+        }),
+    ]))
 }
 
 /// The generic runner: one form per capability, generated from the input schema. Nothing
@@ -8829,5 +8835,125 @@ mod titled_tests {
                 "{kind}'s row does not lead to its listing: {row}"
             );
         }
+    }
+
+    /// A capability's page is assembled from what the capability has (I1012): a projection it
+    /// does not have and an example it does not declare are absent rather than a row reading
+    /// "not exposed" or a card saying there is none; what it has is there; its address is its
+    /// stable identity, and its source is named relative to the repository, never by a path of
+    /// the machine that serves the page.
+    #[test]
+    fn a_capability_page_shows_only_what_the_capability_has() {
+        let share = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share");
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let cockpit =
+            crate::cockpit::Cockpit::new(std::sync::Arc::clone(&ctx), "0.0.0-test", Some(&share));
+        let get = |target: &str| -> (u16, String) {
+            let answer = cockpit.handle(&crate::http::router::Request::parse_target(
+                "GET",
+                target,
+                Vec::new(),
+            ));
+            (answer.status, answer.body.text().into_owned())
+        };
+        let page_of = |c: &Capability| {
+            get(&format!(
+                "/cockpit/capabilities/{}",
+                percent_encode(c.id.as_str())
+            ))
+        };
+        let cases_of = |c: &Capability| {
+            ctx.registry
+                .cases(c.id.as_str())
+                .map(|provider| provider(&crate::capability::CaseContext::of(&ctx)))
+                .unwrap_or_default()
+                .len()
+        };
+        let no_resource = |c: &Capability| {
+            c.exposure
+                .mcp
+                .as_ref()
+                .and_then(|m| m.resource.as_ref())
+                .is_none()
+        };
+        let root = ctx.index.repository.root.clone();
+
+        // one with no case and a transport it is not projected through
+        let bare = ctx
+            .registry
+            .iter()
+            .find(|c| cases_of(c) == 0 && no_resource(c))
+            .expect("a capability with no example and no MCP resource");
+        let (status, html) = page_of(bare);
+        assert_eq!(status, 200, "{}: {html}", bare.id);
+        assert!(
+            !html.contains("not exposed"),
+            "{}: a row for an absent projection: {html}",
+            bare.id
+        );
+        assert!(
+            !html.contains(">Examples</h2>"),
+            "{}: an Examples card with no example: {html}",
+            bare.id
+        );
+        assert!(
+            !html.contains(">MCP resource<"),
+            "{}: the MCP resource it has not: {html}",
+            bare.id
+        );
+        let source = bare.provenance.source_path();
+        assert!(
+            !source.starts_with('/'),
+            "{}: its source is not repository-relative: {source}",
+            bare.id
+        );
+        assert!(
+            html.contains(&source),
+            "{}: its source {source} is not named: {html}",
+            bare.id
+        );
+        assert!(
+            !html.contains(root.as_str()),
+            "{}: the page names the machine's path {root}",
+            bare.id
+        );
+
+        // one with examples and tags shows both, and every projection it has
+        let rich = ctx
+            .registry
+            .iter()
+            .find(|c| cases_of(c) > 0 && !c.tags.is_empty() && c.exposure.http.is_some())
+            .expect("a capability with examples, tags and an HTTP projection");
+        let (status, html) = page_of(rich);
+        assert_eq!(status, 200, "{}: {html}", rich.id);
+        assert!(
+            html.contains(">Examples</h2>"),
+            "{}: no Examples card: {html}",
+            rich.id
+        );
+        assert!(
+            html.contains(">Tags</dt>"),
+            "{}: no Tags row: {html}",
+            rich.id
+        );
+        assert!(
+            html.contains(">HTTP<"),
+            "{}: no HTTP projection row: {html}",
+            rich.id
+        );
+
+        // the address is the identity: the listing links each page by its id, not its title
+        let (_, listing) = get("/cockpit/capabilities");
+        let href = format!(
+            "href=\"/cockpit/capabilities/{}\"",
+            percent_encode(rich.id.as_str())
+        );
+        assert!(
+            listing.contains(&href),
+            "the listing does not link {} by its id",
+            rich.id
+        );
     }
 }
