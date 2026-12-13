@@ -50,7 +50,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3040; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3118; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/SCHEMAS.md with I3123; they may not run concurrently |
