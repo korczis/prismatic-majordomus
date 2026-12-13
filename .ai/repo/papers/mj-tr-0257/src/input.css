@@ -282,3 +282,8 @@ a.card:hover { border-color: var(--link); color: var(--ink2); }
   .fig .tbl { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .toc-inline summary::before, .fig-alt summary::before { transition: none; } }
+/* a table wider than its frame shows that it scrolls: a shade at the edge that still has columns */
+.tbl-wrap { background: linear-gradient(to right, var(--bg2) 30%, transparent) left / 2rem 100% no-repeat local, linear-gradient(to left, var(--bg2) 30%, transparent) right / 2rem 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.28), transparent) left / .8rem 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.28), transparent) right / .8rem 100% no-repeat scroll; }
+.tbl td:first-child a, .fig table td:first-child a { white-space: nowrap; }
+.fig .tbl-wrap { --bg2: var(--fig-bg); }
+@media print { .tbl-wrap { background: none; } }

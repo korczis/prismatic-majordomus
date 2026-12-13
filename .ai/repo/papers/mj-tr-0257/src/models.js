@@ -124,17 +124,17 @@ var MODELS = (() => {
         if (v === 'regions') {
           const ent = Object.entries(M.netcheck.derp_ms).sort((x, y) => x[1] - y[1]).slice(0, 14);
           chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
-            grid: { left: 52, right: 56, top: 12, bottom: 34 }, tooltip: { trigger: 'item', valueFormatter: (x) => x + ' ms' },
-            xAxis: { type: 'value', name: 'ms', nameLocation: 'end', axisLabel: AX, splitLine: GRID }, yAxis: { type: 'category', inverse: true, data: ent.map((e) => e[0]), axisLabel: { color: '#e8f0ff' } },
+            grid: { left: 52, right: 56, top: 12, bottom: 50 }, tooltip: { trigger: 'item', valueFormatter: (x) => x + ' ms' },
+            xAxis: { type: 'value', name: 'ms', nameLocation: 'middle', nameGap: 28, axisLabel: AX, splitLine: GRID }, yAxis: { type: 'category', inverse: true, data: ent.map((e) => e[0]), axisLabel: { color: '#e8f0ff' } },
             series: [{ type: 'bar', data: ent.map((e, i) => ({ value: e[1], itemStyle: { color: i ? '#a78bfa' : '#fbbf24', borderRadius: [0, 4, 4, 0] } })), barWidth: '60%', label: { show: true, position: 'right', color: '#e8f0ff', formatter: (p) => p.value + ' ms' } }] }, true);
           return;
         }
         const hosts = M.hosts.map((x) => x.host);
         const pts = []; M.hosts.forEach((x, i) => x.rtt_ms.forEach((r, j) => pts.push([r, i + ((j * 37) % 17 - 8) / 40])));
         chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
-          grid: { left: 92, right: 24, top: 14, bottom: 40 }, tooltip: { trigger: 'item', formatter: (p) => p.seriesName === 'ping' ? hosts[Math.round(p.value[1])] + ': ' + p.value[0] + ' ms' : p.name },
-          xAxis: { type: 'value', name: 'ms', nameLocation: 'end', min: 0, axisLabel: AX, splitLine: GRID },
-          yAxis: { type: 'value', min: -0.6, max: hosts.length - 0.4, inverse: true, interval: 1, axisLabel: { color: '#e8f0ff', formatter: (v) => hosts[v] || '' }, splitLine: { show: false } },
+          grid: { left: 92, right: 24, top: 14, bottom: 52 }, tooltip: { trigger: 'item', formatter: (p) => p.seriesName === 'ping' ? hosts[Math.round(p.value[1])] + ': ' + p.value[0] + ' ms' : p.name },
+          xAxis: { type: 'value', name: 'ms', nameLocation: 'middle', nameGap: 28, min: 0, axisLabel: AX, splitLine: GRID },
+          yAxis: { type: 'value', min: -1, max: hosts.length, inverse: true, interval: 1, axisLabel: { color: '#e8f0ff', formatter: (v) => hosts[v] || '' }, splitLine: { show: false } },
           series: [
             { name: 'ping', type: 'scatter', symbolSize: 7, data: pts, itemStyle: { color: '#bef264', opacity: 0.8 } },
             { name: 'median', type: 'scatter', symbol: 'rect', symbolSize: [3, 22], data: M.hosts.map((x, i) => x.rtt_ms.length ? { value: [q(x.rtt_ms, 0.5), i], name: x.host + ' median ' + q(x.rtt_ms, 0.5) + ' ms' } : null).filter(Boolean), itemStyle: { color: '#ffffff' } },

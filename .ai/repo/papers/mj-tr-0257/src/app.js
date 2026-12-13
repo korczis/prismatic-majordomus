@@ -218,7 +218,7 @@
   let current = 'home', figSeq = 0, secSeq = 0, toc = [];
   const pendingFlows = [], pendingModels = [];
   /* a figure without its own title takes the caption's lead clause, when it has a short one */
-  const figTitle = (title, cap) => { if (title) return title; const c = plain(cap || ''); const m = c.match(/^([^:.;]{6,64})[:.;]/); return m ? m[1] : ''; };
+  const figTitle = (title, cap) => { if (title) return title; const c = plain(cap || ''); const m = c.match(/^([^:.;]{6,64})[:.;]/); return m ? m[1] : (c.length <= 64 ? c : ''); };
   function figure(title, inner, cap, alt, links) {
     const id = `${current}--f${++figSeq}`;
     return `<figure class="fig" id="${id}" aria-labelledby="${id}-t">
@@ -226,7 +226,7 @@
         <span class="fig-btns"><button type="button" class="fig-btn" data-link="${id}" aria-label="${esc(T(UI.copyLink))}">${icon('link', 'w-4 h-4')}</button>
         <button type="button" class="fig-btn" data-max="${id}" aria-pressed="false" aria-label="${esc(T(UI.maximize))}">${icon('max', 'w-4 h-4')}</button></span></div>
       <div class="fig-body">${inner}</div>
-      ${cap ? `<figcaption class="fig-cap">${cap}</figcaption>` : ''}
+      ${cap ? `<figcaption class="fig-cap${plain(cap) === figTitle(title, cap) ? ' sr-only' : ''}">${cap}</figcaption>` : ''}
       ${alt ? `<details class="fig-alt"><summary>${T(UI.describe)}</summary><p>${alt}</p></details>` : ''}
       ${links ? `<div class="fig-links">${links}</div>` : ''}
     </figure>`;

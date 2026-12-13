@@ -33,7 +33,7 @@ var UI = {
   figure: L('Figure'), maximize: L('Maximise figure'), restore: L('Restore figure'), copyLink: L('Copy link'),
   copied: L('Link copied'), describe: L('Text description of the figure'),
   hint: L('Laid out by ELK from the relations. Click a box to open its page; pinch or use the buttons to zoom.'),
-  neighbourhoodCap: L('Left: what refers to this term. Right: what it relies on. Derived from the paper itself.'),
+  neighbourhoodCap: L('Solid arrows: what this term relies on. Dotted lines: the terms and chapters that refer to it. Derived from the paper itself.'),
   minutes: L('min read'), sourcesN: L('sources'), pages: L('pages'), figures: L('figures'), terms: L('terms'),
   abstract: L('Abstract'),
   abstractBody: L('A PaaS slug and an on-premises server form a lopsided pair: one has a public name and was burned as an open surface, the other has the compute and the fleet but cannot be dialed. Joined only by an outbound overlay path, the slug becomes an authenticating edge and the home server the origin it forwards to. The first release is deliberately narrow: one origin, an explicit authorization context and exposure policy, real MCP and Cockpit traffic, a restartable identity and evidence for the deployed artifact. Two independent reviews shaped that scope.'),
