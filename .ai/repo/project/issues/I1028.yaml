@@ -30,4 +30,6 @@ evidence_required:
   - consumers_migrated
 risk: "Removing a list that quietly held something the graph does not model loses content. Each removal is checked against what the derivation actually produces."
 created_at: 2026-09-06
-updated_at: 2026-09-06
+updated_at: 2026-12-13
+cancelled: true
+completion: "Cancelled 2026-12-13 as superseded by I1117 (duplicate; I1117 is the better-specified record), backlog triage on master 3332d7b19e36. Every criterion of I1028 is one of I1117's: 'The inventories that are replaced are enumerated from the repository, not assumed, and each is either removed or justified as authoritative for something else' is I1117's 'The lists that are replaced are enumerated from the repository rather than assumed, and each is removed or justified as authoritative for something else'; 'Every consumer reads the derivation after the removal' and 'Nothing that was removed is reachable as a fallback path' are I1117's 'Every consumer reads the derivation after the removal, and nothing removed remains reachable as a fallback'; 'The built site and the running interface show the same content as before the removal, except where the derivation is more complete' is I1117's 'What the interfaces show is the same as before the removal, except where the derivation is more complete'. I1117 also adds 'A check refuses a new enumeration of a discoverable namespace', and its scope (apps/majordomus-cli/src, site) contains I1028's (site, apps/majordomus-cli/src/cockpit/mod.rs). I1030's dependency on I1028 now names I1117."

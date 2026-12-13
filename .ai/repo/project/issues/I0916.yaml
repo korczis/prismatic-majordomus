@@ -1,3 +1,7 @@
+# 2026-12-13 backlog triage: the dependency on I0914 is dropped. I0914 was cancelled on 2026-10-14
+# (Fly-only deploy core; the owner disconnected Fly.io on 2026-10-12), and the owner's decision on
+# I4596 (option b, 2026-11-15) is that a dependency on a cancelled issue stays unsatisfied and is
+# dropped from depends_on. Nothing of this issue's criteria needed I0914's Fly deploy core.
 id: I0916
 milestone: fly-deployment
 title: The smoke suite is derived from the route registry, never written twice
@@ -18,7 +22,6 @@ non_scope:
   - Requiring a paid external provider for a deployment smoke run
 depends_on:
   - I0905
-  - I0914
 acceptance_criteria:
   - Every checked route comes from the registry or from the resolved surface topology, and adding a route adds its check with no second edit
   - Route metadata gains only the fields smoke testing actually needs, and no field that exists to make one test convenient
@@ -37,4 +40,4 @@ evidence_required:
   - openapi_parsed
 risk: "The served topology is in flight on other branches. Pinning the suite to today's paths would make it stale on arrival; it has to ask the topology rather than name arms."
 created_at: 2026-09-06
-updated_at: 2026-09-06
+updated_at: 2026-12-13
