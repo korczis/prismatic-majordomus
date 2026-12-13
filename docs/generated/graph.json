@@ -78450,6 +78450,8 @@
             "A fixture commit that adds an issue with serves: [] under a milestone an intent realises prints issue_without_purpose from the hook",
             "A commit that touches no file under .ai/repo/project/ does not run intent validate"
           ],
+          "completed_at": "2026-12-13T00:36:10Z",
+          "completed_event": "sha256:04d78ea6e70f8282cebd9979f2b18eae60463e329def4aa97a3cbddc1b676839",
           "created_at": "2026-10-29",
           "current_state": "On master 5370ee63d19 .githooks/pre-commit reports doctor and checks derived data; intent validate runs only as CI's intent-check gate in the rust job.",
           "depends_on": [],
@@ -78471,7 +78473,9 @@
             "test/cases/4374_a_records_commit_reports_intent_validate.sh"
           ],
           "slug": "a-records-commit-reports-intent-validate",
-          "updated_at": "2026-10-29",
+          "started_at": "2026-12-13T00:26:22Z",
+          "started_event": "sha256:877ab5f3198e02321d0162ee048ef0e15494a2977bccd7d123c5f1de3e9f721f",
+          "updated_at": "2026-12-13T00:36:10Z",
           "validation": [
             "bash test/run.sh 4374_a_records_commit_reports_intent_validate"
           ]
@@ -122381,6 +122385,13 @@
         "label": "test/cases/4337_a_changed_skill_raises_its_version.sh",
         "route": "/cockpit/objects/test/test-cases-4337-a-changed-skill-raises-its-version-sh",
         "source": "test/cases/4337_a_changed_skill_raises_its_version.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "kind": "test",
+        "label": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "route": "/cockpit/objects/test/test-cases-4374-a-records-commit-reports-intent-validate-sh",
+        "source": "test/cases/4374_a_records_commit_reports_intent_validate.sh"
       },
       {
         "id": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
@@ -176428,6 +176439,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181865,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

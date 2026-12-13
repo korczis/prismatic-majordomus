@@ -26,4 +26,15 @@ evidence_required:
   - ci
 risk: "Eight seconds more on a records commit; none on any other."
 created_at: 2026-10-29
-updated_at: 2026-10-29
+updated_at: 2026-12-13T00:36:10Z
+started_at: 2026-12-13T00:26:22Z
+started_event: sha256:877ab5f3198e02321d0162ee048ef0e15494a2977bccd7d123c5f1de3e9f721f
+completed_at: 2026-12-13T00:36:10Z
+completed_event: sha256:04d78ea6e70f8282cebd9979f2b18eae60463e329def4aa97a3cbddc1b676839
+evidence:
+  - covers: "ci"
+    type: test
+    command: "bash test/run.sh 4374_a_records_commit_reports_intent_validate"
+    result: "passes; with origin/master's .githooks/pre-commit the case fails at step 1: the hook prints no issue_without_purpose"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T00:34:59Z

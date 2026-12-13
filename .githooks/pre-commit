@@ -20,6 +20,13 @@ report() {
 # `git status` per linked worktree (`majordomus worktree uncommitted`), saying so in a line.
 # Reported: CI's core-check runs doctor again and refuses there.
 report doctor env MAJORDOMUS_DOCTOR_CONTEXT=commit bin/majordomus doctor
+# A records commit reads the intents before it leaves the machine (I4374): an issue under a
+# milestone an intent realises that serves no criterion is CI's intent-check failure, seen here
+# first. Only when the staged change touches .ai/repo/project/ (`diff --quiet` exits 1 then);
+# any other commit pays nothing. Reported: CI's intent-check (rust job) refuses there.
+git diff --cached --quiet -- .ai/repo/project/ 2>/dev/null
+[ $? -ne 1 ] || report 'intent-check (reproduce: bin/majordomus-cli intent validate)' \
+  bin/majordomus-cli intent validate
 # A feature branch is committed from its canonical worktree (<repo>-wt/<branch>) and the
 # trunk from the primary checkout; the guard decides, this line only asks. The logic lives
 # in the Rust executable's worktree service, which the launcher finds and never builds.

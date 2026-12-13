@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "1b707b79be479e6733d81bf028e0165db17a2ab0e66f25eee1872110a5422a27",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "fcaab0adfdda4d4c0c05de5f7ce268c30993b33760cc07eca2fec7f0abfc3c7d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161665
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -127777,7 +127777,7 @@
         "path": ".ai/repo/project/issues/I4374.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2186
+        "bytes": 2782
       },
       {
         "uri": "majordomus://issue/I4375",
@@ -145992,6 +145992,14 @@
         "bytes": 3853
       },
       {
+        "uri": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "kind": "test",
+        "identity": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "path": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "source_class": "case",
+        "bytes": 4378
+      },
+      {
         "uri": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "kind": "test",
         "identity": "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",
