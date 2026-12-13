@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "e04a651efc5b200f322293fe09a28faa07f519641048900e7912a4676bf30440",
     "summary": {
-      "total": 4387,
+      "total": 4393,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4152,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4152
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4162
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4210,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102735,7 +102735,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "52b0645f52f85f737bf94d20811ac9585e45d99c1e077f20ccf571f84ce8ac85",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103040,12 +103040,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -103608,7 +103608,7 @@
         "path": ".ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 12544,
+        "bytes": 14925,
         "tags": [
           "design",
           "ui",
@@ -104185,7 +104185,7 @@
         "path": ".ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3776,
+        "bytes": 3867,
         "tags": [
           "economics",
           "evidence",
@@ -109178,7 +109178,7 @@
         "description": "The recorded baselines a performance claim is compared against, one directory per measured surface.",
         "path": ".ai/repo/benchmarks/README.md",
         "source_class": "context",
-        "bytes": 1485
+        "bytes": 1683
       },
       {
         "uri": "majordomus://context/ai.repo.benchmarks.economics",
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57261
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110576,7 +110576,7 @@
         "title": "The design system — one declaration, every surface",
         "path": "docs/DESIGN_SYSTEM.md",
         "source_class": "document",
-        "bytes": 32480
+        "bytes": 33387
       },
       {
         "uri": "majordomus://document/docs/DEVELOPMENT_RUNTIME.md",
@@ -110873,7 +110873,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14853
+        "bytes": 16600
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161108
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111062,7 +111062,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 25672
+        "bytes": 25949
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -114294,7 +114294,7 @@
         "identity": "lib/knowledge.sh",
         "path": "lib/knowledge.sh",
         "source_class": "library",
-        "bytes": 121678
+        "bytes": 122493
       },
       {
         "uri": "majordomus://implementation/lib/machine_lock.sh",
@@ -114470,7 +114470,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 76634
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -116293,7 +116293,7 @@
         "path": ".ai/repo/project/issues/I0925.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2352
+        "bytes": 5075
       },
       {
         "uri": "majordomus://issue/I0926",
@@ -119010,7 +119010,7 @@
         "path": ".ai/repo/project/issues/I2521.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3951
+        "bytes": 5254
       },
       {
         "uri": "majordomus://issue/I2522",
@@ -119021,7 +119021,7 @@
         "path": ".ai/repo/project/issues/I2522.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4220
+        "bytes": 4210
       },
       {
         "uri": "majordomus://issue/I2523",
@@ -120330,7 +120330,7 @@
         "path": ".ai/repo/project/issues/I2867.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4024
+        "bytes": 5598
       },
       {
         "uri": "majordomus://issue/I2870",
@@ -125302,7 +125302,7 @@
         "path": ".ai/repo/project/issues/I3795.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1433
+        "bytes": 2216
       },
       {
         "uri": "majordomus://issue/I3796",
@@ -125346,7 +125346,7 @@
         "path": ".ai/repo/project/issues/I3799.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2277
+        "bytes": 3253
       },
       {
         "uri": "majordomus://issue/I3810",
@@ -125632,7 +125632,7 @@
         "path": ".ai/repo/project/issues/I3861.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2775
+        "bytes": 3029
       },
       {
         "uri": "majordomus://issue/I3862",
@@ -125841,7 +125841,7 @@
         "path": ".ai/repo/project/issues/I3934.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1399
+        "bytes": 2018
       },
       {
         "uri": "majordomus://issue/I3935",
@@ -127172,7 +127172,7 @@
         "path": ".ai/repo/project/issues/I4316.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3583
+        "bytes": 4434
       },
       {
         "uri": "majordomus://issue/I4317",
@@ -128415,7 +128415,7 @@
         "path": ".ai/repo/project/issues/I4513.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3296
+        "bytes": 4095
       },
       {
         "uri": "majordomus://issue/I4520",
@@ -129174,7 +129174,7 @@
         "path": ".ai/repo/project/issues/I4630.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3995
+        "bytes": 5362
       },
       {
         "uri": "majordomus://issue/I4632",
@@ -130835,7 +130835,7 @@
         "path": ".ai/repo/project/issues/I5019.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3596
+        "bytes": 4267
       },
       {
         "uri": "majordomus://issue/I5020",
@@ -130879,7 +130879,7 @@
         "path": ".ai/repo/project/issues/I5047.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4655
+        "bytes": 5497
       },
       {
         "uri": "majordomus://issue/I5048",
@@ -138719,6 +138719,22 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.a-deployment-is-checked@1",
+        "kind": "rule",
+        "identity": "project.a-deployment-is-checked@1",
+        "title": "A deployment is checked before it runs",
+        "description": "Every constraint on a deployment of this repository's executable is refused by a check that executes in CI — its files generated from the one object, no credential in it, a non-root image, a health route that a capability serves — and a constraint another rule already holds is referenced, never restated.",
+        "path": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4107,
+        "tags": [
+          "deployment",
+          "security",
+          "generated"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "rule",
         "identity": "project.a-derive-offload-waits-its-turn@1",
@@ -142653,7 +142669,7 @@
         "identity": "test/cases/107_design_tokens.sh",
         "path": "test/cases/107_design_tokens.sh",
         "source_class": "case",
-        "bytes": 9474
+        "bytes": 13584
       },
       {
         "uri": "majordomus://test/test/cases/107_runtime_staleness_is_loud.sh",
@@ -143869,7 +143885,7 @@
         "identity": "test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
         "path": "test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
         "source_class": "case",
-        "bytes": 9870
+        "bytes": 11455
       },
       {
         "uri": "majordomus://test/test/cases/3029_a_tag_in_flight_is_pending.sh",
@@ -145301,7 +145317,7 @@
         "identity": "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
         "path": "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
         "source_class": "case",
-        "bytes": 4373
+        "bytes": 9906
       },
       {
         "uri": "majordomus://test/test/cases/3837_a_derive_does_not_run_mid_merge.sh",
@@ -146048,6 +146064,14 @@
         "bytes": 6738
       },
       {
+        "uri": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "kind": "test",
+        "identity": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "path": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "source_class": "case",
+        "bytes": 6926
+      },
+      {
         "uri": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "kind": "test",
         "identity": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
@@ -146166,6 +146190,14 @@
         "path": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
         "source_class": "case",
         "bytes": 7104
+      },
+      {
+        "uri": "majordomus://test/test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "kind": "test",
+        "identity": "test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "path": "test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "source_class": "case",
+        "bytes": 4148
       },
       {
         "uri": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -146416,6 +146448,14 @@
         "bytes": 11388
       },
       {
+        "uri": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "kind": "test",
+        "identity": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "source_class": "case",
+        "bytes": 4856
+      },
+      {
         "uri": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "identity": "test/cases/501_verdict_words_are_status_words.sh",
@@ -146534,6 +146574,22 @@
         "path": "test/cases/51_derived_artifacts_committed.sh",
         "source_class": "case",
         "bytes": 5378
+      },
+      {
+        "uri": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "kind": "test",
+        "identity": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "path": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "source_class": "case",
+        "bytes": 5740
+      },
+      {
+        "uri": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "kind": "test",
+        "identity": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "path": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "source_class": "case",
+        "bytes": 4909
       },
       {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -148958,7 +149014,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -149023,7 +149079,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 742
     },
     {
       "name": "use-case",

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [measurements-are-tracked-over-time](https://majordomus.dev/plan/measurements-are-tracked-over-time/) | ACTIVE | 2/7 | 3 | 2 | 0 | 0 | 0 | Every master run's coverage and CI cost is kept as a derived series, exported in LCOV and Cobertura from the one measurement docs/COVERAGE.md requires, uploaded to Coveralls and Codecov when their secrets exist, drawn on the site and in the Cockpit, and emitted as OpenTelemetry when an endpoint is configured; no number differs between the gate, the export and the graph. |
+| [measurements-are-tracked-over-time](https://majordomus.dev/plan/measurements-are-tracked-over-time/) | ACTIVE | 3/7 | 3 | 1 | 0 | 0 | 0 | Every master run's coverage and CI cost is kept as a derived series, exported in LCOV and Cobertura from the one measurement docs/COVERAGE.md requires, uploaded to Coveralls and Codecov when their secrets exist, drawn on the site and in the Cockpit, and emitted as OpenTelemetry when an endpoint is configured; no number differs between the gate, the export and the graph. |
 
 ## Issues
 
@@ -17,8 +17,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3932](https://majordomus.dev/plan/i3932/) | READY | 1 | I3919 | Coverage is exported as LCOV and Cobertura from its one measurement, and uploaded to Coveralls and Codecov when their secrets exist |
 | [I3933](https://majordomus.dev/plan/i3933/) | BLOCKED | 2 | I3932 | Every master run's coverage and CI cost join a derived series that the site and the Cockpit draw |
-| [I3934](https://majordomus.dev/plan/i3934/) | READY | 0 | — | A CI run is emitted as an OpenTelemetry trace when an endpoint is configured, and nothing is sent when none is |
-| [I3935](https://majordomus.dev/plan/i3935/) | BLOCKED | 1 | I3934 | An agent session's telemetry reaches the same OpenTelemetry endpoint, configured once and projected to every provider |
+| [I3934](https://majordomus.dev/plan/i3934/) | DONE | 0 | — | A CI run is emitted as an OpenTelemetry trace when an endpoint is configured, and nothing is sent when none is |
+| [I3935](https://majordomus.dev/plan/i3935/) | READY | 1 | I3934 | An agent session's telemetry reaches the same OpenTelemetry endpoint, configured once and projected to every provider |
 | [I3941](https://majordomus.dev/plan/i3941/) | READY | 0 | — | The UI draws the trends the pages publication records: coverage and CI time per run, and the slowest jobs |
 | [I4207](https://majordomus.dev/plan/i4207/) | DONE | 0 | — | Only a trends series of the shape the publication writes decides a run link |
 | [I4220](https://majordomus.dev/plan/i4220/) | DONE | 0 | — | A run that /trends/ draws is a link the site check decides by provenance |
@@ -28,17 +28,25 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3934` | requires no evidence; nothing gates its completion |
+| WARN | `scope_conflict` | `I3932` | shares docs/COVERAGE.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3932` | shares .github/workflows/validate.yml with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I3932` | shares .github/workflows/validate.yml with I4353; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4349; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4460; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares .ai/repo/ci/telemetry.yaml with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares .ai/repo/ci/telemetry.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares .github/workflows/telemetry.yml with I4524; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4569; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I5010; they may not run concurrently |
-| WARN | `scope_conflict` | `I3934` | shares docs/CI.md with I5011; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I3992; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I3993; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I3994; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4001; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4004; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4313; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4332; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4342; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4353; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4523; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I4703; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4787; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4790; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4870; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares share with I4880; they may not run concurrently |
+| WARN | `scope_conflict` | `I3935` | shares docs with I5016; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4327; they may not run concurrently |

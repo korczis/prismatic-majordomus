@@ -32,6 +32,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3303` | shares lib/capture.sh with I3378; they may not run concurrently |
+| WARN | `scope_conflict` | `I3303` | shares share/providers.yaml with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3304` | shares .ai/repo/benchmarks/rust/policy.yaml with I3307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3304` | shares test/cases/29_prompt_capture.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3304` | shares lib/capture.sh with I3322; they may not run concurrently |

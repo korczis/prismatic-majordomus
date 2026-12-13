@@ -1,0 +1,77 @@
+{
+  "binary": {
+    "borrowed": 23,
+    "built": 2
+  },
+  "clock": [
+    "ms"
+  ],
+  "commit": "7ddc32da8d45dc54e0260d8841c70544615863f5",
+  "first_at": "2026-10-27T10:44:45Z",
+  "generated_by": "scripts/derive --baseline",
+  "largest_stage": {
+    "largest_in": 25,
+    "median_share": 0.879,
+    "stage": "stage B: scripts/generate-site-data (site data, content, derived documents)"
+  },
+  "last_at": "2026-10-27T16:17:31Z",
+  "load_1min": {
+    "max": 46.84,
+    "median": 9.83,
+    "min": 3.04
+  },
+  "lock_wait_ms": {
+    "max": 1058577,
+    "median": 256000,
+    "min": 16
+  },
+  "machine": {
+    "arch": "arm64",
+    "cpus": 18,
+    "os": "Darwin"
+  },
+  "samples": 25,
+  "schema": "derive-baseline/v1",
+  "stages": [
+    {
+      "max": 382423,
+      "median": 191778,
+      "min": 1133,
+      "samples": 2,
+      "stage": "building the Rust executable (debug)"
+    },
+    {
+      "max": 42005,
+      "median": 13141,
+      "min": 11044,
+      "samples": 25,
+      "stage": "stage A: majordomus generate (code-only projections)"
+    },
+    {
+      "max": 2683523,
+      "median": 199165,
+      "min": 93315,
+      "samples": 25,
+      "stage": "stage B: scripts/generate-site-data (site data, content, derived documents)"
+    },
+    {
+      "max": 36972,
+      "median": 11913,
+      "min": 10063,
+      "samples": 25,
+      "stage": "stage C: majordomus generate (the site dataset and the benchmark matrix over the index)"
+    },
+    {
+      "max": 471,
+      "median": 192,
+      "min": 49,
+      "samples": 25,
+      "stage": "stage D: scripts/gitattributes (the merge policy, from the generators)"
+    }
+  ],
+  "total_ms": {
+    "max": 3112143,
+    "median": 505229,
+    "min": 115336
+  }
+}

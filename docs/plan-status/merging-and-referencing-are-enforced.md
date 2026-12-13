@@ -76,7 +76,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4467; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares lib/adr.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I4357` | shares .githooks/pre-commit with I4513; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
@@ -106,7 +105,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .githooks/pre-commit with I4965; they may not run concurrently |
-| WARN | `scope_conflict` | `I4357` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |

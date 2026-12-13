@@ -29765,7 +29765,6 @@
             "Each rule reuses an existing rule where one already covers the constraint rather than adding a near-duplicate"
           ],
           "created_at": "2026-09-06",
-          "current_state": "Project rules exist for benchmarkable commands, derived files, hot paths, scope declaration, shared-server resilience and more, each with a check. None concerns deployment.",
           "depends_on": [],
           "desired_state": "Each deployment rule exists as a rule object with a check that executes, and a violation is refused rather than reported in a document nobody reads.",
           "evidence_required": [
@@ -29784,10 +29783,15 @@
           "profile": "deep-work",
           "risk": "Seven new rules is a lot of doctrine for one subsystem. Any constraint an existing rule already covers should be referenced rather than restated.",
           "scope": [
-            ".ai/repo/rules/project"
+            ".ai/repo/rules/project",
+            ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+            "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+            ".ai/repo/project/issues/I0925.yaml"
           ],
           "slug": "deployment-doctrine",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-13T01:53:18Z",
+          "started_event": "sha256:a6379626d03f6c7217df751650ea9d5eaa43889de76bdaf10b3812491d0c8522",
+          "updated_at": "2026-12-13T02:18:13Z",
           "validation": [
             "bin/majordomus doctor",
             "bash test/run.sh"
@@ -41713,6 +41717,8 @@
         "route": "/cockpit/objects/issue/i2521",
         "source": ".ai/repo/project/issues/I2521.yaml",
         "facts": {
+          "completed_at": "2026-12-13T01:23:23Z",
+          "completed_event": "sha256:546f95ec1e361857596a8809e6ae52cbed335363dbaea3e9081d503a19a69612",
           "created_at": "2026-10-13",
           "depends_on": [],
           "evidence_required": [
@@ -41732,10 +41738,13 @@
             "docs/PERFORMANCE.md",
             "scripts/derive",
             ".ai/repo/benchmarks",
-            ".ai/repo/project/issues/I2521.yaml"
+            ".ai/repo/project/issues/I2521.yaml",
+            "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
           ],
           "slug": "a-derive-is-measured-before-it-is-changed",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:15:25Z",
+          "started_event": "sha256:91a2eddef09cb1f16b81eb5790d6df76adf94130555f2eb4f80db72a614af264",
+          "updated_at": "2026-12-13T01:23:23Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 10_site_data 51_derived_artifacts_committed",
@@ -41780,7 +41789,7 @@
             "apps/majordomus-cli/src/derivation",
             "apps/majordomus-cli/src/lib.rs",
             "apps/majordomus-cli/src/generate.rs",
-            "apps/majordomus-cli/src/capability/builtin/derive.rs",
+            "apps/majordomus-cli/src/capability/builtin",
             "apps/majordomus-cli/src/capability/builtin/mod.rs",
             "apps/majordomus-cli/tests/derivation_graph.rs",
             ".ai/repo/adrs",
@@ -47385,10 +47394,13 @@
             "lib/usecase.sh",
             ".github/workflows/validate.yml",
             ".github/workflows/pages.yml",
-            ".ai/repo/project/issues/I2867.yaml"
+            ".ai/repo/project/issues/I2867.yaml",
+            "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh"
           ],
           "slug": "the-scenario-cache-is-shared-by-every-checkout",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:19:22Z",
+          "started_event": "sha256:6edb35c0c75770439fda5830399f375a5f0a72934233080612ec2d998168f24e",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "bin/majordomus plan validate",
             "bash test/run.sh 3836_a_repeated_scenario_is_read_from_its_cache",
@@ -67983,6 +67995,8 @@
             "ui-audit fails a page carrying an iframe, embed or object, naming the page and the element",
             "Every surface passes the rule on master"
           ],
+          "completed_at": "2026-12-13T01:38:10Z",
+          "completed_event": "sha256:661d81b6d3f08dc235226bc04395a7c030e937dcbe62691af135cefc3c4648cf",
           "created_at": "2026-10-20",
           "current_state": "No embeds; the snapshots are linked (pages.yaml); Mermaid diagrams render inline on the site through diagrams.js.",
           "depends_on": [],
@@ -67997,10 +68011,14 @@
           "scope": [
             "docs/DESIGN_SYSTEM.md",
             "scripts/lib/ui-audit.mjs",
-            "scripts/lib/ui.test.mjs"
+            "scripts/lib/ui.test.mjs",
+            "docs/UI.md",
+            ".ai/repo/project/issues/I3795.yaml"
           ],
           "slug": "a-surface-links-and-never-embeds",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:23:17Z",
+          "started_event": "sha256:32fddab3b56ddb1fe0dd07125bb3212e46de9c78ebb7a5fc3bda14000ba42b03",
+          "updated_at": "2026-12-13T01:38:10Z",
           "validation": [
             "bin/majordomus plan validate",
             "node scripts/lib/ui.test.mjs"
@@ -68145,6 +68163,8 @@
             "The next regular master publication reports its controlled path under the new budget",
             "The validate pages job's wait bound is at least the new controlled total plus the queue allowance the file declares"
           ],
+          "completed_at": "2026-12-13T01:10:26Z",
+          "completed_event": "sha256:fef764dd6e3bceb5bb61e027baaa5c5658734bc06c798e179bfd63aa86e5a799",
           "created_at": "2026-10-20",
           "current_state": ".ai/repo/ci/pages.yaml budget: controlled 210 (and 465 on the other path), with per-row budgets measured before 2026-10-20 and a comment table of the runs they came from.",
           "depends_on": [],
@@ -68161,10 +68181,15 @@
           "scope": [
             ".ai/repo/ci/pages.yaml",
             "scripts/pages",
-            "docs/CI.md"
+            "docs/CI.md",
+            "scripts/ci/pages-check",
+            ".github/workflows/validate.yml",
+            "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
           ],
           "slug": "the-pages-budgets-are-re-derived",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:03:49Z",
+          "started_event": "sha256:b5e69e4b33575f17c8b28e7a404192a99c61c649d34e8a957bce25d79fe62484",
+          "updated_at": "2026-12-13T01:10:26Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/pages report --check"
@@ -69373,6 +69398,8 @@
             "The methodology's interval is the one the calculator computes, and majordomus economics summary reports the context evidence as current after the change",
             "ADR 0082 states no cost or saving that no recorded run measured"
           ],
+          "completed_at": "2026-12-13T02:16:54Z",
+          "completed_event": "sha256:025612fa5cb99b286d20c2405138494a7ff6d020986abf85e2ab7ff666ceebed",
           "created_at": "2026-10-21",
           "current_state": "Both statements are in the tree at master 97391192dbb, as the objective quotes.",
           "depends_on": [],
@@ -69394,7 +69421,9 @@
             "a-claim-stands-only-on-its-evidence#public-text-true"
           ],
           "slug": "the-economics-records-say-what-is-computed",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:58:13Z",
+          "started_event": "sha256:c304a2bd2b9d84b6c6d4be803b84eedb4a9df3fa0f435876fc0bb9f09b86cb2d",
+          "updated_at": "2026-12-13T02:16:54Z",
           "validation": [
             "majordomus plan validate",
             "majordomus economics check",
@@ -70242,8 +70271,9 @@
             "With the endpoint set a run's jobs and steps arrive as spans with timings and conclusions",
             "With none the export is skipped and no verdict changes"
           ],
+          "completed_at": "2026-12-13T01:22:51Z",
+          "completed_event": "sha256:f7bc77c858f702324f0381e8c5dba661aa1deef471583049e1286d7979d94007",
           "created_at": "2026-10-22",
-          "current_state": "scripts/ci-baseline reads runs back on request; no run is shipped to a tracing backend.",
           "depends_on": [],
           "desired_state": "A telemetry workflow exports each completed validate run to the configured OTLP endpoint, and skips silently without one.",
           "evidence_required": [],
@@ -70259,7 +70289,9 @@
           ],
           "serves": [],
           "slug": "a-ci-run-is-an-opentelemetry-trace",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-13T01:19:11Z",
+          "started_event": "sha256:82b7a034ce00021836338d646233b132ddd09046f1e0eef918f3e0855b5cd677",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "actionlint .github/workflows/telemetry.yml"
           ],
@@ -75851,6 +75883,8 @@
             "design-check fails a planted review template that uses a raw palette class (for example bg-blue-600) instead of a token, naming the file and the class",
             "design-check fails a planted file that is a byte-for-byte copy of a Flowbite Pro source, naming it, and passes on the tree"
           ],
+          "completed_at": "2026-12-13T01:11:41Z",
+          "completed_event": "sha256:6996a7a90a877b646b9846f16e4dc49570979d32530cf5e04917f2bf5e247768",
           "created_at": "2026-10-28",
           "depends_on": [],
           "evidence_required": [
@@ -75868,13 +75902,16 @@
           "scope": [
             ".ai/repo/project/issues/I4316.yaml",
             ".ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md",
-            "scripts/ci/design-check"
+            "scripts/ci/design-check",
+            "test/cases/107_design_tokens.sh"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#findings-are-published-at-their-commit"
           ],
           "slug": "review-surfaces-start-from-flowbite-pro",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-13T01:04:37Z",
+          "started_event": "sha256:2966751bce4c8254a30098e999ce0edbd07fdc36c2b0b5b88bdc040f354edcc4",
+          "updated_at": "2026-12-13T01:11:41Z",
           "validation": [
             "MAJORDOMUS_SHARE=$PWD/share scripts/ci/design-check",
             "bin/majordomus adr check"
@@ -81499,11 +81536,15 @@
             "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
           ],
           "slug": "the-pages-gate-judges-a-merge-as-derive-writes-it",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-13T02:00:31Z",
+          "started_event": "sha256:96dab0c34247749d9dd64f041da865e7857df6d7b7f3951d1745677e0181d292",
+          "updated_at": "2026-12-13T03:06:34Z",
           "validation": [
             "bash test/run.sh 4513_a_derived_merge_commits_in_one_go",
             "scripts/pages current"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:12:54Z",
+          "verified_event": "sha256:e37f48861199a52a3d51983b5ed385efbf892a1ff3ec2e3c2920e9a84ce9b782"
         }
       },
       {
@@ -84513,6 +84554,9 @@
           ],
           "serves": [],
           "slug": "a-directory-scope-names-no-missing-file",
+          "started_at": "2026-12-13T02:20:37Z",
+          "started_event": "sha256:b973a483ea41c65e0f1ece229b3de3475c9ea9c8ed45879f4ddb65a9f223e56e",
+          "updated_at": "2026-12-13T03:13:55Z",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -91343,11 +91387,15 @@
           ],
           "serves": [],
           "slug": "a-prose-line-is-not-a-conversation",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-13T02:36:38Z",
+          "started_event": "sha256:567d2752273acb2569b971f97bfe5cf585c328d70e777ad7d5dd3592e8d8bc61",
+          "updated_at": "2026-12-13T03:11:25Z",
           "validation": [
             "bash test/run.sh 5019_a_prose_line_is_not_a_conversation",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:39:02Z",
+          "verified_event": "sha256:89e9b00ae0e682c3fe551631326d0cc91423c6c56d4648d587bad8fb1933c715"
         }
       },
       {
@@ -91495,6 +91543,8 @@
             "Case 5047: a value without `\"` or `\\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0",
             "Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\\\"` back for `\"`"
           ],
+          "completed_at": "2026-12-13T00:56:08Z",
+          "completed_event": "sha256:b98a88a0c08fffbdbab8dac7edd92bffadf1466d75b8baa7c87e4599b10caa5b",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91518,6 +91568,9 @@
           ],
           "serves": [],
           "slug": "evidence-is-written-as-the-reader-reads-it",
+          "started_at": "2026-12-13T00:49:27Z",
+          "started_event": "sha256:89dd2ec3731c9245fdb6a9821c04579e923fd03abc19617c01092b16c9c811d3",
+          "updated_at": "2026-12-13T00:56:08Z",
           "validation": [
             "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it",
             "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines",
@@ -109562,6 +109615,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-deployment-is-checked@1",
+        "kind": "rule",
+        "label": "project.a-deployment-is-checked@1",
+        "summary": "A deployment is checked before it runs",
+        "route": "/cockpit/objects/rule/project-a-deployment-is-checked-1",
+        "source": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.derived-files-regenerated@1",
+            "project.generated-artifacts-are-typed@1"
+          ],
+          "tags": [
+            "deployment",
+            "security",
+            "generated"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "rule",
         "label": "project.a-derive-offload-waits-its-turn@1",
@@ -122432,6 +122506,13 @@
         "source": "test/cases/4512_no_derived_page_outgrows_the_index.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "kind": "test",
+        "label": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "route": "/cockpit/objects/test/test-cases-4513-a-derived-merge-commits-in-one-go-sh",
+        "source": "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "kind": "test",
         "label": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
@@ -122535,6 +122616,13 @@
         "label": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
         "route": "/cockpit/objects/test/test-cases-4627-a-merge-does-not-borrow-a-foreign-executable-sh",
         "source": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "kind": "test",
+        "label": "test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "route": "/cockpit/objects/test/test-cases-4630-a-directory-scope-names-no-missing-file-sh",
+        "source": "test/cases/4630_a_directory_scope_names_no_missing_file.sh"
       },
       {
         "id": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -122754,6 +122842,13 @@
         "source": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "kind": "test",
+        "label": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "route": "/cockpit/objects/test/test-cases-5019-a-prose-line-is-not-a-conversation-sh",
+        "source": "test/cases/5019_a_prose_line_is_not_a_conversation.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "label": "test/cases/501_verdict_words_are_status_words.sh",
@@ -122857,6 +122952,20 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "kind": "test",
+        "label": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "route": "/cockpit/objects/test/test-cases-5244-a-derive-baseline-is-a-record-of-its-samples-sh",
+        "source": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "kind": "test",
+        "label": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "route": "/cockpit/objects/test/test-cases-5293-a-deployment-is-checked-before-it-runs-sh",
+        "source": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -171603,6 +171712,21 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.derived-files-regenerated@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.generated-artifacts-are-typed@1",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "target": "kind:rule",
         "kind": "is_a"
@@ -176463,6 +176587,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176534,6 +176663,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4630_a_directory_scope_names_no_missing_file.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -176693,6 +176827,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176764,6 +176903,16 @@
       },
       {
         "source": "majordomus://test/test/cases/51_derived_artifacts_committed.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181849,8 +181998,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4878,
+      "edges": 11024,
       "acyclic": false,
       "truncated": false
     }

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 17/66 | 45 | 3 | 0 | 1 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
+| [a-second-adopter-is-served](https://majordomus.dev/plan/a-second-adopter-is-served/) | ACTIVE | 17/66 | 44 | 3 | 0 | 2 | 0 | Each finding is fixed generically, with no test of whether the repository is this one: by a declaration, a derivation or a default that an adopter can state. Each fix carries a case that fails without it, its derived files regenerated and its page of the documentation corrected. |
 
 ## Issues
 
@@ -77,7 +77,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4840](https://majordomus.dev/plan/i4840/) | BLOCKED | 1 | I4838 | The version manifest is read from the policy, so an installed repository allocates and gates with the same engine |
 | [I4852](https://majordomus.dev/plan/i4852/) | READY | 0 | — | The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired |
 | [I4863](https://majordomus.dev/plan/i4863/) | READY | 0 | — | An unevidenced skill's hint gives the whole recording recipe, with its case filled in |
-| [I5019](https://majordomus.dev/plan/i5019/) | READY | 0 | — | knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant |
+| [I5019](https://majordomus.dev/plan/i5019/) | VERIFY | 0 | — | knowledge check and promote refuse a conversation by its speaker label, not ordinary prose whose line begins with messages, response or assistant |
 | [I5020](https://majordomus.dev/plan/i5020/) | READY | 0 | — | skills verify flags a skill that tells a worker to number a new record as the highest file plus one instead of asking `mesh allocate` |
 | [I5021](https://majordomus.dev/plan/i5021/) | READY | 0 | — | worktree migrate moves only the worktree it is run in unless --all is given, refuses a worktree with a live session or claim, and rebinds the moved task record |
 | [I5022](https://majordomus.dev/plan/i5022/) | READY | 0 | — | worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit |
@@ -101,7 +101,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares scripts/github-sync with I4813; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4254` | shares docs/PLANNING.md with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4255` | shares docs/DOCTRINE.md with I4306; they may not run concurrently |
@@ -389,7 +388,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4417` | shares apps/majordomus-cli/src/capability/builtin/trace.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4417` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4417` | shares lib/knowledge.sh with I4987; they may not run concurrently |
-| WARN | `scope_conflict` | `I4417` | shares lib/knowledge.sh with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4417` | shares lib/knowledge.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4418` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4464; they may not run concurrently |
 | WARN | `scope_conflict` | `I4418` | shares docs/generated/cli.md with I4466; they may not run concurrently |
@@ -518,7 +516,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4616` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4616` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4616` | shares apps/majordomus-cli/src/plan with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I4616` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4616` | shares apps/majordomus-cli/src/plan with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4616` | shares apps/majordomus-cli/src/plan with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4616` | shares lib/plan.sh with I5050; they may not run concurrently |
@@ -630,7 +627,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4852` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4863` | shares apps/majordomus-cli/src/skill/mod.rs with I5020; they may not run concurrently |
 | WARN | `scope_conflict` | `I4863` | shares apps/majordomus-cli/tests/skills.rs with I5147; they may not run concurrently |
-| WARN | `scope_conflict` | `I5019` | shares lib/knowledge.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I5021` | shares docs/WORKTREES.md with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I5021` | shares docs/WORKTREES.md with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I5022` | shares docs/WORKTREES.md with I5076; they may not run concurrently |

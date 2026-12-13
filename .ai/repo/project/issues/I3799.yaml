@@ -13,6 +13,9 @@ scope:
   - ".ai/repo/ci/pages.yaml"
   - "scripts/pages"
   - "docs/CI.md"
+  - "scripts/ci/pages-check"
+  - ".github/workflows/validate.yml"
+  - "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
 non_scope:
   - "Making the publication faster, which is the rest of M004; this issue makes its budgets true"
 depends_on: []
@@ -26,4 +29,15 @@ validation:
 evidence_required:
   - "pages_budgets_rederived"
 created_at: 2026-10-20
-updated_at: 2026-10-20
+updated_at: 2026-12-13T01:10:26Z
+started_at: 2026-12-13T01:03:49Z
+started_event: sha256:b5e69e4b33575f17c8b28e7a404192a99c61c649d34e8a957bce25d79fe62484
+completed_at: 2026-12-13T01:10:26Z
+completed_event: sha256:fef764dd6e3bceb5bb61e027baaa5c5658734bc06c798e179bfd63aa86e5a799
+evidence:
+  - covers: "pages_budgets_rederived"
+    type: test
+    command: "MJ_TEST_JOBS=2 bash test/run.sh 3028_the_pages_job_waits_for_its_deployment 3748_a_pages_step_bound_follows_its_budget 26_ci_wiring; scripts/ci/step-bound-check"
+    result: "all pass; case 3028 refuses a 1200 s deploy wait against pages.yaml (controlled 1398 + queue_allowance 1800) and holds pages-check's 3198 s; six master publications 48091400008..49031016319 report pages-slo PASS, controlled 839-1209 s against 1398"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T01:07:32Z

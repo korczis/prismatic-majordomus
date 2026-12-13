@@ -16770,6 +16770,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5019_a_prose_line_is_not_a_conversation",
+          "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:563_knowledge_is_derived_at_the_boundary",
           "path": "test/cases/563_knowledge_is_derived_at_the_boundary.sh",
           "category": "e2e"
@@ -16868,6 +16874,12 @@
           "via": "negative",
           "test": "suite:405_the_knowledge_reader_honours_the_schema",
           "path": "test/cases/405_the_knowledge_reader_honours_the_schema.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5019_a_prose_line_is_not_a_conversation",
+          "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
           "category": "e2e"
         },
         {
@@ -25717,6 +25729,27 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.a-deployment-is-checked": {
+      "kind": "rule",
+      "id": "project.a-deployment-is-checked",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5293_a_deployment_is_checked_before_it_runs",
+          "path": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+            ".ai/repo/rules/project/a-deployment-is-checked.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.a-derive-offload-waits-its-turn": {
       "kind": "rule",
       "id": "project.a-derive-offload-waits-its-turn",
@@ -31432,6 +31465,7 @@
     "suite:4381_the_structure_job_fits_in_half_its_bound",
     "suite:4406_a_chart_is_read_by_pointing_at_it",
     "suite:4512_no_derived_page_outgrows_the_index",
+    "suite:4513_a_derived_merge_commits_in_one_go",
     "suite:4561_an_empty_cargo_dir_variable_is_read_as_unset",
     "suite:4563_the_live_site_is_probed_in_a_real_browser",
     "suite:4570_a_push_owes_the_crates_formatter_and_version_gate",
@@ -31440,6 +31474,7 @@
     "suite:4592_the_projection_apply_checkout_is_blobless_and_bounded",
     "suite:4618_the_resolver_borrows_a_sibling_executable",
     "suite:4627_a_merge_does_not_borrow_a_foreign_executable",
+    "suite:4630_a_directory_scope_names_no_missing_file",
     "suite:4653_telemetry_does_not_run_for_a_cancelled_validate_run",
     "suite:4654_an_enrolled_machine_binds_the_mesh_facing_interface",
     "suite:4655_a_mesh_read_does_not_wait_on_a_build",
@@ -31461,6 +31496,7 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5244_a_derive_baseline_is_a_record_of_its_samples",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",

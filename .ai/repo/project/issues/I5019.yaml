@@ -30,4 +30,15 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-13T03:11:25Z
+started_at: 2026-12-13T02:36:38Z
+started_event: sha256:567d2752273acb2569b971f97bfe5cf585c328d70e777ad7d5dd3592e8d8bc61
+verified_at: 2026-12-13T02:39:02Z
+verified_event: sha256:89e9b00ae0e682c3fe551631326d0cc91423c6c56d4648d587bad8fb1933c715
+evidence:
+  - covers: "case_a_prose_line_is_not_a_conversation"
+    type: test
+    command: "bash test/run.sh 5019_a_prose_line_is_not_a_conversation 707_knowledge_check_refuses_malformed_records 709_knowledge_promotion_is_an_act 980_a_session_records_what_it_observed"
+    result: "all 4 pass on 3332d7b19e36 plus this change"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:11:25Z
