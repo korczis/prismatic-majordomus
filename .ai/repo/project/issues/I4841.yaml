@@ -28,3 +28,16 @@ depends_on: []
 serves:
   - "a-version-follows-every-session#measured"
 created_at: 2026-11-29
+started_at: 2026-12-13T00:29:59Z
+started_event: sha256:ba1a13ddbb1bdc384cab0151fdc1dfaa21dc51ac99958f08877736506188d652
+updated_at: 2026-12-13T00:35:16Z
+completed_at: 2026-12-13T00:35:16Z
+completed_event: sha256:812237fd79a75148a23f02d11aa024a86d104c3fb099d3607215061e60e0a265
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh 353_the_version_bump_has_an_actor"
+    result: "master validate run 48555260845 at 560220456eb7 (holds #3237's c19c50a0354c), suite-shard (3) job 149706626857: ok 353_the_version_bump_has_an_actor; locally at 3332d7b19e36 with the master binary: 1 passed, exit 0"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845/job/149706626857"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T00:34:29Z
