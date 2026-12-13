@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `352c9f0179cb`.
+Generated from canonical inputs `d803442dfb8d`.
 
 ## Milestones
 
@@ -18,7 +18,7 @@ Generated from canonical inputs `352c9f0179cb`.
 | [M001](https://majordomus.dev/plan/m001/) | DONE | 4/4 | 0 | 0 | 0 | 0 | 0 | An unresolved question keeps refusing a completed finish after the work moves to a new task, or the alternative is chosen deliberately and the reason is recorded where the next worker will read it. | [`plan-status/M001.md`](plan-status/M001.md) |
 | [M002](https://majordomus.dev/plan/m002/) | ACTIVE | 3/7 | 2 | 1 | 1 | 0 | 0 | A durable record either names the worker that produced it or is refused, and a record written from one session can never arrive attributed to another session's task. | [`plan-status/M002.md`](plan-status/M002.md) |
 | [M003](https://majordomus.dev/plan/m003/) | ACTIVE | 13/17 | 2 | 2 | 0 | 0 | 1 | A worker with no conversation history can answer what happened, why, what was decided, which evidence supports it, where the canonical source lives, and what to do next — from records and a derived index, with git still the authority over both. | [`plan-status/M003.md`](plan-status/M003.md) |
-| [M004](https://majordomus.dev/plan/m004/) | ACTIVE | 25/45 | 10 | 10 | 0 | 0 | 0 | Every public command can be benchmarked from the command registry with cold and warm distributions, the phases and work counters of any run can be printed, the caches and batch reads that remove repeated work preserve every observable result, an accepted baseline lives in the repository and a check refuses a regression by policy, and the pre-commit hook is fast enough that nobody routes around it. | [`plan-status/M004.md`](plan-status/M004.md) |
+| [M004](https://majordomus.dev/plan/m004/) | ACTIVE | 26/45 | 9 | 10 | 0 | 0 | 0 | Every public command can be benchmarked from the command registry with cold and warm distributions, the phases and work counters of any run can be printed, the caches and batch reads that remove repeated work preserve every observable result, an accepted baseline lives in the repository and a check refuses a regression by policy, and the pre-commit hook is fast enough that nobody routes around it. | [`plan-status/M004.md`](plan-status/M004.md) |
 | [a-bounded-task-is-carried-to-accepted-work](https://majordomus.dev/plan/a-bounded-task-is-carried-to-accepted-work/) | PLANNED | 0/17 | 16 | 1 | 0 | 0 | 0 | Every row reads wired with its proof run: each break is closed in the owner it names by the smallest change that unblocks its user step, with a case that fails before the change, and the stranger fixture and the in-repo pass, run again, reach acceptance with no hand-written state and no step outside its budget. | [`plan-status/a-bounded-task-is-carried-to-accepted-work.md`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) |
 | [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 2/18 | 7 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. | [`plan-status/a-change-is-judged-in-minutes.md`](plan-status/a-change-is-judged-in-minutes.md) |
 | [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 2/26 | 18 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. | [`plan-status/a-claim-stands-only-on-its-evidence.md`](plan-status/a-claim-stands-only-on-its-evidence.md) |
@@ -363,7 +363,6 @@ Generated from canonical inputs `352c9f0179cb`.
 - `I3774` (every-session-joins-the-mesh, wave 0) — Every completed step of a session is announced on the mesh by the step itself, and the board, the monitor and the UI show it
 - `I3775` (derived-data-integrity, wave 0) — A page written by hand is never resolved as derived: the merge=derived globs name only what a generator writes
 - `I3793` (one-kit-on-every-surface, wave 0) — One copy control ships to every surface
-- `I3799` (M004, wave 0) — The Pages publication budgets are re-derived from the runs that publish the language copies
 - `I3810` (mesh-journal-converges, wave 0) — A mesh session whose client process has ended is closed by the runtime that holds it
 - `I3825` (ci-critical-path, wave 1) — A build refuses to start beside five others or below 35 GiB free
 - `I3827` (an-authorised-node-connects-from-anywhere, wave 3) — The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere
@@ -601,15 +600,15 @@ Generated from canonical inputs `352c9f0179cb`.
 
 ## Findings
 
-13131 finding(s), each on the page of the milestone its subject is or belongs to:
+13095 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 40 |
 | [`M003`](plan-status/M003.md) | 11 |
-| [`M004`](plan-status/M004.md) | 375 |
+| [`M004`](plan-status/M004.md) | 358 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 320 |
-| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 150 |
+| [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 149 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 280 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 66 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 41 |
@@ -636,7 +635,7 @@ Generated from canonical inputs `352c9f0179cb`.
 | [`automation`](plan-status/automation.md) | 127 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 511 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 510 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 2 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 23 |
@@ -649,7 +648,7 @@ Generated from canonical inputs `352c9f0179cb`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 43 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 59 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4552 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4536 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 15 |
@@ -672,7 +671,7 @@ Generated from canonical inputs `352c9f0179cb`.
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 58 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 74 |
 | [`safe-self-update`](plan-status/safe-self-update.md) | 290 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 513 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 512 |
 | [`test-evidence`](plan-status/test-evidence.md) | 28 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 5 |
 | [`the-host-knows-its-runtimes`](plan-status/the-host-knows-its-runtimes.md) | 1 |

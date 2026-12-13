@@ -2175,9 +2175,11 @@ jobs:
   pages:
     needs: [plan, evidence]
     if: ${{ !cancelled() && needs.plan.outputs.pages_live == 'true' && needs.evidence.result != 'cancelled' }}
-    # pages-check's bounded wait for the deploy of this commit (PAGES_CHECK_DEPLOY_WAIT, twenty
-    # minutes), its five-minute wait for gh-pages' head to be served, and the checks after them
-    timeout-minutes: 35
+    # pages-check's bounded wait for the deploy of this commit (PAGES_CHECK_DEPLOY_WAIT, 3198 s:
+    # pages.yaml's controlled budget plus its queue allowance, I3799), its five-minute wait for
+    # gh-pages' head to be served, and the checks after them; the wait ends as soon as production
+    # serves the commit, so a deploy that has already arrived costs seconds of it
+    timeout-minutes: 70
     runs-on: ubuntu-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for

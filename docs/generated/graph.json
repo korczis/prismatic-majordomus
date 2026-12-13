@@ -68155,6 +68155,8 @@
             "The next regular master publication reports its controlled path under the new budget",
             "The validate pages job's wait bound is at least the new controlled total plus the queue allowance the file declares"
           ],
+          "completed_at": "2026-12-13T01:10:26Z",
+          "completed_event": "sha256:fef764dd6e3bceb5bb61e027baaa5c5658734bc06c798e179bfd63aa86e5a799",
           "created_at": "2026-10-20",
           "current_state": ".ai/repo/ci/pages.yaml budget: controlled 210 (and 465 on the other path), with per-row budgets measured before 2026-10-20 and a comment table of the runs they came from.",
           "depends_on": [],
@@ -68171,10 +68173,15 @@
           "scope": [
             ".ai/repo/ci/pages.yaml",
             "scripts/pages",
-            "docs/CI.md"
+            "docs/CI.md",
+            "scripts/ci/pages-check",
+            ".github/workflows/validate.yml",
+            "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
           ],
           "slug": "the-pages-budgets-are-re-derived",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:03:49Z",
+          "started_event": "sha256:b5e69e4b33575f17c8b28e7a404192a99c61c649d34e8a957bce25d79fe62484",
+          "updated_at": "2026-12-13T01:10:26Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/pages report --check"

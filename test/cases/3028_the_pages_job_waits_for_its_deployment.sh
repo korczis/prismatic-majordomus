@@ -147,4 +147,24 @@ wait2="$(sed -n 's/^WAIT="\${PAGES_CHECK_WAIT:-\([0-9]*\)}"$/\1/p' "$GATE")"
 [ $(( job_min * 60 )) -gt $(( deploy_wait + wait2 )) ] \
   || { echo "    the pages job's ${job_min} min cannot hold the ${deploy_wait}s deploy wait and the ${wait2}s serve wait"; exit 1; }
 
+# The deploy wait holds what pages.yaml lets a deploy spend plus the queue it allows a waiter
+# (I3799): 1200 s stood below the controlled budget alone once the Czech copy doubled the
+# pages. Proved against a wait it must refuse first, then held on the real file.
+wait_holds_budget() { # <deploy wait seconds> <pages.yaml>
+  local controlled allowance
+  controlled="$(awk '/^  warm:$/ {w=1; next} /^  [a-z_-]+:/ {w=0} w && /^    controlled:/ {print $2}' "$2")"
+  allowance="$(sed -n 's/^  queue_allowance: *\([0-9][0-9]*\).*/\1/p' "$2")"
+  [ -n "$controlled" ] && [ -n "$allowance" ] \
+    || { echo "    $2 declares no budget.warm.controlled ('$controlled') or budget.queue_allowance ('$allowance')"; return 1; }
+  [ "$1" -ge $(( controlled + allowance )) ] \
+    || { echo "    the ${1}s deploy wait is below the ${controlled}s controlled budget plus the ${allowance}s queue allowance"; return 1; }
+}
+P="$ROOT/.ai/repo/ci/pages.yaml"
+wait_holds_budget 1200 "$P" > "$T/short" && { echo "    a 1200 s deploy wait was not refused against $P"; exit 1; }
+grep -q 'deploy wait is below the' "$T/short" || { echo "    the refusal of a short wait does not say why: $(cat "$T/short")"; exit 1; }
+printf 'budget:\n  warm:\n    check: 660\n' > "$T/no-allowance.yaml"
+wait_holds_budget 99999 "$T/no-allowance.yaml" > "$T/none" && { echo "    a pages.yaml without a queue allowance was not refused"; exit 1; }
+grep -q 'declares no budget' "$T/none" || { echo "    the refusal of a missing allowance does not say why: $(cat "$T/none")"; exit 1; }
+wait_holds_budget "$deploy_wait" "$P" || exit 1
+
 echo "    the pages job waits, bounded and line by line, for production to serve its commit or one that carries it; it refuses early only when an older commit is served and nothing is in flight, otherwise at the bound, naming both commits"

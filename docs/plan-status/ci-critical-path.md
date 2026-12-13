@@ -349,7 +349,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3772; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3774; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3775; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I3799; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/suite-durations.tsv with I3930; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |

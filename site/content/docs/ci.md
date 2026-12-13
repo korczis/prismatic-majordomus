@@ -566,13 +566,16 @@ The `pages` job judges the site only after the deployment of its own commit (I27
 minutes after the push that also starts that commit's deploy, and on 2026-10-14 run
 38600347235 read the site while the deploy was in flight and went red; a rerun passed.
 `scripts/ci/pages-check --for "$GITHUB_SHA"` first waits, bounded by `PAGES_CHECK_DEPLOY_WAIT`
-(twenty minutes) and asking every `PAGES_CHECK_POLL` seconds (thirty) with a line each time,
+(3198 s: the controlled budget of `.ai/repo/ci/pages.yaml` plus the queue allowance it declares,
+`budget.queue_allowance`, I3799) and asking every `PAGES_CHECK_POLL` seconds (thirty) with a line each time,
 until production serves that commit or one that carries it — a newer trunk commit, or an older
 one when nothing since changed what the site is built from. It refuses early only when
 production serves an older commit and no deployment is in flight (no pages run queued or
 running, GitHub's own build not building), and otherwise at the bound, naming both commits. A
-pull request's merge commit is not on master and is not waited for. The job's bound is 35
-minutes to hold the wait and the checks after it; case 3028 holds the wait.
+pull request's merge commit is not on master and is not waited for. The job's bound is 70
+minutes to hold the wait and the checks after it; case 3028 holds the wait, and refuses a wait
+shorter than the controlled budget plus the queue allowance, so a row of `pages.yaml` raised
+past the wait fails until the wait follows it.
 
 ### The three ways a deploy fails, and who reports each
 
