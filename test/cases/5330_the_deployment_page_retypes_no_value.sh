@@ -66,7 +66,7 @@ done < "$PWD/fields.tsv"
 
 # ---------------------------------------------------------------- 3. every named field exists
 grep -o -E '`(build|listen|health|resources|machines|budgets|provider|region|status|application)(\.[a-z_]+)?`' "$DOC" \
-  | tr -d '`' | sort -u > "$PWD/named"
+  | tr -d '`' | LC_ALL=C sort -u > "$PWD/named"
 [ -s "$PWD/named" ] || note "docs/DEPLOYMENT.md names no field of the object; it would describe nothing it can be checked against"
 while IFS= read -r f; do
   cut -f1 "$PWD/fields.tsv" | grep -q -x -F -- "$f" && continue
@@ -76,7 +76,7 @@ while IFS= read -r f; do
 done < "$PWD/named"
 
 # ---------------------------------------------------------------- 4. relative links resolve
-grep -o -E '\]\([^)#:]+(#[^)]*)?\)' "$DOC" | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' | sort -u > "$PWD/links"
+grep -o -E '\]\([^)#:]+(#[^)]*)?\)' "$DOC" | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' | LC_ALL=C sort -u > "$PWD/links"
 while IFS= read -r l; do
   [ -n "$l" ] || continue
   [ -e "$ROOT/docs/$l" ] || note "docs/DEPLOYMENT.md links $l, which is not in the tree"
