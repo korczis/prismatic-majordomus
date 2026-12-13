@@ -20,6 +20,9 @@
 # (project.a-derive-sees-what-the-commit-will refuses a derive over an untracked file that is
 # not ignored, and the release runs scripts/derive with dist/ beside it)
 /dist/
+# what `scripts/rust-check --artifact dist` leaves in the crate it changes into (CI's rust job):
+# not ignored, it made every executable "not of this tree's generation" (I5153, case 3248)
+/apps/majordomus-cli/dist/
 
 # the generated web root: one directory per web surface, written by its producer, plus the
 # resolved manifest and the composed publication. Derived state, reproducible from source,

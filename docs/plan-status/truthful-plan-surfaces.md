@@ -478,6 +478,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4862` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5010; they may not run concurrently |
+| WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares test/cases/4832_hand_written_links_resolve.sh with I5172; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares .ai/repo/rules/project/hand-written-links-resolve.v1.md with I5176; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares test/cases/4832_hand_written_links_resolve.sh with I5177; they may not run concurrently |

@@ -86,6 +86,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/check.sh with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4789` | shares .ai/repo/workflows/task-lifecycle.md with I5147; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5172; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5176; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares test/cases/4789_an_owners_commit_is_not_the_agents_scope.sh with I5177; they may not run concurrently |

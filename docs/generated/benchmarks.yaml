@@ -6,10 +6,10 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.5.0
 coverage:
   - scope: direct
-    required: 240
+    required: 241
     covered: 189
     missing: 0
-    waived: 51
+    waived: 52
     inapplicable: 0
   - scope: http
     required: 224
@@ -30,10 +30,10 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 698
+    required: 699
     covered: 574
     missing: 0
-    waived: 124
+    waived: 125
     inapplicable: 0
 capabilities:
   - id: artifacts.list
@@ -857,6 +857,14 @@ capabilities:
     http: covered
     cases:
       - default
+  - id: integration.ci_janitor
+    module: integration
+    kind: query
+    cache: "—"
+    direct: waived
+    mcp: none
+    http: none
+    cases: []
   - id: integration.cleanup
     module: integration
     kind: query
