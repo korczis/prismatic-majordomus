@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `50368bcc0f78`.
+Generated from canonical inputs `352c9f0179cb`.
 
 ## Milestones
 
@@ -21,7 +21,7 @@ Generated from canonical inputs `50368bcc0f78`.
 | [M004](https://majordomus.dev/plan/m004/) | ACTIVE | 25/45 | 10 | 10 | 0 | 0 | 0 | Every public command can be benchmarked from the command registry with cold and warm distributions, the phases and work counters of any run can be printed, the caches and batch reads that remove repeated work preserve every observable result, an accepted baseline lives in the repository and a check refuses a regression by policy, and the pre-commit hook is fast enough that nobody routes around it. | [`plan-status/M004.md`](plan-status/M004.md) |
 | [a-bounded-task-is-carried-to-accepted-work](https://majordomus.dev/plan/a-bounded-task-is-carried-to-accepted-work/) | PLANNED | 0/17 | 16 | 1 | 0 | 0 | 0 | Every row reads wired with its proof run: each break is closed in the owner it names by the smallest change that unblocks its user step, with a case that fails before the change, and the stranger fixture and the in-repo pass, run again, reach acceptance with no hand-written state and no step outside its budget. | [`plan-status/a-bounded-task-is-carried-to-accepted-work.md`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) |
 | [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 2/18 | 7 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. | [`plan-status/a-change-is-judged-in-minutes.md`](plan-status/a-change-is-judged-in-minutes.md) |
-| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 1/26 | 19 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. | [`plan-status/a-claim-stands-only-on-its-evidence.md`](plan-status/a-claim-stands-only-on-its-evidence.md) |
+| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 2/26 | 18 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. | [`plan-status/a-claim-stands-only-on-its-evidence.md`](plan-status/a-claim-stands-only-on-its-evidence.md) |
 | [a-derivation-computed-once-is-reused](https://majordomus.dev/plan/a-derivation-computed-once-is-reused/) | BLOCKED | 0/5 | 0 | 5 | 0 | 0 | 0 | A node's outputs are kept under its key outside every work tree, restored only after their digests are verified, bounded in size and age, and shared by the worktrees of one machine and by CI runs. The machine lock covers the moment a worktree's files are written and no longer the computation. The incremental path is the default only after the differential case, the measurements and a rollback case exist, and scripts/derive --full remains. | [`plan-status/a-derivation-computed-once-is-reused.md`](plan-status/a-derivation-computed-once-is-reused.md) |
 | [a-derive-answers-within-a-second](https://majordomus.dev/plan/a-derive-answers-within-a-second/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | Derive scenarios (no-op, one input, batch, plus the ten of c255#7) are bench targets under the existing benchmark policy. bench --check refuses a regression. Independent nodes run in bounded parallel against one immutable snapshot, with output identical under any order, and a derive's whole output set is published atomically. | [`plan-status/a-derive-answers-within-a-second.md`](plan-status/a-derive-answers-within-a-second.md) |
 | [a-derive-does-only-the-work-its-inputs-changed](https://majordomus.dev/plan/a-derive-does-only-the-work-its-inputs-changed/) | ACTIVE | 1/12 | 2 | 9 | 0 | 0 | 0 | The derivation is a typed graph the executable owns: every producer is a node with declared inputs and outputs, every node has a key computed from the bytes it reads, a read-only plan says for each node whether it would be reused or regenerated and why, and an incremental run regenerates only the nodes whose keys moved. The full derivation stays as the oracle, and a test holds the incremental result byte-identical to it. | [`plan-status/a-derive-does-only-the-work-its-inputs-changed.md`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) |
@@ -371,7 +371,6 @@ Generated from canonical inputs `50368bcc0f78`.
 - `I3836` (development-runtime, wave 0) — An offload derive observes the bundle's base commit, not its throwaway snapshot, so what it derives passes CI's check
 - `I3837` (the-mesh-works-out-of-the-box, wave 1) — A case that enables the mesh declares its tailnet provider off, so it stays hermetic on a machine that runs Tailscale
 - `I3841` (a-change-is-judged-in-minutes, wave 0) — The plan's graph is drawn by milestone, so /plan/dag/ answers the site probe within its budget however large the backlog grows
-- `I3861` (a-claim-stands-only-on-its-evidence, wave 0) — The economics methodology names an interval the calculator does not compute, and ADR 0082 reads a finding it has no run for
 - `I3910` (landing-survives-any-session, wave 0) — The integration executor fast-forwards master to every green head, a combined top included, and nothing else lands
 - `I3911` (landing-survives-any-session, wave 0) — The executor reads its audit trail, its halt and its lease from origin, so any clone continues it and a stale holder is refused
 - `I3930` (ci-critical-path, wave 0) — The suite is dealt from the seconds it costs now, and the record that deals it says when it falls behind
@@ -602,7 +601,7 @@ Generated from canonical inputs `50368bcc0f78`.
 
 ## Findings
 
-13154 finding(s), each on the page of the milestone its subject is or belongs to:
+13131 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -611,8 +610,8 @@ Generated from canonical inputs `50368bcc0f78`.
 | [`M004`](plan-status/M004.md) | 375 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 320 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 150 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 283 |
-| [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 67 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 280 |
+| [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 66 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 41 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
 | [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 4 |
@@ -620,7 +619,7 @@ Generated from canonical inputs `50368bcc0f78`.
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 95 |
-| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 195 |
+| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 194 |
 | [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 79 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 544 |
@@ -632,7 +631,7 @@ Generated from canonical inputs `50368bcc0f78`.
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 833 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 11 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
-| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 205 |
+| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 204 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 127 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
@@ -643,14 +642,14 @@ Generated from canonical inputs `50368bcc0f78`.
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 23 |
 | [`development-runtime`](plan-status/development-runtime.md) | 954 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 61 |
-| [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 69 |
+| [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 68 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
 | [`every-task-states-its-delivery-economics`](plan-status/every-task-states-its-delivery-economics.md) | 10 |
 | [`everything-is-followed-in-one-stream`](plan-status/everything-is-followed-in-one-stream.md) | 5 |
 | [`external-workspaces`](plan-status/external-workspaces.md) | 43 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 59 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4568 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4552 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 15 |

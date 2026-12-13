@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 1/26 | 19 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
+| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 2/26 | 18 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
 
 ## Issues
 
@@ -33,7 +33,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3124](https://majordomus.dev/plan/i3124/) | READY | 1 | I2786 | A JUnit XML report a repository already produces is imported into the evidence ledger, and nothing in that repository changes |
 | [I3125](https://majordomus.dev/plan/i3125/) | BLOCKED | 2 | I3124, I3122 | Coverage from LCOV or Cobertura is linked line by line to the source at the measured revision |
 | [I3126](https://majordomus.dev/plan/i3126/) | READY | 0 | — | check and finish count the refusals later overridden and the completions later reverted, per rule and per release |
-| [I3861](https://majordomus.dev/plan/i3861/) | READY | 0 | — | The economics methodology names an interval the calculator does not compute, and ADR 0082 reads a finding it has no run for |
+| [I3861](https://majordomus.dev/plan/i3861/) | DONE | 0 | — | The economics methodology names an interval the calculator does not compute, and ADR 0082 reads a finding it has no run for |
 | [I3862](https://majordomus.dev/plan/i3862/) | DONE | 0 | — | The shell floor is held by a case that reads what the rule forbids |
 | [I4372](https://majordomus.dev/plan/i4372/) | BLOCKED | 3 | I3113, I3200, I4370 | A repository's merge methods, merge-commit message settings and required checks are compared with a declared block, and a drift is a report that names the command that repairs it |
 | [I4583](https://majordomus.dev/plan/i4583/) | READY | 0 | — | An outbound message that cites repository facts carries locators re-verified against the trunk when it is sent |
@@ -316,9 +316,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/ledger.rs with I4291; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/ledger.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I4976; they may not run concurrently |
-| WARN | `scope_conflict` | `I3861` | shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4307; they may not run concurrently |
-| WARN | `scope_conflict` | `I3861` | shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3861` | shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I4583` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4583` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I4791; they may not run concurrently |
