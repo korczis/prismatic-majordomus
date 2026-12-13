@@ -1,0 +1,14 @@
+# External link allowlist for scripts/ci/link-check.
+#
+# A link to another origin cannot be proved offline, so link-check refuses one by default
+# (every reference the site publishes must resolve against the tree being built). This file
+# names the external URL prefixes the site is allowed to link to anyway: companion products
+# of the same owner whose deployment is a fact of the fleet, not of this tree. A link whose
+# URL begins with one of these prefixes (scheme, host and path prefix, case-insensitive) is
+# classed `external` and passes; everything else stays `refused` and fails, exactly as before.
+#
+# One prefix per line. Blank lines and lines beginning with `#` are ignored. Keep this list
+# short and specific: a bare host allows the whole host, so prefer a path prefix. The academy
+# (I5188) links the diagrams' layered-ordering and pathfinding algorithms to algoglyph, the
+# owner's static WASM algorithms site.
+https://korczis.github.io/algoglyph/
