@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "7c2ebc75e1f35245874b1698e08e8fe0cfba5117e279f0b8a174a94a28d81a88",
+    "fingerprint": "1805f536967b8d7af6a7c843467309fd2cf49a370808920261729726b8a58e43",
     "summary": {
-      "total": 4375,
+      "total": 4376,
       "builtin": 240,
-      "declarative": 4135,
+      "declarative": 4136,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4135
+        "resource": 4136
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4145
+        "implemented": 4146
       },
       "mcp_tools": 220,
-      "mcp_resources": 4193,
+      "mcp_resources": 4194,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102049,7 +102049,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 257,
         "capability_ids": []
       },
       {
@@ -102772,7 +102772,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9897a26f7cefc9c56ff3bcda2f126552b38f60b9c2083e4910d5e75f14d78f4f",
+    "fingerprint": "ad25335fe2cfcbb18263d04e25a5304e9dc3c1d26cf58a9f1c36be49f23a900f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102813,7 +102813,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1476,
-      "knowledge": 256,
+      "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -134737,6 +134737,24 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "kind": "knowledge",
+        "identity": "the-hosted-hub-was-exposed-and-its-key-revoked",
+        "title": "Incident 2026-12-12: the remote HTTP and MCP surface had no authentication and the hosted Gigalixir hub served it to the internet, so the provider scaled the app to zero and the hub's node key was revoked",
+        "description": "When a session asks what happened on 2026-12-12, why the remote surface denies by default, why the hosted hub is at zero replicas, or why ADR 0256 and the I5155/I5156/I5159 work exist",
+        "path": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3600,
+        "tags": [
+          "incident",
+          "security",
+          "mesh",
+          "deployment",
+          "remote-callers"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "identity": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -148557,7 +148575,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 257
     },
     {
       "name": "mesh-declaration",
