@@ -93,6 +93,8 @@ pub enum Command {
     Mesh(MeshArgs),
     /// Everything that happens around this repository, followed in one stream: mesh sessions, claims, handovers and reviews on every linked machine, the executor's merges and failures, and GitHub's pull requests and runs, with what is addressed to you marked
     Monitor(MonitorArgs),
+    /// Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen
+    Saver(SaverArgs),
     /// The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate
     Models(ModelsArgs),
     /// Provider-independent reasoning: the optional advisors and what they can do now, what an uncertainty calls for, the session's reasoning records, their state and provenance, and the checks that keep reasoning independent of any advisor
@@ -2389,6 +2391,74 @@ pub struct MeshReviewAnswerArgs {
     #[command(flatten)]
     /// Where the repository is and how to answer.
     pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `saver`: the saver's terminal adapter (docs/SAVER.md). It animates until a key ends it;
+/// `--once` draws one frame to standard output and `--model` prints what the derivation
+/// inferred, so the art and the data under it can both be read without a terminal.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command};
+///
+/// let cli = Cli::try_parse_from([
+///     "majordomus", "saver", "--scene", "scope", "--source", "rules.report", "--once",
+///     "--width", "80", "--height", "24", "--seed", "7",
+/// ])
+/// .unwrap();
+/// let Command::Saver(s) = cli.command else { panic!("expected `saver`") };
+/// assert_eq!(s.scene, "scope");
+/// assert_eq!(s.sources, ["rules.report"]);
+/// assert!(s.once && !s.screensaver);
+/// assert_eq!((s.cycle, s.interval, s.fps), (30, 60, 24));
+/// ```
+pub struct SaverArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+    /// The scene to start with: rain, spectrum, scope or plasma
+    #[arg(long, default_value = "rain")]
+    pub scene: String,
+    /// Seconds a scene is held before the next fades in; 0 holds one scene
+    #[arg(long, default_value_t = 30)]
+    pub cycle: u64,
+    /// Seconds between readings of the capabilities (at least 5)
+    #[arg(long, default_value_t = 60)]
+    pub interval: u64,
+    /// A further capability to read, with an empty input, besides dashboard.overview (repeatable)
+    #[arg(long = "source", value_name = "CAPABILITY")]
+    pub sources: Vec<String>,
+    /// Do not ask the running server for the bus (monitor.stream)
+    #[arg(long)]
+    pub no_bus: bool,
+    /// The Rhai derivation to run instead of share/saver/derive.rhai
+    #[arg(long, value_name = "FILE")]
+    pub script: Option<PathBuf>,
+    /// Frames per second (1 to 60)
+    #[arg(long, default_value_t = 24)]
+    pub fps: u32,
+    /// Any key ends it, as a screensaver
+    #[arg(long, short = 's')]
+    pub screensaver: bool,
+    /// Draw one frame to standard output and exit
+    #[arg(long)]
+    pub once: bool,
+    /// Print the model the derivation inferred, as JSON, and exit
+    #[arg(long)]
+    pub model: bool,
+    /// List the scenes and exit
+    #[arg(long)]
+    pub list: bool,
+    /// Columns of the `--once` frame (default: the terminal's)
+    #[arg(long)]
+    pub width: Option<u16>,
+    /// Rows of the `--once` frame (default: the terminal's)
+    #[arg(long)]
+    pub height: Option<u16>,
+    /// Seed the placement of marks, so a frame can be drawn again
+    #[arg(long)]
+    pub seed: Option<u64>,
 }
 
 #[derive(Debug, Args)]
@@ -8961,6 +9031,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
                 expect: Expect::ExitCode(10),
             },
         ],
+    },
+    CommandExamples {
+        command: "saver",
+        examples: &[ExampleDoc {
+            id: "saver-scenes",
+            title: "The saver's scenes",
+            description: "Every scene the saver cycles, by the name `--scene` takes. `majordomus saver` animates them in a terminal; `--once` draws one frame and `--model` prints the data under it.",
+            argv: &["saver", "--list"],
+            setup: &[],
+            expect: Expect::StdoutContains(&["rain", "spectrum", "scope", "plasma"]),
+        }],
     },
     CommandExamples {
         command: "mesh events",

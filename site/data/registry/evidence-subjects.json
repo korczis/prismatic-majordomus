@@ -3569,6 +3569,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:saver",
+      "path": "/evidence/commands/saver/"
+    },
+    {
+      "kind": "command",
       "subject": "command:scope",
       "path": "/evidence/commands/scope/"
     },
@@ -19115,6 +19120,25 @@
       "kind": "command",
       "id": "runtimes",
       "page": "/evidence/commands/runtimes/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:saver": {
+      "kind": "command",
+      "id": "saver",
+      "page": "/evidence/commands/saver/",
       "programs": [
         "native"
       ],

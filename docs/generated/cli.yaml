@@ -18960,6 +18960,221 @@ cli:
       subcommands: []
     - path:
         - majordomus
+        - saver
+      route: /docs/cli/saver/
+      executable: true
+      usage: "majordomus saver [OPTIONS]"
+      about: "Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen"
+      args:
+        - name: repo
+          long: repo
+          positional: false
+          help: "Start the search for the repository root here (default: the current directory)"
+          value_name: PATH
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: discovery
+          long: discovery
+          positional: false
+          help: How declarative files are enumerated
+          value_name: DISCOVERY
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: vcs
+              help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+            - name: filesystem
+              help: A walk of the work tree with the same glob semantics; untracked files included
+          defaults:
+            - vcs
+        - name: strict
+          long: strict
+          positional: false
+          help: Refuse to proceed when any file of the layer carries an error diagnostic
+          value_name: STRICT
+          takes_value: false
+          required: false
+          global: true
+          possible_values: []
+          defaults:
+            - "false"
+        - name: share
+          long: share
+          positional: false
+          help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+          value_name: DIR
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: scene
+          long: scene
+          positional: false
+          help: "The scene to start with: rain, spectrum, scope or plasma"
+          value_name: SCENE
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - rain
+        - name: cycle
+          long: cycle
+          positional: false
+          help: Seconds a scene is held before the next fades in; 0 holds one scene
+          value_name: CYCLE
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "30"
+        - name: interval
+          long: interval
+          positional: false
+          help: Seconds between readings of the capabilities (at least 5)
+          value_name: INTERVAL
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "60"
+        - name: sources
+          long: source
+          positional: false
+          help: "A further capability to read, with an empty input, besides dashboard.overview (repeatable)"
+          value_name: CAPABILITY
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+        - name: no_bus
+          long: no-bus
+          positional: false
+          help: Do not ask the running server for the bus (monitor.stream)
+          value_name: NO_BUS
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: script
+          long: script
+          positional: false
+          help: The Rhai derivation to run instead of share/saver/derive.rhai
+          value_name: FILE
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+        - name: fps
+          long: fps
+          positional: false
+          help: Frames per second (1 to 60)
+          value_name: FPS
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "24"
+        - name: screensaver
+          long: screensaver
+          short: s
+          positional: false
+          help: "Any key ends it, as a screensaver"
+          value_name: SCREENSAVER
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: once
+          long: once
+          positional: false
+          help: Draw one frame to standard output and exit
+          value_name: ONCE
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: model
+          long: model
+          positional: false
+          help: "Print the model the derivation inferred, as JSON, and exit"
+          value_name: MODEL
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: list
+          long: list
+          positional: false
+          help: List the scenes and exit
+          value_name: LIST
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: width
+          long: width
+          positional: false
+          help: "Columns of the `--once` frame (default: the terminal's)"
+          value_name: WIDTH
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+        - name: height
+          long: height
+          positional: false
+          help: "Rows of the `--once` frame (default: the terminal's)"
+          value_name: HEIGHT
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+        - name: seed
+          long: seed
+          positional: false
+          help: "Seed the placement of marks, so a frame can be drawn again"
+          value_name: SEED
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+      examples:
+        - id: saver-scenes
+          title: "The saver's scenes"
+          description: "Every scene the saver cycles, by the name `--scene` takes. `majordomus saver` animates them in a terminal; `--once` draws one frame and `--model` prints the data under it."
+          argv:
+            - saver
+            - "--list"
+          command: majordomus saver --list
+          setup: []
+          expectation: "exits 0; prints rain, spectrum, scope, plasma"
+      subcommands: []
+    - path:
+        - majordomus
         - models
       route: /docs/cli/models/
       executable: false

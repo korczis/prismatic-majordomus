@@ -72,6 +72,7 @@ pub(crate) mod reasoning;
 pub(crate) mod release;
 pub(crate) mod rules;
 pub(crate) mod runtimes;
+pub(crate) mod saver;
 pub(crate) mod scope;
 pub(crate) mod self_update;
 pub(crate) mod serve;
@@ -117,6 +118,7 @@ pub fn run(cli: Cli) -> Result<u8> {
         Command::Guard(args) => guard::run(args),
         Command::Mesh(args) => mesh::run(args),
         Command::Monitor(args) => monitor::run(args),
+        Command::Saver(args) => saver::run(args),
         Command::Models(args) => models::run(args),
         Command::Reasoning(args) => reasoning::run(args),
         Command::Evidence(args) => evidence::run(args),
@@ -167,6 +169,9 @@ mod tests {
             }),
             (&["majordomus", "monitor", "--follow"], |c| {
                 matches!(c, Command::Monitor(_))
+            }),
+            (&["majordomus", "saver", "--once"], |c| {
+                matches!(c, Command::Saver(_))
             }),
             (&["majordomus", "serve"], |c| matches!(c, Command::Serve(_))),
             (&["majordomus", "serve", "status"], |c| {

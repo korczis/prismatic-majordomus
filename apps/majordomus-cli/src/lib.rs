@@ -85,6 +85,7 @@ pub mod redaction;
 pub mod release;
 pub mod repository;
 pub mod rules;
+pub(crate) mod saver;
 pub mod scope;
 pub(crate) mod script;
 pub mod served;
