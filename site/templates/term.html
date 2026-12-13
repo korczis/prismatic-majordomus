@@ -1,0 +1,61 @@
+{% extends "page.html" %}
+{% block body %}
+{%- set g = load_data(path="data/generated/glossary.json") -%}
+{%- set t = g.terms[g.index[page.extra.slug]] -%}
+{#- ordered neighbours for prev/next within the glossary -#}
+{%- set n = g.terms | length -%}
+{%- set idx = g.index[page.extra.slug] -%}
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+  <div class="min-w-0">
+    <p class="flex flex-wrap items-center gap-2 text-sm">
+      <a href="{{ get_url(path="/glossary/", trailing_slash=true) }}#group-{{ t.group }}" class="rounded-full border border-default bg-neutral-primary-soft px-3 py-1 font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading">{{ t.group_label }}</a>
+      <span class="text-body-subtle">{{ t.summary.en }}</span>
+    </p>
+
+    <div class="format max-w-3xl dark:format-invert lg:format-lg mt-6">{{ t.body.en | safe }}</div>
+
+    {%- if t.how %}<h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">How it works</h2><div class="format max-w-3xl dark:format-invert mt-3">{{ t.how.en | safe }}</div>{% endif %}
+    {%- if t.here %}<h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">In this design</h2><div class="format max-w-3xl dark:format-invert mt-3">{{ t.here.en | safe }}</div>{% endif %}
+    {%- if t.pitfalls %}<h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Pitfalls</h2><div class="format max-w-3xl dark:format-invert mt-3">{{ t.pitfalls.en | safe }}</div>{% endif %}
+    {%- if t.evidence %}<h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2><div class="format max-w-3xl dark:format-invert mt-3">{{ t.evidence.en | safe }}</div>{% endif %}
+
+    {#- the term's neighbourhood: the site's one graph viewer, from derived data -#}
+    {%- if t.graph.nodes | length > 1 %}
+    <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Neighbourhood</h2>
+    <p class="mt-1 text-sm text-body">The technologies this one relates to, and the chapters that teach it. Drag to pan, click a node to open its page.</p>
+    {%- set graph = t.graph -%}{%- set graph_id = "term-" ~ t.slug -%}{%- set graph_label = "Related technologies and chapters, derived from the paper." -%}
+    {% include "partials/graph.html" %}
+    {%- endif %}
+
+    {%- set backend = t.backend -%}{% include "partials/academy-backend.html" %}
+
+    {#- prev / next across the glossary -#}
+    <nav class="mt-10 flex flex-col gap-3 border-t border-default pt-6 sm:flex-row sm:justify-between" aria-label="Glossary pagination">
+      {%- if idx > 0 %}{%- set p = g.terms[idx - 1] %}<a href="{{ get_url(path="/glossary/" ~ p.slug ~ "/", trailing_slash=true) }}" class="group flex max-w-xs flex-col rounded-base border border-default bg-neutral-primary-soft px-4 py-3 hover:bg-neutral-secondary-medium"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">&larr; Previous</span><span class="mt-1 text-sm font-medium text-heading">{{ p.title.en }}</span></a>{% else %}<span></span>{% endif %}
+      {%- if idx < n - 1 %}{%- set nx = g.terms[idx + 1] %}<a href="{{ get_url(path="/glossary/" ~ nx.slug ~ "/", trailing_slash=true) }}" class="group flex max-w-xs flex-col rounded-base border border-default bg-neutral-primary-soft px-4 py-3 text-right hover:bg-neutral-secondary-medium sm:ms-auto"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">Next &rarr;</span><span class="mt-1 text-sm font-medium text-heading">{{ nx.title.en }}</span></a>{% endif %}
+    </nav>
+  </div>
+
+  <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
+    {%- if t.tags | length > 0 %}
+    <div class="rounded-base border border-default bg-neutral-primary-soft p-5">
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Tags</h2>
+      <ul class="flex flex-wrap gap-1.5" role="list">{%- for tg in t.tag_routes %}<li><a href="{{ get_url(path=tg.route, trailing_slash=true) }}" class="inline-block rounded-full border border-default px-2.5 py-1 text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">{{ tg.name }}</a></li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+    {%- if t.related | length > 0 %}
+    <div class="mt-4 rounded-base border border-default bg-neutral-primary-soft p-5">
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Related</h2>
+      <ul class="space-y-1 text-sm" role="list">{%- for r in t.related %}<li><a href="{{ get_url(path="/glossary/" ~ r.slug ~ "/", trailing_slash=true) }}" class="block rounded px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading">{{ r.title }}</a></li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+    {%- if t.backlinks | length > 0 %}
+    <div class="mt-4 rounded-base border border-default bg-neutral-primary-soft p-5">
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Mentioned in</h2>
+      <ul class="space-y-1 text-sm" role="list">{%- for b in t.backlinks %}<li><a href="{{ get_url(path=b.route, trailing_slash=true) }}" class="block rounded px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading">{{ b.title }} <span class="font-mono text-xs text-body-subtle">{{ b.kind }}</span></a></li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+  </aside>
+</div>
+{% endblock body %}
+{% block scripts %}{% include "partials/graph-scripts.html" %}{% endblock scripts %}

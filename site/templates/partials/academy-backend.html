@@ -1,0 +1,38 @@
+{#- "Wired to the backend": the caller sets `backend` (a term's or chapter's, from the derived
+    glossary/academy JSON). Every capability and surface here is derived from the capability
+    registry (site/data/registry/registry.json, site/data/generated/executable.json); nothing
+    is hand-listed, and every link resolves to a page the site publishes. A concept that names
+    no capability says so, rather than inventing one. -#}
+<section class="not-format my-8 rounded-base border border-default bg-neutral-primary-soft p-5" aria-labelledby="backend-h">
+  <div class="flex items-center gap-2">
+    <svg class="h-5 w-5 text-fg-brand" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M5 12h14M5 12v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M8 9h.01M8 16h.01"/></svg>
+    <h2 id="backend-h" class="text-lg font-semibold tracking-tight text-heading">Wired to the backend</h2>
+  </div>
+  {%- if backend.capabilities | length > 0 %}
+  <p class="mt-2 text-sm text-body">Real Majordomus capabilities that implement this, each served over MCP and HTTP. Derived from the capability registry.</p>
+  <ul class="mt-4 grid gap-3 sm:grid-cols-2" role="list">
+    {%- for c in backend.capabilities %}
+    <li class="min-w-0">
+      <a href="{{ get_url(path=c.route, trailing_slash=true) }}" class="flex h-full flex-col gap-1.5 rounded-base border border-default bg-neutral-primary px-4 py-3 hover:bg-neutral-secondary-medium">
+        <code class="break-all font-mono text-sm font-semibold text-heading">{{ c.id }}</code>
+        {%- if c.title %}<span class="break-words text-sm text-body">{{ c.title }}</span>{% endif %}
+        <span class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-xs">
+          {%- if c.mcp %}<span class="rounded border border-default bg-neutral-secondary-medium px-1.5 py-0.5 text-heading" title="MCP tool">mcp · {{ c.mcp }}</span>{% endif %}
+          {%- if c.http %}<span class="rounded border border-default px-1.5 py-0.5 text-body" title="HTTP route">{{ c.http.method }} {{ c.http.path }}</span>{% endif %}
+        </span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- else %}
+  <p class="mt-2 text-sm text-body">This is an infrastructure concept of the fabric, not a Majordomus capability of its own — so it has no MCP tool or API route to call. It is reached through the surfaces below.</p>
+  {%- endif %}
+  <div class="mt-5 border-t border-default pt-4">
+    <p class="font-mono text-xs uppercase tracking-wide text-body-subtle">Surfaces</p>
+    <ul class="mt-2 flex flex-wrap gap-2 text-sm" role="list">
+      {%- for s in backend.surfaces %}
+      <li>{% if s.external %}<a href="{{ get_url(path=s.href) }}" class="inline-flex items-center gap-1 rounded-base border border-default px-3 py-1.5 text-body hover:bg-neutral-secondary-medium hover:text-heading" title="{{ s.sub }}">{{ s.label }}</a>{% else %}<a href="{{ get_url(path=s.href, trailing_slash=true) }}" class="inline-flex items-center gap-1 rounded-base border border-default px-3 py-1.5 text-body hover:bg-neutral-secondary-medium hover:text-heading" title="{{ s.sub }}">{{ s.label }}</a>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>

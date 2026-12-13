@@ -185,6 +185,7 @@ for f in "$ROOT"/share/skeleton/profiles/*.yaml "$ROOT"/share/standard/majordomu
          "$ROOT"/test/fixtures/commands/stdin/* \
          "$ROOT"/.ai/repo/use-cases/*.md "$ROOT"/.ai/repo/use-cases/taxonomy.yaml "$ROOT"/.ai/repo/applications/*.md \
          "$ROOT"/scripts/generate-site-data "$ROOT"/scripts/pages "$ROOT"/lib/*.sh "$ROOT"/lib/*.awk \
+         "$ROOT"/scripts/lib/academy.mjs "$ROOT"/site/data/academy/*.json "$ROOT"/site/data/academy/blog/*.md \
          "$ROOT"/share/skeleton/ai/repo/workflows/*.md \
          "$ROOT"/scripts/lib/*.jq "$ROOT"/scripts/lib/*.awk \
          "$ROOT"/AGENTS.md "$ROOT"/.ai/repo/ci/pages.yaml \
@@ -2751,6 +2752,16 @@ for to in $(cut -f2 "$STAGE/redirects.tsv" | LC_ALL=C sort -u); do
   awk -v a="aliases = [$list]" 'NR == 1 && $0 == "+++" { print; print a; next } { print }' "$target" > "$target.aliased"
   mv "$target.aliased" "$target"
 done
+
+# ---------------------------------------------------------------- Academy, Glossary, Blog
+# The site-only sections derived from the committed MJ-TR-0257 paper snapshot
+# (site/data/academy/mj-tr-0257.json, imported by scripts/lib/academy-import.mjs) and the
+# capability registry: chapters, terms, tags and dated posts, with backlinks, neighbourhood
+# graphs and backend links. It writes its data and content pages into the stage, so the
+# --check diff and the atomic publish below carry them like every other derived output;
+# nothing about these sections is written twice (rule project.academy-is-derived-and-walked).
+node "$ROOT/scripts/lib/academy.mjs" --out "$OUT" --content "$STAGE/content" \
+  || { echo "generate-site-data: the Academy/Glossary/Blog derivation failed" >&2; exit 13; }
 
 # ---------------------------------------------------------------- staged output complete
 GEN_T0="$(mj_phase_begin "gen:staged_output_complete")"

@@ -1,7 +1,7 @@
 +++
 title = "Every link a hand-written document carries resolves, and nothing hides a broken one"
 description = "Every link a hand-written document carries resolves, and nothing hides a broken one"
-weight = 120
+weight = 121
 [extra]
 kind = "rule"
 slug = "project-hand-written-links-resolve-1"

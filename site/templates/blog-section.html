@@ -1,0 +1,28 @@
+{% extends "page.html" %}
+{% block title %}{{ section.title }} — {{ project.name }}{% endblock title %}
+{% block ogtitle %}{{ section.title }} — {{ project.name }}{% endblock ogtitle %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block ogdescription %}{{ section.description }}{% endblock ogdescription %}
+{% block content %}
+{%- set crumb_title = section.title -%}{%- set crumb_parent = false -%}
+{%- set b = load_data(path="data/generated/blog.json") -%}
+<div class="border-b border-default bg-neutral-primary-soft"><div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">{% include "partials/breadcrumb.html" %}<h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">{{ section.title }}</h1><p class="mt-3 max-w-3xl break-words text-lg text-body">{{ section.description }}</p></div></div>
+<div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+  {%- if b.posts | length == 0 %}
+  <p class="text-body">No posts yet.</p>
+  {%- else %}
+  <ul class="space-y-4" role="list">
+    {%- for p in b.posts %}
+    <li>
+      <a href="{{ get_url(path="/blog/" ~ p.slug ~ "/", trailing_slash=true) }}" class="block rounded-base border border-default bg-neutral-primary-soft p-6 hover:bg-neutral-secondary-medium">
+        {%- if p.date %}<time datetime="{{ p.date }}" class="font-mono text-xs uppercase tracking-wide text-body-subtle">{{ p.date }}</time>{% endif %}
+        <h2 class="mt-1 text-xl font-semibold tracking-tight text-heading">{{ p.title }}</h2>
+        {%- if p.perex %}<p class="mt-2 max-w-2xl text-body">{{ p.perex }}</p>{% endif %}
+        {%- if p.tags | length %}<p class="mt-3 flex flex-wrap gap-1 font-mono text-xs text-body-subtle">{%- for tg in p.tags %}<span class="rounded border border-default px-1.5 py-0.5">{{ tg }}</span>{% endfor %}</p>{% endif %}
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</div>
+{% endblock content %}

@@ -109878,6 +109878,26 @@
         }
       },
       {
+        "id": "majordomus://rule/project.academy-is-derived-and-walked@1",
+        "kind": "rule",
+        "label": "project.academy-is-derived-and-walked@1",
+        "summary": "The Academy, Glossary and Blog are derived and walked",
+        "route": "/cockpit/objects/rule/project-academy-is-derived-and-walked-1",
+        "source": ".ai/repo/rules/project/academy-is-derived-and-walked.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.derived-files-regenerated@1"
+          ],
+          "tags": [
+            "derived",
+            "site",
+            "academy"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.accumulation-is-measured@2",
         "kind": "rule",
         "label": "project.accumulation-is-measured@2",
@@ -122836,6 +122856,13 @@
         "label": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "route": "/cockpit/objects/test/test-cases-506-a-crate-binary-that-ran-nothing-is-not-a-pass-sh",
         "source": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5071_academy_derived.sh",
+        "kind": "test",
+        "label": "test/cases/5071_academy_derived.sh",
+        "route": "/cockpit/objects/test/test-cases-5071-academy-derived-sh",
+        "source": "test/cases/5071_academy_derived.sh"
       },
       {
         "id": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
@@ -171803,6 +171830,16 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.academy-is-derived-and-walked@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.academy-is-derived-and-walked@1",
+        "target": "majordomus://rule/project.derived-files-regenerated@1",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.accumulation-is-measured@2",
         "target": "kind:rule",
         "kind": "is_a"
@@ -176749,6 +176786,11 @@
       },
       {
         "source": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5071_academy_derived.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181849,8 +181891,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4874,
+      "edges": 11019,
       "acyclic": false,
       "truncated": false
     }

@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{% block body %}
+{%- set g = load_data(path="data/generated/glossary.json") -%}
+{%- set tg = false -%}{%- for x in g.tags %}{%- if x.slug == page.extra.slug %}{%- set_global tg = x %}{%- endif %}{% endfor -%}
+<p class="text-sm text-body">Technologies tagged <span class="font-mono text-heading">{{ page.extra.tag }}</span> in the edge-fabric glossary. <a href="{{ get_url(path="/glossary/tag/", trailing_slash=true) }}" class="text-fg-brand underline">All tags</a>.</p>
+<ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+  {%- if tg %}{%- for slug in tg.terms %}{%- set t = g.terms[g.index[slug]] %}
+  <li><a href="{{ get_url(path="/glossary/" ~ t.slug ~ "/", trailing_slash=true) }}" class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-5 hover:bg-neutral-secondary-medium"><span class="font-semibold text-heading">{{ t.title.en }}</span><span class="mt-1 text-sm text-body">{{ t.summary.en }}</span></a></li>
+  {%- endfor %}{% endif %}
+</ul>
+{% endblock body %}

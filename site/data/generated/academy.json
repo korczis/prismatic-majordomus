@@ -1,0 +1,5008 @@
+{
+  "schema": "academy/v1",
+  "paper": {
+    "id": "mj-tr-0257",
+    "code": "MJ-TR-0257",
+    "title": {
+      "en": "Fronting a Home Origin from a PaaS Edge",
+      "cs": "Fronting a Home Origin from a PaaS Edge"
+    },
+    "subtitle": {
+      "en": "An authenticated HTTP ingress over an overlay: one exposed slug in front of one home mothership, where neither accepts an inbound connection. Balancing, DNS and NAT are later contracts, each with its own proof.",
+      "cs": "An authenticated HTTP ingress over an overlay: one exposed slug in front of one home mothership, where neither accepts an inbound connection. Balancing, DNS and NAT are later contracts, each with its own proof."
+    },
+    "abstract": {
+      "en": "A PaaS slug and an on-premises server form a lopsided pair. Joined only by an outbound overlay path, the slug becomes an authenticating edge and the home server the origin it forwards to. The first release is deliberately narrow: one origin, an explicit authorization context and exposure policy, real MCP and Cockpit traffic, a restartable identity and evidence for the deployed artifact. An independent review (chapter 8) shaped that scope.",
+      "cs": "A PaaS slug and an on-premises server form a lopsided pair. Joined only by an outbound overlay path, the slug becomes an authenticating edge and the home server the origin it forwards to. The first release is deliberately narrow: one origin, an explicit authorization context and exposure policy, real MCP and Cockpit traffic, a restartable identity and evidence for the deployed artifact. An independent review (chapter 8) shaped that scope."
+    },
+    "status": {
+      "en": "Proposed · revised after review 1 · dark · not carrying public traffic",
+      "cs": "Proposed · revised after review 1 · dark · not carrying public traffic"
+    },
+    "source": {
+      "en": "Source of record: .ai/repo/papers/mj-tr-0257-fronting-a-home-origin.md · ADR 0257 · intent the-public-edge-fronts-the-home-origin",
+      "cs": "Source of record: .ai/repo/papers/mj-tr-0257-fronting-a-home-origin.md · ADR 0257 · intent the-public-edge-fronts-the-home-origin"
+    },
+    "kpi": [
+      [
+        "1",
+        {
+          "en": "origin in the first release",
+          "cs": "origin in the first release"
+        }
+      ],
+      [
+        "12",
+        {
+          "en": "acceptance scenarios before going public",
+          "cs": "acceptance scenarios before going public"
+        }
+      ],
+      [
+        "0",
+        {
+          "en": "inbound ports on the home NAT",
+          "cs": "inbound ports on the home NAT"
+        }
+      ],
+      [
+        "5",
+        {
+          "en": "gate states, dark to withdrawn",
+          "cs": "gate states, dark to withdrawn"
+        }
+      ]
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "problem",
+      "order": 1,
+      "eyebrow": {
+        "en": "Motivation",
+        "cs": "Motivation"
+      },
+      "title": {
+        "en": "The problem",
+        "cs": "The problem"
+      },
+      "lead": {
+        "en": "One box has the name, the other has the power, and neither can be dialed.",
+        "cs": "One box has the name, the other has the power, and neither can be dialed."
+      },
+      "route": "/academy/problem/",
+      "related": [
+        {
+          "slug": "exposure",
+          "title": "The exposure (2026-12-12)",
+          "summary": "Why this exists",
+          "route": "/glossary/exposure/"
+        },
+        {
+          "slug": "slug",
+          "title": "The slug (Gigalixir)",
+          "summary": "The public PaaS container",
+          "route": "/glossary/slug/"
+        },
+        {
+          "slug": "mothership",
+          "title": "The mothership",
+          "summary": "proton, the always-on home anchor",
+          "route": "/glossary/mothership/"
+        }
+      ],
+      "blocks": [
+        {
+          "p": {
+            "en": "On 2026-12-12 the hosted application was <strong>scaled to zero by its platform</strong>: anonymous callers were reading its control surfaces — see <a href=\"#t-exposure\">the exposure</a>.",
+            "cs": "On 2026-12-12 the hosted application was <strong>scaled to zero by its platform</strong>: anonymous callers were reading its control surfaces — see <a href=\"#t-exposure\">the exposure</a>."
+          }
+        },
+        {
+          "cards": [
+            {
+              "t": {
+                "en": "The slug",
+                "cs": "The slug"
+              },
+              "d": {
+                "en": "Public name and TLS. Burned for being an open surface. 256 MB, no tunnel device.",
+                "cs": "Public name and TLS. Burned for being an open surface. 256 MB, no tunnel device."
+              },
+              "go": "slug"
+            },
+            {
+              "t": {
+                "en": "The mothership",
+                "cs": "The mothership"
+              },
+              "d": {
+                "en": "Compute, disk and the fleet. No public address; reachable only over WireGuard.",
+                "cs": "Compute, disk and the fleet. No public address; reachable only over WireGuard."
+              },
+              "go": "mothership"
+            }
+          ]
+        },
+        {
+          "flow": "problem",
+          "cap": {
+            "en": "Before and after: the same anonymous call, two outcomes.",
+            "cs": "Before and after: the same anonymous call, two outcomes."
+          }
+        },
+        {
+          "callout": {
+            "en": "<strong>Thesis.</strong> Invert the roles: the public slug becomes a dumb authenticated edge, the home box the origin it proxies to over an outbound WireGuard path. One mechanism gives all five functions, and the move removes the class of exposure.",
+            "cs": "<strong>Thesis.</strong> Invert the roles: the public slug becomes a dumb authenticated edge, the home box the origin it proxies to over an outbound WireGuard path. One mechanism gives all five functions, and the move removes the class of exposure."
+          }
+        }
+      ],
+      "figures": [
+        {
+          "id": "problem",
+          "caption": {
+            "en": "Before and after: the same anonymous call, two outcomes.",
+            "cs": "Before and after: the same anonymous call, two outcomes."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure problem",
+            "edge_kinds": {
+              "reads everything": "a labelled step",
+              "refused": "a labelled step",
+              "authenticated only": "a labelled step"
+            },
+            "nodes": [
+              {
+                "id": "anon",
+                "label": "Anonymous caller",
+                "summary": "no token",
+                "kind": "rose",
+                "route": null,
+                "x": 0,
+                "y": 0.6
+              },
+              {
+                "id": "old",
+                "label": "Before: the slug",
+                "summary": "/mcp /api /ui open",
+                "kind": "rose",
+                "route": "/glossary/exposure/",
+                "x": 2.2,
+                "y": 0.6
+              },
+              {
+                "id": "anon2",
+                "label": "Anonymous caller",
+                "summary": "no token",
+                "kind": "step",
+                "route": null,
+                "x": 0,
+                "y": 2.4
+              },
+              {
+                "id": "new",
+                "label": "After: the edge",
+                "summary": "401, nothing behind it",
+                "kind": "lime",
+                "route": "/glossary/edge/",
+                "x": 2.2,
+                "y": 2.4
+              },
+              {
+                "id": "surf",
+                "label": "Surfaces on proton",
+                "summary": "only after auth",
+                "kind": "cyan",
+                "route": "/glossary/origin/",
+                "x": 4.4,
+                "y": 2.4
+              }
+            ],
+            "edges": [
+              {
+                "source": "anon",
+                "target": "old",
+                "kind": "reads everything",
+                "label": "reads everything"
+              },
+              {
+                "source": "anon2",
+                "target": "new",
+                "kind": "refused",
+                "label": "refused"
+              },
+              {
+                "source": "new",
+                "target": "surf",
+                "kind": "authenticated only",
+                "label": "authenticated only"
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          },
+          {
+            "id": "deploy.list",
+            "mcp": "majordomus_deployments",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments"
+            },
+            "title": "Deployments",
+            "route": "/registry/capabilities/deploy-list/"
+          },
+          {
+            "id": "deploy.observed",
+            "mcp": "majordomus_deployments_observed",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/observed"
+            },
+            "title": "What was deployed, and where",
+            "route": "/registry/capabilities/deploy-observed/"
+          },
+          {
+            "id": "mesh.beat",
+            "mcp": "majordomus_mesh_beat",
+            "http": {
+              "method": "POST",
+              "path": "/api/v1/mesh/beats"
+            },
+            "title": "Say a session is making progress",
+            "route": "/registry/capabilities/mesh-beat/"
+          },
+          {
+            "id": "mesh.build_cache.env",
+            "mcp": "majordomus_mesh_build_cache_env",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/build-cache/env"
+            },
+            "title": "The sccache client configuration for the store this node selected",
+            "route": "/registry/capabilities/mesh-build-cache-env/"
+          },
+          {
+            "id": "mesh.build_cache.key",
+            "mcp": "majordomus_mesh_build_cache_key",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/build-cache/key"
+            },
+            "title": "What every dependency install and build directory is cached under",
+            "route": "/registry/capabilities/mesh-build-cache-key/"
+          },
+          {
+            "id": "mesh.claim",
+            "mcp": "majordomus_mesh_claim",
+            "http": {
+              "method": "POST",
+              "path": "/api/v1/mesh/claims"
+            },
+            "title": "Claim a scope across the mesh",
+            "route": "/registry/capabilities/mesh-claim/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "traversal",
+      "order": 2,
+      "eyebrow": {
+        "en": "Background",
+        "cs": "Background"
+      },
+      "title": {
+        "en": "Why neither box is reachable",
+        "cs": "Why neither box is reachable"
+      },
+      "lead": {
+        "en": "Both ends dial out; WireGuard meets them in the middle.",
+        "cs": "Both ends dial out; WireGuard meets them in the middle."
+      },
+      "route": "/academy/traversal/",
+      "related": [
+        {
+          "slug": "nat",
+          "title": "NAT",
+          "summary": "Network address translation",
+          "route": "/glossary/nat/"
+        },
+        {
+          "slug": "stun",
+          "title": "STUN",
+          "summary": "Learning your public mapping",
+          "route": "/glossary/stun/"
+        },
+        {
+          "slug": "holepunch",
+          "title": "Hole punching",
+          "summary": "A path through two NATs",
+          "route": "/glossary/holepunch/"
+        },
+        {
+          "slug": "derp",
+          "title": "DERP",
+          "summary": "The encrypted relay fallback",
+          "route": "/glossary/derp/"
+        },
+        {
+          "slug": "userspace",
+          "title": "Userspace tailscaled",
+          "summary": "A tunnel with no TUN device",
+          "route": "/glossary/userspace/"
+        }
+      ],
+      "blocks": [
+        {
+          "steps": [
+            {
+              "en": "A <a href=\"#t-nat\">NAT</a> drops an unsolicited inbound packet.",
+              "cs": "A <a href=\"#t-nat\">NAT</a> drops an unsolicited inbound packet."
+            },
+            {
+              "en": "Each peer asks a <a href=\"#t-stun\">STUN</a> rendezvous for its public mapping.",
+              "cs": "Each peer asks a <a href=\"#t-stun\">STUN</a> rendezvous for its public mapping."
+            },
+            {
+              "en": "Both send at once: <a href=\"#t-holepunch\">hole punching</a> opens a direct path.",
+              "cs": "Both send at once: <a href=\"#t-holepunch\">hole punching</a> opens a direct path."
+            },
+            {
+              "en": "Strict NATs fall back to a <a href=\"#t-derp\">DERP relay</a>.",
+              "cs": "Strict NATs fall back to a <a href=\"#t-derp\">DERP relay</a>."
+            },
+            {
+              "en": "The slug runs it all in <a href=\"#t-userspace\">userspace</a>, with no TUN device.",
+              "cs": "The slug runs it all in <a href=\"#t-userspace\">userspace</a>, with no TUN device."
+            }
+          ]
+        },
+        {
+          "flow": "traversal",
+          "cap": {
+            "en": "Hole punching through two NATs, with the relay as the fallback.",
+            "cs": "Hole punching through two NATs, with the relay as the fallback."
+          }
+        },
+        {
+          "model": "nat"
+        }
+      ],
+      "figures": [
+        {
+          "id": "traversal",
+          "caption": {
+            "en": "Hole punching through two NATs, with the relay as the fallback.",
+            "cs": "Hole punching through two NATs, with the relay as the fallback."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure traversal",
+            "edge_kinds": {
+              "who am I?": "a labelled step",
+              "cyan": "a step",
+              "simultaneous punch": "a labelled step",
+              "amber": "a step"
+            },
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Edge",
+                "summary": "behind PaaS NAT",
+                "kind": "step",
+                "route": "/glossary/edge/",
+                "x": 0,
+                "y": 1.6
+              },
+              {
+                "id": "na",
+                "label": "NAT A",
+                "summary": "outbound only",
+                "kind": "step",
+                "route": "/glossary/nat/",
+                "x": 1.6,
+                "y": 1.6
+              },
+              {
+                "id": "stun",
+                "label": "STUN rendezvous",
+                "summary": "exchanges mappings",
+                "kind": "violet",
+                "route": "/glossary/stun/",
+                "x": 3.2,
+                "y": 0
+              },
+              {
+                "id": "nb",
+                "label": "NAT B",
+                "summary": "home router",
+                "kind": "step",
+                "route": "/glossary/nat/",
+                "x": 4.8,
+                "y": 1.6
+              },
+              {
+                "id": "b",
+                "label": "proton",
+                "summary": "origin",
+                "kind": "cyan",
+                "route": "/glossary/origin/",
+                "x": 6.4,
+                "y": 1.6
+              },
+              {
+                "id": "relay",
+                "label": "DERP",
+                "summary": "if strict",
+                "kind": "amber",
+                "route": "/glossary/derp/",
+                "x": 3.2,
+                "y": 3.2
+              }
+            ],
+            "edges": [
+              {
+                "source": "na",
+                "target": "stun",
+                "kind": "who am I?",
+                "label": "who am I?"
+              },
+              {
+                "source": "nb",
+                "target": "stun",
+                "kind": "who am I?",
+                "label": "who am I?"
+              },
+              {
+                "source": "a",
+                "target": "na",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "na",
+                "target": "nb",
+                "kind": "simultaneous punch",
+                "label": "simultaneous punch"
+              },
+              {
+                "source": "nb",
+                "target": "b",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "na",
+                "target": "relay",
+                "kind": "amber",
+                "label": ""
+              },
+              {
+                "source": "relay",
+                "target": "nb",
+                "kind": "amber",
+                "label": ""
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          },
+          {
+            "id": "deploy.list",
+            "mcp": "majordomus_deployments",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments"
+            },
+            "title": "Deployments",
+            "route": "/registry/capabilities/deploy-list/"
+          },
+          {
+            "id": "deploy.observed",
+            "mcp": "majordomus_deployments_observed",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/observed"
+            },
+            "title": "What was deployed, and where",
+            "route": "/registry/capabilities/deploy-observed/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "inversion",
+      "order": 3,
+      "eyebrow": {
+        "en": "Architecture",
+        "cs": "Architecture"
+      },
+      "title": {
+        "en": "The role inversion",
+        "cs": "The role inversion"
+      },
+      "lead": {
+        "en": "The public box holds nothing; it only decides who may pass.",
+        "cs": "The public box holds nothing; it only decides who may pass."
+      },
+      "route": "/academy/inversion/",
+      "related": [
+        {
+          "slug": "edge",
+          "title": "The edge",
+          "summary": "A dumb authenticated front door",
+          "route": "/glossary/edge/"
+        },
+        {
+          "slug": "origin",
+          "title": "The origin (proton)",
+          "summary": "Where the work happens",
+          "route": "/glossary/origin/"
+        },
+        {
+          "slug": "reverse-proxy",
+          "title": "Reverse proxy",
+          "summary": "The one mechanism behind every hat",
+          "route": "/glossary/reverse-proxy/"
+        },
+        {
+          "slug": "hats",
+          "title": "The five hats",
+          "summary": "One mechanism, five functions",
+          "route": "/glossary/hats/"
+        }
+      ],
+      "blocks": [
+        {
+          "p": {
+            "en": "The slug is the only box with a public name, so it terminates the request — but holds no surface. It becomes the <a href=\"#t-edge\">edge</a>: authenticate, then forward through the tunnel to the <a href=\"#t-origin\">origin</a>.",
+            "cs": "The slug is the only box with a public name, so it terminates the request — but holds no surface. It becomes the <a href=\"#t-edge\">edge</a>: authenticate, then forward through the tunnel to the <a href=\"#t-origin\">origin</a>."
+          }
+        },
+        {
+          "flow": "inversion",
+          "cap": {
+            "en": "One request, from the gate through the route table to the origin or the fleet.",
+            "cs": "One request, from the gate through the route table to the origin or the fleet."
+          }
+        },
+        {
+          "model": "hats"
+        }
+      ],
+      "figures": [
+        {
+          "id": "inversion",
+          "caption": {
+            "en": "One request, from the gate through the route table to the origin or the fleet.",
+            "cs": "One request, from the gate through the route table to the origin or the fleet."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure inversion",
+            "edge_kinds": {
+              "lime": "a step",
+              "authenticated": "a labelled step",
+              "cyan": "a step"
+            },
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Client",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 0,
+                "y": 1.2
+              },
+              {
+                "id": "g",
+                "label": "Auth gate",
+                "summary": "401 or pass",
+                "kind": "lime",
+                "route": "/glossary/gate/",
+                "x": 1.7,
+                "y": 1.2
+              },
+              {
+                "id": "r",
+                "label": "Route table",
+                "summary": "the allow-list",
+                "kind": "step",
+                "route": "/glossary/reverse-proxy/",
+                "x": 3.4,
+                "y": 1.2
+              },
+              {
+                "id": "p",
+                "label": "/mcp → proton",
+                "summary": null,
+                "kind": "cyan",
+                "route": "/glossary/origin/",
+                "x": 5.1,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "/api → fleet",
+                "summary": "weighted, health-aware",
+                "kind": "cyan",
+                "route": "/glossary/health/",
+                "x": 5.1,
+                "y": 2.4
+              }
+            ],
+            "edges": [
+              {
+                "source": "c",
+                "target": "g",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "g",
+                "target": "r",
+                "kind": "authenticated",
+                "label": "authenticated"
+              },
+              {
+                "source": "r",
+                "target": "p",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "r",
+                "target": "f",
+                "kind": "cyan",
+                "label": ""
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          },
+          {
+            "id": "deploy.list",
+            "mcp": "majordomus_deployments",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments"
+            },
+            "title": "Deployments",
+            "route": "/registry/capabilities/deploy-list/"
+          },
+          {
+            "id": "deploy.observed",
+            "mcp": "majordomus_deployments_observed",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/observed"
+            },
+            "title": "What was deployed, and where",
+            "route": "/registry/capabilities/deploy-observed/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "threat",
+      "order": 4,
+      "eyebrow": {
+        "en": "Security",
+        "cs": "Security"
+      },
+      "title": {
+        "en": "Threat model",
+        "cs": "Threat model"
+      },
+      "lead": {
+        "en": "No control surface without authentication; no secret on the public box.",
+        "cs": "No control surface without authentication; no secret on the public box."
+      },
+      "route": "/academy/threat/",
+      "related": [
+        {
+          "slug": "gate",
+          "title": "The auth gate (I5155)",
+          "summary": "Dark until proven",
+          "route": "/glossary/gate/"
+        },
+        {
+          "slug": "acl",
+          "title": "ACL grant",
+          "summary": "Only the origin port, nothing else",
+          "route": "/glossary/acl/"
+        },
+        {
+          "slug": "authkey",
+          "title": "Ephemeral tagged key",
+          "summary": "How the edge joins, and why it is narrow",
+          "route": "/glossary/authkey/"
+        },
+        {
+          "slug": "exposure",
+          "title": "The exposure (2026-12-12)",
+          "summary": "Why this exists",
+          "route": "/glossary/exposure/"
+        }
+      ],
+      "blocks": [
+        {
+          "p": {
+            "en": "The adversary is the open internet plus a path observer. An independent review (codex, 2026-12-13) sharpened three rules:",
+            "cs": "The adversary is the open internet plus a path observer. An independent review (codex, 2026-12-13) sharpened three rules:"
+          }
+        },
+        {
+          "cards": [
+            {
+              "t": {
+                "en": "1 · Trust is set at the edge",
+                "cs": "1 · Trust is set at the edge"
+              },
+              "d": {
+                "en": "Client forwarding and auth headers are stripped; the origin never trusts X-Forwarded-For or a loopback source.",
+                "cs": "Client forwarding and auth headers are stripped; the origin never trusts X-Forwarded-For or a loopback source."
+              },
+              "go": "edge"
+            },
+            {
+              "t": {
+                "en": "2 · Only the origin port",
+                "cs": "2 · Only the origin port"
+              },
+              "d": {
+                "en": "An ACL grant, not tailnet membership, limits the edge to the proxied port.",
+                "cs": "An ACL grant, not tailnet membership, limits the edge to the proxied port."
+              },
+              "go": "acl"
+            },
+            {
+              "t": {
+                "en": "3 · A narrow key",
+                "cs": "3 · A narrow key"
+              },
+              "d": {
+                "en": "Ephemeral, pre-authorized, tagged tag:edge — never a reusable broad key.",
+                "cs": "Ephemeral, pre-authorized, tagged tag:edge — never a reusable broad key."
+              },
+              "go": "authkey"
+            },
+            {
+              "t": {
+                "en": "4 · The edge itself may fall",
+                "cs": "4 · The edge itself may fall"
+              },
+              "d": {
+                "en": "A limited token, a stolen credential, a captured edge process, an untrusted tailnet node: the origin never grants the edge admin authority, and the maximum damage of a captured edge is stated.",
+                "cs": "A limited token, a stolen credential, a captured edge process, an untrusted tailnet node: the origin never grants the edge admin authority, and the maximum damage of a captured edge is stated."
+              },
+              "go": "authz-context"
+            }
+          ]
+        },
+        {
+          "flow": "threat",
+          "cap": {
+            "en": "Trust boundaries: what passes, and what is never granted.",
+            "cs": "Trust boundaries: what passes, and what is never granted."
+          }
+        },
+        {
+          "callout": {
+            "en": "<strong>The gate.</strong> Zero public replicas until <a href=\"#t-gate\">I5155</a> is on master, deployed and verified from another host.",
+            "cs": "<strong>The gate.</strong> Zero public replicas until <a href=\"#t-gate\">I5155</a> is on master, deployed and verified from another host."
+          }
+        }
+      ],
+      "figures": [
+        {
+          "id": "threat",
+          "caption": {
+            "en": "Trust boundaries: what passes, and what is never granted.",
+            "cs": "Trust boundaries: what passes, and what is never granted."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure threat",
+            "edge_kinds": {
+              "rose": "a step",
+              "lime": "a step",
+              "cyan": "a step",
+              "denied": "a labelled step"
+            },
+            "nodes": [
+              {
+                "id": "net",
+                "label": "Open internet",
+                "summary": "untrusted",
+                "kind": "rose",
+                "route": null,
+                "x": 0,
+                "y": 1.4
+              },
+              {
+                "id": "strip",
+                "label": "Rule 1",
+                "summary": "trust set at the edge",
+                "kind": "lime",
+                "route": "/glossary/edge/",
+                "x": 1.8,
+                "y": 1.4
+              },
+              {
+                "id": "grant",
+                "label": "Rule 2",
+                "summary": "ACL: origin port only",
+                "kind": "lime",
+                "route": "/glossary/acl/",
+                "x": 3.6,
+                "y": 0.2
+              },
+              {
+                "id": "key",
+                "label": "Rule 3",
+                "summary": "ephemeral tagged key",
+                "kind": "lime",
+                "route": "/glossary/authkey/",
+                "x": 3.6,
+                "y": 2.6
+              },
+              {
+                "id": "org",
+                "label": "Origin port",
+                "summary": "nothing else reachable",
+                "kind": "cyan",
+                "route": "/glossary/origin/",
+                "x": 5.4,
+                "y": 1.4
+              },
+              {
+                "id": "vault",
+                "label": "Vault, SSH, LAN",
+                "summary": "never granted",
+                "kind": "rose",
+                "route": null,
+                "x": 7.2,
+                "y": 0.2
+              }
+            ],
+            "edges": [
+              {
+                "source": "net",
+                "target": "strip",
+                "kind": "rose",
+                "label": ""
+              },
+              {
+                "source": "strip",
+                "target": "grant",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "strip",
+                "target": "key",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "grant",
+                "target": "org",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "key",
+                "target": "org",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "org",
+                "target": "vault",
+                "kind": "denied",
+                "label": "denied"
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "evidence.claim",
+            "mcp": "majordomus_evidence_claim",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/claim"
+            },
+            "title": "What proves this claim",
+            "route": "/registry/capabilities/evidence-claim/"
+          },
+          {
+            "id": "evidence.report",
+            "mcp": "majordomus_evidence",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence"
+            },
+            "title": "Every claim against the evidence recorded for it",
+            "route": "/registry/capabilities/evidence-report/"
+          },
+          {
+            "id": "evidence.test",
+            "mcp": "majordomus_evidence_test",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/test"
+            },
+            "title": "What this test proves",
+            "route": "/registry/capabilities/evidence-test/"
+          },
+          {
+            "id": "gates.completion",
+            "mcp": "majordomus_completion",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/gates/completion"
+            },
+            "title": "Whether this task may be called finished",
+            "route": "/registry/capabilities/gates-completion/"
+          },
+          {
+            "id": "gates.model",
+            "mcp": "majordomus_gates",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/gates"
+            },
+            "title": "The CI model",
+            "route": "/registry/capabilities/gates-model/"
+          },
+          {
+            "id": "gates.policy",
+            "mcp": "majordomus_completion_policy",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/gates/policy"
+            },
+            "title": "The completion policy",
+            "route": "/registry/capabilities/gates-policy/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "implementation",
+      "order": 5,
+      "eyebrow": {
+        "en": "Implementation",
+        "cs": "Implementation"
+      },
+      "title": {
+        "en": "Declared, not scripted",
+        "cs": "Declared, not scripted"
+      },
+      "lead": {
+        "en": "One object describes the edge; everything the slug runs is rendered from it.",
+        "cs": "One object describes the edge; everything the slug runs is rendered from it."
+      },
+      "route": "/academy/implementation/",
+      "related": [
+        {
+          "slug": "procfile",
+          "title": "The generator",
+          "summary": "Procfile, hooks and image from one object",
+          "route": "/glossary/procfile/"
+        },
+        {
+          "slug": "axum",
+          "title": "serve --edge (axum)",
+          "summary": "One process, no sidecar",
+          "route": "/glossary/axum/"
+        },
+        {
+          "slug": "majordomus",
+          "title": "Majordomus",
+          "summary": "The supervisory layer",
+          "route": "/glossary/majordomus/"
+        },
+        {
+          "slug": "userspace",
+          "title": "Userspace tailscaled",
+          "summary": "A tunnel with no TUN device",
+          "route": "/glossary/userspace/"
+        }
+      ],
+      "blocks": [
+        {
+          "flow": "implementation",
+          "cap": {
+            "en": "From the declaration to the running slug; generate --check refuses a hand edit.",
+            "cs": "From the declaration to the running slug; generate --check refuses a hand edit."
+          }
+        },
+        {
+          "code": "edge:\n  backbone: tailscale            # userspace tailscaled, SOCKS5\n  auth: { mode: token }          # the I5155 gate\n  origin:\n    - { host: proton, health: /api/v1/ready, weight: 100 }\n    - { host: lundra, health: /api/v1/ready, weight: 20 }\n  routes:\n    - { match: \"/mcp*\",  to: proton }\n    - { match: \"/api/*\", to: fleet }\n  gate: I5155                    # no public traffic until verified"
+        },
+        {
+          "plan": true
+        }
+      ],
+      "figures": [
+        {
+          "id": "implementation",
+          "caption": {
+            "en": "From the declaration to the running slug; generate --check refuses a hand edit.",
+            "cs": "From the declaration to the running slug; generate --check refuses a hand edit."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure implementation",
+            "edge_kinds": {
+              "violet": "a step",
+              "lime": "a step",
+              "cyan": "a step"
+            },
+            "nodes": [
+              {
+                "id": "obj",
+                "label": "Deployment object",
+                "summary": "edge: block",
+                "kind": "violet",
+                "route": "/glossary/majordomus/",
+                "x": 0,
+                "y": 1.4
+              },
+              {
+                "id": "gen",
+                "label": "Generator",
+                "summary": "generate --check",
+                "kind": "lime",
+                "route": "/glossary/procfile/",
+                "x": 1.9,
+                "y": 1.4
+              },
+              {
+                "id": "proc",
+                "label": "Procfile",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 3.8,
+                "y": 0
+              },
+              {
+                "id": "hooks",
+                "label": "Buildpack hooks",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 3.8,
+                "y": 1.4
+              },
+              {
+                "id": "img",
+                "label": "Dockerfile",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 3.8,
+                "y": 2.8
+              },
+              {
+                "id": "run",
+                "label": "Slug runs",
+                "summary": "tailscaled + serve --edge",
+                "kind": "cyan",
+                "route": "/glossary/axum/",
+                "x": 5.8,
+                "y": 1.4
+              }
+            ],
+            "edges": [
+              {
+                "source": "obj",
+                "target": "gen",
+                "kind": "violet",
+                "label": ""
+              },
+              {
+                "source": "gen",
+                "target": "proc",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "gen",
+                "target": "hooks",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "gen",
+                "target": "img",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "proc",
+                "target": "run",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "hooks",
+                "target": "run",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "img",
+                "target": "run",
+                "kind": "cyan",
+                "label": ""
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          },
+          {
+            "id": "deploy.list",
+            "mcp": "majordomus_deployments",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments"
+            },
+            "title": "Deployments",
+            "route": "/registry/capabilities/deploy-list/"
+          },
+          {
+            "id": "deploy.observed",
+            "mcp": "majordomus_deployments_observed",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/observed"
+            },
+            "title": "What was deployed, and where",
+            "route": "/registry/capabilities/deploy-observed/"
+          },
+          {
+            "id": "evidence.claim",
+            "mcp": "majordomus_evidence_claim",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/claim"
+            },
+            "title": "What proves this claim",
+            "route": "/registry/capabilities/evidence-claim/"
+          },
+          {
+            "id": "evidence.report",
+            "mcp": "majordomus_evidence",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence"
+            },
+            "title": "Every claim against the evidence recorded for it",
+            "route": "/registry/capabilities/evidence-report/"
+          },
+          {
+            "id": "mcp.projection",
+            "mcp": "majordomus_mcp",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mcp"
+            },
+            "title": "The MCP projection of this registry",
+            "route": "/registry/capabilities/mcp-projection/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "evaluation",
+      "order": 6,
+      "eyebrow": {
+        "en": "Evaluation",
+        "cs": "Evaluation"
+      },
+      "title": {
+        "en": "End to end, and a latency you can drive",
+        "cs": "End to end, and a latency you can drive"
+      },
+      "lead": {
+        "en": "Six end-to-end cases against stub origins; one measured anchor.",
+        "cs": "Six end-to-end cases against stub origins; one measured anchor."
+      },
+      "route": "/academy/evaluation/",
+      "related": [
+        {
+          "slug": "latency",
+          "title": "Latency path",
+          "summary": "Where the milliseconds go",
+          "route": "/glossary/latency/"
+        },
+        {
+          "slug": "health",
+          "title": "Health checks",
+          "summary": "Choosing a live origin",
+          "route": "/glossary/health/"
+        },
+        {
+          "slug": "derp",
+          "title": "DERP",
+          "summary": "The encrypted relay fallback",
+          "route": "/glossary/derp/"
+        },
+        {
+          "slug": "gate",
+          "title": "The auth gate (I5155)",
+          "summary": "Dark until proven",
+          "route": "/glossary/gate/"
+        }
+      ],
+      "blocks": [
+        {
+          "flow": "evaluation",
+          "cap": {
+            "en": "The harness: real HTTP through serve --edge to two stub origins.",
+            "cs": "The harness: real HTTP through serve --edge to two stub origins."
+          }
+        },
+        {
+          "table": "eval"
+        },
+        {
+          "model": "lat"
+        }
+      ],
+      "figures": [
+        {
+          "id": "evaluation",
+          "caption": {
+            "en": "The harness: real HTTP through serve --edge to two stub origins.",
+            "cs": "The harness: real HTTP through serve --edge to two stub origins."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure evaluation",
+            "edge_kinds": {
+              "lime": "a step",
+              "3×": "a labelled step",
+              "1×": "a labelled step",
+              "muted": "a step"
+            },
+            "nodes": [
+              {
+                "id": "h",
+                "label": "Test client",
+                "summary": "anon / token / spoofed",
+                "kind": "step",
+                "route": null,
+                "x": 0,
+                "y": 1.2
+              },
+              {
+                "id": "e",
+                "label": "serve --edge",
+                "summary": null,
+                "kind": "lime",
+                "route": "/glossary/axum/",
+                "x": 2,
+                "y": 1.2
+              },
+              {
+                "id": "s1",
+                "label": "Stub origin A",
+                "summary": "weight 3",
+                "kind": "cyan",
+                "route": "/glossary/health/",
+                "x": 4,
+                "y": 0
+              },
+              {
+                "id": "s2",
+                "label": "Stub origin B",
+                "summary": "weight 1, then stopped",
+                "kind": "amber",
+                "route": "/glossary/health/",
+                "x": 4,
+                "y": 2.4
+              },
+              {
+                "id": "as",
+                "label": "Assertions",
+                "summary": "401 · forward · ratio · no 5xx",
+                "kind": "lime",
+                "route": null,
+                "x": 6,
+                "y": 1.2
+              }
+            ],
+            "edges": [
+              {
+                "source": "h",
+                "target": "e",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "e",
+                "target": "s1",
+                "kind": "3×",
+                "label": "3×"
+              },
+              {
+                "source": "e",
+                "target": "s2",
+                "kind": "1×",
+                "label": "1×"
+              },
+              {
+                "source": "s1",
+                "target": "as",
+                "kind": "muted",
+                "label": ""
+              },
+              {
+                "source": "s2",
+                "target": "as",
+                "kind": "muted",
+                "label": ""
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "health.live",
+            "mcp": null,
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/live"
+            },
+            "title": "",
+            "route": "/registry/capabilities/health-live/"
+          },
+          {
+            "id": "health.ready",
+            "mcp": null,
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/ready"
+            },
+            "title": "",
+            "route": "/registry/capabilities/health-ready/"
+          },
+          {
+            "id": "health.report",
+            "mcp": "majordomus_health",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/health"
+            },
+            "title": "Health of this process",
+            "route": "/registry/capabilities/health-report/"
+          },
+          {
+            "id": "evidence.claim",
+            "mcp": "majordomus_evidence_claim",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/claim"
+            },
+            "title": "What proves this claim",
+            "route": "/registry/capabilities/evidence-claim/"
+          },
+          {
+            "id": "evidence.report",
+            "mcp": "majordomus_evidence",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence"
+            },
+            "title": "Every claim against the evidence recorded for it",
+            "route": "/registry/capabilities/evidence-report/"
+          },
+          {
+            "id": "evidence.test",
+            "mcp": "majordomus_evidence_test",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/test"
+            },
+            "title": "What this test proves",
+            "route": "/registry/capabilities/evidence-test/"
+          },
+          {
+            "id": "gates.completion",
+            "mcp": "majordomus_completion",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/gates/completion"
+            },
+            "title": "Whether this task may be called finished",
+            "route": "/registry/capabilities/gates-completion/"
+          },
+          {
+            "id": "gates.model",
+            "mcp": "majordomus_gates",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/gates"
+            },
+            "title": "The CI model",
+            "route": "/registry/capabilities/gates-model/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "system",
+      "order": 7,
+      "eyebrow": {
+        "en": "Where it lives",
+        "cs": "Where it lives"
+      },
+      "title": {
+        "en": "System context",
+        "cs": "System context"
+      },
+      "lead": {
+        "en": "The edge is one organ of a larger body.",
+        "cs": "The edge is one organ of a larger body."
+      },
+      "route": "/academy/system/",
+      "related": [
+        {
+          "slug": "mothership",
+          "title": "The mothership",
+          "summary": "proton, the always-on home anchor",
+          "route": "/glossary/mothership/"
+        },
+        {
+          "slug": "majordomus",
+          "title": "Majordomus",
+          "summary": "The supervisory layer",
+          "route": "/glossary/majordomus/"
+        },
+        {
+          "slug": "discovery",
+          "title": "Discovery",
+          "summary": "Awareness, not authority",
+          "route": "/glossary/discovery/"
+        },
+        {
+          "slug": "algoglyph",
+          "title": "algoglyph WebMCP",
+          "summary": "Algorithms as web MCP tools",
+          "route": "/glossary/algoglyph/"
+        },
+        {
+          "slug": "mesh-hub",
+          "title": "Mesh hub",
+          "summary": "An always-on meeting point",
+          "route": "/glossary/mesh-hub/"
+        },
+        {
+          "slug": "mcp",
+          "title": "MCP",
+          "summary": "Model Context Protocol",
+          "route": "/glossary/mcp/"
+        }
+      ],
+      "blocks": [
+        {
+          "flow": "system",
+          "cap": {
+            "en": "Majordomus, the mothership, discovery and algoglyph around the edge. Every box opens its page.",
+            "cs": "Majordomus, the mothership, discovery and algoglyph around the edge. Every box opens its page."
+          }
+        },
+        {
+          "terms": [
+            "mothership",
+            "majordomus",
+            "discovery",
+            "algoglyph",
+            "mesh-hub",
+            "mcp"
+          ]
+        }
+      ],
+      "figures": [
+        {
+          "id": "system",
+          "caption": {
+            "en": "Majordomus, the mothership, discovery and algoglyph around the edge. Every box opens its page.",
+            "cs": "Majordomus, the mothership, discovery and algoglyph around the edge. Every box opens its page."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure system",
+            "edge_kinds": {
+              "hosts": "a labelled step",
+              "links": "a labelled step",
+              "serves": "a labelled step",
+              "same pattern": "a labelled step",
+              "violet": "a step",
+              "found ≠ trusted": "a labelled step",
+              "declares": "a labelled step"
+            },
+            "nodes": [
+              {
+                "id": "mj",
+                "label": "Majordomus",
+                "summary": "one server per checkout",
+                "kind": "lime",
+                "route": "/glossary/majordomus/",
+                "x": 2.4,
+                "y": 1.5
+              },
+              {
+                "id": "ship",
+                "label": "Mothership",
+                "summary": "proton",
+                "kind": "cyan",
+                "route": "/glossary/mothership/",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "hub",
+                "label": "Mesh hub",
+                "summary": null,
+                "kind": "step",
+                "route": "/glossary/mesh-hub/",
+                "x": 0,
+                "y": 3
+              },
+              {
+                "id": "disc",
+                "label": "Discovery",
+                "summary": "awareness, not authority",
+                "kind": "violet",
+                "route": "/glossary/discovery/",
+                "x": 4.8,
+                "y": 3
+              },
+              {
+                "id": "mcp",
+                "label": "MCP",
+                "summary": null,
+                "kind": "step",
+                "route": "/glossary/mcp/",
+                "x": 4.8,
+                "y": 0
+              },
+              {
+                "id": "glyph",
+                "label": "algoglyph",
+                "summary": "WebMCP",
+                "kind": "cyan",
+                "route": "/glossary/algoglyph/",
+                "x": 7,
+                "y": 0
+              },
+              {
+                "id": "edge",
+                "label": "The edge",
+                "summary": null,
+                "kind": "lime",
+                "route": "/glossary/edge/",
+                "x": 7,
+                "y": 3
+              }
+            ],
+            "edges": [
+              {
+                "source": "ship",
+                "target": "mj",
+                "kind": "hosts",
+                "label": "hosts"
+              },
+              {
+                "source": "hub",
+                "target": "mj",
+                "kind": "links",
+                "label": "links"
+              },
+              {
+                "source": "mj",
+                "target": "mcp",
+                "kind": "serves",
+                "label": "serves"
+              },
+              {
+                "source": "mcp",
+                "target": "glyph",
+                "kind": "same pattern",
+                "label": "same pattern"
+              },
+              {
+                "source": "mj",
+                "target": "disc",
+                "kind": "violet",
+                "label": ""
+              },
+              {
+                "source": "disc",
+                "target": "edge",
+                "kind": "found ≠ trusted",
+                "label": "found ≠ trusted"
+              },
+              {
+                "source": "mj",
+                "target": "edge",
+                "kind": "declares",
+                "label": "declares"
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "mesh.beat",
+            "mcp": "majordomus_mesh_beat",
+            "http": {
+              "method": "POST",
+              "path": "/api/v1/mesh/beats"
+            },
+            "title": "Say a session is making progress",
+            "route": "/registry/capabilities/mesh-beat/"
+          },
+          {
+            "id": "mesh.build_cache.env",
+            "mcp": "majordomus_mesh_build_cache_env",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/build-cache/env"
+            },
+            "title": "The sccache client configuration for the store this node selected",
+            "route": "/registry/capabilities/mesh-build-cache-env/"
+          },
+          {
+            "id": "mesh.build_cache.key",
+            "mcp": "majordomus_mesh_build_cache_key",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/build-cache/key"
+            },
+            "title": "What every dependency install and build directory is cached under",
+            "route": "/registry/capabilities/mesh-build-cache-key/"
+          },
+          {
+            "id": "mesh.claim",
+            "mcp": "majordomus_mesh_claim",
+            "http": {
+              "method": "POST",
+              "path": "/api/v1/mesh/claims"
+            },
+            "title": "Claim a scope across the mesh",
+            "route": "/registry/capabilities/mesh-claim/"
+          },
+          {
+            "id": "mesh.cooperation",
+            "mcp": "majordomus_mesh_cooperation",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/cooperation"
+            },
+            "title": "Cooperation, at a glance",
+            "route": "/registry/capabilities/mesh-cooperation/"
+          },
+          {
+            "id": "mesh.doctor",
+            "mcp": "majordomus_mesh_doctor",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/mesh/doctor"
+            },
+            "title": "The mesh self-check",
+            "route": "/registry/capabilities/mesh-doctor/"
+          },
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "review",
+      "order": 8,
+      "eyebrow": {
+        "en": "Opposition",
+        "cs": "Opposition"
+      },
+      "title": {
+        "en": "Review and response",
+        "cs": "Review and response"
+      },
+      "lead": {
+        "en": "Network foundation accepted; the secure public entry returned for completion.",
+        "cs": "Network foundation accepted; the secure public entry returned for completion."
+      },
+      "route": "/academy/review/",
+      "related": [
+        {
+          "slug": "authz-context",
+          "title": "Authorization context",
+          "summary": "Who may call which capability, where",
+          "route": "/glossary/authz-context/"
+        },
+        {
+          "slug": "exposure-policy",
+          "title": "Exposure policy",
+          "summary": "Discovery finds; policy publishes",
+          "route": "/glossary/exposure-policy/"
+        },
+        {
+          "slug": "gate-lifecycle",
+          "title": "Gate lifecycle",
+          "summary": "Dark, candidate, verified, published, withdrawn",
+          "route": "/glossary/gate-lifecycle/"
+        },
+        {
+          "slug": "unknown-outcome",
+          "title": "Unknown outcome",
+          "summary": "Why a lost answer is never retried",
+          "route": "/glossary/unknown-outcome/"
+        },
+        {
+          "slug": "acl",
+          "title": "ACL grant",
+          "summary": "Only the origin port, nothing else",
+          "route": "/glossary/acl/"
+        },
+        {
+          "slug": "authkey",
+          "title": "Ephemeral tagged key",
+          "summary": "How the edge joins, and why it is narrow",
+          "route": "/glossary/authkey/"
+        }
+      ],
+      "blocks": [
+        {
+          "p": {
+            "en": "An independent review (2026-12-13, against the snapshot <code>3332d7b</code>) kept four decisions — a small public entry with compute at home, an off-the-shelf overlay, declared deployment with drift checks, and limited exposure until proven — and found that several properties were stated rather than proven. Its central gap: binding the caller's identity, the permission for a specific capability, the right runtime and evidence of the deployed configuration.",
+            "cs": "An independent review (2026-12-13, against the snapshot <code>3332d7b</code>) kept four decisions — a small public entry with compute at home, an off-the-shelf overlay, declared deployment with drift checks, and limited exposure until proven — and found that several properties were stated rather than proven. Its central gap: binding the caller's identity, the permission for a specific capability, the right runtime and evidence of the deployed configuration."
+          }
+        },
+        {
+          "flow": "responsibility",
+          "cap": {
+            "en": "The required boundary (a target, not the current deployment): every entry reaches the same authorization at the origin.",
+            "cs": "The required boundary (a target, not the current deployment): every entry reaches the same authorization at the origin."
+          }
+        },
+        {
+          "cards": [
+            {
+              "t": {
+                "en": "P0 · Authorization context",
+                "cs": "P0 · Authorization context"
+              },
+              "d": {
+                "en": "A bearer at the edge has no defined meaning at the origin yet; one decision for REST, MCP and executions.",
+                "cs": "A bearer at the edge has no defined meaning at the origin yet; one decision for REST, MCP and executions."
+              },
+              "go": "authz-context"
+            },
+            {
+              "t": {
+                "en": "P0 · The owning runtime",
+                "cs": "P0 · The owning runtime"
+              },
+              "d": {
+                "en": "Weighted fleet routing can double a mutation; one origin first, no blind retry.",
+                "cs": "Weighted fleet routing can double a mutation; one origin first, no blind retry."
+              },
+              "go": "unknown-outcome"
+            },
+            {
+              "t": {
+                "en": "P0 · Exposure policy",
+                "cs": "P0 · Exposure policy"
+              },
+              "d": {
+                "en": "Discovery must not grant public permission; a missing decision is a denial.",
+                "cs": "Discovery must not grant public permission; a missing decision is a denial."
+              },
+              "go": "exposure-policy"
+            },
+            {
+              "t": {
+                "en": "P0 · Every entry, a captured edge",
+                "cs": "P0 · Every entry, a captured edge"
+              },
+              "d": {
+                "en": "Funnel bypasses the edge; grants add up; the edge itself may be compromised.",
+                "cs": "Funnel bypasses the edge; grants add up; the edge itself may be compromised."
+              },
+              "go": "acl"
+            },
+            {
+              "t": {
+                "en": "P1 · Restartable identity",
+                "cs": "P1 · Restartable identity"
+              },
+              "d": {
+                "en": "A single-use key does not survive the second boot.",
+                "cs": "A single-use key does not survive the second boot."
+              },
+              "go": "authkey"
+            },
+            {
+              "t": {
+                "en": "P1 · Real clients, real evidence",
+                "cs": "P1 · Real clients, real evidence"
+              },
+              "d": {
+                "en": "WebSocket, SSE, MCP revisions; an issue id is not evidence of a deployment.",
+                "cs": "WebSocket, SSE, MCP revisions; an issue id is not evidence of a deployment."
+              },
+              "go": "gate-lifecycle"
+            }
+          ]
+        },
+        {
+          "flow": "lifecycle",
+          "cap": {
+            "en": "Exposure as a lifecycle: each arrow needs evidence for the exact artifact and policy.",
+            "cs": "Exposure as a lifecycle: each arrow needs evidence for the exact artifact and policy."
+          }
+        },
+        {
+          "matrix": {
+            "head": [
+              {
+                "en": "Scenario",
+                "cs": "Scenario"
+              },
+              {
+                "en": "Required result",
+                "cs": "Required result"
+              }
+            ],
+            "rows": "ACCEPT"
+          }
+        },
+        {
+          "callout": {
+            "en": "<strong>First milestone.</strong> An authorized person or agent on the internet safely calls a named capability on a named runtime; an unauthorized request executes nothing; an outage never doubles a mutation; the deployed artifact and its rules have reproducible evidence.",
+            "cs": "<strong>First milestone.</strong> An authorized person or agent on the internet safely calls a named capability on a named runtime; an unauthorized request executes nothing; an outage never doubles a mutation; the deployed artifact and its rules have reproducible evidence."
+          }
+        },
+        {
+          "plan": true
+        }
+      ],
+      "figures": [
+        {
+          "id": "responsibility",
+          "caption": {
+            "en": "The required boundary (a target, not the current deployment): every entry reaches the same authorization at the origin.",
+            "cs": "The required boundary (a target, not the current deployment): every entry reaches the same authorization at the origin."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure responsibility",
+            "edge_kinds": {
+              "muted": "a step",
+              "lime": "a step",
+              "overlay": "a labelled step",
+              "cyan": "a step",
+              "rose": "a step",
+              "allowed": "a labelled step",
+              "not allowed": "a labelled step"
+            },
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Public client",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 0,
+                "y": 0.2
+              },
+              {
+                "id": "p",
+                "label": "PaaS ingress",
+                "summary": "TLS ends here",
+                "kind": "step",
+                "route": "/glossary/slug/",
+                "x": 1.5,
+                "y": 0.2
+              },
+              {
+                "id": "e",
+                "label": "Edge",
+                "summary": "authenticate, limit",
+                "kind": "lime",
+                "route": "/glossary/edge/",
+                "x": 3,
+                "y": 0.2
+              },
+              {
+                "id": "t",
+                "label": "Tailnet client",
+                "summary": "private",
+                "kind": "step",
+                "route": "/glossary/tailnet/",
+                "x": 1.5,
+                "y": 1.8
+              },
+              {
+                "id": "f",
+                "label": "Other public entry",
+                "summary": "same rule, or off",
+                "kind": "rose",
+                "route": null,
+                "x": 1.5,
+                "y": 3.4
+              },
+              {
+                "id": "o",
+                "label": "Origin",
+                "summary": "shared authorization",
+                "kind": "cyan",
+                "route": "/glossary/authz-context/",
+                "x": 3,
+                "y": 1.8
+              },
+              {
+                "id": "x",
+                "label": "Capability",
+                "summary": "on the named runtime",
+                "kind": "lime",
+                "route": null,
+                "x": 4.5,
+                "y": 1
+              },
+              {
+                "id": "d",
+                "label": "Refusal",
+                "summary": null,
+                "kind": "rose",
+                "route": null,
+                "x": 4.5,
+                "y": 2.8
+              }
+            ],
+            "edges": [
+              {
+                "source": "c",
+                "target": "p",
+                "kind": "muted",
+                "label": ""
+              },
+              {
+                "source": "p",
+                "target": "e",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "e",
+                "target": "o",
+                "kind": "overlay",
+                "label": "overlay"
+              },
+              {
+                "source": "t",
+                "target": "o",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "f",
+                "target": "o",
+                "kind": "rose",
+                "label": ""
+              },
+              {
+                "source": "o",
+                "target": "x",
+                "kind": "allowed",
+                "label": "allowed"
+              },
+              {
+                "source": "o",
+                "target": "d",
+                "kind": "not allowed",
+                "label": "not allowed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lifecycle",
+          "caption": {
+            "en": "Exposure as a lifecycle: each arrow needs evidence for the exact artifact and policy.",
+            "cs": "Exposure as a lifecycle: each arrow needs evidence for the exact artifact and policy."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure lifecycle",
+            "edge_kinds": {
+              "violet": "a step",
+              "amber": "a step",
+              "lime": "a step",
+              "rose": "a step"
+            },
+            "nodes": [
+              {
+                "id": "dark",
+                "label": "Dark",
+                "summary": "artifact + local proof",
+                "kind": "violet",
+                "route": null,
+                "x": 0,
+                "y": 0.6
+              },
+              {
+                "id": "cand",
+                "label": "Candidate",
+                "summary": "real ingress, limited",
+                "kind": "amber",
+                "route": null,
+                "x": 1.6,
+                "y": 0.6
+              },
+              {
+                "id": "ver",
+                "label": "Verified",
+                "summary": "positive + negative",
+                "kind": "cyan",
+                "route": null,
+                "x": 3.2,
+                "y": 0.6
+              },
+              {
+                "id": "pub",
+                "label": "Published",
+                "summary": "allowed scope",
+                "kind": "lime",
+                "route": null,
+                "x": 4.8,
+                "y": 0.6
+              },
+              {
+                "id": "wd",
+                "label": "Withdrawn",
+                "summary": "an assumption broke",
+                "kind": "rose",
+                "route": null,
+                "x": 3.2,
+                "y": 2.2
+              }
+            ],
+            "edges": [
+              {
+                "source": "dark",
+                "target": "cand",
+                "kind": "violet",
+                "label": ""
+              },
+              {
+                "source": "cand",
+                "target": "ver",
+                "kind": "amber",
+                "label": ""
+              },
+              {
+                "source": "ver",
+                "target": "pub",
+                "kind": "lime",
+                "label": ""
+              },
+              {
+                "source": "pub",
+                "target": "wd",
+                "kind": "rose",
+                "label": ""
+              },
+              {
+                "source": "cand",
+                "target": "wd",
+                "kind": "rose",
+                "label": ""
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [
+          {
+            "id": "deploy.check",
+            "mcp": "majordomus_deploy_check",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/check"
+            },
+            "title": "Would these deployments work",
+            "route": "/registry/capabilities/deploy-check/"
+          },
+          {
+            "id": "deploy.get",
+            "mcp": "majordomus_deployment",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployment"
+            },
+            "title": "One deployment",
+            "route": "/registry/capabilities/deploy-get/"
+          },
+          {
+            "id": "deploy.list",
+            "mcp": "majordomus_deployments",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments"
+            },
+            "title": "Deployments",
+            "route": "/registry/capabilities/deploy-list/"
+          },
+          {
+            "id": "deploy.observed",
+            "mcp": "majordomus_deployments_observed",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/deployments/observed"
+            },
+            "title": "What was deployed, and where",
+            "route": "/registry/capabilities/deploy-observed/"
+          },
+          {
+            "id": "evidence.claim",
+            "mcp": "majordomus_evidence_claim",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence/claim"
+            },
+            "title": "What proves this claim",
+            "route": "/registry/capabilities/evidence-claim/"
+          },
+          {
+            "id": "evidence.report",
+            "mcp": "majordomus_evidence",
+            "http": {
+              "method": "GET",
+              "path": "/api/v1/evidence"
+            },
+            "title": "Every claim against the evidence recorded for it",
+            "route": "/registry/capabilities/evidence-report/"
+          }
+        ],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "limits",
+      "order": 9,
+      "eyebrow": {
+        "en": "Honesty",
+        "cs": "Honesty"
+      },
+      "title": {
+        "en": "Limitations and future work",
+        "cs": "Limitations and future work"
+      },
+      "lead": {
+        "en": "Built is not done; done is served and verified.",
+        "cs": "Built is not done; done is served and verified."
+      },
+      "route": "/academy/limits/",
+      "related": [
+        {
+          "slug": "edge",
+          "title": "The edge",
+          "summary": "A dumb authenticated front door",
+          "route": "/glossary/edge/"
+        },
+        {
+          "slug": "latency",
+          "title": "Latency path",
+          "summary": "Where the milliseconds go",
+          "route": "/glossary/latency/"
+        },
+        {
+          "slug": "hats",
+          "title": "The five hats",
+          "summary": "One mechanism, five functions",
+          "route": "/glossary/hats/"
+        }
+      ],
+      "blocks": [
+        {
+          "flow": "limits",
+          "cap": {
+            "en": "The edge is a single point for the public path only; owner devices never need it.",
+            "cs": "The edge is a single point for the public path only; owner devices never need it."
+          }
+        },
+        {
+          "cards": [
+            {
+              "t": {
+                "en": "Single point of failure",
+                "cs": "Single point of failure"
+              },
+              "d": {
+                "en": "Stateless; owner clients reach the fleet directly. A second public entry such as Funnel is not a fallback: it bypasses the edge, so it enforces the same authorization or stays off.",
+                "cs": "Stateless; owner clients reach the fleet directly. A second public entry such as Funnel is not a fallback: it bypasses the edge, so it enforces the same authorization or stays off."
+              },
+              "go": "authz-context"
+            },
+            {
+              "t": {
+                "en": "Distance",
+                "cs": "Distance"
+              },
+              "d": {
+                "en": "A far edge region pays a long leg; a direct client-to-origin path is deferred.",
+                "cs": "A far edge region pays a long leg; a direct client-to-origin path is deferred."
+              },
+              "go": "latency"
+            },
+            {
+              "t": {
+                "en": "Staged hats",
+                "cs": "Staged hats"
+              },
+              "d": {
+                "en": "Proxy, router and balancer first; split DNS and the NAT gateway follow.",
+                "cs": "Proxy, router and balancer first; split DNS and the NAT gateway follow."
+              },
+              "go": "hats"
+            },
+            {
+              "t": {
+                "en": "Owed in production",
+                "cs": "Owed in production"
+              },
+              "d": {
+                "en": "Done means on master, deployed and verified from an external host.",
+                "cs": "Done means on master, deployed and verified from an external host."
+              },
+              "go": "gate"
+            }
+          ]
+        }
+      ],
+      "figures": [
+        {
+          "id": "limits",
+          "caption": {
+            "en": "The edge is a single point for the public path only; owner devices never need it.",
+            "cs": "The edge is a single point for the public path only; owner devices never need it."
+          },
+          "graph": {
+            "source": "MJ-TR-0257 · figure limits",
+            "edge_kinds": {
+              "amber": "a step",
+              "cyan": "a step",
+              "never needs the edge": "a labelled step"
+            },
+            "nodes": [
+              {
+                "id": "c",
+                "label": "Public client",
+                "summary": null,
+                "kind": "step",
+                "route": null,
+                "x": 0,
+                "y": 1.2
+              },
+              {
+                "id": "e",
+                "label": "Edge",
+                "summary": "single point",
+                "kind": "amber",
+                "route": "/glossary/edge/",
+                "x": 2.2,
+                "y": 1.2
+              },
+              {
+                "id": "o",
+                "label": "proton",
+                "summary": null,
+                "kind": "cyan",
+                "route": "/glossary/origin/",
+                "x": 4.4,
+                "y": 1.2
+              },
+              {
+                "id": "own",
+                "label": "Owner devices",
+                "summary": "direct over tailnet",
+                "kind": "lime",
+                "route": "/glossary/tailnet/",
+                "x": 2.2,
+                "y": 3
+              }
+            ],
+            "edges": [
+              {
+                "source": "c",
+                "target": "e",
+                "kind": "amber",
+                "label": ""
+              },
+              {
+                "source": "e",
+                "target": "o",
+                "kind": "cyan",
+                "label": ""
+              },
+              {
+                "source": "own",
+                "target": "o",
+                "kind": "never needs the edge",
+                "label": "never needs the edge"
+              }
+            ]
+          }
+        }
+      ],
+      "backend": {
+        "capabilities": [],
+        "surfaces": [
+          {
+            "label": "Capabilities",
+            "sub": "Every capability: schemas, exposures, claims and tests",
+            "href": "/registry/capabilities/",
+            "kind": "api"
+          },
+          {
+            "label": "MCP surface",
+            "sub": "Every capability as a Model Context Protocol tool",
+            "href": "/registry/mcp/",
+            "kind": "protocol"
+          },
+          {
+            "label": "OpenAPI",
+            "sub": "The generated OpenAPI document",
+            "href": "/openapi.json",
+            "kind": "api",
+            "external": true
+          }
+        ]
+      }
+    }
+  ],
+  "index": {
+    "problem": 0,
+    "traversal": 1,
+    "inversion": 2,
+    "threat": 3,
+    "implementation": 4,
+    "evaluation": 5,
+    "system": 6,
+    "review": 7,
+    "limits": 8
+  },
+  "flows": {
+    "hero": {
+      "h": 420,
+      "nodes": [
+        {
+          "id": "client",
+          "x": 0,
+          "y": 1.6,
+          "t": {
+            "en": "Client",
+            "cs": "Client"
+          },
+          "s": {
+            "en": "anywhere on the internet",
+            "cs": "anywhere on the internet"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "dns",
+          "x": 0,
+          "y": 0,
+          "t": {
+            "en": "Public DNS",
+            "cs": "Public DNS"
+          },
+          "s": {
+            "en": "one record",
+            "cs": "one record"
+          },
+          "icon": "book",
+          "go": "split-dns"
+        },
+        {
+          "id": "edge",
+          "x": 1.55,
+          "y": 1.6,
+          "t": {
+            "en": "Edge · slug",
+            "cs": "Edge · slug"
+          },
+          "s": {
+            "en": "auth → proxy",
+            "cs": "auth → proxy"
+          },
+          "icon": "gate",
+          "go": "edge",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "ts",
+          "x": 1.55,
+          "y": 3.2,
+          "t": {
+            "en": "userspace tailscaled",
+            "cs": "userspace tailscaled"
+          },
+          "s": {
+            "en": "SOCKS5, no TUN",
+            "cs": "SOCKS5, no TUN"
+          },
+          "icon": "chip",
+          "go": "userspace"
+        },
+        {
+          "id": "derp",
+          "x": 3.1,
+          "y": 0,
+          "t": {
+            "en": "DERP relay",
+            "cs": "DERP relay"
+          },
+          "s": {
+            "en": "fallback",
+            "cs": "fallback"
+          },
+          "icon": "relay",
+          "go": "derp"
+        },
+        {
+          "id": "nat",
+          "x": 3.1,
+          "y": 3.2,
+          "t": {
+            "en": "Home NAT",
+            "cs": "Home NAT"
+          },
+          "s": {
+            "en": "no inbound, ever",
+            "cs": "no inbound, ever"
+          },
+          "icon": "wall",
+          "go": "nat",
+          "tone": "rose"
+        },
+        {
+          "id": "proton",
+          "x": 4.65,
+          "y": 1.6,
+          "t": {
+            "en": "proton · origin",
+            "cs": "proton · origin"
+          },
+          "s": {
+            "en": "the mothership",
+            "cs": "the mothership"
+          },
+          "icon": "ship",
+          "go": "mothership",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "id": "mj",
+          "x": 4.65,
+          "y": 0,
+          "t": {
+            "en": "Majordomus",
+            "cs": "Majordomus"
+          },
+          "s": {
+            "en": "/mcp /api /ui",
+            "cs": "/mcp /api /ui"
+          },
+          "icon": "crown",
+          "go": "majordomus"
+        },
+        {
+          "id": "fleet",
+          "x": 4.65,
+          "y": 3.2,
+          "t": {
+            "en": "Fleet",
+            "cs": "Fleet"
+          },
+          "s": {
+            "en": "lundra · jetson · rpi4",
+            "cs": "lundra · jetson · rpi4"
+          },
+          "icon": "server",
+          "go": "health"
+        }
+      ],
+      "edges": [
+        {
+          "s": "client",
+          "t": "dns",
+          "l": {
+            "en": "resolve",
+            "cs": "resolve"
+          },
+          "tone": "muted"
+        },
+        {
+          "s": "client",
+          "t": "edge",
+          "l": {
+            "en": "HTTPS + token",
+            "cs": "HTTPS + token"
+          },
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "edge",
+          "t": "ts",
+          "l": {
+            "en": "dial out",
+            "cs": "dial out"
+          },
+          "tone": "violet",
+          "pulse": true
+        },
+        {
+          "s": "ts",
+          "t": "nat",
+          "l": {
+            "en": "WireGuard",
+            "cs": "WireGuard"
+          },
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "edge",
+          "t": "derp",
+          "l": {
+            "en": "if punching fails",
+            "cs": "if punching fails"
+          },
+          "tone": "amber",
+          "dashed": true
+        },
+        {
+          "s": "derp",
+          "t": "proton",
+          "l": {
+            "en": "relayed",
+            "cs": "relayed"
+          },
+          "tone": "amber",
+          "dashed": true
+        },
+        {
+          "s": "nat",
+          "t": "proton",
+          "l": {
+            "en": "tailnet",
+            "cs": "tailnet"
+          },
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "proton",
+          "t": "mj",
+          "l": {
+            "en": "serves",
+            "cs": "serves"
+          },
+          "tone": "lime"
+        },
+        {
+          "s": "proton",
+          "t": "fleet",
+          "l": {
+            "en": "balances",
+            "cs": "balances"
+          },
+          "tone": "lime",
+          "pulse": true
+        }
+      ]
+    },
+    "problem": {
+      "h": 300,
+      "nodes": [
+        {
+          "id": "anon",
+          "x": 0,
+          "y": 0.6,
+          "t": {
+            "en": "Anonymous caller",
+            "cs": "Anonymous caller"
+          },
+          "s": {
+            "en": "no token",
+            "cs": "no token"
+          },
+          "icon": "user",
+          "tone": "rose"
+        },
+        {
+          "id": "old",
+          "x": 2.2,
+          "y": 0.6,
+          "t": {
+            "en": "Before: the slug",
+            "cs": "Before: the slug"
+          },
+          "s": {
+            "en": "/mcp /api /ui open",
+            "cs": "/mcp /api /ui open"
+          },
+          "icon": "alert",
+          "tone": "rose",
+          "go": "exposure"
+        },
+        {
+          "id": "anon2",
+          "x": 0,
+          "y": 2.4,
+          "t": {
+            "en": "Anonymous caller",
+            "cs": "Anonymous caller"
+          },
+          "s": {
+            "en": "no token",
+            "cs": "no token"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "new",
+          "x": 2.2,
+          "y": 2.4,
+          "t": {
+            "en": "After: the edge",
+            "cs": "After: the edge"
+          },
+          "s": {
+            "en": "401, nothing behind it",
+            "cs": "401, nothing behind it"
+          },
+          "icon": "gate",
+          "tone": "lime",
+          "go": "edge",
+          "pulse": true
+        },
+        {
+          "id": "surf",
+          "x": 4.4,
+          "y": 2.4,
+          "t": {
+            "en": "Surfaces on proton",
+            "cs": "Surfaces on proton"
+          },
+          "s": {
+            "en": "only after auth",
+            "cs": "only after auth"
+          },
+          "icon": "ship",
+          "tone": "cyan",
+          "go": "origin"
+        }
+      ],
+      "edges": [
+        {
+          "s": "anon",
+          "t": "old",
+          "l": {
+            "en": "reads everything",
+            "cs": "reads everything"
+          },
+          "tone": "rose",
+          "pulse": true
+        },
+        {
+          "s": "anon2",
+          "t": "new",
+          "l": {
+            "en": "refused",
+            "cs": "refused"
+          },
+          "tone": "rose"
+        },
+        {
+          "s": "new",
+          "t": "surf",
+          "l": {
+            "en": "authenticated only",
+            "cs": "authenticated only"
+          },
+          "tone": "lime",
+          "pulse": true
+        }
+      ]
+    },
+    "traversal": {
+      "h": 320,
+      "nodes": [
+        {
+          "id": "a",
+          "x": 0,
+          "y": 1.6,
+          "t": {
+            "en": "Edge",
+            "cs": "Edge"
+          },
+          "s": {
+            "en": "behind PaaS NAT",
+            "cs": "behind PaaS NAT"
+          },
+          "icon": "gate",
+          "go": "edge"
+        },
+        {
+          "id": "na",
+          "x": 1.6,
+          "y": 1.6,
+          "t": {
+            "en": "NAT A",
+            "cs": "NAT A"
+          },
+          "s": {
+            "en": "outbound only",
+            "cs": "outbound only"
+          },
+          "icon": "wall",
+          "go": "nat"
+        },
+        {
+          "id": "stun",
+          "x": 3.2,
+          "y": 0,
+          "t": {
+            "en": "STUN rendezvous",
+            "cs": "STUN rendezvous"
+          },
+          "s": {
+            "en": "exchanges mappings",
+            "cs": "exchanges mappings"
+          },
+          "icon": "radar",
+          "go": "stun",
+          "tone": "violet"
+        },
+        {
+          "id": "nb",
+          "x": 4.8,
+          "y": 1.6,
+          "t": {
+            "en": "NAT B",
+            "cs": "NAT B"
+          },
+          "s": {
+            "en": "home router",
+            "cs": "home router"
+          },
+          "icon": "wall",
+          "go": "nat"
+        },
+        {
+          "id": "b",
+          "x": 6.4,
+          "y": 1.6,
+          "t": {
+            "en": "proton",
+            "cs": "proton"
+          },
+          "s": {
+            "en": "origin",
+            "cs": "origin"
+          },
+          "icon": "ship",
+          "go": "origin",
+          "tone": "cyan"
+        },
+        {
+          "id": "relay",
+          "x": 3.2,
+          "y": 3.2,
+          "t": {
+            "en": "DERP",
+            "cs": "DERP"
+          },
+          "s": {
+            "en": "if strict",
+            "cs": "if strict"
+          },
+          "icon": "relay",
+          "go": "derp",
+          "tone": "amber"
+        }
+      ],
+      "edges": [
+        {
+          "s": "na",
+          "t": "stun",
+          "l": {
+            "en": "who am I?",
+            "cs": "who am I?"
+          },
+          "tone": "violet"
+        },
+        {
+          "s": "nb",
+          "t": "stun",
+          "l": {
+            "en": "who am I?",
+            "cs": "who am I?"
+          },
+          "tone": "violet"
+        },
+        {
+          "s": "a",
+          "t": "na",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "na",
+          "t": "nb",
+          "l": {
+            "en": "simultaneous punch",
+            "cs": "simultaneous punch"
+          },
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "nb",
+          "t": "b",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "na",
+          "t": "relay",
+          "tone": "amber",
+          "dashed": true
+        },
+        {
+          "s": "relay",
+          "t": "nb",
+          "tone": "amber",
+          "dashed": true
+        }
+      ]
+    },
+    "inversion": {
+      "h": 300,
+      "nodes": [
+        {
+          "id": "c",
+          "x": 0,
+          "y": 1.2,
+          "t": {
+            "en": "Client",
+            "cs": "Client"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "g",
+          "x": 1.7,
+          "y": 1.2,
+          "t": {
+            "en": "Auth gate",
+            "cs": "Auth gate"
+          },
+          "s": {
+            "en": "401 or pass",
+            "cs": "401 or pass"
+          },
+          "icon": "shield",
+          "go": "gate",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "r",
+          "x": 3.4,
+          "y": 1.2,
+          "t": {
+            "en": "Route table",
+            "cs": "Route table"
+          },
+          "s": {
+            "en": "the allow-list",
+            "cs": "the allow-list"
+          },
+          "icon": "route",
+          "go": "reverse-proxy"
+        },
+        {
+          "id": "p",
+          "x": 5.1,
+          "y": 0,
+          "t": {
+            "en": "/mcp → proton",
+            "cs": "/mcp → proton"
+          },
+          "icon": "ship",
+          "go": "origin",
+          "tone": "cyan"
+        },
+        {
+          "id": "f",
+          "x": 5.1,
+          "y": 2.4,
+          "t": {
+            "en": "/api → fleet",
+            "cs": "/api → fleet"
+          },
+          "s": {
+            "en": "weighted, health-aware",
+            "cs": "weighted, health-aware"
+          },
+          "icon": "server",
+          "go": "health",
+          "tone": "cyan"
+        }
+      ],
+      "edges": [
+        {
+          "s": "c",
+          "t": "g",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "g",
+          "t": "r",
+          "l": {
+            "en": "authenticated",
+            "cs": "authenticated"
+          },
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "r",
+          "t": "p",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "r",
+          "t": "f",
+          "tone": "cyan",
+          "pulse": true
+        }
+      ]
+    },
+    "threat": {
+      "h": 320,
+      "nodes": [
+        {
+          "id": "net",
+          "x": 0,
+          "y": 1.4,
+          "t": {
+            "en": "Open internet",
+            "cs": "Open internet"
+          },
+          "s": {
+            "en": "untrusted",
+            "cs": "untrusted"
+          },
+          "icon": "alert",
+          "tone": "rose"
+        },
+        {
+          "id": "strip",
+          "x": 1.8,
+          "y": 1.4,
+          "t": {
+            "en": "Rule 1",
+            "cs": "Rule 1"
+          },
+          "s": {
+            "en": "trust set at the edge",
+            "cs": "trust set at the edge"
+          },
+          "icon": "shield",
+          "go": "edge",
+          "tone": "lime"
+        },
+        {
+          "id": "grant",
+          "x": 3.6,
+          "y": 0.2,
+          "t": {
+            "en": "Rule 2",
+            "cs": "Rule 2"
+          },
+          "s": {
+            "en": "ACL: origin port only",
+            "cs": "ACL: origin port only"
+          },
+          "icon": "shield",
+          "go": "acl",
+          "tone": "lime"
+        },
+        {
+          "id": "key",
+          "x": 3.6,
+          "y": 2.6,
+          "t": {
+            "en": "Rule 3",
+            "cs": "Rule 3"
+          },
+          "s": {
+            "en": "ephemeral tagged key",
+            "cs": "ephemeral tagged key"
+          },
+          "icon": "key",
+          "go": "authkey",
+          "tone": "lime"
+        },
+        {
+          "id": "org",
+          "x": 5.4,
+          "y": 1.4,
+          "t": {
+            "en": "Origin port",
+            "cs": "Origin port"
+          },
+          "s": {
+            "en": "nothing else reachable",
+            "cs": "nothing else reachable"
+          },
+          "icon": "ship",
+          "go": "origin",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "id": "vault",
+          "x": 7.2,
+          "y": 0.2,
+          "t": {
+            "en": "Vault, SSH, LAN",
+            "cs": "Vault, SSH, LAN"
+          },
+          "s": {
+            "en": "never granted",
+            "cs": "never granted"
+          },
+          "icon": "lock",
+          "tone": "rose"
+        }
+      ],
+      "edges": [
+        {
+          "s": "net",
+          "t": "strip",
+          "tone": "rose",
+          "pulse": true
+        },
+        {
+          "s": "strip",
+          "t": "grant",
+          "tone": "lime"
+        },
+        {
+          "s": "strip",
+          "t": "key",
+          "tone": "lime"
+        },
+        {
+          "s": "grant",
+          "t": "org",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "key",
+          "t": "org",
+          "tone": "cyan"
+        },
+        {
+          "s": "org",
+          "t": "vault",
+          "l": {
+            "en": "denied",
+            "cs": "denied"
+          },
+          "tone": "rose",
+          "dashed": true
+        }
+      ]
+    },
+    "implementation": {
+      "h": 320,
+      "nodes": [
+        {
+          "id": "obj",
+          "x": 0,
+          "y": 1.4,
+          "t": {
+            "en": "Deployment object",
+            "cs": "Deployment object"
+          },
+          "s": {
+            "en": "edge: block",
+            "cs": "edge: block"
+          },
+          "icon": "book",
+          "go": "majordomus",
+          "tone": "violet"
+        },
+        {
+          "id": "gen",
+          "x": 1.9,
+          "y": 1.4,
+          "t": {
+            "en": "Generator",
+            "cs": "Generator"
+          },
+          "s": {
+            "en": "generate --check",
+            "cs": "generate --check"
+          },
+          "icon": "gear",
+          "go": "procfile",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "proc",
+          "x": 3.8,
+          "y": 0,
+          "t": {
+            "en": "Procfile",
+            "cs": "Procfile"
+          },
+          "icon": "file"
+        },
+        {
+          "id": "hooks",
+          "x": 3.8,
+          "y": 1.4,
+          "t": {
+            "en": "Buildpack hooks",
+            "cs": "Buildpack hooks"
+          },
+          "icon": "file"
+        },
+        {
+          "id": "img",
+          "x": 3.8,
+          "y": 2.8,
+          "t": {
+            "en": "Dockerfile",
+            "cs": "Dockerfile"
+          },
+          "icon": "file"
+        },
+        {
+          "id": "run",
+          "x": 5.8,
+          "y": 1.4,
+          "t": {
+            "en": "Slug runs",
+            "cs": "Slug runs"
+          },
+          "s": {
+            "en": "tailscaled + serve --edge",
+            "cs": "tailscaled + serve --edge"
+          },
+          "icon": "cpu",
+          "go": "axum",
+          "tone": "cyan",
+          "pulse": true
+        }
+      ],
+      "edges": [
+        {
+          "s": "obj",
+          "t": "gen",
+          "tone": "violet",
+          "pulse": true
+        },
+        {
+          "s": "gen",
+          "t": "proc",
+          "tone": "lime"
+        },
+        {
+          "s": "gen",
+          "t": "hooks",
+          "tone": "lime"
+        },
+        {
+          "s": "gen",
+          "t": "img",
+          "tone": "lime"
+        },
+        {
+          "s": "proc",
+          "t": "run",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "hooks",
+          "t": "run",
+          "tone": "cyan"
+        },
+        {
+          "s": "img",
+          "t": "run",
+          "tone": "cyan"
+        }
+      ]
+    },
+    "evaluation": {
+      "h": 300,
+      "nodes": [
+        {
+          "id": "h",
+          "x": 0,
+          "y": 1.2,
+          "t": {
+            "en": "Test client",
+            "cs": "Test client"
+          },
+          "s": {
+            "en": "anon / token / spoofed",
+            "cs": "anon / token / spoofed"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "e",
+          "x": 2,
+          "y": 1.2,
+          "t": {
+            "en": "serve --edge",
+            "cs": "serve --edge"
+          },
+          "icon": "gate",
+          "go": "axum",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "s1",
+          "x": 4,
+          "y": 0,
+          "t": {
+            "en": "Stub origin A",
+            "cs": "Stub origin A"
+          },
+          "s": {
+            "en": "weight 3",
+            "cs": "weight 3"
+          },
+          "icon": "server",
+          "go": "health",
+          "tone": "cyan"
+        },
+        {
+          "id": "s2",
+          "x": 4,
+          "y": 2.4,
+          "t": {
+            "en": "Stub origin B",
+            "cs": "Stub origin B"
+          },
+          "s": {
+            "en": "weight 1, then stopped",
+            "cs": "weight 1, then stopped"
+          },
+          "icon": "server",
+          "go": "health",
+          "tone": "amber"
+        },
+        {
+          "id": "as",
+          "x": 6,
+          "y": 1.2,
+          "t": {
+            "en": "Assertions",
+            "cs": "Assertions"
+          },
+          "s": {
+            "en": "401 · forward · ratio · no 5xx",
+            "cs": "401 · forward · ratio · no 5xx"
+          },
+          "icon": "check",
+          "tone": "lime"
+        }
+      ],
+      "edges": [
+        {
+          "s": "h",
+          "t": "e",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "e",
+          "t": "s1",
+          "l": {
+            "en": "3×",
+            "cs": "3×"
+          },
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "e",
+          "t": "s2",
+          "l": {
+            "en": "1×",
+            "cs": "1×"
+          },
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "s": "s1",
+          "t": "as",
+          "tone": "muted"
+        },
+        {
+          "s": "s2",
+          "t": "as",
+          "tone": "muted"
+        }
+      ]
+    },
+    "system": {
+      "h": 340,
+      "nodes": [
+        {
+          "id": "mj",
+          "x": 2.4,
+          "y": 1.5,
+          "t": {
+            "en": "Majordomus",
+            "cs": "Majordomus"
+          },
+          "s": {
+            "en": "one server per checkout",
+            "cs": "one server per checkout"
+          },
+          "icon": "crown",
+          "go": "majordomus",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "ship",
+          "x": 0,
+          "y": 0,
+          "t": {
+            "en": "Mothership",
+            "cs": "Mothership"
+          },
+          "s": {
+            "en": "proton",
+            "cs": "proton"
+          },
+          "icon": "ship",
+          "go": "mothership",
+          "tone": "cyan"
+        },
+        {
+          "id": "hub",
+          "x": 0,
+          "y": 3,
+          "t": {
+            "en": "Mesh hub",
+            "cs": "Mesh hub"
+          },
+          "icon": "hub",
+          "go": "mesh-hub"
+        },
+        {
+          "id": "disc",
+          "x": 4.8,
+          "y": 3,
+          "t": {
+            "en": "Discovery",
+            "cs": "Discovery"
+          },
+          "s": {
+            "en": "awareness, not authority",
+            "cs": "awareness, not authority"
+          },
+          "icon": "radar",
+          "go": "discovery",
+          "tone": "violet"
+        },
+        {
+          "id": "mcp",
+          "x": 4.8,
+          "y": 0,
+          "t": {
+            "en": "MCP",
+            "cs": "MCP"
+          },
+          "icon": "api",
+          "go": "mcp"
+        },
+        {
+          "id": "glyph",
+          "x": 7,
+          "y": 0,
+          "t": {
+            "en": "algoglyph",
+            "cs": "algoglyph"
+          },
+          "s": {
+            "en": "WebMCP",
+            "cs": "WebMCP"
+          },
+          "icon": "glyph",
+          "go": "algoglyph",
+          "tone": "cyan"
+        },
+        {
+          "id": "edge",
+          "x": 7,
+          "y": 3,
+          "t": {
+            "en": "The edge",
+            "cs": "The edge"
+          },
+          "icon": "gate",
+          "go": "edge",
+          "tone": "lime"
+        }
+      ],
+      "edges": [
+        {
+          "s": "ship",
+          "t": "mj",
+          "l": {
+            "en": "hosts",
+            "cs": "hosts"
+          },
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "hub",
+          "t": "mj",
+          "l": {
+            "en": "links",
+            "cs": "links"
+          },
+          "tone": "muted"
+        },
+        {
+          "s": "mj",
+          "t": "mcp",
+          "l": {
+            "en": "serves",
+            "cs": "serves"
+          },
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "mcp",
+          "t": "glyph",
+          "l": {
+            "en": "same pattern",
+            "cs": "same pattern"
+          },
+          "tone": "violet",
+          "dashed": true
+        },
+        {
+          "s": "mj",
+          "t": "disc",
+          "tone": "violet"
+        },
+        {
+          "s": "disc",
+          "t": "edge",
+          "l": {
+            "en": "found ≠ trusted",
+            "cs": "found ≠ trusted"
+          },
+          "tone": "rose",
+          "dashed": true
+        },
+        {
+          "s": "mj",
+          "t": "edge",
+          "l": {
+            "en": "declares",
+            "cs": "declares"
+          },
+          "tone": "lime",
+          "pulse": true
+        }
+      ]
+    },
+    "responsibility": {
+      "h": 360,
+      "nodes": [
+        {
+          "id": "c",
+          "x": 0,
+          "y": 0.2,
+          "t": {
+            "en": "Public client",
+            "cs": "Public client"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "p",
+          "x": 1.5,
+          "y": 0.2,
+          "t": {
+            "en": "PaaS ingress",
+            "cs": "PaaS ingress"
+          },
+          "s": {
+            "en": "TLS ends here",
+            "cs": "TLS ends here"
+          },
+          "icon": "cloud",
+          "go": "slug"
+        },
+        {
+          "id": "e",
+          "x": 3,
+          "y": 0.2,
+          "t": {
+            "en": "Edge",
+            "cs": "Edge"
+          },
+          "s": {
+            "en": "authenticate, limit",
+            "cs": "authenticate, limit"
+          },
+          "icon": "gate",
+          "go": "edge",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "t",
+          "x": 1.5,
+          "y": 1.8,
+          "t": {
+            "en": "Tailnet client",
+            "cs": "Tailnet client"
+          },
+          "s": {
+            "en": "private",
+            "cs": "private"
+          },
+          "icon": "mesh",
+          "go": "tailnet"
+        },
+        {
+          "id": "f",
+          "x": 1.5,
+          "y": 3.4,
+          "t": {
+            "en": "Other public entry",
+            "cs": "Other public entry"
+          },
+          "s": {
+            "en": "same rule, or off",
+            "cs": "same rule, or off"
+          },
+          "icon": "alert",
+          "tone": "rose"
+        },
+        {
+          "id": "o",
+          "x": 3,
+          "y": 1.8,
+          "t": {
+            "en": "Origin",
+            "cs": "Origin"
+          },
+          "s": {
+            "en": "shared authorization",
+            "cs": "shared authorization"
+          },
+          "icon": "shield",
+          "go": "authz-context",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "id": "x",
+          "x": 4.5,
+          "y": 1,
+          "t": {
+            "en": "Capability",
+            "cs": "Capability"
+          },
+          "s": {
+            "en": "on the named runtime",
+            "cs": "on the named runtime"
+          },
+          "icon": "check",
+          "tone": "lime"
+        },
+        {
+          "id": "d",
+          "x": 4.5,
+          "y": 2.8,
+          "t": {
+            "en": "Refusal",
+            "cs": "Refusal"
+          },
+          "icon": "alert",
+          "tone": "rose"
+        }
+      ],
+      "edges": [
+        {
+          "s": "c",
+          "t": "p",
+          "tone": "muted",
+          "pulse": true
+        },
+        {
+          "s": "p",
+          "t": "e",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "e",
+          "t": "o",
+          "l": {
+            "en": "overlay",
+            "cs": "overlay"
+          },
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "t",
+          "t": "o",
+          "tone": "cyan"
+        },
+        {
+          "s": "f",
+          "t": "o",
+          "tone": "rose",
+          "dashed": true
+        },
+        {
+          "s": "o",
+          "t": "x",
+          "l": {
+            "en": "allowed",
+            "cs": "allowed"
+          },
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "o",
+          "t": "d",
+          "l": {
+            "en": "not allowed",
+            "cs": "not allowed"
+          },
+          "tone": "rose"
+        }
+      ]
+    },
+    "lifecycle": {
+      "h": 260,
+      "nodes": [
+        {
+          "id": "dark",
+          "x": 0,
+          "y": 0.6,
+          "t": {
+            "en": "Dark",
+            "cs": "Dark"
+          },
+          "s": {
+            "en": "artifact + local proof",
+            "cs": "artifact + local proof"
+          },
+          "icon": "lock",
+          "tone": "violet"
+        },
+        {
+          "id": "cand",
+          "x": 1.6,
+          "y": 0.6,
+          "t": {
+            "en": "Candidate",
+            "cs": "Candidate"
+          },
+          "s": {
+            "en": "real ingress, limited",
+            "cs": "real ingress, limited"
+          },
+          "icon": "radar",
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "id": "ver",
+          "x": 3.2,
+          "y": 0.6,
+          "t": {
+            "en": "Verified",
+            "cs": "Verified"
+          },
+          "s": {
+            "en": "positive + negative",
+            "cs": "positive + negative"
+          },
+          "icon": "check",
+          "tone": "cyan"
+        },
+        {
+          "id": "pub",
+          "x": 4.8,
+          "y": 0.6,
+          "t": {
+            "en": "Published",
+            "cs": "Published"
+          },
+          "s": {
+            "en": "allowed scope",
+            "cs": "allowed scope"
+          },
+          "icon": "gate",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "id": "wd",
+          "x": 3.2,
+          "y": 2.2,
+          "t": {
+            "en": "Withdrawn",
+            "cs": "Withdrawn"
+          },
+          "s": {
+            "en": "an assumption broke",
+            "cs": "an assumption broke"
+          },
+          "icon": "alert",
+          "tone": "rose"
+        }
+      ],
+      "edges": [
+        {
+          "s": "dark",
+          "t": "cand",
+          "tone": "violet",
+          "pulse": true
+        },
+        {
+          "s": "cand",
+          "t": "ver",
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "s": "ver",
+          "t": "pub",
+          "tone": "lime",
+          "pulse": true
+        },
+        {
+          "s": "pub",
+          "t": "wd",
+          "tone": "rose",
+          "dashed": true
+        },
+        {
+          "s": "cand",
+          "t": "wd",
+          "tone": "rose",
+          "dashed": true
+        }
+      ]
+    },
+    "limits": {
+      "h": 280,
+      "nodes": [
+        {
+          "id": "c",
+          "x": 0,
+          "y": 1.2,
+          "t": {
+            "en": "Public client",
+            "cs": "Public client"
+          },
+          "icon": "user"
+        },
+        {
+          "id": "e",
+          "x": 2.2,
+          "y": 1.2,
+          "t": {
+            "en": "Edge",
+            "cs": "Edge"
+          },
+          "s": {
+            "en": "single point",
+            "cs": "single point"
+          },
+          "icon": "gate",
+          "go": "edge",
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "id": "o",
+          "x": 4.4,
+          "y": 1.2,
+          "t": {
+            "en": "proton",
+            "cs": "proton"
+          },
+          "icon": "ship",
+          "go": "origin",
+          "tone": "cyan"
+        },
+        {
+          "id": "own",
+          "x": 2.2,
+          "y": 3,
+          "t": {
+            "en": "Owner devices",
+            "cs": "Owner devices"
+          },
+          "s": {
+            "en": "direct over tailnet",
+            "cs": "direct over tailnet"
+          },
+          "icon": "user",
+          "go": "tailnet",
+          "tone": "lime"
+        }
+      ],
+      "edges": [
+        {
+          "s": "c",
+          "t": "e",
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "s": "e",
+          "t": "o",
+          "tone": "cyan",
+          "pulse": true
+        },
+        {
+          "s": "own",
+          "t": "o",
+          "l": {
+            "en": "never needs the edge",
+            "cs": "never needs the edge"
+          },
+          "tone": "lime",
+          "pulse": true
+        }
+      ]
+    }
+  },
+  "tables": {
+    "accept": [
+      [
+        {
+          "en": "Anonymous request to a sensitive operation",
+          "cs": "Anonymous request to a sensitive operation"
+        },
+        {
+          "en": "Refused; no matching request at the origin",
+          "cs": "Refused; no matching request at the origin"
+        }
+      ],
+      [
+        {
+          "en": "Valid token without the right",
+          "cs": "Valid token without the right"
+        },
+        {
+          "en": "Refused over REST, MCP and the execution wrapper",
+          "cs": "Refused over REST, MCP and the execution wrapper"
+        }
+      ],
+      [
+        {
+          "en": "New internal capability",
+          "cs": "New internal capability"
+        },
+        {
+          "en": "Not published without an exposure policy",
+          "cs": "Not published without an exposure policy"
+        }
+      ],
+      [
+        {
+          "en": "Alternative entry",
+          "cs": "Alternative entry"
+        },
+        {
+          "en": "Same protection, or the path is off",
+          "cs": "Same protection, or the path is off"
+        }
+      ],
+      [
+        {
+          "en": "Edge probes other internal services",
+          "cs": "Edge probes other internal services"
+        },
+        {
+          "en": "The effective policy refuses",
+          "cs": "The effective policy refuses"
+        }
+      ],
+      [
+        {
+          "en": "Restart without local state",
+          "cs": "Restart without local state"
+        },
+        {
+          "en": "Controlled join, or fail closed",
+          "cs": "Controlled join, or fail closed"
+        }
+      ],
+      [
+        {
+          "en": "Node revoked",
+          "cs": "Node revoked"
+        },
+        {
+          "en": "Access demonstrably ends",
+          "cs": "Access demonstrably ends"
+        }
+      ],
+      [
+        {
+          "en": "Mutation ran, answer lost",
+          "cs": "Mutation ran, answer lost"
+        },
+        {
+          "en": "No second execution",
+          "cs": "No second execution"
+        }
+      ],
+      [
+        {
+          "en": "Wrong repository or runtime",
+          "cs": "Wrong repository or runtime"
+        },
+        {
+          "en": "Never used as a substitute",
+          "cs": "Never used as a substitute"
+        }
+      ],
+      [
+        {
+          "en": "Cockpit and /events on the public domain",
+          "cs": "Cockpit and /events on the public domain"
+        },
+        {
+          "en": "Working stream, origin check kept",
+          "cs": "Working stream, origin check kept"
+        }
+      ],
+      [
+        {
+          "en": "Slow client, forced relay",
+          "cs": "Slow client, forced relay"
+        },
+        {
+          "en": "Defined behaviour within bounded resources",
+          "cs": "Defined behaviour within bounded resources"
+        }
+      ],
+      [
+        {
+          "en": "Artifact or policy changes",
+          "cs": "Artifact or policy changes"
+        },
+        {
+          "en": "The evidence is judged again",
+          "cs": "The evidence is judged again"
+        }
+      ]
+    ],
+    "eval": [
+      [
+        {
+          "en": "Deny by default",
+          "cs": "Deny by default"
+        },
+        {
+          "en": "Anonymous request to a sensitive operation",
+          "cs": "Anonymous request to a sensitive operation"
+        },
+        {
+          "en": "Refused, and the origin's correlated log shows no matching request",
+          "cs": "Refused, and the origin's correlated log shows no matching request"
+        }
+      ],
+      [
+        {
+          "en": "Forward when authenticated",
+          "cs": "Forward when authenticated"
+        },
+        {
+          "en": "Request with a valid token",
+          "cs": "Request with a valid token"
+        },
+        {
+          "en": "Reaches the stub origin",
+          "cs": "Reaches the stub origin"
+        }
+      ],
+      [
+        {
+          "en": "Header hygiene",
+          "cs": "Header hygiene"
+        },
+        {
+          "en": "Spoofed X-Forwarded-For",
+          "cs": "Spoofed X-Forwarded-For"
+        },
+        {
+          "en": "Origin sees the edge's value",
+          "cs": "Origin sees the edge's value"
+        }
+      ],
+      [
+        {
+          "en": "Token without the right",
+          "cs": "Token without the right"
+        },
+        {
+          "en": "Valid token, missing capability",
+          "cs": "Valid token, missing capability"
+        },
+        {
+          "en": "Refused over REST, MCP and executions",
+          "cs": "Refused over REST, MCP and executions"
+        }
+      ],
+      [
+        {
+          "en": "Lost answer",
+          "cs": "Lost answer"
+        },
+        {
+          "en": "Mutation ran, response lost",
+          "cs": "Mutation ran, response lost"
+        },
+        {
+          "en": "No second execution; unknown_outcome",
+          "cs": "No second execution; unknown_outcome"
+        }
+      ],
+      [
+        {
+          "en": "New internal capability",
+          "cs": "New internal capability"
+        },
+        {
+          "en": "Added without exposure policy",
+          "cs": "Added without exposure policy"
+        },
+        {
+          "en": "Not published",
+          "cs": "Not published"
+        }
+      ]
+    ],
+    "plan": [
+      {
+        "id": "I5177",
+        "t": {
+          "en": "Authorization context at the origin",
+          "cs": "Authorization context at the origin"
+        },
+        "go": "authz-context"
+      },
+      {
+        "id": "I5178",
+        "t": {
+          "en": "Exposure policy, deny by default",
+          "cs": "Exposure policy, deny by default"
+        },
+        "go": "exposure-policy"
+      },
+      {
+        "id": "I5179",
+        "t": {
+          "en": "Restartable edge identity",
+          "cs": "Restartable edge identity"
+        },
+        "go": "authkey"
+      },
+      {
+        "id": "I5180",
+        "t": {
+          "en": "WebSocket, SSE, MCP revisions, browser login",
+          "cs": "WebSocket, SSE, MCP revisions, browser login"
+        },
+        "go": "mcp"
+      },
+      {
+        "id": "I5181",
+        "t": {
+          "en": "Gate lifecycle with evidence",
+          "cs": "Gate lifecycle with evidence"
+        },
+        "go": "gate-lifecycle"
+      },
+      {
+        "id": "I5182",
+        "t": {
+          "en": "Measured latency, memory and cost",
+          "cs": "Measured latency, memory and cost"
+        },
+        "go": "latency"
+      },
+      {
+        "id": "I5172",
+        "t": {
+          "en": "edge: block and the generator",
+          "cs": "edge: block and the generator"
+        },
+        "go": "procfile"
+      },
+      {
+        "id": "I5173",
+        "t": {
+          "en": "serve --edge: authenticate, then forward",
+          "cs": "serve --edge: authenticate, then forward"
+        },
+        "go": "axum"
+      },
+      {
+        "id": "I5174",
+        "t": {
+          "en": "Owning runtime; no blind retry",
+          "cs": "Owning runtime; no blind retry"
+        },
+        "go": "unknown-outcome"
+      },
+      {
+        "id": "I5175",
+        "t": {
+          "en": "Effective grants, alternative entries, captured edge",
+          "cs": "Effective grants, alternative entries, captured edge"
+        },
+        "go": "acl"
+      },
+      {
+        "id": "I5176",
+        "t": {
+          "en": "This paper, maintained",
+          "cs": "This paper, maintained"
+        },
+        "go": "majordomus"
+      }
+    ],
+    "hats": {
+      "proxy": {
+        "t": {
+          "en": "Proxy",
+          "cs": "Proxy"
+        },
+        "d": {
+          "en": "The edge is the reverse proxy; the tunnel is the route. A request no rule names is refused.",
+          "cs": "The edge is the reverse proxy; the tunnel is the route. A request no rule names is refused."
+        },
+        "go": "reverse-proxy"
+      },
+      "balancer": {
+        "t": {
+          "en": "Balancer",
+          "cs": "Balancer"
+        },
+        "d": {
+          "en": "One public URL fans across proton and the fleet, by weight and health.",
+          "cs": "One public URL fans across proton and the fleet, by weight and health."
+        },
+        "go": "health"
+      },
+      "router": {
+        "t": {
+          "en": "Router",
+          "cs": "Router"
+        },
+        "d": {
+          "en": "Host and path pick the backend; the route table is also the allow-list.",
+          "cs": "Host and path pick the backend; the route table is also the allow-list."
+        },
+        "go": "reverse-proxy"
+      },
+      "dns": {
+        "t": {
+          "en": "DNS",
+          "cs": "DNS"
+        },
+        "d": {
+          "en": "One public record; the mothership resolves the fleet inside (split horizon).",
+          "cs": "One public record; the mothership resolves the fleet inside (split horizon)."
+        },
+        "go": "split-dns"
+      },
+      "nat": {
+        "t": {
+          "en": "NAT",
+          "cs": "NAT"
+        },
+        "d": {
+          "en": "proton masquerades its subnet; the edge reaches chosen inside services, never the LAN.",
+          "cs": "proton masquerades its subnet; the edge reaches chosen inside services, never the LAN."
+        },
+        "go": "masquerade"
+      }
+    }
+  },
+  "graph": {
+    "source": "MJ-TR-0257 · course",
+    "edge_kinds": {
+      "teaches": "a chapter teaches a technology"
+    },
+    "nodes": [
+      {
+        "id": "ch-problem",
+        "label": "The problem",
+        "kind": "chapter",
+        "route": "/academy/problem/",
+        "summary": "One box has the name, the other has the power, and neither can be dialed."
+      },
+      {
+        "id": "exposure",
+        "label": "The exposure (2026-12-12)",
+        "kind": "term",
+        "route": "/glossary/exposure/",
+        "summary": "Why this exists"
+      },
+      {
+        "id": "slug",
+        "label": "The slug (Gigalixir)",
+        "kind": "term",
+        "route": "/glossary/slug/",
+        "summary": "The public PaaS container"
+      },
+      {
+        "id": "mothership",
+        "label": "The mothership",
+        "kind": "term",
+        "route": "/glossary/mothership/",
+        "summary": "proton, the always-on home anchor"
+      },
+      {
+        "id": "ch-traversal",
+        "label": "Why neither box is reachable",
+        "kind": "chapter",
+        "route": "/academy/traversal/",
+        "summary": "Both ends dial out; WireGuard meets them in the middle."
+      },
+      {
+        "id": "nat",
+        "label": "NAT",
+        "kind": "term",
+        "route": "/glossary/nat/",
+        "summary": "Network address translation"
+      },
+      {
+        "id": "stun",
+        "label": "STUN",
+        "kind": "term",
+        "route": "/glossary/stun/",
+        "summary": "Learning your public mapping"
+      },
+      {
+        "id": "holepunch",
+        "label": "Hole punching",
+        "kind": "term",
+        "route": "/glossary/holepunch/",
+        "summary": "A path through two NATs"
+      },
+      {
+        "id": "derp",
+        "label": "DERP",
+        "kind": "term",
+        "route": "/glossary/derp/",
+        "summary": "The encrypted relay fallback"
+      },
+      {
+        "id": "userspace",
+        "label": "Userspace tailscaled",
+        "kind": "term",
+        "route": "/glossary/userspace/",
+        "summary": "A tunnel with no TUN device"
+      },
+      {
+        "id": "ch-inversion",
+        "label": "The role inversion",
+        "kind": "chapter",
+        "route": "/academy/inversion/",
+        "summary": "The public box holds nothing; it only decides who may pass."
+      },
+      {
+        "id": "edge",
+        "label": "The edge",
+        "kind": "term",
+        "route": "/glossary/edge/",
+        "summary": "A dumb authenticated front door"
+      },
+      {
+        "id": "origin",
+        "label": "The origin (proton)",
+        "kind": "term",
+        "route": "/glossary/origin/",
+        "summary": "Where the work happens"
+      },
+      {
+        "id": "reverse-proxy",
+        "label": "Reverse proxy",
+        "kind": "term",
+        "route": "/glossary/reverse-proxy/",
+        "summary": "The one mechanism behind every hat"
+      },
+      {
+        "id": "hats",
+        "label": "The five hats",
+        "kind": "term",
+        "route": "/glossary/hats/",
+        "summary": "One mechanism, five functions"
+      },
+      {
+        "id": "ch-threat",
+        "label": "Threat model",
+        "kind": "chapter",
+        "route": "/academy/threat/",
+        "summary": "No control surface without authentication; no secret on the public box."
+      },
+      {
+        "id": "gate",
+        "label": "The auth gate (I5155)",
+        "kind": "term",
+        "route": "/glossary/gate/",
+        "summary": "Dark until proven"
+      },
+      {
+        "id": "acl",
+        "label": "ACL grant",
+        "kind": "term",
+        "route": "/glossary/acl/",
+        "summary": "Only the origin port, nothing else"
+      },
+      {
+        "id": "authkey",
+        "label": "Ephemeral tagged key",
+        "kind": "term",
+        "route": "/glossary/authkey/",
+        "summary": "How the edge joins, and why it is narrow"
+      },
+      {
+        "id": "ch-implementation",
+        "label": "Declared, not scripted",
+        "kind": "chapter",
+        "route": "/academy/implementation/",
+        "summary": "One object describes the edge; everything the slug runs is rendered from it."
+      },
+      {
+        "id": "procfile",
+        "label": "The generator",
+        "kind": "term",
+        "route": "/glossary/procfile/",
+        "summary": "Procfile, hooks and image from one object"
+      },
+      {
+        "id": "axum",
+        "label": "serve --edge (axum)",
+        "kind": "term",
+        "route": "/glossary/axum/",
+        "summary": "One process, no sidecar"
+      },
+      {
+        "id": "majordomus",
+        "label": "Majordomus",
+        "kind": "term",
+        "route": "/glossary/majordomus/",
+        "summary": "The supervisory layer"
+      },
+      {
+        "id": "ch-evaluation",
+        "label": "End to end, and a latency you can drive",
+        "kind": "chapter",
+        "route": "/academy/evaluation/",
+        "summary": "Six end-to-end cases against stub origins; one measured anchor."
+      },
+      {
+        "id": "latency",
+        "label": "Latency path",
+        "kind": "term",
+        "route": "/glossary/latency/",
+        "summary": "Where the milliseconds go"
+      },
+      {
+        "id": "health",
+        "label": "Health checks",
+        "kind": "term",
+        "route": "/glossary/health/",
+        "summary": "Choosing a live origin"
+      },
+      {
+        "id": "ch-system",
+        "label": "System context",
+        "kind": "chapter",
+        "route": "/academy/system/",
+        "summary": "The edge is one organ of a larger body."
+      },
+      {
+        "id": "discovery",
+        "label": "Discovery",
+        "kind": "term",
+        "route": "/glossary/discovery/",
+        "summary": "Awareness, not authority"
+      },
+      {
+        "id": "algoglyph",
+        "label": "algoglyph WebMCP",
+        "kind": "term",
+        "route": "/glossary/algoglyph/",
+        "summary": "Algorithms as web MCP tools"
+      },
+      {
+        "id": "mesh-hub",
+        "label": "Mesh hub",
+        "kind": "term",
+        "route": "/glossary/mesh-hub/",
+        "summary": "An always-on meeting point"
+      },
+      {
+        "id": "mcp",
+        "label": "MCP",
+        "kind": "term",
+        "route": "/glossary/mcp/",
+        "summary": "Model Context Protocol"
+      },
+      {
+        "id": "ch-review",
+        "label": "Review and response",
+        "kind": "chapter",
+        "route": "/academy/review/",
+        "summary": "Network foundation accepted; the secure public entry returned for completion."
+      },
+      {
+        "id": "authz-context",
+        "label": "Authorization context",
+        "kind": "term",
+        "route": "/glossary/authz-context/",
+        "summary": "Who may call which capability, where"
+      },
+      {
+        "id": "exposure-policy",
+        "label": "Exposure policy",
+        "kind": "term",
+        "route": "/glossary/exposure-policy/",
+        "summary": "Discovery finds; policy publishes"
+      },
+      {
+        "id": "gate-lifecycle",
+        "label": "Gate lifecycle",
+        "kind": "term",
+        "route": "/glossary/gate-lifecycle/",
+        "summary": "Dark, candidate, verified, published, withdrawn"
+      },
+      {
+        "id": "unknown-outcome",
+        "label": "Unknown outcome",
+        "kind": "term",
+        "route": "/glossary/unknown-outcome/",
+        "summary": "Why a lost answer is never retried"
+      },
+      {
+        "id": "ch-limits",
+        "label": "Limitations and future work",
+        "kind": "chapter",
+        "route": "/academy/limits/",
+        "summary": "Built is not done; done is served and verified."
+      }
+    ],
+    "edges": [
+      {
+        "source": "ch-problem",
+        "target": "exposure",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-problem",
+        "target": "slug",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-problem",
+        "target": "mothership",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-traversal",
+        "target": "nat",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-traversal",
+        "target": "stun",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-traversal",
+        "target": "holepunch",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-traversal",
+        "target": "derp",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-traversal",
+        "target": "userspace",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-inversion",
+        "target": "edge",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-inversion",
+        "target": "origin",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-inversion",
+        "target": "reverse-proxy",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-inversion",
+        "target": "hats",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-threat",
+        "target": "gate",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-threat",
+        "target": "acl",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-threat",
+        "target": "authkey",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-threat",
+        "target": "exposure",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-implementation",
+        "target": "procfile",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-implementation",
+        "target": "axum",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-implementation",
+        "target": "majordomus",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-implementation",
+        "target": "userspace",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-evaluation",
+        "target": "latency",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-evaluation",
+        "target": "health",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-evaluation",
+        "target": "derp",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-evaluation",
+        "target": "gate",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "mothership",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "majordomus",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "discovery",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "algoglyph",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "mesh-hub",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-system",
+        "target": "mcp",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "authz-context",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "exposure-policy",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "gate-lifecycle",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "unknown-outcome",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "acl",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-review",
+        "target": "authkey",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-limits",
+        "target": "edge",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-limits",
+        "target": "latency",
+        "kind": "teaches"
+      },
+      {
+        "source": "ch-limits",
+        "target": "hats",
+        "kind": "teaches"
+      }
+    ]
+  }
+}

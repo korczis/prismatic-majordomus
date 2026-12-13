@@ -26084,6 +26084,31 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.academy-is-derived-and-walked": {
+      "kind": "rule",
+      "id": "project.academy-is-derived-and-walked",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5071_academy_derived",
+          "path": "test/cases/5071_academy_derived.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5071_academy_derived.sh",
+            ".ai/repo/rules/project/academy-is-derived-and-walked.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "scripts/generate-site-data",
+        "scripts/lib/academy.mjs",
+        "scripts/site-probe"
+      ],
+      "findings": []
+    },
     "rule:project.accumulation-is-measured": {
       "kind": "rule",
       "id": "project.accumulation-is-measured",

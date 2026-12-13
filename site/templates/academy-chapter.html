@@ -1,0 +1,57 @@
+{% extends "page.html" %}
+{% block body %}
+{%- set a = load_data(path="data/generated/academy.json") -%}
+{%- set c = a.chapters[a.index[page.extra.slug]] -%}
+{%- set g = load_data(path="data/generated/glossary.json") -%}
+{%- set n = a.chapters | length -%}{%- set idx = a.index[page.extra.slug] -%}
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+  <div class="min-w-0">
+    <p class="font-mono text-xs uppercase tracking-wide text-fg-brand">{{ c.eyebrow.en }} · Chapter {{ c.order }}</p>
+
+    {%- for b in c.blocks %}
+      {%- if b.p %}<div class="format max-w-3xl dark:format-invert mt-6">{{ b.p.en | safe }}</div>
+      {%- elif b.callout %}<div class="not-format my-6 rounded-base border-s-4 border-brand bg-brand-softer p-4 text-sm text-body [&_strong]:text-heading" role="note">{{ b.callout.en | safe }}</div>
+      {%- elif b.steps %}<ol class="not-format my-6 max-w-3xl list-decimal space-y-2 ps-6 text-body marker:text-body-subtle">{%- for s in b.steps %}<li>{{ s.en | safe }}</li>{% endfor %}</ol>
+      {%- elif b.cards %}<div class="not-format my-6 grid gap-4 sm:grid-cols-2">{%- for card in b.cards %}
+        {%- if card.go and g.index[card.go] is defined %}<a href="{{ get_url(path="/glossary/" ~ card.go ~ "/", trailing_slash=true) }}" class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-5 hover:bg-neutral-secondary-medium"><span class="font-semibold text-heading">{{ card.t.en | safe }}</span><span class="mt-1 text-sm text-body">{{ card.d.en | safe }}</span></a>
+        {%- else %}<div class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-5"><span class="font-semibold text-heading">{{ card.t.en | safe }}</span><span class="mt-1 text-sm text-body">{{ card.d.en | safe }}</span></div>{% endif %}
+      {%- endfor %}</div>
+      {%- elif b.flow %}{%- for fig in c.figures %}{%- if fig.id == b.flow %}
+        <figure class="not-format my-8">
+        {%- set graph = fig.graph -%}{%- set graph_id = "fig-" ~ c.slug ~ "-" ~ b.flow -%}{%- set graph_label = (b.cap.en | default(value="")) -%}
+        {% include "partials/graph.html" %}
+        </figure>
+      {%- endif %}{% endfor %}
+      {%- elif b.model %}{%- set mslug = b.model -%}{%- if mslug == "lat" %}{%- set mslug = "latency" %}{% endif %}
+        <div class="not-format my-6 rounded-base border border-dashed border-default bg-neutral-primary-soft p-4 text-sm text-body">An interactive model of <strong class="text-heading">{{ mslug }}</strong> runs in the full paper. {% if g.index[mslug] is defined %}Read the technology page: <a href="{{ get_url(path="/glossary/" ~ mslug ~ "/", trailing_slash=true) }}" class="text-fg-brand underline">{{ g.terms[g.index[mslug]].title.en }}</a>.{% endif %}</div>
+      {%- elif b.code %}<pre class="not-format my-6 overflow-x-auto rounded-base border border-default bg-neutral-primary-soft p-4 text-sm text-heading"><code class="font-mono">{{ b.code }}</code></pre>
+      {%- elif b.table == "eval" %}<div class="not-format my-6 overflow-x-auto"><table class="w-full border-collapse text-sm"><thead><tr class="border-b border-default text-start"><th class="py-2 pe-4 text-start font-semibold text-heading">Property</th><th class="py-2 pe-4 text-start font-semibold text-heading">Input</th><th class="py-2 text-start font-semibold text-heading">Expected</th></tr></thead><tbody>{%- for row in a.tables.eval %}<tr class="border-b border-default align-top"><td class="py-2 pe-4 font-medium text-heading">{{ row[0].en }}</td><td class="py-2 pe-4 text-body">{{ row[1].en }}</td><td class="py-2 text-body">{{ row[2].en | safe }}</td></tr>{% endfor %}</tbody></table></div>
+      {%- elif b.matrix %}<div class="not-format my-6 overflow-x-auto"><table class="w-full border-collapse text-sm"><thead><tr class="border-b border-default">{%- for h in b.matrix.head %}<th class="py-2 pe-4 text-start font-semibold text-heading">{{ h.en }}</th>{% endfor %}</tr></thead><tbody>{%- for row in a.tables.accept %}<tr class="border-b border-default align-top"><td class="py-2 pe-4 font-medium text-heading">{{ row[0].en }}</td><td class="py-2 text-body">{{ row[1].en }}</td></tr>{% endfor %}</tbody></table></div>
+      {%- elif b.plan %}<div class="not-format my-6"><p class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">The work, planned for the mesh</p><ul class="grid gap-2 sm:grid-cols-2" role="list">{%- for it in a.tables.plan %}<li class="rounded-base border border-default bg-neutral-primary-soft px-4 py-2 text-sm">{% if it.go and g.index[it.go] is defined %}<a href="{{ get_url(path="/glossary/" ~ it.go ~ "/", trailing_slash=true) }}" class="hover:underline"><span class="font-mono font-semibold text-fg-brand">{{ it.id }}</span> <span class="text-body">{{ it.t.en }}</span></a>{% else %}<span class="font-mono font-semibold text-heading">{{ it.id }}</span> <span class="text-body">{{ it.t.en }}</span>{% endif %}</li>{% endfor %}</ul></div>
+      {%- elif b.terms %}<div class="not-format my-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{%- for s in b.terms %}{%- if g.index[s] is defined %}{%- set t = g.terms[g.index[s]] %}<a href="{{ get_url(path="/glossary/" ~ s ~ "/", trailing_slash=true) }}" class="flex flex-col rounded-base border border-default bg-neutral-primary-soft p-4 hover:bg-neutral-secondary-medium"><span class="font-semibold text-heading">{{ t.title.en }}</span><span class="mt-1 text-sm text-body">{{ t.summary.en }}</span></a>{% endif %}{% endfor %}</div>
+      {%- endif %}
+    {%- endfor %}
+
+    {%- set backend = c.backend -%}{% include "partials/academy-backend.html" %}
+
+    <nav class="mt-10 flex flex-col gap-3 border-t border-default pt-6 sm:flex-row sm:justify-between" aria-label="Chapter pagination">
+      {%- if idx > 0 %}{%- set p = a.chapters[idx - 1] %}<a href="{{ get_url(path="/academy/" ~ p.slug ~ "/", trailing_slash=true) }}" class="flex max-w-xs flex-col rounded-base border border-default bg-neutral-primary-soft px-4 py-3 hover:bg-neutral-secondary-medium"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">&larr; Chapter {{ p.order }}</span><span class="mt-1 text-sm font-medium text-heading">{{ p.title.en }}</span></a>{% else %}<span></span>{% endif %}
+      {%- if idx < n - 1 %}{%- set nx = a.chapters[idx + 1] %}<a href="{{ get_url(path="/academy/" ~ nx.slug ~ "/", trailing_slash=true) }}" class="flex max-w-xs flex-col rounded-base border border-default bg-neutral-primary-soft px-4 py-3 text-right hover:bg-neutral-secondary-medium sm:ms-auto"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">Chapter {{ nx.order }} &rarr;</span><span class="mt-1 text-sm font-medium text-heading">{{ nx.title.en }}</span></a>{% endif %}
+    </nav>
+  </div>
+
+  <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
+    <div class="rounded-base border border-default bg-neutral-primary-soft p-5">
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Chapters</h2>
+      <ol class="space-y-1 text-sm" role="list">{%- for q in a.chapters %}<li><a href="{{ get_url(path="/academy/" ~ q.slug ~ "/", trailing_slash=true) }}" class="block rounded px-2 py-1 {% if q.slug == c.slug %}bg-brand-softer font-medium text-fg-brand-strong{% else %}text-body hover:bg-neutral-secondary-medium hover:text-heading{% endif %}"{% if q.slug == c.slug %} aria-current="page"{% endif %}>{{ q.order }}. {{ q.title.en }}</a></li>{% endfor %}</ol>
+    </div>
+    {%- if c.related | length > 0 %}
+    <div class="mt-4 rounded-base border border-default bg-neutral-primary-soft p-5">
+      <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Technologies</h2>
+      <ul class="space-y-1 text-sm" role="list">{%- for r in c.related %}<li><a href="{{ get_url(path=r.route, trailing_slash=true) }}" class="block rounded px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading">{{ r.title }}</a></li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+  </aside>
+</div>
+{% endblock body %}
+{% block scripts %}{% include "partials/graph-scripts.html" %}{% endblock scripts %}

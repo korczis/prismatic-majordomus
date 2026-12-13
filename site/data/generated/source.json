@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5004c386796b26a42e5a29a06f6d4e69182346ce0c883ae4a155ab7ed7ffc891",
+  "source_hash": "285914cd92841d4dba19876393e8e3e5e96121a445edb34c9c2be0c1126dac48",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1002,6 +1002,7 @@
     "test/cases/5060_a_visitor_checks_another_machine.sh",
     "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
     "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
+    "test/cases/5071_academy_derived.sh",
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
@@ -1379,6 +1380,9 @@
     "lib/mermaid.awk",
     "lib/plan_json.awk",
     "lib/project.awk",
+    "scripts/lib/academy.mjs",
+    "site/data/academy/mj-tr-0257.json",
+    "site/data/academy/blog/2026-12-13-the-product-teaches-itself.md",
     "share/skeleton/ai/repo/workflows/README.md",
     "share/skeleton/ai/repo/workflows/continuity.md",
     "share/skeleton/ai/repo/workflows/plan.md",

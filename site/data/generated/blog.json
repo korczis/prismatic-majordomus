@@ -1,0 +1,48 @@
+{
+  "schema": "blog/v1",
+  "posts": [
+    {
+      "slug": "2026-12-13-the-product-teaches-itself",
+      "route": "/blog/2026-12-13-the-product-teaches-itself/",
+      "title": "The product teaches itself",
+      "date": "2026-12-13",
+      "perex": "An Academy, a Glossary and a Blog, every page derived from repository data and wired to the live backend — starting with the MJ-TR-0257 edge-fabric paper.",
+      "tags": [
+        "academy",
+        "glossary",
+        "documentation",
+        "derived",
+        "mj-tr-0257"
+      ],
+      "related": [
+        "edge",
+        "origin",
+        "majordomus",
+        "mcp"
+      ],
+      "body": "A technical paper is a navigable knowledge base, not a long scroll. The MJ-TR-0257 edge-fabric\npaper proves the point: every chapter and every piece of technology it names is its own\nroutable page, with a perex, tags, an illustration, a relationship graph and a link to the real\nbackend that implements it.\n\nThis release brings that form into the product itself. Three new sections appear on the site,\nand every page in them is **derived**, not hand-written:\n\n- **The [Academy](/academy/)** teaches the edge fabric one chapter at a time. Each chapter is a\n  paper-quality page: a lead, its figures, the technologies it teaches, and the capabilities,\n  surfaces and issues it is wired to.\n- **The [Glossary](/glossary/)** gives every technology its own page — *how it works*, *its role\n  here*, *pitfalls* and *evidence* — interlinked, tagged, with backlinks from every page that\n  mentions it and a neighbourhood graph you can drag.\n- **This Blog** collects dated, tagged notes from building Majordomus, this post among them.\n\nNothing here is typed twice. The Academy and Glossary are generated from one committed snapshot\nof the paper (`site/data/academy/mj-tr-0257.json`), and the \"wired to backend\" box on each page\nis derived from the capability registry — the same MCP tools and HTTP routes the server serves.\nAdd a term to the paper and its page, its backlinks and its graph follow; add a capability and\nthe terms that name it link to it automatically.\n\nThe source of record for the paper stays where it belongs, under `.ai/repo/papers`, maintained\nas a doctrine. The site reads only the snapshot, so the published pages never depend on where\nthe paper lives. That is the shape every section here will take: a repository object in, a\nderived, interlinked, bilingual page out."
+    }
+  ],
+  "tags": [
+    {
+      "name": "academy",
+      "count": 1
+    },
+    {
+      "name": "glossary",
+      "count": 1
+    },
+    {
+      "name": "documentation",
+      "count": 1
+    },
+    {
+      "name": "derived",
+      "count": 1
+    },
+    {
+      "name": "mj-tr-0257",
+      "count": 1
+    }
+  ]
+}
