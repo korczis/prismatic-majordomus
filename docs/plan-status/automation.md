@@ -31,6 +31,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I1801` | shares share with I1988; they may not run concurrently |
+| WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2522; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares .ai/repo with I2654; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares .ai/repo with I2655; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2656; they may not run concurrently |
@@ -39,6 +40,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2709; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2722; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2724; they may not run concurrently |
+| WARN | `scope_conflict` | `I1801` | shares .ai/repo with I2865; they may not run concurrently |
+| WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2866; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2870; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I2978; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3016; they may not run concurrently |
@@ -53,6 +56,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3176; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3177; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3229; they may not run concurrently |
+| WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3233; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3270; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3288; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I3292; they may not run concurrently |

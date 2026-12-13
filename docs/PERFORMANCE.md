@@ -239,6 +239,30 @@ The flatten row came from sourcing `lib/common.sh` in that fixture and timing
 `$EPOCHREALTIME`. Repeat the whole run on an idle host before comparing a resolver against
 it. A load average near 45 on 18 cores spreads one sample by a factor of two.
 
+## What a derive costs: `scripts/derive --baseline`
+
+Every finished `scripts/derive` appends one JSON line to a file of the machine it ran on,
+`~/.local/state/majordomus/derive-timings.jsonl` (`MAJORDOMUS_DERIVE_TIMINGS` moves it, an
+empty value turns it off): the commit, the branch, the clock, the load, whether the executable
+was built or borrowed, the total, the lock wait apart from the work, and every stage in
+milliseconds (case 3247). That file is never committed.
+
+`scripts/derive --baseline <commit>` summarises the lines of one commit into the committed
+record `.ai/repo/benchmarks/derive-<commit>.json` (I2521): the full commit, the machine (system,
+architecture, cores), the sample count and the window they were taken in, the 1-minute load,
+the total, the lock wait and each stage as minimum, median and maximum, and the stage that is
+the largest share of those derives, named from the samples (the stage of the greatest median,
+how many samples it was the largest in, and its median share of a sample's stage time). It
+takes no lock and derives nothing; the same timings give the same bytes; a commit with no
+sample is refused (exit 12) and nothing is written. `--timings` and `--out` read and write
+elsewhere. Case 5244 holds the record's shape and every committed one.
+
+Read a record with three facts in mind. `commit` is the HEAD a derive ran on, and a derive
+before a commit runs over that HEAD plus the change being committed, so a record describes
+the derives of a base, not of one tree. Its samples come from whatever the machine was doing,
+and its load says how busy that was. And the record is the number: this document quotes none
+of it, because numbers in prose go stale (see "What was slow, and the shape of the fix").
+
 ## Working on performance
 
 1. Measure first: `MJ_TIMING=1 bin/majordomus <command>` and read the ranking.

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "6a725a0fb4ebc02de77e09f486e656f3892f47e50e129947b17773f8efa81ce7",
+    "fingerprint": "ef1847b4bc25c4c78c898b2205845cb7e78737daada8d6a8c862f638af269dc9",
     "summary": {
-      "total": 4392,
+      "total": 4393,
       "builtin": 241,
-      "declarative": 4151,
+      "declarative": 4152,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4151
+        "resource": 4152
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4161
+        "implemented": 4162
       },
       "mcp_tools": 220,
-      "mcp_resources": 4209,
+      "mcp_resources": 4210,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 741,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "67f58897c70daa487f9e21b8f685addc4e38bc74cf0ff0ed1939340f0fb7f55e",
+    "fingerprint": "ab706620e62e28b6974e2b246640261b3c8cfd8ea020fa797cb06d5681349544",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 741,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -109178,7 +109178,7 @@
         "description": "The recorded baselines a performance claim is compared against, one directory per measured surface.",
         "path": ".ai/repo/benchmarks/README.md",
         "source_class": "context",
-        "bytes": 1485
+        "bytes": 1683
       },
       {
         "uri": "majordomus://context/ai.repo.benchmarks.economics",
@@ -110873,7 +110873,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14853
+        "bytes": 16600
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160590
+        "bytes": 161278
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -119010,7 +119010,7 @@
         "path": ".ai/repo/project/issues/I2521.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3951
+        "bytes": 5254
       },
       {
         "uri": "majordomus://issue/I2522",
@@ -146576,6 +146576,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "kind": "test",
+        "identity": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "path": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "source_class": "case",
+        "bytes": 5740
+      },
+      {
         "uri": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
         "kind": "test",
         "identity": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
@@ -149071,7 +149079,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 741
+      "objects": 742
     },
     {
       "name": "use-case",

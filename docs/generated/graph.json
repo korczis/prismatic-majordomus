@@ -41717,6 +41717,8 @@
         "route": "/cockpit/objects/issue/i2521",
         "source": ".ai/repo/project/issues/I2521.yaml",
         "facts": {
+          "completed_at": "2026-12-13T01:23:23Z",
+          "completed_event": "sha256:546f95ec1e361857596a8809e6ae52cbed335363dbaea3e9081d503a19a69612",
           "created_at": "2026-10-13",
           "depends_on": [],
           "evidence_required": [
@@ -41736,10 +41738,13 @@
             "docs/PERFORMANCE.md",
             "scripts/derive",
             ".ai/repo/benchmarks",
-            ".ai/repo/project/issues/I2521.yaml"
+            ".ai/repo/project/issues/I2521.yaml",
+            "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
           ],
           "slug": "a-derive-is-measured-before-it-is-changed",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:15:25Z",
+          "started_event": "sha256:91a2eddef09cb1f16b81eb5790d6df76adf94130555f2eb4f80db72a614af264",
+          "updated_at": "2026-12-13T01:23:23Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 10_site_data 51_derived_artifacts_committed",
@@ -122946,6 +122951,13 @@
         "source": "test/cases/51_derived_artifacts_committed.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "kind": "test",
+        "label": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "route": "/cockpit/objects/test/test-cases-5244-a-derive-baseline-is-a-record-of-its-samples-sh",
+        "source": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
         "kind": "test",
         "label": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
@@ -176892,6 +176904,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181978,8 +181995,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4877,
-      "edges": 11023,
+      "nodes": 4878,
+      "edges": 11024,
       "acyclic": false,
       "truncated": false
     }
