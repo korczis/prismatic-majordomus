@@ -1,0 +1,40 @@
+id: I5188
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The academy: MJ-TR-0257 and its glossary are a bilingual, first-class section of the site"
+slug: the-academy-is-a-first-class-bilingual-section
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Turn the technical report MJ-TR-0257 'Fronting a Home Origin from a PaaS Edge' (the design record of ADR 0257, milestone the-edge-is-declared-and-generated, I5172-I5176; renumbered from 0256, which I5159 holds) from a one-page claude.ai artifact into a bilingual (EN+CS), academy-quality section of the Zola site, rendered through the site's own Flowbite Pro templates and deployed by the normal site path, with every distinct networking term its own routable, interlinked term page."
+why: "The report existed only as a single claude.ai artifact (English, one page). The owner's own oponentura returned its claims for honesty corrections (v1 is an authenticated HTTP ingress over an overlay, not five functions in one; direct and relay are co-equal paths; a one-RTT figure does not determine HTTP p95; the auth gate I5155 is design-accepted, not proven-deployed) and asked that the source live under the repository and read as part of the site. The artifact's layout glitched (container, right column, scaling, overlapping diagram edges); rendering through the site's templates and a dagre-layered diagram engine fixes that by construction."
+current_state: "Delivered on feature/academy-mj-tr-0256: the academy landing (/academy/), the papers index (/academy/papers/), the glossary index (/academy/glossary/ naming every term with a perex), the paper MJ-TR-0257 in EN and CS, and four fully finished bilingual term pages (NAT traversal, WireGuard, DERP, deny-by-default). Templates academy.html, academy-index.html and paper.html render through base.html (correct responsive container, Flowbite Pro, light+dark). Figures: two Mermaid flows (whole-system bidirectional, and a request/response sequence with direct+relay) rendered with the site's vendored Mermaid (dagre-layered, no crossing edges), and one ECharts latency chart through site/charts.js labelled an illustrative model with its assumptions. nav.toml links the academy under Docs. Honesty corrections from the oponentura are folded into the prose. site-check gained check 24 (--academy): every academy article owes a perex/abstract, a figure, and resolvable academy cross-links; case 5338 proves it on fixtures and the real tree. The existing article checks (21) already pass for the new bilingual pages (reciprocal related links, matching source digests)."
+desired_state: "Every term named in the glossary index is its own routable, bilingual, paper-quality page; the paper's third visual is restored as an interactive p5 request-path animation and the Mermaid flows are additionally offered through the site's Cytoscape component (graph.js) with a vendored dagre/ELK layered layout; the ECharts chart is maximizable and deep-linkable per the viz-ergonomics rule; and each term/paper links its relevant MCP tool / API / Swagger / UI surface in addition to the ADRs it already cites."
+scope:
+  - "site/content-src/academy/"
+  - "site/content/academy/"
+  - "site/templates/academy.html"
+  - "site/templates/academy-index.html"
+  - "site/templates/paper.html"
+  - "site/data/nav.toml"
+  - "scripts/site-check"
+  - "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh"
+  - ".ai/repo/project/issues/I5188.yaml"
+non_scope:
+  - "The ADR 0257 record and the paper's .ai/repo/papers source (I5172-I5176, peer p8 on feature/edge-proton-public-face)"
+  - "The edge code slices and the authorisation gate I5155"
+  - "Claiming any live deployment of the edge: the public path stays dark until I5155 is verified"
+depends_on: []
+acceptance_criteria:
+  - "The academy landing, the paper (EN+CS) and the glossary index are reachable and rendered through the site's own templates with a correct responsive container in light and dark"
+  - "Four term pages (NAT traversal, WireGuard, DERP, deny-by-default) are finished in both languages with a perex, an explanation, a diagram, tags, reciprocal cross-links and references"
+  - "The whole-system flow is bidirectional and its edges do not cross; the latency chart is labelled an illustrative model with its assumptions"
+  - "scripts/site-check --academy and --articles pass on site/content-src, and case 5338 passes"
+  - "The honesty corrections from the oponentura are present in the paper's prose"
+  - "REMAINING: the other glossary terms become their own bilingual pages; the p5 animation and a Cytoscape dagre/ELK diagram are added; the chart is made maximizable and deep-linkable; backend (MCP/API/Swagger/UI) links are added"
+validation:
+  - "cd <worktree> && scripts/site-check --academy site/content-src"
+  - "cd <worktree> && scripts/site-check --articles site/content-src site/data/nav.toml site/config.toml"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links"
+evidence_required: []
+serves: []
+created_at: 2026-12-13

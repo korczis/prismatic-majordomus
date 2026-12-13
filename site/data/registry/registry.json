@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "d1552f1d91ba2f32f6c3088165db1300a19478ddddcf8390de69f186ab502763",
     "summary": {
-      "total": 4387,
+      "total": 4389,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4148,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4148
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4158
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4206,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "b155848124b7daf60a3d459b082ae91fa44657f20f191fd7199f712358a8fb08",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
+      "issue": 1477,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161968
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131267,6 +131267,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5188",
+        "kind": "issue",
+        "identity": "I5188",
+        "title": "The academy: MJ-TR-0257 and its glossary are a bilingual, first-class section of the site",
+        "description": "Turn the technical report MJ-TR-0257 'Fronting a Home Origin from a PaaS Edge' (the design record of ADR 0257, milestone the-edge-is-declared-and-generated, I5172-I5176; renumbered from 0256, which I5159 holds) from a one-page claude.ai artifact into a bilingual (EN+CS), academy-quality section of the Zola site, rendered through the site's own Flowbite Pro templates and deployed by the normal site path, with every distinct networking term its own routable, interlinked term page.",
+        "path": ".ai/repo/project/issues/I5188.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5095
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146568,6 +146579,14 @@
         "bytes": 5726
       },
       {
+        "uri": "majordomus://test/test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "kind": "test",
+        "identity": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "path": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "source_class": "case",
+        "bytes": 4257
+      },
+      {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
@@ -148861,7 +148880,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1477
     },
     {
       "name": "knowledge",
@@ -149023,7 +149042,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

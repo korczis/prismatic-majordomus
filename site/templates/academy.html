@@ -1,0 +1,39 @@
+{#- The academy landing: the hub that indexes the technical papers and the glossary. It draws a
+    card for each subsection the academy holds (section.subsections, resolved with get_section)
+    so a new subsection appears here without an edit, and the section's own prose follows. The
+    chrome is the site's — the same responsive container, breadcrumb, cards and theme as every
+    other page — which is what makes the academy read as part of the site and not as a pasted-in
+    document. -#}
+{% extends "page.html" %}
+{% block title %}{{ section.title }} — {{ project.name }}{% endblock title %}
+{% block ogtitle %}{{ section.title }} — {{ project.name }}{% endblock ogtitle %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block ogdescription %}{{ section.description }}{% endblock ogdescription %}
+{% block content %}
+{%- set crumb_title = section.title -%}{%- set crumb_parent = false -%}
+<div class="border-b border-default bg-neutral-primary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+    {% include "partials/breadcrumb.html" %}
+    <p class="mt-4 font-mono text-xs uppercase tracking-wide text-fg-brand">Academy</p>
+    <h1 class="mt-2 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">{{ section.title }}</h1>
+    {% if section.description %}<p class="mt-3 max-w-3xl break-words text-lg text-body">{{ section.description }}</p>{% endif %}
+  </div>
+</div>
+<div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+  <ul class="grid gap-4 sm:grid-cols-2">
+    {%- for sub in section.subsections %}
+    {%- set s = get_section(path=sub) %}
+    <li class="min-w-0">
+      <a href="{{ s.permalink }}" class="flex h-full flex-col gap-2 rounded-base border border-default bg-neutral-primary-soft p-6 hover:bg-neutral-secondary-medium">
+        <span class="break-words text-lg font-semibold text-heading">{{ s.title }}</span>
+        {%- if s.description %}<span class="break-words text-sm text-body">{{ s.description }}</span>{% endif %}
+        <span class="mt-1 text-sm font-medium text-fg-brand">{{ s.pages | length }} article(s) &rarr;</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- if section.content %}
+  <div class="format mt-10 max-w-3xl break-words dark:format-invert lg:format-lg">{{ section.content | safe }}</div>
+  {%- endif %}
+</div>
+{% endblock content %}

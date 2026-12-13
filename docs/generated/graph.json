@@ -93243,6 +93243,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5188",
+        "kind": "issue",
+        "label": "I5188",
+        "summary": "The academy: MJ-TR-0257 and its glossary are a bilingual, first-class section of the site",
+        "route": "/cockpit/objects/issue/i5188",
+        "source": ".ai/repo/project/issues/I5188.yaml",
+        "facts": {
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The ADR 0257 record and the paper's .ai/repo/papers source (I5172-I5176, peer p8 on feature/edge-proton-public-face)",
+            "The edge code slices and the authorisation gate I5155",
+            "Claiming any live deployment of the edge: the public path stays dark until I5155 is verified"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/content-src/academy/",
+            "site/content/academy/",
+            "site/templates/academy.html",
+            "site/templates/academy-index.html",
+            "site/templates/paper.html",
+            "site/data/nav.toml",
+            "scripts/site-check",
+            "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+            ".ai/repo/project/issues/I5188.yaml"
+          ],
+          "serves": [],
+          "slug": "the-academy-is-a-first-class-bilingual-section",
+          "validation": [
+            "cd <worktree> && scripts/site-check --academy site/content-src",
+            "cd <worktree> && scripts/site-check --articles site/content-src site/data/nav.toml site/config.toml",
+            "MJ_TEST_JOBS=1 bash test/run.sh 5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122885,6 +122925,13 @@
         "label": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "route": "/cockpit/objects/test/test-cases-532-the-mcp-reference-links-its-capabilities-sh",
         "source": "test/cases/532_the_mcp_reference_links_its_capabilities.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "kind": "test",
+        "label": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "route": "/cockpit/objects/test/test-cases-5338-an-academy-article-carries-a-perex-a-figure-and-resolvable-links-sh",
+        "source": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh"
       },
       {
         "id": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -168373,6 +168420,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5188",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5188",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176788,6 +176845,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181911,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4874,
+      "edges": 11019,
       "acyclic": false,
       "truncated": false
     }
