@@ -38,7 +38,7 @@ var MUI = {
     total: L('model total'), path: L('Tunnel'), region: L('Edge region')
   },
   hats: {
-    title: L('The five roles of the edge'),
+    title: L('Five functions: two ship, three are deferred'),
     cap: L('Each role is the same reverse proxy configured differently, or a separate contract; choose one to read what it really is and when it ships.'),
     alt: L('A set of five tabs: proxy, router, balancer, DNS and NAT. Each tab says what the role is in this design, when it ships, and links to its page.'),
     open: L('Open the page')

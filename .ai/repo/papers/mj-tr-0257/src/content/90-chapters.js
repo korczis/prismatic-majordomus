@@ -2,22 +2,20 @@
    limits), the overview figure and the tables the models read. */
 
 FLOWS.hero = {
-  alt: L('A client on the internet resolves the one public name, then sends an HTTPS request with a token to the platform router, which hands it to the edge. The edge authenticates and forwards it through userspace tailscaled over WireGuard, through the home NAT, to proton, which serves Majordomus and fans work to the fleet. Each answer returns the same way. DERP relays the tunnel when no direct path exists.'),
+  alt: L('A client on the internet resolves the one public name, then sends an HTTPS request with a token to the platform router, which hands it to the edge. The edge authenticates and forwards it through userspace tailscaled over WireGuard, through the home NAT, to proton, the one origin, which serves Majordomus. Each answer returns the same way. DERP relays the tunnel when no direct path exists.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('person or agent'), go: 'authz-context' },
     { id: 'edge', kind: 'edge', icon: 'gate', t: L('Edge'), s: L('authenticate, forward'), go: 'edge' },
     { id: 'derp', kind: 'relay', icon: 'relay', t: L('DERP relay'), s: L('only if no direct path'), go: 'derp' },
     { id: 'ts', kind: 'edge', icon: 'chip', t: L('Userspace tailscaled'), s: L('SOCKS5, no TUN'), go: 'userspace' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('origin, mothership'), go: 'origin' },
-    { id: 'fleet', kind: 'home', icon: 'server', t: L('Fleet'), s: L('jetson, rpi4, lundra'), go: 'mothership' }
+    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('the one origin'), go: 'origin' }
   ],
   edges: [
     { s: 'client', t: 'edge', kind: 'duplex', l: L('HTTPS + token') },
     { s: 'edge', t: 'ts', kind: 'duplex', l: L('dial out') },
     { s: 'ts', t: 'proton', kind: 'duplex', l: L('WireGuard') },
     { s: 'ts', t: 'derp', kind: 'fallback', l: L('if punching fails') },
-    { s: 'derp', t: 'proton', kind: 'fallback' },
-    { s: 'proton', t: 'fleet', kind: 'duplex', l: L('tailnet') }
+    { s: 'derp', t: 'proton', kind: 'fallback' }
   ] };
 
 FLOWS.problem = {
@@ -152,9 +150,9 @@ var EVAL = [
 var HATS = {
   proxy: { t: L('Proxy'), d: L('The edge is a reverse proxy and the tunnel is its route. A request no rule names is refused, so the route table is also the allow-list.'), go: 'reverse-proxy', when: L('First release') },
   router: { t: L('Router'), d: L('Host and path choose the origin service. The matcher has exact semantics and every hop normalises paths the same way.'), go: 'router', when: L('First release') },
-  balancer: { t: L('Balancer'), d: L('Only reads proven interchangeable are spread across origins; a mutation stays on its owning runtime and a lost answer is reported, not retried.'), go: 'balancer', when: L('After the first release') },
-  dns: { t: L('DNS'), d: L('One public record points at the edge; inside, the tailnet and dnsmasq resolve the fleet (split horizon). An authoritative DNS service is a separate contract.'), go: 'split-dns', when: L('Separate contract') },
-  nat: { t: L('NAT'), d: L('proton already masquerades its NAS subnet. Reaching a chosen inside service through the edge is a separate contract with its own grants.'), go: 'masquerade', when: L('Separate contract') }
+  balancer: { t: L('Balancer'), d: L('Only reads proven interchangeable are spread across origins; a mutation stays on its owning runtime and a lost answer is reported, not retried.'), go: 'balancer', when: L('Considered, deferred') },
+  dns: { t: L('DNS'), d: L('One public record points at the edge; inside, the tailnet and dnsmasq resolve the fleet (split horizon). An authoritative DNS service is a separate contract.'), go: 'split-dns', when: L('Considered, deferred') },
+  nat: { t: L('NAT'), d: L('proton already masquerades its NAS subnet. Reaching a chosen inside service through the edge is a separate contract with its own grants.'), go: 'masquerade', when: L('Considered, deferred') }
 };
 
 CHAPTERS.push(
@@ -182,7 +180,7 @@ CHAPTERS.push(
       { steps: [
         L(`Why two boxes behind NAT cannot dial each other, and how an overlay meets them anyway (<a href="#ch-traversal">chapter 2</a>).`),
         L(`The home lab as it runs today, with real addresses and measured round trips (<a href="#ch-home-lab">chapter 3</a>), and the mesh that coordinates its machines (<a href="#ch-mesh">chapter 4</a>).`),
-        L(`The proposed edge, its five roles and its threat model (<a href="#ch-inversion">chapters 5</a> and <a href="#ch-threat">6</a>), and how it is declared rather than scripted (<a href="#ch-implementation">chapter 7</a>).`),
+        L(`The proposed edge, an authenticated ingress to one origin, and its threat model (<a href="#ch-inversion">chapters 5</a> and <a href="#ch-threat">6</a>), and how it is declared rather than scripted (<a href="#ch-implementation">chapter 7</a>).`),
         L(`What is measured and what is still a model (<a href="#ch-evaluation">chapter 8</a>), and the resilient-ingress patterns a later stage could add (<a href="#ch-resilience">chapter 9</a>).`),
         L(`A system that needs no origin at all (<a href="#ch-algoglyph">chapter 10</a>), two independent reviews (<a href="#ch-review">chapters 11</a> and <a href="#ch-owner-review">12</a>), and the limits (<a href="#ch-limits">chapter 13</a>).`)
       ] }
@@ -330,7 +328,7 @@ CHAPTERS.push(
       { cards: [
         { t: L('Single point of failure'), d: L('The edge is stateless and owner clients bypass it. A second public entry is not a fallback unless it enforces the same authorization.'), go: 'clustering' },
         { t: L('Distance'), d: L('A far edge region pays a long leg on every request; a direct browser path (ADR 0251) is deferred.'), go: 'latency' },
-        { t: L('Staged roles'), d: L('Proxy and router first; balancing, split DNS and a NAT gateway follow as their own contracts.'), go: 'hats' },
+        { t: L('Considered, deferred'), d: L('The first release is an authenticated ingress to one origin. Balancing, split DNS and a NAT gateway were considered and deferred, each to its own contract.'), go: 'hats' },
         { t: L('Owed in production'), d: L('Done means on master, deployed and verified from an external host, with evidence for the exact artifact.'), go: 'gate-lifecycle' }
       ] },
       { h: L('Future work') },

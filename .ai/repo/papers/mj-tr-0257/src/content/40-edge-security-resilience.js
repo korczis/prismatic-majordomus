@@ -63,7 +63,7 @@ TERMS['edge'] = {
 TERMS['reverse-proxy'] = {
   group: 'edge', icon: 'route', tags: ['proxy', 'http', 'routing'],
   t: L('Reverse proxy'), s: L('A server that forwards for another'),
-  perex: L('A server that accepts requests on behalf of another server, forwards them and returns the answers. It is the one mechanism the edge is built from.'),
+  perex: L('A server that accepts requests on behalf of another server, forwards them and returns the answers. The edge\'s first release is one: an authenticated reverse proxy in front of one origin.'),
   key: [
     L('HTTP calls it a gateway: an intermediary acting as the origin server for the client.'),
     L('It sets the forwarding headers itself and never trusts the ones the client sent.'),
@@ -73,7 +73,7 @@ TERMS['reverse-proxy'] = {
   secs: [
     { h: L('What it is'), b: L(`<p>RFC 9110 names three kinds of HTTP intermediary: a proxy chosen by the client, a gateway that the client takes for the origin, and a tunnel. A reverse proxy is the gateway. The client addresses a public name, and the proxy, not the client, decides which upstream server answers. The client does not see the upstream and cannot address it.</p>`) },
     { h: L('How it works'), b: L(`<p>The proxy terminates the client's HTTP request, chooses an upstream, opens or reuses a connection to it, forwards the request and streams the response back. It adds <code>Forwarded</code> or <code>X-Forwarded-For</code> so the upstream knows who asked. Because any client can send those headers too, a correct proxy removes the incoming values first and writes its own (RFC 7239, §8).</p>`) },
-    { h: L('In this design'), b: L(`<p>The ${a('edge', 'edge')} is this proxy. Its upstream is one origin, reached through userspace <code>tailscaled</code>. Every role the paper once credited to "one mechanism" is checked against what a reverse proxy really does in ${a('hats', 'the five roles')}: proxy and ${a('router', 'router')} come from it directly, a ${a('balancer', 'balancer')} only for interchangeable reads, and DNS and NAT not at all.</p>`) },
+    { h: L('In this design'), b: L(`<p>The ${a('edge', 'edge')} is this proxy. Its upstream is one origin, reached through userspace <code>tailscaled</code>. The first release ships two of the ${a('hats', 'five functions')}, proxy and ${a('router', 'router')}, and both come from it directly. A ${a('balancer', 'balancer')} (only ever for interchangeable reads), DNS and NAT were considered and deferred; none is part of the first release.</p>`) },
     { h: L('Operating it'), b: L(`<ul><li>Bound every buffer and timeout, so a slow client cannot hold memory without limit.</li><li>Pass WebSocket upgrades in both directions and keep the <code>Origin</code> header the Cockpit checks.</li><li>Flush server-sent events as they are written.</li><li>Drain in-flight requests before a replica stops (see ${a('draining', 'draining')}).</li></ul>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Forwarding the client's <code>X-Forwarded-For</code>, so the origin trusts an address the client chose.</li><li>Stripping <code>Origin</code> to "fix" a WebSocket refusal, which removes the protection instead.</li><li>Retrying a non-idempotent request on another upstream after its answer was lost.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>I5173 owes the header test (a spoofed <code>X-Forwarded-For</code> is replaced by the edge's value); I5180 owes the streaming tests in a real browser. RFC 9110 §3.7 and RFC 7239 are the definitions used here.</p>`) }
@@ -140,25 +140,25 @@ TERMS['axum'] = {
 
 TERMS['hats'] = {
   group: 'edge', icon: 'hat', tags: ['proxy', 'routing', 'dns', 'nat'],
-  t: L('The five roles'), s: L('Proxy, balancer, router, DNS, NAT'),
-  perex: L('The owner asked for something between a balancer, proxy, router, DNS and NAT. Each role is real, but only two come from the reverse proxy; the others are separate contracts with their own proofs.'),
+  t: L('Five functions, two shipped'), s: L('Proxy and router ship; three are deferred'),
+  perex: L('The owner asked for something between a balancer, proxy, router, DNS and NAT. The first release is an authenticated HTTP ingress to one origin: proxy and router ship from the reverse proxy, and the other three were considered and deferred, each to its own contract.'),
   key: [
     L('Proxy and router: the first release, from the reverse proxy itself.'),
-    L('Balancer: later, and only for reads proven interchangeable.'),
-    L('DNS: split horizon, one public record outside, the tailnet and dnsmasq inside.'),
-    L('NAT: proton already masquerades its subnet; a gateway through the edge is a later contract.')
+    L('Balancer: considered, deferred; only reads proven interchangeable could ever be spread.'),
+    L('DNS: considered, deferred; today one public record outside, the tailnet and dnsmasq inside.'),
+    L('NAT: considered, deferred; proton masquerades its subnet privately, and nothing of it is reachable through the edge.')
   ],
   secs: [
-    { h: L('What it is'), b: L(`<p>ADR 0257 first said that "the five hats fall out of one mechanism". Review 1 (§9) withdrew that claim. A reverse proxy routes HTTP and may balance; it is not an authoritative DNS server and not a NAT gateway. This page keeps the five roles because they are a useful map of what a self-hosted ingress can grow into, and says plainly which ones exist.</p>`) },
-    { h: L('How it works'), b: L(`<ul><li>${a('reverse-proxy', 'Proxy')}: the edge accepts and forwards; the tunnel is the route.</li><li>${a('router', 'Router')}: host and path pick the origin service; the route table is the allow-list.</li><li>${a('balancer', 'Balancer')}: several origins for one route, chosen by health and load.</li><li>${a('split-dns', 'DNS')}: different answers inside and outside.</li><li>${a('masquerade', 'NAT')}: a gateway that rewrites addresses for chosen inside services.</li></ul>`) },
-    { h: L('In this design'), b: L(`<p>The first release is named for what it is: an authenticated HTTP ingress over an overlay. Proxy and router ship with it. Balancing waits for I5174's rules on which operations are interchangeable. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.</p>`) },
-    { h: L('Operating it'), b: L(`<p>Try the roles in the interactive model below: each one names where it lives and when it is planned. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the ${a('exposure-policy', 'exposure policy')}, reviewed like any other widening of the public surface.</p>`) },
+    { h: L('What it is'), b: L(`<p>ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to <strong>one</strong> origin, proton. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.</p>`) },
+    { h: L('How it works'), b: L(`<ul><li>${a('reverse-proxy', 'Proxy')}: the edge accepts and forwards; the tunnel is the route.</li><li>${a('router', 'Router')}: host and path pick the origin service; the route table is the allow-list.</li><li>${a('balancer', 'Balancer')} (deferred): several origins for one route, only for reads proven interchangeable.</li><li>${a('split-dns', 'DNS')} (deferred): different answers inside and outside.</li><li>${a('masquerade', 'NAT')} (deferred): a gateway that rewrites addresses for chosen inside services.</li></ul>`) },
+    { h: L('In this design'), b: L(`<p>The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.</p>`) },
+    { h: L('Operating it'), b: L(`<p>Try the five functions in the interactive model below: each one names where it lives and whether it ships or is deferred. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the ${a('exposure-policy', 'exposure policy')}, reviewed like any other widening of the public surface.</p>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Advertising five functions when one ships.</li><li>Assuming a balancer is safe because every backend answers <code>/ready</code>.</li><li>Publishing internal names in public DNS while "adding DNS".</li></ul>`) },
-    { h: L('Evidence'), b: L(`<p>The milestone <code>the-edge-is-declared-and-generated</code> covers proxy and routing only (I5172, I5173, I5178). The withdrawal of the five-in-one claim is recorded in ADR 0257, "Review 1".</p>`) }
+    { h: L('Evidence'), b: L(`<p>The milestone <code>the-edge-is-declared-and-generated</code> covers proxy and routing only (I5172, I5173, I5178). The deferral of balancer, DNS and NAT is recorded in ADR 0257, "Considered, deferred".</p>`) }
   ],
   model: 'hats',
   wire: [{ k: 'none', v: L('Planned in I5173; not built yet.') }, { k: 'doc', v: 'docs/EDGE.md' }],
-  src: ['ADR 0257 Decision 3, "Review 1"', 'review 1 §9', 'docs/EDGE.md "The five hats"', 'I5174', 'I5178'],
+  src: ['ADR 0257 Decision 3, "Considered, deferred"', 'review 1 §9', 'docs/EDGE.md', 'I5174', 'I5178'],
   r: ['reverse-proxy', 'router', 'balancer', 'split-dns', 'masquerade']
 };
 
@@ -1189,15 +1189,15 @@ FLOWS.drainSequence = {
 /* ---------------------------------------------------------------- chapters */
 
 CHAPTERS.push(
-  { slug: 'inversion', ord: 5, part: 'edge', e: L('Architecture'), t: L('The role inversion and the five roles'),
+  { slug: 'inversion', ord: 5, part: 'edge', e: L('Architecture'), t: L('The role inversion: one ingress, one origin'),
     lead: L('The public machine holds nothing and only decides who may pass; the home machine holds everything and is never dialed from outside.'),
     key: [
       L('The edge authenticates each request, then forwards it over the tailnet to one origin, which decides it again.'),
       L('Every hop is a round trip: the answer comes back up the same path the request went down.'),
-      L('Of the five roles, proxy and router ship first; balancing waits for I5174; DNS and NAT are separate contracts.'),
+      L('The first release is an authenticated HTTP ingress to one origin; balancer, DNS and NAT were considered and deferred.'),
       L('DNS is split: one public record for the edge, the tailnet and dnsmasq for the fleet.')
     ],
-    src: ['ADR 0257 Decision 1-3, "Review 1"', 'docs/EDGE.md "The shape", "The five hats"', 'review 1 P0-1, P0-2, §9', 'tailscale.com/kb/1081/magicdns', 'RFC 1034 §4.3.1'],
+    src: ['ADR 0257 Decision 1-3, "Considered, deferred"', 'docs/EDGE.md "The shape"', 'review 1 P0-1, P0-2, §9', 'tailscale.com/kb/1081/magicdns', 'RFC 1034 §4.3.1'],
     rel: ['edge', 'origin', 'reverse-proxy', 'hats', 'split-dns', 'slug'],
     blocks: [
       { h: L('Who holds what') },
@@ -1205,14 +1205,14 @@ CHAPTERS.push(
       { h: L('One request, there and back') },
       { p: L(`<p>A client opens HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge checks the credential at the ${a('gate', 'gate')}; without one the answer is <code>401</code> and nothing goes further. With one, the edge strips what the client may not assert, matches the path against routes derived from the ${a('exposure-policy', 'exposure policy')}, and sends the request through the local ${a('socks5', 'SOCKS5')} port of ${a('userspace', 'userspace tailscaled')}, over the tailnet, to proton.</p><p>proton does not trust the edge's verdict. It receives a verified ${a('authz-context', 'authorization context')} and decides the request again, so an entry that bypassed the edge would meet the same rule. The answer then travels back up the same chain.</p>`) },
       { flow: 'inversionRoundTrip', cap: L('The whole request and response path: every link is a round trip, and the only refusal on the way in is the edge\'s 401; the origin decides again.') },
-      { h: L('The five roles, each as what it is') },
-      { p: L(`<p>The owner asked for "something between a balancer, proxy, router, DNS and NAT". ADR 0257 first claimed all five from one mechanism; review 1 (§9) withdrew that. The cards below state what each role really is in this design and when it arrives. Only the first two come from the ${a('reverse-proxy', 'reverse proxy')} itself.</p>`) },
+      { h: L('What ships, and what was considered and deferred') },
+      { p: L(`<p>The owner asked for "something between a balancer, proxy, router, DNS and NAT". ADR 0257 Decision 3 ships two of them: the first release is an authenticated HTTP ingress to one origin, and its proxy and router are the ${a('reverse-proxy', 'reverse proxy')} itself. The other three are listed under "Considered, deferred", each a separate contract with its own proof. The cards say which is which.</p>`) },
       { cards: [
         { t: L('Proxy: the edge itself'), d: L('Accepts, authenticates and forwards; the tunnel is the route. First release.'), go: 'reverse-proxy' },
         { t: L('Router: the route table'), d: L('Host and path pick the service on the origin; the table is also the allow-list. First release.'), go: 'router' },
-        { t: L('Balancer: reads only, later'), d: L('Only reads proven interchangeable may be spread; mutations stay on their owning runtime (I5174).'), go: 'balancer' },
-        { t: L('DNS: split horizon'), d: L('One public record for the edge; the tailnet and dnsmasq resolve the fleet. Not served by the edge.'), go: 'split-dns' },
-        { t: L('NAT: masquerade on proton'), d: L('proton already masquerades its subnet; a public gateway to chosen inside services is a later contract.'), go: 'masquerade' }
+        { t: L('Balancer: considered, deferred'), d: L('Not in the first release. Only reads proven interchangeable could ever be spread; mutations stay on their owning runtime (I5174).'), go: 'balancer' },
+        { t: L('DNS: considered, deferred'), d: L('Today one public record points at the edge and the tailnet and dnsmasq resolve names inside. An authoritative DNS service would be its own contract.'), go: 'split-dns' },
+        { t: L('NAT: considered, deferred'), d: L('proton masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.'), go: 'masquerade' }
       ] },
       { model: 'hats' },
       { callout: L('<strong>Staged on purpose.</strong> DNS and NAT are separate contracts with their own semantics, grants and evidence (review 1, §9). The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin.') },
@@ -1327,7 +1327,7 @@ CHAPTERS.push(
       ] },
       { flow: 'gateLifecycle', cap: L('P1-7 as a lifecycle: each forward step needs evidence for the exact artifact and policy; a failed check or broken assumption withdraws the exposure.') },
       { h: L('The §9 corrections') },
-      { p: L(`<ul><li>Five functions are not one mechanism; the first release is <strong>an authenticated HTTP ingress over an overlay</strong>, and DNS, subnet routing, exit nodes and masquerade each need their own semantics and evidence (${a('hats', 'the five roles')}).</li><li>"UDP, therefore punchable" is wrong; a relayed path is a supported mode (${a('derp', 'DERP')}).</li><li>The slug runs the application and <code>tailscaled</code>, not one process; 256 MB is a hypothesis, and the YAML's region and resources are not read by generated files (${a('slug', 'the slug')}).</li><li>A direct overlay does not remove the PaaS hop.</li><li>One 61 ms round trip does not give an HTTP p95; cold and warm, direct and relayed, concurrency, streams, errors, throughput and memory must be measured (${a('latency', 'latency')}, I5182).</li></ul>`) },
+      { p: L(`<ul><li>The first release is <strong>an authenticated HTTP ingress to one origin</strong>; balancing, DNS, subnet routing, exit nodes and masquerade were considered and deferred, each needing its own semantics and evidence (${a('hats', 'five functions, two shipped')}).</li><li>"UDP, therefore punchable" is wrong; a relayed path is a supported mode (${a('derp', 'DERP')}).</li><li>The slug runs the application and <code>tailscaled</code>, not one process; 256 MB is a hypothesis, and the YAML's region and resources are not read by generated files (${a('slug', 'the slug')}).</li><li>A direct overlay does not remove the PaaS hop.</li><li>One 61 ms round trip does not give an HTTP p95; cold and warm, direct and relayed, concurrency, streams, errors, throughput and memory must be measured (${a('latency', 'latency')}, I5182).</li></ul>`) },
       { h: L('The §10 cross-references') },
       { table: { head: [L('ADR'), L('What it decided'), L('Relation to this design')], rows: [
         [L('ADR 0202'), L('The mesh routes work to an identity, never an address'), L('Backends are bound to service and runtime identity; the edge keeps the rule (I5174)')],

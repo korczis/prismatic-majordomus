@@ -93,7 +93,7 @@ The owner asked what layer the two boxes can form between them, the layer a comm
 
 1. Why two boxes behind NAT cannot dial each other, and how an overlay meets them anyway (chapter 2).
 2. The home lab as it runs today, with real addresses and measured round trips (chapter 3), and the mesh that coordinates its machines (chapter 4).
-3. The proposed edge, its five roles and its threat model (chapters 5 and 6), and how it is declared rather than scripted (chapter 7).
+3. The proposed edge, an authenticated ingress to one origin, and its threat model (chapters 5 and 6), and how it is declared rather than scripted (chapter 7).
 4. What is measured and what is still a model (chapter 8), and the resilient-ingress patterns a later stage could add (chapter 9).
 5. A system that needs no origin at all (chapter 10), two independent reviews (chapters 11 and 12), and the limits (chapter 13).
 
@@ -363,13 +363,13 @@ The sources disagree in places, and the reader should know where:
 
 Sources: `docs/MESH.md:1-66`, `docs/MCP.md:10-58`, `README.md:438-455`, `ADR 0050`, `ADR 0067`, `ADR 0220`, `ADR 0234`, `ADR 0202`, `.ai/repo/mesh/majordomus.yaml`.
 
-## 5. The role inversion and the five roles
+## 5. The role inversion: one ingress, one origin
 
 *The public machine holds nothing and only decides who may pass; the home machine holds everything and is never dialed from outside.*
 
 - The edge authenticates each request, then forwards it over the tailnet to one origin, which decides it again.
 - Every hop is a round trip: the answer comes back up the same path the request went down.
-- Of the five roles, proxy and router ship first; balancing waits for I5174; DNS and NAT are separate contracts.
+- The first release is an authenticated HTTP ingress to one origin; balancer, DNS and NAT were considered and deferred.
 - DNS is split: one public record for the edge, the tailnet and dnsmasq for the fleet.
 
 ### Who holds what
@@ -388,17 +388,17 @@ proton does not trust the edge's verdict. It receives a verified authorization c
 
 > A client sends HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge refuses a request without a valid credential with 401 and forwards nothing. An authenticated request goes through the local SOCKS5 port into the tailnet and over WireGuard to proton, which decides it again. Each answer returns up the same path.
 
-### The five roles, each as what it is
+### What ships, and what was considered and deferred
 
-The owner asked for "something between a balancer, proxy, router, DNS and NAT". ADR 0257 first claimed all five from one mechanism; review 1 (§9) withdrew that. The cards below state what each role really is in this design and when it arrives. Only the first two come from the reverse proxy itself.
+The owner asked for "something between a balancer, proxy, router, DNS and NAT". ADR 0257 Decision 3 ships two of them: the first release is an authenticated HTTP ingress to one origin, and its proxy and router are the reverse proxy itself. The other three are listed under "Considered, deferred", each a separate contract with its own proof. The cards say which is which.
 
 - **Proxy: the edge itself**: Accepts, authenticates and forwards; the tunnel is the route. First release.
 - **Router: the route table**: Host and path pick the service on the origin; the table is also the allow-list. First release.
-- **Balancer: reads only, later**: Only reads proven interchangeable may be spread; mutations stay on their owning runtime (I5174).
-- **DNS: split horizon**: One public record for the edge; the tailnet and dnsmasq resolve the fleet. Not served by the edge.
-- **NAT: masquerade on proton**: proton already masquerades its subnet; a public gateway to chosen inside services is a later contract.
+- **Balancer: considered, deferred**: Not in the first release. Only reads proven interchangeable could ever be spread; mutations stay on their owning runtime (I5174).
+- **DNS: considered, deferred**: Today one public record points at the edge and the tailnet and dnsmasq resolve names inside. An authoritative DNS service would be its own contract.
+- **NAT: considered, deferred**: proton masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.
 
-*Model: The five roles of the edge.* Each role is the same reverse proxy configured differently, or a separate contract; choose one to read what it really is and when it ships.
+*Model: Five functions: two ship, three are deferred.* Each role is the same reverse proxy configured differently, or a separate contract; choose one to read what it really is and when it ships.
 
 > **Staged on purpose.** DNS and NAT are separate contracts with their own semantics, grants and evidence (review 1, §9). The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin.
 
@@ -412,7 +412,7 @@ In this design the two views of the name space never meet. Outside, the public z
 
 > Outside: a client sends a query to its recursive resolver, which asks the public authoritative zone, receives the one record for the edge with its TTL, caches it and returns the answer to the client. Inside: a laptop on the tailnet asks MagicDNS, which answers tailnet names itself and forwards the home domain to dnsmasq on proton; each answer returns the same way. The two views share no record.
 
-Sources: `ADR 0257 Decision 1-3, "Review 1"`, `docs/EDGE.md "The shape", "The five hats"`, `review 1 P0-1, P0-2, §9`, `tailscale.com/kb/1081/magicdns`, `RFC 1034 §4.3.1`.
+Sources: `ADR 0257 Decision 1-3, "Considered, deferred"`, `docs/EDGE.md "The shape"`, `review 1 P0-1, P0-2, §9`, `tailscale.com/kb/1081/magicdns`, `RFC 1034 §4.3.1`.
 
 ## 6. Threat model
 
@@ -794,7 +794,7 @@ It reached the same findings as review 1 independently, and adds a rule of its o
 
 ### The §9 corrections
 
-- Five functions are not one mechanism; the first release is **an authenticated HTTP ingress over an overlay**, and DNS, subnet routing, exit nodes and masquerade each need their own semantics and evidence (the five roles).
+- The first release is **an authenticated HTTP ingress to one origin**; balancing, DNS, subnet routing, exit nodes and masquerade were considered and deferred, each needing its own semantics and evidence (five functions, two shipped).
 - "UDP, therefore punchable" is wrong; a relayed path is a supported mode (DERP).
 - The slug runs the application and `tailscaled`, not one process; 256 MB is a hypothesis, and the YAML's region and resources are not read by generated files (the slug).
 - A direct overlay does not remove the PaaS hop.
@@ -860,7 +860,7 @@ Sources: `owner's review of ADR 0256 (2026-12-13, against 3332d7b)`, `review 1, 
 
 - **Single point of failure**: The edge is stateless and owner clients bypass it. A second public entry is not a fallback unless it enforces the same authorization.
 - **Distance**: A far edge region pays a long leg on every request; a direct browser path (ADR 0251) is deferred.
-- **Staged roles**: Proxy and router first; balancing, split DNS and a NAT gateway follow as their own contracts.
+- **Considered, deferred**: The first release is an authenticated ingress to one origin. Balancing, split DNS and a NAT gateway were considered and deferred, each to its own contract.
 - **Owed in production**: Done means on master, deployed and verified from an external host, with evidence for the exact artifact.
 
 ### Future work
@@ -1585,7 +1585,7 @@ The same holds for tailnet sources, which is why the service masquerades both th
 - For the tailnet, proton advertises 10.19.10.0/24 as a subnet route, pending approval.
 - The home router knows nothing of 10.19.10.0/24; nothing outside the house can reach the NAS.
 
-**In this design.** ADR 0257 lists NAT among the five "hats": the idea that the edge could become a public gateway into selected inside services through proton. Review 1 withdrew the claim that this falls out of the reverse proxy; it is a separate contract with its own proof, staged after the first release. proton-nat.service is the existing, private piece of that picture: it gives LAN and tailnet machines, never the internet, a way to the NAS.
+**In this design.** ADR 0257 lists a NAT gateway under "Considered, deferred": the edge could one day become a public gateway into selected inside services through proton, never the whole LAN. It is not part of the first release, which is an authenticated HTTP ingress to one origin; it would be a separate contract with its own proof. proton-nat.service is the existing, private piece of that picture: it gives LAN and tailnet machines, never the internet, a way to the NAS.
 
 **Pitfalls.** - The NAS sees only proton's address, so its logs cannot tell clients apart.
 - Masquerading everything that leaves eno2 includes the tailnet; once the subnet route is approved, any node granted it reaches the NAS.
@@ -2160,7 +2160,7 @@ Sources: `ADR 0257 Decision 2`, `docs/EDGE.md "Hardening"`, `review 1 P0-1, P0-4
 
 #### Reverse proxy
 
-*A server that accepts requests on behalf of another server, forwards them and returns the answers. It is the one mechanism the edge is built from.*
+*A server that accepts requests on behalf of another server, forwards them and returns the answers. The edge's first release is one: an authenticated reverse proxy in front of one origin.*
 
 - HTTP calls it a gateway: an intermediary acting as the origin server for the client.
 - It sets the forwarding headers itself and never trusts the ones the client sent.
@@ -2171,7 +2171,7 @@ Sources: `ADR 0257 Decision 2`, `docs/EDGE.md "Hardening"`, `review 1 P0-1, P0-4
 
 **How it works.** The proxy terminates the client's HTTP request, chooses an upstream, opens or reuses a connection to it, forwards the request and streams the response back. It adds `Forwarded` or `X-Forwarded-For` so the upstream knows who asked. Because any client can send those headers too, a correct proxy removes the incoming values first and writes its own (RFC 7239, §8).
 
-**In this design.** The edge is this proxy. Its upstream is one origin, reached through userspace `tailscaled`. Every role the paper once credited to "one mechanism" is checked against what a reverse proxy really does in the five roles: proxy and router come from it directly, a balancer only for interchangeable reads, and DNS and NAT not at all.
+**In this design.** The edge is this proxy. Its upstream is one origin, reached through userspace `tailscaled`. The first release ships two of the five functions, proxy and router, and both come from it directly. A balancer (only ever for interchangeable reads), DNS and NAT were considered and deferred; none is part of the first release.
 
 **Operating it.** - Bound every buffer and timeout, so a slow client cannot hold memory without limit.
 - Pass WebSocket upgrades in both directions and keep the `Origin` header the Cockpit checks.
@@ -2238,34 +2238,34 @@ Sources: `docs/generated/capabilities.md:166-168`, `review 1 P0-2`, `I5174`, `AD
 
 Sources: `ADR 0257 Consequences (independent review)`, `docs/EDGE.md "Hardening"`, `docs/MCP.md:52`, `docs.rs/axum`, `I5173`, `I5182`.
 
-#### The five roles
+#### Five functions, two shipped
 
-*The owner asked for something between a balancer, proxy, router, DNS and NAT. Each role is real, but only two come from the reverse proxy; the others are separate contracts with their own proofs.*
+*The owner asked for something between a balancer, proxy, router, DNS and NAT. The first release is an authenticated HTTP ingress to one origin: proxy and router ship from the reverse proxy, and the other three were considered and deferred, each to its own contract.*
 
 - Proxy and router: the first release, from the reverse proxy itself.
-- Balancer: later, and only for reads proven interchangeable.
-- DNS: split horizon, one public record outside, the tailnet and dnsmasq inside.
-- NAT: proton already masquerades its subnet; a gateway through the edge is a later contract.
+- Balancer: considered, deferred; only reads proven interchangeable could ever be spread.
+- DNS: considered, deferred; today one public record outside, the tailnet and dnsmasq inside.
+- NAT: considered, deferred; proton masquerades its subnet privately, and nothing of it is reachable through the edge.
 
-**What it is.** ADR 0257 first said that "the five hats fall out of one mechanism". Review 1 (§9) withdrew that claim. A reverse proxy routes HTTP and may balance; it is not an authoritative DNS server and not a NAT gateway. This page keeps the five roles because they are a useful map of what a self-hosted ingress can grow into, and says plainly which ones exist.
+**What it is.** ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to **one** origin, proton. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.
 
 **How it works.** - Proxy: the edge accepts and forwards; the tunnel is the route.
 - Router: host and path pick the origin service; the route table is the allow-list.
-- Balancer: several origins for one route, chosen by health and load.
-- DNS: different answers inside and outside.
-- NAT: a gateway that rewrites addresses for chosen inside services.
+- Balancer (deferred): several origins for one route, only for reads proven interchangeable.
+- DNS (deferred): different answers inside and outside.
+- NAT (deferred): a gateway that rewrites addresses for chosen inside services.
 
-**In this design.** The first release is named for what it is: an authenticated HTTP ingress over an overlay. Proxy and router ship with it. Balancing waits for I5174's rules on which operations are interchangeable. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.
+**In this design.** The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.
 
-**Operating it.** Try the roles in the interactive model below: each one names where it lives and when it is planned. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the exposure policy, reviewed like any other widening of the public surface.
+**Operating it.** Try the five functions in the interactive model below: each one names where it lives and whether it ships or is deferred. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the exposure policy, reviewed like any other widening of the public surface.
 
 **Pitfalls.** - Advertising five functions when one ships.
 - Assuming a balancer is safe because every backend answers `/ready`.
 - Publishing internal names in public DNS while "adding DNS".
 
-**Evidence.** The milestone `the-edge-is-declared-and-generated` covers proxy and routing only (I5172, I5173, I5178). The withdrawal of the five-in-one claim is recorded in ADR 0257, "Review 1".
+**Evidence.** The milestone `the-edge-is-declared-and-generated` covers proxy and routing only (I5172, I5173, I5178). The deferral of balancer, DNS and NAT is recorded in ADR 0257, "Considered, deferred".
 
-Sources: `ADR 0257 Decision 3, "Review 1"`, `review 1 §9`, `docs/EDGE.md "The five hats"`, `I5174`, `I5178`.
+Sources: `ADR 0257 Decision 3, "Considered, deferred"`, `review 1 §9`, `docs/EDGE.md`, `I5174`, `I5178`.
 
 #### Load balancer
 

@@ -186,7 +186,7 @@ var MODELS = (() => {
     }
   };
 
-  /* ---------------- the five roles (tabs) ---------------- */
+  /* ---------------- the five functions: two ship, three deferred (tabs) ---------------- */
   const hats = {
     html: (id, T, U) => `<div id="${id}" class="grid gap-4 md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] items-start" style="padding:.4rem">
       <div class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-1 gap-2" role="tablist" aria-label="${ui(T, U.title)}">${Object.keys(HATS).map((k, i) => `<button type="button" role="tab" class="hat" id="${id}-t-${k}" data-hat="${k}" aria-selected="${i === 0}" aria-controls="${id}-p" tabindex="${i ? -1 : 0}">${T(HATS[k].t)}</button>`).join('')}</div>
