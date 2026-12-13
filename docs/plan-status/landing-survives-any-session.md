@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [landing-survives-any-session](https://majordomus.dev/plan/landing-survives-any-session/) | ACTIVE | 1/9 | 4 | 4 | 0 | 0 | 0 | Landing green work on master never waits on a person or on one session staying alive. |
+| [landing-survives-any-session](https://majordomus.dev/plan/landing-survives-any-session/) | ACTIVE | 1/10 | 5 | 4 | 0 | 0 | 0 | Landing green work on master never waits on a person or on one session staying alive. |
 
 ## Issues
 
@@ -24,6 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4231](https://majordomus.dev/plan/i4231/) | DONE | 0 | — | The containment test's unwalkable mirror names a parent that was never written, so a commit-graph cannot walk it |
 | [I4523](https://majordomus.dev/plan/i4523/) | READY | 1 | I4380 | The lander judges the candidate it would merge even when the forge cannot list every open pull request |
 | [I5058](https://majordomus.dev/plan/i5058/) | READY | 0 | — | The mesh carries out the owner's order and decides by consensus, never by asking the owner again |
+| [I5171](https://majordomus.dev/plan/i5171/) | READY | 0 | — | While hosted CI is the bottleneck, a batch of workers pushes branches without pull requests and lands through one combined top, and the cooperation rule says so |
 
 ## Findings
 
@@ -38,6 +39,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3910` | shares docs/INTEGRATION.md with I4582; they may not run concurrently |
 | WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/drain.rs with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I3910` | shares apps/majordomus-cli/src/integration/drain.rs with I4754; they may not run concurrently |
+| WARN | `scope_conflict` | `I3910` | shares .ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md with I5171; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares docs/INTEGRATION.md with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares apps/majordomus-cli/tests/integration_executor.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3911` | shares docs/INTEGRATION.md with I4582; they may not run concurrently |
@@ -47,3 +49,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I5058` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I5058` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I5058` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I5058` | shares docs/MESH.md with I5170; they may not run concurrently |

@@ -93243,6 +93243,135 @@
         }
       },
       {
+        "id": "majordomus://issue/I5169",
+        "kind": "issue",
+        "label": "I5169",
+        "summary": "/proceed typed with words is answered: proceed.step matches the text to one intent or says plainly that it takes an intent id and names the nearest",
+        "route": "/cockpit/objects/issue/i5169",
+        "source": ".ai/repo/project/issues/I5169.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A /proceed whose text is an intent's id, slug or exact title steps that intent and names it",
+            "A /proceed whose text matches no intent or several is refused with InvalidInput that names the contract and the candidates, never NotFound",
+            "The generated skill text and the capability description state the same contract"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "A free-text intent is refused as NotFound naming the text as a missing intent id; the skill's text promises that the typed text is the intent.",
+          "depends_on": [],
+          "evidence_required": [
+            "proceed_answers_words_case"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Proposing a new intent from the text (intent.propose stays its own act)",
+            "Choosing among several matching intents on the person's behalf"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5169.yaml",
+            "apps/majordomus-cli/src/capability/builtin/proceed/step.rs",
+            "apps/majordomus-cli/src/capability/builtin/proceed.rs",
+            "docs/generated",
+            ".claude/skills/proceed/SKILL.md",
+            ".agents/skills/proceed/SKILL.md"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work"
+          ],
+          "slug": "proceed-is-answered-for-words",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate a-session-proceeds-through-the-mesh",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml proceed::step"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5170",
+        "kind": "issue",
+        "label": "I5170",
+        "summary": "The mesh trust root is the same trunk locally and in CI, so a branch that widens trust gets one verdict everywhere",
+        "route": "/cockpit/objects/issue/i5170",
+        "source": ".ai/repo/project/issues/I5170.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A branch that adds a key to trust.allow is narrowed with only origin/master present, as it is with a local master",
+            "Resolved.trunk names the ref that was read",
+            "Case 1023 covers both shapes of checkout and fails with origin/master's resolve"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "resolve reads only refs/heads/<trunk>; with none, committed is false and the working tree is obeyed except for tofu. CI's actions/checkout of a pull request has no refs/heads/master.",
+          "depends_on": [],
+          "evidence_required": [
+            "the_trust_root_is_one_trunk_everywhere_case"
+          ],
+          "milestone": "runtime-trust",
+          "non_scope": [
+            "Changing who is on the allowlist",
+            "Fetching from the network inside resolve"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            ".ai/repo/project/issues/I5170.yaml",
+            "apps/majordomus-cli/src/mesh/root.rs",
+            "test/cases/1023_a_branch_cannot_widen_the_mesh_trust.sh",
+            "test/cases/491_the_mesh_is_on_here.sh",
+            "docs/MESH.md"
+          ],
+          "serves": [],
+          "slug": "the-trust-root-is-one-trunk-everywhere",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 1023_a_branch_cannot_widen_the_mesh_trust 491_the_mesh_is_on_here"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5171",
+        "kind": "issue",
+        "label": "I5171",
+        "summary": "While hosted CI is the bottleneck, a batch of workers pushes branches without pull requests and lands through one combined top, and the cooperation rule says so",
+        "route": "/cockpit/objects/issue/i5171",
+        "source": ".ai/repo/project/issues/I5171.yaml",
+        "facts": {
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [
+            "the_batch_protocol_is_decided"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Changing the guarded lander or how a top is judged (I3910, I3915)",
+            "Raising the five builders or the 35 GiB floor"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5171.yaml",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+            ".ai/repo/skills/integrator/SKILL.md",
+            ".ai/repo/workflows/task-lifecycle.md"
+          ],
+          "serves": [
+            "landing-survives-any-session#trains-are-composed"
+          ],
+          "slug": "a-batch-lands-through-one-top",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate landing-survives-any-session",
+            "bin/majordomus check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -98012,6 +98141,186 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-1395dd09381f",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-1395dd09381f",
+        "summary": "during this evolve run (2026-12-13) two majordomus mesh allocate issue calls answered 'protocol: .../api/v1/plan/allocate: Resource temporarily unavailable (os error 35)' under load 83, yet each reserved a number (I5169 and I5170 held for the task's session in mesh state); an answer that reads as a failure but left a reservation makes a retry take a second number, and the plan.allocate MCP tool refused not_active on the primary's server whose lease was lost",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-1395dd09381f",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-1395dd09381f.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:mesh.allocate",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-2533e35d086a",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-2533e35d086a",
+        "summary": "the mesh trust root narrows the working tree's declaration against the local branch named as the trunk (master); CI's checkout fetches only origin/master and has no local master, so there the declaration counts as uncommitted and every widening but tofu is obeyed. Case 491 failed locally for a branch that widens trust.allow (where a local master exists) and passed in CI: one tree, two verdicts; owed as I5170",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-2533e35d086a",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-2533e35d086a.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/mesh/root.rs",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-3d54ef085e0c",
+        "summary": "on 2026-12-12 from 21:53Z master's validate evidence job (scripts/ci/evidence-collect --refresh-publication) dispatched pages.yml on master under GITHUB_TOKEN, and scripts/ci/release-path took that run for the release deploy because it named the release deploy only by workflow, branch, event and triggering actor; every pull request validate that reached its plan yielded and cancelled itself for about 3 hours. A run's actor and event do not say why it was started. Each cancel read as cancelled while queued with no red step, and sessions blamed an external reaper; the cause was in the bot's PR comment ('yielded to the release path: the release deploy of master, run <id>'), the ci:yielded label and the run's cancel annotation. Fix in flight: I5167, PR #3633",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-3d54ef085e0c.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/release-path",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-50504e92d9ba",
+        "summary": "a hand deploy through scripts/site-deploy runs scripts/site-build without --no-data, which regenerates site/data/generated/delivery.json from a dirty tree; the dirty observation strips the source links (374 on 2026-12-12) and scripts/site-check then refuses the build. site-deploy restores only source.json afterwards; owed as I5168",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-50504e92d9ba.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/site-deploy",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-a5e511816148",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-a5e511816148",
+        "summary": "starting 50+ issues in parallel on 2026-12-12/13 did not raise landed throughput: the bottleneck is landing (hosted CI about 10 jobs an hour, about 38 jobs per pull request, the 35 GiB disk floor, the shared 5,000/h API budget). The orchestrator's batch protocol (one issue per pushed branch, no pull request, one combined top per batch with one validate) is written nowhere in .ai; clause 6 of the cooperation rule still says one issue, one pull request; proposed as I5171",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-a5e511816148",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-a5e511816148.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-d887cfd74ceb",
+        "summary": "on 2026-12-12/13 the primary checkout stood 7 days behind origin/master and its bin/majordomus, first on PATH, had no build, so majordomus check run from other repositories failed to claim the task's mesh scope; fixes in flight: #3632 (I5165, check claims the mesh scope through any executable) and #3618 (I4418, serve ensure fast-forwards a clean trunk checkout)",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-d887cfd74ceb.md",
+        "status": "verified",
+        "facts": {
+          "about": "bin/majordomus",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-d9da7e19d127",
+        "summary": "proceed.step's intent input is an intent id: given free text it answers NotFound 'intent_realization.work answered no intent <text>'. The generated /proceed skill passes the user's text whole and verbatim as intent, so a /proceed typed with words rather than an id can never succeed; owed as I5169",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-d9da7e19d127.md",
+        "status": "verified",
+        "facts": {
+          "about": "capability:proceed.step",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-e7a6a865d52c",
+        "summary": "on 2026-12-13 an orchestrator's shell watcher of the form 'for i in 1..60; do <read>; <match> && exit 0; sleep; done' reached its bound and ended with exit 0, because the loop's last command succeeded; the orchestrator read that as the predicate met, while production had not moved. A wait's bound reached is not its predicate met: the timeout path must exit non-zero and print the state it last read, so the caller can tell the two apart",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-e7a6a865d52c.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.every-wait-is-bounded",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-eb6c0950c782",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-eb6c0950c782",
+        "summary": "the GitHub REST core limit (5,000 requests an hour) is one budget shared by every agent of the account, and it was exhausted at 00:53Z on 2026-12-13; one peer's ci-verdict monitor alone polled 9 pull requests every 90 s, about 360 calls an hour. An agent never polls gh in a loop: it waits on an event (majordomus monitor --until, a run's completion) or, on a rate-limit answer, reads gh api rate_limit once and waits for the reset in one background wait. The per-machine poller is planned as I5123",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-eb6c0950c782",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-eb6c0950c782.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
           "tags": [
             "derived",
             "observation"
@@ -168373,6 +168682,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5169",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5169",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5170",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5170",
+        "target": "majordomus://milestone/runtime-trust",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5171",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5171",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169589,6 +169928,51 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-1395dd09381f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-2533e35d086a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-a5e511816148",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-eb6c0950c782",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181849,8 +182233,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4884,
+      "edges": 11031,
       "acyclic": false,
       "truncated": false
     }

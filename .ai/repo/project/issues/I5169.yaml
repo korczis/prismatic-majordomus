@@ -1,0 +1,36 @@
+id: I5169
+milestone: a-session-proceeds-through-the-mesh
+title: "/proceed typed with words is answered: proceed.step matches the text to one intent or says plainly that it takes an intent id and names the nearest"
+slug: proceed-is-answered-for-words
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "proceed.step, given an intent that is not an intent id, resolves it to exactly one intent when the text names one unambiguously (its id, its slug or its title, case and punctuation ignored) and otherwise refuses with InvalidInput that says the field takes an intent id and lists the closest intents with their ids; the generated /proceed skill says the same, so a person who types words is told what to type."
+why: "proceed.step reads its intent input as an intent id (apps/majordomus-cli/src/capability/builtin/proceed/step.rs, proceed_step: intent_realization.work is asked for that id and the answer searched for it), and given free text it answers NotFound \"intent_realization.work answered no intent '<text>'\". The /proceed skill generated from the same declaration (.claude/skills/proceed/SKILL.md) passes the person's text whole and verbatim as intent. So a /proceed typed with words, the way the skill invites, can never succeed, and the refusal reads as if the intent did not exist (observed 2026-12-12/13)."
+current_state: "A free-text intent is refused as NotFound naming the text as a missing intent id; the skill's text promises that the typed text is the intent."
+desired_state: "Exactly one of: the text resolves to one intent and the step proceeds for it, saying which intent it resolved and why; or the step refuses with InvalidInput naming the field's contract (an intent id) and up to five candidate intents with their ids. The skill's generated text and the capability's description say the same. Cases cover an id, an unambiguous title, an ambiguous phrase and an unrelated phrase."
+scope:
+  - ".ai/repo/project/issues/I5169.yaml"
+  - "apps/majordomus-cli/src/capability/builtin/proceed/step.rs"
+  - "apps/majordomus-cli/src/capability/builtin/proceed.rs"
+  - "docs/generated"
+  - ".claude/skills/proceed/SKILL.md"
+  - ".agents/skills/proceed/SKILL.md"
+non_scope:
+  - "Proposing a new intent from the text (intent.propose stays its own act)"
+  - "Choosing among several matching intents on the person's behalf"
+depends_on: []
+acceptance_criteria:
+  - "A /proceed whose text is an intent's id, slug or exact title steps that intent and names it"
+  - "A /proceed whose text matches no intent or several is refused with InvalidInput that names the contract and the candidates, never NotFound"
+  - "The generated skill text and the capability description state the same contract"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate a-session-proceeds-through-the-mesh"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml proceed::step"
+evidence_required:
+  - "proceed_answers_words_case"
+serves:
+  - "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work"
+created_at: 2026-12-13
+updated_at: 2026-12-13
