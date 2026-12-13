@@ -6,7 +6,6 @@
   var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
   var LIB = {
     md: 'markdown-it/13.0.2/markdown-it.min.js',
-    hl: 'highlight.js/11.9.0/highlight.min.js',
     pure: 'dompurify/3.1.6/purify.min.js',
     mermaid: 'mermaid/10.9.1/mermaid.min.js',
     echarts: 'echarts/5.5.0/echarts.min.js'
@@ -182,11 +181,8 @@
       html: true, linkify: true, typographer: false,
       highlight: function (str, lang) {
         if (lang === 'mermaid') return '<pre class="mermaid-src">' + esc(str) + '</pre>';
-        var code = esc(str);
-        try {
-          if (lang && window.hljs && window.hljs.getLanguage(lang)) code = window.hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
-        } catch (e) { /* plain */ }
-        return '<pre class="md-pre"><code class="hljs">' + code + '</code></pre>';
+        /* plain, escaped code: no second highlighter beside the site's syntect (I2747, ADR 0166) */
+        return '<pre class="md-pre"><code' + (lang ? ' data-lang="' + esc(lang).replace(/"/g, '&quot;') + '"' : '') + '>' + esc(str) + '</code></pre>';
       }
     });
     return mdi;
@@ -417,7 +413,7 @@
     if (trail[trail.length - 1] !== path) trail.push(path);
     window.mjDocHash = docHref(path, frag).slice(1); window.mjDocUntil = Date.now() + 2500;
     try { history.replaceState(null, '', docHref(path, frag)); } catch (e) { /* sandboxed frame */ }
-    Promise.all([corpus(), load('md'), load('pure'), load('hl').catch(function () {})]).then(function () {
+    Promise.all([corpus(), load('md'), load('pure')]).then(function () {
       if (mine !== seq) return;
       if (state.cur !== d || !body.querySelector('.md-done')) {
         state.cur = d;

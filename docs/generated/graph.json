@@ -120206,6 +120206,13 @@
         "source": "test/cases/273_navigation_is_declared_once.sh"
       },
       {
+        "id": "majordomus://test/test/cases/2747_no_surface_loads_a_second_highlighter.sh",
+        "kind": "test",
+        "label": "test/cases/2747_no_surface_loads_a_second_highlighter.sh",
+        "route": "/cockpit/objects/test/test-cases-2747-no-surface-loads-a-second-highlighter-sh",
+        "source": "test/cases/2747_no_surface_loads_a_second_highlighter.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/274_commit_policy.sh",
         "kind": "test",
         "label": "test/cases/274_commit_policy.sh",
@@ -174873,6 +174880,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/2747_no_surface_loads_a_second_highlighter.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/274_commit_policy.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
