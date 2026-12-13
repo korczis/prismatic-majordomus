@@ -126,6 +126,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4007; they may not run concurrently |
+| WARN | `scope_conflict` | `I3318` | shares test/cases with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4256; they may not run concurrently |
@@ -295,6 +296,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -476,6 +478,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4007; they may not run concurrently |
+| WARN | `scope_conflict` | `I3607` | shares test/cases with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4256; they may not run concurrently |

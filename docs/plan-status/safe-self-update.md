@@ -71,6 +71,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares test/cases/1032_a_release_tag_is_pushed_only_from_a_judged_commit.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .githooks/pre-push with I3774; they may not run concurrently |
+| WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .githooks/pre-push with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares scripts/ci/release-verdict with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I2294` | shares .ai/repo/automation/inventory.jsonl with I4488; they may not run concurrently |
@@ -201,6 +202,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2826` | shares apps/majordomus-cli/src/capability/builtin/release.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares apps/majordomus-cli/src/capability/builtin/release.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4007; they may not run concurrently |
+| WARN | `scope_conflict` | `I2826` | shares test/cases with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I4256; they may not run concurrently |

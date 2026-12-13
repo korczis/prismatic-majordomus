@@ -11,7 +11,8 @@
 #
 #   1  every job that is not a matrix and needs a shard matrix (a matrix job on the shard
 #      expression of case 5057) runs on exactly the aggregate expression: a fork's pull
-#      request on ubuntu-latest, otherwise vars.MJ_AGGREGATE_RUNNER, otherwise ubuntu-latest.
+#      request on ubuntu-latest, otherwise vars.MJ_AGGREGATE_RUNNER, otherwise the runner the
+#      plan chose (I4242), ubuntu-latest when the plan chose none.
 #      Derived from the workflow, not from a list, so a new fan-in cannot be added without it
 #   2  those are the only jobs that read vars.MJ_AGGREGATE_RUNNER: a job that builds or drives
 #      a browser (site, ui-checks, the shards) never follows it to a runner sized for joins
@@ -25,7 +26,7 @@
 FANINS="ci evidence interactions site-probe suite ui"
 GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
 SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
-AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
+AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
 
 # name, matrix (1 or 0), runs-on and needs (space-separated) of every job, one line each
 jobs_of() {
