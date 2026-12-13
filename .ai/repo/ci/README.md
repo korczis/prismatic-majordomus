@@ -30,7 +30,11 @@ is built, what its smoke proves, the immutable name it is published under, and w
 write which cache. `provider.yaml` models the provider deployment (ADR 0219): the tree
 `majordomus deploy slug` assembles at master's commit after `validate` succeeds, the
 fast-forward push to the provider with a workflow secret, and the liveness answer that proves
-the commit arrived.
+the commit arrived. `public-ingress.json` is the acceptance matrix a public ingress must hold
+before it is enabled (ADR 0256 decisions 11 and 12). It has the twelve requirements of the
+owner's review of 2026-12-13, each with its lifecycle stage and evidence, and the hub's
+declared replicas and public entries. Case 5336 refuses any tree that opens an entry while a
+requirement is short of verified.
 
 `baseline.json` records what CI cost before the model existed. It is evidence for the
 claim that the overhaul was worth running, not an input to any decision; nothing reads it

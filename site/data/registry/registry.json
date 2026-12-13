@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "7c2ebc75e1f35245874b1698e08e8fe0cfba5117e279f0b8a174a94a28d81a88",
+    "fingerprint": "e506cc01449329d30df9a795a67ce33b9797e3b8e44e1c644bd599d9f69cdfa2",
     "summary": {
-      "total": 4375,
+      "total": 4378,
       "builtin": 240,
-      "declarative": 4135,
+      "declarative": 4138,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4135
+        "resource": 4138
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4145
+        "implemented": 4148
       },
       "mcp_tools": 220,
-      "mcp_resources": 4193,
+      "mcp_resources": 4196,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -102049,7 +102049,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 257,
         "capability_ids": []
       },
       {
@@ -102516,7 +102516,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 196,
+        "capabilities": 197,
         "capability_ids": []
       },
       {
@@ -102678,7 +102678,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 736,
+        "capabilities": 737,
         "capability_ids": []
       },
       {
@@ -102772,7 +102772,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9897a26f7cefc9c56ff3bcda2f126552b38f60b9c2083e4910d5e75f14d78f4f",
+    "fingerprint": "66af0b8eb0eb4df74d220c985fa24fdb3959b71d4c221d83ba55ebe23668595a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102813,7 +102813,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1476,
-      "knowledge": 256,
+      "knowledge": 257,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -102821,12 +102821,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 196,
+      "rule": 197,
       "scope": 1,
       "session": 96,
       "skill": 11,
       "taxonomy": 10,
-      "test": 736,
+      "test": 737,
       "use-case": 50,
       "workspace": 1
     },
@@ -105700,7 +105700,7 @@
         "path": ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 12114,
+        "bytes": 23370,
         "tags": [
           "security",
           "http",
@@ -108966,7 +108966,7 @@
         "description": "The gates this repository runs, which changed paths select them, and what publication may spend.",
         "path": ".ai/repo/ci/README.md",
         "source_class": "context",
-        "bytes": 2716
+        "bytes": 3096
       },
       {
         "uri": "majordomus://context/ai.repo.deployments",
@@ -110116,7 +110116,7 @@
         "title": "Security",
         "path": "SECURITY.md",
         "source_class": "readme",
-        "bytes": 13396
+        "bytes": 14205
       },
       {
         "uri": "majordomus://document/docs/ACCESS.md",
@@ -130924,7 +130924,7 @@
         "path": ".ai/repo/project/issues/I5155.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4638
+        "bytes": 4879
       },
       {
         "uri": "majordomus://issue/I5156",
@@ -130935,7 +130935,7 @@
         "path": ".ai/repo/project/issues/I5156.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4486
+        "bytes": 7029
       },
       {
         "uri": "majordomus://issue/I5159",
@@ -134749,6 +134749,24 @@
         "tags": [
           "idd-plan",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/the-owners-review-of-adr-0256",
+        "kind": "knowledge",
+        "identity": "the-owners-review-of-adr-0256",
+        "title": "Owner order 2026-12-13 (~04:40Z): the owner's review (oponentura) of secure public ingress to Majordomus returns the design for rework and is applied as enforced doctrine on ADR 0256",
+        "description": "Before anyone scales the hosted hub above zero, enables a public entry (an edge, a Funnel, a direct path), or claims that a public ingress is safe",
+        "path": ".ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 11323,
+        "tags": [
+          "decision",
+          "owner-answer",
+          "security",
+          "http",
+          "mesh"
         ]
       },
       {
@@ -139812,6 +139830,25 @@
           "documentation",
           "provider",
           "derivation"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "kind": "rule",
+        "identity": "project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "title": "The hosted hub stays at zero replicas and no public entry is declared until the public-ingress acceptance matrix holds with lifecycle evidence",
+        "description": "The owner's review of 2026-12-13 returned the secure-public-ingress design for rework; ADR 0256 decisions 7 to 12 make each of its P0 findings a decision or a stated limit, and this rule keeps every public ingress dark until the twelve requirements of section 11, recorded in .ai/repo/ci/public-ingress.json, are each Verified for one combination of commit, artifact digest, effective configuration and policy revision.",
+        "path": ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 4853,
+        "tags": [
+          "security",
+          "http",
+          "mcp",
+          "mesh",
+          "deployment",
+          "doctrine"
         ]
       },
       {
@@ -146254,6 +146291,14 @@
         "bytes": 5726
       },
       {
+        "uri": "majordomus://test/test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+        "kind": "test",
+        "identity": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+        "path": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+        "source_class": "case",
+        "bytes": 9702
+      },
+      {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
@@ -148557,7 +148602,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 257
     },
     {
       "name": "mesh-declaration",
@@ -148644,7 +148689,7 @@
         "id",
         "version"
       ],
-      "objects": 196
+      "objects": 197
     },
     {
       "name": "scope",
@@ -148709,7 +148754,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 736
+      "objects": 737
     },
     {
       "name": "use-case",

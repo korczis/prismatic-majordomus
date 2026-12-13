@@ -2463,6 +2463,14 @@
         "external": true
       },
       {
+        "id": "file:.ai/repo/ci/public-ingress.json",
+        "kind": "file",
+        "label": "public-ingress.json",
+        "summary": "named by the layer; not an object of this index",
+        "source": ".ai/repo/ci/public-ingress.json",
+        "external": true
+      },
+      {
         "id": "file:.ai/repo/commit-policy-baseline.txt",
         "kind": "file",
         "label": "commit-policy-baseline.txt",
@@ -10259,7 +10267,13 @@
             "file:apps/majordomus-cli/src/http/access/walk.rs",
             "file:docs/ACCESS.md",
             "test:apps/majordomus-cli/tests/remote_callers.rs",
-            "test:test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh"
+            "test:test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+            "file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
+            "file:.ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+            "file:.ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md",
+            "file:.ai/repo/ci/public-ingress.json",
+            "rule:project.public-ingress-waits-for-the-acceptance-matrix",
+            "test:test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh"
           ],
           "supersedes": [
             "adr-0126"
@@ -92944,11 +92958,6 @@
             "a_request_a_proxy_forwarded_is_another_hosts"
           ],
           "milestone": "an-authorised-node-connects-from-anywhere",
-          "non_scope": [
-            "Closing each deny-list bypass on its own (I5156): the gate makes them reachable only to a token holder",
-            "A browser login for the UI on another host",
-            "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform"
-          ],
           "priority": "p0",
           "profile": "implementation",
           "scope": [
@@ -92969,7 +92978,7 @@
             "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
           ],
           "slug": "a-remote-caller-without-a-token-reaches-nothing",
-          "updated_at": "2026-12-12",
+          "updated_at": "2026-12-13",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
             "bash test/run.sh 5202_a_remote_caller_without_the_token_reaches_nothing",
@@ -92993,7 +93002,9 @@
           ],
           "milestone": "an-authorised-node-connects-from-anywhere",
           "non_scope": [
-            "The I5155 gate itself"
+            "The I5155 gate itself",
+            "The code of the edge design's P0 items, carried by the issues each matrix row names in carried_by",
+            "Scaling or deploying the hosted hub: it stays at zero replicas until every matrix row is verified (ADR 0256 decision 12)"
           ],
           "priority": "p1",
           "profile": "implementation",
@@ -93007,15 +93018,20 @@
             "apps/majordomus-cli/src/ui/observatory.rs",
             "apps/majordomus-cli/src/ui/dashboard.rs",
             "apps/majordomus-cli/src/http/server.rs",
-            "apps/majordomus-cli/tests/remote_callers.rs"
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            ".ai/repo/ci/public-ingress.json",
+            ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
+            ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md",
+            "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
           ],
           "slug": "the-remote-deny-list-has-no-bypass",
-          "updated_at": "2026-12-12",
+          "updated_at": "2026-12-13",
           "validation": [
-            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
+            "bash test/run.sh 5336_public_ingress_waits_for_the_acceptance_matrix"
           ]
         }
       },
@@ -98034,6 +98050,27 @@
           "tags": [
             "idd-plan",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/the-owners-review-of-adr-0256",
+        "kind": "knowledge",
+        "label": "the-owners-review-of-adr-0256",
+        "summary": "Owner order 2026-12-13 (~04:40Z): the owner's review (oponentura) of secure public ingress to Majordomus returns the design for rework and is applied as enforced doctrine on ADR 0256",
+        "route": "/cockpit/objects/knowledge/the-owners-review-of-adr-0256",
+        "source": ".ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md",
+        "status": "verified",
+        "facts": {
+          "class": "constraint",
+          "date": "2026-12-13",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "owner-answer",
+            "security",
+            "http",
+            "mesh"
           ]
         }
       },
@@ -111249,6 +111286,29 @@
         }
       },
       {
+        "id": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "kind": "rule",
+        "label": "project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "summary": "The hosted hub stays at zero replicas and no public entry is declared until the public-ingress acceptance matrix holds with lifecycle evidence",
+        "route": "/cockpit/objects/rule/project-public-ingress-waits-for-the-acceptance-matrix-1",
+        "source": ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.remote-callers-are-denied-by-default@1"
+          ],
+          "tags": [
+            "security",
+            "http",
+            "mcp",
+            "mesh",
+            "deployment",
+            "doctrine"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.published-evidence-is-what-ci-recorded@1",
         "kind": "rule",
         "label": "project.published-evidence-is-what-ci-recorded@1",
@@ -122753,6 +122813,13 @@
         "label": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "route": "/cockpit/objects/test/test-cases-532-the-mcp-reference-links-its-capabilities-sh",
         "source": "test/cases/532_the_mcp_reference_links_its_capabilities.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+        "kind": "test",
+        "label": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+        "route": "/cockpit/objects/test/test-cases-5336-public-ingress-waits-for-the-acceptance-matrix-sh",
+        "source": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh"
       },
       {
         "id": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -138902,6 +138969,11 @@
       },
       {
         "source": "majordomus://adr/adr-0256",
+        "target": "file:.ai/repo/ci/public-ingress.json",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
         "target": "file:apps/majordomus-cli/src/capability/executor.rs",
         "kind": "put_in_force"
       },
@@ -138952,12 +139024,22 @@
       },
       {
         "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0202",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
         "target": "majordomus://adr/adr-0204",
         "kind": "put_in_force"
       },
       {
         "source": "majordomus://adr/adr-0256",
         "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://adr/adr-0251",
         "kind": "put_in_force"
       },
       {
@@ -138972,6 +139054,11 @@
       },
       {
         "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://knowledge/the-owners-review-of-adr-0256",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
         "target": "majordomus://policy/.ai/repo/policy.yaml",
         "kind": "put_in_force"
       },
@@ -138982,12 +139069,22 @@
       },
       {
         "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
         "target": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
         "kind": "put_in_force"
       },
       {
         "source": "majordomus://adr/adr-0256",
         "target": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0256",
+        "target": "majordomus://test/test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
         "kind": "put_in_force"
       },
       {
@@ -169506,6 +169603,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/the-owners-review-of-adr-0256",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/the-owners-shorthand-names-contracts",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -172568,6 +172670,16 @@
       {
         "source": "majordomus://rule/project.providers-are-data@1",
         "target": "majordomus://rule/project.no-counts-in-prose@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+        "target": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
         "kind": "depends_on"
       },
       {
@@ -176642,6 +176754,11 @@
       },
       {
         "source": "majordomus://test/test/cases/532_the_mcp_reference_links_its_capabilities.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181702,8 +181819,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4863,
-      "edges": 11013,
+      "nodes": 4867,
+      "edges": 11023,
       "acyclic": false,
       "truncated": false
     }

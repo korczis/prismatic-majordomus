@@ -1,0 +1,115 @@
+{
+  "schema": "public-ingress/v1",
+  "about": "The acceptance matrix a public ingress to Majordomus must hold before it is enabled: section 11 of the owner's review of 2026-12-13 (.ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md), decided in ADR 0256 decisions 7 to 12 and enforced by rule project.public-ingress-waits-for-the-acceptance-matrix through test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh. While any row is short of Verified, exposure stays dark or candidate, hosted_hub_replicas stays 0 and public_entries stays empty.",
+  "milestone": "An authorized human or agent from the internet safely calls a named capability on a named runtime; an unauthorized request does nothing; an outage does not double a mutation; the deployed artifact and its rules have reproducible proof.",
+  "v1": "One origin, the owner as the only principal, explicit exposure, real MCP and Cockpit traffic, a restartable identity and a verified deployment. DNS, subnet routing, exit nodes, NAT services, fleet balancing and the browser direct path are later contracts, each with its own semantics and evidence.",
+  "stages": {
+    "dark": "The artifact and its local proof exist; nothing public answers.",
+    "candidate": "The same artifact runs on a non-public run (a staging app or a tailnet-only process) with verification traffic only; the public hub stays at zero replicas.",
+    "verified": "Positive and negative evidence exists for the exact combination of commit, artifact digest, effective configuration and policy revision that would be published.",
+    "published": "The verified combination serves the allowed scope publicly.",
+    "withdrawn": "Pulled because an assumption broke; the hub is back at zero replicas and no public entry is declared."
+  },
+  "evidence_fields": ["commit", "artifact_digest", "effective_config", "policy_revision", "origin_identity", "environment", "time", "reproduction", "result"],
+  "exposure": "dark",
+  "hosted_hub_replicas": 0,
+  "public_entries": [],
+  "rows": [
+    {
+      "id": "anonymous-sensitive-op-refused",
+      "requirement": "An anonymous request to a sensitive operation is refused, and the origin's own log shows no matching application request: a 401 at the edge is not proof that nothing was forwarded.",
+      "review": ["P0-4", "P1-7"],
+      "carried_by": ["I5155", "I5160", "I5181"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "token-without-rights-refused-on-every-projection",
+      "requirement": "A valid token without the right is refused over REST, MCP and the executions.start wrapper alike, and cannot read another project.",
+      "review": ["P0-1"],
+      "carried_by": ["I5177"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "new-capability-not-published-without-exposure-policy",
+      "requirement": "A new internal capability or surface.json without an exposure decision is not published: discovery never widens the public surface.",
+      "review": ["P0-3"],
+      "carried_by": ["I5178"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "alternative-entry-guarded-or-off",
+      "requirement": "Every other entry (a Funnel, a direct path, the tailnet) enforces the same origin-side authorization, or is off.",
+      "review": ["P0-4"],
+      "carried_by": ["I5175"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "edge-probes-refused-by-effective-policy",
+      "requirement": "The edge probing other internal services is refused by the effective tailnet policy, shown by real negative probes from the edge.",
+      "review": ["P0-4"],
+      "carried_by": ["I5175"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "restart-without-local-state-joins-or-fails-closed",
+      "requirement": "A restart without local state either joins in a controlled way with a new per-instance identity or fails closed.",
+      "review": ["P1-5"],
+      "carried_by": ["I5179"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "node-revocation-ends-access",
+      "requirement": "Revoking a node provably ends its access; revoking a join key alone is not removal.",
+      "review": ["P1-5"],
+      "carried_by": ["I5179"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "lost-response-no-second-execution",
+      "requirement": "A mutation that ran and whose response was lost is not executed a second time; the client gets unknown_outcome or a truthful 503.",
+      "review": ["P0-2"],
+      "carried_by": ["I5174"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "wrong-runtime-is-no-stand-in",
+      "requirement": "A backend of another repository or runtime is never used as a stand-in for the named one.",
+      "review": ["P0-2"],
+      "carried_by": ["I5174"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "cockpit-events-over-the-public-domain",
+      "requirement": "The Cockpit and its /events WebSocket work over the public domain with the Origin check preserved.",
+      "review": ["P1-6"],
+      "carried_by": ["I5180"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "slow-client-and-forced-relay-behave-as-defined",
+      "requirement": "A slow client over a forced relay gets the defined behaviour under limited resources, measured on the real slug.",
+      "review": ["P1-6", "section 9"],
+      "carried_by": ["I5180", "I5182"],
+      "stage": "dark",
+      "evidence": {}
+    },
+    {
+      "id": "artifact-or-policy-change-reopens-evidence",
+      "requirement": "A change of the artifact or the policy re-opens the evidence: every row is judged again against the new combination.",
+      "review": ["P1-7"],
+      "carried_by": ["I5181"],
+      "stage": "dark",
+      "evidence": {}
+    }
+  ]
+}

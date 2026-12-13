@@ -94464,7 +94464,8 @@
       "non_scope": [
         "Closing each deny-list bypass on its own (I5156): the gate makes them reachable only to a token holder",
         "A browser login for the UI on another host",
-        "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform"
+        "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform",
+        "Proof of the deployed state: closing this issue proves no running artifact, configuration or tailnet policy; the hub leaves zero replicas only when the acceptance matrix of ADR 0256 decision 12 holds (the owner's review of 2026-12-13)"
       ],
       "objective": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is not loopback and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
       "why": "On 2026-12-12 Gigalixir scaled the hosted hub prismatic-majordomus to zero: unauthenticated internet callers, some hostile and some search-engine crawlers, were reading /mcp, /api/v1/*, /ui and /cockpit (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md). SECURITY.md said the surface had no authentication. The rule that gated remote callers was a deny-list (admits_remote per capability, LOCAL_ONLY_PAGES per page), and an audit the same day found it bypassed by blackboard.snapshot, MCP resources/read, objects.get, the observatory and dashboard pages, and the integration queries that run git and gh (I5156). Every owner machine binds its mesh-facing interface the same way (ADR 0234), so a laptop on a public network served the same surface.",
@@ -94519,10 +94520,16 @@
         "apps/majordomus-cli/src/ui/observatory.rs",
         "apps/majordomus-cli/src/ui/dashboard.rs",
         "apps/majordomus-cli/src/http/server.rs",
-        "apps/majordomus-cli/tests/remote_callers.rs"
+        "apps/majordomus-cli/tests/remote_callers.rs",
+        ".ai/repo/ci/public-ingress.json",
+        ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
+        ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md",
+        "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh"
       ],
       "non_scope": [
-        "The I5155 gate itself"
+        "The I5155 gate itself",
+        "The code of the edge design's P0 items, carried by the issues each matrix row names in carried_by",
+        "Scaling or deploying the hosted hub: it stays at zero replicas until every matrix row is verified (ADR 0256 decision 12)"
       ],
       "objective": "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process.",
       "why": "The audit behind I5155 (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md) found the remote rule decided by a capability's kind rather than by what its handler reads or runs. The I5155 gate leaves those paths open only to a holder of the token, which is the owner; this issue makes the second layer true on its own.",
@@ -94533,10 +94540,25 @@
         "/ui/observatory and the dashboard show a remote token holder no mesh state",
         "No query a remote caller may run starts git fetch, git ls-remote or gh",
         "A remote address over its request rate is answered 429",
-        "Delivered by I5159 (ADR 0256): the caller's remoteness travels with every in-process call (Context::for_remote), so blackboard.snapshot, observatory.capture and observatory.events are local-only, MCP resources/read and /api/v1/object of a local-only resource answer forbidden, /ui and /cockpit read as the caller, and readiness carries no mesh verdict to a remote caller; what remains here is the git and gh queries, the per-address rate limit, mesh.register's answer and churn, mesh.link.hello's order of checks, the router's generation resolution before the gate, and the inheritance of MAJORDOMUS_HTTP_TOKEN by child processes"
+        "Delivered by I5159 (ADR 0256): the caller's remoteness travels with every in-process call (Context::for_remote), so blackboard.snapshot, observatory.capture and observatory.events are local-only, MCP resources/read and /api/v1/object of a local-only resource answer forbidden, /ui and /cockpit read as the caller, and readiness carries no mesh verdict to a remote caller; what remains here is the git and gh queries, the per-address rate limit, mesh.register's answer and churn, mesh.link.hello's order of checks, the router's generation resolution before the gate, and the inheritance of MAJORDOMUS_HTTP_TOKEN by child processes",
+        "The owner's v1 milestone (review of 2026-12-13, ADR 0256 decision 12): an authorized human or agent from the internet safely calls a named capability on a named runtime; an unauthorized request does nothing; an outage does not double a mutation; the deployed artifact and its rules have reproducible proof",
+        "Every row of the section 11 acceptance matrix in .ai/repo/ci/public-ingress.json is verified for one combination of commit, artifact digest, effective configuration and policy revision, each with origin identity, environment, time, reproduction and a passing result, before the hub leaves zero replicas or any public entry is declared (rule project.public-ingress-waits-for-the-acceptance-matrix, case 5336)",
+        "Matrix: an anonymous request to a sensitive operation is refused, and the origin's log shows no matching application request",
+        "Matrix: a valid token without the right is refused over REST, MCP and the executions.start wrapper alike, and reads no other project",
+        "Matrix: a new internal capability or surface.json without an exposure decision is not published",
+        "Matrix: every alternative entry (Funnel, direct path, tailnet) has the same origin-side protection, or is off",
+        "Matrix: the edge probing other internal services is refused by the effective tailnet policy, shown by negative probes from the edge",
+        "Matrix: a restart without local state joins in a controlled way or fails closed",
+        "Matrix: revoking a node provably ends its access",
+        "Matrix: a mutation that ran and whose response was lost is not executed a second time",
+        "Matrix: a backend of the wrong repository or runtime is never used as a stand-in",
+        "Matrix: the Cockpit and /events over the public domain give a working stream with the Origin check preserved",
+        "Matrix: a slow client over a forced relay gets the defined behaviour under limited resources",
+        "Matrix: an artifact or policy change re-opens the evidence of every row"
       ],
       "validation": [
-        "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+        "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
+        "bash test/run.sh 5336_public_ingress_waits_for_the_acceptance_matrix"
       ],
       "evidence_required": [
         "a_token_holder_reads_no_mesh_state_through_any_surface"
@@ -101526,6 +101548,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I0925",
+      "message": "shares .ai/repo/rules/project with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I0926",
       "message": "shares site with I1007; they may not run concurrently"
     },
@@ -104178,6 +104206,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I1980",
+      "message": "shares test/cases with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I1988",
       "message": "shares docs with I2654; they may not run concurrently"
     },
@@ -105780,6 +105814,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I1990",
+      "message": "shares test/cases with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I1997",
       "message": "shares apps/majordomus-cli/src/capability/builtin/peers.rs with I1999; they may not run concurrently"
     },
@@ -107132,6 +107172,12 @@
       "code": "scope_conflict",
       "subject": "I1997",
       "message": "shares docs/MCP.md with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I1997",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -110238,6 +110284,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I2059",
+      "message": "shares test/cases with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I2115",
       "message": "shares test/cases/95_executable_reference.sh with I2148; they may not run concurrently"
     },
@@ -111488,6 +111540,12 @@
       "code": "scope_conflict",
       "subject": "I2115",
       "message": "shares test/cases with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2115",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -112814,6 +112872,12 @@
       "code": "scope_conflict",
       "subject": "I2148",
       "message": "shares test/cases with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2148",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -114146,6 +114210,12 @@
       "code": "scope_conflict",
       "subject": "I2350",
       "message": "shares test/cases with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2350",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -118368,6 +118438,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I2714",
+      "message": "shares test/cases with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I2722",
       "message": "shares apps/majordomus-cli/src/mesh with I2724; they may not run concurrently"
     },
@@ -120320,6 +120396,12 @@
       "code": "scope_conflict",
       "subject": "I2826",
       "message": "shares test/cases with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2826",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -159018,6 +159100,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3318",
+      "message": "shares test/cases with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3319",
       "message": "shares site/content/adrs/adr-0017.md with I3841; they may not run concurrently"
     },
@@ -162716,6 +162804,12 @@
       "code": "scope_conflict",
       "subject": "I3448",
       "message": "shares test/cases with I5155; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3448",
+      "message": "shares test/cases with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -169908,6 +170002,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4307",
+      "message": "shares .ai/repo/adrs with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4309",
       "message": "shares apps/majordomus-cli/src/intent_review.rs with I4321; they may not run concurrently"
     },
@@ -175620,6 +175720,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4488",
+      "message": "shares .ai/repo/ci with I5156; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4493",
       "message": "shares apps/majordomus-cli/src/capability/readings.rs with I4496; they may not run concurrently"
     },
@@ -175688,6 +175794,12 @@
       "code": "scope_conflict",
       "subject": "I4500",
       "message": "shares .ai/repo/adrs with I5059; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4500",
+      "message": "shares .ai/repo/adrs with I5156; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -180290,7 +180402,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13178,
+      "count": 13193,
       "examples": [
         {
           "level": "WARN",

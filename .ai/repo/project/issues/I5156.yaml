@@ -19,8 +19,14 @@ scope:
   - "apps/majordomus-cli/src/ui/dashboard.rs"
   - "apps/majordomus-cli/src/http/server.rs"
   - "apps/majordomus-cli/tests/remote_callers.rs"
+  - ".ai/repo/ci/public-ingress.json"
+  - ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md"
+  - ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md"
+  - "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh"
 non_scope:
   - "The I5155 gate itself"
+  - "The code of the edge design's P0 items, carried by the issues each matrix row names in carried_by"
+  - "Scaling or deploying the hosted hub: it stays at zero replicas until every matrix row is verified (ADR 0256 decision 12)"
 serves:
   - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
 acceptance_criteria:
@@ -29,9 +35,24 @@ acceptance_criteria:
   - "No query a remote caller may run starts git fetch, git ls-remote or gh"
   - "A remote address over its request rate is answered 429"
   - "Delivered by I5159 (ADR 0256): the caller's remoteness travels with every in-process call (Context::for_remote), so blackboard.snapshot, observatory.capture and observatory.events are local-only, MCP resources/read and /api/v1/object of a local-only resource answer forbidden, /ui and /cockpit read as the caller, and readiness carries no mesh verdict to a remote caller; what remains here is the git and gh queries, the per-address rate limit, mesh.register's answer and churn, mesh.link.hello's order of checks, the router's generation resolution before the gate, and the inheritance of MAJORDOMUS_HTTP_TOKEN by child processes"
+  - "The owner's v1 milestone (review of 2026-12-13, ADR 0256 decision 12): an authorized human or agent from the internet safely calls a named capability on a named runtime; an unauthorized request does nothing; an outage does not double a mutation; the deployed artifact and its rules have reproducible proof"
+  - "Every row of the section 11 acceptance matrix in .ai/repo/ci/public-ingress.json is verified for one combination of commit, artifact digest, effective configuration and policy revision, each with origin identity, environment, time, reproduction and a passing result, before the hub leaves zero replicas or any public entry is declared (rule project.public-ingress-waits-for-the-acceptance-matrix, case 5336)"
+  - "Matrix: an anonymous request to a sensitive operation is refused, and the origin's log shows no matching application request"
+  - "Matrix: a valid token without the right is refused over REST, MCP and the executions.start wrapper alike, and reads no other project"
+  - "Matrix: a new internal capability or surface.json without an exposure decision is not published"
+  - "Matrix: every alternative entry (Funnel, direct path, tailnet) has the same origin-side protection, or is off"
+  - "Matrix: the edge probing other internal services is refused by the effective tailnet policy, shown by negative probes from the edge"
+  - "Matrix: a restart without local state joins in a controlled way or fails closed"
+  - "Matrix: revoking a node provably ends its access"
+  - "Matrix: a mutation that ran and whose response was lost is not executed a second time"
+  - "Matrix: a backend of the wrong repository or runtime is never used as a stand-in"
+  - "Matrix: the Cockpit and /events over the public domain give a working stream with the Origin check preserved"
+  - "Matrix: a slow client over a forced relay gets the defined behaviour under limited resources"
+  - "Matrix: an artifact or policy change re-opens the evidence of every row"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+  - "bash test/run.sh 5336_public_ingress_waits_for_the_acceptance_matrix"
 evidence_required:
   - "a_token_holder_reads_no_mesh_state_through_any_surface"
 created_at: 2026-12-12
-updated_at: 2026-12-12
+updated_at: 2026-12-13

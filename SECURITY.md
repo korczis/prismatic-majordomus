@@ -160,6 +160,15 @@ on another host. One gate in the router judges them before any surface answers.
   it is behind an ingress: every request is another host's whatever its peer address, and no
   token is honoured. No forwarded header is believed anywhere. It is scaled above zero only
   after a probe from another host shows it answers a stranger only the allowlist (I5160).
+- **No public ingress before the acceptance matrix holds.** The owner's review of 2026-12-13
+  set twelve requirements before any public entry, recorded in `.ai/repo/ci/public-ingress.json`.
+  Among them: an unauthorized request does nothing at the origin, one capability gets one
+  decision over REST, MCP and `executions.start`, exposure is explicit, any other entry is
+  guarded the same way or off, and a lost response never runs a mutation twice. Until every
+  requirement is verified with evidence for the deployed commit, artifact digest,
+  configuration and policy revision, the hosted hub stays at zero replicas and no public
+  entry is declared. v1 has one origin and one principal, the owner (ADR 0256 decisions 7
+  to 12; rule `project.public-ingress-waits-for-the-acceptance-matrix`, case 5336).
 - **No credential in a log.** An MCP session id is logged only as a digest.
 - **What comes next.** Remote MCP becomes an OAuth 2.1 resource server per the MCP
   authorization specification (RFC 9728, RFC 8414 or OIDC discovery, RFC 8707 audience; I3285);

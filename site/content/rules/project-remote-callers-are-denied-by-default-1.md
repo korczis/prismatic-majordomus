@@ -1,7 +1,7 @@
 +++
 title = "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's check"
 description = "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's check"
-weight = 156
+weight = 157
 [extra]
 kind = "rule"
 slug = "project-remote-callers-are-denied-by-default-1"

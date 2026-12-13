@@ -32,6 +32,12 @@ related:
   - file:docs/ACCESS.md
   - test:apps/majordomus-cli/tests/remote_callers.rs
   - test:test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh
+  - file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md
+  - file:.ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md
+  - file:.ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md
+  - file:.ai/repo/ci/public-ingress.json
+  - rule:project.public-ingress-waits-for-the-acceptance-matrix
+  - test:test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh
 ---
 
 # 256. A caller on another host is denied by default at the boundary, the capability check is defense in depth, and credentials follow the MCP authorization spec and OIDC
@@ -149,6 +155,141 @@ each degradation is recorded, and none was a reason to stop.
 6. **Secrets stay out of logs and children.** An MCP session id is logged only as a digest
    (`session_label`); the node seed leaves the process environment once read (I4935).
 
+## The owner's review of 2026-12-13: what a public ingress needs
+
+The owner reviewed the secure-public-ingress design on 2026-12-13, against master 3332d7b.
+That design puts a public edge on the PaaS in front of a home origin over the tailnet. It is
+drafted as MJ-TR-0257 and a proposed ADR 0257 on its own branch, and neither is on master.
+The review is recorded verbatim in
+`.ai/repo/knowledge/curated/the-owners-review-of-adr-0256.md`. Its verdict: accept the
+network foundation, and return the public-entry design for rework, because several
+properties were asserted as if proven. The gap it names is one binding: the caller's
+identity, its permission for one capability, the right runtime, and proof of the
+configuration actually deployed. Decisions 7 to 12 turn each P0 finding into a decision or
+a stated limit. They bind every public entry to this server, whichever design provides it.
+
+7. **One authorization decision per capability; v1 is owner-only (P0-1).** The origin
+   decides, never the edge. An edge's bearer token has no meaning at the origin by itself.
+   Decision 4 only makes every request behind an ingress remote, and it grants nothing. A
+   request from any entry reaches the shared executor with a verified context: the person or
+   agent, the entry service that delivered it, the resource and project, the capability and
+   its effect, the data scope, and its validity and revocation. The executor makes one
+   decision per capability. REST, MCP `tools/call` and `resources/read`, and
+   `executions.start` all ask that same check (`Context::admits`, decision 2), so the same
+   capability gets the same answer on every projection. **Stated limit:** v1 has one
+   principal, the owner. It is not a general mesh permission model and is never described
+   as one. Until the verified context exists, a process behind an ingress admits no token
+   (decision 4). For remote MCP the origin is the OAuth resource server (decision 5): it
+   checks audience and scope and never accepts a token passed through from the edge. The
+   acceptance test: a limited client makes an allowed read, cannot start a mutation through
+   any projection of the same capability, and cannot read another project.
+8. **v1 has a single origin (P0-2).** No weighted `/api/*` routing to the fleet. Backends
+   are not interchangeable: repository, checkout, runtime, session and execution matter.
+   Idempotency holds only while one server keeps the execution (`docs/EXECUTIONS.md`), so a
+   retry sent to another origin can run a mutation twice. A backend is chosen by identity
+   (ADR 0202): service and repository identity, capability and protocol fit, the owner of
+   the session or execution, where the state lives, and whether a retry is really safe.
+   `/ready` answering 200 proves none of these. A retry never doubles a mutation. An
+   uncertain mutation answers `unknown_outcome` or a truthful 503, as `docs/MCP.md` already
+   does for an uncertain `tools/call`. It is never resent elsewhere. "One origin unhealthy
+   means no 5xx" is withdrawn as a goal. Balancing comes later, and only for operations
+   proven interchangeable.
+9. **Exposure is explicit; a missing decision means deny (P0-3).** In the web topology
+   (`docs/WEB.md`), `visibility: public` controls presentation only: offered to a person, or
+   served but not advertised. It is not a classification for internet exposure. Discovery
+   finds what exists. An explicit exposure policy decides what the internet may reach and
+   who may reach it. Routes, offered capabilities, network grants and the test matrix are
+   derived from both. Discovery never grants exposure: adding a capability or a
+   `surface.json` without an exposure decision does not enlarge the public surface. Before
+   anything is published, the policy pins the matching of `/mcp*` and `/api/*` and how paths
+   are normalized at the platform router, the edge and the origin. Today the only exposure
+   is decision 1's allowlist, and it was decided for callers on a network this machine
+   joins, not for the internet (decision 10).
+10. **The threat model includes a compromised edge (P0-4).** "A single authentication
+    point" holds only while no Funnel, no direct path and no other public entry exists.
+    So authorization lives at the origin for every entry (decision 7), and any other entry
+    is either guarded by the same origin check or off. The threat model covers a valid but
+    limited token, a stolen client credential, a compromised edge process or edge node
+    identity, and an untrusted tailnet node. Tailscale grants are additive, so the effective
+    policy is read as a whole and proven by real negative probes from the edge. **Stated
+    maximum blast radius of a compromised edge in v1:** it is a remote caller with no
+    credential of its own. It reaches what decision 1 opens to a stranger. It can use a
+    credential it sees in transit until that credential expires or is revoked, which is why
+    the credential is short-lived and bound to this resource's audience (decision 5). It
+    reaches no other tailnet service its grant does not name. It reads none of the mesh's
+    working state (decision 2), and it writes nothing without a signed input. A design whose
+    edge can do more must state its own bound before any row of decision 12 is verified.
+    **Signed mesh routes are a different authentication, not a public exemption.** Through a
+    public ingress they stay unexposed until their signature contract, signer authorization
+    and replay protection are proven. Liveness may be public. Readiness detail, diagnostics
+    and topology may not, and that includes what `mesh.register` tells an untrusted
+    registrant (I5156).
+11. **Evidence has a lifecycle (P1-7).** Exposure moves dark, then candidate, verified,
+    published and withdrawn:
+    - dark: the artifact and its local proof, with nothing public;
+    - candidate: the same artifact on a run that is not public (a staging app or a
+      tailnet-only process), with verification traffic only;
+    - verified: positive and negative evidence for the exact combination that would be
+      published;
+    - published: the allowed scope served;
+    - withdrawn: pulled because an assumption broke.
+    Each claim carries the commit, artifact digest, effective configuration, policy
+    revision, origin identity, environment, time, reproduction command and result. A
+    configuration change at promotion is part of what is verified, and any change to the
+    artifact or the policy reopens every claim. None of these is evidence: a 401 with no
+    correlated origin log showing nothing was forwarded, a stub origin, a closed issue
+    (`gate: I5155` proves no deployed state), or agreement between Claude, Codex and Gemini.
+    The consultation above was design review, not operational evidence. A generated test
+    must not re-encode the policy it is testing.
+12. **No public ingress until the acceptance matrix holds.** The hosted hub stays at zero
+    replicas, and no public entry is declared, until every one of the twelve requirements
+    of the review's section 11 (`.ai/repo/ci/public-ingress.json`) is verified with one
+    combination's evidence. The rule is
+    `project.public-ingress-waits-for-the-acceptance-matrix`, and case 5336 proves it. v1 is
+    named **authenticated HTTP ingress over an overlay**. Its milestone, in the owner's
+    words: an authorized human or agent from the internet safely calls a named capability
+    on a named runtime; an unauthorized request does nothing; an outage does not double a
+    mutation; the deployed artifact and its rules have reproducible proof. DNS, subnet
+    routing, exit nodes, NAT, fleet balancing and the browser direct path are later
+    contracts, each with its own semantics and evidence.
+
+### Stated limits the review corrected
+
+- TLS ends at the platform's router, not in the slug. Three hops are judged separately:
+  client to ingress, ingress to slug, and slug to origin.
+- The slug is the application plus `tailscaled`, and its memory, CPU, connections and
+  buffers are measured over both. The deployment object's 256 MB is a hypothesis.
+  `machines`, `region` and `resources` are read by no generated file, so the object is not
+  evidence of the running replica, and neither is the matrix: I5160 reads what production
+  serves.
+- A direct path depends on NAT, and a relayed path (DERP) is a supported mode, not a
+  failure. The overlay does not remove the platform hop. One measured round trip says
+  nothing about HTTP p95, so a simulated figure states its distributions or is labelled
+  illustrative.
+- The edge carries real clients unchanged. Cockpit `/events` keeps its WebSocket upgrade
+  and Origin check. SSE keeps its flushing, and cancellation, backpressure and draining are
+  kept. A curl bearer is not a browser login, and a token never goes in a shared URL. The
+  edge passes on the MCP revisions the origin supports and smuggles in no protocol upgrade.
+
+### Relation to ADR 0202, 0204 and 0251
+
+- **ADR 0202** (work goes to an identity, never an address). Decision 8 applies it to the
+  ingress: a backend group is bound to a service identity and a runtime. An address and a
+  `/ready` answer are observations, not proof that a backend is eligible.
+- **ADR 0204** (the tailnet first; a public ingress is a deployment target). This record
+  extends it and replaces none of it. Its phase 2 (a Cloudflare Tunnel with Access) and a
+  PaaS edge are both public entries bound by decisions 7 to 12. Its own sentence, "network
+  privacy is not authorisation", is decision 7: an edge identity such as Access adds to the
+  origin's decision and never replaces it. I3196 (an ingress caller is remote, and a
+  verified ingress identity comes before any forwarded header is believed) is the ingress
+  half of what I5155 began. I5155 closed the boundary, and I3196 lets the origin know which
+  entry delivered a request, which decision 7's verified context needs. Both come before
+  any row is verified.
+- **ADR 0251** (proposed: a browser joins the mesh over WebRTC, signalled through a trusted
+  hub). v1 does not use it. The browser direct path is a later contract. When it comes, the
+  node judges the browser as a caller beyond loopback under decision 7. A hub that relays
+  signalling gains no authority, and the path is a public entry under decision 12.
+
 ## Amendments
 
 - **ADR 0126 is superseded.** Its rule that a caller beyond loopback reads is replaced by
@@ -160,8 +301,14 @@ each degradation is recorded, and none was a reason to stop.
 
 ## Consequences
 
-- The hosted hub may be scaled above zero only when this decision is on master, deployed, and
-  a probe from another host (I5160) has shown it answers a stranger only the allowlist.
+- The hosted hub may be scaled above zero only when this decision is on master and
+  deployed, a probe from another host (I5160) has shown that it answers a stranger only the
+  allowlist, and every row of the acceptance matrix is verified for the deployed combination
+  (decision 12). A closed I5155, I5156 or I5160 is not that evidence.
+- The owner's review is applied as doctrine, not as advice.
+  `.ai/repo/ci/public-ingress.json` names, for each of its twelve rows, the review findings
+  it answers and the issues that carry the code. I5156 carries the matrix and the v1
+  milestone as its acceptance criteria.
 - A test walks the whole inventory a remote caller could name (every capability route, every
   surface of the web topology, every UI screen and panel, every MCP method, tool and resource)
   and refuses any route a stranger reaches that the allowlist does not name; a dummy route

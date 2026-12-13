@@ -28175,6 +28175,27 @@
       ],
       "findings": []
     },
+    "rule:project.public-ingress-waits-for-the-acceptance-matrix": {
+      "kind": "rule",
+      "id": "project.public-ingress-waits-for-the-acceptance-matrix",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5336_public_ingress_waits_for_the_acceptance_matrix",
+          "path": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
+            ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.published-evidence-is-what-ci-recorded": {
       "kind": "rule",
       "id": "project.published-evidence-is-what-ci-recorded",

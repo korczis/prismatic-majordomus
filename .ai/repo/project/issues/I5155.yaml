@@ -25,6 +25,7 @@ non_scope:
   - "Closing each deny-list bypass on its own (I5156): the gate makes them reachable only to a token holder"
   - "A browser login for the UI on another host"
   - "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform"
+  - "Proof of the deployed state: closing this issue proves no running artifact, configuration or tailnet policy; the hub leaves zero replicas only when the acceptance matrix of ADR 0256 decision 12 holds (the owner's review of 2026-12-13)"
 serves:
   - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
 acceptance_criteria:
@@ -44,4 +45,4 @@ evidence_required:
   - "a_stranger_on_the_socket_gets_401_and_no_page_is_indexed"
   - "a_request_a_proxy_forwarded_is_another_hosts"
 created_at: 2026-12-12
-updated_at: 2026-12-12
+updated_at: 2026-12-13

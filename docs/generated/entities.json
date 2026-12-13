@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 196,
+      "count": 197,
       "dir": "rules",
       "statuses": [
         "active"
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 256
+      "count": 257
     },
     {
       "kind": "mesh-declaration",
@@ -248,7 +248,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 196
+      "count": 197
     },
     {
       "kind": "scope",
@@ -288,7 +288,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 736
+      "count": 737
     },
     {
       "kind": "use-case",
@@ -12939,6 +12939,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0251/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0256",
+          "kind": "adr",
+          "route": "/adrs/adr-0256/",
+          "external": false
         }
       ]
     },
@@ -15700,7 +15707,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0256",
+          "kind": "adr",
+          "route": "/adrs/adr-0256/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15802,6 +15817,13 @@
       "references": [
         {
           "edge": "put_in_force",
+          "label": ".ai/repo/ci/public-ingress.json",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
           "label": "apps/majordomus-cli/src/capability/executor.rs",
           "kind": "file",
           "route": null,
@@ -15865,6 +15887,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0202",
+          "kind": "adr",
+          "route": "/adrs/adr-0202/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "adr-0204",
           "kind": "adr",
           "route": "/adrs/adr-0204/",
@@ -15879,6 +15908,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "SECURITY.md",
           "kind": "document",
           "route": null,
@@ -15888,6 +15924,13 @@
           "edge": "put_in_force",
           "label": "docs/ACCESS.md",
           "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-owners-review-of-adr-0256",
+          "kind": "knowledge",
           "route": null,
           "external": false
         },
@@ -15907,6 +15950,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "project.public-ingress-waits-for-the-acceptance-matrix@1",
+          "kind": "rule",
+          "route": "/rules/project-public-ingress-waits-for-the-acceptance-matrix-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
           "label": "project.remote-callers-are-denied-by-default@1",
           "kind": "rule",
           "route": "/rules/project-remote-callers-are-denied-by-default-1/",
@@ -15915,6 +15965,13 @@
         {
           "edge": "put_in_force",
           "label": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+          "kind": "test",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "test/cases/5336_public_ingress_waits_for_the_acceptance_matrix.sh",
           "kind": "test",
           "route": null,
           "external": false
@@ -24054,6 +24111,42 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.public-ingress-waits-for-the-acceptance-matrix@1",
+      "identity": "project.public-ingress-waits-for-the-acceptance-matrix@1",
+      "slug": "project-public-ingress-waits-for-the-acceptance-matrix-1",
+      "cockpit": "/cockpit/objects/rule/project-public-ingress-waits-for-the-acceptance-matrix-1",
+      "title": "The hosted hub stays at zero replicas and no public entry is declared until the public-ingress acceptance matrix holds with lifecycle evidence",
+      "status": "active",
+      "tags": [
+        "security",
+        "http",
+        "mcp",
+        "mesh",
+        "deployment",
+        "doctrine"
+      ],
+      "source": ".ai/repo/rules/project/public-ingress-waits-for-the-acceptance-matrix.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.remote-callers-are-denied-by-default@1",
+          "kind": "rule",
+          "route": "/rules/project-remote-callers-are-denied-by-default-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0256",
+          "kind": "adr",
+          "route": "/adrs/adr-0256/",
+          "external": false
+        }
+      ]
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.published-evidence-is-what-ci-recorded@1",
       "identity": "project.published-evidence-is-what-ci-recorded@1",
       "slug": "project-published-evidence-is-what-ci-recorded-1",
@@ -24292,6 +24385,13 @@
           "label": "adr-0256",
           "kind": "adr",
           "route": "/adrs/adr-0256/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.public-ingress-waits-for-the-acceptance-matrix@1",
+          "kind": "rule",
+          "route": "/rules/project-public-ingress-waits-for-the-acceptance-matrix-1/",
           "external": false
         }
       ]
