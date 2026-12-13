@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{#- Flowbite's carousel for the hero's product screens (data-carousel); joined by scripts/site-build -#}
+{% block kit %}{{ super() }}<script defer src="{{ get_url(path="js/flowbite-carousel.js") }}"></script>{% endblock kit %}
 {% block content %}
 {#- The homepage answers five questions, in the order a visitor asks them: what this is
     (hero), why they should care (recognise), how it works (how), what they can do with it
@@ -98,6 +100,7 @@
     recorded run, replayed step by step on /challenge/; the run's first verdict is told where
     the page argues it (refuses). -#}
 <section id="hero" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden border-b border-default bg-neutral-primary">
+  <img src="{{ get_url(path="images/hero-bg.svg") }}" alt="" aria-hidden="true" decoding="async" class="pointer-events-none absolute inset-0 -z-20 h-full w-full select-none object-cover opacity-80 dark:opacity-60">
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--mj-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--mj-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"></div>
   <div class="mx-auto grid max-w-screen-xl gap-12 px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-12">
     <div class="flex min-w-0 flex-col">
@@ -109,7 +112,7 @@
       <h1 class="mt-5 font-serif text-4xl font-medium leading-[1.05] tracking-tight text-balance text-heading sm:text-6xl">{{ m.hero.title }}<span class="mt-2 block italic text-fg-brand sm:mt-3"> {{ m.hero.subtitle }}</span></h1>
       <p class="mt-5 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{{ m.hero.lead }}</p>
       <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-        <a href="#install" data-cta="install" class="inline-flex items-center justify-center rounded-base bg-brand px-6 py-3.5 text-base font-semibold text-white shadow-lg hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">{{ m.hero.cta_install }}</a>
+        <a href="#install" data-cta="install" class="group inline-flex items-center justify-center rounded-base bg-brand px-7 py-4 text-base font-semibold text-white shadow-xl shadow-brand/30 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-brand-strong hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-brand-medium motion-reduce:transition-none motion-reduce:hover:translate-y-0">{{ m.hero.cta_install }} <svg class="ms-2 h-5 w-5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4"/></svg></a>
         {%- if product %}
         <a href="{{ p_href }}" data-cta="product" data-product="{{ product.id }}"{% if p_published %} data-published-product="{{ product.id }}"{% endif %} class="group inline-flex items-center justify-center rounded-base border border-default bg-neutral-primary-soft px-6 py-3.5 text-base font-semibold text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">{{ m.hero.cta_product }} <svg class="ms-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg></a>
         {%- endif %}
@@ -195,6 +198,41 @@
       <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle">{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono hover:underline" data-product-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% endif %}</span>{% endif %}</p>
     </figure>
     {%- endif %}
+  </div>
+
+  {#- the product, seen: the interface's own screens, captured by the project's UI probes
+      (site/static/images/ui), in a Flowbite carousel. Each slide links the product. -#}
+  {%- set shots = [{"src": "images/ui/ui-dashboard-1440.png", "alt": "The Majordomus dashboard: sessions, claims, releases and delivery of one repository", "cap": "Dashboard"}, {"src": "images/ui/ui-mesh-inspector-1440.png", "alt": "The mesh inspector: the machines of the mesh, their runtimes and the work routed to each", "cap": "Mesh inspector"}] -%}
+  <div class="mx-auto max-w-screen-xl px-4 pb-14 sm:px-6 lg:px-8" data-hero-carousel>
+    <div id="hero-carousel" class="relative w-full" data-carousel="slide" data-carousel-interval="6000">
+      <div class="relative h-56 overflow-hidden rounded-xl border border-default bg-neutral-primary-soft shadow-2xl ring-1 ring-brand-subtle sm:h-80 md:h-[28rem] lg:h-[34rem]">
+        {%- for shot in shots %}
+        <div class="hidden duration-700 ease-in-out motion-reduce:duration-0" data-carousel-item{% if loop.first %}="active"{% endif %}>
+          <a href="{% if product %}{{ p_href }}{% else %}{{ get_url(path="/features/", trailing_slash=true) }}{% endif %}" class="block h-full w-full">
+            <img src="{{ get_url(path=shot.src) }}" alt="{{ shot.alt }}" loading="{% if loop.first %}eager{% else %}lazy{% endif %}" decoding="async" class="absolute left-1/2 top-0 block w-full -translate-x-1/2 object-cover object-top">
+          </a>
+          <span class="absolute bottom-4 end-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-gray-900 shadow-lg ring-1 ring-gray-900/10">{{ shot.cap }}</span>
+        </div>
+        {%- endfor %}
+      </div>
+      <div class="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 gap-3">
+        {%- for shot in shots %}
+        <button type="button" class="h-3 w-3 rounded-full bg-white/60 shadow ring-1 ring-gray-900/20 aria-[current=true]:w-6 aria-[current=true]:bg-white" aria-current="{% if loop.first %}true{% else %}false{% endif %}" aria-label="{{ shot.cap }}" data-carousel-slide-to="{{ loop.index0 }}"></button>
+        {%- endfor %}
+      </div>
+      <button type="button" class="group absolute start-0 top-0 z-30 flex h-full cursor-pointer items-center justify-center px-4 focus:outline-none" data-carousel-prev>
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-lg ring-1 ring-gray-900/10 group-hover:bg-white group-focus:outline-none group-focus:ring-4 group-focus:ring-brand-medium">
+          <svg class="h-4 w-4 text-gray-900 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 1 1 5l4 4"/></svg>
+          <span class="sr-only">Previous screen</span>
+        </span>
+      </button>
+      <button type="button" class="group absolute end-0 top-0 z-30 flex h-full cursor-pointer items-center justify-center px-4 focus:outline-none" data-carousel-next>
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-lg ring-1 ring-gray-900/10 group-hover:bg-white group-focus:outline-none group-focus:ring-4 group-focus:ring-brand-medium">
+          <svg class="h-4 w-4 text-gray-900 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/></svg>
+          <span class="sr-only">Next screen</span>
+        </span>
+      </button>
+    </div>
   </div>
 
   {#- the strip: what this repository measures about itself at this build, in a visitor's words, each
@@ -632,12 +670,13 @@
     the executable generates from share/distribution.yaml; homepage-check holds this section
     to carrying all of them. -#}
 <section id="install" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden bg-neutral-primary">
-  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+  <img src="{{ get_url(path="images/hero-bg.svg") }}" alt="" aria-hidden="true" decoding="async" loading="lazy" class="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover opacity-70 dark:opacity-50 [transform:scaleY(-1)]">
+  <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div class="rounded-2xl border border-default bg-neutral-primary/85 p-6 shadow-2xl ring-1 ring-brand-subtle backdrop-blur-sm sm:p-10">
     {{ <landing_head number="09" kicker={m.install.kicker} title={m.install.title} lead={m.install.layer} /> }}
     {{ <install command={dist.install_command} next={dist.next_command} binary={dist.binary} install_dir={dist.install_dir} docs_href={get_url(path="/docs/install/", trailing_slash=true)} /> }}
     <p class="mt-4 text-sm text-body">Confirm what was installed: <code class="rounded-base border border-default bg-neutral-primary px-1.5 py-0.5 font-mono text-xs text-heading">{{ dist.verify_command }}</code></p>
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <a href="{{ get_url(path="/getting-started/", trailing_slash=true) }}" class="inline-flex items-center justify-center rounded-base bg-brand px-5 py-3 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">Install Majordomus</a>
+      <a href="{{ get_url(path="/getting-started/", trailing_slash=true) }}" class="inline-flex items-center justify-center rounded-base bg-brand px-7 py-4 text-base font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium motion-reduce:transition-none motion-reduce:hover:translate-y-0">Install Majordomus</a>
       <a href="{{ project.repository_url }}" class="inline-flex items-center justify-center rounded-base border border-default bg-neutral-primary px-5 py-3 text-sm font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">View the source</a>
     </div>
     <p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
@@ -646,7 +685,7 @@
       <a href="{{ get_url(path="/guarantees/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Read the guarantees</a>
       <a href="{{ get_url(path="/docs/product/", trailing_slash=true) }}" class="text-fg-brand hover:underline">How this page is derived</a>
     </p>
-  </div>
+  </div></div>
 </section>
 {% endblock content %}
 {#- no Mermaid and no graph here: the homepage carries no diagram, and the runtimes are the
