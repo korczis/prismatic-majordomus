@@ -28,3 +28,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4893` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares test/cases/4893_a_refused_mesh_page_names_its_loopback_url.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares apps/majordomus-cli/src/http/router.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I4893` | shares apps/majordomus-cli/src/http/router.rs with I5178; they may not run concurrently |

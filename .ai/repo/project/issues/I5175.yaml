@@ -1,0 +1,33 @@
+id: I5175
+milestone: the-edge-is-declared-and-generated
+title: "Every public entry and a captured edge are in the threat model: effective grants are probed, a second entry is off or equally guarded, and the blast radius is stated"
+slug: the-origin-bring-up-is-checked
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "A check reads the whole effective tailnet policy (grants are additive) and the deployment object, and real negative probes from the edge to forbidden services must fail; any second public entry (Funnel, a direct path) is off or enforces the same origin-side authorization; a signed mesh message is treated as an authentication with its signature contract, signer permission and replay protection, not as an exemption; and the threat model covers a limited token, a stolen credential, a captured edge process or node key and an untrusted tailnet node, with the maximum damage of a captured edge stated."
+why: "Review 1 (P0-4): the edge is not the single authentication point while Funnel or a direct path exists; a narrow grant does not override a broader one; the original threat model covered only an anonymous client and a passive observer."
+current_state: "docs/EDGE.md describes the rules; nothing checks them."
+desired_state: "A test case plants each violation and the check refuses it naming the rule; the real declaration passes."
+scope:
+  - "docs/EDGE.md"
+  - "apps/majordomus-cli/src/deploy"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5175.yaml"
+non_scope:
+  - "Writing or reading any secret"
+  - "Scaling the hosted app"
+depends_on:
+  - "I5172"
+acceptance_criteria:
+  - "Negative probes from the edge to services outside its grant fail, against the effective policy"
+  - "With a second public entry enabled, the same unauthorized request is refused at the origin"
+  - "A replayed signed mesh message is refused"
+  - "docs/EDGE.md states the blast radius of a captured edge"
+validation:
+  - "bin/majordomus deploy check"
+evidence_required:
+  - "edge_hardening_rules_refuse_violations"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+created_at: 2026-12-13

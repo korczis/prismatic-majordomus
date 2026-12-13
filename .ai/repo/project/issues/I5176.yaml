@@ -1,0 +1,34 @@
+id: I5176
+milestone: the-edge-is-declared-and-generated
+title: "The paper MJ-TR-0257 is maintained from its source and published as a bilingual, navigable, accessible artifact"
+slug: the-edge-paper-is-maintained
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The technical report on the edge has its source of record in .ai/repo/papers/mj-tr-0257-fronting-a-home-origin.md and a published artifact derived from it that meets the owner's requirements: English and Czech, one page per chapter and per term with navigation, readable contrast and typography, mobile first, ARIA, Flowbite Pro, ECharts and p5.js simulators."
+why: "Owner, 2026-12-13 (verbatim): \"ten paper budu chtit udrzovat, tak at je k tomu .ai/**\"; \"bilingual\"; \"nezapomen na aria a citalneost a mobile first\"; \"kazdou kapitolu, termin, rozvin, udelej ji vlasni page, navigovatelnou\"; \"obtizne citelne, typograficky a co se DTP tyce otresne\"; \"vse zapis do .ai/ a enforce it at to muze mesh implementovat\". Owner, 2026-12-13, verbatim: \"zlepsujte ten muj paper ... prubezne jako doctrine, automaticky, .ai, rule, enforced\"; \"routovatelne seo friendly pages pro kazdy jeden malinkaty propojeny piece technologie, vse derived, infered, dynamic\"; the flowcharts use the owner's React Flow (progresus-ark-orchest)."
+current_state: "The source of record and the artifact build (.ai/repo/papers/mj-tr-0257/) are on the branch; the artifact is published at https://claude.ai/artifact/XovcF5DQEB9Wz2FahWzjTK and its 44 pages pass the browser walk at 1280 and 390 px; nothing yet refuses a change that leaves the paper behind its subject."
+desired_state: "The paper's front-matter names the artifact; every chapter and term of the source is a page of the artifact in both languages; a browser check reads every page at 390 px and 1280 px wide in light and dark and finds body text contrast at or above 4.5:1, no horizontal scroll, every model mounted and every internal link resolved."
+scope:
+  - ".ai/repo/papers"
+  - ".ai/repo/rules/project"
+  - ".ai/repo/ci/gates.yaml"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5176.yaml"
+non_scope:
+  - "Publishing the paper outside a Claude artifact"
+depends_on: []
+acceptance_criteria:
+  - "Every chapter and term in the source is its own page of the artifact, reachable from the navigation, in English and Czech"
+  - "Body text and headings measure at least 4.5:1 contrast in light and dark themes"
+  - "At 390 px wide no page scrolls horizontally and the navigation opens as a drawer"
+  - "Every interactive model mounts on its page and is operable by keyboard"
+  - "A project rule with a gate refuses a change to any path a paper's front-matter related names unless the same change touches that paper's source, and a case proves the refusal"
+  - "The artifact's pages, links, backlinks and figures are derived from the paper's data, and the walk runs in CI on a change under .ai/repo/papers"
+validation:
+  - "a browser walk of every page of the published artifact"
+evidence_required:
+  - "edge_paper_pages_pass_the_browser_walk"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+created_at: 2026-12-13

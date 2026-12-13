@@ -1,0 +1,47 @@
+id: the-edge-is-declared-and-generated
+title: The public edge is declared on the deployment object, generated, authenticated, balanced and documented, and stays dark until I5155 is verified
+slug: the-edge-is-declared-and-generated
+order: 96
+priority: p1
+problem: "The hosted application was scaled to zero on 2026-12-12 because anonymous callers read its control surfaces, and proton, the on-prem mothership with the compute and the fleet, has no public address. Nothing declares how the two compose: the slug can only be the whole application or nothing, and reaching proton from outside the tailnet has no supported path. ADR 0257 decides the composition (a dumb authenticated edge on the slug, proton as the origin over a userspace tailnet) and nothing implements it yet."
+outcome: "An authorized person or agent on the internet safely calls a named capability on a named runtime; an unauthorized request executes nothing; an outage never doubles a mutation; the deployed artifact and its rules have reproducible evidence (review 1 of MJ-TR-0257). The first release is an authenticated HTTP ingress over the overlay to one origin; balancing, DNS, NAT and a browser direct path are later contracts."
+current_state: "ADR 0257, docs/EDGE.md and the intent the-public-edge-fronts-the-home-origin record the design; the deployment object has no edge: block, serve has no edge mode, and the slug runs the whole application (replicas 0)."
+desired_state: "A worker claims one of I5172-I5182 through devtask and implements it with its tests; the milestone closes when the review's acceptance matrix passes against a verified candidate with recorded evidence."
+scope:
+  - .ai/repo/deployments/majordomus.yaml
+  - .ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md
+  - .ai/repo/papers
+  - .ai/repo/project
+  - apps/majordomus-cli/src/deploy
+  - apps/majordomus-cli/src/http
+  - deploy/gigalixir
+  - deploy/Dockerfile
+  - docs/EDGE.md
+  - test/cases
+non_scope:
+  - Scaling the hosted app up or setting a node seed before I5155 is verified
+  - Any secret in the repository (TS_AUTHKEY and MAJORDOMUS_HTTP_TOKEN live in the platform config)
+  - Exposing the whole home LAN
+acceptance_criteria:
+  - An anonymous request to a sensitive operation is refused and no matching request reaches the origin
+  - A valid token without the right is refused over REST, MCP and the execution wrapper alike
+  - A new internal capability is not published without an explicit exposure decision
+  - Every alternative public entry carries the same protection or is off, and the edge cannot reach services outside its effective grant
+  - A restart without local state joins under control or fails closed, and a revoked node loses access
+  - A mutation whose answer was lost produces no second execution, and a wrong repository or runtime is never a substitute
+  - The Cockpit and /events work through the public domain with the origin check kept
+  - A change to the artifact or the policy re-opens the evidence, which names commit, artifact digest and policy revision
+  - The paper MJ-TR-0257 is maintained from its source and states only what the evidence holds
+validation:
+  - bin/majordomus plan validate
+  - bin/majordomus intent validate
+evidence_required:
+  - edge_block_renders_golden
+  - edge_denies_anonymous_and_forwards_authenticated
+  - one_capability_one_decision_on_every_projection
+  - undeclared_surface_stays_private
+  - edge_hardening_rules_refuse_violations
+  - edge_identity_restart_and_removal
+  - cockpit_stream_through_the_edge
+  - edge_lifecycle_evidence_recorded
+  - edge_paper_pages_pass_the_browser_walk

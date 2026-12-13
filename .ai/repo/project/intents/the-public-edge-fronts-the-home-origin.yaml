@@ -1,0 +1,37 @@
+id: the-public-edge-fronts-the-home-origin
+title: "The public edge fronts the home origin — Gigalixir is a dumb authenticated edge on the tailnet, proton and the fleet are the origin it reverse-proxies and balances to, built in full but dark behind the I5155 auth gate"
+statement: "Owner, 2026-12-13 (session 562daa9e, verbatim): \"pouzij trick a udelej z gigalixir + proton (using stun/nat traversal + back shell + mothership + you know the game) neco mezi balancer / proxy / router / dns / nat\". AskUserQuestion answers verbatim: Objective = Public face for proton (reverse-proxy + balancer first); Backbone = Tailscale userspace (tsnet / userspace tailscaled, WireGuard handles STUN/NAT-traversal/DERP); Scope now = Full build behind the gate (build the whole edge, keep it dark until I5155 is verified, then flip).\n\nWhat must become true: from the two boxes already owned, a self-hosted layer that a Cloudflare Tunnel would otherwise be. Gigalixir stops being the application and becomes a dumb authenticated edge: it runs a userspace tailscaled (--tun=userspace-networking, no TUN, no CAP_NET_ADMIN), joins the tailnet with an ephemeral tagged auth key, enforces the I5155 bearer token / mTLS, and reverse-proxies and balances only authenticated traffic over the tailnet to proton (100.111.146.102) and, behind it, lundra, jetson-tx2 and rpi4. STUN, NAT hole-punching and the DERP relay are provided by WireGuard/Tailscale, not reimplemented, so the home NAT is never asked to accept an inbound connection. The whole edge is declared on the deployment object (a new edge: block) and rendered by the deployment generator into the Procfile, the buildpack hooks and the image; nothing under deploy/gigalixir/ is hand-edited. The build ships dark (0 replicas) and the public flip is forbidden until I5155 is on master, deployed and verified from another host. The inversion closes the 2026-12-12 exposure by construction: the surfaces that were anonymously readable live only on the origin, behind the authenticated edge."
+invariants:
+  - "The origin authorizes every request from a verified context (caller, edge service, project, capability and effect, data scope, validity), and one capability gets one decision over REST, MCP and executions.start; the edge's own credential never carries a local caller's authority"
+  - "Nothing is reachable through the edge that an explicit exposure policy does not publish; discovery and visibility: public never widen it, and a missing decision is a denial"
+  - "Every public entry enforces the same origin-side authorization or is off; the edge reaches only what its effective grant allows, proven by negative probes"
+  - "The first release fronts one origin; work goes to its owning runtime, and an uncertain mutation is answered 503 or unknown_outcome, never retried elsewhere"
+  - "The home NAT accepts no inbound connection: the edge dials out over the overlay, direct where the network allows and relayed otherwise"
+  - "Exposure moves dark, candidate, verified, published, withdrawn, and each step carries evidence for the exact artifact digest and policy revision; no secret is in the repository"
+non_goals:
+  - "Balancing, authoritative DNS, NAT gateways and a browser direct path in the first release: each is a later contract with its own proof (review 1 of MJ-TR-0257)"
+  - "Scaling the hosted app up or carrying public traffic before I5155 is verified"
+  - "Exposing the whole home LAN; only the services a route names are reachable"
+  - "A direct client-to-origin fast path in the first slice (relay through the edge first, measure, then optimize)"
+  - "Replacing the tailnet mesh path between owner-operated clients, which never needed the edge"
+milestones:
+  - "the-edge-is-declared-and-generated"
+satisfaction:
+  - id: the-edge-is-declared-on-the-deployment-object
+    criterion: "The deployment object carries an edge: block (backbone tailscale, auth, origin fleet, routes, gate I5155), it validates against the deployment schema, and majordomus generate renders a userspace tailscaled bootstrap and the serve edge flags into deploy/gigalixir/Procfile, the buildpack hooks and deploy/Dockerfile, with majordomus generate --check clean (planned proof: the deploy render golden test in apps/majordomus-cli and majordomus generate --check in verify)"
+    evidence: command
+    ref: "majordomus intent explain the-public-edge-fronts-the-home-origin"
+  - id: the-edge-authenticates-before-it-forwards
+    criterion: "The edge serving mode refuses an unauthenticated non-loopback request to a proxied route with 401 and forwards an authenticated one to the declared origin over the tailnet, with liveness and readiness and the signed mesh routes exempt (planned proof: the edge proxy tests in apps/majordomus-cli that stand up an origin and assert 401 vs forwarded, reusing the I5155 token gate)"
+    evidence: command
+    ref: "majordomus intent explain the-public-edge-fronts-the-home-origin"
+  - id: the-origin-is-balanced-and-health-aware
+    criterion: "With more than one origin declared, the edge selects a healthy member and skips an unhealthy one, proven against stubbed origins; the public URL fans across proton and the fleet (planned proof: the balancer selection tests in apps/majordomus-cli)"
+    evidence: command
+    ref: "majordomus intent explain the-public-edge-fronts-the-home-origin"
+  - id: the-build-is-dark-until-the-gate-is-green
+    criterion: "The hosted app stays at 0 replicas through this work, and the bring-up path (docs/EDGE.md) names I5155 on master + deployed + verified-from-another-host as the precondition for any public flip; no step of this intent scales the app up (proof: gigalixir ps shows replicas 0; docs/EDGE.md and ADR 0257 state the gate; this criterion flips to evidence only when the public edge is verified after I5155)"
+    evidence: command
+    ref: "majordomus intent explain the-public-edge-fronts-the-home-origin"
+created_at: 2026-12-13
+updated_at: 2026-12-13

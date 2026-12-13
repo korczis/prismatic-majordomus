@@ -34,3 +34,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2984` | shares docs/MAJORDOMUS_UI.md with I2985; they may not run concurrently |
 | WARN | `scope_conflict` | `I2984` | shares apps/majordomus-cli/src/ui/peers.rs with I2999; they may not run concurrently |
 | WARN | `scope_conflict` | `I2985` | shares docs/MAJORDOMUS_UI.md with I2999; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares test/cases/3380_the_blackboard_is_one_projection.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares test/cases/3380_the_blackboard_is_one_projection.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares test/cases/3380_the_blackboard_is_one_projection.sh with I5178; they may not run concurrently |
