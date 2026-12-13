@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `089c95c3d3ba`.
+Generated from canonical inputs `e3d7c524cd65`.
 
 ## Milestones
 
@@ -99,7 +99,7 @@ Generated from canonical inputs `089c95c3d3ba`.
 | [mesh-journal-converges](https://majordomus.dev/plan/mesh-journal-converges/) | ACTIVE | 6/15 | 8 | 1 | 0 | 0 | 0 | An event the runtime accepted survives a crash or is reported lost; replicas with the same authenticated event set produce the same digest after any delivery order; a claim that expired never returns to beat a claim admitted while it was gone, and every claim conflict is announced; every page of the journal returns every event once. | [`plan-status/mesh-journal-converges.md`](plan-status/mesh-journal-converges.md) |
 | [mesh-peers-execute-assigned-work](https://majordomus.dev/plan/mesh-peers-execute-assigned-work/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | An assignment is offered, accepted or refused by a peer whose declared capabilities and execution profile satisfy it, and an accepted one runs through the execution plane under the same authorisation as a local call. | [`plan-status/mesh-peers-execute-assigned-work.md`](plan-status/mesh-peers-execute-assigned-work.md) |
 | [one-frame-one-kit-one-library-per-job](https://majordomus.dev/plan/one-frame-one-kit-one-library-per-job/) | PLANNED | 0/14 | 1 | 13 | 0 | 0 | 0 | A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request. | [`plan-status/one-frame-one-kit-one-library-per-job.md`](plan-status/one-frame-one-kit-one-library-per-job.md) |
-| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. | [`plan-status/one-kit-on-every-surface.md`](plan-status/one-kit-on-every-surface.md) |
+| [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 3/11 | 2 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. | [`plan-status/one-kit-on-every-surface.md`](plan-status/one-kit-on-every-surface.md) |
 | [operation-convergence](https://majordomus.dev/plan/operation-convergence/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | Intent-to-verified-done, interventions, replans, governance time and rework are derived per intent from git history and the evidence ledger, and the with/without comparison is read from matched benchmark runs behind ADR 0082's rule. | [`plan-status/operation-convergence.md`](plan-status/operation-convergence.md) |
 | [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 2/5 | 3 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
 | [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 4 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
@@ -364,7 +364,6 @@ Generated from canonical inputs `089c95c3d3ba`.
 - `I3774` (every-session-joins-the-mesh, wave 0) — Every completed step of a session is announced on the mesh by the step itself, and the board, the monitor and the UI show it
 - `I3775` (derived-data-integrity, wave 0) — A page written by hand is never resolved as derived: the merge=derived globs name only what a generator writes
 - `I3793` (one-kit-on-every-surface, wave 0) — One copy control ships to every surface
-- `I3795` (one-kit-on-every-surface, wave 0) — A surface links to another surface and never embeds it
 - `I3799` (M004, wave 0) — The Pages publication budgets are re-derived from the runs that publish the language copies
 - `I3810` (mesh-journal-converges, wave 0) — A mesh session whose client process has ended is closed by the runtime that holds it
 - `I3825` (ci-critical-path, wave 1) — A build refuses to start beside five others or below 35 GiB free
@@ -604,7 +603,7 @@ Generated from canonical inputs `089c95c3d3ba`.
 
 ## Findings
 
-13142 finding(s), each on the page of the milestone its subject is or belongs to:
+13123 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -652,7 +651,7 @@ Generated from canonical inputs `089c95c3d3ba`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 43 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4584 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4568 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 15 |
@@ -664,7 +663,7 @@ Generated from canonical inputs `089c95c3d3ba`.
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 78 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 269 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 15 |
-| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 8 |
+| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 6 |
 | [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 2 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
@@ -688,7 +687,7 @@ Generated from canonical inputs `089c95c3d3ba`.
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 11 |
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 26 |
-| [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 20 |
+| [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
 | [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 358 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 15 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 57 |

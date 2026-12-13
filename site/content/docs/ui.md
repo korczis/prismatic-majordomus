@@ -129,6 +129,9 @@ Beyond the accessibility engine (axe-core, the WCAG 2.0 A/AA, 2.1 A/AA and 2.2 A
   (`data-collapse-toggle`, `data-dropdown-toggle`, `data-modal-target`, `data-drawer-target`,
   `data-accordion-target`, `data-tabs-toggle`, `data-tooltip-target`, `data-popover-target`,
   and the toggles beside them) names a target that exists and has an accessible name.
+- **`embed.forbidden`** — no `iframe`, `embed` or `object`: one surface reaches another by a
+  link, never by carrying it inside itself, and the finding names the element and what it
+  embeds ([DESIGN_SYSTEM.md](@/docs/design-system.md#a-surface-links-to-another-never-embeds-it)).
 - **`runtime.console-error` / `runtime.asset-failed`** — the page loaded without an error and
   without a same-origin request failing. An exception no script catches counts as an error
   (reported with the prefix `uncaught:`): the browser raises it as a page error rather than a

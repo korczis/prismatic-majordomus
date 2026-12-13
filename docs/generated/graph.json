@@ -67983,6 +67983,8 @@
             "ui-audit fails a page carrying an iframe, embed or object, naming the page and the element",
             "Every surface passes the rule on master"
           ],
+          "completed_at": "2026-12-13T01:38:10Z",
+          "completed_event": "sha256:661d81b6d3f08dc235226bc04395a7c030e937dcbe62691af135cefc3c4648cf",
           "created_at": "2026-10-20",
           "current_state": "No embeds; the snapshots are linked (pages.yaml); Mermaid diagrams render inline on the site through diagrams.js.",
           "depends_on": [],
@@ -67997,10 +67999,14 @@
           "scope": [
             "docs/DESIGN_SYSTEM.md",
             "scripts/lib/ui-audit.mjs",
-            "scripts/lib/ui.test.mjs"
+            "scripts/lib/ui.test.mjs",
+            "docs/UI.md",
+            ".ai/repo/project/issues/I3795.yaml"
           ],
           "slug": "a-surface-links-and-never-embeds",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:23:17Z",
+          "started_event": "sha256:32fddab3b56ddb1fe0dd07125bb3212e46de9c78ebb7a5fc3bda14000ba42b03",
+          "updated_at": "2026-12-13T01:38:10Z",
           "validation": [
             "bin/majordomus plan validate",
             "node scripts/lib/ui.test.mjs"
