@@ -7,8 +7,10 @@
 #   1  the Mesh screen of the UI draws a seat for every scope the rule's seat table names,
 #      so who holds a seat is read from the live claims by the same scope the rule gives
 #      (the screen's own test, every_seat_is_named_by_the_rule, holds the converse);
-#   2  the merge the rule permits stays pinned: `--admin` only with `--merge` and
-#      `--match-head-commit`, on a head whose ci succeeded and which contains master;
+#   2  the landing the rule permits stays pinned: `majordomus prs drain`'s non-forced
+#      fast-forward of master to a head whose ci succeeded and which contains master, and
+#      neither the rule nor ADR 0167 names an admin merge or a queue file as a way to land
+#      (I3910, the owner's decision of 2026-10-22);
 #   3  the integration, mesh and release documents and the UI document point at the rule
 #      and ADR 0167, and none of them copies a seat's scope: a copy would be a second record.
 #
@@ -44,8 +46,14 @@ grep -qF '"mesh.state"' "$UI" || note "the Mesh screen no longer reads the live 
 grep -qF '"open":true' "$UI" || note "the Mesh screen reads claims that no longer hold"
 
 # ---------------------------------------------------------------- 2. the merge stays pinned
-grep -qF 'gh pr merge <n> --admin --merge --match-head-commit <sha>' "$RULE" \
-  || note "the rule's merge is no longer pinned to the judged head"
+grep -qF 'by one non-forced fast-forward of master to the top' "$RULE" \
+  || note "the rule no longer lands a top by prs drain's fast-forward to the judged head"
+grep -qF 'majordomus prs drain' "$RULE" || note "the rule no longer names prs drain as the lander"
+for doc in "$RULE" "$ADR"; do
+  if grep -nE 'gh pr merge [^`]*--admin|\.e7-land-queue' "$doc" >/dev/null; then
+    note "${doc#"$ROOT"/} names an admin merge or a queue file as a way to land"
+  fi
+done
 grep -qE "concluded success and the head contains the current .origin/master" "$RULE" \
   || note "the rule no longer asks that the judged head's ci succeeded and that it contains master"
 grep -qE 'never force-pushed' "$RULE" || note "the rule no longer says a pushed branch is never force-pushed"
@@ -68,4 +76,4 @@ done
 grep -qF 'adrs/0167-' "$ROOT/docs/INTEGRATION.md" || note "docs/INTEGRATION.md does not link ADR 0167"
 
 [ "$fail" -eq 0 ] || exit 1
-echo "    the seats are the rule's, the merge is pinned, and the documents point at one record"
+echo "    the seats are the rule's, the landing is prs drain's pinned fast-forward, and the documents point at one record"
