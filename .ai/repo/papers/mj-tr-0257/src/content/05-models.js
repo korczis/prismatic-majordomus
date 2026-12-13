@@ -7,6 +7,7 @@ var MUI = {
     edgeNat: L('Edge-side NAT'), homeNat: L('Home NAT'), udp: L('UDP'), udpOn: L('allowed'), udpOff: L('blocked'),
     probes: L('Port probes'), run: L('Run'), stepLog: L('What happened'),
     types: { open: L('No NAT (public address)'), full: L('Easy: endpoint-independent, open filter'), prc: L('Easy: endpoint-independent, port-restricted'), sym: L('Hard: mapping varies by destination') },
+    typesShort: { open: L('No NAT'), full: L('Easy, open filter'), prc: L('Easy, port-restricted'), sym: L('Hard, per destination') },
     measured: L('measured 2026-12-13'),
     s1: L('Both peers ask STUN for their public mapping.'),
     s1hard: L('The hard NAT gives each destination a new port, so the port STUN saw is not the one the peer will meet.'),

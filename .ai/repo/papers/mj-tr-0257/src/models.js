@@ -26,8 +26,8 @@ var MODELS = (() => {
     html: (id, T, U) => `
       <div id="${id}" class="canvas" style="height:340px" role="img" aria-label="${ui(T, U.alt)}"></div>
       <div class="ctrls">
-        <label>${T(U.edgeNat)} <select data-k="a">${NAT_TYPES.map((k) => `<option value="${k}"${k === 'prc' ? ' selected' : ''}>${ui(T, U.types[k])}</option>`).join('')}</select></label>
-        <label>${T(U.homeNat)} <select data-k="b">${NAT_TYPES.map((k) => `<option value="${k}"${k === 'sym' ? ' selected' : ''}>${ui(T, U.types[k])}${k === 'sym' ? ' (' + ui(T, U.measured) + ')' : ''}</option>`).join('')}</select></label>
+        <label class="nat-pick">${T(U.edgeNat)} <select data-k="a">${NAT_TYPES.map((k) => `<option value="${k}"${k === 'prc' ? ' selected' : ''}>${ui(T, U.typesShort[k])}</option>`).join('')}</select><small class="nat-hint" data-h="a">${ui(T, U.types.prc)}</small></label>
+        <label class="nat-pick">${T(U.homeNat)} <select data-k="b">${NAT_TYPES.map((k) => `<option value="${k}"${k === 'sym' ? ' selected' : ''}>${ui(T, U.typesShort[k])}</option>`).join('')}</select><small class="nat-hint" data-h="b">${ui(T, U.types.sym)} (${ui(T, U.measured)})</small></label>
         <span class="seg" role="group" aria-label="${ui(T, U.udp)}"><button type="button" data-udp="1" aria-pressed="true">UDP ${T(U.udpOn)}</button><button type="button" data-udp="0" aria-pressed="false">${T(U.udpOff)}</button></span>
         <label class="rng"><span>${T(U.probes)}</span><input type="range" data-k="probes" min="0" max="1024" step="32" value="256"><output data-o="probes">256</output></label>
         <button type="button" class="btn-lime" data-run>${T(U.run)}</button>
@@ -50,7 +50,7 @@ var MODELS = (() => {
         out.textContent = (r.path === 'direct' ? ui(T, U.direct) : ui(T, U.relayed)) + chance;
         out.className = 'readout ' + (r.path === 'direct' ? 'ok' : 'warn');
       };
-      box.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { st[s.dataset.k] = s.value; run(); }));
+      box.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { st[s.dataset.k] = s.value; $(`[data-h=${s.dataset.k}]`, box).innerHTML = ui(T, U.types[s.value]) + (s.dataset.k === 'b' && s.value === 'sym' ? ' (' + ui(T, U.measured) + ')' : ''); run(); }));
       box.querySelectorAll('[data-udp]').forEach((b) => b.addEventListener('click', () => { st.udp = b.dataset.udp === '1'; box.querySelectorAll('[data-udp]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }));
       const pr = $('[data-k=probes]', box); pr.addEventListener('input', () => { st.probes = +pr.value; $('[data-o=probes]', box).textContent = pr.value; });
       pr.addEventListener('change', run);

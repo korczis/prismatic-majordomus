@@ -71,9 +71,12 @@ button.nav-h:hover { background: var(--panel); }
 /* ---------- page grid: one text column, a table of contents beside it on wide screens ---------- */
 .page-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; max-width: 1120px; padding: 1.5rem 1rem 5rem; }
 @media (min-width: 640px) { .page-grid { padding: 2rem 2rem 6rem; } }
-@media (min-width: 1280px) { .page-grid { grid-template-columns: minmax(0, 44rem) 14rem; justify-content: start; padding-left: 3rem; } }
+/* the contents rail appears only where the text column keeps its full 44rem beside it; below that
+   the contents fold into the page, so no rail ever narrows the measure */
+@media (min-width: 1024px) { .page-grid { grid-template-columns: minmax(0, 44rem); padding-left: 3rem; } }
+@media (min-width: 1440px) { .page-grid { grid-template-columns: minmax(44rem, 44rem) 13rem; justify-content: start; padding-left: 3rem; } }
 .toc-rail { display: none; }
-@media (min-width: 1280px) { .toc-rail { display: block; } .toc-inline { display: none; } }
+@media (min-width: 1440px) { .toc-rail { display: block; } .toc-inline { display: none; } }
 .toc-rail nav { position: sticky; top: 5.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; border-left: 1px solid var(--line); padding-left: 1rem; }
 .toc-t { font: 600 13px Inter, sans-serif; color: var(--ink); margin: 0 0 .5rem; }
 .toc a { display: block; padding: .3rem 0; font-size: 14px; line-height: 1.35; color: var(--muted); text-decoration: none; }
@@ -287,3 +290,8 @@ a.card:hover { border-color: var(--link); color: var(--ink2); }
 .tbl td:first-child a, .fig table td:first-child a { white-space: nowrap; }
 .fig .tbl-wrap { --bg2: var(--fig-bg); }
 @media print { .tbl-wrap { background: none; } }
+
+/* the NAT simulator: a short choice in the select, the full description under it, wrapped */
+.ctrls .nat-pick { display: inline-flex; flex-direction: column; align-items: stretch; gap: .3rem; min-width: 0; }
+.ctrls .nat-pick select { max-width: 100%; }
+.ctrls .nat-hint { font-size: 13px; line-height: 1.35; color: var(--fig-muted); max-width: 22rem; white-space: normal; }
