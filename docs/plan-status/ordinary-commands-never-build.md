@@ -26,3 +26,15 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5178; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares apps/majordomus-cli/src/capability/builtin/lifecycle.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5178; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5178; they may not run concurrently |

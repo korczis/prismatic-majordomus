@@ -297,11 +297,18 @@ impl SharedServer {
         let url = bound.url();
         let ctx_for_mesh = live.current();
         let endpoint = Arc::new(McpEndpoint::new(Arc::clone(&live), version, url.clone()));
+        // the edges this process is the origin of: a trust file it cannot hold stops the
+        // start, because an origin that silently trusted nothing would refuse every edge
+        // request and one that trusted the wrong key would admit a stranger's
+        let edge_trust = crate::edge::origin::OriginTrust::from_env()
+            .map_err(|reason| crate::error::Error::Http { reason })?
+            .map(Arc::new);
         let router = Router::new(Arc::clone(&live), version)
             .with_access(access)
             .with_mcp(Arc::clone(&endpoint))
             .with_cockpit(share_dir)
-            .with_ui(share_dir);
+            .with_ui(share_dir)
+            .with_edge_trust(edge_trust);
         // The mesh, when the repository declares one — before the workers pick up their
         // first request, so a client that connects on the "listening" line already sees
         // the activated runtime. Never blocking: providers open sockets on their own

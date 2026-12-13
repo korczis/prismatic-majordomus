@@ -49,7 +49,7 @@ pub mod schema;
 pub use benchmark::{BenchmarkCases, CaseContext, CaseProvider, NamedCase};
 pub use closure::{Finding, Matrix as ProjectionMatrix, Projection, Row as ProjectionRow};
 pub use executor::CapabilityExecutor;
-pub use handler::{CapabilityError, Context, Executable, Handler};
+pub use handler::{Caller, CapabilityError, Context, Executable, Grant, Handler};
 pub use model::{
     Availability, BenchmarkPolicy, BenchmarkPrecondition, CachePolicy, Capability, CapabilityId,
     CapabilityKind, CliExposure, Concurrency, Effect, ExecutionPolicy, Exposure, Hints,

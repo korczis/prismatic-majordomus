@@ -1,0 +1,33 @@
+id: I5174
+milestone: the-edge-is-declared-and-generated
+title: "Work reaches its owning runtime: one origin first, no blind retry of an uncertain mutation, and balancing only for reads proven interchangeable"
+slug: work-reaches-its-owning-runtime
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "The edge routes to an identity (ADR 0202), never to whichever backend answers /ready: a backend is suitable only by service and repository identity, capability and protocol compatibility, the owner of the session or execution, where the state lives, and whether a retry is safe. The first release has one origin; an uncertain mutation answers 503 or unknown_outcome instead of retrying elsewhere; balancing is added only for reads proven interchangeable."
+why: "Review 1 (P0-2): an execution's idempotence key holds only while one server retains it, so a lost answer retried on lundra starts a second task; /ready = 200 proves none of the suitability conditions."
+current_state: "The design weighted /api/* across proton and lundra."
+desired_state: "Tests show a lost answer never produces a second execution, a wrong repository or runtime is never used as a substitute, and only operations declared interchangeable are balanced."
+scope:
+  - "apps/majordomus-cli/src/http"
+  - "apps/majordomus-cli/src/serve"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5174.yaml"
+non_scope:
+  - "Sticky sessions"
+  - "Balancing any mutation"
+depends_on:
+  - "I5173"
+acceptance_criteria:
+  - "A mutation that ran and whose answer was lost produces no second execution; the client receives unknown_outcome"
+  - "A backend holding another repository or runtime is never used as a substitute"
+  - "Only reads declared interchangeable are spread across origins, and new reads, unsent requests, executed mutations, broken streams and an all-down fleet each get a defined answer"
+validation:
+  - "cargo test --test edge"
+evidence_required:
+  - "an_origin_outage_mid_mutation_does_not_double_it"
+  - "an_origin_that_cannot_be_reached_is_told_apart_from_a_lost_answer"
+serves:
+  - "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
+created_at: 2026-12-13

@@ -355,24 +355,20 @@ impl Surface {
     /// as JSON. The resolution is `objects.get`'s ([`builtin::resolve`]), so the tool, the
     /// HTTP route and this read answer one URI alike.
     pub fn read(&self, uri: &str) -> Result<ResourceContent, SurfaceError> {
-        self.read_from(uri, false)
+        self.read_from(uri, &crate::capability::Caller::Local)
     }
 
-    /// Read one resource, saying whether the reader is on another host: such a reader is
-    /// refused a resource whose capability its policy does not admit, with the sentence
-    /// the HTTP route and the tool answer (ADR 0256). The resolve itself runs as the
-    /// reader, so the refusal holds however the URI is spelled.
+    /// Read one resource as `caller`: one on another host is refused a resource whose
+    /// capability its policy does not admit, and a principal an edge delivered one its
+    /// grant does not name, with the sentence the HTTP route and the tool answer (ADR 0256,
+    /// I5177). The resolve itself runs as the reader, so the refusal holds however the URI
+    /// is spelled.
     pub(crate) fn read_from(
         &self,
         uri: &str,
-        remote: bool,
+        caller: &crate::capability::Caller,
     ) -> Result<ResourceContent, SurfaceError> {
-        let ctx = self.context();
-        let ctx = if remote {
-            Arc::new(ctx.for_remote())
-        } else {
-            ctx
-        };
+        let ctx = Arc::new(self.context().for_authority(caller));
         let resolved = builtin::resolve(&ctx, uri).map_err(|e| match e {
             CapabilityError::NotFound(_) => SurfaceError::UnknownResource(uri.to_string()),
             CapabilityError::Forbidden(reason) => SurfaceError::Forbidden(reason),
@@ -400,38 +396,38 @@ impl Surface {
 
     /// Call a tool by name, for a caller on this machine.
     pub fn call(&self, name: &str, args: &Value) -> Result<ToolOutcome, SurfaceError> {
-        self.call_from(name, args, false)
+        self.call_from(name, args, &crate::capability::Caller::Local)
     }
 
-    /// Call a tool by name, saying whether the caller is on another host. A remote caller
-    /// is refused a tool that changes something and does not authenticate its input, with
-    /// the same word and sentence the HTTP route answers (ADR 0126).
+    /// Call a tool by name as `caller`. One on another host is refused a tool that changes
+    /// something and does not authenticate its input, and a principal an edge delivered one
+    /// its grant does not name, with the same word and sentence the HTTP route answers: both
+    /// reach [`crate::capability::Context::admits`] (ADR 0126, ADR 0256, I5177).
     pub(crate) fn call_from(
         &self,
         name: &str,
         args: &Value,
-        remote: bool,
+        caller: &crate::capability::Caller,
     ) -> Result<ToolOutcome, SurfaceError> {
         let ctx = self.context();
         let c = ctx
             .registry
             .by_mcp_tool(name)
             .ok_or_else(|| SurfaceError::UnknownTool(name.to_string()))?;
-        if remote && !c.execution.admits_remote() {
-            let e = CapabilityError::beyond_loopback(c.id.as_str(), c.execution);
+        // the tool runs as its caller: one on another host reaches, through it, nothing its
+        // own call would be refused (ADR 0256). A signed input verified its caller itself.
+        let id = c.id.as_str().to_string();
+        let ctx = if caller.is_remote() && !c.execution.signed_input {
+            Arc::new(ctx.for_authority(caller))
+        } else {
+            ctx
+        };
+        if let Err(e) = ctx.admits(&id) {
             return Ok(ToolOutcome::Refused {
                 code: e.code(),
                 reason: e.to_string(),
             });
         }
-        // the tool runs as its caller: one on another host reaches, through it, nothing its
-        // own call would be refused (ADR 0256). A signed input verified its caller itself.
-        let id = c.id.as_str().to_string();
-        let ctx = if remote && !c.execution.signed_input {
-            Arc::new(ctx.for_remote())
-        } else {
-            ctx
-        };
         match ctx.execute(&id, args.clone()) {
             Ok(v) => Ok(ToolOutcome::Ok(v)),
             Err(CapabilityError::Internal(e)) => Err(SurfaceError::Internal(e)),

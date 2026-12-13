@@ -367,7 +367,7 @@ impl Ui {
         // capability refuses such a caller is a refused panel, never this machine's answer
         // (ADR 0256)
         let ctx = if req.is_remote() {
-            std::sync::Arc::new(reading.ctx.for_remote())
+            std::sync::Arc::new(reading.ctx.for_authority(&req.caller()))
         } else {
             reading.ctx
         };

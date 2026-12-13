@@ -356,6 +356,12 @@
       "route": "/docs/mesh/"
     },
     {
+      "path": "EDGE.md",
+      "audience": "operators, AI workers",
+      "summary": "the public edge fronting the home origin (ADR 0257): how Gigalixir becomes an authenticating edge on the tailnet and proton the origin it forwards to over WireGuard, the `edge:` declaration and what the generator renders, the five functions and which are staged, the hardening rules and the gate lifecycle, bring-up and rollback, and what review 1 narrowed the first release to",
+      "route": "/docs/edge/"
+    },
+    {
       "path": "OWNER_PACKS.md",
       "audience": "everyone, AI workers",
       "summary": "working from the owner's prompt packs: how a brief kept under `campaigns/` becomes milestones and issues that cite it, the packs of 2026-10-11 and 2026-10-12 with the master records each one maps onto, what was not planned and which decision or record says why, where to start, and the gate that holds packs and plan together",

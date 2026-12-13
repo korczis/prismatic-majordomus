@@ -1,0 +1,34 @@
+id: I5173
+milestone: the-edge-is-declared-and-generated
+title: "serve --edge authenticates every request before it forwards it to the declared origin over the tailnet"
+slug: the-edge-authenticates-before-it-forwards
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A serve edge mode on the axum path that authenticates each request, strips client-supplied forwarding and auth headers and sets the trusted ones itself, and forwards only what the exposure policy (I5178) publishes to the one declared origin through the userspace tailnet; it never retries a request whose outcome is uncertain."
+why: "The 2026-12-12 exposure happened because surfaces were anonymously readable on the public box. The edge holds none of them; authentication at its one chokepoint is the property the whole design rests on (ADR 0257, threat model rules 1-3)."
+current_state: "serve has no edge mode; the I5155 gate (PR #3621) guards the application's own routes."
+desired_state: "End-to-end tests stand up a stub origin and assert: anonymous call to a proxied route gets 401 and nothing reaches the origin; an authenticated call reaches it; a spoofed X-Forwarded-For is replaced by the edge's value; liveness, readiness and signed mesh routes answer without a token; an undeclared path is refused."
+scope:
+  - "apps/majordomus-cli/src/http"
+  - "apps/majordomus-cli/src/serve"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5173.yaml"
+non_scope:
+  - "Balancing across several origins (I5174)"
+  - "A direct client-to-origin fast path"
+depends_on:
+  - "I5172"
+acceptance_criteria:
+  - "An anonymous request to a sensitive operation is refused and the origin's correlated log shows no matching request"
+  - "An authenticated request reaches a real Majordomus capability on the origin, not only a stub"
+  - "The origin sees the edge's X-Forwarded-For, never the client's"
+  - "A sent request whose answer is lost is reported as unknown_outcome and is not retried"
+  - "A benchmark records the edge's added latency per request against a direct call to the origin"
+validation:
+  - "cargo test -p majordomus-cli edge"
+evidence_required:
+  - "edge_denies_anonymous_and_forwards_authenticated"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+created_at: 2026-12-13

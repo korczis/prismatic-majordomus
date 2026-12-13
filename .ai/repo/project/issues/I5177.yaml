@@ -1,0 +1,32 @@
+id: I5177
+milestone: the-edge-is-declared-and-generated
+title: "A request through the edge reaches the origin's shared executor with a verified authorization context, and one capability gets one decision over REST, MCP and executions.start"
+slug: the-origin-authorizes-every-entry
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "The origin decides every request from a verified context — the person or agent, the edge service that delivered it, the resource and project, the capability and its effect, the data scope, validity and revocation — in the shared executor, so REST, MCP and executions.start give the same capability the same decision. v1 supports the owner only and declares it."
+why: "Review 1 of MJ-TR-0257 (P0-1, .ai/repo/papers/mj-tr-0257-review-1.md): a bearer checked at the edge has no defined meaning at the origin. Under docs/MCP.md a remote caller only reads or sends signed mesh messages, so either the token enables nothing, or the proxy grants local authority and reopens the bypass the project removed. BEHIND_PROXY does not fill the gap. Builds on ADR 0256 (I5159, PR #3625)."
+current_state: "The origin knows local and remote callers only; the edge design forwards with no caller identity."
+desired_state: "A limited client performs a permitted read, cannot start a mutation through any projection of the same capability, and cannot read another project; for remote MCP the design states whether edge and origin are one resource server or a downstream credential is exchanged, and never passes a token through."
+scope:
+  - "apps/majordomus-cli/src/http"
+  - "apps/majordomus-cli/src/capability"
+  - "docs/EDGE.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5177.yaml"
+non_scope:
+  - "A general permission model for the whole mesh; v1 is the owner only"
+depends_on: []
+acceptance_criteria:
+  - "A limited client's permitted read succeeds and its mutation is refused over REST, MCP and executions.start alike"
+  - "A client cannot read a project outside its scope"
+  - "The origin never grants the edge's own credential the authority of a local caller"
+  - "docs/EDGE.md states the v1 owner-only limit and the MCP resource-server model"
+validation:
+  - "cargo test -p majordomus-cli authorization"
+evidence_required:
+  - "one_capability_one_decision_on_every_projection"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+created_at: 2026-12-13

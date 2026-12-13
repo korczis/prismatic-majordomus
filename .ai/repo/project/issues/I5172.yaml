@@ -1,0 +1,35 @@
+id: I5172
+milestone: the-edge-is-declared-and-generated
+title: "The deployment object declares an edge: block and the generator renders the userspace tailnet bootstrap and the serve edge flags"
+slug: the-edge-is-declared-on-the-deployment-object
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A deployment may carry an edge: block (backbone tailscale, auth, origin list with health path and weight, routes, gate issue); the deployment schema validates it and majordomus generate renders it into deploy/gigalixir/Procfile, the buildpack hooks and deploy/Dockerfile."
+why: "ADR 0257 makes the slug a dumb authenticated edge. Everything the slug runs is generated from the deployment object (ADR 0219), so the edge exists only once it is declared there; a hand edit under deploy/gigalixir is refused by generate --check."
+current_state: "apps/majordomus-cli/src/deploy/mod.rs Deployment has no edge field; render.rs gigalixir_procfile renders serve for the whole application."
+desired_state: "With an edge: block the Procfile starts tailscaled --tun=userspace-networking with a SOCKS5 port, joins with TS_AUTHKEY from the environment (never the repository), and runs serve --edge with the declared origins and routes; without one the output is byte-identical to today's."
+scope:
+  - "apps/majordomus-cli/src/deploy"
+  - ".ai/repo/deployments/majordomus.yaml"
+  - "deploy/gigalixir"
+  - "deploy/Dockerfile"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5172.yaml"
+non_scope:
+  - "Setting replicas above zero"
+  - "The proxy itself (I5173)"
+depends_on: []
+acceptance_criteria:
+  - "A golden test renders a deployment with an edge: block and asserts the tailscaled bootstrap and the serve --edge flags in the Procfile, hooks and Dockerfile"
+  - "A deployment without an edge: block renders byte-identical files (golden test)"
+  - "The schema refuses an edge: block with no origin, a route to an undeclared origin, or a literal auth key"
+  - "majordomus generate --check is clean on the branch"
+validation:
+  - "cargo test -p majordomus-cli deploy"
+  - "bin/majordomus generate --check"
+evidence_required:
+  - "edge_block_renders_golden"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+created_at: 2026-12-13

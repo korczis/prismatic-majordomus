@@ -1,0 +1,33 @@
+id: I5181
+milestone: the-edge-is-declared-and-generated
+title: "Exposure moves dark, candidate, verified, published, withdrawn, and each step carries evidence for the exact artifact and policy that run"
+slug: exposure-has-a-lifecycle-with-evidence
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The gate is a lifecycle, not an issue id: dark (artifact and local proof), candidate (the same artifact on the real ingress with limited verification traffic), verified (positive and negative evidence for the target configuration), published (the allowed scope), withdrawn (pulled when an assumption breaks). Each claim records commit, artifact digest, effective configuration, policy revision, origin identity, environment, time, reproduction command and result; changing configuration at promotion is part of what is verified."
+why: "Review 1 (P1-7): a closed I5155 does not prove the right artifact, configuration or tailnet policy runs, nor that no other public entry exists; 'zero replicas until verified externally' is circular. A 401 does not prove nothing was forwarded, and a stub origin does not prove the Majordomus integration."
+current_state: "The design says gate: I5155."
+desired_state: "The acceptance matrix of the review is run against the candidate and recorded with that evidence, and a change to the artifact or policy re-opens it."
+scope:
+  - "apps/majordomus-cli/src/deploy"
+  - ".ai/repo/deployments/majordomus.yaml"
+  - "docs/EDGE.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5181.yaml"
+non_scope:
+  - "Treating agreement between advisors as operational evidence"
+depends_on:
+  - "I5172"
+acceptance_criteria:
+  - "Every lifecycle state is a field of the deployment's edge with the evidence it requires"
+  - "Denial is proven by the origin's correlated log showing no matching request"
+  - "Acceptance runs a real capability on the real origin, not only a stub"
+  - "A changed artifact digest or policy revision re-opens verification"
+validation:
+  - "bin/majordomus deploy check"
+evidence_required:
+  - "edge_lifecycle_evidence_recorded"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+created_at: 2026-12-13

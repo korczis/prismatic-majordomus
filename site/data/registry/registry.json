@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "49e9c35756311ee373677f1fcdc3f68ad3d68c04e6dea8bcf5c101c0668420aa",
+    "fingerprint": "64aec8f7ecc9bcf9a8c533b88807cf5db84b49ecd0805e471cac1543b6a7b879",
     "summary": {
-      "total": 4376,
+      "total": 4398,
       "builtin": 240,
-      "declarative": 4136,
+      "declarative": 4158,
       "by_kind": {
         "command": 46,
         "query": 194,
-        "resource": 4136
+        "resource": 4158
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 74,
-        "implemented": 4146
+        "implemented": 4168
       },
       "mcp_tools": 220,
-      "mcp_resources": 4194,
+      "mcp_resources": 4216,
       "http_routes": 224,
       "cli_commands": 135,
       "modules": 97,
@@ -101384,7 +101384,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 177,
+        "capabilities": 178,
         "capability_ids": []
       },
       {
@@ -101538,7 +101538,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 39,
+        "capabilities": 42,
         "capability_ids": []
       },
       {
@@ -101741,7 +101741,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 365,
+        "capabilities": 366,
         "capability_ids": []
       },
       {
@@ -101992,7 +101992,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102041,7 +102041,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1487,
         "capability_ids": []
       },
       {
@@ -102049,7 +102049,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 257,
+        "capabilities": 261,
         "capability_ids": []
       },
       {
@@ -102187,7 +102187,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -102772,7 +102772,7 @@
     ]
   },
   "index": {
-    "fingerprint": "59607f7dd9b6fe6fe3db48cae8ba5e9a87ac51a789fc223456ba109e6f2042ec",
+    "fingerprint": "3015b2a553c26ebfdf276e3b2aff6668606636ce61545da42c33b5a068e571ba",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -102795,27 +102795,27 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 177,
+      "adr": 178,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 252,
       "command": 32,
-      "context": 39,
+      "context": 42,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 365,
+      "document": 366,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1476,
-      "knowledge": 257,
+      "intent": 51,
+      "issue": 1487,
+      "knowledge": 261,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -105706,6 +105706,24 @@
           "http",
           "mcp",
           "mesh"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0257",
+        "kind": "adr",
+        "identity": "adr-0257",
+        "title": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
+        "description": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
+        "path": ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 14450,
+        "tags": [
+          "deployment",
+          "mesh",
+          "mesh-runtime",
+          "security",
+          "edge"
         ]
       },
       {
@@ -109075,6 +109093,36 @@
         "bytes": 1486
       },
       {
+        "uri": "majordomus://context/ai.repo.papers",
+        "kind": "context",
+        "identity": "ai.repo.papers",
+        "title": "Papers",
+        "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact.",
+        "path": ".ai/repo/papers/README.md",
+        "source_class": "context",
+        "bytes": 1548
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257",
+        "title": "MJ-TR-0257 artifact build",
+        "description": "How the published artifact of MJ-TR-0257 is built from data and checked in a browser.",
+        "path": ".ai/repo/papers/mj-tr-0257/README.md",
+        "source_class": "context",
+        "bytes": 2156
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257.src",
+        "title": "MJ-TR-0257 artifact sources",
+        "description": "The paper as data (data.js), its renderer (app.js), the page shell and the styles.",
+        "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
+        "source_class": "context",
+        "bytes": 1051
+      },
+      {
         "uri": "majordomus://context/ai.repo.profiles",
         "kind": "context",
         "identity": "ai.repo.profiles",
@@ -110389,6 +110437,15 @@
         "bytes": 13159
       },
       {
+        "uri": "majordomus://document/docs/EDGE.md",
+        "kind": "document",
+        "identity": "docs/EDGE.md",
+        "title": "The public edge and the home origin",
+        "path": "docs/EDGE.md",
+        "source_class": "document",
+        "bytes": 11565
+      },
+      {
         "uri": "majordomus://document/docs/EDITORS.md",
         "kind": "document",
         "identity": "docs/EDITORS.md",
@@ -110647,7 +110704,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161849
+        "bytes": 163459
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110701,7 +110758,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 28009
+        "bytes": 28438
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -114678,6 +114735,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4143
+      },
+      {
+        "uri": "majordomus://intent/the-public-edge-fronts-the-home-origin",
+        "kind": "intent",
+        "identity": "the-public-edge-fronts-the-home-origin",
+        "title": "The public edge fronts the home origin — Gigalixir is a dumb authenticated edge on the tailnet, proton is the one origin it reverse-proxies to, built in full but dark behind the I5155 auth gate",
+        "description": "Owner, 2026-12-13 (session 562daa9e, verbatim): \\\"pouzij trick a udelej z gigalixir + proton (using stun/nat traversal + back shell + mothership + you know the game) neco mezi balancer / proxy / router / dns / nat\\\". AskUserQuestion answers verbatim: Objective = Public face for proton (reverse-proxy + balancer first); Backbone = Tailscale userspace (tsnet / userspace tailscaled, WireGuard handles STUN/NAT-traversal/DERP); Scope now = Full build behind the gate (build the whole edge, keep it dark until I5155 is verified, then flip).\\n\\nWhat must become true: from the two boxes already owned, a self-hosted layer that a Cloudflare Tunnel would otherwise be. Gigalixir stops being the application and becomes a dumb authenticated edge: it runs a userspace tailscaled (--tun=userspace-networking, no TUN, no CAP_NET_ADMIN), joins the tailnet with an ephemeral tagged auth key, enforces the I5155 bearer token / mTLS, and reverse-proxies and balances only authenticated traffic over the tailnet to proton (100.111.146.102) and, behind it, lundra, jetson-tx2 and rpi4. STUN, NAT hole-punching and the DERP relay are provided by WireGuard/Tailscale, not reimplemented, so the home NAT is never asked to accept an inbound connection. The whole edge is declared on the deployment object (a new edge: block) and rendered by the deployment generator into the Procfile, the buildpack hooks and the image; nothing under deploy/gigalixir/ is hand-edited. The build ships dark (0 replicas) and the public flip is forbidden until I5155 is on master, deployed and verified from another host. The inversion closes the 2026-12-12 exposure by construction: the surfaces that were anonymously readable live only on the origin, behind the authenticated edge.",
+        "path": ".ai/repo/project/intents/the-public-edge-fronts-the-home-origin.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 6171
       },
       {
         "uri": "majordomus://intent/the-server-is-an-async-web-server-with-websockets-and-routes",
@@ -130960,6 +131028,127 @@
         "bytes": 2795
       },
       {
+        "uri": "majordomus://issue/I5172",
+        "kind": "issue",
+        "identity": "I5172",
+        "title": "The deployment object declares an edge: block and the generator renders the userspace tailnet bootstrap and the serve edge flags",
+        "description": "A deployment may carry an edge: block (backbone tailscale, auth, origin list with health path and weight, routes, gate issue); the deployment schema validates it and majordomus generate renders it into deploy/gigalixir/Procfile, the buildpack hooks and deploy/Dockerfile.",
+        "path": ".ai/repo/project/issues/I5172.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2276
+      },
+      {
+        "uri": "majordomus://issue/I5173",
+        "kind": "issue",
+        "identity": "I5173",
+        "title": "serve --edge authenticates every request before it forwards it to the declared origin over the tailnet",
+        "description": "A serve edge mode on the axum path that authenticates each request, strips client-supplied forwarding and auth headers and sets the trusted ones itself, and forwards only what the exposure policy (I5178) publishes to the one declared origin through the userspace tailnet; it never retries a request whose outcome is uncertain.",
+        "path": ".ai/repo/project/issues/I5173.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2303
+      },
+      {
+        "uri": "majordomus://issue/I5174",
+        "kind": "issue",
+        "identity": "I5174",
+        "title": "Work reaches its owning runtime: one origin first, no blind retry of an uncertain mutation, and balancing only for reads proven interchangeable",
+        "description": "The edge routes to an identity (ADR 0202), never to whichever backend answers /ready: a backend is suitable only by service and repository identity, capability and protocol compatibility, the owner of the session or execution, where the state lives, and whether a retry is safe. The first release has one origin; an uncertain mutation answers 503 or unknown_outcome instead of retrying elsewhere; balancing is added only for reads proven interchangeable.",
+        "path": ".ai/repo/project/issues/I5174.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2184
+      },
+      {
+        "uri": "majordomus://issue/I5175",
+        "kind": "issue",
+        "identity": "I5175",
+        "title": "Every public entry and a captured edge are in the threat model: effective grants are probed, a second entry is off or equally guarded, and the blast radius is stated",
+        "description": "A check reads the whole effective tailnet policy (grants are additive) and the deployment object, and real negative probes from the edge to forbidden services must fail; any second public entry (Funnel, a direct path) is off or enforces the same origin-side authorization; a signed mesh message is treated as an authentication with its signature contract, signer permission and replay protection, not as an exemption; and the threat model covers a limited token, a stolen credential, a captured edge process or node key and an untrusted tailnet node, with the maximum damage of a captured edge stated.",
+        "path": ".ai/repo/project/issues/I5175.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2153
+      },
+      {
+        "uri": "majordomus://issue/I5176",
+        "kind": "issue",
+        "identity": "I5176",
+        "title": "The paper MJ-TR-0257 is maintained from its source and published as a bilingual, navigable, accessible artifact",
+        "description": "The technical report on the edge has its source of record in .ai/repo/papers/mj-tr-0257-fronting-a-home-origin.md and a published artifact derived from it that meets the owner's requirements: English and Czech, one page per chapter and per term with navigation, readable contrast and typography, mobile first, ARIA, Flowbite Pro, ECharts and p5.js simulators.",
+        "path": ".ai/repo/project/issues/I5176.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3193
+      },
+      {
+        "uri": "majordomus://issue/I5177",
+        "kind": "issue",
+        "identity": "I5177",
+        "title": "A request through the edge reaches the origin's shared executor with a verified authorization context, and one capability gets one decision over REST, MCP and executions.start",
+        "description": "The origin decides every request from a verified context — the person or agent, the edge service that delivered it, the resource and project, the capability and its effect, the data scope, validity and revocation — in the shared executor, so REST, MCP and executions.start give the same capability the same decision. v1 supports the owner only and declares it.",
+        "path": ".ai/repo/project/issues/I5177.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2443
+      },
+      {
+        "uri": "majordomus://issue/I5178",
+        "kind": "issue",
+        "identity": "I5178",
+        "title": "An explicit exposure policy, deny by default, decides what the edge publishes, and discovery never widens it",
+        "description": "Exposure to the internet is a canonical policy beside the deployment object: discovery says what exists, the policy says what is reachable and by whom, and routes, offered capabilities, network grants and the test matrix are derived from both. A missing decision is a denial; the route matcher and path normalisation are defined.",
+        "path": ".ai/repo/project/issues/I5178.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1956
+      },
+      {
+        "uri": "majordomus://issue/I5179",
+        "kind": "issue",
+        "identity": "I5179",
+        "title": "The edge's tailnet identity survives a restart, a redeploy and a compromise: re-join, per-instance identity, re-issue and real removal are defined and tested",
+        "description": "An operating contract for the edge's identity: a clean start and a restart without local state, overlapping old and new replicas during a deploy, a unique identity per instance, how a new credential is obtained and by whom, how a compromised node is really removed, what happens when tailscaled dies, and the origin's declared acceptable outage window.",
+        "path": ".ai/repo/project/issues/I5179.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1838
+      },
+      {
+        "uri": "majordomus://issue/I5180",
+        "kind": "issue",
+        "identity": "I5180",
+        "title": "The edge carries Majordomus' real clients: the Cockpit's WebSocket with its Origin check, SSE, cancellation, backpressure, draining, browser login and the listed MCP revisions",
+        "description": "The proxy preserves what the real clients need: WebSocket upgrade in both directions with the origin check intact, SSE flushed as it streams, cancellation and client disconnects, bounded buffers and backpressure for slow clients, draining on deploy, the public Host and Origin, a browser login context that never puts a token in a URL, and an explicit list of supported MCP revisions and clients.",
+        "path": ".ai/repo/project/issues/I5180.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1917
+      },
+      {
+        "uri": "majordomus://issue/I5181",
+        "kind": "issue",
+        "identity": "I5181",
+        "title": "Exposure moves dark, candidate, verified, published, withdrawn, and each step carries evidence for the exact artifact and policy that run",
+        "description": "The gate is a lifecycle, not an issue id: dark (artifact and local proof), candidate (the same artifact on the real ingress with limited verification traffic), verified (positive and negative evidence for the target configuration), published (the allowed scope), withdrawn (pulled when an assumption breaks). Each claim records commit, artifact digest, effective configuration, policy revision, origin identity, environment, time, reproduction command and result; changing configuration at promotion is part of what is verified.",
+        "path": ".ai/repo/project/issues/I5181.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2204
+      },
+      {
+        "uri": "majordomus://issue/I5182",
+        "kind": "issue",
+        "identity": "I5182",
+        "title": "The edge's latency, throughput, memory and cost are measured from the real slug, direct and relayed, and the paper's simulator shows measured distributions",
+        "description": "Record from the real slug: cold and warm connections, direct and relayed paths, concurrency, streams, error rate, throughput, and RSS and CPU of the application plus tailscaled; and a cost model under the actual Gigalixir tier (memory, replicas, time, bandwidth limits).",
+        "path": ".ai/repo/project/issues/I5182.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1666
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131034,6 +131223,39 @@
         "tags": [
           "ui-surfaces",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/a-loaded-derive-host-times-out-just-dump",
+        "kind": "knowledge",
+        "identity": "a-loaded-derive-host-times-out-just-dump",
+        "title": "An offload derive on a loaded host fails in stage C because `just --dump` exceeds its 2-second bound",
+        "description": "When an offload derive fails with `generate editors: the justfile exists and just --dump could not describe it` although `just --dump` works by hand on that host",
+        "path": ".ai/repo/knowledge/curated/a-loaded-derive-host-times-out-just-dump.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3235,
+        "tags": [
+          "derive",
+          "offload",
+          "lundra",
+          "i5189"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/a-local-version-surface-reads-the-local-tags",
+        "kind": "knowledge",
+        "identity": "a-local-version-surface-reads-the-local-tags",
+        "title": "A local version-surface gate reads the checkout's own tags, so stale tags give a false BLOCKED",
+        "description": "When run-plan --before-push reports FAILED version-surface, 'the contract requires a minor release and the version declares none', in a worktree",
+        "path": ".ai/repo/knowledge/curated/a-local-version-surface-reads-the-local-tags.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2047,
+        "tags": [
+          "gates",
+          "release",
+          "run-plan"
         ]
       },
       {
@@ -131621,6 +131843,38 @@
         "tags": [
           "decision",
           "disk",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-order-edge-and-paper-2026-12-13",
+        "kind": "knowledge",
+        "identity": "owner-order-edge-and-paper-2026-12-13",
+        "title": "Owner order 2026-12-13: Gigalixir and proton become an edge between balancer, proxy, router, DNS and NAT, with end-to-end tests, benchmarks and a maintained bilingual paper",
+        "description": "When a session works on the edge (ADR 0257) or on the MJ-TR-0257 paper and needs the owner's own words",
+        "path": ".ai/repo/knowledge/curated/owner-order-edge-and-paper-2026-12-13.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3331,
+        "tags": [
+          "decision",
+          "edge",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-orders-the-edge-p0-implemented-2026-12-13",
+        "kind": "knowledge",
+        "identity": "owner-orders-the-edge-p0-implemented-2026-12-13",
+        "title": "Owner answer 2026-12-13: implement the edge review's P0 (I5177, I5178) rather than only map it",
+        "description": "When a session weighs whether the public edge's authorization and exposure work is the owner's priority, or meets review 1 of MJ-TR-0257 pasted again",
+        "path": ".ai/repo/knowledge/curated/owner-orders-the-edge-p0-implemented-2026-12-13.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2507,
+        "tags": [
+          "decision",
+          "edge",
           "owner-answer"
         ]
       },
@@ -135975,6 +136229,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 3517
+      },
+      {
+        "uri": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "milestone",
+        "identity": "the-edge-is-declared-and-generated",
+        "title": "The public edge is declared on the deployment object, generated, authenticated, sent to one origin and documented, and stays dark until I5155 is verified",
+        "description": "An authorized person or agent on the internet safely calls a named capability on a named runtime; an unauthorized request executes nothing; an outage never doubles a mutation; the deployed artifact and its rules have reproducible evidence (review 1 of MJ-TR-0257). The first release is an authenticated HTTP ingress over the overlay to one origin; balancing, DNS, NAT and a browser direct path are later contracts.",
+        "path": ".ai/repo/project/milestones/the-edge-is-declared-and-generated.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 3625
       },
       {
         "uri": "majordomus://milestone/the-host-knows-its-runtimes",
@@ -148402,7 +148667,7 @@
       "identity": [
         "id"
       ],
-      "objects": 177
+      "objects": 178
     },
     {
       "name": "application",
@@ -148462,7 +148727,7 @@
       "identity": [
         "id"
       ],
-      "objects": 39
+      "objects": 42
     },
     {
       "name": "critique",
@@ -148508,7 +148773,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 365
+      "objects": 366
     },
     {
       "name": "domain",
@@ -148555,7 +148820,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -148565,7 +148830,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1487
     },
     {
       "name": "knowledge",
@@ -148575,7 +148840,7 @@
       "identity": [
         "id"
       ],
-      "objects": 257
+      "objects": 261
     },
     {
       "name": "mesh-declaration",
@@ -148595,7 +148860,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",

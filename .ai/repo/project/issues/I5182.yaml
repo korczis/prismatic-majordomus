@@ -1,0 +1,30 @@
+id: I5182
+milestone: the-edge-is-declared-and-generated
+title: "The edge's latency, throughput, memory and cost are measured from the real slug, direct and relayed, and the paper's simulator shows measured distributions"
+slug: the-edge-is-measured
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Record from the real slug: cold and warm connections, direct and relayed paths, concurrency, streams, error rate, throughput, and RSS and CPU of the application plus tailscaled; and a cost model under the actual Gigalixir tier (memory, replicas, time, bandwidth limits)."
+why: "Review 1: one RTT does not determine an HTTP p95; 256 MB is a hypothesis in the deployment object; the slug runs two processes; direct overlay does not remove traffic through the PaaS."
+current_state: "One RTT of 61 ms observed in a session, not recorded as a measurement."
+desired_state: "A benchmark record under .ai/repo/benchmarks holds the distributions, and the paper's latency model plots them beside its illustrative scenario."
+scope:
+  - ".ai/repo/benchmarks"
+  - ".ai/repo/papers"
+  - ".ai/repo/project/issues/I5182.yaml"
+non_scope:
+  - "Optimising before measuring"
+depends_on:
+  - "I5173"
+acceptance_criteria:
+  - "Latency distributions (p50, p95, p99) are recorded for direct and relayed paths, cold and warm"
+  - "RSS and CPU of the whole slug runtime are recorded under load"
+  - "The cost model names the Gigalixir tier it assumes"
+validation:
+  - "the benchmark record validates"
+evidence_required:
+  - "edge_measured_from_the_slug"
+serves:
+  - "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
+created_at: 2026-12-13

@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 177,
+      "count": 178,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 177
+      "count": 178
     },
     {
       "kind": "application",
@@ -88,7 +88,7 @@
       "route": "/context/",
       "title": null,
       "reason": null,
-      "count": 39
+      "count": 42
     },
     {
       "kind": "critique",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 365
+      "count": 366
     },
     {
       "kind": "domain",
@@ -168,7 +168,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 50
+      "count": 51
     },
     {
       "kind": "issue",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1476
+      "count": 1487
     },
     {
       "kind": "knowledge",
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 257
+      "count": 261
     },
     {
       "kind": "mesh-declaration",
@@ -200,7 +200,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 124
+      "count": 125
     },
     {
       "kind": "moment",
@@ -12939,6 +12939,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0251/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
+          "external": false
         }
       ]
     },
@@ -13114,6 +13121,13 @@
           "label": "adr-0256",
           "kind": "adr",
           "route": "/adrs/adr-0256/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
           "external": false
         }
       ]
@@ -14684,6 +14698,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0223/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
+          "external": false
         }
       ]
     },
@@ -14807,6 +14828,13 @@
           "label": "adr-0256",
           "kind": "adr",
           "route": "/adrs/adr-0256/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
           "external": false
         }
       ]
@@ -15380,7 +15408,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15700,7 +15736,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0257",
+          "kind": "adr",
+          "route": "/adrs/adr-0257/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15925,6 +15969,124 @@
           "kind": "test",
           "route": null,
           "external": true
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0257",
+      "identity": "adr-0257",
+      "slug": "adr-0257",
+      "cockpit": "/cockpit/objects/adr/adr-0257",
+      "title": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
+      "status": "proposed",
+      "tags": [
+        "deployment",
+        "mesh",
+        "mesh-runtime",
+        "security",
+        "edge"
+      ],
+      "source": ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": ".ai/repo/papers/mj-tr-0257-review-1.md",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/deploy/render.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "deploy/gigalixir/Procfile",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0202",
+          "kind": "adr",
+          "route": "/adrs/adr-0202/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0204",
+          "kind": "adr",
+          "route": "/adrs/adr-0204/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0219",
+          "kind": "adr",
+          "route": "/adrs/adr-0219/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0220",
+          "kind": "adr",
+          "route": "/adrs/adr-0220/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0234",
+          "kind": "adr",
+          "route": "/adrs/adr-0234/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0251",
+          "kind": "adr",
+          "route": "/adrs/adr-0251/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "majordomus",
+          "kind": "deployment",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/EDGE.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-public-edge-fronts-the-home-origin",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "the-hosted-hub-key-is-provisioned-and-trusted",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "majordomus",
+          "kind": "mesh-declaration",
+          "route": null,
+          "external": false
         }
       ],
       "referenced_by": []

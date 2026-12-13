@@ -112,3 +112,6 @@ share/cockpit/vendor/p5.min.js
 # that builds and conflicts on its next merge.
 __pycache__/
 *.pyc
+
+# The paper builds install their toolchain beside their sources; it never travels.
+/.ai/repo/papers/*/node_modules/

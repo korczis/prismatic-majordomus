@@ -211,7 +211,7 @@ impl McpEndpoint {
         *lock(&session.last_seen) = Instant::now();
         let response = {
             let mut server = lock(&session.server);
-            server.set_remote(req.is_remote());
+            server.set_caller(req.caller());
             server.handle(message)
         };
         // stamped again once answered: a request that ran longer than the reap interval must

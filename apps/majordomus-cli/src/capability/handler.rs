@@ -155,6 +155,23 @@ impl CapabilityError {
     /// let write = ExecutionPolicy::classify(CapabilityKind::Command);
     /// assert!(CapabilityError::beyond_loopback("x.y", write).to_string().contains("changes something"));
     /// ```
+    /// The refusal a caller an edge delivered meets for a capability its principal is not
+    /// granted (I5177): a grant names what changes something, and nothing else does.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::CapabilityError;
+    /// let e = CapabilityError::not_granted("plan.transition", "owner");
+    /// assert_eq!(e.code(), "forbidden");
+    /// assert!(e.to_string().contains("not granted to 'owner'"));
+    /// ```
+    pub fn not_granted(id: &str, principal: &str) -> Self {
+        CapabilityError::Forbidden(format!(
+            "'{id}' is not granted to '{principal}': a request an edge delivered reads what a \
+             caller on another host may read, and runs nothing else its grant does not name \
+             (ADR 0256, I5177)"
+        ))
+    }
+
     pub fn beyond_loopback(id: &str, policy: super::ExecutionPolicy) -> Self {
         if !policy.local_only {
             return Self::remote(id);
@@ -229,12 +246,112 @@ pub struct Context {
     /// registry fingerprint covers what is declared and not the git state an index was read
     /// at.
     pub reading: u64,
-    /// Whether this call was asked by a caller on another host (ADR 0256). Set by the one
-    /// place each transport learns where a request came from (`Context::for_remote`) and
-    /// carried into every capability the call reaches in this process, so that a page, an
-    /// object resolve or a resource read that asks a capability in-process is refused what
-    /// the route of that capability would refuse.
-    pub remote: bool,
+    /// Who asked this call (ADR 0256, I5177): this machine, a caller on another host, or a
+    /// principal an edge authenticated and this origin verified. Set by the one place each
+    /// transport learns where a request came from ([`Context::for_authority`]) and carried into
+    /// every capability the call reaches in this process, so that a page, an object resolve
+    /// or a resource read that asks a capability in-process is refused what the route of
+    /// that capability would refuse.
+    pub authority: Caller,
+}
+
+/// Who asked a call: what [`Context::admits`] decides every capability by, whichever
+/// transport brought it (REST, MCP `tools/call`, `resources/read`, `executions.start`, a page,
+/// or another capability the call reached).
+///
+/// ```
+/// use majordomus_cli::capability::{Caller, Grant};
+/// assert!(!Caller::Local.is_remote());
+/// assert!(Caller::Remote.is_remote());
+/// let g = Caller::Granted(Grant::new("owner", ["plan.transition"]).into());
+/// assert!(g.is_remote(), "a principal an edge delivered is never this machine");
+/// assert_eq!(Caller::default(), Caller::Local);
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Caller {
+    /// This machine: loopback with no forwarding header, or a request built in-process.
+    #[default]
+    Local,
+    /// Another host, authenticated by nothing but what each capability's input proves.
+    Remote,
+    /// A principal an edge authenticated, verified by this origin against the edge's key
+    /// (ADR 0257): it reads what [`Caller::Remote`] reads, and runs beyond that exactly the
+    /// capabilities its grant names. Never the authority of this machine.
+    Granted(Arc<Grant>),
+}
+
+impl Caller {
+    /// Whether the call came from beyond this machine; a granted principal did.
+    pub fn is_remote(&self) -> bool {
+        !matches!(self, Caller::Local)
+    }
+
+    /// What a cached answer made for this caller is kept apart under: nothing for this
+    /// machine, one scope for every caller on another host, and one per principal and grant
+    /// for a principal an edge delivered, so an answer one grant could read never reaches a
+    /// caller with a narrower one.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::{Caller, Grant};
+    /// assert_eq!(Caller::Local.cache_scope(), None);
+    /// assert_eq!(Caller::Remote.cache_scope().as_deref(), Some("remote"));
+    /// let wide = Caller::Granted(Grant::new("owner", ["a", "b"]).into());
+    /// let narrow = Caller::Granted(Grant::new("owner", ["a"]).into());
+    /// assert_ne!(wide.cache_scope(), narrow.cache_scope());
+    /// assert_ne!(wide.cache_scope(), Caller::Remote.cache_scope());
+    /// ```
+    pub fn cache_scope(&self) -> Option<String> {
+        match self {
+            Caller::Local => None,
+            Caller::Remote => Some("remote".to_string()),
+            Caller::Granted(g) => Some(format!(
+                "granted {} [{}]",
+                g.principal,
+                g.capabilities
+                    .iter()
+                    .map(String::as_str)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )),
+        }
+    }
+}
+
+/// What one principal an edge delivered may run beyond reading (I5177): the capability ids
+/// named for it in the origin's trust file.
+///
+/// ```
+/// use majordomus_cli::capability::Grant;
+/// let g = Grant::new("reader", ["repository.summary"]);
+/// assert_eq!(g.principal, "reader");
+/// assert!(g.names("repository.summary"));
+/// assert!(!g.names("plan.transition"));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Grant {
+    /// The principal the edge authenticated.
+    pub principal: String,
+    /// The capability ids granted to it.
+    pub capabilities: std::collections::BTreeSet<String>,
+}
+
+impl Grant {
+    /// The grant of `capabilities` to `principal`.
+    pub fn new<I, S>(principal: &str, capabilities: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        Grant {
+            principal: principal.to_string(),
+            capabilities: capabilities.into_iter().map(Into::into).collect(),
+        }
+    }
+
+    /// Whether this grant names `id`.
+    pub fn names(&self, id: &str) -> bool {
+        self.capabilities.contains(id)
+    }
 }
 
 /// The number the next [`Context::new`] takes as its [`Context::reading`].
@@ -291,7 +408,7 @@ impl Context {
             web,
             mesh: Arc::new(crate::mesh::MeshRuntime::new()),
             reading: READINGS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
-            remote: false,
+            authority: Caller::Local,
         }
     }
 
@@ -380,7 +497,7 @@ impl Context {
             web: Arc::clone(&self.web),
             mesh: Arc::clone(&self.mesh),
             reading: self.reading,
-            remote: self.remote,
+            authority: self.authority.clone(),
         }
     }
 
@@ -393,29 +510,58 @@ impl Context {
     /// a path that forgot to ask it is closed anyway (defense in depth behind the gate of
     /// `crate::http::access`).
     pub(crate) fn for_remote(&self) -> Self {
-        Context {
-            remote: true,
-            ..self.same()
+        self.for_authority(&Caller::Remote)
+    }
+
+    /// The same context, asked by `caller`: what a transport hands the capabilities it runs
+    /// for a request, once it knows who sent it ([`crate::http::Request::caller`]). A local
+    /// caller keeps this context's authority; any other replaces it.
+    pub fn for_authority(&self, caller: &Caller) -> Self {
+        match caller {
+            Caller::Local => self.same(),
+            other => Context {
+                authority: other.clone(),
+                ..self.same()
+            },
         }
     }
 
-    /// Whether this call was asked by a caller on another host ([`Context::for_remote`]).
+    /// Whether this call was asked by a caller on another host ([`Context::for_remote`]),
+    /// a principal an edge delivered included.
     pub(crate) fn is_remote(&self) -> bool {
-        self.remote
+        self.authority.is_remote()
     }
 
-    /// Whether this context may run `id`: always for a caller on this machine; for one on
-    /// another host, only when the capability's declared policy admits it
-    /// ([`super::ExecutionPolicy::admits_remote`]). An id the registry does not hold is
-    /// left to the executor, which answers it as not found.
-    pub(crate) fn admits(&self, id: &str) -> Result<(), CapabilityError> {
-        if !self.remote {
-            return Ok(());
-        }
+    /// Who asked this call.
+    pub fn authority(&self) -> &Caller {
+        &self.authority
+    }
+
+    /// Whether this context may run `id`: the one decision every transport and every
+    /// in-process call reaches (ADR 0256, I5177).
+    ///
+    /// - this machine runs anything;
+    /// - a caller on another host runs what the capability's declared policy admits beyond
+    ///   loopback ([`super::ExecutionPolicy::admits_remote`]): reads, and what authenticates
+    ///   its own input;
+    /// - a principal an edge delivered runs the same, and beyond it exactly what its grant
+    ///   names: a capability that changes something, or reads only this machine's state, is
+    ///   refused unless named, however the call reached it.
+    ///
+    /// An id the registry does not hold is left to the executor, which answers it as not
+    /// found.
+    pub fn admits(&self, id: &str) -> Result<(), CapabilityError> {
+        let grant = match &self.authority {
+            Caller::Local => return Ok(()),
+            Caller::Remote => None,
+            Caller::Granted(grant) => Some(grant),
+        };
         match self.registry.get(id) {
-            Some(c) if !c.execution.admits_remote() => {
-                Err(CapabilityError::beyond_loopback(id, c.execution))
-            }
+            Some(_) if grant.is_some_and(|g| g.names(id)) => Ok(()),
+            Some(c) if !c.execution.admits_remote() => Err(match grant {
+                Some(g) => CapabilityError::not_granted(id, &g.principal),
+                None => CapabilityError::beyond_loopback(id, c.execution),
+            }),
             _ => Ok(()),
         }
     }

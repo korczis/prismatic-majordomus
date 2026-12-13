@@ -422,11 +422,12 @@ fn key_of(ctx: &Context, id: &str, input: &Value, policy: CachePolicy) -> Option
     };
     // an answer made for a caller on another host is kept apart from one made for this
     // machine: a capability that embeds what only this machine may read embeds it in the
-    // local answer alone, and the remote caller never meets that answer in the cache
-    let state = if ctx.is_remote() {
-        format!("{state} remote")
-    } else {
-        state
+    // local answer alone, and the remote caller never meets that answer in the cache. An
+    // answer made for a principal an edge delivered is kept apart again, per principal and
+    // grant: what one grant embeds never reaches a narrower one (I5177)
+    let state = match ctx.authority().cache_scope() {
+        Some(scope) => format!("{state} {scope}"),
+        None => state,
     };
     Some(CacheKey {
         id: id.to_string(),

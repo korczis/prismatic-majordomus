@@ -1,0 +1,32 @@
+id: I5179
+milestone: the-edge-is-declared-and-generated
+title: "The edge's tailnet identity survives a restart, a redeploy and a compromise: re-join, per-instance identity, re-issue and real removal are defined and tested"
+slug: the-edge-identity-survives-a-restart
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "An operating contract for the edge's identity: a clean start and a restart without local state, overlapping old and new replicas during a deploy, a unique identity per instance, how a new credential is obtained and by whom, how a compromised node is really removed, what happens when tailscaled dies, and the origin's declared acceptable outage window."
+why: "Review 1 (P1-5): a single-use join key is spent by the first boot; revoking a key does not remove joined nodes, and tagged nodes have key expiry off by default."
+current_state: "The design names an ephemeral single-use tagged key and nothing about the second boot."
+desired_state: "A restart with no node state either joins under control or fails closed; a revoked node demonstrably loses access."
+scope:
+  - "docs/EDGE.md"
+  - "apps/majordomus-cli/src/deploy"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5179.yaml"
+non_scope:
+  - "A general secrets framework"
+depends_on:
+  - "I5172"
+acceptance_criteria:
+  - "A restart without local state joins under control or fails closed, never half-open"
+  - "Two overlapping replicas hold distinct identities"
+  - "After node removal the edge's requests to the origin are refused"
+  - "docs/EDGE.md states the acceptable outage window for the home origin"
+validation:
+  - "a recorded candidate-stage run on the real slug"
+evidence_required:
+  - "edge_identity_restart_and_removal"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+created_at: 2026-12-13

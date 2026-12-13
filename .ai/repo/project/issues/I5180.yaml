@@ -1,0 +1,32 @@
+id: I5180
+milestone: the-edge-is-declared-and-generated
+title: "The edge carries Majordomus' real clients: the Cockpit's WebSocket with its Origin check, SSE, cancellation, backpressure, draining, browser login and the listed MCP revisions"
+slug: the-edge-carries-real-clients
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The proxy preserves what the real clients need: WebSocket upgrade in both directions with the origin check intact, SSE flushed as it streams, cancellation and client disconnects, bounded buffers and backpressure for slow clients, draining on deploy, the public Host and Origin, a browser login context that never puts a token in a URL, and an explicit list of supported MCP revisions and clients."
+why: "Review 1 (P1-6): TLS ends at the Gigalixir router, not in the slug; the Cockpit's /events refuses a foreign Origin before upgrade; MCP 2026-07-28 removed transport sessions, so 'supports MCP' is not a claim."
+current_state: "The edge design was tested in thought with JSON only."
+desired_state: "The Cockpit and /events work through the public domain in a real browser, and the supported MCP revisions are tested each by its own rules."
+scope:
+  - "apps/majordomus-cli/src/http"
+  - "docs/EDGE.md"
+  - "docs/MCP.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5180.yaml"
+non_scope:
+  - "Upgrading the MCP revision inside this work"
+depends_on:
+  - "I5173"
+acceptance_criteria:
+  - "The Cockpit and /events stream through the edge in a real browser with the Origin check kept"
+  - "A slow client under a forced relay meets bounded buffers and defined behaviour"
+  - "docs/MCP.md lists the supported MCP revisions and each is tested"
+validation:
+  - "a Playwright run against the candidate"
+evidence_required:
+  - "cockpit_stream_through_the_edge"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+created_at: 2026-12-13

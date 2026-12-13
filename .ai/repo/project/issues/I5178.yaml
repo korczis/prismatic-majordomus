@@ -1,0 +1,31 @@
+id: I5178
+milestone: the-edge-is-declared-and-generated
+title: "An explicit exposure policy, deny by default, decides what the edge publishes, and discovery never widens it"
+slug: exposure-is-a-policy-not-a-discovery
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "Exposure to the internet is a canonical policy beside the deployment object: discovery says what exists, the policy says what is reachable and by whom, and routes, offered capabilities, network grants and the test matrix are derived from both. A missing decision is a denial; the route matcher and path normalisation are defined."
+why: "Review 1 (P0-3): docs/WEB.md visibility public/internal is presentation, not internet exposure; reading it as permission would make a new registry entry public by accident, and /mcp* may match more than intended."
+current_state: "No exposure policy exists; the edge design names routes by prefix."
+desired_state: "Adding a capability or a surface.json without an exposure decision leaves the public surface unchanged, proven by a test."
+scope:
+  - ".ai/repo/deployments/majordomus.yaml"
+  - "apps/majordomus-cli/src/deploy"
+  - "apps/majordomus-cli/src/http"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5178.yaml"
+non_scope:
+  - "A hand-kept route list beside the registry"
+depends_on: []
+acceptance_criteria:
+  - "A new capability or surface.json without an exposure decision is not reachable through the edge"
+  - "The route matcher's semantics are exact, and paths are normalised the same way by the platform router, the edge and the origin (tested with encoded and dot-segment paths)"
+  - "Routes, grants and the test matrix are derived from the policy, and generate --check refuses drift"
+validation:
+  - "cargo test -p majordomus-cli exposure"
+evidence_required:
+  - "undeclared_surface_stays_private"
+serves:
+  - "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+created_at: 2026-12-13

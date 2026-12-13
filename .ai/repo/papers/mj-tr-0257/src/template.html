@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fronting a Home Origin from a PaaS Edge — MJ-TR-0257</title>
+<meta name="claude:search" content="A bilingual (English and Czech) interactive technical paper and knowledge base about turning a Gigalixir PaaS slug into an authenticated edge that reverse-proxies over a WireGuard tailnet to a home server, proton, behind NAT. Every chapter and every piece of technology (NAT, STUN, DERP, WireGuard, SOCKS5, ACL grants, Majordomus, discovery, MCP) has its own linked page with animated sci-fi flowcharts, a p5.js NAT traversal model and an ECharts latency simulator. Resembles a self-hosted Cloudflare Tunnel design doc crossed with a wiki.">
+<meta name="description" content="A self-hosted balancer, proxy, router, DNS and NAT layer from one exposed PaaS slug and one home server over WireGuard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/style.css">
+<style>/*__CSS__*/</style>
+</head>
+<body class="bg-[#070b14] text-[#e8f0ff] antialiased">
+<a href="#view" class="skip">Skip to content</a>
+
+<nav class="fixed top-0 z-50 w-full border-b border-[#1e2d47] bg-[#070b14]/90 backdrop-blur" aria-label="Top">
+  <div class="px-3 py-2.5 lg:px-5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#e8f0ff] hover:bg-[#101a2d] focus:outline-none focus:ring-2 focus:ring-[#bef264]">
+        <span class="sr-only">Open navigation</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#home" class="flex items-center gap-2.5 min-w-0">
+        <span class="logo" aria-hidden="true"></span>
+        <span class="truncate font-display font-semibold text-[15px]">MJ-TR-0257 <span class="hidden sm:inline text-[#aab8d4] font-normal">· edge ⇄ origin</span></span>
+      </a>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" id="langEn" aria-pressed="true">EN</button><button type="button" id="langCs" aria-pressed="false">CS</button>
+    </div>
+  </div>
+</nav>
+
+<aside id="sidebar" class="fixed top-0 left-0 z-40 w-72 h-screen pt-16 transition-transform -translate-x-full lg:translate-x-0 bg-[#0a1120] border-r border-[#1e2d47]" aria-label="Pages">
+  <div class="h-full px-3 pb-6 overflow-y-auto">
+    <label for="navSearch" class="sr-only">Search pages</label>
+    <input id="navSearch" type="search" class="w-full mt-3 mb-2 rounded-lg border border-[#1e2d47] bg-[#0e1830] px-3 py-2.5 text-[16px] text-[#e8f0ff] placeholder-[#8a9abb] focus:border-[#bef264] focus:ring-[#bef264]" placeholder="Search pages">
+    <div id="navList"></div>
+  </div>
+</aside>
+
+<main id="view" class="lg:ml-72 pt-20 pb-24 px-4 sm:px-8 xl:px-14 max-w-[1240px]" tabindex="-1"></main>
+
+<footer class="lg:ml-72 px-4 sm:px-8 xl:px-14 pb-10 text-[13px] text-[#8a9abb] max-w-[1240px]">
+  <p>Source of record: <code>.ai/repo/papers/mj-tr-0257-fronting-a-home-origin.md</code> · ADR 0257 · milestone <code>the-edge-is-declared-and-generated</code> (I5172–I5176). Built dark: the edge carries no public traffic until I5155 is verified.</p>
+</footer>
+
+<script data-inline-src="flowbite/dist/flowbite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script>/*__CS__*/</script>
+<script>/*__DATA__*/</script>
+<script>/*__DEEP__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

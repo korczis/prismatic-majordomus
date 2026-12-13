@@ -46,3 +46,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I4931` | shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently |
 | WARN | `scope_conflict` | `I5155` | shares apps/majordomus-cli/src/http/server.rs with I5156; they may not run concurrently |
+| WARN | `scope_conflict` | `I5155` | shares test/cases/1086_a_remote_caller_cannot_write.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I5155` | shares test/cases/1086_a_remote_caller_cannot_write.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I5155` | shares apps/majordomus-cli/src/http/access.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I5155` | shares apps/majordomus-cli/src/http/access.rs with I5178; they may not run concurrently |
+| WARN | `scope_conflict` | `I5156` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I5156` | shares apps/majordomus-cli/src/http/server.rs with I5178; they may not run concurrently |

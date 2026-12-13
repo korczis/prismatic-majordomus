@@ -2503,6 +2503,14 @@
         "external": true
       },
       {
+        "id": "file:.ai/repo/papers/mj-tr-0257-review-1.md",
+        "kind": "file",
+        "label": "mj-tr-0257-review-1.md",
+        "summary": "named by the layer; not an object of this index",
+        "source": ".ai/repo/papers/mj-tr-0257-review-1.md",
+        "external": true
+      },
+      {
         "id": "file:.ai/repo/rule-proof-baseline.txt",
         "kind": "file",
         "label": "rule-proof-baseline.txt",
@@ -4228,6 +4236,14 @@
         "label": "MAJORDOMUS_PROFILE_SYSTEM_V2_PROMPT_PACK.md",
         "summary": "named by the layer; not an object of this index",
         "source": "campaigns/majordomus-profile-system-v2-prompt-pack/MAJORDOMUS_PROFILE_SYSTEM_V2_PROMPT_PACK.md",
+        "external": true
+      },
+      {
+        "id": "file:deploy/gigalixir/Procfile",
+        "kind": "file",
+        "label": "Procfile",
+        "summary": "named by the layer; not an object of this index",
+        "source": "deploy/gigalixir/Procfile",
         "external": true
       },
       {
@@ -10269,6 +10285,41 @@
             "http",
             "mcp",
             "mesh"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0257",
+        "kind": "adr",
+        "label": "adr-0257",
+        "summary": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
+        "route": "/cockpit/objects/adr/adr-0257",
+        "source": ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-13",
+          "related": [
+            "file:.ai/repo/deployments/majordomus.yaml",
+            "file:.ai/repo/mesh/majordomus.yaml",
+            "file:apps/majordomus-cli/src/deploy/render.rs",
+            "file:deploy/gigalixir/Procfile",
+            "file:docs/EDGE.md",
+            "file:.ai/repo/project/intents/the-public-edge-fronts-the-home-origin.yaml",
+            "file:.ai/repo/adrs/0219-a-deployment-names-its-provider-and-every-provider-file-is-derived.md",
+            "file:.ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
+            "file:.ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md",
+            "file:.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md",
+            "file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md",
+            "file:.ai/repo/papers/mj-tr-0257-review-1.md"
+          ],
+          "tags": [
+            "deployment",
+            "mesh",
+            "mesh-runtime",
+            "security",
+            "edge"
           ]
         }
       },
@@ -16512,6 +16563,69 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.papers",
+        "kind": "context",
+        "label": "ai.repo.papers",
+        "summary": "Papers",
+        "route": "/cockpit/objects/context/ai-repo-papers",
+        "source": ".ai/repo/papers/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257",
+        "summary": "MJ-TR-0257 artifact build",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257",
+        "source": ".ai/repo/papers/mj-tr-0257/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257.src",
+        "summary": "MJ-TR-0257 artifact sources",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257-src",
+        "source": ".ai/repo/papers/mj-tr-0257/src/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.profiles",
         "kind": "context",
         "label": "ai.repo.profiles",
@@ -18022,6 +18136,14 @@
         "summary": "Economics",
         "route": "/cockpit/objects/document/docs-economics-md",
         "source": "docs/ECONOMICS.md"
+      },
+      {
+        "id": "majordomus://document/docs/EDGE.md",
+        "kind": "document",
+        "label": "docs/EDGE.md",
+        "summary": "The public edge and the home origin",
+        "route": "/cockpit/objects/document/docs-edge-md",
+        "source": "docs/EDGE.md"
       },
       {
         "id": "majordomus://document/docs/EDITORS.md",
@@ -24123,6 +24245,28 @@
             "Recording a finish --check forecast event"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/the-public-edge-fronts-the-home-origin",
+        "kind": "intent",
+        "label": "the-public-edge-fronts-the-home-origin",
+        "summary": "The public edge fronts the home origin — Gigalixir is a dumb authenticated edge on the tailnet, proton is the one origin it reverse-proxies to, built in full but dark behind the I5155 auth gate",
+        "route": "/cockpit/objects/intent/the-public-edge-fronts-the-home-origin",
+        "source": ".ai/repo/project/intents/the-public-edge-fronts-the-home-origin.yaml",
+        "facts": {
+          "created_at": "2026-12-13",
+          "milestones": [
+            "the-edge-is-declared-and-generated"
+          ],
+          "non_goals": [
+            "Balancing, authoritative DNS, NAT gateways and a browser direct path in the first release: each is a later contract with its own proof (review 1 of MJ-TR-0257)",
+            "Scaling the hosted app up or carrying public traffic before I5155 is verified",
+            "Exposing the whole home LAN; only the services a route names are reachable",
+            "A direct client-to-origin fast path in the first slice (relay through the edge first, measure, then optimize)",
+            "Replacing the tailnet mesh path between owner-operated clients, which never needed the edge"
+          ],
+          "updated_at": "2026-12-13"
         }
       },
       {
@@ -93129,6 +93273,502 @@
         }
       },
       {
+        "id": "majordomus://issue/I5172",
+        "kind": "issue",
+        "label": "I5172",
+        "summary": "The deployment object declares an edge: block and the generator renders the userspace tailnet bootstrap and the serve edge flags",
+        "route": "/cockpit/objects/issue/i5172",
+        "source": ".ai/repo/project/issues/I5172.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A golden test renders a deployment with an edge: block and asserts the tailscaled bootstrap and the serve --edge flags in the Procfile, hooks and Dockerfile",
+            "A deployment without an edge: block renders byte-identical files (golden test)",
+            "The schema refuses an edge: block with no origin, a route to an undeclared origin, or a literal auth key",
+            "majordomus generate --check is clean on the branch"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "apps/majordomus-cli/src/deploy/mod.rs Deployment has no edge field; render.rs gigalixir_procfile renders serve for the whole application.",
+          "depends_on": [],
+          "evidence_required": [
+            "edge_block_renders_golden"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Setting replicas above zero",
+            "The proxy itself (I5173)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/deploy",
+            ".ai/repo/deployments/majordomus.yaml",
+            "deploy/gigalixir",
+            "deploy/Dockerfile",
+            "test/cases",
+            ".ai/repo/project/issues/I5172.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+          ],
+          "slug": "the-edge-is-declared-on-the-deployment-object",
+          "validation": [
+            "cargo test -p majordomus-cli deploy",
+            "bin/majordomus generate --check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5173",
+        "kind": "issue",
+        "label": "I5173",
+        "summary": "serve --edge authenticates every request before it forwards it to the declared origin over the tailnet",
+        "route": "/cockpit/objects/issue/i5173",
+        "source": ".ai/repo/project/issues/I5173.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "An anonymous request to a sensitive operation is refused and the origin's correlated log shows no matching request",
+            "An authenticated request reaches a real Majordomus capability on the origin, not only a stub",
+            "The origin sees the edge's X-Forwarded-For, never the client's",
+            "A sent request whose answer is lost is reported as unknown_outcome and is not retried",
+            "A benchmark records the edge's added latency per request against a direct call to the origin"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "serve has no edge mode; the I5155 gate (PR #3621) guards the application's own routes.",
+          "depends_on": [
+            "I5172"
+          ],
+          "evidence_required": [
+            "edge_denies_anonymous_and_forwards_authenticated"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Balancing across several origins (I5174)",
+            "A direct client-to-origin fast path"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/serve",
+            "test/cases",
+            ".ai/repo/project/issues/I5173.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+          ],
+          "slug": "the-edge-authenticates-before-it-forwards",
+          "validation": [
+            "cargo test -p majordomus-cli edge"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5174",
+        "kind": "issue",
+        "label": "I5174",
+        "summary": "Work reaches its owning runtime: one origin first, no blind retry of an uncertain mutation, and balancing only for reads proven interchangeable",
+        "route": "/cockpit/objects/issue/i5174",
+        "source": ".ai/repo/project/issues/I5174.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A mutation that ran and whose answer was lost produces no second execution; the client receives unknown_outcome",
+            "A backend holding another repository or runtime is never used as a substitute",
+            "Only reads declared interchangeable are spread across origins, and new reads, unsent requests, executed mutations, broken streams and an all-down fleet each get a defined answer"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "The design weighted /api/* across proton and lundra.",
+          "depends_on": [
+            "I5173"
+          ],
+          "desired_state": "Tests show a lost answer never produces a second execution, a wrong repository or runtime is never used as a substitute, and only operations declared interchangeable are balanced.",
+          "evidence_required": [
+            "an_origin_outage_mid_mutation_does_not_double_it",
+            "an_origin_that_cannot_be_reached_is_told_apart_from_a_lost_answer"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Sticky sessions",
+            "Balancing any mutation"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/serve",
+            "test/cases",
+            ".ai/repo/project/issues/I5174.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
+          ],
+          "slug": "work-reaches-its-owning-runtime",
+          "validation": [
+            "cargo test --test edge"
+          ],
+          "why": "Review 1 (P0-2): an execution's idempotence key holds only while one server retains it, so a lost answer retried on lundra starts a second task; /ready = 200 proves none of the suitability conditions."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5175",
+        "kind": "issue",
+        "label": "I5175",
+        "summary": "Every public entry and a captured edge are in the threat model: effective grants are probed, a second entry is off or equally guarded, and the blast radius is stated",
+        "route": "/cockpit/objects/issue/i5175",
+        "source": ".ai/repo/project/issues/I5175.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Negative probes from the edge to services outside its grant fail, against the effective policy",
+            "With a second public entry enabled, the same unauthorized request is refused at the origin",
+            "A replayed signed mesh message is refused",
+            "docs/EDGE.md states the blast radius of a captured edge"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "docs/EDGE.md describes the rules; nothing checks them.",
+          "depends_on": [
+            "I5172"
+          ],
+          "desired_state": "A test case plants each violation and the check refuses it naming the rule; the real declaration passes.",
+          "evidence_required": [
+            "edge_hardening_rules_refuse_violations"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Writing or reading any secret",
+            "Scaling the hosted app"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "docs/EDGE.md",
+            "apps/majordomus-cli/src/deploy",
+            "test/cases",
+            ".ai/repo/project/issues/I5175.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+          ],
+          "slug": "the-origin-bring-up-is-checked",
+          "validation": [
+            "bin/majordomus deploy check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5176",
+        "kind": "issue",
+        "label": "I5176",
+        "summary": "The paper MJ-TR-0257 is maintained from its source and published as a bilingual, navigable, accessible artifact",
+        "route": "/cockpit/objects/issue/i5176",
+        "source": ".ai/repo/project/issues/I5176.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every chapter and term in the source is its own page of the artifact, reachable from the navigation, in English and Czech",
+            "Body text and headings measure at least 4.5:1 contrast in light and dark themes",
+            "At 390 px wide no page scrolls horizontally and the navigation opens as a drawer",
+            "Every interactive model mounts on its page and is operable by keyboard",
+            "A project rule with a gate refuses a change to any path a paper's front-matter related names unless the same change touches that paper's source, and a case proves the refusal",
+            "The artifact's pages, links, backlinks and figures are derived from the paper's data, and the walk runs in CI on a change under .ai/repo/papers"
+          ],
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [
+            "edge_paper_pages_pass_the_browser_walk"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Publishing the paper outside a Claude artifact"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/papers",
+            ".ai/repo/rules/project",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases",
+            ".ai/repo/project/issues/I5176.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+          ],
+          "slug": "the-edge-paper-is-maintained",
+          "validation": [
+            "a browser walk of every page of the published artifact"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5177",
+        "kind": "issue",
+        "label": "I5177",
+        "summary": "A request through the edge reaches the origin's shared executor with a verified authorization context, and one capability gets one decision over REST, MCP and executions.start",
+        "route": "/cockpit/objects/issue/i5177",
+        "source": ".ai/repo/project/issues/I5177.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A limited client's permitted read succeeds and its mutation is refused over REST, MCP and executions.start alike",
+            "A client cannot read a project outside its scope",
+            "The origin never grants the edge's own credential the authority of a local caller",
+            "docs/EDGE.md states the v1 owner-only limit and the MCP resource-server model"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "The origin knows local and remote callers only; the edge design forwards with no caller identity.",
+          "depends_on": [],
+          "evidence_required": [
+            "one_capability_one_decision_on_every_projection"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "A general permission model for the whole mesh; v1 is the owner only"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http",
+            "apps/majordomus-cli/src/capability",
+            "docs/EDGE.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5177.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+          ],
+          "slug": "the-origin-authorizes-every-entry",
+          "validation": [
+            "cargo test -p majordomus-cli authorization"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5178",
+        "kind": "issue",
+        "label": "I5178",
+        "summary": "An explicit exposure policy, deny by default, decides what the edge publishes, and discovery never widens it",
+        "route": "/cockpit/objects/issue/i5178",
+        "source": ".ai/repo/project/issues/I5178.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A new capability or surface.json without an exposure decision is not reachable through the edge",
+            "The route matcher's semantics are exact, and paths are normalised the same way by the platform router, the edge and the origin (tested with encoded and dot-segment paths)",
+            "Routes, grants and the test matrix are derived from the policy, and generate --check refuses drift"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "No exposure policy exists; the edge design names routes by prefix.",
+          "depends_on": [],
+          "desired_state": "Adding a capability or a surface.json without an exposure decision leaves the public surface unchanged, proven by a test.",
+          "evidence_required": [
+            "undeclared_surface_stays_private"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "A hand-kept route list beside the registry"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/deployments/majordomus.yaml",
+            "apps/majordomus-cli/src/deploy",
+            "apps/majordomus-cli/src/http",
+            "test/cases",
+            ".ai/repo/project/issues/I5178.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-is-declared-on-the-deployment-object"
+          ],
+          "slug": "exposure-is-a-policy-not-a-discovery",
+          "validation": [
+            "cargo test -p majordomus-cli exposure"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5179",
+        "kind": "issue",
+        "label": "I5179",
+        "summary": "The edge's tailnet identity survives a restart, a redeploy and a compromise: re-join, per-instance identity, re-issue and real removal are defined and tested",
+        "route": "/cockpit/objects/issue/i5179",
+        "source": ".ai/repo/project/issues/I5179.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A restart without local state joins under control or fails closed, never half-open",
+            "Two overlapping replicas hold distinct identities",
+            "After node removal the edge's requests to the origin are refused",
+            "docs/EDGE.md states the acceptable outage window for the home origin"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "The design names an ephemeral single-use tagged key and nothing about the second boot.",
+          "depends_on": [
+            "I5172"
+          ],
+          "desired_state": "A restart with no node state either joins under control or fails closed; a revoked node demonstrably loses access.",
+          "evidence_required": [
+            "edge_identity_restart_and_removal"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "A general secrets framework"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "docs/EDGE.md",
+            "apps/majordomus-cli/src/deploy",
+            "test/cases",
+            ".ai/repo/project/issues/I5179.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+          ],
+          "slug": "the-edge-identity-survives-a-restart",
+          "validation": [
+            "a recorded candidate-stage run on the real slug"
+          ],
+          "why": "Review 1 (P1-5): a single-use join key is spent by the first boot; revoking a key does not remove joined nodes, and tagged nodes have key expiry off by default."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5180",
+        "kind": "issue",
+        "label": "I5180",
+        "summary": "The edge carries Majordomus' real clients: the Cockpit's WebSocket with its Origin check, SSE, cancellation, backpressure, draining, browser login and the listed MCP revisions",
+        "route": "/cockpit/objects/issue/i5180",
+        "source": ".ai/repo/project/issues/I5180.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The Cockpit and /events stream through the edge in a real browser with the Origin check kept",
+            "A slow client under a forced relay meets bounded buffers and defined behaviour",
+            "docs/MCP.md lists the supported MCP revisions and each is tested"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "The edge design was tested in thought with JSON only.",
+          "depends_on": [
+            "I5173"
+          ],
+          "desired_state": "The Cockpit and /events work through the public domain in a real browser, and the supported MCP revisions are tested each by its own rules.",
+          "evidence_required": [
+            "cockpit_stream_through_the_edge"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Upgrading the MCP revision inside this work"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http",
+            "docs/EDGE.md",
+            "docs/MCP.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5180.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-edge-authenticates-before-it-forwards"
+          ],
+          "slug": "the-edge-carries-real-clients",
+          "validation": [
+            "a Playwright run against the candidate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5181",
+        "kind": "issue",
+        "label": "I5181",
+        "summary": "Exposure moves dark, candidate, verified, published, withdrawn, and each step carries evidence for the exact artifact and policy that run",
+        "route": "/cockpit/objects/issue/i5181",
+        "source": ".ai/repo/project/issues/I5181.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every lifecycle state is a field of the deployment's edge with the evidence it requires",
+            "Denial is proven by the origin's correlated log showing no matching request",
+            "Acceptance runs a real capability on the real origin, not only a stub",
+            "A changed artifact digest or policy revision re-opens verification"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "The design says gate: I5155.",
+          "depends_on": [
+            "I5172"
+          ],
+          "desired_state": "The acceptance matrix of the review is run against the candidate and recorded with that evidence, and a change to the artifact or policy re-opens it.",
+          "evidence_required": [
+            "edge_lifecycle_evidence_recorded"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Treating agreement between advisors as operational evidence"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/deploy",
+            ".ai/repo/deployments/majordomus.yaml",
+            "docs/EDGE.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5181.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#the-build-is-dark-until-the-gate-is-green"
+          ],
+          "slug": "exposure-has-a-lifecycle-with-evidence",
+          "validation": [
+            "bin/majordomus deploy check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5182",
+        "kind": "issue",
+        "label": "I5182",
+        "summary": "The edge's latency, throughput, memory and cost are measured from the real slug, direct and relayed, and the paper's simulator shows measured distributions",
+        "route": "/cockpit/objects/issue/i5182",
+        "source": ".ai/repo/project/issues/I5182.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Latency distributions (p50, p95, p99) are recorded for direct and relayed paths, cold and warm",
+            "RSS and CPU of the whole slug runtime are recorded under load",
+            "The cost model names the Gigalixir tier it assumes"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "One RTT of 61 ms observed in a session, not recorded as a measurement.",
+          "depends_on": [
+            "I5173"
+          ],
+          "desired_state": "A benchmark record under .ai/repo/benchmarks holds the distributions, and the paper's latency model plots them beside its illustrative scenario.",
+          "evidence_required": [
+            "edge_measured_from_the_slug"
+          ],
+          "milestone": "the-edge-is-declared-and-generated",
+          "non_scope": [
+            "Optimising before measuring"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/benchmarks",
+            ".ai/repo/papers",
+            ".ai/repo/project/issues/I5182.yaml"
+          ],
+          "serves": [
+            "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
+          ],
+          "slug": "the-edge-is-measured",
+          "validation": [
+            "the benchmark record validates"
+          ],
+          "why": "Review 1: one RTT does not determine an HTTP p95; 256 MB is a hypothesis in the deployment object; the slug runs two processes; direct overlay does not remove traffic through the PaaS."
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -93217,6 +93857,45 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-loaded-derive-host-times-out-just-dump",
+        "kind": "knowledge",
+        "label": "a-loaded-derive-host-times-out-just-dump",
+        "summary": "An offload derive on a loaded host fails in stage C because `just --dump` exceeds its 2-second bound",
+        "route": "/cockpit/objects/knowledge/a-loaded-derive-host-times-out-just-dump",
+        "source": ".ai/repo/knowledge/curated/a-loaded-derive-host-times-out-just-dump.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "inferred",
+          "tags": [
+            "derive",
+            "offload",
+            "lundra",
+            "i5189"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-local-version-surface-reads-the-local-tags",
+        "kind": "knowledge",
+        "label": "a-local-version-surface-reads-the-local-tags",
+        "summary": "A local version-surface gate reads the checkout's own tags, so stale tags give a false BLOCKED",
+        "route": "/cockpit/objects/knowledge/a-local-version-surface-reads-the-local-tags",
+        "source": ".ai/repo/knowledge/curated/a-local-version-surface-reads-the-local-tags.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "tags": [
+            "gates",
+            "release",
+            "run-plan"
           ]
         }
       },
@@ -93918,6 +94597,44 @@
           "tags": [
             "decision",
             "disk",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-order-edge-and-paper-2026-12-13",
+        "kind": "knowledge",
+        "label": "owner-order-edge-and-paper-2026-12-13",
+        "summary": "Owner order 2026-12-13: Gigalixir and proton become an edge between balancer, proxy, router, DNS and NAT, with end-to-end tests, benchmarks and a maintained bilingual paper",
+        "route": "/cockpit/objects/knowledge/owner-order-edge-and-paper-2026-12-13",
+        "source": ".ai/repo/knowledge/curated/owner-order-edge-and-paper-2026-12-13.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-13",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "edge",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-orders-the-edge-p0-implemented-2026-12-13",
+        "kind": "knowledge",
+        "label": "owner-orders-the-edge-p0-implemented-2026-12-13",
+        "summary": "Owner answer 2026-12-13: implement the edge review's P0 (I5177, I5178) rather than only map it",
+        "route": "/cockpit/objects/knowledge/owner-orders-the-edge-p0-implemented-2026-12-13",
+        "source": ".ai/repo/knowledge/curated/owner-orders-the-edge-p0-implemented-2026-12-13.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-13",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "edge",
             "owner-answer"
           ]
         }
@@ -103160,6 +103877,62 @@
           "updated_at": "2026-10-19",
           "validation": [
             "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "milestone",
+        "label": "the-edge-is-declared-and-generated",
+        "summary": "The public edge is declared on the deployment object, generated, authenticated, sent to one origin and documented, and stays dark until I5155 is verified",
+        "route": "/cockpit/objects/milestone/the-edge-is-declared-and-generated",
+        "source": ".ai/repo/project/milestones/the-edge-is-declared-and-generated.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "An anonymous request to a sensitive operation is refused and no matching request reaches the origin",
+            "A valid token without the right is refused over REST, MCP and the execution wrapper alike",
+            "A new internal capability is not published without an explicit exposure decision",
+            "Every alternative public entry carries the same protection or is off, and the edge cannot reach services outside its effective grant",
+            "A restart without local state joins under control or fails closed, and a revoked node loses access",
+            "A mutation whose answer was lost produces no second execution, and a wrong repository or runtime is never a substitute",
+            "The Cockpit and /events work through the public domain with the origin check kept",
+            "A change to the artifact or the policy re-opens the evidence, which names commit, artifact digest and policy revision",
+            "The paper MJ-TR-0257 is maintained from its source and states only what the evidence holds"
+          ],
+          "evidence_required": [
+            "edge_block_renders_golden",
+            "edge_denies_anonymous_and_forwards_authenticated",
+            "one_capability_one_decision_on_every_projection",
+            "undeclared_surface_stays_private",
+            "edge_hardening_rules_refuse_violations",
+            "edge_identity_restart_and_removal",
+            "cockpit_stream_through_the_edge",
+            "edge_lifecycle_evidence_recorded",
+            "edge_paper_pages_pass_the_browser_walk"
+          ],
+          "non_scope": [
+            "Scaling the hosted app up or setting a node seed before I5155 is verified",
+            "Any secret in the repository (TS_AUTHKEY and MAJORDOMUS_HTTP_TOKEN live in the platform config)",
+            "Exposing the whole home LAN"
+          ],
+          "order": 96,
+          "priority": "p1",
+          "scope": [
+            ".ai/repo/deployments/majordomus.yaml",
+            ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
+            ".ai/repo/papers",
+            ".ai/repo/project",
+            "apps/majordomus-cli/src/deploy",
+            "apps/majordomus-cli/src/http",
+            "deploy/gigalixir",
+            "deploy/Dockerfile",
+            "docs/EDGE.md",
+            "test/cases"
+          ],
+          "slug": "the-edge-is-declared-and-generated",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
           ]
         }
       },
@@ -139017,6 +139790,81 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0257",
+        "target": "file:.ai/repo/papers/mj-tr-0257-review-1.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "file:apps/majordomus-cli/src/deploy/render.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "file:deploy/gigalixir/Procfile",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0202",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0219",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0220",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0234",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://adr/adr-0251",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://deployment/majordomus",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://document/docs/EDGE.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://intent/the-public-edge-fronts-the-home-origin",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0257",
+        "target": "majordomus://mesh-declaration/majordomus",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -144532,6 +145380,21 @@
         "kind": "tracks"
       },
       {
+        "source": "majordomus://context/ai.repo.papers",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://context/ai.repo.profiles",
         "target": "file:share/allow/profile.txt",
         "kind": "tracks"
@@ -145313,6 +146176,11 @@
       },
       {
         "source": "majordomus://document/docs/ECONOMICS.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/EDGE.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -147538,6 +148406,11 @@
       },
       {
         "source": "majordomus://intent/the-product-shows-what-it-caught",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/the-public-edge-fronts-the-home-origin",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -168272,6 +169145,151 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5172",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5172",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5173",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5173",
+        "target": "majordomus://issue/I5172",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5173",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5174",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5174",
+        "target": "majordomus://issue/I5173",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5174",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5175",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5175",
+        "target": "majordomus://issue/I5172",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5175",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5176",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5176",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5177",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5177",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5178",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5178",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5179",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5179",
+        "target": "majordomus://issue/I5172",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5179",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5180",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5180",
+        "target": "majordomus://issue/I5173",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5180",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5181",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5181",
+        "target": "majordomus://issue/I5172",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5181",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5182",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5182",
+        "target": "majordomus://issue/I5173",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5182",
+        "target": "majordomus://milestone/the-edge-is-declared-and-generated",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168293,6 +169311,16 @@
       },
       {
         "source": "majordomus://knowledge/a-generator-that-can-list-everything-shows-everything",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/a-loaded-derive-host-times-out-just-dump",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/a-local-version-surface-reads-the-local-tags",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -168483,6 +169511,16 @@
       },
       {
         "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-order-edge-and-paper-2026-12-13",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-orders-the-edge-p0-implemented-2026-12-13",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -170243,6 +171281,11 @@
       },
       {
         "source": "majordomus://milestone/the-corpus-is-registered-before-it-runs",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://milestone/the-edge-is-declared-and-generated",
         "target": "kind:milestone",
         "kind": "is_a"
       },
@@ -181728,8 +182771,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4864,
-      "edges": 11014,
+      "nodes": 4888,
+      "edges": 11068,
       "acyclic": false,
       "truncated": false
     }

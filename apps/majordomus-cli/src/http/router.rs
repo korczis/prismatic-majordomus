@@ -28,6 +28,10 @@ use super::{openapi, swagger};
 
 /// A request as the router sees it: method, path without query, decoded query pairs,
 /// headers, and the body.
+/// What a grant names to admit the live channel (`/events`) to a principal an edge
+/// delivered (I5177): the channel is no capability, so it is named as a target.
+pub(crate) const LIVE_EVENTS_TARGET: &str = "live:events";
+
 #[derive(Debug, Clone)]
 pub struct Request {
     /// `GET`, `POST`, ... as received (a `HEAD` arrives as `GET`).
@@ -43,6 +47,9 @@ pub struct Request {
     /// The address the request came from, when it came over a socket. A request built in
     /// this process (a test, the Cockpit composing a call) has none, and is this machine's.
     pub remote: Option<std::net::IpAddr>,
+    /// What the principal an edge delivered this request for is granted, when this origin
+    /// verified the edge's context (I5177); `None` for every other request.
+    pub grant: Option<std::sync::Arc<crate::capability::Grant>>,
 }
 
 impl Request {
@@ -74,6 +81,7 @@ impl Request {
             headers: Vec::new(),
             body,
             remote: None,
+            grant: None,
         }
     }
 
@@ -116,6 +124,7 @@ impl Request {
                 headers: Vec::new(),
                 body: Vec::new(),
                 remote: None,
+                grant: None,
             },
             HttpMethod::Post => Request {
                 method: "POST".into(),
@@ -124,6 +133,7 @@ impl Request {
                 headers: Vec::new(),
                 body: input.to_string().into_bytes(),
                 remote: None,
+                grant: None,
             },
         }
     }
@@ -165,6 +175,33 @@ impl Request {
     pub fn with_remote(mut self, address: Option<std::net::IpAddr>) -> Self {
         self.remote = address;
         self
+    }
+
+    /// The same request, as an edge delivered it for a principal holding `grant` (I5177).
+    pub(crate) fn with_grant(mut self, grant: crate::capability::Grant) -> Self {
+        self.grant = Some(std::sync::Arc::new(grant));
+        self
+    }
+
+    /// Who asked this request, as every surface hands it to the capabilities it runs: this
+    /// machine, a caller on another host, or the principal an edge delivered it for, which
+    /// is never this machine.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::Caller;
+    /// use majordomus_cli::http::Request;
+    /// let r = Request::parse_target("GET", "/", vec![]);
+    /// assert_eq!(r.caller(), Caller::Local);
+    /// let far = r.with_remote(Some("10.0.0.2".parse().unwrap()));
+    /// assert_eq!(far.caller(), Caller::Remote);
+    /// ```
+    pub fn caller(&self) -> crate::capability::Caller {
+        use crate::capability::Caller;
+        match &self.grant {
+            Some(grant) => Caller::Granted(std::sync::Arc::clone(grant)),
+            None if self.is_remote() => Caller::Remote,
+            None => Caller::Local,
+        }
     }
 
     /// Did this request come from another host?
@@ -368,6 +405,10 @@ pub struct Router {
     /// Who may reach this process from another host (I5155): none but the health and the
     /// signed mesh routes unless a token was configured and is presented.
     access: super::access::Access,
+    /// The edges this process is the origin of, when `MAJORDOMUS_EDGE_TRUST` names them
+    /// (ADR 0257, I5177): a request that carries an edge context is decided here before it
+    /// reaches any surface.
+    edge: Option<Arc<crate::edge::origin::OriginTrust>>,
 }
 
 /// Which checkout a router is answering for, read from the repository model: the identity
@@ -457,6 +498,86 @@ impl Router {
             served: Arc::new(Memo::default()),
             git: Arc::new(std::sync::OnceLock::new()),
             access: super::access::Access::default(),
+            edge: None,
+        }
+    }
+
+    /// The same router, the origin of the edges `trust` names.
+    pub(crate) fn with_edge_trust(
+        mut self,
+        trust: Option<Arc<crate::edge::origin::OriginTrust>>,
+    ) -> Self {
+        self.edge = trust;
+        self
+    }
+
+    /// What a request reaches, as the capabilities it would run, for the origin's decision
+    /// on a request an edge delivered (I5177): the route's capability for the API, the tool's
+    /// or the resource's for MCP, the capability `executions.start` would start beside it,
+    /// and the surface for everything else. Derived here, from the request, so REST, MCP and
+    /// `executions.start` reach one decision and an edge cannot name its own.
+    fn edge_targets(&self, req: &Request) -> Result<Vec<String>, String> {
+        if req.path == events::PATH {
+            return Ok(vec![LIVE_EVENTS_TARGET.into()]);
+        }
+        let held = self.resolution();
+        let resolution = held.as_ref().as_ref().map_err(Clone::clone)?;
+        let registry = &resolution.ctx.registry;
+        let started = |input: &Value| {
+            let name = input
+                .get("capability")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            match registry.get(name) {
+                Some(c) => c.id.as_str().to_string(),
+                None => format!("unknown:{name}"),
+            }
+        };
+        let body = || serde_json::from_slice::<Value>(&req.body).unwrap_or(Value::Null);
+        match resolution.served.owner(&req.path) {
+            Some((_, Bound::Route(Native::Api))) => {
+                let c = HttpMethod::parse(&req.method)
+                    .and_then(|m| registry.by_http(m, &req.path))
+                    .ok_or_else(|| format!("no route {} {}", req.method, req.path))?;
+                let mut out = vec![c.id.as_str().to_string()];
+                if c.id.as_str() == "executions.start" {
+                    out.push(started(&body()));
+                }
+                Ok(out)
+            }
+            Some((_, Bound::Route(Native::Mcp))) => {
+                let message = body();
+                if !message.is_object() {
+                    return Err(
+                        "an MCP request through an edge is one JSON-RPC message, never a batch"
+                            .into(),
+                    );
+                }
+                let params = &message["params"];
+                match message["method"].as_str().unwrap_or_default() {
+                    "tools/call" => {
+                        let name = params["name"].as_str().unwrap_or_default();
+                        let c = registry
+                            .by_mcp_tool(name)
+                            .ok_or_else(|| format!("no tool {name}"))?;
+                        let mut out = vec![c.id.as_str().to_string()];
+                        if c.id.as_str() == "executions.start" {
+                            out.push(started(&params["arguments"]));
+                        }
+                        Ok(out)
+                    }
+                    "resources/read" => {
+                        let uri = params["uri"].as_str().unwrap_or_default();
+                        let (c, _) = registry
+                            .by_mcp_uri(uri)
+                            .ok_or_else(|| format!("no resource {uri}"))?;
+                        Ok(vec![c.id.as_str().to_string()])
+                    }
+                    method => Ok(vec![format!("mcp:{method}")]),
+                }
+            }
+            Some((surface, _)) => Ok(vec![format!("surface:{}", surface.id)]),
+            None => Ok(vec![format!("path:{}", req.path)]),
         }
     }
 
@@ -606,12 +727,33 @@ impl Router {
     /// the one thing a router cannot answer: it hands the socket over. `None` means the
     /// request is not for the live channel at all and is routed normally.
     pub fn websocket(&self, req: &Request) -> Option<Result<events::Accepted, Response>> {
-        if req.path != events::PATH {
+        if req.path != events::PATH || !super::ws::is_upgrade(req) {
             return None;
         }
-        if !super::ws::is_upgrade(req) {
-            return None;
+        let Some(trust) = &self.edge else {
+            return self.live_channel(req);
+        };
+        use crate::edge::origin::Admission;
+        match trust.admit(req, |r| self.edge_targets(r)) {
+            Admission::Pass => self.live_channel(req),
+            Admission::Remote(remote) => self.live_channel(&remote),
+            Admission::Refused(refusal) => Some(Err(refusal)),
+            Admission::Admitted(admitted, request_id) => {
+                let accepted = self.live_channel(&admitted);
+                let status = match &accepted {
+                    Some(Ok(_)) => 101,
+                    Some(Err(r)) => r.status,
+                    None => 404,
+                };
+                trust.answered(&request_id, status);
+                accepted
+            }
         }
+    }
+
+    /// The live channel for an upgrade request, judged as its caller: what
+    /// [`Router::websocket`] answers once an edge, when there is one, has been decided.
+    fn live_channel(&self, req: &Request) -> Option<Result<events::Accepted, Response>> {
         let classified = self.access.classify(req);
         let req = classified.as_ref().unwrap_or(req);
         // the upgrade is answered before `handle`, so it is refused here for the reason
@@ -621,8 +763,10 @@ impl Router {
             return Some(Err(refusal));
         }
         // the live channel carries every execution of this process, and those are not the
-        // repository: a caller on another host never follows them (ADR 0220 decision 4, I3842)
-        if req.is_remote() {
+        // repository: a caller on another host never follows them (ADR 0220 decision 4, I3842),
+        // unless an edge delivered it for a principal whose grant names the channel (I5177)
+        let granted = req.grant.as_ref().is_some_and(|g| g.names(LIVE_EVENTS_TARGET));
+        if req.is_remote() && !granted {
             return Some(Err(Response::error(
                 403,
                 "forbidden",
@@ -675,7 +819,28 @@ impl Router {
     /// so a read is already contained; a request that changes something is not, and one
     /// from another origin is refused before it reaches a handler. A client that is not a
     /// browser sends no `Origin` and is unaffected.
+    ///
+    /// A process that is the origin of an edge decides a request the edge delivered first
+    /// (`crate::edge::origin`): refused there, it reaches no surface at all.
     pub fn handle(&self, req: &Request) -> Response {
+        let Some(trust) = &self.edge else {
+            return self.dispatch(req);
+        };
+        use crate::edge::origin::Admission;
+        match trust.admit(req, |r| self.edge_targets(r)) {
+            Admission::Pass => self.dispatch(req),
+            Admission::Remote(remote) => self.dispatch(&remote),
+            Admission::Refused(refusal) => refusal,
+            Admission::Admitted(admitted, request_id) => {
+                let response = self.dispatch(&admitted);
+                trust.answered(&request_id, response.status);
+                response
+            }
+        }
+    }
+
+    /// Answer one request as its caller: the surface that owns its path, or nothing.
+    fn dispatch(&self, req: &Request) -> Response {
         // a request a proxy forwarded, or any request to a process behind one, is judged as
         // another host's (I5155): the socket's loopback peer is the proxy, not the caller
         let classified = self.access.classify(req);
@@ -702,7 +867,9 @@ impl Router {
         } else {
             self.resolution()
         };
-        let stranger = req.is_remote() && !self.access.authenticated(req);
+        // a principal an edge delivered was authenticated by this origin's trust in the edge
+        // (I5177) and is decided by its grant below, never by the access token
+        let stranger = req.is_remote() && req.grant.is_none() && !self.access.authenticated(req);
         let resolution = match &*held {
             Ok(resolution) => resolution,
             // a stranger is not told why this process cannot answer
@@ -1165,21 +1332,23 @@ impl Router {
                 )
             };
         };
-        if req.is_remote() && !c.execution.admits_remote() {
-            let e = CapabilityError::beyond_loopback(c.id.as_str(), c.execution);
-            return error_response(403, e.code(), &e.to_string());
-        }
         // the call runs as the caller's: one from another host reaches, through this
-        // capability, nothing its own route would refuse (ADR 0256). A capability whose
-        // input is signed verified its caller itself and runs as this machine's, because
-        // the mesh link it serves reads the journal on the signer's behalf.
-        let remote_ctx;
+        // capability, nothing its own route would refuse (ADR 0256), and a principal an edge
+        // delivered nothing its grant does not name (I5177). A capability whose input is
+        // signed verified its caller itself and runs as this machine's, because the mesh link
+        // it serves reads the journal on the signer's behalf.
+        let caller_ctx;
         let ctx = if req.is_remote() && !c.execution.signed_input {
-            remote_ctx = Arc::new(ctx.for_remote());
-            &remote_ctx
+            caller_ctx = Arc::new(ctx.for_authority(&req.caller()));
+            &caller_ctx
         } else {
             ctx
         };
+        // the one decision ([`Context::admits`]), the same the executor makes for every call
+        // this one reaches, and the same MCP and `executions.start` reach
+        if let Err(e) = ctx.admits(c.id.as_str()) {
+            return error_response(403, e.code(), &e.to_string());
+        }
         let input = match method {
             HttpMethod::Get => {
                 let (props, _) = c.input.properties();

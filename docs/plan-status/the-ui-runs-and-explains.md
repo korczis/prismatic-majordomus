@@ -47,6 +47,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/ui/source.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/http/router.rs with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/http/server.rs with I5156; they may not run concurrently |
+| WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/http/router.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/http/router.rs with I5178; they may not run concurrently |
 | WARN | `scope_conflict` | `I3229` | shares scripts/ui with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I3229` | shares apps/majordomus-cli/src/ui/navbar.rs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I4485; they may not run concurrently |
@@ -54,3 +56,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/view.rs with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/command.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4483` | shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I4483` | shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I4483` | shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I4483` | shares test/cases/1088_the_command_and_capability_screens_answer.sh with I5178; they may not run concurrently |

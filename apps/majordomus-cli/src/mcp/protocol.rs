@@ -107,7 +107,7 @@ pub struct Server {
     initialized: bool,
     client: Option<ClientInfo>,
     endpoint: Option<String>,
-    remote: bool,
+    caller: crate::capability::Caller,
 }
 
 impl Server {
@@ -119,7 +119,7 @@ impl Server {
             initialized: false,
             client: None,
             endpoint: None,
-            remote: false,
+            caller: crate::capability::Caller::Local,
         }
     }
 
@@ -127,9 +127,15 @@ impl Server {
     /// knows the caller's address says so before every message, because the next message
     /// of one session may come from somewhere else: a session id is a name, not a proof.
     /// A caller beyond loopback reads; a tool that changes something is refused to it
-    /// unless its input authenticates it (ADR 0126).
-    pub(crate) fn set_remote(&mut self, remote: bool) {
-        self.remote = remote;
+    /// unless its input authenticates it (ADR 0126); a principal an edge delivered runs
+    /// beyond that what its grant names (I5177).
+    pub(crate) fn set_caller(&mut self, caller: crate::capability::Caller) {
+        self.caller = caller;
+    }
+
+    /// Whether the message about to be handled came from another host.
+    fn remote(&self) -> bool {
+        self.caller.is_remote()
     }
 
     /// The base URL of the shared server (`http://127.0.0.1:8741`) the `initialize`
@@ -271,7 +277,7 @@ impl Server {
                     .get("uri")
                     .and_then(Value::as_str)
                     .ok_or_else(|| (INVALID_PARAMS, "params.uri is required".to_string()))?;
-                match self.surface.read_from(uri, self.remote) {
+                match self.surface.read_from(uri, &self.caller) {
                     Ok(c) => Ok(
                         json!({ "contents": [{ "uri": c.uri, "mimeType": c.media_type, "text": c.text }] }),
                     ),
@@ -300,7 +306,7 @@ impl Server {
                         "params.arguments must be an object".to_string(),
                     ));
                 }
-                match self.surface.call_from(name, &args, self.remote) {
+                match self.surface.call_from(name, &args, &self.caller) {
                     Ok(ToolOutcome::Ok(value)) => {
                         // compact: a client that wants the data reads structuredContent
                         let text = value.to_string();
@@ -343,7 +349,7 @@ impl Server {
             // on the server's own stdio was located when it attached. A caller on another
             // host is never located: the address is its own unverified claim, and the board
             // matches workers by it (I4927)
-            if !self.remote {
+            if !self.remote() {
                 if let Some(address) = crate::peers::PeerAddress::from_initialize(params) {
                     board.locate(peer, address);
                 }
@@ -399,7 +405,7 @@ impl Server {
         // A caller on another host is told nothing of the board: who works here, on what,
         // is the mesh's working state, which it may not read (ADR 0220 decision 4), and it
         // cannot announce (ADR 0126). I4927.
-        if let Some(peer) = self.surface.peer().filter(|_| !self.remote) {
+        if let Some(peer) = self.surface.peer().filter(|_| !self.remote()) {
             let board = &self.surface.context().peers;
             text.push_str(&format!(
                 " You are peer {peer} on this checkout's board. majordomus_peers lists every worker of this repository — this board and the board of every other checkout of it, each peer stamped with the worktree it is working in; call majordomus_announce with your intent and the paths you expect to touch so that the other clients (Claude, Codex, Gemini, ...) can avoid colliding with you."

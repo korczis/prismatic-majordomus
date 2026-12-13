@@ -343,7 +343,7 @@ fn a_token_holder_reads_no_local_only_capability_through_any_surface() {
             forbidden(id, &r.body.text());
         }
         if let Some(tool) = c.exposure.mcp.as_ref().and_then(|m| m.tool.as_deref()) {
-            match surface.call_from(tool, &json!({}), true) {
+            match surface.call_from(tool, &json!({}), &crate::capability::Caller::Remote) {
                 Ok(crate::mcp::surface::ToolOutcome::Refused { code, reason }) => {
                     assert_eq!(code, "forbidden", "{id}");
                     forbidden(id, &reason);
@@ -384,13 +384,13 @@ fn a_token_holder_reads_no_local_only_capability_through_any_surface() {
         if c.execution.admits_remote() {
             continue;
         }
-        match surface.read_from(&resource.uri, true) {
+        match surface.read_from(&resource.uri, &crate::capability::Caller::Remote) {
             Err(crate::mcp::surface::SurfaceError::Forbidden(e)) => forbidden(&resource.uri, &e),
             Err(e) => panic!("{}: {e}", resource.uri),
             Ok(_) => panic!("{} was read by a caller on another host", resource.uri),
         }
         assert!(
-            surface.read_from(&resource.uri, false).is_ok(),
+            surface.read_from(&resource.uri, &crate::capability::Caller::Local).is_ok(),
             "{}",
             resource.uri
         );
@@ -418,7 +418,7 @@ fn a_token_holder_reads_no_local_only_capability_through_any_surface() {
     );
     // the MCP protocol answers resources/read for a session from another host the same way
     let mut session = crate::mcp::Server::new(Surface::new(Arc::clone(&ctx)), "test");
-    session.set_remote(true);
+    session.set_caller(crate::capability::Caller::Remote);
     let answer = session.handle(json!({
         "jsonrpc": "2.0", "id": 7, "method": "resources/read",
         "params": { "uri": "majordomus://mesh" }
@@ -602,4 +602,176 @@ fn the_declaration_decides_and_an_ingress_closes() {
     assert!(Access::declared(Some(TOKEN), &silent, false)
         .unwrap_err()
         .contains("without a reason"));
+}
+
+// I5177: a principal an edge delivered is decided by its grant, in the one place every call
+// reaches (`Context::admits`), whichever transport brought it and however deep it is nested.
+
+/// `dummy.write`: a command, routed over HTTP and offered as an MCP tool.
+fn write() -> Executable {
+    capability! {
+        id: "dummy.write", kind: crate::capability::CapabilityKind::Command,
+        title: "Write", description: "Changes something.",
+        input: Empty, output: Value,
+        stability: Stability::Experimental,
+        exposure: Exposure {
+            mcp: Some(crate::capability::model::McpExposure {
+                tool: Some("majordomus_dummy_write".into()),
+                resource: None,
+            }),
+            http: crate::capability::builtin::post("/api/v1/dummy/write"),
+            cli: None,
+        },
+        tags: [],
+        handler: answer,
+    }
+}
+
+fn granted(ctx: &Context, principal: &str, ids: &[&str]) -> Context {
+    use crate::capability::{Caller, Grant};
+    ctx.for_authority(&Caller::Granted(Arc::new(Grant::new(
+        principal,
+        ids.iter().copied(),
+    ))))
+}
+
+/// Through the executor: a granted principal reads what a caller on another host reads,
+/// runs what its grant names, and nothing else, nested calls included; and what one grant
+/// was answered never reaches another from the cache.
+#[test]
+fn a_granted_principal_runs_its_grant_and_nothing_else_however_deep_the_call() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = context_with(&repo, vec![local(), embeds(), write()]);
+    let owner = granted(&ctx, "owner", &["dummy.write", "dummy.local"]);
+    let reader = granted(&ctx, "reader", &[]);
+    assert!(owner.is_remote() && reader.is_remote(), "never this machine");
+    // the wider grant first, so a shared cache entry would hand it to the narrower one
+    let wide = owner.execute("dummy.embeds", json!({})).expect("a read");
+    assert_eq!(wide["embedded"], json!("this machine's secret"), "{wide}");
+    let narrow = reader.execute("dummy.embeds", json!({})).expect("a read");
+    assert_eq!(narrow["embedded"], Value::Null, "nested and ungranted: {narrow}");
+    let remote = ctx.for_remote().execute("dummy.embeds", json!({})).unwrap();
+    assert_eq!(remote["embedded"], Value::Null, "{remote}");
+    // a mutation the grant names runs; one it does not is refused, naming the principal
+    assert_eq!(owner.execute("dummy.write", json!({})).unwrap()["answered"], true);
+    match reader.execute("dummy.write", json!({})) {
+        Err(CapabilityError::Forbidden(m)) => {
+            assert!(m.contains("not granted to 'reader'"), "{m}")
+        }
+        other => panic!("a mutation outside the grant ran: {other:?}"),
+    }
+    assert!(matches!(
+        reader.execute("dummy.local", json!({})),
+        Err(CapabilityError::Forbidden(_))
+    ));
+    assert!(owner.execute("dummy.local", json!({})).is_ok());
+    // what the registry does not hold is the executor's to answer, for every caller
+    assert!(matches!(
+        reader.execute("dummy.nothing", json!({})),
+        Err(CapabilityError::NotFound(_))
+    ));
+}
+
+/// A request an edge delivered, signed by a trusted edge and verified by this origin: one
+/// capability meets one decision over REST, MCP `tools/call` and `executions.start`, the
+/// principal is never this machine, the access token's gate does not stand in for the grant,
+/// and the edge's own tailnet address without a context is a stranger.
+#[test]
+fn one_capability_one_decision_on_every_projection_through_an_edge() {
+    use crate::edge::context::{claims, Minter, TEST_SEED};
+    use crate::edge::origin::OriginTrust;
+    use crate::edge::{CONTEXT_HEADER, REQUEST_ID_HEADER};
+
+    const EDGE: &str = "100.64.0.9";
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = context_with(&repo, vec![write(), local()]);
+    let dir = tempfile::tempdir().unwrap();
+    let minter = Minter::from_seed_hex(TEST_SEED).unwrap();
+    let file = dir.path().join("trust.json");
+    let mcp = ["mcp:initialize", "mcp:notifications/initialized"];
+    let reads = ["repository.info", "dummy.local"];
+    let owner: Vec<&str> = [&mcp[..], &reads[..], &["dummy.write", "executions.start"]].concat();
+    let reader: Vec<&str> = [&mcp[..], &reads[..]].concat();
+    std::fs::write(
+        &file,
+        json!({
+            "schema": "majordomus/edge-trust/v1",
+            "audience": "test-origin",
+            "edges": [{ "id": "test-edge", "public_key": minter.public_hex() }],
+            "grants": { "owner": owner, "reader": reader },
+            "journal": dir.path().join("journal.jsonl"),
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let trust = OriginTrust::from_file(&file).expect("a trust file");
+    let router = router(&ctx, Access::default()).with_edge_trust(Some(Arc::new(trust)));
+    let seq = std::sync::atomic::AtomicU64::new(0);
+    let send = |principal: &str, method: &str, target: &str, body: Value, session: Option<&str>| {
+        let body = if body.is_null() { Vec::new() } else { body.to_string().into_bytes() };
+        let mut c = claims(&format!("r-{}", seq.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        c.principal = principal.into();
+        c.method = method.into();
+        c.target = target.into();
+        c.body_sha256 = crate::edge::sha256(&body);
+        let mut headers = vec![
+            (CONTEXT_HEADER.to_string(), minter.mint(&c)),
+            (REQUEST_ID_HEADER.to_string(), c.request_id.clone()),
+            ("Content-Type".to_string(), "application/json".to_string()),
+            ("Accept".to_string(), "application/json, text/event-stream".to_string()),
+        ];
+        if let Some(id) = session {
+            headers.push(("Mcp-Session-Id".to_string(), id.to_string()));
+        }
+        router.handle(
+            &Request::parse_target(method, target, body)
+                .with_headers(headers)
+                .with_remote(Some(EDGE.parse().unwrap())),
+        )
+    };
+    // REST: a granted read answers; a mutation answers only where it is granted
+    let r = send("reader", "GET", "/api/v1/repository", Value::Null, None);
+    assert_eq!(r.status, 200, "{}", r.body.text());
+    let r = send("reader", "POST", "/api/v1/dummy/write", json!({}), None);
+    assert_eq!(r.status, 403, "{}", r.body.text());
+    let r = send("owner", "POST", "/api/v1/dummy/write", json!({}), None);
+    assert_eq!(r.status, 200, "{}", r.body.text());
+    // executions.start: the reader's grant does not name it, and the owner's names the
+    // capability it would start; neither starts what its grant does not name
+    let start = json!({ "capability": "dummy.write", "input": {} });
+    let r = send("reader", "POST", "/api/v1/executions/start", start.clone(), None);
+    assert_eq!(r.status, 403, "{}", r.body.text());
+    let r = send("owner", "POST", "/api/v1/executions/start", start, None);
+    assert!(r.status < 300, "{}", r.body.text());
+    // MCP tools/call: the same decision as the route
+    let mcp_call = |principal: &str| {
+        let init = json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": { "protocolVersion": "2025-06-18", "capabilities": {},
+                        "clientInfo": { "name": "edge-test", "version": "1" } } });
+        let r = send(principal, "POST", "/mcp", init, None);
+        assert_eq!(r.status, 200, "{}", r.body.text());
+        let session = r
+            .headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("mcp-session-id"))
+            .map(|(_, v)| v.clone())
+            .expect("a session");
+        let note = json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
+        send(principal, "POST", "/mcp", note, Some(&session));
+        let call = json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+            "params": { "name": "majordomus_dummy_write", "arguments": {} } });
+        send(principal, "POST", "/mcp", call, Some(&session))
+    };
+    let r = mcp_call("reader");
+    assert_eq!(r.status, 403, "the reader's grant names no such tool: {}", r.body.text());
+    let r = mcp_call("owner");
+    assert_eq!(r.status, 200, "{}", r.body.text());
+    assert!(r.body.text().contains("\"isError\":false"), "{}", r.body.text());
+    // the edge's own address, with no context, is a stranger: the access gate answers it
+    let bare = router.handle(&from(
+        EDGE,
+        &Request::parse_target("GET", "/api/v1/repository", Vec::new()),
+        &[],
+    ));
+    assert_eq!(bare.status, 401, "{}", bare.body.text());
 }

@@ -105,3 +105,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/http with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/capability/model.rs with I5156; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5172; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares test/cases/4481_a_transport_refuses_an_effect_above_its_ceiling.sh with I5176; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/capability/model.rs with I5177; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/src/http with I5178; they may not run concurrently |

@@ -132,6 +132,15 @@
       "summary": "The projection to GitHub is gated, identified and traversable, and a merged pull request leads back to the outcome it served"
     },
     {
+      "id": "the-edge-is-declared-and-generated",
+      "kind": "milestone",
+      "label": "the-edge-is-declared-and-generated",
+      "status": "PLANNED",
+      "route": "/plan/the-edge-is-declared-and-generated/",
+      "external": false,
+      "summary": "The public edge is declared on the deployment object, generated, authenticated, sent to one origin and documented, and stays dark until I5155 is verified"
+    },
+    {
       "id": "intent-lifecycle",
       "kind": "milestone",
       "label": "intent-lifecycle",
@@ -330,15 +339,6 @@
       "summary": "The plan's surfaces are inferred from delivery, and nothing they show is typed beside the repository"
     },
     {
-      "id": "browser-compute",
-      "kind": "milestone",
-      "label": "v1.0.0  browser-compute",
-      "status": "DONE",
-      "route": "/plan/browser-compute/",
-      "external": false,
-      "summary": "A browser computes for the project with the server's own code, and the server verifies every result"
-    },
-    {
       "id": "idd-workspace",
       "kind": "milestone",
       "label": "v1.0.0  idd-workspace",
@@ -346,6 +346,15 @@
       "route": "/plan/idd-workspace/",
       "external": false,
       "summary": "The UI is where the owner directs the work, from an intent to its next move"
+    },
+    {
+      "id": "browser-compute",
+      "kind": "milestone",
+      "label": "v1.0.0  browser-compute",
+      "status": "DONE",
+      "route": "/plan/browser-compute/",
+      "external": false,
+      "summary": "A browser computes for the project with the server's own code, and the server verifies every result"
     },
     {
       "id": "a-session-proceeds",
