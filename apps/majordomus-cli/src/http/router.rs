@@ -26,12 +26,12 @@ use super::mcp::McpEndpoint;
 use super::surfaces::{Bound, Native, Served};
 use super::{openapi, swagger};
 
-/// A request as the router sees it: method, path without query, decoded query pairs,
-/// headers, and the body.
 /// What a grant names to admit the live channel (`/events`) to a principal an edge
 /// delivered (I5177): the channel is no capability, so it is named as a target.
 pub(crate) const LIVE_EVENTS_TARGET: &str = "live:events";
 
+/// A request as the router sees it: method, path without query, decoded query pairs,
+/// headers, and the body.
 #[derive(Debug, Clone)]
 pub struct Request {
     /// `GET`, `POST`, ... as received (a `HEAD` arrives as `GET`).

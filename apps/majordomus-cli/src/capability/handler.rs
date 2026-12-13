@@ -141,20 +141,6 @@ impl CapabilityError {
         ))
     }
 
-    /// The refusal a caller on another host meets for a capability whose policy does not
-    /// admit it: [`CapabilityError::remote`] for one that changes something, and the mesh's
-    /// own sentence for a read only this machine may make (ADR 0220 decision 4). Every
-    /// transport and every in-process reader answers with this one (ADR 0256).
-    ///
-    /// ```
-    /// use majordomus_cli::capability::{CapabilityError, CapabilityKind, ExecutionPolicy};
-    /// let local = ExecutionPolicy::classify(CapabilityKind::Query).reads_only_locally();
-    /// let e = CapabilityError::beyond_loopback("mesh.status", local);
-    /// assert_eq!(e.code(), "forbidden");
-    /// assert!(e.to_string().contains("only to a caller on this machine"));
-    /// let write = ExecutionPolicy::classify(CapabilityKind::Command);
-    /// assert!(CapabilityError::beyond_loopback("x.y", write).to_string().contains("changes something"));
-    /// ```
     /// The refusal a caller an edge delivered meets for a capability its principal is not
     /// granted (I5177): a grant names what changes something, and nothing else does.
     ///
@@ -172,6 +158,20 @@ impl CapabilityError {
         ))
     }
 
+    /// The refusal a caller on another host meets for a capability whose policy does not
+    /// admit it: [`CapabilityError::remote`] for one that changes something, and the mesh's
+    /// own sentence for a read only this machine may make (ADR 0220 decision 4). Every
+    /// transport and every in-process reader answers with this one (ADR 0256).
+    ///
+    /// ```
+    /// use majordomus_cli::capability::{CapabilityError, CapabilityKind, ExecutionPolicy};
+    /// let local = ExecutionPolicy::classify(CapabilityKind::Query).reads_only_locally();
+    /// let e = CapabilityError::beyond_loopback("mesh.status", local);
+    /// assert_eq!(e.code(), "forbidden");
+    /// assert!(e.to_string().contains("only to a caller on this machine"));
+    /// let write = ExecutionPolicy::classify(CapabilityKind::Command);
+    /// assert!(CapabilityError::beyond_loopback("x.y", write).to_string().contains("changes something"));
+    /// ```
     pub fn beyond_loopback(id: &str, policy: super::ExecutionPolicy) -> Self {
         if !policy.local_only {
             return Self::remote(id);
@@ -509,6 +509,7 @@ impl Context {
     /// ([`Context::admits`]): the check of the route is repeated wherever the call lands, so
     /// a path that forgot to ask it is closed anyway (defense in depth behind the gate of
     /// `crate::http::access`).
+    #[cfg(test)]
     pub(crate) fn for_remote(&self) -> Self {
         self.for_authority(&Caller::Remote)
     }
@@ -526,7 +527,7 @@ impl Context {
         }
     }
 
-    /// Whether this call was asked by a caller on another host ([`Context::for_remote`]),
+    /// Whether this call was asked by a caller on another host ([`Context::for_authority`]),
     /// a principal an edge delivered included.
     pub(crate) fn is_remote(&self) -> bool {
         self.authority.is_remote()
