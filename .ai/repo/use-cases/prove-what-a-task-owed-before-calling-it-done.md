@@ -35,7 +35,7 @@ given:
   - a repository with the layer installed and a task active
 steps:
   - id: owes-and-cannot-prove-it
-    run: ['finish', '--outcome', 'completed', '--note', 'done']
+    run: ['finish', '--outcome', 'completed']
     expect:
       exit: 10
       output: 'owed, and no evidence was recorded'

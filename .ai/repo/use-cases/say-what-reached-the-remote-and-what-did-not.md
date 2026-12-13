@@ -40,7 +40,7 @@ steps:
       exit: 0
       output: 'evidence: commit recorded'
   - id: the-tree-is-asked-instead
-    run: ['finish', '--outcome', 'completed', '--note', 'done']
+    run: ['finish', '--outcome', 'completed']
     expect:
       exit: 10
       output: 'still in the working tree'

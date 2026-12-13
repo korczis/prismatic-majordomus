@@ -168,7 +168,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4524` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4781; they may not run concurrently |

@@ -226,7 +226,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4677; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4680; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4684; they may not run concurrently |
@@ -450,7 +449,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4677; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4680; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4684; they may not run concurrently |
@@ -574,7 +572,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4628; they may not run concurrently |
 | WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4671; they may not run concurrently |
-| WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4520` | shares bin/majordomus with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I4520` | shares lib/finish.sh with I4789; they may not run concurrently |

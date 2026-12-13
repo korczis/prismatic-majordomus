@@ -4961,9 +4961,7 @@
             "run": [
               "finish",
               "--outcome",
-              "completed",
-              "--note",
-              "done"
+              "completed"
             ],
             "expect": {
               "exit": 10,
@@ -5024,13 +5022,11 @@
           {
             "id": "owes-and-cannot-prove-it",
             "actor": "tool",
-            "command": "majordomus finish --outcome completed --note done",
+            "command": "majordomus finish --outcome completed",
             "argv": [
               "finish",
               "--outcome",
-              "completed",
-              "--note",
-              "done"
+              "completed"
             ],
             "stdin": null,
             "exit": 10,
@@ -5183,9 +5179,7 @@
             "run": [
               "finish",
               "--outcome",
-              "completed",
-              "--note",
-              "done"
+              "completed"
             ],
             "expect": {
               "exit": 10,
@@ -5246,13 +5240,11 @@
           {
             "id": "the-tree-is-asked-instead",
             "actor": "tool",
-            "command": "majordomus finish --outcome completed --note done",
+            "command": "majordomus finish --outcome completed",
             "argv": [
               "finish",
               "--outcome",
-              "completed",
-              "--note",
-              "done"
+              "completed"
             ],
             "stdin": null,
             "exit": 10,

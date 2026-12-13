@@ -451,9 +451,7 @@
       "argv": [
         "finish",
         "--outcome",
-        "completed",
-        "--note",
-        "done"
+        "completed"
       ],
       "assertions": [
         {
@@ -463,7 +461,7 @@
           "result": "pass"
         }
       ],
-      "command": "majordomus finish --outcome completed --note done",
+      "command": "majordomus finish --outcome completed",
       "exit": 10,
       "label": "finish",
       "lines": 18,
@@ -477,9 +475,7 @@
       "argv": [
         "finish",
         "--outcome",
-        "completed",
-        "--note",
-        "done"
+        "completed"
       ],
       "assertions": [
         {
@@ -489,7 +485,7 @@
           "result": "pass"
         }
       ],
-      "command": "majordomus finish --outcome completed --note done",
+      "command": "majordomus finish --outcome completed",
       "exit": 10,
       "label": "finish",
       "lines": 19,
@@ -551,14 +547,14 @@
       "verdict": "FAIL blockers    t-<id> — 1 unresolved question(s) on this branch; first: t-<id> — should tabs be an error or a warning?"
     },
     {
-      "command": "majordomus finish --outcome completed --note done",
+      "command": "majordomus finish --outcome completed",
       "route": "/use-cases/prove-what-a-task-owed-before-calling-it-done/",
       "title": "Prove what a task owed before calling it done",
       "use_case": "prove-what-a-task-owed-before-calling-it-done",
       "verdict": "FAIL note        t-<id> — no --note file and no handover for this task"
     },
     {
-      "command": "majordomus finish --outcome completed --note done",
+      "command": "majordomus finish --outcome completed",
       "route": "/use-cases/say-what-reached-the-remote-and-what-did-not/",
       "title": "Say what reached the remote and what did not",
       "use_case": "say-what-reached-the-remote-and-what-did-not",

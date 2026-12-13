@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "05f5293cd2e3fca6e242d8f9b492c56e28c35110dfd3412613dbda87b672471c",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "256e98d117d53770a60bd12883d99ca138dd548dc3b12076bdc246a0043856e6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161654
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114214,7 +114214,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 27703
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -129372,7 +129372,7 @@
         "path": ".ai/repo/project/issues/I4681.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2347
+        "bytes": 3498
       },
       {
         "uri": "majordomus://issue/I4682",
@@ -142285,7 +142285,7 @@
         "identity": "test/cases/06_finish.sh",
         "path": "test/cases/06_finish.sh",
         "source_class": "case",
-        "bytes": 8593
+        "bytes": 8675
       },
       {
         "uri": "majordomus://test/test/cases/07_watch.sh",
@@ -146216,6 +146216,14 @@
         "bytes": 6481
       },
       {
+        "uri": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "kind": "test",
+        "identity": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "path": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "source_class": "case",
+        "bytes": 2921
+      },
+      {
         "uri": "majordomus://test/test/cases/46_cross_surface.sh",
         "kind": "test",
         "identity": "test/cases/46_cross_surface.sh",
@@ -148488,7 +148496,7 @@
         "path": ".ai/repo/use-cases/prove-what-a-task-owed-before-calling-it-done.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 2446
+        "bytes": 2428
       },
       {
         "uri": "majordomus://use-case/read-back-what-happened",
@@ -148587,7 +148595,7 @@
         "path": ".ai/repo/use-cases/say-what-reached-the-remote-and-what-did-not.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 2494
+        "bytes": 2476
       },
       {
         "uri": "majordomus://use-case/say-what-the-tool-is-for",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

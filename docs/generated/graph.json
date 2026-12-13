@@ -85301,6 +85301,8 @@
             "The same call with a readable note file behaves as on master",
             "Negative control: the case fails against master, which reports only the unmet note-integrity doctrine"
           ],
+          "completed_at": "2026-12-13T03:13:30Z",
+          "completed_event": "sha256:170384cc23746fce0302b9a9670c7f380f36400e55c6e7a5c4191a0533751dda",
           "created_at": "2026-11-22",
           "depends_on": [],
           "desired_state": "A --note argument that is not a readable file is refused at once with a message that names --note as a file path and the usage line; a readable file behaves as today.",
@@ -85322,6 +85324,9 @@
           ],
           "serves": [],
           "slug": "finish-note-says-it-takes-a-file",
+          "started_at": "2026-12-13T02:23:48Z",
+          "started_event": "sha256:3029e9472800a0cf7c45a8a25c558ff32417fe0bf417aed0d1109d98910116b4",
+          "updated_at": "2026-12-13T03:13:30Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4681_finish_note_says_it_takes_a_file"
@@ -122577,6 +122582,13 @@
         "label": "test/cases/4665_a_host_lists_its_runtimes.sh",
         "route": "/cockpit/objects/test/test-cases-4665-a-host-lists-its-runtimes-sh",
         "source": "test/cases/4665_a_host_lists_its_runtimes.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "kind": "test",
+        "label": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "route": "/cockpit/objects/test/test-cases-4681-finish-note-says-it-takes-a-file-sh",
+        "source": "test/cases/4681_finish_note_says_it_takes_a_file.sh"
       },
       {
         "id": "majordomus://test/test/cases/46_cross_surface.sh",
@@ -176568,6 +176580,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/46_cross_surface.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181866,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
