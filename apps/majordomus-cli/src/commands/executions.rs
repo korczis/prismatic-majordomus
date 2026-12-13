@@ -1412,11 +1412,20 @@ mod tests {
         let reports = Arc::new(Mutex::new(Vec::<Value>::new()));
         let held = Arc::new(Mutex::new(0u64));
         let r = Arc::clone(&reports);
-        let url = serve(move |(method, _, body)| {
+        // the server the lease names, as a current one answers the lease probe: on the
+        // liveness route, naming its checkout and the digest of the lease it holds (I2700)
+        let digest = crate::lease::token_digest("another-process");
+        let url = serve(move |(method, path, body)| {
             if method == "GET" {
+                assert_eq!(path, crate::capability::builtin::health::LIVE_PATH);
                 return (
                     200,
-                    json!({ "name": "majordomus", "repository_id": identity }),
+                    json!({
+                        "alive": true,
+                        "repository_id": identity,
+                        "leaseholder": true,
+                        "lease_digest": digest,
+                    }),
                 );
             }
             r.lock().unwrap().push(body.clone());

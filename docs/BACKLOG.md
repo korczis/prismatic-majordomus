@@ -158,10 +158,14 @@ reclaiming nothing, not everything — when liveness or `origin/master` cannot b
 
 The other half is a bound rather than a warning. A `df` in `doctor` helps the next person
 and cannot help the person already stuck. `mj_rust_space_check` in `lib/rust_bin.sh` refuses
-to *start* a build below **5120MB** free, and the three paths that start one — the launcher,
-`scripts/derive`, `just build` — all ask it. The floor is measured: a full `cargo build
---locked` of the crate into an empty `target/` wrote 2.45GiB, and the floor is two of those.
-`MAJORDOMUS_MIN_FREE_MB=0` lifts it. A bound whose own input cannot be measured says so and
+to *start* a build below its floor, and the three paths that start one — the launcher,
+`scripts/derive`, `just build` — all ask it. On a workstation the floor is the machine floor of
+clause 7 of `project.the-cooperation-model-is-the-owners-word`, **35 GiB** (I3825): the volume
+is shared by every session on it. On a CI runner and in an offload run (whose host was admitted
+by its own declared `min_free_gib`) it is the build floor, **5120MB**, which is measured: a full
+`cargo build --locked` of the crate into an empty `target/` wrote 2.45GiB, and the floor is two
+of those. The refusal names the limit, the free space and the override;
+`MAJORDOMUS_MIN_FREE_MB` sets another floor and `MAJORDOMUS_MIN_FREE_MB=0` lifts it. A bound whose own input cannot be measured says so and
 lets the build run — the deliberate opposite of the sweep, because refusing every build on a
 machine whose `df` is unreadable stops all work to prevent a hypothetical.
 

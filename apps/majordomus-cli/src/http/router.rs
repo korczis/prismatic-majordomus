@@ -639,11 +639,15 @@ impl Router {
             }
         }
         // a page of the UI is drawn from the generation there is and never waits for the next
-        // one; every other request waits for the generation its caller saw
-        let page = req.method == "GET"
+        // one; every other request waits for the generation its caller saw — except the
+        // liveness route, which the lease probe asks: it answers from what this process
+        // holds and must not be held behind a reload, or a server rebuilding its index is
+        // taken for a silent one (I2700)
+        let without_waiting = req.method == "GET"
             && (req.path == crate::ui::PREFIX
-                || req.path.starts_with(&format!("{}/", crate::ui::PREFIX)));
-        let held = if page {
+                || req.path.starts_with(&format!("{}/", crate::ui::PREFIX))
+                || req.path == crate::capability::builtin::health::LIVE_PATH);
+        let held = if without_waiting {
             self.resolution_without_waiting()
         } else {
             self.resolution()
@@ -825,8 +829,8 @@ impl Router {
         // whether this process is still the checkout's server. A server whose lease was
         // taken over keeps serving the peers it already has, so it goes on answering here,
         // and every other field is as true of it as of the current server. This is the one
-        // that tells them apart; `lease::probe` reads it under the same name, which is why
-        // the name is the constant and not a literal.
+        // that tells them apart; `health.live` answers it under the same name for
+        // `lease::probe`, which is why the name is the constant and not a literal.
         let mut index = json!({
                 "name": "majordomus",
                 "version": self.version,

@@ -184,8 +184,17 @@ claims:
     implementation: lib/common.sh
     test: test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh
     status: guaranteed
-    responsibility: state
+    responsibility: attribution
     note: ADR 0164. The session is the identity the caller supplies (the provider session a hook names, MAJORDOMUS_PROVIDER_SESSION, or the provider's declared session variable), so it is supplied, never verified. A record proves which session Majordomus was told wrote it, not who the worker was; a process that sets another session's variable is attributed to that session. With several episodes open and no supplied identity, the record names no session rather than a guess. With no episode open at all, workers cannot be told apart and the active task is the caller's.
+
+  - id: executable-record-attribution
+    claim: A record the executable writes (a plan transition, a continuity publish, a reasoning record), through the command line or MCP, names the caller's own episode and never the episode the checkout opened last
+    source: docs/CLI.md
+    implementation: apps/majordomus-cli/src/session/attribution.rs
+    test: test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh
+    status: guaranteed
+    responsibility: attribution
+    note: I4291. The executable resolves the caller as the shell does (an explicit key from the MCP connection's episode, MJ_SESSION_KEY, the provider's session variable, or the one open episode); a key that names no open episode names none.
 
   - id: decision-attribution
     claim: A decision record without a task, a head and a reason is reported, and does not block
@@ -195,6 +204,15 @@ claims:
     status: advisory
     responsibility: state
     note: decisions.md is hand-editable by design, so an unattributable entry is a warning. finish still refuses when a profile requires a record it cannot find.
+
+  - id: owner-answer-record
+    claim: An answer the owner gave is a tracked record that holds the question, the options and the answer byte for byte, refuses a selection or free text the provider transcript does not hold, and is reported when its stored text no longer matches its digest
+    source: docs/SCHEMAS.md
+    implementation: lib/question.sh
+    test: test/cases/4669_an_owner_answer_carries_its_provenance.sh
+    status: guaranteed
+    responsibility: owner-answers
+    note: I4669. Written by question record into .ai/repo/answers/, never edited; a correction is a new record that names the old one in supersedes, and other records cite it as owner-answer:<id>.
 
   - id: blocker-store
     claim: An entry in the questions store that does not parse blocks acceptance exactly as an unresolved question does
@@ -775,6 +793,60 @@ claims:
     status: planned
     responsibility: none      # planned until the publication rule is met; economics check refuses guaranteed before then
     note: The benchmark, its runner and its calculator exist; what is missing is enough evidence. The generated report states what the recorded runs show and why no claim follows yet.
+
+  - id: proof-t1-external-onboarding
+    claim: A proof test will record whether a coding agent adopts Majordomus in a repository not built around it, from the published installer to an accepted finish, and what the adoption costs that repository
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t1-external-onboarding, which has no protocol yet
+    note: Settled by test t1-external-onboarding of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its trials protocol and selection floors are registered by I3360.
+
+  - id: proof-t2-ab-workflow
+    claim: A proof test will compare the accepted results of the same agents with and without Majordomus over a corpus of tasks registered before its first run
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t2-ab-workflow, which has no protocol yet
+    note: Settled by test t2-ab-workflow of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its paired protocol names the corpus suite's registration block, registered by I3370, and acceptance is measured as I3133 defines it.
+
+  - id: proof-t3-delivery-economics
+    claim: A proof test will state each task's wall time, human interventions, CI reruns and spend over a delivery window declared before it opens, with every field it cannot observe named as not observed
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t3-delivery-economics, which has no protocol yet
+    note: Settled by test t3-delivery-economics of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its window protocol is registered by I3383.
+
+  - id: proof-t4-mesh-value
+    claim: A proof test will compare the wall time of coordinated workers on the mesh with that of one agent on the same tasks, with the accepted share held to a margin registered in advance
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t4-mesh-value, which has no protocol yet
+    note: Settled by test t4-mesh-value of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its paired protocol names the mesh suite's registration block, registered by I3388, and the topology arm is declared as I3298 declares it.
+
+  - id: proof-t5-resilience
+    claim: A proof test will inject worker, connection and conflict faults into work in progress and record whether the work resumes to an accepted finish with no commit lost and no completion duplicated
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t5-resilience, which has no protocol yet
+    note: Settled by test t5-resilience of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its trials protocol and fault kinds are registered by I3391.
+
+  - id: proof-t6-first-intent
+    claim: A proof test will record whether a developer who has not contributed to Majordomus reaches a first verified intent in a repository of their own with only the public site
+    source: docs/ECONOMICS.md
+    implementation: '-'
+    test: '-'
+    status: planned
+    responsibility: none      # planned; settled by proof test t6-first-intent, which has no protocol yet
+    note: Settled by test t6-first-intent of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; who counts as a newcomer and how many trials decide are registered by I3398.
 
   - id: cost-per-outcome
     claim: Cost per accepted outcome will be reported from measured data only

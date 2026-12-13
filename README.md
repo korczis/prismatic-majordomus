@@ -173,10 +173,12 @@ Better prompts do not fix any of this.
 | **Scope** | `start` takes the paths a task may touch; `check` and `finish` fail on files outside them; other worktrees' overlapping claims are reported |
 | **Profiles** | one bundle per task class, each setting capability class, reasoning effort, verbosity, presentation, context toggles, verification, and checkpoint interval independently |
 | **Handover** | append-only records with computed front matter and required sections, created atomically, never staged; `--resolve` finds the right one for this worktree and branch and labels how far git has moved since |
+| **Attribution** | every durable record, written by the shell or by the executable over the CLI or MCP, names the episode of the worker that wrote it, never whichever episode opened last; a caller with no open episode names none |
 | **Finish** | a typed outcome and a contract evaluated line by line; nothing written when any line fails |
 | **Doctor** | proves the installation is real: policy parses, every declared enforcement is actually invoked by the hook it names without a swallowed exit code, every projection matches its own stamp, the always-loaded file is under budget |
 | **Watch** | reports drift between policy, projections, state, scope, and git, each finding with the command that reproduces it |
 | **Plan** | milestones are outcome specifications and issues are execution contracts; status, execution waves and the next ready issue are derived from the dependency graph, never stored |
+| **Owner answers** | `question record` keeps an answer the owner gave as a tracked record under `.ai/repo/answers/`: the question, the options offered and the answer verbatim, checked byte for byte against the provider's transcript when one is given, with who asked and when; other records cite it as `owner-answer:<id>` instead of retyping it |
 
 Every row above is backed by a case in [`test/cases/`](test/cases/). The README is not
 allowed to say more than the tests do. The layer is the repository's, not the tool's:
@@ -447,7 +449,10 @@ other, a handover published on one is consumed on another, and the claims of a r
 that stops beating expire everywhere. Exclusivity is admission on the runtime that takes the
 claim plus a deterministic naming of the winner when two claims meet, not a lock across
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
-again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
+again (milestone `mesh-journal-converges`). Two processes serving one checkout are two live
+instances of one runtime: each keeps its own link, so neither re-handshakes, `mesh peers` lists
+the runtime once with both instances and their endpoints, and `mesh doctor`'s `instances`
+check names them. The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
 posture — nothing leaves the machine — holds until a person decides otherwise. This
 repository's declaration also lists one public hub over TLS: the server on Gigalixir at
@@ -474,7 +479,7 @@ flowchart LR
 ```sh
 majordomus mesh doctor      # every prerequisite on this machine, with impact and remedy
 majordomus mesh identity    # this machine's node id and public key (for allowlists)
-majordomus mesh peers       # machines → runtimes → sessions → claims, and each link's state
+majordomus mesh peers       # machines → runtimes (each live instance) → sessions → claims, and links
 majordomus mesh claim apps --session s1 --issue '#184'   # exits 10 when a claim elsewhere holds it
 majordomus mesh verify      # a live round with every peer, and whether the state converged
 ```
@@ -598,7 +603,10 @@ Unknown keys anywhere are errors, so a typo fails loudly.
 - It measures tokens only in matched runs with and without it, and states a saving only
   once its publication rule is met. It measures no money: cost is the harness's own
   projection, not a bill. [`docs/ECONOMICS.md`](docs/ECONOMICS.md) says what else is not
-  measured.
+  measured. A proof test's trial is a typed record that counts only when it carries its
+  protocol's digest and postdates its registration; under publication basis `none` it is
+  refused if it names the repository it ran in, gives a raw commit id or a path there, or
+  carries free text.
 - Scope overlap between worktrees is reported, never blocked. Where a repository opts
   into the mesh, an exclusive claim refuses an overlapping one on every linked machine;
   that is a lease, not a lock, and during a network split both sides can claim.
@@ -628,6 +636,11 @@ Each step is gated by the previous one being real, and that is an invariant rath
 promise: a milestone whose dependencies are not accepted is blocked, and finishing every
 issue inside it does not release it. [`docs/ROADMAP.md`](docs/ROADMAP.md) explains how the
 ordering, the gate and the claim linkage are derived.
+
+The plan of an intent is held to the gap a worker observed and the critique of the plan before
+its work starts (`majordomus intent validate`); a gap or critique file that fails its schema is
+named as `gap_invalid` or `critique_invalid`, never read as no critique
+([`docs/PLANNING.md`](docs/PLANNING.md)).
 
 ## Interfaces
 
@@ -695,6 +708,13 @@ just bench-coverage             # every operation is a benchmark target; the den
 just bench-run                  # time every operation: directly, over MCP (a real child), over HTTP (a real socket)
 ```
 
+A build on a workstation is bounded by the machine: it refuses to start beside five other
+builds or below 35 GiB free, and the refusal names the limit it met and the free space it saw.
+CI and an offloaded derive keep a 5 GiB floor, because an offload host is admitted by its own
+declared floor; `MAJORDOMUS_MIN_FREE_MB` overrides either. The limits are clause 7 of
+[`project.the-cooperation-model-is-the-owners-word`](.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md),
+held in [`lib/rust_bin.sh`](lib/rust_bin.sh).
+
 **Declare once, derive everything.** A capability is one `capability!` block in its
 module's file; modules compose capabilities with `module!`, the root composes modules
 with `compose_modules!`, and MCP, HTTP, OpenAPI, Swagger UI, the Cockpit, the command line,
@@ -750,7 +770,9 @@ page at `/`, the UI at `/ui`, the documentation at `/docs/`, the Cockpit at `/co
 `/swagger`, the OpenAPI document, MCP over HTTP at `/mcp`); every later `majordomus mcp` in the same repository
 attaches to it instead of starting another, and the server ends when its last client
 leaves. It writes one file, a lease under `.ai/local/state/mcp/`, and nothing under the
-tracked tree. Loopback is the default and no tracked file alone can move it: a machine whose
+tracked tree. A client asks the server the lease names its cheap liveness route,
+`/api/v1/live`, before attaching: alive, serving this checkout, and still the leaseholder by
+the digest of the lease's token, so a server holding another lease is never taken for it. Loopback is the default and no tracked file alone can move it: a machine whose
 key the trunk's committed, enabled mesh declaration lists binds every interface, because it is
 a mesh node its peers must dial (ADR 234), and any other machine that should be reachable
 exports `MAJORDOMUS_HTTP_HOST=0.0.0.0` in its own environment, and every server started there
@@ -825,6 +847,8 @@ tool's allow-lists under `share/allow/` are generated from those schemas.
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the generated [`AGENTS.md`](AGENTS.md).
 The best contribution is often a deletion. Run `bash test/run.sh` (`just test` runs it with
 the Rust gate and the site data check); every behaviour has a success and a failure case.
+The shell gate, `scripts/ci/shell-lint`, lints with the shellcheck release it pins, the one
+CI installs; a local run with another release warns and names both.
 The [`justfile`](justfile) lists what a person runs here, routed to the Rust executable
 wherever it can do the job and to the shell tool for the lifecycle; `just` alone lists the
 recipes. This repository supervises itself: `bin/majordomus doctor` runs in its own

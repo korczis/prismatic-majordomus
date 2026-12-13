@@ -66,6 +66,13 @@
     {
       "document": "editors/skill",
       "format": "markdown",
+      "path": ".agents/skills/progress-report/SKILL.md",
+      "schema": null,
+      "source": ".ai/repo/skills/progress-report/SKILL.md"
+    },
+    {
+      "document": "editors/skill",
+      "format": "markdown",
       "path": ".agents/skills/rebaser/SKILL.md",
       "schema": null,
       "source": ".ai/repo/skills/rebaser/SKILL.md"
@@ -587,6 +594,13 @@
       "path": ".claude/skills/proceed/SKILL.md",
       "schema": null,
       "source": "apps/majordomus-cli/src/capability/builtin/proceed.rs"
+    },
+    {
+      "document": "editors/skill",
+      "format": "markdown",
+      "path": ".claude/skills/progress-report/SKILL.md",
+      "schema": null,
+      "source": ".ai/repo/skills/progress-report/SKILL.md"
     },
     {
       "document": "editors/skill",
@@ -1492,6 +1506,13 @@
       "source": "the JSON Schema `majordomus.milestone/v1` of the kind it validates"
     },
     {
+      "document": "allow/owner-answer",
+      "format": "text",
+      "path": "share/allow/owner-answer.txt",
+      "schema": null,
+      "source": "the JSON Schema `majordomus.owner-answer/v1` of the kind it validates"
+    },
+    {
       "document": "allow/policy",
       "format": "text",
       "path": "share/allow/policy.txt",
@@ -2290,6 +2311,13 @@
       ],
       "id": "allow/milestone",
       "source": "the JSON Schema `majordomus.milestone/v1` of the kind it validates"
+    },
+    {
+      "formats": [
+        "text"
+      ],
+      "id": "allow/owner-answer",
+      "source": "the JSON Schema `majordomus.owner-answer/v1` of the kind it validates"
     },
     {
       "formats": [
@@ -3627,7 +3655,7 @@
     }
   ],
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the generation plan itself, over every other target; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "manifest_schema": "majordomus/generated-artifacts/v1",
   "schema": 1
 }

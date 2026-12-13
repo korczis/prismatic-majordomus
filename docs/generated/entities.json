@@ -2,7 +2,7 @@
   "schema": 1,
   "source": "docs/generated/graph.json",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: docs/generated/graph.json and site/data/publication.toml; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "kinds": [
     {
       "kind": "adr",
@@ -26,7 +26,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -72,7 +72,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 252
+      "count": 260
     },
     {
       "kind": "command",
@@ -88,7 +88,7 @@
       "route": "/context/",
       "title": null,
       "reason": null,
-      "count": 39
+      "count": 40
     },
     {
       "kind": "critique",
@@ -128,7 +128,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 364
+      "count": 372
     },
     {
       "kind": "domain",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1473
+      "count": 1514
     },
     {
       "kind": "knowledge",
@@ -209,6 +209,14 @@
       "title": null,
       "reason": null,
       "count": 38
+    },
+    {
+      "kind": "owner-answer",
+      "projection": "none",
+      "route": null,
+      "title": null,
+      "reason": "An owner's answer is provenance for the records that cite it (owner-answer:<id>), read by `question answer` and the validator; its verbatim text may be private to the repository, so no public page quotes it.",
+      "count": 2
     },
     {
       "kind": "policy",
@@ -248,7 +256,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -272,7 +280,7 @@
       "route": "/skills/",
       "title": null,
       "reason": null,
-      "count": 11
+      "count": 12
     },
     {
       "kind": "taxonomy",
@@ -288,7 +296,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 736
+      "count": 741
     },
     {
       "kind": "use-case",
@@ -10168,9 +10176,9 @@
         },
         {
           "edge": "put_in_force",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         },
         {
@@ -15460,9 +15468,9 @@
         },
         {
           "edge": "put_in_force",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         },
         {
@@ -16739,6 +16747,13 @@
         },
         {
           "edge": "depends_on",
+          "label": "majordomus.owner-answers-are-recorded@1",
+          "kind": "rule",
+          "route": "/rules/majordomus-owner-answers-are-recorded-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
           "label": "majordomus.questions-store-integrity@1",
           "kind": "rule",
           "route": "/rules/majordomus-questions-store-integrity-1/",
@@ -17329,6 +17344,31 @@
           "external": false
         }
       ]
+    },
+    {
+      "kind": "rule",
+      "id": "majordomus://rule/majordomus.owner-answers-are-recorded@1",
+      "identity": "majordomus.owner-answers-are-recorded@1",
+      "slug": "majordomus-owner-answers-are-recorded-1",
+      "cockpit": "/cockpit/objects/rule/majordomus-owner-answers-are-recorded-1",
+      "title": "An owner's answer is a tracked, verbatim record, and what cites it resolves",
+      "status": "active",
+      "tags": [
+        "records",
+        "decisions",
+        "owner"
+      ],
+      "source": ".ai/repo/rules/vendor/majordomus/rules/owner-answers-are-recorded.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "majordomus.externalise-decisions@1",
+          "kind": "rule",
+          "route": "/rules/majordomus-externalise-decisions-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
     },
     {
       "kind": "rule",
@@ -19090,9 +19130,9 @@
       "references": [
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         }
       ],
@@ -19472,9 +19512,9 @@
       "referenced_by": [
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         },
         {
@@ -19549,9 +19589,9 @@
         },
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         },
         {
@@ -21909,9 +21949,9 @@
         },
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         }
       ]
@@ -22485,9 +22525,9 @@
         },
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         },
         {
@@ -24622,11 +24662,11 @@
     },
     {
       "kind": "rule",
-      "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@4",
-      "identity": "project.the-cooperation-model-is-the-owners-word@4",
-      "slug": "project-the-cooperation-model-is-the-owners-word-4",
-      "cockpit": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-4",
-      "title": "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current",
+      "id": "majordomus://rule/project.the-cooperation-model-is-the-owners-word@5",
+      "identity": "project.the-cooperation-model-is-the-owners-word@5",
+      "slug": "project-the-cooperation-model-is-the-owners-word-5",
+      "cockpit": "/cockpit/objects/rule/project-the-cooperation-model-is-the-owners-word-5",
+      "title": "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current",
       "status": "active",
       "tags": [
         "process",
@@ -24936,9 +24976,9 @@
         },
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         }
       ],
@@ -25811,9 +25851,9 @@
         },
         {
           "edge": "depends_on",
-          "label": "project.the-cooperation-model-is-the-owners-word@4",
+          "label": "project.the-cooperation-model-is-the-owners-word@5",
           "kind": "rule",
-          "route": "/rules/project-the-cooperation-model-is-the-owners-word-4/",
+          "route": "/rules/project-the-cooperation-model-is-the-owners-word-5/",
           "external": false
         }
       ]

@@ -206,6 +206,16 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+`scripts/ci/shell-lint` declares the shellcheck it is written against (`SHELLCHECK_PIN`)
+and prints the installed version beside it before the first finding, because two versions
+judge one file differently. The structure jobs install exactly that version from shellcheck's
+own release, reading the number from shell-lint, never the runner image's package; in CI
+any other version is refused before linting (exit 13), and a local run with another version
+warns by both names. To match CI locally, install the declared release (`brew install
+shellcheck` while its formula is that version). Case 26 holds the pin and refuses an unpinned
+install (I2639). The name ends in `PIN` because a name ending in `VERSION` states the
+product's own version to the `version-surface` gate, which authors it only in `Cargo.toml`.
+
 The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
 hand-written document names, and every relative link and fragment it carries, resolves
 (`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
@@ -223,6 +233,22 @@ case's whole log before its line. Without `MJ_TEST_JOBS` it runs serially, strea
 it always has. The semantics are the serial runner's: a failing case turns the run red, a
 filter that matches nothing is a usage error, an empty case directory is a usage error, and
 `MJ_TEST_REPORT` writes one row per case (name, result, seconds, phase) for the summary.
+
+A case's bound scales with the runner it runs on (I5011). On 2026-12-03 master ee6581a1e02's
+validate run 47113579011 had shard 3 take two hours on a runner far slower than usual, and
+430_economics hit its 600 s bound at 604 s while the other 188 cases passed. On CI (or with
+`MJ_TEST_CALIBRATE=1`) the runner first times a fixed workload — a repository, twenty commits,
+60 000 rounds of shell arithmetic — against `runner_speed.calibration_reference_ms` in
+`.ai/repo/ci/suite.yaml`, and multiplies every declared bound by measured/reference, never by
+less than 1 and never by more than `max_factor_percent`; each shard's summary says what it
+measured. A bound that fires is measured again then, beside the cases still running. When
+either reading is at least `slow_percent`, the timeout is a slow-runner one: the case runs once
+more under the bound the slower reading gives, its verdict is the retry's, and a retry that
+times out too is `SLOW` — in its line, in the report (with `slow-runner` in a fifth column for
+every retried case) and in the totals — never `FAIL`, because nothing in the case is known to be
+wrong, and never a pass, so the run stays red. `scripts/ci/summary` counts slow-runner apart from
+the failures and lists those cases; the remedy it names is a rerun of the shard. Case 5011
+holds it.
 
 ## The crate's tests in lanes
 
@@ -379,7 +405,7 @@ filesystem.
 | npm (`actions/setup-node`) | the npm cache for `npm ci` | OS, `package-lock.json` hash | the lock file changes | restored from master when a branch has none |
 | Rust (`Swatinem/rust-cache`, `.github/actions/setup-rust`) | the cargo registry, the git checkouts of dependencies, `target/` | job, OS, toolchain, `Cargo.lock` | the lock file or the toolchain changes; a red job saves nothing | per job, restored from master when a branch has none |
 
-Nothing else is cached: Zola is one download, shellcheck one package, Chrome is on the
+Nothing else is cached: Zola is one download, shellcheck one download, Chrome is on the
 runner image. What a cache holds is never a source of truth: every gate reads the checkout.
 
 | artifact | from | for | retention |
@@ -472,7 +498,13 @@ of them by hand. The release path is three kinds of run, read from what GitHub l
 than from the release workflow: a run of `release.yml`, the validate run on a
 `release/record-<tag>` branch (the early reading the release dispatches, and the record pull
 request's own run once a person starts it), and a `pages.yml` run of master that the
-release's token dispatched. While any of them is queued or running:
+release's token dispatched under the name `pages (the release deploy)`. The release asks for that
+run with `-f cause=release`, and `pages.yml`'s `run-name` turns the cause into the name, because
+the list GitHub answers carries a run's name and never its inputs (I5167). The same token
+dispatches `pages.yml` for validate's evidence refresh on master, and until that name existed
+the refresh was read as the release deploy: on 2026-12-12 every pull request's validate that
+planned while it waited for a runner cancelled itself (#3616, #3625, #3627, #3442, #3628). The
+name is the model's `pages_release_title`. While any of them is queued or running:
 
 - a pull request's validate yields at the first step of its plan job, before any job of its
   own asks for a runner: it labels its pull request `ci:yielded`, comments which run it yielded
@@ -494,6 +526,37 @@ lets a run proceed and touches nothing; labels that cannot be read exempt nothin
 is not known to be a train and yields as before. The label is read when the run asks, so the
 composer opens a top's pull request with `gh pr create --label train`. The model is
 `.ai/repo/ci/release-path.yaml`; case 3027 holds the decisions and the wiring.
+
+The queue janitor (I5010) keeps the pool for runs that decide something. On 2026-12-03 the
+account ran about three hosted jobs at once while 15 to 17 runs queued for hours and master's
+validate waited about 20 h; six of the queued runs were dead weight — a second run of a commit
+that already had one, or a run of a commit its pull request no longer had. validate.yml's
+superseded-head step cannot help a run that never gets a runner to reach its plan job, and its
+concurrency group does not cancel a run in progress. An agent's hand cancel was refused as an
+ad hoc destructive act, so the cancel is this declared mechanism instead. Every tick of
+`release-path.yml`'s schedule, `scripts/ci/release-path janitor` writes the unfinished runs, the
+jobs of every validate run in progress and the open pull requests, with the model's `janitor`
+policy, into one snapshot; the typed capability `integration.ci_janitor` (`majordomus prs
+janitor --snapshot <file>`) decides, and the adapter carries out each act and writes it, with
+its reason, to the job summary:
+
+- a pull-request run of `validate.yml` or `pr-meta.yml` whose commit is no longer its pull
+  request's head is cancelled, queued or running (superseded);
+- of two runs of one workflow on one commit the one furthest along is kept — a run holding
+  runners before one that waits, then the newer — and the other is cancelled (duplicate);
+- while master's validate has waited for a runner more than `master_wait_minutes` (30; a
+  queued run since its creation, a run in progress since its oldest queued job), every
+  pull-request validate holding no runner yields as above — cancelled, labelled `ci:yielded`,
+  told why — and `resume`, handed the janitor's decision, re-requests nothing until master is
+  no longer starved.
+
+Never acted on: a run whose event is not a pull request's (master, the schedule, a dispatch),
+the release workflow, a record branch, the caller, and every run of a train top's current head.
+The scheduled job takes master's built `majordomus-exe` artifact (else the latest release's
+archive) rather than building, so a tick costs seconds of one runner; with no executable that
+answers `prs janitor`, a forge that cannot be read, or a decision that fails, nothing is
+touched and the summary says why. Case 5010 holds the adapter and the wiring; the decision's
+own tests are in `apps/majordomus-cli/src/integration/janitor.rs`.
 
 The `pages` job judges the site only after the deployment of its own commit (I2711). It starts
 minutes after the push that also starts that commit's deploy, and on 2026-10-14 run
@@ -647,6 +710,25 @@ this repository waits hours for and a gate queued behind one reports nothing at 
 change that is likely to be platform-dependent — the shell tool, the distribution, the
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
+
+### Where the Linux jobs run
+
+Two repository variables, each a runner label, move work off the account's hosted queue;
+unset, every job is hosted, and a fork's pull request always is.
+
+- `MJ_SHARD_RUNNER`: the five shard matrices (`suite-shard`, `rust`, `site-probe-shard`,
+  `interaction-probe-shard`, `ui-shard`; case 5057). A runner named here must carry what the
+  hosted image gives them: passwordless `sudo apt-get` and `google-chrome`. Pointing every
+  shard at lundra (8 cores, 15 GB) once drove it to load 67 and dropped both its runners.
+- `MJ_AGGREGATE_RUNNER`: the fan-ins, which build nothing and join what the shards wrote
+  (`suite`, `site-probe`, `interactions`, `ui`), record the run (`evidence`) and give the
+  verdict (`ci`); case 5206 derives them as every non-matrix job that needs a shard matrix.
+  Each is 0.3-1.3 minutes of work. Hosted, over the 112 validate runs of 2026-12-10..12 they
+  waited a median 9-51 minutes for a runner after every shard had passed, and a green run's
+  verdict arrived a median 18 and at most 246 minutes after its last real job (I5163). On the
+  repository's own runner the tail is minutes. The `ui` fan-in sets Node up there, since a
+  runner's service need not carry it; the others need bash, jq, gh and python3. The remedy for
+  an offline pool is to unset the variable.
 
 ## Telemetry and budgets
 

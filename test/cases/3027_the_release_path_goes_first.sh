@@ -10,8 +10,11 @@
 #
 #   1  clear: nothing of the release path runs, a pull request's run proceeds, nothing written
 #   2  each member of the release path makes it busy — the release run, the record's verdict,
-#      the deploy the release's token dispatched — and nothing else does: a pages run of a
-#      push, a pages run a person dispatched, master's own validate
+#      the deploy the release's token dispatched under the model's pages_release_title — and
+#      nothing else does: a pages run of a push, a pages run a person dispatched, master's own
+#      validate, and a pages run the same token dispatched under any other name (I5167: on
+#      2026-12-12 validate's evidence refresh was read as the release deploy, and every pull
+#      request's validate that planned while it waited for a runner cancelled itself)
 #   3  busy: a pull request's run labels its pull request, says which run it yielded to, and
 #      cancels itself; a push, a dispatch and a record branch never yield
 #   4  preempt: every pull-request validate queued or running is labelled, told and cancelled;
@@ -23,7 +26,9 @@
 #   6  a forge that cannot be read decides nothing: status says 12, yield lets the run proceed
 #   7  the wiring: validate.yml asks first thing in its plan job on a pull request alone and
 #      resumes at the end of every other run; release-path.yml preempts on the tag push and
-#      resumes on the schedule the model declares; pages.yml's resume job (I5052)
+#      resumes on the schedule the model declares; pages.yml's resume job (I5052); release.yml
+#      dispatches pages with cause=release, and pages.yml names exactly that run by the model's
+#      title (I5167)
 #   8  a train never yields (the owner, 2026-11-01): a pull request labelled with the model's
 #      exempt_label neither cancels itself nor is preempted, its members and every other pull
 #      request still are, and one whose labels cannot be read is not known to be a train and
@@ -73,12 +78,15 @@ rp() {
     "$RP" "$@" --repo o/r
 }
 # one run, as GitHub lists it, cut to what the enforcer reads
-run() { # <id> <workflow file> <event> <branch> <status> [pr] [actor]
+run() { # <id> <workflow file> <event> <branch> <status> [pr] [actor] [display title]
   local pr=""
   [ -z "${6:-}" ] || pr="{\"number\":$6}"
-  printf '{"id":%s,"path":".github/workflows/%s","event":"%s","head_branch":"%s","status":"%s","html_url":"https://example.invalid/runs/%s","triggering_actor":{"login":"%s"},"pull_requests":[%s]}' \
-    "$1" "$2" "$3" "$4" "$5" "$1" "${7:-someone}" "$pr"
+  printf '{"id":%s,"path":".github/workflows/%s","event":"%s","head_branch":"%s","status":"%s","html_url":"https://example.invalid/runs/%s","triggering_actor":{"login":"%s"},"display_title":"%s","pull_requests":[%s]}' \
+    "$1" "$2" "$3" "$4" "$5" "$1" "${7:-someone}" "${8-$2}" "$pr"
 }
+# the name release.yml gives the deploy it dispatches, as the model states it (I5167)
+TITLE="$(sed -n "s/^  pages_release_title: *'\(.*\)'.*/\1/p" "$MODEL")"
+[ -n "$TITLE" ] || { echo "    the model states no pages_release_title"; exit 1; }
 runs() { # <status> <run json>... : the page GitHub answers for that status
   local s="$1"; shift
   local IFS=,
@@ -107,7 +115,7 @@ busy_with() { # <run json> <phrase it must be named by>
 }
 busy_with "$(run 101 release.yml push v9.9.9 queued)" 'the release run of v9.9.9, run 101 \(queued\)'
 busy_with "$(run 102 validate.yml workflow_dispatch release/record-v9.9.9 queued)" 'the record verdict on release/record-v9.9.9, run 102'
-busy_with "$(run 103 pages.yml workflow_dispatch master queued '' 'github-actions[bot]')" 'the release deploy of master, run 103'
+busy_with "$(run 103 pages.yml workflow_dispatch master queued '' 'github-actions[bot]' "$TITLE")" 'the release deploy of master, run 103'
 # a run waiting in a concurrency group is asked about too
 reset; runs pending "$(run 104 release.yml push v9.9.9 pending)"
 expect_exit 10 rp status || { echo "    a pending release run was not seen"; exit 1; }
@@ -120,6 +128,19 @@ not_busy "$(run 110 pages.yml push master in_progress)" "a pages run of a push"
 not_busy "$(run 111 pages.yml workflow_dispatch master in_progress '' korczis)" "a pages run a person dispatched"
 not_busy "$(run 112 validate.yml push master in_progress)" "master's validate"
 not_busy "$(run 113 docker-image.yml workflow_run master in_progress)" "another workflow"
+# I5167: the token that dispatches the release deploy dispatches pages for validate's evidence
+# refresh too; without the release's name that run is no release, queued or running
+not_busy "$(run 114 pages.yml workflow_dispatch master in_progress '' 'github-actions[bot]' pages)" \
+  "a pages run validate's evidence refresh dispatched"
+not_busy "$(run 115 pages.yml workflow_dispatch master in_progress '' 'github-actions[bot]' '')" \
+  "a bot-dispatched pages run with no name"
+not_busy "$(run 116 pages.yml workflow_dispatch master in_progress '' korczis "$TITLE")" \
+  "a pages run a person dispatched under the release's name"
+reset; runs queued "$(run 114 pages.yml workflow_dispatch master queued '' 'github-actions[bot]' pages)" \
+  "$(run 900 validate.yml pull_request feature/x queued 5)"
+expect_exit 0 rp yield --event pull_request --pr 5 --branch feature/x --self 900 || exit 1
+expect_grep 'this run proceeds' || { echo "    a pull request's run yielded to the evidence refresh's pages run"; exit 1; }
+[ "$(wrote '^api -X')" = 0 ] || { echo "    the evidence refresh's pages run made a pull request label, tell or cancel:"; cat "$LOG"; exit 1; }
 # the caller is never its own reason
 reset; runs in_progress "$(run 900 release.yml push v9.9.9 in_progress)"
 expect_exit 0 rp status --self 900 || { echo    "--self did not exclude the caller"; exit 1; }
@@ -253,8 +274,22 @@ printf '%s\n' "$pg_resume" | grep -q 'timeout-minutes:' \
   || { echo "    pages.yml's resume job carries no timeout"; exit 1; }
 printf '%s\n' "$pg_resume" | grep -qF 'run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"' \
   || { echo "    pages.yml's resume job does not run release-path resume"; exit 1; }
-# the enforcer cancels by one call only, and the workflow names no run of its own to cancel
-[ "$(grep -c '/cancel"' "$RP")" = 2 ] || { echo "    release-path cancels from more places than yield and preempt"; exit 1; }
+# I5167: the release deploy carries the model's name, and only it: release.yml dispatches pages
+# with cause=release, pages.yml declares the input and names that run by the model's title, and
+# no other dispatch of pages in the tree passes the cause
+REL="${RELEASE_YML:-$ROOT/.github/workflows/release.yml}"
+grep -qE '^ *gh workflow run pages\.yml --ref [^|]* -f cause=release( |$)' "$REL" \
+  || { echo "    release.yml does not dispatch pages with cause=release"; exit 1; }
+grep -qFx "run-name: \${{ inputs.cause == 'release' && '$TITLE' || '' }}" "$PG" \
+  || { echo "    pages.yml does not name the release deploy '$TITLE' (the model's pages_release_title)"; exit 1; }
+awk '$0 == "  workflow_dispatch:" {f=1; next} /^  [a-z_]+:/ {f=0} f' "$PG" | grep -qx '      cause:' \
+  || { echo "    pages.yml's workflow_dispatch declares no cause input"; exit 1; }
+others="$(grep -rlE 'gh workflow run pages\.yml.*cause=release' "$ROOT/scripts" "$ROOT/lib" "$ROOT/.github/workflows" 2>/dev/null \
+  | grep -vx "$ROOT/.github/workflows/release.yml" || true)"
+[ -z "$others" ] || { echo "    another dispatch of pages names itself the release deploy:"; echo "$others"; exit 1; }
+# the enforcer cancels from three places only — yield, preempt, and the janitor's acts (I5010,
+# held by case 5010) — and the workflow names no run of its own to cancel
+[ "$(grep -c '/cancel"' "$RP")" = 3 ] || { echo "    release-path cancels from more places than yield, preempt and the janitor"; exit 1; }
 [ "$(grep -c '/force-cancel"' "$RP")" = 1 ] || { echo "    release-path force-cancels from more places than preempt"; exit 1; }
 
 # ---------------------------------------------------------------- 8. a train never yields
@@ -316,4 +351,4 @@ expect_grep 'validate run 206 of #10: the labels of pull request #10 could not b
   || { echo "    a run whose labels could not be read was not named"; exit 1; }
 expect_grep '2 pull-request validate run\(s\) yielded' || { echo "    preempt did not count the two that yielded"; exit 1; }
 
-echo "    the release run, the record's verdict and the release's deploy make the path busy and nothing else does; a pull request's run yields to them by labelling, telling and cancelling itself, a tag push preempts the branch runs and force-cancels one whose cancel did not land, master, dispatches, record branches and trains never yield, the yielded runs are re-requested once the path is clear, an unreadable forge decides nothing, and labels that cannot be read exempt nothing"
+echo "    the release run, the record's verdict and the release's deploy (named by the release) make the path busy and nothing else does, not even the evidence refresh's dispatch of pages; a pull request's run yields to them by labelling, telling and cancelling itself, a tag push preempts the branch runs and force-cancels one whose cancel did not land, master, dispatches, record branches and trains never yield, the yielded runs are re-requested once the path is clear, an unreadable forge decides nothing, and labels that cannot be read exempt nothing"

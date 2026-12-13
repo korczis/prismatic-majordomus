@@ -214,6 +214,15 @@ fn past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered() {
     assert!(refused.body.contains("busy"), "{}", refused.body);
     // and the probe, which decides whether this server keeps its lease, is answered
     assert_eq!(get(&url, "/", Duration::from_secs(5)), Some(200));
+    // and so is the liveness route the probe asks (I2700)
+    assert_eq!(
+        get(
+            &url,
+            majordomus_cli::capability::builtin::health::LIVE_PATH,
+            Duration::from_secs(5)
+        ),
+        Some(200)
+    );
     assert!(deadline::counts().unwrap().refused_busy > refused_before);
 
     for client in slow {

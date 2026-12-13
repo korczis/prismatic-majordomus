@@ -52,7 +52,8 @@ git add -A && git commit -qm "mesh enabled"
 # switched off is how a start that reaches no server is made here
 expect_exit 0 env MAJORDOMUS_RUNTIME=off "$MJ" start "Off the mesh" --scope lib
 grep -q '^mesh_claim: ' .ai/local/state/current.yaml && { echo "    a claim was recorded with no server"; exit 1; }
-"$MJ" check >"$T/check1" 2>&1 || true
+# check brings the server up as start does (I5165, case 5207), so it runs switched off too
+MAJORDOMUS_RUNTIME=off "$MJ" check >"$T/check1" 2>&1 || true
 grep -q '^FAIL mesh .*never claimed on it' "$T/check1" \
   || { echo "    check does not report the unclaimed scope"; grep -E 'mesh' "$T/check1"; exit 1; }
 expect_exit 10 "$MJ" finish --outcome completed

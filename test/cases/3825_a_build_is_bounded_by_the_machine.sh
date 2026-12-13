@@ -1,6 +1,7 @@
 # claims: none
-# A local build refuses to start beside five cargo builds already running on the machine
-# (I3825, clause 7 of rule project.the-cooperation-model-is-the-owners-word). On 2026-11-16
+# A local build refuses to start beside five cargo builds already running on the machine, or
+# below 35 GiB free (I3825, clause 7 of rule project.the-cooperation-model-is-the-owners-word),
+# while a CI runner and an offload run keep the 5 GiB build floor. On 2026-11-16
 # the 641b Mac's free space fell from 26 GiB to 6 GiB in about two hours while three cargo
 # builds of three sessions and a container ran, and nothing in the tool counted them.
 #
@@ -16,10 +17,16 @@
 #   5  a process table that cannot be read says so, and the build starts
 #   6  through mj_rust_space_check: with room on the disk the count still refuses, and the
 #      disk floor's own override (MAJORDOMUS_MIN_FREE_MB=0) does not lift the count
+#   7  the machine floor, with free space from a stubbed `df`: a local build at 34 GiB refuses,
+#      naming the limit, the free space and the override; at 36 GiB it starts; on CI and in an
+#      offload run 6 GiB is enough and 4 GiB refuses under the build floor, named as such; a
+#      floor set by MAJORDOMUS_MIN_FREE_MB is named as that
 . "$ROOT/test/lib.sh"
 unset CI GITHUB_ACTIONS MAJORDOMUS_MAX_BUILDERS
 # the floor's sweeps run before the count; a case never touches the machine's build directories
 export MAJORDOMUS_RECLAIM_BELOW_MB=0 MAJORDOMUS_INCREMENTAL_IDLE_MIN=0 MAJORDOMUS_PRIVATE_BUILD_IDLE_MIN=0
+export MAJORDOMUS_DEPS_IDLE_MIN=0
+unset MAJORDOMUS_MIN_FREE_MB MAJORDOMUS_OWNER_RUN
 
 mkdir -p "$T/stub"
 cat > "$T/stub/ps" <<EOF
@@ -91,4 +98,40 @@ MAJORDOMUS_MIN_FREE_MB=0 expect_exit 1 mj_rust_space_check "$ROOT" "this build" 
 expect_grep '5 cargo builds already run' || exit 1
 table
 MAJORDOMUS_MIN_FREE_MB=1 expect_exit 0 mj_rust_space_check "$ROOT" "this build" || exit 1
+
+# ---------------------------------------------------------------- 7. the machine floor
+# free space is what a stubbed `df -k` reports for $T/df.gib GiB
+cat > "$T/stub/df" <<EOF
+#!/bin/sh
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted\n'
+printf '/dev/x 999999999 1 %s 1%% /\n' "\$(( \$(cat "$T/df.gib") * 1048576 ))"
+EOF
+chmod +x "$T/stub/df"
+free_gib() { printf '%s\n' "$1" > "$T/df.gib"; }
+table
+free_gib 34
+expect_exit 1 mj_rust_space_check "$ROOT" "this build" || exit 1
+expect_grep 'refusing to start this build: 34816MB free, floor 35840MB' || exit 1
+expect_grep 'the machine floor \(clause 7 of project\.the-cooperation-model-is-the-owners-word\), 35 GiB; 34 GiB free now' || exit 1
+expect_grep 'MAJORDOMUS_MIN_FREE_MB=0' || exit 1
+free_gib 36
+expect_exit 0 mj_rust_space_check "$ROOT" "this build" || exit 1
+# a CI runner keeps its own floor, and the local limits do not refuse it (five builds included)
+table five
+free_gib 6
+CI=true expect_exit 0 mj_rust_space_check "$ROOT" "this build" || exit 1
+free_gib 4
+GITHUB_ACTIONS=true expect_exit 1 mj_rust_space_check "$ROOT" "this build" || exit 1
+expect_grep 'the CI build floor, 5 GiB; 4 GiB free now' || exit 1
+# an offload run was admitted by its host's declared min_free_gib, and keeps the build floor
+table
+free_gib 6
+MAJORDOMUS_OWNER_RUN=0123456789 expect_exit 0 mj_rust_space_check "$ROOT" "this build" || exit 1
+free_gib 4
+MAJORDOMUS_OWNER_RUN=0123456789 expect_exit 1 mj_rust_space_check "$ROOT" "this build" || exit 1
+expect_grep 'the build floor of an offload run, 5 GiB; 4 GiB free now' || exit 1
+# a floor the caller sets is named as the caller's, not as the rule's
+free_gib 36
+MAJORDOMUS_MIN_FREE_MB=40960 expect_exit 1 mj_rust_space_check "$ROOT" "this build" || exit 1
+expect_grep 'the floor MAJORDOMUS_MIN_FREE_MB sets, 40 GiB; 36 GiB free now' || exit 1
 exit 0

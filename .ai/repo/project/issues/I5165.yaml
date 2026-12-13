@@ -1,0 +1,37 @@
+id: I5165
+milestone: every-session-joins-the-mesh
+title: "check claims the running task's mesh scope whenever a server can be reached, and otherwise names the act that cures what it met"
+slug: check-claims-the-mesh-scope
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "majordomus check claims an active, unclaimed task's scope on an enabled mesh whenever a server for the checkout can be reached: it brings the server up as start does, under start's switches, and asks through the executable every command runs or, when the tool's tree has none of its own generation, through the installed release. When it cannot, the FAIL mesh line names what the attempt met and its reproduce field the act that cures it."
+why: "On 2026-12-12 check failed its one mesh finding twice: in OpenTTD-wt/feature/research-atlas (task t-20261212215154-beb1) it exited 10 with 'scope not claimed on the mesh' after serve ensure had started a server, and in this repository the PATH launcher could not claim, so workers ran bin/majordomus check from a worktree with a build. The cause: the claim asked only the executable of the tool's own tree. PATH resolves majordomus to the primary checkout's bin/majordomus, whose tree has no build (apps/majordomus-cli/target/debug/majordomus missing); mj_mesh_task_bin failed, the claim was skipped silently (stderr to /dev/null), and the doctrine said 'no shared server answered' to a worker whose server was running, naming a repair (serve ensure, then check) whose first step that launcher refuses (exit 12)."
+current_state: "lib/common.sh mj_mesh_task_bin resolves only an executable of the tool tree's generation and fails silently otherwise; mj_mesh_task_claim discards the claim's stderr; lib/check.sh mj_mesh_task_repair_claim claims only through a server that already answers; mj_validate_task_on_the_mesh always blames a server and names a two-step repair."
+desired_state: "mj_mesh_task_bin falls back to the installed release of another generation for the task's advisory claim and session close, said on the INFO mesh line; check ensures the server under start's switches (a Majordomus source tree is served only from its own generation) and claims; MJ_MESH_WHY and MJ_MESH_FIX carry what the attempt met and the cure into the FAIL mesh line; finish --check names check as the one-command repair."
+scope:
+  - "lib/common.sh"
+  - "lib/check.sh"
+  - "test/cases/5207_check_claims_the_scope_through_any_executable.sh"
+  - "test/cases/3068_a_task_off_the_mesh_is_refused.sh"
+  - "docs/MESH.md"
+  - "docs/WORKTREES.md"
+  - ".ai/repo/project/issues/I5165.yaml"
+non_scope:
+  - "Starting a server of a Majordomus source tree from a release of another generation (ADR 0224)"
+  - "lib/rust_bin.sh's resolution order, which other open slices change"
+  - "finish --check claiming anything: it stays a question"
+depends_on: []
+acceptance_criteria:
+  - "With no executable of the tool tree's generation and an installed release of another one, check brings the server up and claims through that release, naming it"
+  - "With no executable at all, check's FAIL mesh line names the missing executable and the build or install that cures it, not a server"
+  - "With MAJORDOMUS_RUNTIME=off, check's FAIL mesh line names the switch and its undo"
+  - "With the tree's own executable and no server, plain check claims, and finish --check names check as the repair"
+  - "Case 5207 fails on origin/master's lib/common.sh and lib/check.sh"
+validation:
+  - "bash test/run.sh 5207_check_claims_the_scope_through_any_executable 3068_a_task_off_the_mesh_is_refused 3151_a_task_is_claimed_when_it_starts"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "check_claims_through_any_executable_case"
+serves: []
+created_at: 2026-12-12

@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -486,6 +486,11 @@
       "kind": "capability",
       "subject": "capability:health.report",
       "path": "/evidence/capabilities/health-report/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:integration.ci_janitor",
+      "path": "/evidence/capabilities/integration-ci-janitor/"
     },
     {
       "kind": "capability",
@@ -1654,6 +1659,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:executable-record-attribution",
+      "path": "/evidence/claims/executable-record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:executable-reference-derived",
       "path": "/evidence/claims/executable-reference-derived/"
     },
@@ -2054,6 +2064,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:owner-answer-record",
+      "path": "/evidence/claims/owner-answer-record/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:personal-layer-changes-nothing-shared",
       "path": "/evidence/claims/personal-layer-changes-nothing-shared/"
     },
@@ -2146,6 +2161,36 @@
       "kind": "claim",
       "subject": "claim:prompt-continuity",
       "path": "/evidence/claims/prompt-continuity/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t1-external-onboarding",
+      "path": "/evidence/claims/proof-t1-external-onboarding/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t2-ab-workflow",
+      "path": "/evidence/claims/proof-t2-ab-workflow/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t3-delivery-economics",
+      "path": "/evidence/claims/proof-t3-delivery-economics/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t4-mesh-value",
+      "path": "/evidence/claims/proof-t4-mesh-value/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t5-resilience",
+      "path": "/evidence/claims/proof-t5-resilience/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t6-first-intent",
+      "path": "/evidence/claims/proof-t6-first-intent/"
     },
     {
       "kind": "claim",
@@ -3381,6 +3426,11 @@
       "kind": "command",
       "subject": "command:prs explain",
       "path": "/evidence/commands/prs-explain/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:prs janitor",
+      "path": "/evidence/commands/prs-janitor/"
     },
     {
       "kind": "command",
@@ -5283,6 +5333,18 @@
       "page": "/evidence/capabilities/health-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:integration.ci_janitor": {
+      "kind": "capability",
+      "id": "integration.ci_janitor",
+      "page": "/evidence/capabilities/integration-ci-janitor/",
+      "programs": [],
+      "members": [
+        "command:prs janitor"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -8974,6 +9036,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:executable-record-attribution": {
+      "kind": "claim",
+      "id": "executable-record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/executable-record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "apps/majordomus-cli/src/session/attribution.rs",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:executable-reference-derived": {
       "kind": "claim",
       "id": "executable-reference-derived",
@@ -10804,6 +10889,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:owner-answer-record": {
+      "kind": "claim",
+      "id": "owner-answer-record",
+      "status": "guaranteed",
+      "page": "/evidence/claims/owner-answer-record/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SCHEMAS.md",
+            "lib/question.sh",
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:personal-layer-changes-nothing-shared": {
       "kind": "claim",
       "id": "personal-layer-changes-nothing-shared",
@@ -11235,6 +11343,114 @@
             "docs/DOCTRINE.md",
             "lib/capture.sh",
             "test/cases/140_prompt_continuity.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t1-external-onboarding": {
+      "kind": "claim",
+      "id": "proof-t1-external-onboarding",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t1-external-onboarding/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t2-ab-workflow": {
+      "kind": "claim",
+      "id": "proof-t2-ab-workflow",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t2-ab-workflow/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t3-delivery-economics": {
+      "kind": "claim",
+      "id": "proof-t3-delivery-economics",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t3-delivery-economics/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t4-mesh-value": {
+      "kind": "claim",
+      "id": "proof-t4-mesh-value",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t4-mesh-value/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t5-resilience": {
+      "kind": "claim",
+      "id": "proof-t5-resilience",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t5-resilience/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t6-first-intent": {
+      "kind": "claim",
+      "id": "proof-t6-first-intent",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t6-first-intent/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
           ]
         }
       ],
@@ -13539,6 +13755,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -14872,6 +15094,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15066,6 +15294,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         },
         {
@@ -18245,6 +18479,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:prs janitor": {
+      "kind": "command",
+      "id": "prs janitor",
+      "page": "/evidence/commands/prs-janitor/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:prs plan": {
       "kind": "command",
       "id": "prs plan",
@@ -18449,6 +18702,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:21_decision_question",
           "path": "test/cases/21_decision_question.sh",
@@ -18464,6 +18723,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         }
       ],
@@ -19654,6 +19919,12 @@
           "via": "behaviour",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
           "category": "e2e"
         },
         {
@@ -24848,6 +25119,27 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:majordomus.owner-answers-are-recorded": {
+      "kind": "rule",
+      "id": "majordomus.owner-answers-are-recorded",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/owner-answers-are-recorded.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:majordomus.policy-completeness": {
       "kind": "rule",
       "id": "majordomus.policy-completeness",
@@ -28734,6 +29026,16 @@
       "routes": [
         {
           "via": "rule",
+          "test": "crate:integration_executor",
+          "path": "apps/majordomus-cli/tests/integration_executor.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/integration_executor.rs",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
           "test": "suite:2999_delivery_is_expedited_only_where_the_rule_says",
           "path": "test/cases/2999_delivery_is_expedited_only_where_the_rule_says.sh",
           "category": "e2e",
@@ -30964,7 +31266,6 @@
     "crate:integration_across_machines",
     "crate:integration_cleanup_read",
     "crate:integration_dry_run_proof",
-    "crate:integration_executor",
     "crate:integration_merged_branches",
     "crate:integration_record_reopen",
     "crate:integration_refresh_trail",
@@ -31266,6 +31567,8 @@
     "suite:491_the_mesh_is_on_here",
     "suite:4941_a_foreign_share_is_refused_at_commit",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
+    "suite:5011_a_slow_runner_is_not_a_failing_case",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",
@@ -31273,6 +31576,7 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5206_the_fan_ins_run_where_the_verdict_runs",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",

@@ -1935,6 +1935,238 @@ mod proof_plan {
         );
         assert!(c.reason().unwrap().contains("\"soon\" is not a time"));
     }
+
+    /// The six proof tests of the owner's report, T1 to T6, in the order the plan registers
+    /// them (I3352).
+    const PROOF_TESTS: [&str; 6] = [
+        "t1-external-onboarding",
+        "t2-ab-workflow",
+        "t3-delivery-economics",
+        "t4-mesh-value",
+        "t5-resilience",
+        "t6-first-intent",
+    ];
+
+    const ISSUES: &str = ".ai/repo/project/issues";
+
+    /// The repository this crate lives in.
+    fn tracked_root() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    /// `text` as a space-padded run of lower-case words, so a value word matches only whole.
+    fn words_of(text: &str) -> String {
+        let spaced: String = text
+            .to_lowercase()
+            .chars()
+            .map(|c| {
+                if c.is_alphanumeric() || c == '-' {
+                    c
+                } else {
+                    ' '
+                }
+            })
+            .collect();
+        format!(
+            " {} ",
+            spaced.split_whitespace().collect::<Vec<_>>().join(" ")
+        )
+    }
+
+    /// What stops the plan under `root` from being the registration I3352 asks for, one line
+    /// each: any finding of `proof::load`; tests other than the six; a protocol; a test that
+    /// settles other than one claim; a settled claim that is not planned, whose sentence
+    /// names a figure (a digit) or carries a value word of the plan; and a planned instrument
+    /// that names no issue the plan's records hold.
+    fn registration_findings(root: &std::path::Path) -> Vec<String> {
+        let plan = match proof::load(root) {
+            Ok(plan) => plan,
+            Err(findings) => {
+                return findings
+                    .into_iter()
+                    .map(|f| format!("{}: {}", f.kind, f.detail))
+                    .collect()
+            }
+        };
+        let mut out = Vec::new();
+        let ids: Vec<&str> = plan.tests.iter().map(|t| t.id.as_str()).collect();
+        if ids != PROOF_TESTS {
+            out.push(format!(
+                "the plan registers {ids:?}, not the six tests T1 to T6"
+            ));
+        }
+        let text = std::fs::read_to_string(root.join("docs/CLAIMS.yaml")).unwrap_or_default();
+        let matrix = yaml::parse_mapping(&text).unwrap_or_default();
+        let claims: Vec<Value> = matrix
+            .get("claims")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let field = |c: &Value, k: &str| c.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+        let value_words: Vec<String> = plan
+            .tests
+            .iter()
+            .flat_map(|t| t.value_words.iter().map(|w| words_of(w)))
+            .collect();
+        for test in &plan.tests {
+            let id = &test.id;
+            if test.protocol.is_some() {
+                out.push(format!(
+                    "test {id} carries a protocol before its experiment registers one"
+                ));
+            }
+            if test.settles.len() != 1 {
+                out.push(format!(
+                    "test {id} settles {:?}, not one claim",
+                    test.settles
+                ));
+            }
+            for settled in &test.settles {
+                let Some(claim) = claims.iter().find(|c| field(c, "id") == *settled) else {
+                    continue; // proof::load refuses a claim the matrix does not declare
+                };
+                if field(claim, "status") != "planned" {
+                    out.push(format!(
+                        "claim {settled} is {}, not planned",
+                        field(claim, "status")
+                    ));
+                }
+                let sentence = field(claim, "claim");
+                if sentence.chars().any(|c| c.is_ascii_digit()) {
+                    out.push(format!("claim {settled} names a figure: {sentence}"));
+                }
+                let spoken = words_of(&sentence);
+                for word in value_words.iter().filter(|w| spoken.contains(w.as_str())) {
+                    out.push(format!(
+                        "claim {settled} asserts an advantage: {:?}",
+                        word.trim()
+                    ));
+                }
+            }
+            if test.instrument.status == "planned" {
+                let known = test
+                    .instrument
+                    .issues
+                    .iter()
+                    .filter(|i| root.join(ISSUES).join(format!("{i}.yaml")).is_file())
+                    .count();
+                if known == 0 {
+                    out.push(format!(
+                        "test {id}: its planned instrument names no existing issue"
+                    ));
+                }
+            }
+        }
+        out
+    }
+
+    /// The tracked plan is the registration: six tests named for T1 to T6, no finding of the
+    /// validator, no protocol, each settling one planned claim whose sentence names no figure
+    /// and carries no value word, each planned instrument naming issues the plan holds. Each
+    /// way of breaking that, applied to a copy of the tracked files, is refused by name.
+    #[test]
+    fn test_tracked_proof_plan_has_six_tests() {
+        let root = tracked_root();
+        let plan = proof::load(&root).unwrap_or_else(|e| panic!("findings: {e:?}"));
+        assert_eq!(plan.tests.len(), 6);
+        let ids: Vec<&str> = plan.tests.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(ids, PROOF_TESTS);
+        assert!(plan.tests.iter().all(|t| t.protocol.is_none()));
+        assert_eq!(registration_findings(&root), Vec::<String>::new());
+
+        // a copy of the tracked plan, claims and the issues its instruments name
+        let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+        let tracked_plan = yaml::parse_mapping(&read(proof::PLAN)).unwrap();
+        let tracked_claims = read("docs/CLAIMS.yaml");
+        let f = Fixture::plain_dir();
+        f.write(proof::PLAN, &read(proof::PLAN));
+        f.write("docs/CLAIMS.yaml", &tracked_claims);
+        for issue in plan.tests.iter().flat_map(|t| &t.instrument.issues) {
+            let rel = format!("{ISSUES}/{issue}.yaml");
+            f.write(&rel, &read(&rel));
+        }
+        assert_eq!(registration_findings(&f.root()), Vec::<String>::new());
+
+        let with_plan = |edit: &dyn Fn(&mut Value)| {
+            let mut p = Value::Object(tracked_plan.clone());
+            edit(&mut p);
+            f.write(proof::PLAN, &yaml::render(&p));
+            let found = registration_findings(&f.root());
+            f.write(proof::PLAN, &read(proof::PLAN));
+            found
+        };
+        let with_claim = |from: &str, to: &str| {
+            assert!(tracked_claims.contains(from), "{from}");
+            f.write("docs/CLAIMS.yaml", &tracked_claims.replacen(from, to, 1));
+            let found = registration_findings(&f.root());
+            f.write("docs/CLAIMS.yaml", &tracked_claims);
+            found
+        };
+        let refused = |found: Vec<String>, words: &str| {
+            assert!(
+                found.iter().any(|x| x.contains(words)),
+                "expected a finding containing {words:?}, found {found:?}"
+            );
+        };
+
+        // five tests are not the six
+        refused(
+            with_plan(&|p| {
+                p["tests"].as_array_mut().unwrap().pop();
+            }),
+            "not the six tests T1 to T6",
+        );
+        // a test registered with a protocol, even a valid one, is not this registration
+        refused(
+            with_plan(&|p| {
+                let mut protocol = json!({
+                    "version": 1, "registered_at": "2026-10-20T00:00:00Z",
+                    "changes": [{ "version": 1, "why": "First." }],
+                    "decision": {
+                        "kind": "trials", "fields": [{ "name": "seconds", "class": "observed" }],
+                        "min_trials": 1, "min_successes": 1, "all_must_pass": true,
+                    },
+                });
+                protocol["registered_digest"] = json!(proof::protocol_digest(&protocol));
+                p["tests"][0]["protocol"] = protocol;
+            }),
+            "test t1-external-onboarding carries a protocol",
+        );
+        // a test that settles two claims
+        refused(
+            with_plan(&|p| {
+                p["tests"][1]["settles"] =
+                    json!(["proof-t2-ab-workflow", "proof-t3-delivery-economics"]);
+            }),
+            "test t2-ab-workflow settles",
+        );
+        // a planned instrument whose issues the plan does not hold
+        refused(
+            with_plan(&|p| p["tests"][4]["instrument"]["issues"] = json!(["I0000"])),
+            "test t5-resilience: its planned instrument names no existing issue",
+        );
+        // a claim sentence that names a figure, or carries a declared value word
+        let t2 = "A proof test will compare the accepted results";
+        refused(
+            with_claim(t2, "A proof test will compare 30 accepted results"),
+            "claim proof-t2-ab-workflow names a figure",
+        );
+        refused(
+            with_claim(t2, "A proof test will show faster accepted results"),
+            "claim proof-t2-ab-workflow asserts an advantage: \"faster\"",
+        );
+        // a settled claim that is not planned
+        let t6 = "with only the public site\n    source: docs/ECONOMICS.md\n    implementation: '-'\n    test: '-'\n    status: planned";
+        refused(
+            with_claim(t6, &t6.replace("status: planned", "status: advisory")),
+            "claim proof-t6-first-intent is advisory, not planned",
+        );
+        // and the validator's own findings come first: a claim the matrix lacks
+        refused(
+            with_claim("id: proof-t4-mesh-value", "id: proof-t4-renamed"),
+            "claim_unknown",
+        );
+    }
 }
 
 // ---------------------------------------------------------------- each task's delivery economics (I3376)
@@ -2300,5 +2532,438 @@ fn test_task_economics_command_fails_outside_a_repository_and_on_a_closed_output
             Some(13),
             "a broken pipe is a transport error ({format})"
         );
+    }
+}
+
+// ---------------------------------------------------------------- trial records (I3353)
+
+mod proof_trials {
+    use super::common::Fixture;
+    use super::DIR;
+    use majordomus_cli::economics::proof::{self, ProofCount, TrialSet};
+    use majordomus_cli::metadata::yaml;
+    use serde_json::{json, Value};
+
+    const CLAIMS: &str = "version: 1\nclaims:\n  - id: proof-t1\n    claim: c\n    status: planned\n  - id: proof-t2\n    claim: c\n    status: planned\n  - id: proof-t3\n    claim: c\n    status: planned\n  - id: proof-t4\n    claim: c\n    status: planned\n";
+    const PILOT: &str = "schema: economics-suite/v1\nid: pilot\nversion: 1\nkind: live\ntitle: Pilot\nfreshness_inputs:\n  - .ai/repo/benchmarks/economics/methodology.yaml\nregistration:\n  primary_outcome: accepted\n  seed: 7\n";
+    const REGISTERED: &str = "2026-10-20T00:00:00Z";
+    const LATER: &str = "2026-10-21T00:00:00Z";
+    const RAW: &str = "0123456789abcdef0123456789abcdef01234567";
+
+    fn protocol(decision: Value) -> Value {
+        let mut p = json!({
+            "version": 1, "registered_at": REGISTERED,
+            "changes": [{ "version": 1, "why": "The first protocol." }],
+            "decision": decision,
+        });
+        p["registered_digest"] = json!(proof::protocol_digest(&p));
+        p
+    }
+
+    fn test(id: &str, claim: &str, protocol: Option<Value>) -> Value {
+        let mut t = json!({
+            "id": id, "title": id, "question": "Does it?", "settles": [claim],
+            "dimension": "onboarding", "value_words": ["fewer"],
+            "instrument": { "status": "planned", "issues": ["I3353"] },
+        });
+        if let Some(p) = protocol {
+            t["protocol"] = p;
+        }
+        t
+    }
+
+    /// A trials test, a window test, a paired test and one with no protocol yet.
+    fn plan() -> Value {
+        let registration = yaml::parse_mapping(PILOT).unwrap()["registration"].clone();
+        json!({
+            "schema": "proof-plan/v1",
+            "tests": [
+                test("t1-trials", "proof-t1", Some(protocol(json!({
+                    "kind": "trials",
+                    "fields": [
+                        { "name": "minutes", "class": "observed" },
+                        { "name": "refusals", "class": "counted" },
+                    ],
+                    "min_trials": 3, "min_successes": 2, "all_must_pass": false,
+                })))),
+                test("t2-window", "proof-t2", Some(protocol(json!({
+                    "kind": "window",
+                    "period": { "from": REGISTERED, "until": "2026-11-19T00:00:00Z" },
+                    "admits": "every task finished in this repository",
+                    "bounds": [{ "field": "interventions", "max_not_observed_bp": 2000 }],
+                })))),
+                test("t3-paired", "proof-t3", Some(protocol(json!({
+                    "kind": "paired", "suite": "pilot",
+                    "registration_digest": proof::digest(&registration),
+                })))),
+                test("t4-later", "proof-t4", None),
+            ],
+        })
+    }
+
+    /// The digest the plan registers for `test`.
+    fn digest_of(test: &str) -> String {
+        let plan = plan();
+        let t = plan["tests"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["id"] == test)
+            .unwrap()
+            .clone();
+        t["protocol"]["registered_digest"]
+            .as_str()
+            .unwrap_or("sha256:none")
+            .to_string()
+    }
+
+    /// A counting record of `t1-trials` under basis none that every check accepts.
+    fn good() -> Value {
+        json!({
+            "schema": "proof-trial/v1", "test": "t1-trials",
+            "protocol_digest": digest_of("t1-trials"), "recorded_at": LATER,
+            "outcome": "pass",
+            "fields": {
+                "minutes": { "value": 12, "class": "observed" },
+                "refusals": { "value": 2, "class": "counted" },
+            },
+            "publication_basis": { "kind": "none" },
+            "friction": ["documentation_gap"],
+            "commit": format!("salted-sha256:{}", "ab".repeat(32)),
+            "paths": ["source", "tests"],
+        })
+    }
+
+    fn edited(edit: impl FnOnce(&mut Value)) -> Value {
+        let mut r = good();
+        edit(&mut r);
+        r
+    }
+
+    fn fixture() -> Fixture {
+        let f = Fixture::plain_dir();
+        f.write("docs/CLAIMS.yaml", CLAIMS);
+        f.write(&format!("{DIR}/suites/pilot.yaml"), PILOT);
+        f.write(proof::PLAN, &yaml::render(&plan()));
+        f
+    }
+
+    fn put(f: &Fixture, test: &str, name: &str, record: &Value) {
+        f.write(
+            &format!("{}/{test}/{name}.yaml", proof::TRIALS),
+            &yaml::render(record),
+        );
+    }
+
+    /// The findings of `test`'s records, as (kind, detail), or the set when none stands.
+    fn judge(f: &Fixture, test: &str) -> Result<TrialSet, Vec<(String, String)>> {
+        proof::trials(&f.root(), test)
+            .map_err(|found| found.into_iter().map(|x| (x.kind, x.detail)).collect())
+    }
+
+    /// One record of `test` alone, judged.
+    fn alone(test: &str, record: &Value) -> Result<TrialSet, Vec<(String, String)>> {
+        let f = fixture();
+        put(&f, test, "a", record);
+        judge(&f, test)
+    }
+
+    fn refused(test: &str, record: &Value, kind: &str, detail: &str) {
+        let found = alone(test, record).expect_err(kind);
+        assert!(
+            found.iter().any(|(k, d)| k == kind && d.contains(detail)),
+            "expected {kind} containing {detail:?}, found {found:?}"
+        );
+    }
+
+    #[test]
+    fn test_trial_record_refusals() {
+        // a good record counts; a test with no directory has no record yet; a file that is not
+        // YAML is not a record
+        let f = fixture();
+        put(&f, "t1-trials", "a", &good());
+        f.write(
+            &format!("{}/t1-trials/README.md", proof::TRIALS),
+            "# trials\n",
+        );
+        let set = judge(&f, "t1-trials").unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!((set.counted.len(), set.not_counted.len()), (1, 0));
+        assert_eq!(
+            set.counted[0].path,
+            format!("{}/t1-trials/a.yaml", proof::TRIALS)
+        );
+        let empty = judge(&f, "t4-later").unwrap();
+        assert!(empty.counted.is_empty() && empty.not_counted.is_empty());
+
+        // the plan is judged first, and a test it does not register has no trial
+        refused(
+            "t9-nobody",
+            &good(),
+            "test_unknown",
+            "the plan registers no test t9-nobody",
+        );
+        let f = fixture();
+        f.remove(proof::PLAN);
+        let found = judge(&f, "t1-trials").unwrap_err();
+        assert_eq!(found[0].0, "no_plan");
+
+        // a declared field missing, empty, of another class, or a field nobody declared
+        let t1 = "t1-trials";
+        let missing = edited(|r| {
+            r["fields"].as_object_mut().unwrap().remove("refusals");
+        });
+        refused(t1, &missing, "field_missing", "declares field refusals");
+        let empty = edited(|r| {
+            r["fields"]["minutes"]
+                .as_object_mut()
+                .unwrap()
+                .remove("value");
+        });
+        refused(
+            t1,
+            &empty,
+            "field_missing",
+            "field minutes carries no value",
+        );
+        let other = edited(|r| r["fields"]["minutes"]["class"] = json!("derived"));
+        refused(t1, &other, "class_mismatch", "field minutes is derived");
+        let extra = edited(|r| r["fields"]["mood"] = json!({ "value": 1, "class": "counted" }));
+        refused(t1, &extra, "field_undeclared", "field mood");
+
+        // an estimated or counterfactual number is never a trial's
+        for class in ["estimated", "counterfactual"] {
+            let r = edited(|r| r["fields"]["minutes"]["class"] = json!(class));
+            refused(
+                t1,
+                &r,
+                "class_forbidden",
+                &format!("field minutes is {class}"),
+            );
+        }
+
+        // the record's own shape
+        refused(
+            t1,
+            &edited(|r| r["schema"] = json!("proof-trial/v0")),
+            "trial_schema_unknown",
+            "write proof-trial/v1",
+        );
+        refused(
+            t1,
+            &edited(|r| r["test"] = json!("t2-window")),
+            "trial_test_mismatch",
+            "says test t2-window",
+        );
+        refused(
+            t1,
+            &edited(|r| r["colour"] = json!("red")),
+            "trial_malformed",
+            "colour",
+        );
+        refused(
+            t1,
+            &edited(|r| r["outcome"] = json!("maybe")),
+            "trial_malformed",
+            "maybe",
+        );
+        refused(
+            t1,
+            &edited(|r| r["friction"] = json!(["sad"])),
+            "friction_undeclared",
+            "friction \"sad\"",
+        );
+        refused(
+            t1,
+            &edited(|r| {
+                r["publication_basis"] = json!({ "kind": "licence", "spdx": "Apache 2.0" })
+            }),
+            "basis_invalid",
+            "not an SPDX identifier",
+        );
+        refused(
+            t1,
+            &edited(|r| {
+                r["publication_basis"] = json!({ "kind": "owner_consent", "date": "2026-13-01" })
+            }),
+            "basis_invalid",
+            "not YYYY-MM-DD",
+        );
+        let f = fixture();
+        f.write(
+            &format!("{}/t1-trials/bad.yaml", proof::TRIALS),
+            "schema:\tproof-trial/v1\n",
+        );
+        assert_eq!(judge(&f, t1).unwrap_err()[0].0, "trial_unreadable");
+
+        // a paired test is decided by benchmark runs, never by trial records
+        let paired = edited(|r| {
+            r["test"] = json!("t3-paired");
+            r["protocol_digest"] = json!(digest_of("t3-paired"));
+        });
+        refused(
+            "t3-paired",
+            &paired,
+            "decision_not_trials",
+            "paired runs of suite pilot",
+        );
+
+        // a window's declared field may be not observed, never absent
+        let window = |interventions: Value| {
+            edited(|r| {
+                r["test"] = json!("t2-window");
+                r["protocol_digest"] = json!(digest_of("t2-window"));
+                r["fields"] = json!({ "interventions": interventions });
+            })
+        };
+        let unobserved = window(json!({ "class": "counted" }));
+        let set = alone("t2-window", &unobserved).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(
+            set.counted.len(),
+            1,
+            "not observed is a value a window counts"
+        );
+        assert_eq!(set.counted[0].record.fields["interventions"].value, None);
+        let observed = window(json!({ "value": 3.5, "class": "counted" }));
+        let set = alone("t2-window", &observed).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(
+            set.counted[0].record.fields["interventions"].value,
+            Some(3.5)
+        );
+        let absent = edited(|r| {
+            r["test"] = json!("t2-window");
+            r["protocol_digest"] = json!(digest_of("t2-window"));
+            r.as_object_mut().unwrap().remove("fields");
+        });
+        refused(
+            "t2-window",
+            &absent,
+            "field_missing",
+            "declares field interventions",
+        );
+
+        // records that do not count are kept and listed with their reason, their fields
+        // unjudged: another protocol's, one from before the registration, one of a test with
+        // no protocol, and one whose time cannot be read
+        let f = fixture();
+        put(&f, t1, "a-good", &good());
+        put(
+            &f,
+            t1,
+            "b-other",
+            &edited(|r| {
+                r["protocol_digest"] = json!("sha256:another");
+                r.as_object_mut().unwrap().remove("fields");
+            }),
+        );
+        put(
+            &f,
+            t1,
+            "c-early",
+            &edited(|r| r["recorded_at"] = json!(REGISTERED)),
+        );
+        put(
+            &f,
+            t1,
+            "d-soon",
+            &edited(|r| r["recorded_at"] = json!("soon")),
+        );
+        let set = judge(&f, t1).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(set.counted.len(), 1);
+        let reasons: Vec<(&str, &ProofCount)> = set
+            .not_counted
+            .iter()
+            .map(|e| (e.path.rsplit('/').next().unwrap(), &e.count))
+            .collect();
+        assert_eq!(reasons.len(), 3, "{reasons:?}");
+        assert!(matches!(
+            reasons[0],
+            ("b-other.yaml", ProofCount::OtherProtocol { .. })
+        ));
+        assert!(matches!(
+            reasons[1],
+            ("c-early.yaml", ProofCount::BeforeRegistration { .. })
+        ));
+        assert!(matches!(
+            reasons[2],
+            ("d-soon.yaml", ProofCount::UnreadableTime { .. })
+        ));
+        assert!(set.not_counted[0]
+            .count
+            .reason()
+            .unwrap()
+            .contains("sha256:another"));
+        let later = edited(|r| r["test"] = json!("t4-later"));
+        let set = alone("t4-later", &later).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(set.not_counted[0].count, ProofCount::NoProtocol);
+    }
+
+    #[test]
+    fn test_trial_record_redaction() {
+        let t1 = "t1-trials";
+        // under basis none, each identifying value is refused with its own finding
+        let identifying = edited(|r| {
+            r["repository"] = json!("acme/widgets");
+            r["commit"] = json!(RAW);
+            r["paths"] = json!(["source", "src/billing/invoice.rs"]);
+            r["notes"] = json!("the billing team's repository");
+        });
+        let found = alone(t1, &identifying).unwrap_err();
+        let kinds: Vec<&str> = found.iter().map(|(k, _)| k.as_str()).collect();
+        assert_eq!(
+            kinds,
+            [
+                "basis_forbids_name",
+                "basis_forbids_raw_commit",
+                "basis_forbids_path",
+                "basis_forbids_free_text"
+            ],
+            "{found:?}"
+        );
+        assert!(found[1].1.contains(RAW) && found[1].1.contains("salted digest"));
+        assert!(found[2].1.contains("src/billing/invoice.rs") && found[2].1.contains("ai-layer"));
+        refused(
+            t1,
+            &edited(|r| r["commit"] = json!("a".repeat(64))),
+            "basis_forbids_raw_commit",
+            "raw commit id",
+        );
+        refused(
+            t1,
+            &edited(|r| r["commit"] = json!("v1.2.0")),
+            "commit_unsalted",
+            "salted-sha256:",
+        );
+        refused(
+            t1,
+            &edited(|r| r["commit"] = json!(format!("salted-sha256:{}", "AB".repeat(32)))),
+            "commit_unsalted",
+            "64 hex digits",
+        );
+
+        // the redaction binds a record that does not count as much as one that does
+        let other = edited(|r| {
+            r["protocol_digest"] = json!("sha256:another");
+            r["repository"] = json!("acme/widgets");
+        });
+        refused(t1, &other, "basis_forbids_name", "names the repository");
+
+        // a basis that permits it lets the record say what it is
+        for basis in [
+            json!({ "kind": "licence", "spdx": "Apache-2.0" }),
+            json!({ "kind": "owner_consent", "date": "2026-10-19" }),
+        ] {
+            let permitted = edited(|r| {
+                r["publication_basis"] = basis.clone();
+                r["repository"] = json!("acme/widgets");
+                r["commit"] = json!(RAW);
+                r["paths"] = json!(["src/billing/invoice.rs"]);
+                r["notes"] = json!("the billing team's repository");
+            });
+            let set = alone(t1, &permitted).unwrap_or_else(|e| panic!("{basis}: {e:?}"));
+            assert_eq!(
+                set.counted[0].record.repository.as_deref(),
+                Some("acme/widgets")
+            );
+        }
     }
 }

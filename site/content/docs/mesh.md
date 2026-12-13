@@ -139,7 +139,9 @@ the only holder of those.
 
 An address, a port, a host name or a PID is never identity. Two worktrees of one machine
 share the node key and are two runtimes; a restarted server keeps its runtime and changes
-its instance, so its peers list it once with `restarts` counted.
+its instance, so its peers list it once with `restarts` counted. Two processes of one
+runtime at once are two live instances: its peers keep a link with each, list the runtime
+once with both under `instances`, and `mesh doctor` fails until one stops (I3606).
 
 The repository identity is what isolation rests on. The git directory's path — what
 `server.status` digests to tell checkouts of one machine apart — differs between machines and
@@ -772,11 +774,21 @@ only through a server that already answers.
 That claim is enforced (I2289, rule `majordomus.task-on-the-mesh`). On a repository whose
 tracked declaration says `enabled: true`, `check` reports an active task whose record carries
 no `mesh_claim` under `mesh`, and `finish --outcome completed` refuses it, the refusal recorded
-with the rule named. The state is repairable without ending the task: `majordomus serve
-ensure`, then `majordomus check`, which claims the running task's scope once a server answers
-and records the key; `finish` claims again first as well. `finish --check`, the pre-push gate,
-is a question and claims nothing. `partial`, `blocked`, `no_match` and `failed` are not
-refused, and a repository with no enabled mesh is not judged.
+with the rule named. The state is repairable without ending the task, by one command:
+`majordomus check` brings the checkout's server up as `start` does, under the same switches,
+claims the running task's scope and records the key (I5165); `finish` claims again first as
+well. The claim asks through the executable every command of the tool runs, and when the tool's
+tree has none of its own generation (a tool checkout on `PATH` with no build, which is how every
+other repository reaches the tool) through the installed release of another generation, saying
+so on the claim's `INFO mesh` line: an advisory claim is asked of the running server, writes no
+file of any repository and judges nothing about the tool's tree (the reasoning of ADR 0234). A
+server of a Majordomus source tree is still started only from an executable of its own
+generation. When the claim cannot happen, the `FAIL mesh` line says what the attempt met (the
+runtime switched off, no executable at all, a server that did not converge, the claim's own
+refusal) and its reproduce field the act that cures it, never a server that did not answer when
+the cause was elsewhere. `finish --check`, the pre-push gate, is a question and claims nothing.
+`partial`, `blocked`, `no_match` and `failed` are not refused, and a repository with no enabled
+mesh is not judged.
 
 An edit can be asked for its claim before it happens (I2735). With `session.edits_require_claim:
 true` in the policy, the provider's pre-tool hook (`.claude/hooks/majordomus-edit-guard`, for
@@ -848,7 +860,7 @@ referenced artifact a peer materialises.
 | the network partitions | each side expires the other's streams and may claim what the other held | on healing, one round each way; concurrent exclusive claims resolve to one named winner; digests agree |
 | a peer restarts while linked | the answerer refuses the old link id as `unknown_link`; the dialer says hello again | the table row is kept, `restarts` counts |
 | one machine's dead streams fill its node's event quota | every later event of that machine is refused as `capacity` — claims, releases, closes; `mesh verify`'s `rejections` check fails naming `capacity`; the node is due for compaction at three quarters of its quota, and a dead stream's untaken handover lapses by its signed publication time, so a restart does not renew it | once the dead streams go, the refused events are offered again and accepted; the release arrives and the claim reads released everywhere (I2825) |
-| two processes speak for one checkout (a server older than v0.27.0 that never left the mesh when another took its lease) | every peer that hears both replaces one link with the other each round, and `unknown_link: … previous instance` repeats; `mesh verify`'s `instances` check fails naming both instances | stopping the process the lease does not name ends the flapping; the lease's holder is the checkout's one runtime |
+| two processes speak for one checkout (a server older than v0.27.0 that never left the mesh when another took its lease, or two servers of one runtime slot) | every peer keeps one inbound link per live instance of the runtime, so neither instance re-handshakes on a steady link: a hello from a new instance while another still exchanges counts neither a restart nor a reconnect, and the instance that stops is counted as one restart when its link expires beside the other. `mesh peers` lists the runtime once with both instances and their endpoints (`instances`), the machine's inspector on `/ui/mesh` names both under *Live instances*, and `mesh doctor`'s `instances` check fails naming the runtime and both instances with their endpoints, as `mesh verify`'s does from the journal (I3606) | stopping the process the lease does not name passes both checks; which one stays is the owner's decision, and the lease's holder is the checkout's one runtime |
 | a relay dies in a line A–B–C | A and C expire each other's streams through lost beats | when B returns, marks re-align and nothing is duplicated |
 | hostile or broken input | typed refusal, counted, listed; the runtime keeps serving | nothing enters the journal |
 | a crash tears the journal file, or the disk refuses an append | an append writes a missing newline first and syncs; a failed append is counted (`write_failures`) and its operation answers `"durability": "not_durable"` — never acknowledged as durable, and `mesh claim`, `mesh session open` and the other writes print `NOT DURABLE`; a line that does not read on reload is counted (`unreadable`), and `mesh doctor` fails its `journal` check; compaction writes a synced file and renames it over the old one; the file is the owner's alone (0600) | every complete event reloads, the event after a torn line reads, and an event that did not reach the disk is still replicated from memory and from peers |

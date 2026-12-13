@@ -29,6 +29,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I3226; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/CONCEPTS.md with I3258; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I3318; they may not run concurrently |
+| WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I3601; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares .ai/repo/adrs/0209-prismatic-lumen-names-the-owner-s-mesh-wide-view-and-it-owns-no.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares .ai/repo/adrs/0209-prismatic-lumen-names-the-owner-s-mesh-wide-view-and-it-owns-no.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4483; they may not run concurrently |
@@ -36,4 +37,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares .ai/repo/adrs/0209-prismatic-lumen-names-the-owner-s-mesh-wide-view-and-it-owns-no.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |

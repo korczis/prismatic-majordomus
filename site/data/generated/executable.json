@@ -1564,6 +1564,23 @@
       "tool": "majordomus_health"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus prs janitor",
+      "id": "integration.ci_janitor",
+      "kind": "query",
+      "module": "integration",
+      "module_route": "/registry/modules/integration/",
+      "resource": null,
+      "route": "/registry/capabilities/integration-ci-janitor/",
+      "slug": "integration-ci-janitor",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/integration.rs",
+      "tests": [],
+      "title": "Which queued CI runs are dead weight",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/integration/#op-integration-cleanup",
       "claims": [],
       "cli": null,
@@ -4293,6 +4310,13 @@
         "test": "test/cases/84_distribution_model.sh"
       },
       {
+        "id": "executable-record-attribution",
+        "implementation": "apps/majordomus-cli/src/session/attribution.rs",
+        "route": "/guarantees/executable-record-attribution/",
+        "status": "guaranteed",
+        "test": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+      },
+      {
         "id": "context-selection-counted",
         "implementation": "apps/majordomus-cli/src/economics/context.rs",
         "route": "/guarantees/context-selection-counted/",
@@ -4887,11 +4911,11 @@
     ]
   },
   "counts": {
-    "capabilities": 240,
-    "claims": 93,
+    "capabilities": 241,
+    "claims": 94,
     "modules": 63
   },
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "capabilities": [
@@ -5656,6 +5680,11 @@
     },
     {
       "capabilities": [
+        {
+          "id": "integration.ci_janitor",
+          "route": "/registry/capabilities/integration-ci-janitor/",
+          "slug": "integration-ci-janitor"
+        },
         {
           "id": "integration.cleanup",
           "route": "/registry/capabilities/integration-cleanup/",

@@ -61,6 +61,8 @@ machine_traffic() {   # what another server sends: a mesh link, a probe, a sibli
   curl -s -o /dev/null --max-time 2 -X POST -H 'content-type: application/json' \
     -d '{}' "$url/api/v1/mesh/link/sync" || true
   curl -s -o /dev/null --max-time 2 -H 'X-Majordomus-Probe: 1' "$url/" || true
+  # the lease probe's own route (I2700): the liveness answer, marked as a probe
+  curl -s -o /dev/null --max-time 2 -H 'X-Majordomus-Probe: 1' "$url/api/v1/live" || true
   curl -s -o /dev/null --max-time 2 "$url/api/v1/peers?checkouts=this" || true
 }
 mcp() {   # mcp ID METHOD PARAMS [CURL-ARGS...]

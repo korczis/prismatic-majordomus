@@ -1,0 +1,32 @@
+id: I3600
+milestone: surfaces-never-disagree
+title: "The main navigation is the same bar in every language the site publishes"
+slug: a-translated-bar-is-the-source-bar
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The UI audit measures the main navigation on every page and width it visits: it fits its row, shows its labels whole, and in a translated page is as tall as the source language's bar on the same page and width, closed and opened, in both themes (navbar.wraps, navbar.clipped, navbar.locale-drift)."
+why: "On 2026-10-19 the owner switched majordomus.dev to Czech and found the top navbar broken: it took two rows at 1280px and 768px (73px and 121px in English, 121px and 157px in Czech). Every link and control still worked, so interaction-probe and the language probe were green; nothing measured what a translation does to the bar."
+current_state: "The audit checks overflow, landmarks, ids, component targets, runtime errors and accessibility; nothing compares a translated page's bar with the source page's."
+desired_state: "scripts/lib/ui-navbar-locale.mjs measures the bar on every audited visit and the run compares each translated bar with the source bar; case 3600 holds every finding on a fixture in a real browser; docs/UI.md names the three rules."
+scope:
+  - "scripts/lib/ui-navbar-locale.mjs"
+  - "scripts/lib/ui-audit.mjs"
+  - "scripts/lib/ui.test.mjs"
+  - "test/cases/3600_a_translated_bar_is_the_source_bar.sh"
+  - "docs/UI.md"
+  - ".ai/repo/project"
+depends_on: []
+cancelled: true
+completion: "Cancelled 2026-12-11 by I4853 as superseded by I3091: the 2026-10-19 report of a Czech bar that wraps is caught on master by the i18n probe's layout check (scripts/lib/site-i18n-probe.mjs, 0ada9533fb2), which holds a translated bar to the English bar's height and rows at every declared width and runs as a gate. The extra checks this branch planned (the opened menu, both themes, navbar.wraps and navbar.clipped of the source bar) are not carried: no defect they would catch has been reported since, and I3603 holds the remaining navigation headroom. Filed 2026-10-19 on feature/every-control-works-in-every-language (head b7176c53036, kept at refs/rescue/stranded-20261211/feature/every-control-works-in-every-language on origin) and never merged."
+acceptance_criteria:
+  - "A translated bar taller than the source bar on the same page and width is navbar.locale-drift, closed and opened, in both themes"
+  - "A bar whose items take more than one row is navbar.wraps, and an item that cuts off its text is navbar.clipped"
+  - "The English site as published today carries none of the three findings"
+validation:
+  - "majordomus plan validate"
+  - "scripts/ui test"
+  - "bash test/run.sh 3600_a_translated_bar_is_the_source_bar"
+evidence_required: []
+created_at: 2026-10-19
+updated_at: 2026-12-11
