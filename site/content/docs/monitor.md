@@ -143,7 +143,9 @@ Every page lists every source with its state:
 - `absent`, with a reason: the mesh is not running, the executor has recorded nothing, `gh`
   could not be started;
 - `error`, with a reason: `gh` failed or took longer than its budget;
-- `skipped`: not asked for in `sources`.
+- `skipped`: not asked for in `sources`;
+- `ok` with a reason: read, but not all of it. GitHub says so while its workflow runs are held
+  because the REST quota is spent (below); its pull requests are still read.
 
 **An absent source is an answer, never an empty list.** Silence must mean that nothing
 happened, not that nothing was asked.
@@ -156,6 +158,18 @@ asked for its jobs once and the answer is kept, because a completed run never ch
 2026-12-10 those two re-reads cost about 28 `gh run view` calls a minute from one server and
 emptied the shared token's 5000 requests an hour in about 40 minutes (I5123). The
 session-start briefing and `majordomus context` read only the local sources.
+
+GitHub keeps two quotas. `gh pr list` is a GraphQL read and `gh run list` and `gh run view` are
+REST reads, and each draws on its own hourly allowance of the shared token: on 2026-12-13 REST
+stood at 0 of 5000 while GraphQL had 4376 left. A fetch whose `gh run list` answers that the REST
+quota is spent (`API rate limit exceeded`, or a secondary rate limit) does not fail: it keeps the
+pull requests it read, asks `gh api rate_limit` when the quota resets (a read that quota does not
+count) and holds that repository's runs until then: at most an hour, and five minutes when the reset
+cannot be read. Meanwhile the source is `ok` with a reason naming the hour the runs come
+back. Before, every fetch after the 30-second TTL asked `gh run list` again and failed whole, so
+a page lost its pull requests too and the REST quota never got a quiet minute; now ten fetches
+across a spent quota cost one REST call instead of ten (`a_spent_quota_costs_one_rest_call_per_hold_not_one_per_ttl`).
+Any other `gh run list` failure still fails the source, with its reason.
 
 Executions (`executions.events`) are not a source yet. Their sequences belong to one execution
 of one process, and nothing joins them into one feed.
