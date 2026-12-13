@@ -184,9 +184,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <span class="text-sm text-body">1 z 3 úkolů hotovo</span></p>
 
   <dl class="mt-8 grid grid-cols-2 gap-4 border-y border-default py-6 sm:grid-cols-5">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">2</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">připraveno</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">blokováno</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">aktivní</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">aktivní</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verify</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">hotovo</dt><dd class="mt-1 text-2xl font-semibold text-heading">1</dd></div>
     <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">zrušeno</dt><dd class="mt-1 text-2xl font-semibold text-heading">0</dd></div>
@@ -230,7 +230,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </tr>
         <tr class="border-t border-default align-top">
           <td class="px-4 py-2 font-mono text-xs"><a href="https://majordomus.dev/cs/plan/i3352/" class="text-fg-brand hover:underline">I3352</a></td>
-          <td class="px-4 py-2"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span>
+          <td class="px-4 py-2"><span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>AKTIVNÍ</span>
 </td>
           <td class="px-4 py-2 font-mono text-xs text-body">1</td>
           <td class="px-4 py-2 font-mono text-xs text-body"><a href="https://majordomus.dev/cs/plan/i3351/" class="text-fg-brand hover:underline">I3351</a></td>
@@ -254,7 +254,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <figcaption class="flex flex-wrap items-baseline justify-between gap-2 border-b border-default px-4 py-2"><span class="text-sm font-medium text-heading">graf závislostí the-proof-tests-are-registered-before-they-run</span><span class="font-mono text-xs text-body-subtle">z .ai/repo/project</span></figcaption>
   <div class="overflow-x-auto p-4" tabindex="0"><pre class="mermaid m-0 bg-transparent font-mono text-xs text-heading" tabindex="0" id="diagram-the-proof-tests-are-registered-before-they-run" data-diagram="the-proof-tests-are-registered-before-they-run" data-nodes="I3351 I3352 I3353">flowchart LR
     I3351[&quot;I3351&lt;br/&gt;A proof plan is a validated record in which each protocol is frozen by its own digest, so registering one test never stales another&#39;s records&quot;]:::done
-    I3352[&quot;I3352&lt;br/&gt;The six proof tests are registered, each with the claim it settles and its instrument, and none carries a protocol yet&quot;]:::ready
+    I3352[&quot;I3352&lt;br/&gt;The six proof tests are registered, each with the claim it settles and its instrument, and none carries a protocol yet&quot;]:::active
     I3353[&quot;I3353&lt;br/&gt;A trial is a typed record that carries its protocol&#39;s digest, refuses what the protocol does not declare, and redacts what its publication basis does not permit&quot;]:::ready
     I3351 --&gt; I3352
     I3351 --&gt; I3353
@@ -269,7 +269,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Kanonický záznam: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/.ai/repo/project/milestones/the-proof-tests-are-registered-before-they-run.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/the-proof-tests-are-registered-before-they-run.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show the-proof-tests-are-registered-before-they-run</code>.</p>
+  <p class="mt-8 text-sm text-body">Kanonický záznam: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/.ai/repo/project/milestones/the-proof-tests-are-registered-before-they-run.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/the-proof-tests-are-registered-before-they-run.yaml</a>. Přečtěte jej zpět pomocí <code class="font-mono text-heading">majordomus plan show the-proof-tests-are-registered-before-they-run</code>.</p>
 </div>
 
 </div>
@@ -319,16 +319,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/84f3d183a009c0d2d744b192ee7195536b4e075b" class="font-mono underline">84f3d18</a> · inputs <span class="font-mono">b3309467e0e2</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/3332d7b19e361e687160bc7dbbf47134c9de7dec" class="font-mono underline">3332d7b</a> · inputs <span class="font-mono">5004c386796b</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

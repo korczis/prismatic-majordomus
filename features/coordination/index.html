@@ -330,6 +330,10 @@ durable, enforced form is the task record and its scope.</p>
           <p class="mt-2 text-sm text-body">Every open pull request classified against the current master — ready, needs refresh, waiting for checks, review or a dependency, draft, needs repair, conflicting, blocked, unsafe (auto-merge armed), redundant (its work is on master already), superseded (by a declared successor that landed, named in superseded_by), possibly redundant, other base or unknown — each with the master and head it was decided against, its reasons, its evidence, its risk and its overlaps, ranked deterministically; and the audit trail of the executor that merges the next provably safe one, one at a time. The relation to master is decided by git with this repository&#39;s own merge drivers, because the forge cannot run the derived-file driver. Read from the last recorded forge observation; the one exception is the dry-run proof, which observes the forge itself because the observation is part of what it proves moves nothing.</p>
           <ul class="mt-3 divide-y divide-default border-t border-default">
             <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+              <a href="https://majordomus.dev/registry/capabilities/integration-ci-janitor/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">Which queued CI runs are dead weight</a>
+              <span class="font-mono text-xs text-body-subtle">query</span>
+            </li>
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
               <a href="https://majordomus.dev/registry/capabilities/integration-cleanup/" class="text-sm font-medium text-heading hover:text-fg-brand hover:underline">What cleanup would do</a>
               <span class="font-mono text-xs text-body-subtle">query</span>
             </li>
@@ -498,6 +502,12 @@ durable, enforced form is the task record and its scope.</p>
               <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/docs/cli/worktree/uncommitted/" class="text-fg-brand hover:underline">majordomus worktree uncommitted</a></td>
               <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/docs/api/worktree/#op-worktree-uncommitted" class="text-fg-brand hover:underline">GET /api/v1/worktrees/uncommitted</a></td>
               <td class="px-3 py-2 font-mono text-xs"><span class="text-body">majordomus_worktree_uncommitted</span></td>
+            </tr>
+            <tr class="align-baseline">
+              <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/registry/capabilities/integration-ci-janitor/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">integration.ci_janitor</a></th>
+              <td class="px-3 py-2 font-mono text-xs"><a href="https://majordomus.dev/docs/cli/prs/janitor/" class="text-fg-brand hover:underline">majordomus prs janitor</a></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">none</span></span></td>
+              <td class="px-3 py-2 font-mono text-xs"><span class="text-body-subtle">—<span class="sr-only">none</span></span></td>
             </tr>
             <tr class="align-baseline">
               <th scope="row" class="px-3 py-2 font-normal"><a href="https://majordomus.dev/registry/capabilities/integration-cleanup/" class="font-mono text-xs text-heading hover:text-fg-brand hover:underline">integration.cleanup</a></th>
@@ -701,6 +711,9 @@ durable, enforced form is the task record and its scope.</p>
           <a href="https://majordomus.dev/docs/cli/prs/trains/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus prs trains [OPTIONS]</a><p class="mt-1 text-sm text-body">The trains of stacked pull requests, in landing order: each link&#39;s disposition, relation to master, prepared head under `refs/prep/&lt;n&gt;` (pushed or pending) and turn. Offline and read-only, from the last recorded observation; exit 10 when it is stale or absent</p>
         </li>
         <li class="p-3">
+          <a href="https://majordomus.dev/docs/cli/prs/janitor/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus prs janitor [OPTIONS]</a><p class="mt-1 text-sm text-body">The CI queue janitor&#39;s decision over one snapshot of the forge&#39;s unfinished runs and open pull requests (`scripts/ci/release-path janitor` writes it): which superseded or duplicate pull-request runs are cancelled, which pull-request validates yield to a starved trunk, and which runs are kept, each with why. A pure read of the one file; nothing is cancelled here. Exit 12 when the snapshot cannot be read or is not one</p>
+        </li>
+        <li class="p-3">
           <a href="https://majordomus.dev/docs/cli/prs/prove-dry-run/" class="break-words font-mono text-sm text-heading hover:text-fg-brand hover:underline">majordomus prs prove-dry-run [OPTIONS]</a><p class="mt-1 text-sm text-body">Prove the non-mutating cycle moves nothing: snapshot origin&#39;s refs, the open pull requests, the audit trail, the lease and the local refs, run refresh, plan, drain --dry-run and cleanup (listing), snapshot again and compare; the refresh&#39;s fetched mirrors must equal what origin serves. Exit 10 naming what moved. Takes no flag: there is nothing to turn on</p>
         </li>
         <li class="p-3">
@@ -821,10 +834,10 @@ durable, enforced form is the task record and its scope.</p>
     </nav>
     <h2 class="text-sm font-semibold uppercase tracking-wide text-body-subtle lg:mt-8">Counted at build time</h2>
     <dl class="mt-3 divide-y divide-default rounded-base border border-default bg-neutral-primary-soft">
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">capabilities</dt><dd class="font-mono text-sm text-heading">21</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">capabilities</dt><dd class="font-mono text-sm text-heading">22</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">MCP tools</dt><dd class="font-mono text-sm text-heading">21</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">HTTP routes</dt><dd class="font-mono text-sm text-heading">21</dd></div>
-      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">command-line paths</dt><dd class="font-mono text-sm text-heading">15</dd></div>
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">command-line paths</dt><dd class="font-mono text-sm text-heading">16</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">rules</dt><dd class="font-mono text-sm text-heading">5</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">claims</dt><dd class="font-mono text-sm text-heading">5</dd></div>
       <div class="flex items-baseline justify-between gap-3 px-3 py-2"><dt class="text-xs text-body">use cases</dt><dd class="font-mono text-sm text-heading">2</dd></div>
@@ -879,16 +892,16 @@ durable, enforced form is the task record and its scope.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/84f3d183a009c0d2d744b192ee7195536b4e075b/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/3332d7b19e361e687160bc7dbbf47134c9de7dec/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/84f3d183a009c0d2d744b192ee7195536b4e075b" class="font-mono underline">84f3d18</a> · inputs <span class="font-mono">b3309467e0e2</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/3332d7b19e361e687160bc7dbbf47134c9de7dec" class="font-mono underline">3332d7b</a> · inputs <span class="font-mono">5004c386796b</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
