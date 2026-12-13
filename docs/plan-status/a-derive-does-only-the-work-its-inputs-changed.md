@@ -59,7 +59,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3861; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4513; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4586; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4793; they may not run concurrently |

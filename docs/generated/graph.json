@@ -81502,11 +81502,15 @@
             "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
           ],
           "slug": "the-pages-gate-judges-a-merge-as-derive-writes-it",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-13T02:00:31Z",
+          "started_event": "sha256:96dab0c34247749d9dd64f041da865e7857df6d7b7f3951d1745677e0181d292",
+          "updated_at": "2026-12-13T03:06:34Z",
           "validation": [
             "bash test/run.sh 4513_a_derived_merge_commits_in_one_go",
             "scripts/pages current"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:12:54Z",
+          "verified_event": "sha256:e37f48861199a52a3d51983b5ed385efbf892a1ff3ec2e3c2920e9a84ce9b782"
         }
       },
       {
@@ -122442,6 +122446,13 @@
         "label": "test/cases/4512_no_derived_page_outgrows_the_index.sh",
         "route": "/cockpit/objects/test/test-cases-4512-no-derived-page-outgrows-the-index-sh",
         "source": "test/cases/4512_no_derived_page_outgrows_the_index.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "kind": "test",
+        "label": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "route": "/cockpit/objects/test/test-cases-4513-a-derived-merge-commits-in-one-go-sh",
+        "source": "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
       },
       {
         "id": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
@@ -176482,6 +176493,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181873,8 +181889,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4873,
-      "edges": 11017,
+      "nodes": 4874,
+      "edges": 11018,
       "acyclic": false,
       "truncated": false
     }

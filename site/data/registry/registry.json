@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "410bbdbc01f18b908966cf4d318f677f2174a3e6ec354e753f93f5ec0777935f",
+    "fingerprint": "e4c71a8698df43f53397cb9726890a135bae0b1b3623d6fac6e11e8fa29291b1",
     "summary": {
-      "total": 4388,
+      "total": 4389,
       "builtin": 241,
-      "declarative": 4147,
+      "declarative": 4148,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4147
+        "resource": 4148
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4157
+        "implemented": 4158
       },
       "mcp_tools": 220,
-      "mcp_resources": 4205,
+      "mcp_resources": 4206,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "fb4329f415e306d54db0ab7cae18fa52c8f7b0f59c9532cc066025e41e77955f",
+    "fingerprint": "fc247f0e1a1c016d9ec3807a5f103d5c6b304041c4093a8c9b2428be59b7eb3c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161469
+        "bytes": 161333
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128415,7 +128415,7 @@
         "path": ".ai/repo/project/issues/I4513.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3296
+        "bytes": 4095
       },
       {
         "uri": "majordomus://issue/I4520",
@@ -146048,6 +146048,14 @@
         "bytes": 6738
       },
       {
+        "uri": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "kind": "test",
+        "identity": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "path": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "source_class": "case",
+        "bytes": 6926
+      },
+      {
         "uri": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "kind": "test",
         "identity": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
@@ -149031,7 +149039,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",
