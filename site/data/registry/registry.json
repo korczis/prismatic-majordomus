@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "ed3eccb5ee630b32304cae7bcbda8e5c4297887d3b28687e66bb861330004d44",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "bbaa95c43fd44a92904cb325ecbb1f9181435477c60056fbb18f2bf44f455cc9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110486,7 +110486,7 @@
         "title": "The Cockpit — the registry, rendered for a person",
         "path": "docs/COCKPIT.md",
         "source_class": "document",
-        "bytes": 52182
+        "bytes": 52240
       },
       {
         "uri": "majordomus://document/docs/COCKPIT_IDE_AUDIT.md",
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 70147
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -142312,6 +142312,14 @@
         "bytes": 5661
       },
       {
+        "uri": "majordomus://test/test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "kind": "test",
+        "identity": "test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "path": "test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "source_class": "case",
+        "bytes": 4283
+      },
+      {
         "uri": "majordomus://test/test/cases/100_environment.sh",
         "kind": "test",
         "identity": "test/cases/100_environment.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

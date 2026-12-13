@@ -119163,6 +119163,13 @@
         "source": "test/cases/09_site_mobile_first.sh"
       },
       {
+        "id": "majordomus://test/test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "kind": "test",
+        "label": "test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "route": "/cockpit/objects/test/test-cases-1007-the-site-reads-the-canonical-entities-sh",
+        "source": "test/cases/1007_the_site_reads_the_canonical_entities.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/100_environment.sh",
         "kind": "test",
         "label": "test/cases/100_environment.sh",
@@ -174128,6 +174135,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/100_environment.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
