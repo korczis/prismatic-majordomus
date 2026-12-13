@@ -4397,7 +4397,7 @@ paths:
           description: "The claim id, as `docs/CLAIMS.yaml` spells it."
           examples:
             first-claim:
-              value: a-candidate-is-routed-by-what-it-is-about
+              value: a-bypass-is-observed
       responses:
         "200":
           description: "What proves this claim: the result."
@@ -4460,7 +4460,7 @@ paths:
           description: "`suite:84_distribution_model`, `crate:why`, or the path itself\n(`test/cases/84_distribution_model.sh`), which is resolved to the same identity."
           examples:
             first-test:
-              value: suite:982_a_candidate_is_routed_by_what_it_is_about
+              value: suite:5301_protection_drift_is_refused
       responses:
         "200":
           description: "What this test proves: the result."

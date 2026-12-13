@@ -1249,6 +1249,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:a-bypass-is-observed",
+      "path": "/evidence/claims/a-bypass-is-observed/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:a-candidate-is-routed-by-what-it-is-about",
       "path": "/evidence/claims/a-candidate-is-routed-by-what-it-is-about/"
     },
@@ -7147,6 +7152,29 @@
         "command:worktree uncommitted"
       ],
       "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:a-bypass-is-observed": {
+      "kind": "claim",
+      "id": "a-bypass-is-observed",
+      "status": "guaranteed",
+      "page": "/evidence/claims/a-bypass-is-observed/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5301_protection_drift_is_refused",
+          "path": "test/cases/5301_protection_drift_is_refused.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/INTEGRATION.md",
+            "scripts/ci/github-check",
+            "test/cases/5301_protection_drift_is_refused.sh"
+          ]
+        }
+      ],
       "mechanisms": [],
       "findings": []
     },

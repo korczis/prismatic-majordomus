@@ -76,8 +76,30 @@
 #   MJ_GH_BASE=<ref> scripts/ci/github-check judge this tree as a head that merges into <ref>
 #   MJ_ROOT=<dir> MJ_GH_BASELINE=<file>      measure another tree against another baseline
 #   scripts/ci/github-check --write-baseline record today's backlog as the ceiling
+#   scripts/ci/github-check --protection     judge only what the default branch requires
 #
-# Exit: 0 clean, 10 findings, 12 the gate cannot run (no gh, no token, no model).
+# What the default branch requires (I3113). Every check this repository runs is worth what
+# the protection that requires it is worth: a master that stopped requiring the verdict job
+# (`ci`, declared in $MODEL as protection.requires) accepts any merge, and every other gate
+# goes on passing. The gate reads the requirement in two places and types each reading:
+#
+#   ruleset   repos/{repo}/rules/branches/{base}: readable with the Actions token
+#             requires | lacks | unread
+#   classic   repos/{repo}/branches/{base}/protection: readable only with administration
+#             requires | lacks | no-status-checks | not-protected (404 "Branch not
+#             protected") | forbidden (403) | unread
+#
+# Either reading that requires the verdict passes. Both read and neither requiring it is a
+# refusal naming the gh api command that restores it; the gate never changes protection
+# itself. A 403 or an unread reading with no requirement found is UNKNOWN, never a pass: the
+# full run prints it as not read and goes on (the Actions token cannot read classic
+# protection), and --protection exits 13, which is the reading a credential with
+# administration rights (the landing seat's) makes. A fixture remote
+# (MJ_GH_FIXTURE_RULESET, MJ_GH_FIXTURE_PROTECTION: a file holding what gh api would print)
+# is how the readings are proved offline; a fixture of issues alone reads no protection.
+#
+# Exit: 0 clean, 10 findings, 12 the gate cannot run (no gh, no token, no model), 13 with
+# --protection only: the requirement could not be read.
 set -eu
 set -o pipefail
 # The tree under test is named by path, always. A git that inherited a hook's environment
@@ -96,11 +118,139 @@ BASELINE="${MJ_GH_BASELINE:-.ai/repo/ci/github-drift-baseline.txt}"
 # yet. Declared there, read here, and written nowhere else.
 MODEL=".ai/repo/ci/github.yaml"
 REMOTE="${MJ_GH_REMOTE:-origin}"
-WRITE=0
+WRITE=0; PROTECTION_ONLY=0
 while [ $# -gt 0 ]; do case "$1" in
   --write-baseline) WRITE=1; shift ;;
+  --protection) PROTECTION_ONLY=1; shift ;;
   *) echo "github-check: unknown option $1" >&2; exit 2 ;;
 esac; done
+
+findings=0; pending=0
+fail() { printf 'FAIL github-check  %s\n' "$*"; findings=$((findings + 1)); }
+ok()   { printf 'OK   github-check  %s\n' "$*"; }
+pend() { printf 'PENDING github-check  %s\n' "$*"; pending=$((pending + 1)); }
+note() { printf 'NOTE github-check  %s\n' "$*"; }
+
+# ---------------------------------------------------------------- what the default branch requires
+# One value of the model: the verdict job, which validate.yml must still declare.
+model_value() { # <block> <key>
+  awk -v b="$1" -v k="$2" '
+    $0 ~ "^" b ":" { inb = 1; next }
+    inb && /^[^ #]/ { inb = 0 }
+    inb && $1 == k ":" { v = $2; gsub(/["\047]/, "", v); print v; exit }' "$MODEL" 2>/dev/null || true
+}
+# What gh api prints for an endpoint, or the fixture standing for it. Non-zero when the
+# reading is an error, whose text is then the body.
+api_read() { # <fixture path or empty> <endpoint>
+  local body rc=0
+  if [ "$PROT_FIXTURES" = 1 ]; then
+    [ -n "$1" ] || { printf 'no fixture for %s' "$2"; return 1; }
+    body="$(cat "$1")"
+    case "$body" in *"(HTTP "[0-9]*) rc=1 ;; esac
+  else
+    body="$(gh api "$2" 2>&1)" || rc=$?
+  fi
+  printf '%s' "$body"
+  return "$rc"
+}
+# PROT is OK, REFUSED, UNKNOWN or NONE (nothing to judge: no declaration, or a fixture remote
+# of issues alone); PROT_LINE says it.
+protection_reading() {
+  local requires verdict_job base repo body rs="" cl="" rs_why="" cl_why="" remedy
+  PROT=NONE; PROT_LINE=""
+  PROT_FIXTURES=0
+  if [ -n "${MJ_GH_FIXTURE_RULESET:-}${MJ_GH_FIXTURE_PROTECTION:-}" ]; then
+    PROT_FIXTURES=1
+  elif [ -n "${MJ_GH_FIXTURE_ISSUES:-}${MJ_GH_FIXTURE_MILESTONES:-}" ]; then
+    return 0
+  fi
+  requires="$(model_value protection requires)"
+  [ -n "$requires" ] || return 0
+  verdict_job="$(model_value protection workflow)"
+  if [ -n "$verdict_job" ] && ! grep -qE "^  $requires:[[:space:]]*$" "$verdict_job" 2>/dev/null; then
+    PROT=REFUSED
+    PROT_LINE="$MODEL requires the check $requires, and $verdict_job declares no job $requires: the requirement names a verdict nothing produces"
+    return 0
+  fi
+  base="$(sed -n 's/^default_branch: *//p' .ai/repo/project/project.yaml 2>/dev/null | head -1 | tr -d "\"'" || true)"
+  repo="${MJ_GH_REPO:-${GITHUB_REPOSITORY:-}}"
+  [ -n "$repo" ] || repo="$(git remote get-url "$REMOTE" 2>/dev/null \
+    | sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##' || true)"
+  if [ -z "$base" ] || [ -z "$repo" ]; then
+    PROT=UNKNOWN
+    PROT_LINE="the requirement of the default branch was not read: ${base:-no default_branch in .ai/repo/project/project.yaml}, ${repo:-no GitHub repository for $REMOTE}"
+    return 0
+  fi
+  if [ "$PROT_FIXTURES" = 0 ] && ! command -v gh >/dev/null 2>&1; then
+    PROT=UNKNOWN; PROT_LINE="the requirement of $base was not read: gh is not installed"; return 0
+  fi
+  # the ruleset
+  if body="$(api_read "${MJ_GH_FIXTURE_RULESET:-}" "repos/$repo/rules/branches/$base")"; then
+    if printf '%s' "$body" | jq -r '.[]? | select(.type == "required_status_checks")
+        | .parameters.required_status_checks[]?.context' 2>/dev/null | grep -xF "$requires" >/dev/null; then
+      rs=requires
+    elif printf '%s' "$body" | jq -e 'type == "array"' >/dev/null 2>&1; then
+      rs=lacks
+    else
+      rs=unread; rs_why="not a list of rules"
+    fi
+  else
+    rs=unread; rs_why="$(printf '%s' "$body" | tail -1)"
+  fi
+  # the classic protection
+  if body="$(api_read "${MJ_GH_FIXTURE_PROTECTION:-}" "repos/$repo/branches/$base/protection")"; then
+    if printf '%s' "$body" | jq -r '.required_status_checks // {}
+        | ((.contexts // [])[], ((.checks // [])[] | .context))' 2>/dev/null | grep -xF "$requires" >/dev/null; then
+      cl=requires
+    elif printf '%s' "$body" | jq -e '.required_status_checks != null' >/dev/null 2>&1; then
+      cl=lacks
+    elif printf '%s' "$body" | jq -e 'type == "object"' >/dev/null 2>&1; then
+      cl=no-status-checks
+    else
+      cl=unread; cl_why="not a protection document"
+    fi
+  else
+    case "$body" in
+      *"Branch not protected"*) cl=not-protected ;;
+      *"(HTTP 403)"*) cl=forbidden; cl_why="HTTP 403: this credential has no administration rights" ;;
+      *) cl=unread; cl_why="$(printf '%s' "$body" | tail -1)" ;;
+    esac
+  fi
+  local said="ruleset $rs${rs_why:+ ($rs_why)}, classic $cl${cl_why:+ ($cl_why)}"
+  if [ "$rs" = requires ] || [ "$cl" = requires ]; then
+    PROT=OK
+    PROT_LINE="$base requires $requires ($said)"
+  elif [ "$rs" = unread ] || [ "$cl" = forbidden ] || [ "$cl" = unread ]; then
+    PROT=UNKNOWN
+    PROT_LINE="UNKNOWN whether $base requires $requires: $said; not read is not a pass — scripts/ci/github-check --protection under a credential with administration rights reads it"
+  else
+    case "$cl" in
+      lacks) remedy="gh api -X POST repos/$repo/branches/$base/protection/required_status_checks/contexts -f 'contexts[]=$requires'" ;;
+      *) remedy="gh api -X PUT repos/$repo/branches/$base/protection -F enforce_admins=false -F restrictions=null -F required_pull_request_reviews=null -F 'required_status_checks[strict]=false' -f 'required_status_checks[contexts][]=$requires'" ;;
+    esac
+    PROT=REFUSED
+    PROT_LINE="$base no longer requires $requires ($said): a merge no longer waits for the verdict — run: $remedy"
+  fi
+}
+protection_verdict() { # <full|only>
+  protection_reading
+  case "$PROT" in
+    OK) ok "$PROT_LINE" ;;
+    REFUSED) fail "$PROT_LINE" ;;
+    UNKNOWN)
+      if [ "$1" = only ]; then printf 'UNKNOWN github-check  %s\n' "$PROT_LINE"
+      else note "$PROT_LINE"; fi ;;
+  esac
+}
+if [ "$PROTECTION_ONLY" = 1 ]; then
+  protection_verdict only
+  case "$PROT" in
+    OK) exit 0 ;;
+    REFUSED) exit 10 ;;
+    UNKNOWN) exit 13 ;;
+    *) echo "github-check: $MODEL declares no protection.requires; nothing to judge" >&2; exit 12 ;;
+  esac
+fi
 
 # A gate that cannot reach the remote must say so. Passing quietly is the failure this
 # gate exists to remove, and it would remove it by reintroducing it. A fixture remote
@@ -146,11 +296,6 @@ fi
 
 [ -f "$BASELINE" ] || { echo "github-check: no baseline at $BASELINE; write one with --write-baseline" >&2; exit 12; }
 
-findings=0; pending=0
-fail() { printf 'FAIL github-check  %s\n' "$*"; findings=$((findings + 1)); }
-ok()   { printf 'OK   github-check  %s\n' "$*"; }
-pend() { printf 'PENDING github-check  %s\n' "$*"; pending=$((pending + 1)); }
-note() { printf 'NOTE github-check  %s\n' "$*"; }
 # The first ten of the drift lines behind a verdict. `head` may close the pipe on a longer
 # list, and under pipefail that is the status of the pipeline: it is a sample, not a check.
 sample() { printf '%s\n' "$1" | sed 's/^/     /' | head -10 || true; }
@@ -375,6 +520,10 @@ for s in $RATCHET; do
     ok "$n record(s) $s, at the baseline"
   fi
 done
+
+# what the default branch requires, after the projection: a reading the Actions token cannot
+# make is said and does not fail the run
+protection_verdict full
 
 if [ "$pending" -gt 0 ]; then
   printf '\ngithub-check: %s finding(s), %s pending\n' "$findings" "$pending"

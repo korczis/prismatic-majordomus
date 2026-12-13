@@ -10777,6 +10777,21 @@
         }
       },
       {
+        "id": "majordomus://claim/a-bypass-is-observed",
+        "kind": "claim",
+        "label": "a-bypass-is-observed",
+        "summary": "A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass",
+        "route": "/cockpit/objects/claim/a-bypass-is-observed",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "scripts/ci/github-check",
+          "responsibility": "plan",
+          "source": "docs/INTEGRATION.md",
+          "test": "test/cases/5301_protection_drift_is_refused.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/a-candidate-is-routed-by-what-it-is-about",
         "kind": "claim",
         "label": "a-candidate-is-routed-by-what-it-is-about",
@@ -18464,6 +18479,14 @@
         "source": "docs/WORKTREES.md"
       },
       {
+        "id": "majordomus://document/docs/claims/a-bypass-is-observed.md",
+        "kind": "document",
+        "label": "docs/claims/a-bypass-is-observed.md",
+        "summary": "A default branch that stopped requiring the verdict is refused, and a requirement nobody could read is never a pass",
+        "route": "/cockpit/objects/document/docs-claims-a-bypass-is-observed-md",
+        "source": "docs/claims/a-bypass-is-observed.md"
+      },
+      {
         "id": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
         "kind": "document",
         "label": "docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -23163,7 +23186,7 @@
             "A global 100 percent coverage threshold; the differential gate stays the changed-code invariant",
             "Blocking every change on mutation testing"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-12-13"
         }
       },
       {
@@ -52349,10 +52372,10 @@
             ".ai/repo/project/intents"
           ],
           "serves": [
-            "a-claim-stands-only-on-its-evidence#bypass-observed"
+            "a-claim-stands-only-on-its-evidence#protection-drift-observed"
           ],
           "slug": "protection-drift-is-refused",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-13",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 97_github_gate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::forge"
@@ -122873,6 +122896,13 @@
         "source": "test/cases/52_generated_artifact_typing.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5301_protection_drift_is_refused.sh",
+        "kind": "test",
+        "label": "test/cases/5301_protection_drift_is_refused.sh",
+        "route": "/cockpit/objects/test/test-cases-5301-protection-drift-is-refused-sh",
+        "source": "test/cases/5301_protection_drift_is_refused.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
         "kind": "test",
         "label": "test/cases/531_an_entity_names_its_public_page.sh",
@@ -139228,6 +139258,26 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://claim/a-bypass-is-observed",
+        "target": "file:scripts/ci/github-check",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/a-bypass-is-observed",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/a-bypass-is-observed",
+        "target": "majordomus://document/docs/INTEGRATION.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/a-bypass-is-observed",
+        "target": "majordomus://test/test/cases/5301_protection_drift_is_refused.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/a-candidate-is-routed-by-what-it-is-about",
         "target": "kind:claim",
         "kind": "is_a"
@@ -145649,6 +145699,11 @@
       },
       {
         "source": "majordomus://document/docs/WORKTREES.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/a-bypass-is-observed.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -176778,6 +176833,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5301_protection_drift_is_refused.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181909,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4875,
+      "edges": 11022,
       "acyclic": false,
       "truncated": false
     }

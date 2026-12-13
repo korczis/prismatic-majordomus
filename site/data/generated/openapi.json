@@ -72893,7 +72893,7 @@
           "cache": "checkout",
           "cache_detail": "max_entries=32",
           "cli": "evidence claim",
-          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/evidence/claim?claim=a-candidate-is-routed-by-what-it-is-about\"",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/evidence/claim?claim=a-bypass-is-observed\"",
           "description": "One claim with its proof state, the execution behind it — outcome, duration, commit, tree state, digest, time and origin — the command that reproduces it, and the other claims the same test proves. A claim the matrix does not declare is a not-found rather than an empty answer, because a typo that read as 'this claim has no evidence' is the one answer this capability must never give.",
           "home": "evidence",
           "id": "evidence.claim",
@@ -72907,7 +72907,7 @@
               "examples": [
                 {
                   "case": "first-claim",
-                  "value": "\"a-candidate-is-routed-by-what-it-is-about\""
+                  "value": "\"a-bypass-is-observed\""
                 }
               ],
               "name": "claim",
@@ -72960,7 +72960,7 @@
           "cache": "disabled",
           "cache_detail": "",
           "cli": "evidence proves",
-          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/evidence/test?test=suite%3A982_a_candidate_is_routed_by_what_it_is_about\"",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/evidence/test?test=suite%3A5301_protection_drift_is_refused\"",
           "description": "One test — by identity or by the path a claim names it with — with its latest execution, whether its source still hashes to what that execution recorded, the command that runs it again, and every claim that names it. This is the reverse of evidence.claim and reads the same derivation, so the two directions cannot disagree.",
           "home": "evidence",
           "id": "evidence.test",
@@ -72974,7 +72974,7 @@
               "examples": [
                 {
                   "case": "first-test",
-                  "value": "\"suite:982_a_candidate_is_routed_by_what_it_is_about\""
+                  "value": "\"suite:5301_protection_drift_is_refused\""
                 }
               ],
               "name": "test",

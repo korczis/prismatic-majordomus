@@ -31,9 +31,13 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain a-claim-stands-only-on-its-evidence"
   - id: bypass-observed
-    criterion: "A merge past the required check without a recorded authorisation, and a protection that stopped requiring ci, are findings of a gate (planned proof: docs/CLAIMS.yaml claim a-bypass-is-observed over the cases carrying case_protection_drift_refused (I3113) and case_expedited_merge_accounted (I3114))"
+    criterion: "A merge past the required check without a recorded authorisation is a finding of a gate (planned proof: the case carrying case_expedited_merge_accounted (I3114), added to docs/CLAIMS.yaml claim a-bypass-is-observed); the protection half is protection-drift-observed"
     evidence: command
     ref: "majordomus intent explain a-claim-stands-only-on-its-evidence"
+  - id: protection-drift-observed
+    criterion: "A default branch whose protection stopped requiring the ci verdict is a finding of scripts/ci/github-check, and a requirement it could not read is never a pass (I3113)"
+    evidence: claim
+    ref: "a-bypass-is-observed"
   - id: critical-predicates-mutated
     criterion: "A scheduled mutation run over the declared critical predicates publishes its survivors as evidence (planned proof: docs/CLAIMS.yaml claim critical-predicates-are-mutated over the mutation_run_recorded record (I3120))"
     evidence: command
@@ -51,4 +55,4 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain a-claim-stands-only-on-its-evidence"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-13

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5004c386796b26a42e5a29a06f6d4e69182346ce0c883ae4a155ab7ed7ffc891",
+  "source_hash": "8d67a145520f84bcce16939f12d56b054e3679566db03ab0c27644381f079ffe",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -174,6 +174,7 @@
     "docs/WEB.md",
     "docs/WHY.md",
     "docs/WORKTREES.md",
+    "docs/claims/a-bypass-is-observed.md",
     "docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
     "docs/claims/a-diagram-is-named-linked-and-addressable.md",
     "docs/claims/a-finding-names-how-to-see-it-again.md",
@@ -1007,6 +1008,7 @@
     "test/cases/51_derived_artifacts_committed.sh",
     "test/cases/529_the_preflight_reads_the_one_verdict.sh",
     "test/cases/52_generated_artifact_typing.sh",
+    "test/cases/5301_protection_drift_is_refused.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
     "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
     "test/cases/533_source_links_name_the_built_commit.sh",

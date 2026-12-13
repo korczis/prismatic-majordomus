@@ -104,3 +104,16 @@ forbidden:
   - run for a pull request or from any tree that is not the tip of the default branch
   - apply without the executable
   - be cancelled by a newer run
+
+# ---------------------------------------------------------------- what the default branch requires
+# Every gate above and in gates.yaml is worth what the protection that requires the verdict is
+# worth: a default branch that stopped requiring it accepts any merge while every gate goes on
+# passing. `scripts/ci/github-check` reads the requirement from the ruleset that applies to the
+# branch (readable with the Actions token) and from classic branch protection (readable only
+# with administration rights), and refuses a default branch that requires neither, with the
+# gh api command that restores it; it never changes protection itself (I3113). `requires` is the
+# check, and `workflow` the file whose job of that name produces it. A reading that could not be
+# made is printed as not read, never as a pass, and `github-check --protection` exits 13 on it.
+protection:
+  requires: ci
+  workflow: .github/workflows/validate.yml

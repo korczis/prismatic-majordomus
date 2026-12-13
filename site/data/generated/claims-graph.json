@@ -942,6 +942,15 @@
       "note": "The adapter has exited 11 on drift since it was written and nothing called it, so the projection decayed to a tenth of the model over five days with every build green. The gate refuses behind, edited, conflict, unmanaged, state and milestone outright, and ratchets the backlog of unprojected records against .ai/repo/ci/github-drift-baseline.txt, which may fall and may never rise. The one drift it reports without refusing is the drift a head or a young landing made itself, which projected-record-edit-is-landable covers."
     },
     {
+      "id": "claim:a-bypass-is-observed",
+      "kind": "claim",
+      "label": "A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass",
+      "status": "guaranteed",
+      "route": "/guarantees/a-bypass-is-observed/",
+      "external": false,
+      "note": "The requirement is read from the ruleset that applies to the default branch (readable with the Actions token) and from classic protection (administration rights only), each reading typed (requires, lacks, no status checks, not protected, forbidden, unread); the check required is declared once, as protection.requires in .ai/repo/ci/github.yaml. The other half of a bypass, a merge past the required check without a recorded authorisation, is I3114 and is not claimed here."
+    },
+    {
       "id": "claim:projected-record-edit-is-landable",
       "kind": "claim",
       "label": "A pull request that edits a projected plan record is not refused because GitHub does not show the edit yet, and the trunk is refused for it once a declared window has passed",
@@ -3492,6 +3501,13 @@
       "external": false
     },
     {
+      "id": "source:docs/INTEGRATION.md",
+      "kind": "source",
+      "label": "docs/INTEGRATION.md",
+      "route": "/docs/integration/",
+      "external": false
+    },
+    {
       "id": "source:docs/KNOWLEDGE.md",
       "kind": "source",
       "label": "docs/KNOWLEDGE.md",
@@ -4323,6 +4339,13 @@
       "label": "test/cases/52_generated_artifact_typing.sh",
       "external": true,
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/52_generated_artifact_typing.sh"
+    },
+    {
+      "id": "test:test/cases/5301_protection_drift_is_refused.sh",
+      "kind": "test",
+      "label": "test/cases/5301_protection_drift_is_refused.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/5301_protection_drift_is_refused.sh"
     },
     {
       "id": "test:test/cases/54_session_lifecycle_hooks.sh",
@@ -5217,6 +5240,11 @@
     {
       "source": "claim:github-projection-gated",
       "target": "source:docs/PLANNING.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:a-bypass-is-observed",
+      "target": "source:docs/INTEGRATION.md",
       "kind": "specified_by"
     },
     {
@@ -6435,6 +6463,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:a-bypass-is-observed",
+      "target": "impl:scripts/ci/github-check",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:projected-record-edit-is-landable",
       "target": "impl:scripts/ci/github-check",
       "kind": "implemented_by"
@@ -7632,6 +7665,11 @@
     {
       "source": "claim:github-projection-gated",
       "target": "test:test/cases/97_github_gate.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:a-bypass-is-observed",
+      "target": "test:test/cases/5301_protection_drift_is_refused.sh",
       "kind": "proved_by"
     },
     {

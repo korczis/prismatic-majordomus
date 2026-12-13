@@ -340,8 +340,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.json` | `economics` | json | 56203 | `a990b4054675f546` |
 | `docs/generated/economics.md` | `economics` | markdown | 15763 | `798bf43d9296ba17` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 46587 | `ab868aad2d24a8f5` |
-| `docs/generated/entities.json` | `entities` | json | 763764 | `c4ed1ce41acca637` |
-| `docs/generated/graph.json` | `graph` | json | 7367157 | `da47485f92377af3` |
+| `docs/generated/entities.json` | `entities` | json | 763764 | `52f20333051e86b5` |
+| `docs/generated/graph.json` | `graph` | json | 7369712 | `d36975401877d56e` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `8367e5ccbc4651f9` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `5b5b82a026034be4` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `31442f42345b9d0e` |
@@ -406,8 +406,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/modules/web.md` | `modules/web` | markdown | 1462 | `9520ede89cfa99ac` |
 | `docs/generated/modules/why.md` | `modules/why` | markdown | 6121 | `71ee6b6327d347c3` |
 | `docs/generated/modules/worktree.md` | `modules/worktree` | markdown | 12189 | `8797ce0ef1dd5316` |
-| `docs/generated/openapi.json` | `openapi` | json | 2981554 | `74dd9e666a624533` |
-| `docs/generated/openapi.yaml` | `openapi` | yaml | 2413347 | `f155fec1d61b3c12` |
+| `docs/generated/openapi.json` | `openapi` | json | 2981520 | `6eee3c695c5b691e` |
+| `docs/generated/openapi.yaml` | `openapi` | yaml | 2413313 | `72f5bd6768f157c7` |
 | `docs/generated/providers.json` | `providers` | json | 12861 | `b97db5cf5614edc0` |
 | `docs/generated/providers.md` | `providers` | markdown | 2745 | `243d9ab561225e10` |
 | `docs/generated/providers.yaml` | `providers` | yaml | 12099 | `6175a75bbfb2b60b` |
@@ -471,10 +471,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `25940dc11ce75c83` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `17629081a372c5e6` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 906829 | `f255341a2e6261e8` |
-| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `208bb1ea6a3a0eee` |
-| `site/data/registry/product.json` | `site-product` | json | 796185 | `f2cc3e995a9e0e2c` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9695870 | `78476286cd5fff9a` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 907642 | `3cfc0688a2794ae2` |
+| `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `26fb8685b4f4cf77` |
+| `site/data/registry/product.json` | `site-product` | json | 796341 | `4979509d310fddb9` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9697627 | `583d192eedc964a9` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `e189cd1565b92f4f` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `091847e07e778259` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e6cff50a50a1af16` |

@@ -1353,6 +1353,19 @@
       "test_case": "97_github_gate"
     },
     {
+      "id": "a-bypass-is-observed",
+      "claim": "A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass",
+      "source": "docs/INTEGRATION.md",
+      "implementation": "scripts/ci/github-check",
+      "test": "test/cases/5301_protection_drift_is_refused.sh",
+      "status": "guaranteed",
+      "note": "The requirement is read from the ruleset that applies to the default branch (readable with the Actions token) and from classic protection (administration rights only), each reading typed (requires, lacks, no status checks, not protected, forbidden, unread); the check required is declared once, as protection.requires in .ai/repo/ci/github.yaml. The other half of a bypass, a merge past the required check without a recorded authorisation, is I3114 and is not claimed here.",
+      "responsibility": "plan",
+      "source_route": "/docs/integration/",
+      "command": null,
+      "test_case": "5301_protection_drift_is_refused"
+    },
+    {
       "id": "projected-record-edit-is-landable",
       "claim": "A pull request that edits a projected plan record is not refused because GitHub does not show the edit yet, and the trunk is refused for it once a declared window has passed",
       "source": "docs/PLANNING.md",
