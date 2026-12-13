@@ -50758,6 +50758,8 @@
             "A worker's own interrupted end (no other live session) still hands the task over and writes its tracked record, as case 54 holds today",
             "Case 3461 drives all three through the shims the provider runs"
           ],
+          "completed_at": "2026-12-13T00:50:24Z",
+          "completed_event": "sha256:16188f00c23a5d6c2800dfae366670a614d87d761a733a045d7884f557c5c505",
           "created_at": "2026-10-19",
           "desired_state": "A session that is not the worker leaves the worker's task and the tracked tree exactly as they were, and says so in its local log. The worker's own interrupted end keeps today's behaviour.",
           "evidence_required": [
@@ -50773,7 +50775,9 @@
             ".ai/repo/project/issues/I3061.yaml"
           ],
           "slug": "a-subprocess-session-is-not-the-worker",
-          "updated_at": "2026-10-19",
+          "started_at": "2026-11-22T22:30:27Z",
+          "started_event": "sha256:126febbf42d5d717d7c2d497e64c6959bd7534593dc952f694526aede55e73b7",
+          "updated_at": "2026-12-13T00:50:24Z",
           "validation": [
             "CI=true bash test/run.sh --no-skips 3461_a_subprocess_session_is_not_the_worker 54_session_lifecycle_hooks"
           ]
@@ -121424,6 +121428,13 @@
         "source": "test/cases/3460_a_session_end_hook_fits_its_budget.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "kind": "test",
+        "label": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "route": "/cockpit/objects/test/test-cases-3461-a-subprocess-session-is-not-the-worker-sh",
+        "source": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/3470_the_release_follows_the_work.sh",
         "kind": "test",
         "label": "test/cases/3470_the_release_follows_the_work.sh",
@@ -175743,6 +175754,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/3470_the_release_follows_the_work.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181865,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
