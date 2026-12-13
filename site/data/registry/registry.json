@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e1e01681726b9e74177f55f2ccb876eedd8cca1168cf8d5ad8b5c73d7ce6619",
+    "fingerprint": "83e262a688171d770347df51e7055b4b859187720d963979a7cd157fa47b47b2",
     "summary": {
-      "total": 4414,
+      "total": 4415,
       "builtin": 241,
-      "declarative": 4173,
+      "declarative": 4174,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4173
+        "resource": 4174
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4183
+        "implemented": 4184
       },
       "mcp_tools": 220,
-      "mcp_resources": 4231,
+      "mcp_resources": 4232,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 265,
+        "capabilities": 266,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "fb679ba1c8eef008a9434a4dddf36d267b75e4e65bffa1a7ab47092534c8c824",
+    "fingerprint": "e243e6b0177f18c333722496dcd031e4ddd8c98c59ff66cba353d4d9f8870d66",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1480,
-      "knowledge": 265,
+      "knowledge": 266,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110828,7 +110828,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118158
+        "bytes": 118024
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -113803,7 +113803,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 11412,
+        "bytes": 11060,
         "tags": [
           "mesh",
           "discovery",
@@ -135232,6 +135232,23 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "kind": "knowledge",
+        "identity": "the-hosted-hub-was-exposed-and-its-key-revoked",
+        "title": "2026-12-12: Gigalixir scaled the hosted hub to zero because its surface answered unauthenticated internet callers; its mesh key is revoked",
+        "description": "When a session asks why the hosted hub is gone, whether it may be scaled up or redeployed, or how a public deployment must be guarded",
+        "path": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3798,
+        "tags": [
+          "security",
+          "incident",
+          "mesh",
+          "deployment"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "identity": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -135329,7 +135346,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 6059
+        "bytes": 5903
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -146577,7 +146594,7 @@
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
         "path": "test/cases/491_the_mesh_is_on_here.sh",
         "source_class": "case",
-        "bytes": 18707
+        "bytes": 18944
       },
       {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -149171,7 +149188,7 @@
       "identity": [
         "id"
       ],
-      "objects": 265
+      "objects": 266
     },
     {
       "name": "mesh-declaration",
