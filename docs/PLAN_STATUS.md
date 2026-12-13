@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `5004c386796b`.
+Generated from canonical inputs `c8c9720e5ad6`.
 
 ## Milestones
 
@@ -101,7 +101,7 @@ Generated from canonical inputs `5004c386796b`.
 | [one-frame-one-kit-one-library-per-job](https://majordomus.dev/plan/one-frame-one-kit-one-library-per-job/) | PLANNED | 0/14 | 1 | 13 | 0 | 0 | 0 | A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request. | [`plan-status/one-frame-one-kit-one-library-per-job.md`](plan-status/one-frame-one-kit-one-library-per-job.md) |
 | [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. | [`plan-status/one-kit-on-every-surface.md`](plan-status/one-kit-on-every-surface.md) |
 | [operation-convergence](https://majordomus.dev/plan/operation-convergence/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | Intent-to-verified-done, interventions, replans, governance time and rework are derived per intent from git history and the evidence ledger, and the with/without comparison is read from matched benchmark runs behind ADR 0082's rule. | [`plan-status/operation-convergence.md`](plan-status/operation-convergence.md) |
-| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 2/5 | 3 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
+| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 3/5 | 2 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
 | [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 4 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
 | [prismatic-lumen](https://majordomus.dev/plan/prismatic-lumen/) | PLANNED | 0/4 | 1 | 3 | 0 | 0 | 0 | Lumen is a declared term naming one composed view over the runtime: a page that reads blackboard, peers, mesh and monitor with freshness and reconnect recovery, offers one authorised action whose result comes from the journal, and has measured latency before any is claimed. | [`plan-status/prismatic-lumen.md`](plan-status/prismatic-lumen.md) |
 | [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. | [`plan-status/public-proof.md`](plan-status/public-proof.md) |
@@ -597,7 +597,6 @@ Generated from canonical inputs `5004c386796b`.
 - `I5058` (landing-survives-any-session, wave 0) — The mesh carries out the owner's order and decides by consensus, never by asking the owner again
 - `I5059` (the-server-runs-on-an-async-stack, wave 0) — Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract
 - `I5074` (ci-critical-path, wave 0) — The shard matrices run where a repository variable says
-- `I5076` (ordinary-commands-never-build, wave 0) — A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT
 - `I5079` (a-visitor-understands-and-checks-majordomus, wave 0) — A visitor checks what connects on another machine, from the homepage's mesh section to the mesh feature's three situations
 - `I5089` (peer-blackboard, wave 0) — An announcement meets the repository's live mesh claims and id reservations, not only the boards
 - `I5090` (the-host-knows-its-runtimes, wave 0) — mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host
@@ -608,16 +607,16 @@ Generated from canonical inputs `5004c386796b`.
 
 ## Findings
 
-13291 finding(s), each on the page of the milestone its subject is or belongs to:
+13246 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 40 |
 | [`M003`](plan-status/M003.md) | 11 |
-| [`M004`](plan-status/M004.md) | 382 |
-| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 324 |
+| [`M004`](plan-status/M004.md) | 381 |
+| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 323 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 151 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 282 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 281 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 44 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
@@ -626,28 +625,28 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 94 |
-| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 200 |
+| [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 199 |
 | [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 85 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
-| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 548 |
+| [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 543 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 93 |
-| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 231 |
+| [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 229 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 841 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 837 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
-| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 210 |
+| [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 209 |
 | [`architecture-is-enforced`](plan-status/architecture-is-enforced.md) | 2 |
 | [`automation`](plan-status/automation.md) | 125 |
 | [`campaigns-are-read-as-provenance`](plan-status/campaigns-are-read-as-provenance.md) | 34 |
 | [`capability-graph`](plan-status/capability-graph.md) | 17 |
-| [`ci-critical-path`](plan-status/ci-critical-path.md) | 526 |
+| [`ci-critical-path`](plan-status/ci-critical-path.md) | 524 |
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 1 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 24 |
-| [`development-runtime`](plan-status/development-runtime.md) | 964 |
+| [`development-runtime`](plan-status/development-runtime.md) | 959 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 61 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 69 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 23 |
@@ -656,20 +655,20 @@ Generated from canonical inputs `5004c386796b`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4664 |
-| [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4648 |
+| [`intent-bound-work`](plan-status/intent-bound-work.md) | 3 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 143 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 18 |
-| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 260 |
+| [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 259 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 23 |
 | [`memory-and-context-intelligence`](plan-status/memory-and-context-intelligence.md) | 2 |
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 80 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 269 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 15 |
 | [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 9 |
-| [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 2 |
+| [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 1 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
 | [`public-proof`](plan-status/public-proof.md) | 141 |
@@ -678,8 +677,8 @@ Generated from canonical inputs `5004c386796b`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 57 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 73 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 290 |
-| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 520 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 289 |
+| [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 518 |
 | [`test-evidence`](plan-status/test-evidence.md) | 31 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |
 | [`the-host-knows-its-runtimes`](plan-status/the-host-knows-its-runtimes.md) | 1 |
