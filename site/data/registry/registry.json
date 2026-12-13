@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "6ef694ec1ca102e7c60f4659710eb49659f191a24cd22bbcbd87e5b25ee5c9d0",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "d1c34838340d65855f8db64faebae5992c7a754c392b4c2a2e48a5a39ceb61f9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -114190,7 +114190,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 123203
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -146552,6 +146552,14 @@
         "bytes": 9232
       },
       {
+        "uri": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "kind": "test",
+        "identity": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "source_class": "case",
+        "bytes": 3295
+      },
+      {
         "uri": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
         "kind": "test",
         "identity": "test/cases/531_an_entity_names_its_public_page.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

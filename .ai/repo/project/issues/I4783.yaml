@@ -12,7 +12,7 @@ desired_state: "One function builds the invocation pattern for an entry from its
 scope:
   - ".ai/repo/project/issues/I4783.yaml"
   - "lib/doctor.sh"
-  - "test/cases/4783_a_path_only_invocation_is_wired.sh"
+  - "test/cases/5302_a_path_only_invocation_is_wired.sh"
 non_scope:
   - "Hook phases, costs and budgets (I4671)"
   - "Shipping hooks in the skeleton (I4784)"
@@ -25,9 +25,9 @@ acceptance_criteria:
   - "A hook whose only mention is `# scripts/gate` is reported unwired"
   - "The case fails against lib/doctor.sh as it is at 46775282570"
 validation:
-  - "bash test/run.sh 4783_a_path_only_invocation_is_wired"
+  - "bash test/run.sh 5302_a_path_only_invocation_is_wired"
 evidence_required:
-  - "case_4783"
+  - "case_5302"
 risk: "Low. A wider pattern could call a comment wired; the comment shape is one of the case's four."
 created_at: 2026-11-25
-updated_at: 2026-11-25
+updated_at: 2026-12-13

@@ -87059,7 +87059,7 @@
       "scope": [
         ".ai/repo/project/issues/I4783.yaml",
         "lib/doctor.sh",
-        "test/cases/4783_a_path_only_invocation_is_wired.sh"
+        "test/cases/5302_a_path_only_invocation_is_wired.sh"
       ],
       "non_scope": [
         "Hook phases, costs and budgets (I4671)",
@@ -87076,10 +87076,10 @@
         "The case fails against lib/doctor.sh as it is at 46775282570"
       ],
       "validation": [
-        "bash test/run.sh 4783_a_path_only_invocation_is_wired"
+        "bash test/run.sh 5302_a_path_only_invocation_is_wired"
       ],
       "evidence_required": [
-        "case_4783"
+        "case_5302"
       ],
       "evidence": [],
       "risk": "Low. A wider pattern could call a comment wired; the comment shape is one of the case's four.",

@@ -86782,7 +86782,7 @@
           "created_at": "2026-11-25",
           "depends_on": [],
           "evidence_required": [
-            "case_4783"
+            "case_5302"
           ],
           "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
           "non_scope": [
@@ -86796,15 +86796,15 @@
           "scope": [
             ".ai/repo/project/issues/I4783.yaml",
             "lib/doctor.sh",
-            "test/cases/4783_a_path_only_invocation_is_wired.sh"
+            "test/cases/5302_a_path_only_invocation_is_wired.sh"
           ],
           "serves": [
             "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
           ],
           "slug": "a-path-only-invocation-is-wired",
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-12-13",
           "validation": [
-            "bash test/run.sh 4783_a_path_only_invocation_is_wired"
+            "bash test/run.sh 5302_a_path_only_invocation_is_wired"
           ]
         }
       },
@@ -122871,6 +122871,13 @@
         "label": "test/cases/52_generated_artifact_typing.sh",
         "route": "/cockpit/objects/test/test-cases-52-generated-artifact-typing-sh",
         "source": "test/cases/52_generated_artifact_typing.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "kind": "test",
+        "label": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "route": "/cockpit/objects/test/test-cases-5302-a-path-only-invocation-is-wired-sh",
+        "source": "test/cases/5302_a_path_only_invocation_is_wired.sh"
       },
       {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -176778,6 +176785,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
