@@ -31,3 +31,15 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-17
+started_at: 2026-12-13T00:34:33Z
+started_event: sha256:1fe42e8a165e6c950bed28ddb30a000fbeec1e824f815cae2edd775668ae9768
+updated_at: 2026-12-13T01:08:54Z
+completed_at: 2026-12-13T01:08:54Z
+completed_event: sha256:cd1e87b792ebb9270f73bc2449736d24e00ad3852db5da1736306c2981015295
+evidence:
+  - covers: "a_finish_over_uncommitted_work_says_so"
+    type: test
+    command: "env -u TMPDIR bash test/run.sh 4628_a_finish_over_uncommitted_work_says_so 06_finish 572_verification_records_the_tree_it_proved 3995_a_task_started_before_the_first_commit_finishes 131_completion_gates"
+    result: "all pass with the change on master 3332d7b19e36 (ported from #3088); with origin/master's lib/finish.sh case 4628 fails: the verdict line reads 'finish: <task> completed' over a staged, uncommitted change"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T01:06:33Z

@@ -84448,6 +84448,8 @@
         "route": "/cockpit/objects/issue/i4628",
         "source": ".ai/repo/project/issues/I4628.yaml",
         "facts": {
+          "completed_at": "2026-12-13T01:08:54Z",
+          "completed_event": "sha256:cd1e87b792ebb9270f73bc2449736d24e00ad3852db5da1736306c2981015295",
           "created_at": "2026-11-17",
           "depends_on": [],
           "evidence_required": [
@@ -84470,6 +84472,9 @@
           ],
           "serves": [],
           "slug": "a-finish-over-uncommitted-work-says-so",
+          "started_at": "2026-12-13T00:34:33Z",
+          "started_event": "sha256:1fe42e8a165e6c950bed28ddb30a000fbeec1e824f815cae2edd775668ae9768",
+          "updated_at": "2026-12-13T01:08:54Z",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -122535,6 +122540,13 @@
         "label": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
         "route": "/cockpit/objects/test/test-cases-4627-a-merge-does-not-borrow-a-foreign-executable-sh",
         "source": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "kind": "test",
+        "label": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "route": "/cockpit/objects/test/test-cases-4628-a-finish-over-uncommitted-work-says-so-sh",
+        "source": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh"
       },
       {
         "id": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -176538,6 +176550,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181866,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

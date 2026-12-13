@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "d471774d16edc76c96ca5031289cb07c942567b216f6e08a188a6710b832d7b4",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "fabb2ac2880b3263af6b981eb3ff98efbc1920bdb18f0c6beefe378e9e6e318f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161610
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114214,7 +114214,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 28853
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -114470,7 +114470,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75738
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -129163,7 +129163,7 @@
         "path": ".ai/repo/project/issues/I4628.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4899
+        "bytes": 5782
       },
       {
         "uri": "majordomus://issue/I4630",
@@ -146168,6 +146168,14 @@
         "bytes": 7104
       },
       {
+        "uri": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "kind": "test",
+        "identity": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "path": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "source_class": "case",
+        "bytes": 5026
+      },
+      {
         "uri": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
         "kind": "test",
         "identity": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

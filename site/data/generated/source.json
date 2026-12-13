@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5004c386796b26a42e5a29a06f6d4e69182346ce0c883ae4a155ab7ed7ffc891",
+  "source_hash": "426ae370f82f473236b67bc8464eea60e0e357c4161e0a011975b65d62e0ebfb",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -959,6 +959,7 @@
     "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
+    "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
     "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
     "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
