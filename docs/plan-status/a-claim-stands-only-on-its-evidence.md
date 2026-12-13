@@ -232,6 +232,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3119; they may not run concurrently |
 | WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I3117` | shares docs/CLAIMS.yaml with I3352; they may not run concurrently |
+| WARN | `scope_conflict` | `I3117` | shares docs/LAUNCH.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/CLAIMS.yaml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/MESH.md with I3174; they may not run concurrently |
@@ -278,6 +279,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3122` | shares test/cases/10_site_data.sh with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares scripts/ci/evidence-collect with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares scripts/rust-coverage with I3932; they may not run concurrently |
+| WARN | `scope_conflict` | `I3122` | shares docs/COVERAGE.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3122` | shares apps/majordomus-cli/src/ui/evidence.rs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/allow/profile.txt with I3167; they may not run concurrently |
@@ -308,6 +310,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3123` | shares lib/finish.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3123` | shares share/events.yaml with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I3124` | shares docs/EVIDENCE.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I3298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I3366; they may not run concurrently |
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/ledger.rs with I4291; they may not run concurrently |

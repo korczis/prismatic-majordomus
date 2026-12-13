@@ -7,7 +7,7 @@ profile: implementation
 parallel_safe: true
 objective: "When the repository configures an OTLP endpoint, every completed validate workflow run is exported as one OpenTelemetry trace, a span per job and per step with queued time, run time and conclusion. With no endpoint configured nothing is sent and nothing fails."
 why: "Queueing across overlapping runs cost up to 774 summed job-minutes on master run 39784979979 and nothing measured it continuously."
-current_state: "scripts/ci-baseline reads runs back on request; no run is shipped to a tracing backend."
+current_state: "Delivered on master (train 5, b0e33db797df; last changed b77aeb57557d): .github/workflows/telemetry.yml exports each completed validate run that was not cancelled as one OTLP trace, a span per job and per step, when the OTEL_EXPORTER_OTLP_ENDPOINT secret is set, and skips and succeeds without it; the model is .ai/repo/ci/telemetry.yaml and docs/CI.md, \"Telemetry\", describes it. actionlint passes on the workflow at master 3332d7b19e3 (2026-12-13)."
 desired_state: "A telemetry workflow exports each completed validate run to the configured OTLP endpoint, and skips silently without one."
 scope:
   - ".github/workflows/telemetry.yml"
@@ -23,4 +23,8 @@ evidence_required: []
 depends_on: []
 serves: []
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-12-13T01:22:51Z
+started_at: 2026-12-13T01:19:11Z
+started_event: sha256:82b7a034ce00021836338d646233b132ddd09046f1e0eef918f3e0855b5cd677
+completed_at: 2026-12-13T01:22:51Z
+completed_event: sha256:f7bc77c858f702324f0381e8c5dba661aa1deef471583049e1286d7979d94007

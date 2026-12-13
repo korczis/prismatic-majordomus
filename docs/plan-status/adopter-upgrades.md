@@ -314,6 +314,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1988` | shares test/cases with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3932; they may not run concurrently |
+| WARN | `scope_conflict` | `I1988` | shares share/schemas with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares test/cases with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3993; they may not run concurrently |

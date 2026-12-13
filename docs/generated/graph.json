@@ -70242,8 +70242,9 @@
             "With the endpoint set a run's jobs and steps arrive as spans with timings and conclusions",
             "With none the export is skipped and no verdict changes"
           ],
+          "completed_at": "2026-12-13T01:22:51Z",
+          "completed_event": "sha256:f7bc77c858f702324f0381e8c5dba661aa1deef471583049e1286d7979d94007",
           "created_at": "2026-10-22",
-          "current_state": "scripts/ci-baseline reads runs back on request; no run is shipped to a tracing backend.",
           "depends_on": [],
           "desired_state": "A telemetry workflow exports each completed validate run to the configured OTLP endpoint, and skips silently without one.",
           "evidence_required": [],
@@ -70259,7 +70260,9 @@
           ],
           "serves": [],
           "slug": "a-ci-run-is-an-opentelemetry-trace",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-13T01:19:11Z",
+          "started_event": "sha256:82b7a034ce00021836338d646233b132ddd09046f1e0eef918f3e0855b5cd677",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "actionlint .github/workflows/telemetry.yml"
           ],

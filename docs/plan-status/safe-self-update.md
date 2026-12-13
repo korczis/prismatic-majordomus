@@ -52,6 +52,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2722` | shares test/cases with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I2722` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I2722` | shares test/cases with I3932; they may not run concurrently |
+| WARN | `scope_conflict` | `I2722` | shares share/install with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I2722` | shares test/cases with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I2722` | shares apps/majordomus-cli/src/mesh with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I2722` | shares apps/majordomus-cli/src/mesh with I3993; they may not run concurrently |
@@ -79,6 +80,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2724` | shares test/cases with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I2724` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I2724` | shares test/cases with I3932; they may not run concurrently |
+| WARN | `scope_conflict` | `I2724` | shares docs/MESH.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I2724` | shares test/cases with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I2724` | shares apps/majordomus-cli/src/mesh with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I2724` | shares apps/majordomus-cli/src/mesh with I3993; they may not run concurrently |
@@ -309,6 +311,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5147; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares scripts/ci/mesh-lab-evidence with I3837; they may not run concurrently |
+| WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares docs/MESH.md with I3994; they may not run concurrently |

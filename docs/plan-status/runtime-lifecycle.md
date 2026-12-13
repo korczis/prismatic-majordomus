@@ -46,6 +46,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3825; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3932; they may not run concurrently |
+| WARN | `scope_conflict` | `I2700` | shares docs/MCP.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I4001; they may not run concurrently |
