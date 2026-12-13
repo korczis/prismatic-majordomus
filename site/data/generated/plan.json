@@ -31869,7 +31869,7 @@
         "apps/majordomus-cli/src/derivation",
         "apps/majordomus-cli/src/lib.rs",
         "apps/majordomus-cli/src/generate.rs",
-        "apps/majordomus-cli/src/capability/builtin/derive.rs",
+        "apps/majordomus-cli/src/capability/builtin",
         "apps/majordomus-cli/src/capability/builtin/mod.rs",
         "apps/majordomus-cli/tests/derivation_graph.rs",
         ".ai/repo/adrs",
@@ -115122,19 +115122,37 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2522",
-      "message": "shares apps/majordomus-cli/src/capability/builtin/derive.rs with I2709; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I2700; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2522",
-      "message": "shares apps/majordomus-cli/src/capability/builtin/derive.rs with I2722; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I2709; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2522",
-      "message": "shares apps/majordomus-cli/src/capability/builtin/derive.rs with I3016; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I2722; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3016; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3072; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3141; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -115146,7 +115164,49 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3288; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3303; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3396; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
       "message": "shares docs/CAPABILITIES.md with I3935; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I3992; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I4332; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I4790; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2522",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I4880; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -179671,7 +179731,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13064,
+      "count": 13074,
       "examples": [
         {
           "level": "WARN",
