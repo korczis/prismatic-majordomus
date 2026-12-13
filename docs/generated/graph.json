@@ -91495,6 +91495,8 @@
             "Case 5047: a value without `\"` or `\\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0",
             "Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\\\"` back for `\"`"
           ],
+          "completed_at": "2026-12-13T00:56:08Z",
+          "completed_event": "sha256:b98a88a0c08fffbdbab8dac7edd92bffadf1466d75b8baa7c87e4599b10caa5b",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91518,6 +91520,9 @@
           ],
           "serves": [],
           "slug": "evidence-is-written-as-the-reader-reads-it",
+          "started_at": "2026-12-13T00:49:27Z",
+          "started_event": "sha256:89dd2ec3731c9245fdb6a9821c04579e923fd03abc19617c01092b16c9c811d3",
+          "updated_at": "2026-12-13T00:56:08Z",
           "validation": [
             "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it",
             "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines",
