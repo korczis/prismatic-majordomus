@@ -29,4 +29,18 @@ validation:
 evidence_required:
   - "case_4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-13T05:56:54Z
+started_at: 2026-12-13T05:53:19Z
+started_event: sha256:9ec78c15ce7260b40376bf0c5ccaf0339e6aab1fc0867a9cdc7754b5e269edbb
+verified_at: 2026-12-13T05:54:48Z
+verified_event: sha256:da8a4c6fa582991bba60a77463c66f2d9015247804ac9369a2e1503c592355cd
+completed_at: 2026-12-13T05:56:54Z
+completed_event: sha256:a100290c6480845791ba5776380a393b50e6dbdcf184a4c6f950550f80a27b75
+evidence:
+  - covers: "case_4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
+    type: ci
+    command: "bash test/run.sh 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome; cargo test --lib execution"
+    result: "validate run 48555260845: suite-shard (1) job 149706626910 ok 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome; rust (2) job 149706628184 ok execution::model may_move_to_admits_exactly_the_declared_edges_and_refuses_every_other_pair, execution::event a_reader_refuses_an_event_of_a_newer_schema_by_name, execution::store a_reporter_that_goes_silent_ends_of_unknown_outcome_rather_than_running_for_ever"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T05:54:25Z
