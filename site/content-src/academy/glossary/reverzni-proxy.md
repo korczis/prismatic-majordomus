@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/reverse-proxy/"
-source_digest = "26d5d07748cb7b019b7c6627f0656f0756bd0a104ecad7b28818175c7b52b45d"
+source_digest = "419c5cc508202ea832344f8cbe99b0ac8d392fa08e74902249cbfcca050c481d"
 tags = ["reverzní-proxy", "ingress", "hygiena-hlaviček", "websocket", "edge"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/vyvazovani-zateze/", "academy/glossary/vychozi-odepreni/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
@@ -61,7 +61,7 @@ nich tiše rozbije skutečného klienta Majordoma:
 
 Klient z internetu pošle mimo jiné:
 
-```
+```console
 Host: edge.example.dev
 Origin: https://edge.example.dev
 X-Forwarded-For: 10.0.0.1          ← podvrženo: klient NENÍ vnitřní
@@ -70,7 +70,7 @@ Authorization: Bearer <token>
 
 Po hygieně proxy přejde přes overlay na origin toto:
 
-```
+```console
 Host: proton.internal              ← přepsáno na to, co origin obsluhuje
 Origin: https://edge.example.dev   ← ověřeno, zachováno pro kontroly cizího původu
 X-Forwarded-For: 203.0.113.9       ← nahrazeno skutečnou adresou klienta, kterou proxy viděla

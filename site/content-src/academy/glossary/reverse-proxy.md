@@ -61,7 +61,7 @@ silently breaks a real client of Majordomus:
 
 A client on the internet sends, among others:
 
-```
+```console
 Host: edge.example.dev
 Origin: https://edge.example.dev
 X-Forwarded-For: 10.0.0.1          ← forged: the client is NOT internal
@@ -70,7 +70,7 @@ Authorization: Bearer <token>
 
 After the proxy's hygiene, what crosses the overlay to the origin is:
 
-```
+```console
 Host: proton.internal              ← rewritten to what the origin serves
 Origin: https://edge.example.dev   ← validated, preserved for cross-origin checks
 X-Forwarded-For: 203.0.113.9       ← replaced with the real client address the proxy observed
