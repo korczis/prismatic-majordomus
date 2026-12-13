@@ -52,6 +52,7 @@ pub mod doctor;
 pub mod enrol;
 pub mod firewall;
 pub mod handover;
+pub(crate) mod hub_service;
 pub mod identity;
 pub mod journal;
 pub mod link;
@@ -73,6 +74,7 @@ pub(crate) mod who;
 #[cfg(test)]
 pub(crate) mod testing;
 
+pub use cache_provision::BuildHostObserved;
 pub use config::{MeshConfig, KIND};
 pub use doctor::{DoctorCheck, MeshDoctorReport};
 pub use identity::{default_identity_path, InstanceId, NodeId, NodeIdentity, PublicIdentity};

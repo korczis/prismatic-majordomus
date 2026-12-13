@@ -30,4 +30,16 @@ validation:
 evidence_required:
   - "case_cockpit_peers_follows_the_blackboard"
 created_at: 2026-10-19
-updated_at: 2026-10-19
+updated_at: 2026-12-05T05:28:17Z
+started_at: 2026-12-05T05:26:26Z
+started_event: sha256:02810c385f743c2caee98cf8e7d95c4f144b9e6e9ca1339cf5d94837de64c9dd
+completed_at: 2026-12-05T05:28:17Z
+completed_event: sha256:d4924fd2272df12ebf3077c6e20c0f50be99afc6d69e79ffc02c6dd979fb9737
+evidence:
+  - covers: "case_cockpit_peers_follows_the_blackboard"
+    type: test
+    command: "bash test/run.sh 3386_the_cockpit_peers_page_follows_the_blackboard"
+    result: "delivered by 35f852d9ed7 (train 4) on master, which added share/cockpit/peers.js and this case; ok at origin/master d4aeafdd2ec on 2026-12-05 with the 1.5.0 release executable: /cockpit/peers lists the announced worker and the mesh session from blackboard.snapshot and names its channel, a second announcement is pushed on the page's channel and the page read after it shows it, peers.js says live, reconnecting or offline"
+    artifact: "test/cases/3386_the_cockpit_peers_page_follows_the_blackboard.sh"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:27:34Z

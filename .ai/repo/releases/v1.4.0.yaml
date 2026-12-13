@@ -1,0 +1,47 @@
+# Written by scripts/release-record from the artifacts that were published.
+# Evidence, not a plan: every digest and size below was read off the file.
+schema: release/v1
+version: "1.4.0"
+tag: v1.4.0
+channel: stable
+commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+published_at: "2026-11-28T19:32:29Z"
+notes_url: https://github.com/korczis/prismatic-majordomus/releases/tag/v1.4.0
+required_targets:
+  - macos-aarch64
+  - macos-x86_64
+  - linux-x86_64-gnu
+  - linux-x86_64-musl
+  - linux-aarch64-gnu
+  - linux-aarch64-musl
+artifacts:
+  - target: macos-aarch64
+    name: majordomus-v1.4.0-aarch64-apple-darwin.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-aarch64-apple-darwin.tar.gz
+    sha256: 55dab21f813ee5eeac142553fda3d67aeec6e86423894cd0b8e981cd6ff22835
+    size: 19552359
+  - target: macos-x86_64
+    name: majordomus-v1.4.0-x86_64-apple-darwin.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-x86_64-apple-darwin.tar.gz
+    sha256: 74d54936ad6be6abaf102fcdd8af7d96ca5aaaff76c5a5138338217beff85528
+    size: 20781596
+  - target: linux-x86_64-gnu
+    name: majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz
+    sha256: ca10b5ba89e81571a8b11bb1ca2e67338a3d15bf70b9243ca16638c5d6b1b1ad
+    size: 21477256
+  - target: linux-x86_64-musl
+    name: majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz
+    sha256: 6d59e91bc29e6e240c2c34085c6f1d4c42c773b20c1d458ba0ac62b8b25ca0e5
+    size: 21537381
+  - target: linux-aarch64-gnu
+    name: majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz
+    sha256: e462f0f3cb455ba2ae50e1b9333b6df1eecbf461add0efb3f2b4aab76fb50814
+    size: 19561492
+  - target: linux-aarch64-musl
+    name: majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz
+    url: https://github.com/korczis/prismatic-majordomus/releases/download/v1.4.0/majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz
+    sha256: 4ed4714f4791b75a8bd82329284ce58f31ef172df47508f89dcfb6e5004c6c9a
+    size: 19464619

@@ -2,7 +2,10 @@
 //! `tailscale status --json` lists online is asked as a rendezvous at
 //! `http://<tailnet address>:<port>` — the same `mesh.register` exchange the rendezvous
 //! provider makes with a declared endpoint — so a machine that joins the tailnet is found
-//! with no address written by hand. It proposes addresses and nothing else: what comes
+//! with no address written by hand. Two ports are asked on every peer: the declared one
+//! (8791, where a hub listens) and the one a primary checkout's server asks for
+//! ([`crate::cli::DEFAULT_PORT`], 8741), so a machine whose only server is a session's is
+//! found too (ADR 0234). It proposes addresses and nothing else: what comes
 //! back is a set of signed envelopes, each verified on its own signature, and what links is
 //! decided by the trust list as for every other source.
 //!
@@ -25,7 +28,7 @@ use std::net::IpAddr;
 use std::process::{Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::config::TailscaleConfig;
 use super::provider::{
@@ -58,6 +61,8 @@ const SLICE: Duration = Duration::from_millis(500);
 /// ```
 pub struct TailscaleProvider {
     config: TailscaleConfig,
+    /// The ports asked on every online peer, the declared one first ([`ports`]).
+    ports: Vec<u16>,
     counters: Arc<Counters>,
     state: Arc<Mutex<(MeshProviderState, Option<String>)>>,
 }
@@ -75,11 +80,45 @@ impl TailscaleProvider {
     /// assert_eq!(TailscaleProvider::new(config).status().id, "tailscale");
     /// ```
     pub fn new(config: TailscaleConfig) -> Self {
+        let ports = ports(config.port, crate::cli::DEFAULT_PORT);
+        Self::asking(config, ports)
+    }
+
+    /// A provider that asks every online peer on `ports` and no other: what a test of the
+    /// exchange uses, so that no server of the machine running it is asked.
+    fn asking(config: TailscaleConfig, ports: Vec<u16>) -> Self {
         TailscaleProvider {
             config,
+            ports,
             counters: Arc::new(Counters::default()),
             state: Arc::new(Mutex::new((MeshProviderState::Stopped, None))),
         }
+    }
+}
+
+/// The ports a peer is asked on: the declared one, then the primary checkout's, once each.
+/// The declared port is where a hub answers; the checkout's is where the server of a session
+/// in a machine's primary checkout answers when it is the machine's only server (ADR 0234).
+///
+/// ```
+/// use majordomus_cli::mesh::tailscale::ports;
+/// assert_eq!(ports(8791, 8741), [8791, 8741]);
+/// assert_eq!(ports(8741, 8741), [8741]);
+/// ```
+pub fn ports(declared: u16, checkout: u16) -> Vec<u16> {
+    if declared == checkout {
+        vec![declared]
+    } else {
+        vec![declared, checkout]
+    }
+}
+
+/// How the ports asked are said in the provider's status: `port 8791` or `ports 8791, 8741`.
+fn ports_said(ports: &[u16]) -> String {
+    let list: Vec<String> = ports.iter().map(u16::to_string).collect();
+    match list.len() {
+        1 => format!("port {}", list[0]),
+        _ => format!("ports {}", list.join(", ")),
     }
 }
 
@@ -109,9 +148,10 @@ impl MeshProvider for TailscaleProvider {
         }
         *self.state.lock().expect("tailscale state") = (
             MeshProviderState::Running,
-            Some(format!("tailnet peers on port {}", self.config.port)),
+            Some(format!("tailnet peers on {}", ports_said(&self.ports))),
         );
         let config = self.config.clone();
+        let ports = self.ports.clone();
         let tx = ctx.tx.clone();
         let stop = Arc::clone(&ctx.stop);
         let beacon = Arc::clone(&ctx.beacon);
@@ -124,13 +164,17 @@ impl MeshProvider for TailscaleProvider {
                 while !stop.load(Ordering::SeqCst) {
                     match read_status(&config.command) {
                         Ok(json) => {
-                            let endpoints = endpoints(&peers_of(&json), config.port);
+                            let peers = peers_of(&json);
+                            let endpoints: Vec<String> = ports
+                                .iter()
+                                .flat_map(|port| endpoints(&peers, *port))
+                                .collect();
                             *state.lock().expect("tailscale state") = (
                                 MeshProviderState::Running,
                                 Some(format!(
-                                    "{} online tailnet peer(s) on port {}",
-                                    endpoints.len(),
-                                    config.port
+                                    "{} online tailnet peer(s) on {}",
+                                    peers.len(),
+                                    ports_said(&ports)
                                 )),
                             );
                             for endpoint in endpoints {
@@ -210,41 +254,22 @@ fn cli_missing(command: &str) -> bool {
 /// The output of `<command> status --json`, or why it could not be read. Bounded by
 /// [`STATUS_TIMEOUT`]: a CLI that hangs is killed and the reading counts as failed.
 fn read_status(command: &str) -> Result<String, String> {
-    // a CLI written a moment ago can be busy while a forked child still holds it (ETXTBSY)
-    let mut child = crate::process::retrying_busy(|| {
-        Command::new(command)
-            .args(["status", "--json"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-    })
+    // a group of its own, ended with whatever it started at the bound, its output read while
+    // it runs (a large tailnet's answer is longer than a pipe holds); a CLI written a moment
+    // ago is waited for while a forked child still holds it (ETXTBSY)
+    let out = crate::process::run_bounded(
+        Command::new(command).args(["status", "--json"]),
+        STATUS_TIMEOUT,
+        Duration::from_millis(50),
+    )
     .map_err(|e| format!("`{command} status --json` could not run: {e}"))?;
-    let started = Instant::now();
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < STATUS_TIMEOUT => {
-                std::thread::sleep(Duration::from_millis(50))
-            }
-            // still running at the bound, or no longer one this process can wait on: either
-            // way it gave no answer in time, and it is killed
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(format!(
-                    "`{command} status --json` did not answer within {}s",
-                    STATUS_TIMEOUT.as_secs()
-                ));
-            }
-        }
-    }
-    // it has exited, and its two pipes are this process's own: reading them to their end
-    // cannot fail
-    let out = child
-        .wait_with_output()
-        .expect("an exited child's own pipes read to their end");
-    if !out.status.success() {
+    let Some(status) = out.status else {
+        return Err(format!(
+            "`{command} status --json` did not answer within {}s",
+            STATUS_TIMEOUT.as_secs()
+        ));
+    };
+    if !status.success() {
         return Err(format!(
             "`{command} status --json` failed: {}",
             String::from_utf8_lossy(&out.stderr).trim()
@@ -319,6 +344,7 @@ pub fn endpoints(peers: &[IpAddr], port: u16) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Instant;
 
     fn context() -> (ProviderContext, std::sync::mpsc::Receiver<Observation>) {
         let (tx, rx) = crate::mesh::provider::ObservationSender::bounded(64);
@@ -393,7 +419,8 @@ mod tests {
                 .status()
                 .detail
                 .as_deref()
-                .is_some_and(|d| d.contains("port 9")),
+                // the declared port, then the primary checkout's (ADR 0234)
+                .is_some_and(|d| d.contains("ports 9, 8741")),
             "{:?}",
             provider.status()
         );
@@ -464,6 +491,22 @@ mod tests {
             why.starts_with("`/nonexistent/majordomus-no-tailscale status --json` could not run"),
             "{why}"
         );
+    }
+
+    /// A large tailnet's answer, longer than a pipe holds, is read while the CLI writes it:
+    /// the reading succeeds with all of it instead of failing at the timeout.
+    #[test]
+    fn a_status_longer_than_a_pipe_is_read_whole_before_the_timeout() {
+        let dir = tempfile::tempdir().unwrap();
+        let cli = stand_in(dir.path(), "head -c 1048576 /dev/zero | tr '\\0' x");
+        let started = Instant::now();
+        let out = read_status(&cli).expect("the long answer is read");
+        assert!(
+            started.elapsed() < STATUS_TIMEOUT,
+            "the answer waited out the timeout: {:?}",
+            started.elapsed()
+        );
+        assert_eq!(out.len(), 1_048_576, "all of the answer is read");
     }
 
     /// A CLI that never answers is killed once the timeout passes, and the reading counts as
@@ -564,12 +607,15 @@ mod tests {
             dir.path(),
             "echo '{\"Peer\":{\"a\":{\"Online\":true,\"TailscaleIPs\":[\"127.0.0.1\"]},\"b\":{\"Online\":true,\"TailscaleIPs\":[\"::1\"]}}}'",
         );
-        let mut provider = TailscaleProvider::new(TailscaleConfig {
-            command: cli,
-            port,
-            interval_seconds: 1,
-            ..TailscaleConfig::default()
-        });
+        let mut provider = TailscaleProvider::asking(
+            TailscaleConfig {
+                command: cli,
+                port,
+                interval_seconds: 1,
+                ..TailscaleConfig::default()
+            },
+            vec![port],
+        );
         provider
             .start(&ctx)
             .expect("a CLI that answers starts the provider");
@@ -621,5 +667,14 @@ mod tests {
             endpoints(&peers, 8791),
             ["http://100.64.0.2:8791", "http://[fd7a::2]:8791"]
         );
+    }
+
+    /// A peer is asked on the declared port, then on the checkout's, and on one port once
+    /// when the two are the same (ADR 0234).
+    #[test]
+    fn a_port_declared_as_the_checkouts_is_asked_once() {
+        assert_eq!(ports(8791, 8741), [8791, 8741]);
+        assert_eq!(ports(8741, 8741), [8741]);
+        assert_eq!(ports_said(&ports(8741, 8741)), "port 8741");
     }
 }

@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.2.0"
+    "version": "1.5.0"
   },
-  "fingerprint": "de14e968e5deae0ff011e9c6a5ed0263cf0f300d9f67152e7f9f76b203f401ad",
+  "fingerprint": "98254499f41f0426e6cc178a269614e5075ad4bab75decebb21bc8e0b17772ce",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,10 +13,10 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 62,
+    "modules": 63,
     "modules_covered": 59,
-    "commands": 30,
-    "commands_covered": 30,
+    "commands": 31,
+    "commands_covered": 31,
     "kinds": 31,
     "kinds_covered": 31
   },
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 91,
+        "capabilities": 98,
         "moments": 17
       },
       "evidence": {
@@ -2206,7 +2206,7 @@
           },
           "claims": 9,
           "tested": 9,
-          "use_cases": 7
+          "use_cases": 8
         },
         {
           "id": "ci",
@@ -2560,13 +2560,18 @@
           "id": "say-what-reached-the-remote-and-what-did-not",
           "title": "Say what reached the remote and what did not",
           "category": "completion"
+        },
+        {
+          "id": "widen-a-scope-the-work-outgrew",
+          "title": "Widen a scope the work outgrew, and say why",
+          "category": "completion"
         }
       ],
       "counts": {
         "features": 3,
         "claims": 16,
         "tested": 16,
-        "use_cases": 8,
+        "use_cases": 9,
         "rules": 12,
         "enforced_rules": 10,
         "capabilities": 6,
@@ -2698,8 +2703,8 @@
             "cockpit": true,
             "docs": true
           },
-          "claims": 9,
-          "tested": 9,
+          "claims": 10,
+          "tested": 10,
           "use_cases": 5
         },
         {
@@ -3026,6 +3031,12 @@
           "test": "test/cases/84_distribution_model.sh"
         },
         {
+          "id": "installer-installs-what-the-host-can-load",
+          "claim": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+          "status": "guaranteed",
+          "test": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
+        },
+        {
           "id": "installer-verifies-before-installing",
           "claim": "The installer verifies an artifact's digest and inspects its archive before anything is unpacked, and any failure leaves the previous installation working",
           "status": "guaranteed",
@@ -3224,17 +3235,17 @@
       ],
       "counts": {
         "features": 7,
-        "claims": 35,
-        "tested": 35,
+        "claims": 36,
+        "tested": 36,
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 156,
+        "capabilities": 161,
         "moments": 38
       },
       "evidence": {
         "claims": {
-          "guaranteed": 35
+          "guaranteed": 36
         },
         "modules": {}
       }
@@ -3505,11 +3516,11 @@
         },
         {
           "name": "command",
-          "objects": 31
+          "objects": 32
         },
         {
           "name": "claim",
-          "objects": 250
+          "objects": 258
         }
       ],
       "rule_refs": [
@@ -3782,11 +3793,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 323,
+        "mcp_resources": 332,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 316,
+        "objects": 325,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -4750,10 +4761,20 @@
         {
           "id": "server",
           "title": "Server",
-          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds.",
+          "description": "The shared server of this checkout and of every other checkout of the same git repository: what each lease says, whether the server it names answers, whether what answers is the code on disk at this executable's version, where each runtime stands and how it got there, and how many peers each one holds; and every Majordomus runtime of this user on this host, read from leases with no checkout open.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/server.rs",
           "capabilities": [
+            {
+              "id": "server.runtimes",
+              "title": "Every Majordomus runtime of this user on this host",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_runtimes",
+              "resource": "majordomus://runtimes",
+              "route": "GET /api/v1/runtimes",
+              "cli": "majordomus runtimes"
+            },
             {
               "id": "server.status",
               "title": "The shared server, and every server of the repository",
@@ -4790,6 +4811,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -4846,6 +4876,13 @@
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
+            {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
             {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
@@ -5202,11 +5239,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 19,
-        "mcp_tools": 19,
-        "mcp_resources": 2,
-        "http_routes": 19,
-        "cli_paths": 13,
+        "capabilities": 22,
+        "mcp_tools": 21,
+        "mcp_resources": 3,
+        "http_routes": 21,
+        "cli_paths": 16,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -5318,6 +5355,15 @@
               "tool": "majordomus_worktree_inspect",
               "route": "GET /api/v1/worktrees/inspect",
               "cli": "majordomus worktree inspect"
+            },
+            {
+              "id": "worktree.liveness",
+              "title": "Whether anybody uses a tree or build directory: keep or reclaim",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_worktree_liveness",
+              "route": "POST /api/v1/worktrees/liveness",
+              "cli": "majordomus worktree liveness"
             },
             {
               "id": "worktree.migration_plan",
@@ -5486,11 +5532,11 @@
         "planning"
       ],
       "counts": {
-        "capabilities": 8,
-        "mcp_tools": 8,
+        "capabilities": 9,
+        "mcp_tools": 9,
         "mcp_resources": 2,
-        "http_routes": 8,
-        "cli_paths": 8,
+        "http_routes": 9,
+        "cli_paths": 9,
         "commands": 0,
         "objects": 0,
         "rules": 2,
@@ -5704,6 +5750,36 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_handover_publish",
               "route": "POST /api/v1/mesh/handovers"
+            },
+            {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
             },
             {
               "id": "mesh.identity",
@@ -5977,11 +6053,11 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 33,
-        "mcp_tools": 28,
+        "capabilities": 37,
+        "mcp_tools": 29,
         "mcp_resources": 2,
-        "http_routes": 30,
-        "cli_paths": 10,
+        "http_routes": 31,
+        "cli_paths": 14,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -6985,7 +7061,7 @@
       "kind_refs": [
         {
           "name": "session",
-          "objects": 95
+          "objects": 96
         },
         {
           "name": "prompt",
@@ -7339,11 +7415,11 @@
       "counts": {
         "capabilities": 20,
         "mcp_tools": 20,
-        "mcp_resources": 105,
+        "mcp_resources": 106,
         "http_routes": 20,
         "cli_paths": 8,
         "commands": 7,
-        "objects": 100,
+        "objects": 101,
         "rules": 8,
         "enforced_rules": 7,
         "docs": 2,
@@ -7561,15 +7637,15 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 170
+          "objects": 176
         },
         {
           "name": "knowledge",
-          "objects": 220
+          "objects": 256
         },
         {
           "name": "document",
-          "objects": 362
+          "objects": 370
         }
       ],
       "rule_refs": [
@@ -7842,11 +7918,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 755,
+        "mcp_resources": 805,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 752,
+        "objects": 802,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8081,7 +8157,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 192
+          "objects": 195
         }
       ],
       "rule_refs": [
@@ -8457,11 +8533,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 194,
+        "mcp_resources": 197,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 192,
+        "objects": 195,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -8662,6 +8738,7 @@
       ],
       "commands": [
         "start",
+        "scope",
         "check",
         "finish",
         "question"
@@ -8699,7 +8776,8 @@
         "catch-an-agent-that-says-it-is-done",
         "know-whether-this-work-is-finished",
         "prove-what-a-task-owed-before-calling-it-done",
-        "say-what-reached-the-remote-and-what-did-not"
+        "say-what-reached-the-remote-and-what-did-not",
+        "widen-a-scope-the-work-outgrew"
       ],
       "cockpit": [],
       "web": [],
@@ -8799,6 +8877,12 @@
           "id": "start",
           "summary": "Begin one scoped task under a profile, and refuse while another is active.",
           "stage": "begin",
+          "read_only": false
+        },
+        {
+          "id": "scope",
+          "summary": "Add paths to the active task's scope, keeping its id, and say who widened it and why.",
+          "stage": "work",
           "read_only": false
         },
         {
@@ -8981,6 +9065,11 @@
           "id": "say-what-reached-the-remote-and-what-did-not",
           "title": "Say what reached the remote and what did not",
           "category": "completion"
+        },
+        {
+          "id": "widen-a-scope-the-work-outgrew",
+          "title": "Widen a scope the work outgrew, and say why",
+          "category": "completion"
         }
       ],
       "cockpit_refs": [],
@@ -9117,14 +9206,14 @@
         "mcp_resources": 6,
         "http_routes": 6,
         "cli_paths": 0,
-        "commands": 4,
+        "commands": 5,
         "objects": 0,
         "rules": 7,
         "enforced_rules": 5,
         "docs": 2,
         "adrs": 0,
         "claims": 9,
-        "use_cases": 7,
+        "use_cases": 8,
         "moments": 20
       },
       "evidence": {
@@ -9810,6 +9899,36 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_handover_publish",
               "route": "POST /api/v1/mesh/handovers"
+            },
+            {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
             },
             {
               "id": "mesh.identity",
@@ -10524,11 +10643,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 73,
-        "mcp_tools": 64,
+        "capabilities": 77,
+        "mcp_tools": 65,
         "mcp_resources": 9,
-        "http_routes": 68,
-        "cli_paths": 26,
+        "http_routes": 69,
+        "cli_paths": 30,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -11111,6 +11230,36 @@
               "route": "POST /api/v1/mesh/handovers"
             },
             {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
+            },
+            {
               "id": "mesh.identity",
               "title": "This machine's node identity",
               "kind": "query",
@@ -11272,6 +11421,13 @@
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
+            {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
             {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
@@ -12037,11 +12193,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 115,
-        "mcp_tools": 103,
+        "capabilities": 120,
+        "mcp_tools": 104,
         "mcp_resources": 18,
-        "http_routes": 109,
-        "cli_paths": 50,
+        "http_routes": 110,
+        "cli_paths": 55,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -12571,7 +12727,7 @@
       "kind_refs": [
         {
           "name": "session",
-          "objects": 95
+          "objects": 96
         }
       ],
       "rule_refs": [
@@ -12804,11 +12960,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 95,
+        "mcp_resources": 96,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 4,
-        "objects": 95,
+        "objects": 96,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 2,
@@ -12878,6 +13034,7 @@
         "distribution-canonical-model",
         "install-command-is-derived",
         "installer-verifies-before-installing",
+        "installer-installs-what-the-host-can-load",
         "personal-layer-changes-nothing-shared",
         "release-is-complete-or-absent",
         "legacy-migration",
@@ -13050,7 +13207,7 @@
         },
         {
           "name": "release-record",
-          "objects": 44
+          "objects": 47
         }
       ],
       "rule_refs": [
@@ -13133,6 +13290,12 @@
           "claim": "The installer verifies an artifact's digest and inspects its archive before anything is unpacked, and any failure leaves the previous installation working",
           "status": "guaranteed",
           "test": "test/cases/85_installer.sh"
+        },
+        {
+          "id": "installer-installs-what-the-host-can-load",
+          "claim": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+          "status": "guaranteed",
+          "test": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
         },
         {
           "id": "personal-layer-changes-nothing-shared",
@@ -13218,22 +13381,22 @@
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
-        "mcp_resources": 46,
+        "mcp_resources": 49,
         "http_routes": 10,
         "cli_paths": 5,
         "commands": 4,
-        "objects": 45,
+        "objects": 48,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 3,
         "adrs": 2,
-        "claims": 9,
+        "claims": 10,
         "use_cases": 5,
         "moments": 2
       },
       "evidence": {
         "claims": {
-          "guaranteed": 9
+          "guaranteed": 10
         },
         "modules": {
           "behaviorally_verified": 1,
@@ -13654,23 +13817,23 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 117
+          "objects": 124
         },
         {
           "name": "issue",
-          "objects": 1272
+          "objects": 1476
         },
         {
           "name": "intent",
-          "objects": 45
+          "objects": 50
         },
         {
           "name": "gap",
-          "objects": 5
+          "objects": 6
         },
         {
           "name": "critique",
-          "objects": 40
+          "objects": 46
         }
       ],
       "rule_refs": [
@@ -13868,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1482,
+        "mcp_resources": 1705,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1479,
+        "objects": 1702,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14506,7 +14669,7 @@
       "kind_refs": [
         {
           "name": "use-case",
-          "objects": 49
+          "objects": 50
         },
         {
           "name": "application",
@@ -14622,11 +14785,11 @@
       "counts": {
         "capabilities": 0,
         "mcp_tools": 0,
-        "mcp_resources": 64,
+        "mcp_resources": 65,
         "http_routes": 0,
         "cli_paths": 0,
         "commands": 1,
-        "objects": 64,
+        "objects": 65,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14755,7 +14918,7 @@
       "kind_refs": [
         {
           "name": "skill",
-          "objects": 11
+          "objects": 12
         }
       ],
       "rule_refs": [
@@ -14816,11 +14979,11 @@
       "counts": {
         "capabilities": 3,
         "mcp_tools": 3,
-        "mcp_resources": 12,
+        "mcp_resources": 13,
         "http_routes": 3,
         "cli_paths": 3,
         "commands": 1,
-        "objects": 11,
+        "objects": 12,
         "rules": 1,
         "enforced_rules": 1,
         "docs": 1,
@@ -16805,8 +16968,8 @@
           "cockpit",
           "docs"
         ],
-        "proven": 9,
-        "claims": 9
+        "proven": 10,
+        "claims": 10
       },
       {
         "id": "planning",
@@ -17417,6 +17580,11 @@
         ]
       },
       {
+        "id": "self",
+        "title": "Self-update",
+        "features": []
+      },
+      {
         "id": "served",
         "title": "Served deployments",
         "features": [
@@ -17649,6 +17817,13 @@
         ]
       },
       {
+        "id": "scope",
+        "title": "scope widen",
+        "features": [
+          "finish-contract"
+        ]
+      },
+      {
         "id": "search",
         "title": "search",
         "features": [
@@ -17713,7 +17888,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (170)",
+        "title": "adr (176)",
         "features": [
           "knowledge"
         ]
@@ -17741,14 +17916,14 @@
       },
       {
         "id": "claim",
-        "title": "claim (250)",
+        "title": "claim (258)",
         "features": [
           "declare-once"
         ]
       },
       {
         "id": "command",
-        "title": "command (31)",
+        "title": "command (32)",
         "features": [
           "declare-once"
         ]
@@ -17762,7 +17937,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (40)",
+        "title": "critique (46)",
         "features": [
           "planning"
         ]
@@ -17804,28 +17979,28 @@
       },
       {
         "id": "gap",
-        "title": "gap (5)",
+        "title": "gap (6)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "intent",
-        "title": "intent (45)",
+        "title": "intent (50)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1272)",
+        "title": "issue (1476)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (220)",
+        "title": "knowledge (256)",
         "features": [
           "knowledge"
         ]
@@ -17839,7 +18014,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (117)",
+        "title": "milestone (124)",
         "features": [
           "planning"
         ]
@@ -17874,14 +18049,14 @@
       },
       {
         "id": "release-record",
-        "title": "release-record (44)",
+        "title": "release-record (47)",
         "features": [
           "install"
         ]
       },
       {
         "id": "rule",
-        "title": "rule (192)",
+        "title": "rule (195)",
         "features": [
           "doctrine"
         ]
@@ -17895,7 +18070,7 @@
       },
       {
         "id": "session",
-        "title": "session (95)",
+        "title": "session (96)",
         "features": [
           "continuity",
           "provenance"
@@ -17903,7 +18078,7 @@
       },
       {
         "id": "skill",
-        "title": "skill (11)",
+        "title": "skill (12)",
         "features": [
           "skills"
         ]
@@ -17917,7 +18092,7 @@
       },
       {
         "id": "use-case",
-        "title": "use-case (49)",
+        "title": "use-case (50)",
         "features": [
           "use-cases"
         ]
@@ -18878,51 +19053,51 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4058,
-    "builtin": 233,
-    "declarative": 3825,
-    "modules": 62,
-    "mcp_tools": 217,
-    "mcp_resources": 3882,
-    "http_routes": 221,
-    "cli_commands": 229,
-    "shell_commands": 30,
+    "capabilities": 4388,
+    "builtin": 241,
+    "declarative": 4147,
+    "modules": 63,
+    "mcp_tools": 220,
+    "mcp_resources": 4205,
+    "http_routes": 224,
+    "cli_commands": 237,
+    "shell_commands": 31,
     "kinds": 34,
-    "objects": 3825,
+    "objects": 4147,
     "by_kind": {
-      "adr": 170,
+      "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 250,
-      "command": 31,
+      "claim": 258,
+      "command": 32,
       "context": 39,
-      "critique": 40,
+      "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 362,
+      "document": 370,
       "domain": 6,
       "feature": 29,
-      "gap": 5,
-      "implementation": 54,
-      "intent": 45,
-      "issue": 1272,
-      "knowledge": 220,
+      "gap": 6,
+      "implementation": 55,
+      "intent": 50,
+      "issue": 1476,
+      "knowledge": 256,
       "mesh-declaration": 1,
-      "milestone": 117,
+      "milestone": 124,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 44,
-      "rule": 192,
+      "release-record": 47,
+      "rule": 195,
       "scope": 1,
-      "session": 95,
-      "skill": 11,
+      "session": 96,
+      "skill": 12,
       "taxonomy": 10,
-      "test": 708,
-      "use-case": 49,
+      "test": 738,
+      "use-case": 50,
       "workspace": 1
     },
     "providers": 6,
@@ -18939,7 +19114,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 232,
+    "declared": 234,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -19530,6 +19705,12 @@
         "label": "not run",
         "supported": false
       },
+      "installer-installs-what-the-host-can-load": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
       "installer-verifies-before-installing": {
         "status": "guaranteed",
         "state": "not-run",
@@ -20022,6 +20203,42 @@
         "label": "not run",
         "supported": false
       },
+      "proof-t1-external-onboarding": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t2-ab-workflow": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t3-delivery-economics": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t4-mesh-value": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t5-resilience": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t6-first-intent": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
       "provider-capability-evidence": {
         "status": "guaranteed",
         "state": "not-run",
@@ -20047,6 +20264,12 @@
         "supported": false
       },
       "reasoning-works-with-no-advisor": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "record-attribution": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

@@ -25,4 +25,18 @@ evidence_required:
   - suite
 risk: "None beyond the stage file: --rawfile reads exactly the bytes --arg passed, shown on a list with newlines, an empty line, spaces and non-ASCII text."
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-01T18:42:32Z
+started_at: 2026-12-01T18:39:22Z
+started_event: sha256:908373060bd45a50bf1bcc4ccb435255f1a36b7ace8737d5b3623f6dd4a219b9
+verified_at: 2026-12-01T18:40:53Z
+verified_event: sha256:6080b69a3e8b1addc29b493e9d105d348a154a59283d11a0887859363327488a
+completed_at: 2026-12-01T18:42:32Z
+completed_event: sha256:9d0dbb7b2c186d25b6dbcdb2bcf1011b839e286d0cadea48fb7158f5a629fdff
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "gh run view 46643140021 (validate on master cbbca8e33af): cases 10 and 51"
+    result: "validate 46643140021 succeeded on master cbbca8e33af; scripts/generate-site-data passes the input list with --rawfile (no --arg inputs left, landed in b0e33db797d); case 10's argument measurement names no input-list argument and case 51 (--check byte-identical) passes"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46643140021"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T18:39:54Z
