@@ -1,0 +1,31 @@
+id: I5190
+milestone: a-claim-stands-only-on-its-evidence
+title: "The paper's export, paper.json (schema paper/v1), is proven by a case before the Academy reads it"
+slug: the-paper-export-is-proven-by-a-case
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "A test case builds the MJ-TR-0257 export and fails unless paper.json carries schema paper/v1 with every chapter and term the paper's data holds, each in English and Czech, typeset, and with no field the Academy reader does not know."
+why: "PR #3652 (2026-12-13) added .ai/repo/papers/mj-tr-0257/export.mjs, which writes tmp/papers/mj-tr-0257/paper.json (paper/v1: 13 chapters, 66 terms) for the Academy, Blog and Glossary peer. No case runs it: case 5337 runs check.mjs (build, prose, walk, geometry, typography) and never calls export.mjs, so a change to the schema or to the data could break the peer's import silently."
+current_state: "export.mjs exists and was run by hand on 2026-12-13 (66 terms, 13 chapters). No case, gate or rule names it."
+desired_state: "A case runs export.mjs on a copy of the paper and checks the schema, the counts against the data, the presence of both languages for every string, and that the build refuses a missing Czech string before the export runs. Rule project.a-paper-meets-the-reading-bar lists it."
+scope:
+  - ".ai/repo/papers/mj-tr-0257/export.mjs"
+  - ".ai/repo/rules/project/a-paper-meets-the-reading-bar.v1.md"
+  - "test/cases/"
+  - ".ai/repo/project/issues/I5190.yaml"
+non_scope:
+  - "The Academy, Blog or Glossary import itself"
+  - "Changing the paper/v1 schema"
+depends_on: []
+acceptance_criteria:
+  - "A case fails when paper.json lacks a chapter or term the data holds, or a Czech string"
+  - "The rule's x-majordomus.tests names the case"
+validation:
+  - "bash test/run.sh <the new case>"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "paper_export_case"
+serves:
+  - "a-claim-stands-only-on-its-evidence#public-text-true"
+created_at: 2026-12-13

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "6e009678a5c17c591ee82ab26c1de9b01401f640142488530fa9931962d9fc8e",
     "summary": {
-      "total": 4387,
+      "total": 4390,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4149,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4149
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4159
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4207,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1479,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "1650e5e6e98c72be880fe2230d9c1e2e97d5f57a7140e77cb8064b221c9dea0d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
+      "issue": 1479,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 162111
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131267,6 +131267,39 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5190",
+        "kind": "issue",
+        "identity": "I5190",
+        "title": "The paper's export, paper.json (schema paper/v1), is proven by a case before the Academy reads it",
+        "description": "A test case builds the MJ-TR-0257 export and fails unless paper.json carries schema paper/v1 with every chapter and term the paper's data holds, each in English and Czech, typeset, and with no field the Academy reader does not know.",
+        "path": ".ai/repo/project/issues/I5190.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1985
+      },
+      {
+        "uri": "majordomus://issue/I5191",
+        "kind": "issue",
+        "identity": "I5191",
+        "title": "Every RFC section MJ-TR-0257 cites is checked against the RFC itself",
+        "description": "Each RFC citation in the MJ-TR-0257 data (number, section, and the claim it backs) is read against the published RFC text, corrected where it is wrong, and recorded as checked with the date, so an academic paper cites nothing from memory.",
+        "path": ".ai/repo/project/issues/I5191.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1797
+      },
+      {
+        "uri": "majordomus://issue/I5192",
+        "kind": "issue",
+        "identity": "I5192",
+        "title": "An offload derive whose run record vanishes on the host ends with a verdict instead of waiting forever",
+        "description": "When the run record of an offload derive disappears from the host's queue while the local waiter still waits on it, the waiter notices within one poll, reads whatever the run left (its log, its worktree, its result), and exits with a verdict, never sleeping on a record that no longer exists.",
+        "path": ".ai/repo/project/issues/I5192.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2291
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -148861,7 +148894,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1479
     },
     {
       "name": "knowledge",

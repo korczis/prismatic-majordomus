@@ -1,0 +1,28 @@
+id: I5192
+milestone: the-runtime-supervises-itself
+title: "An offload derive whose run record vanishes on the host ends with a verdict instead of waiting forever"
+slug: an-offload-waiter-ends-when-its-run-record-vanishes
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "When the run record of an offload derive disappears from the host's queue while the local waiter still waits on it, the waiter notices within one poll, reads whatever the run left (its log, its worktree, its result), and exits with a verdict, never sleeping on a record that no longer exists."
+why: "On 2026-12-13 an offload derive of docs/I5176-paper-v3 ran on lundra as run 2931ea0a5b. Its log reported 'derive: done in 378s'. The host's /tmp/offload-queue.runs/2931ea0a5b.run and /tmp/offload-2931ea0a5b.log were then gone; the offload worktree ~/dev/prismatic-majordomus-wt/offload-2931ea0a5b and the input bundle remained. The local process (majordomus 1.5.0, 3332d7b) sat for 30+ minutes in offload::queue::Queue::wait in a sleep loop (macOS sample of the process), holding only its keep-alive ssh. Another session's run had just logged 'removed 1 dead waiter ticket(s) on lundra'. It had to be stopped by hand and re-run on macbook-2 (run 827c24b003, 1110 s). This is the derive-host reliability family of I5189."
+current_state: "Queue::wait loops while the run is unfinished and does not treat a missing run record as an end state."
+desired_state: "A vanished run record is a classified state: the waiter exits with a named verdict (finished with a result it fetched, or lost), and a case proves it by deleting the record under a waiting run."
+scope:
+  - "apps/majordomus-cli/src/offload/"
+  - "test/cases/"
+  - ".ai/repo/project/issues/I5192.yaml"
+non_scope:
+  - "Changing how dead waiter tickets are swept, beyond not sweeping a live run's record"
+depends_on: []
+acceptance_criteria:
+  - "A case removes the run record of a waiting offload run and the waiter exits within one poll interval with a named verdict"
+  - "The dead-waiter sweep never removes the record of a run whose waiter is alive"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "vanished_run_record_case"
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#states-are-classified"
+created_at: 2026-12-13

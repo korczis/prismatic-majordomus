@@ -1,0 +1,30 @@
+id: I5191
+milestone: a-claim-stands-only-on-its-evidence
+title: "Every RFC section MJ-TR-0257 cites is checked against the RFC itself"
+slug: the-paper-cites-rfc-sections-that-exist
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Each RFC citation in the MJ-TR-0257 data (number, section, and the claim it backs) is read against the published RFC text, corrected where it is wrong, and recorded as checked with the date, so an academic paper cites nothing from memory."
+why: "The term pages of MJ-TR-0257 v3 (PR #3652, 2026-12-13) cite RFC sections for STUN, ICE, TURN, NAT behaviour, DNS, QUIC and onion addressing. The writers supplied those section numbers from memory, and nobody has compared them with the RFCs. A wrong section number in a paper presented as a technical report is a false public claim."
+current_state: "Citations live in the sources of .ai/repo/papers/mj-tr-0257/src/content/*.js; none carries a checked date."
+desired_state: "Every RFC citation is verified against the RFC text and corrected where needed; each source carries a checked date; the build refuses an RFC citation without one."
+scope:
+  - ".ai/repo/papers/mj-tr-0257/src/content/"
+  - ".ai/repo/papers/mj-tr-0257/build.mjs"
+  - "site/i18n/cs/papers/mj-tr-0257.json"
+  - ".ai/repo/project/issues/I5191.yaml"
+non_scope:
+  - "Adding new citations or chapters"
+depends_on: []
+acceptance_criteria:
+  - "Every RFC citation in the paper's data carries a checked date and matches the RFC's section"
+  - "build.mjs refuses an RFC citation without a checked date"
+validation:
+  - "cd .ai/repo/papers/mj-tr-0257 && node check.mjs"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "rfc_citations_checked"
+serves:
+  - "a-claim-stands-only-on-its-evidence#public-text-true"
+created_at: 2026-12-13
