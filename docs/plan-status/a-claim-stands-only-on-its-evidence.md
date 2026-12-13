@@ -323,7 +323,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4583` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I4987; they may not run concurrently |
-| WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4753; they may not run concurrently |

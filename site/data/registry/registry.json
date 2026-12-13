@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "91336b23504236deea3d9bd29315ef33135e10a089f48534e2b5472ffec1d77b",
+    "fingerprint": "410bbdbc01f18b908966cf4d318f677f2174a3e6ec354e753f93f5ec0777935f",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "43ffb0e215e754ddc254efd0eb377ef9e1a6fc3dc7acf3a62572f661617c4b5e",
+    "fingerprint": "fb4329f415e306d54db0ab7cae18fa52c8f7b0f59c9532cc066025e41e77955f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161666
+        "bytes": 161469
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114294,7 +114294,7 @@
         "identity": "lib/knowledge.sh",
         "path": "lib/knowledge.sh",
         "source_class": "library",
-        "bytes": 121678
+        "bytes": 122493
       },
       {
         "uri": "majordomus://implementation/lib/machine_lock.sh",
@@ -130835,7 +130835,7 @@
         "path": ".ai/repo/project/issues/I5019.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3596
+        "bytes": 4267
       },
       {
         "uri": "majordomus://issue/I5020",
@@ -146416,6 +146416,14 @@
         "bytes": 11388
       },
       {
+        "uri": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "kind": "test",
+        "identity": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "source_class": "case",
+        "bytes": 4856
+      },
+      {
         "uri": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "identity": "test/cases/501_verdict_words_are_status_words.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

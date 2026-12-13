@@ -91346,11 +91346,15 @@
           ],
           "serves": [],
           "slug": "a-prose-line-is-not-a-conversation",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-13T02:36:38Z",
+          "started_event": "sha256:567d2752273acb2569b971f97bfe5cf585c328d70e777ad7d5dd3592e8d8bc61",
+          "updated_at": "2026-12-13T03:11:25Z",
           "validation": [
             "bash test/run.sh 5019_a_prose_line_is_not_a_conversation",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:39:02Z",
+          "verified_event": "sha256:89e9b00ae0e682c3fe551631326d0cc91423c6c56d4648d587bad8fb1933c715"
         }
       },
       {
@@ -122760,6 +122764,13 @@
         "label": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
         "route": "/cockpit/objects/test/test-cases-5011-a-slow-runner-is-not-a-failing-case-sh",
         "source": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "kind": "test",
+        "label": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "route": "/cockpit/objects/test/test-cases-5019-a-prose-line-is-not-a-conversation-sh",
+        "source": "test/cases/5019_a_prose_line_is_not_a_conversation.sh"
       },
       {
         "id": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
@@ -176701,6 +176712,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181857,8 +181873,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

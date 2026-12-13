@@ -16770,6 +16770,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5019_a_prose_line_is_not_a_conversation",
+          "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:563_knowledge_is_derived_at_the_boundary",
           "path": "test/cases/563_knowledge_is_derived_at_the_boundary.sh",
           "category": "e2e"
@@ -16868,6 +16874,12 @@
           "via": "negative",
           "test": "suite:405_the_knowledge_reader_honours_the_schema",
           "path": "test/cases/405_the_knowledge_reader_honours_the_schema.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5019_a_prose_line_is_not_a_conversation",
+          "path": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
           "category": "e2e"
         },
         {
