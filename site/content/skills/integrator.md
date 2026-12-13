@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -150,6 +150,17 @@ when its own pre-push judgement passed, not when it is committed:
   `integration/*` branch cancels itself at its first red ("a failed branch run ends here"),
   so every other shard then reads `cancelled`. The job to read is the one with a failed step:
   `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq '.jobs[] | select([.steps[] | select(.conclusion == "failure")] | length > 0) | .name'`.
+- **A cancel with no red step is read before it is blamed.** A pull request's run that ended
+  cancelled while queued, with no failed step, is not yet "external". Read, in this order,
+  the bot's comment on the pull request ("yielded to the release path: ... run <id>"), the
+  `ci:yielded` label, and the run's cancel annotation (`gh run view <id>`); when they name
+  a run, ask why that run was started, because a run's actor and event do not say it. From
+  21:53Z on 2026-12-12 master's validate `evidence` job dispatched `pages.yml` under
+  `GITHUB_TOKEN`, `scripts/ci/release-path` took it for the release deploy (same workflow,
+  branch, event and bot actor), and every pull request's validate yielded for about three
+  hours while sessions looked for an external reaper. Until I5167 (pull request #3633)
+  lands, `scripts/ci/release-path` still matches the bot actor; it then names the release
+  deploy by its run's title.
 - **Run what the budget leaves out when a record is renamed.** `run-plan --before-push`
   runs a structure gate only when CI recorded it at 15 s or less and the sum stays within
   120 s (`.ai/repo/ci/structure-durations.tsv`), so core-check and knowledge-nodes are
@@ -177,6 +188,14 @@ when its own pre-push judgement passed, not when it is committed:
   train or give it the seat's next refresh, do not refresh it again on its own.
 - A run that yielded (`ci:yielded`) is re-requested by `scripts/ci/release-path resume`;
   do not re-run it by hand while the release path holds — the re-run yields again.
+- **Wait on an event, never poll `gh` in a loop.** The GitHub REST core budget, 5,000
+  requests an hour, is one budget for every agent of the account. It was empty at 00:53Z on
+  2026-12-13, and one peer's ci-verdict monitor alone polled nine pull requests every 90 s,
+  about 360 requests an hour. Wait with `majordomus monitor --follow --until <kind>
+  --match '#<pr>' --timeout <bound>` (exit 10 at the bound), which shares one cached fetch
+  per server every 30 s rather than one per waiter, or one background wait on the run. On
+  a rate-limit answer read `gh api rate_limit` once and wait for its reset in one
+  background wait, never with retries. One poller per machine is planned as I5123.
 - A label other than `ci:full` or `hold` starts no second verdict (I4347,
   `scripts/ci/carried-verdict`); `ci:full` deliberately does.
 - A github-projection failure that says a record is `behind` and "this head did not change
