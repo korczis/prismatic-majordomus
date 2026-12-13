@@ -40,4 +40,18 @@ evidence_required:
 depends_on:
   - "I3990"
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-13T06:08:21Z
+started_at: 2026-12-13T06:05:24Z
+started_event: sha256:5b94584732801f689aa10a8305168d13946f59311ff74493c7e0d11944163377
+verified_at: 2026-12-13T06:07:12Z
+verified_event: sha256:6a9a26470a109a54b72aafe3825f59ffba1d21381ec4fe574836fa27dc2c03b8
+completed_at: 2026-12-13T06:08:21Z
+completed_event: sha256:f035671cca4ae8d32f1b69a30c921ae59dbfd4a5cb6de1fc5a1012e53998ed91
+evidence:
+  - covers: "a_session_waiting_on_a_person_says_so"
+    type: ci
+    command: "bash test/run.sh 3992_a_session_waiting_on_a_person_says_so 3990_a_claim_lapses_when_its_session_stops_progressing; cargo test --lib capability::builtin::mesh mesh::cooperation mesh::journal commands::mesh"
+    result: "validate run 48555260845: suite-shard (1) job 149706626910 ok 3992_a_session_waiting_on_a_person_says_so; suite-shard (2) job 149706627073 ok 3990_a_claim_lapses_when_its_session_stops_progressing; rust (2) job 149706628184 ok all eight unit tests the criteria name (builtin::mesh, mesh::cooperation, mesh::journal, commands::mesh)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T06:06:43Z

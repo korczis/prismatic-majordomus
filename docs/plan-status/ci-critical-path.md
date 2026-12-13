@@ -81,7 +81,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2148; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2350; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares .ai/repo/ci/gates.yaml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2826; they may not run concurrently |
@@ -111,13 +110,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3447; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares scripts/generate-site-data with I3750; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I3751; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3752; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3753; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3756; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3757; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I3759; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3760; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/lib.sh with I3762; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3763; they may not run concurrently |
@@ -138,7 +134,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3942; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3974; they may not run concurrently |
-| WARN | `scope_conflict` | `I2115` | shares test/cases with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I4254; they may not run concurrently |
@@ -290,7 +285,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5147; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2714; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2826; they may not run concurrently |
@@ -333,13 +327,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3447; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I3750; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I3751; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3752; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3753; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3756; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3757; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I3759; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3760; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3762; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3763; they may not run concurrently |
@@ -361,7 +352,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3942; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I3974; they may not run concurrently |
-| WARN | `scope_conflict` | `I2350` | shares test/cases with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I4254; they may not run concurrently |
@@ -517,8 +507,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3940; they may not run concurrently |
-| WARN | `scope_conflict` | `I3825` | shares test/cases with I3992; they may not run concurrently |
-| WARN | `scope_conflict` | `I3825` | shares test/cases with I4001; they may not run concurrently |
+| WARN | `scope_conflict` | `I3825` | shares test/cases with I3977; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4332; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I4342; they may not run concurrently |
