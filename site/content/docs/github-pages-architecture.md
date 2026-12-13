@@ -554,6 +554,7 @@ and Open Graph metadata. The route classes and their sources:
 | `/use-cases/`, `/use-cases/<id>/`, `/applications/`, `/applications/<id>/` | `catalogue.json` | `use-cases-section.html`, `use-case.html`, `applications-section.html`, `application.html` |
 | `/plan/`, `/plan/dag/`, `/plan/<id>/` | `plan.json` | `plan-section.html`, `dag.html`, `milestone.html`, `issue.html` |
 | `/evidence/`, `/map/` | `claims-graph.json`, `architecture.json` | `evidence.html`, `map.html` |
+| the route of every kind `site/data/publication.toml` publishes as `entity` (`/adrs/`, `/rules/`, ...), and `<route><slug>/` | `entities.json`: `docs/generated/entities.json`, which `majordomus generate` writes from `docs/generated/graph.json` and the declaration, copied with its two provenance fields dropped; `scripts/generate-site-data` derives none of it (I1007), and `scripts/ci/entity-check` holds the declaration | `entities-section.html`, `entity.html` |
 | `/registry/` | `site/data/registry/registry.json`, `executable.json` | `registry.html` |
 | `/registry/executable/` | `apps/majordomus-cli/README.md`, `executable.json` (claims) | `registry-executable.html` |
 | `/registry/modules/`, `/registry/modules/<id>/` | the dataset's modules, `executable.json` | `registry-modules.html`, `registry-module.html` |
