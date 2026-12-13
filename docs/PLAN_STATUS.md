@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `5004c386796b`.
+Generated from canonical inputs `4240c2eb6566`.
 
 ## Milestones
 
@@ -44,7 +44,7 @@ Generated from canonical inputs `5004c386796b`.
 | [a-session-proceeds](https://majordomus.dev/plan/a-session-proceeds/) | ACTIVE | 2/6 | 3 | 1 | 0 | 0 | 4 | `/proceed` in any session runs `majordomus proceed`: one explained decision from the existing capabilities, an exclusive claim, a worktree and a task bound to the chosen issue, the implement skill, finish, and a receipt handed to the landing seat; said again with nothing changed it creates nothing. | [`plan-status/a-session-proceeds.md`](plan-status/a-session-proceeds.md) |
 | [a-session-proceeds-through-the-mesh](https://majordomus.dev/plan/a-session-proceeds-through-the-mesh/) | ACTIVE | 2/20 | 12 | 6 | 0 | 0 | 0 | A session asks /proceed what to do, receives one idempotent work order derived from intent_realization and the claim-aware plan, takes it under a mesh claim held by the run, starts it once, reports it and schedules its own next step until the intent is met; /watchdog wakes, hands over and reaps a stalled loop from deadlines; heavy work shares the machine through one slot. | [`plan-status/a-session-proceeds-through-the-mesh.md`](plan-status/a-session-proceeds-through-the-mesh.md) |
 | [a-stranger-adopts-it-unaided](https://majordomus.dev/plan/a-stranger-adopts-it-unaided/) | BLOCKED | 0/5 | 0 | 5 | 0 | 0 | 0 | The stranger's first ten minutes are one measured gate, init tells an adopter something true about their own repository, and each real outside run is recorded unedited and turned into cases. | [`plan-status/a-stranger-adopts-it-unaided.md`](plan-status/a-stranger-adopts-it-unaided.md) |
-| [a-test-fails-when-the-code-is-wrong](https://majordomus.dev/plan/a-test-fails-when-the-code-is-wrong/) | PLANNED | 0/3 | 3 | 0 | 0 | 0 | 0 | Declared critical predicates carry a scheduled mutation run with published survivors, and the compatibility analyzer's algebraic invariants are property tests. | [`plan-status/a-test-fails-when-the-code-is-wrong.md`](plan-status/a-test-fails-when-the-code-is-wrong.md) |
+| [a-test-fails-when-the-code-is-wrong](https://majordomus.dev/plan/a-test-fails-when-the-code-is-wrong/) | ACTIVE | 1/3 | 2 | 0 | 0 | 0 | 0 | Declared critical predicates carry a scheduled mutation run with published survivors, and the compatibility analyzer's algebraic invariants are property tests. | [`plan-status/a-test-fails-when-the-code-is-wrong.md`](plan-status/a-test-fails-when-the-code-is-wrong.md) |
 | [a-version-follows-the-work](https://majordomus.dev/plan/a-version-follows-the-work/) | ACTIVE | 1/12 | 6 | 5 | 0 | 0 | 0 | One capability, release.currency, answers how much landed work the trunk holds past the last release, since when, and which version the contract requires for it. The brief, doctor and /ui/delivery read it. A task holding the release seat cannot finish completed once that work has waited past its threshold. project.land-and-publish names the capability's case as its proof. | [`plan-status/a-version-follows-the-work.md`](plan-status/a-version-follows-the-work.md) |
 | [a-visitor-understands-and-checks-majordomus](https://majordomus.dev/plan/a-visitor-understands-and-checks-majordomus/) | ACTIVE | 10/18 | 8 | 0 | 0 | 0 | 0 | The hero links every recorded refusal and the challenge, every problem and step leads to its derived features and evidence, and the published page is probed after deploy. | [`plan-status/a-visitor-understands-and-checks-majordomus.md`](plan-status/a-visitor-understands-and-checks-majordomus.md) |
 | [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. | [`plan-status/a-workspace-reaches-the-repository.md`](plan-status/a-workspace-reaches-the-repository.md) |
@@ -263,7 +263,6 @@ Generated from canonical inputs `5004c386796b`.
 - `I3118` (a-claim-stands-only-on-its-evidence, wave 0) — The edit guard's contract names every case it lets through, and each row has a test
 - `I3119` (a-claim-stands-only-on-its-evidence, wave 1) — The delivery report computes required_tests_current, test_evidence_published and ui_linked instead of citing a merged pull request
 - `I3120` (a-test-fails-when-the-code-is-wrong, wave 0) — A scheduled mutation run over the declared critical predicates records its survivors as evidence
-- `I3121` (a-test-fails-when-the-code-is-wrong, wave 0) — The release compatibility analyzer's invariants hold under property tests
 - `I3122` (a-claim-stands-only-on-its-evidence, wave 1) — A coverage figure on every surface names its dimension, its commit and what it does not measure
 - `I3123` (a-claim-stands-only-on-its-evidence, wave 0) — finish refuses a verify command the profile does not admit for the change, and keeps its output
 - `I3124` (a-claim-stands-only-on-its-evidence, wave 1) — A JUnit XML report a repository already produces is imported into the evidence ledger, and nothing in that repository changes
@@ -608,7 +607,7 @@ Generated from canonical inputs `5004c386796b`.
 
 ## Findings
 
-13291 finding(s), each on the page of the milestone its subject is or belongs to:
+13267 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -632,10 +631,10 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 548 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 93 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 231 |
-| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
+| [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 60 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
 | [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
-| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 841 |
+| [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 840 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
 | [`an-unmet-criterion-is-drafted-into-work`](plan-status/an-unmet-criterion-is-drafted-into-work.md) | 210 |
@@ -656,7 +655,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`external-workspaces`](plan-status/external-workspaces.md) | 42 |
 | [`failure-is-visible`](plan-status/failure-is-visible.md) | 78 |
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
-| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4664 |
+| [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4648 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
@@ -678,7 +677,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
 | [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 57 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 73 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 290 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 289 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 520 |
 | [`test-evidence`](plan-status/test-evidence.md) | 31 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 4 |

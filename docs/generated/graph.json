@@ -52677,6 +52677,8 @@
           "acceptance_criteria": [
             "Each of the five properties runs at the default case count and passes"
           ],
+          "completed_at": "2026-12-13T00:50:46Z",
+          "completed_event": "sha256:42f228532da76bb382416fac007e9e04fb861b63f6f58cc6ac237505ccc17875",
           "created_at": "2026-10-18",
           "desired_state": "Five named properties in the lib suite.",
           "evidence_required": [
@@ -52697,7 +52699,9 @@
             "a-claim-stands-only-on-its-evidence#critical-predicates-mutated"
           ],
           "slug": "compat-invariants-are-properties",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-12-13T00:42:26Z",
+          "started_event": "sha256:e1f43ba5a83cd3dcba16744d44b70d04041a682f0ef54b67048423d545d21b03",
+          "updated_at": "2026-12-13T00:50:46Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib release::compat"
           ]
