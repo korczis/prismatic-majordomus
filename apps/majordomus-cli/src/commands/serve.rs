@@ -87,10 +87,13 @@ pub fn run(args: ServeArgs) -> Result<u8> {
         }) => {
             // the declared server timings, the idle life among them, read before the lease
             // is judged; `--idle` given here overrides the declaration (I2701)
-            let _ = crate::policy::LoadedPolicy::load(&repo);
+            let declared = crate::policy::LoadedPolicy::load(&repo)
+                .map(|p| p.policy.checkout)
+                .unwrap_or_default();
             // the trunk is measured, and a clean checkout strictly behind it fast-forwarded
-            // when asked or declared, before the server converges on the tree (I4418)
-            let mode = crate::worktree::trunk::fast_forward_declared_at(repo.root());
+            // when asked or declared, before the server converges on the tree (I4418); the
+            // mode is read from the policy just loaded, not from a second discovery
+            let mode = declared.fast_forward_mode();
             let trunk =
                 crate::worktree::trunk::EnsureTrunk::ensure(repo.root(), mode, *fast_forward);
             ensure(

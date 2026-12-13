@@ -92,16 +92,24 @@ impl TrunkThresholds {
     /// std::fs::remove_dir_all(&away).unwrap();
     /// ```
     pub fn declared_at(root: &Path) -> Self {
-        crate::repository::Repository::discover(root)
-            .ok()
-            .and_then(|r| crate::policy::LoadedPolicy::load(&r).ok())
-            .and_then(|p| p.policy.checkout.trunk_distance)
+        checkout_policy_at(root)
+            .and_then(|c| c.trunk_distance)
             .unwrap_or_default()
     }
 
     fn is_declared(&self) -> bool {
         self.warn_behind.is_some() || self.fail_behind.is_some()
     }
+}
+
+/// The `checkout:` section the policy of the repository holding `root` declares, or `None`
+/// when no repository holds it or its policy cannot be read. The one discovery of this
+/// module: every declaration a checkout given by its path makes is read through it.
+fn checkout_policy_at(root: &Path) -> Option<crate::policy::CheckoutPolicy> {
+    crate::repository::Repository::discover(root)
+        .ok()
+        .and_then(|r| crate::policy::LoadedPolicy::load(&r).ok())
+        .map(|p| p.policy.checkout)
 }
 
 /// Where a checkout stands against the remote trunk.
@@ -705,10 +713,8 @@ pub(crate) fn fast_forward(
 /// What the checkout's policy declares for `checkout.fast_forward`: the declared mode, and
 /// `offer` when nothing is declared or the policy cannot be read.
 pub(crate) fn fast_forward_declared_at(root: &Path) -> crate::policy::FastForward {
-    crate::repository::Repository::discover(root)
-        .ok()
-        .and_then(|r| crate::policy::LoadedPolicy::load(&r).ok())
-        .map(|p| p.policy.checkout.fast_forward_mode())
+    checkout_policy_at(root)
+        .map(|c| c.fast_forward_mode())
         .unwrap_or(crate::policy::FastForward::Offer)
 }
 
