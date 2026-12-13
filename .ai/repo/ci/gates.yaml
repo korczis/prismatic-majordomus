@@ -313,6 +313,17 @@ gates:
     runs: python3 handbook/build.py --check
     summary: every edition of the handbook builds from this tree; a chapter whose declared anchor left the repository's graph, a chapter that cites nothing, a caption with no figure behind it and derived data that changed shape each fail
 
+  # One highlighter (I2747, ADR 0166 decision 7). Seconds, one grep over git's listing.
+  # Unconditional for the reason handbook-check is: a highlighter can arrive through any
+  # surface — a /ui script, a site template, a handbook widget, a Rust renderer — and a class
+  # list that forgot one would be the gap.
+  - id: highlighter-check
+    job: structure
+    lane: feedback
+    always: true
+    runs: scripts/ci/highlighter-check
+    summary: no surface that renders code for a reader (the /ui and Cockpit shells and their renderers, the design system, the site's templates and static files, the handbook) loads or names highlight.js, Prism or Shiki; code is highlighted by syntect, the engine the site already runs
+
   - id: english-only
     job: structure
     lane: feedback

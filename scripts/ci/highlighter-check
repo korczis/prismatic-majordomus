@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# highlighter-check — no surface loads a second code highlighter (I2747, ADR 0166 decision 7).
+#
+# Code on this repository's surfaces is highlighted by one engine: syntect, the engine Zola
+# runs over the site's Markdown, with the class vocabulary and the palette the site's build
+# writes. A client-side highlighter beside it — highlight.js, Prism, Shiki, fetched from a CDN
+# or vendored — is a second engine with a second palette, and a CDN copy is also a request to
+# a third party on every page that shows code. The handbook's reading room fetched
+# highlight.js 11.9 from cdnjs until I2747; it renders code plain now, and this gate keeps a
+# second engine from arriving on any surface unnoticed.
+#
+# It reads every tracked file of the surfaces that render code for a reader — the /ui and
+# Cockpit shells and their Rust renderers, the design system, the site's templates, scripts
+# and static files, and the handbook — in the languages a highlighter is loaded from (script,
+# markup, stylesheet, template, Rust, Python, TOML), and refuses each line that names one:
+#
+#   highlight.js, highlight.min.js, highlightjs, hljs (as a word), prism.js, prism.min.js,
+#   prismjs, Prism.highlight, shiki (as a word)
+#
+# Prose is not a surface: docs/, the decisions and the issue records may name the engines
+# they retired, and are not read.
+#
+#   scripts/ci/highlighter-check [root]     check the repository at root (default: this one)
+#
+# Exit 0 when no surface names a second highlighter; 10 with one finding per line on stderr
+# (file:line: the line) otherwise; 12 when root is not a git work tree.
+set -euo pipefail
+ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
+
+git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+  || { echo "highlighter-check: $ROOT is not a git work tree" >&2; exit 12; }
+
+# the surfaces that render code for a reader; a directory a repository does not have is
+# simply empty in the listing
+SURFACES=(
+  share/ui share/design
+  apps/majordomus-cli/src/ui apps/majordomus-cli/src/web apps/majordomus-cli/src/cockpit
+  site/templates site/static site/js site/graph.js site/config.toml
+  handbook
+)
+
+LIST="$(mktemp)"; HITS="$(mktemp)"
+trap 'rm -f "$LIST" "$HITS"' EXIT
+git -C "$ROOT" ls-files -z -- "${SURFACES[@]}" \
+  | tr '\0' '\n' \
+  | grep -E '\.(js|mjs|cjs|html|htm|tmpl|css|rs|py|toml)$' > "$LIST" || true
+
+n="$(wc -l < "$LIST" | tr -d ' ')"
+# one grep over every file, run from the root so that each finding names the tracked path
+if [ "$n" -gt 0 ]; then
+  (cd "$ROOT" && tr '\n' '\0' < "$LIST" | xargs -0 grep -n -H -i -E \
+    -e 'highlight(\.min)?\.js' -e 'highlightjs' -e '(^|[^a-z0-9_-])hljs([^a-z0-9_]|$)' \
+    -e 'prism(\.min)?\.js' -e 'prismjs' -e 'Prism\.highlight' \
+    -e '(^|[^a-z0-9_-])shiki([^a-z0-9_]|$)' 2>/dev/null) | cut -c1-200 > "$HITS" || true
+fi
+
+if [ -s "$HITS" ]; then
+  while IFS= read -r line; do
+    printf 'highlighter-check: %s\n' "$line" >&2
+  done < "$HITS"
+  printf 'highlighter-check: %s line(s) load or name a second code highlighter; code is highlighted by syntect, the engine the site already runs (I2747, ADR 0166)\n' \
+    "$(wc -l < "$HITS" | tr -d ' ')" >&2
+  exit 10
+fi
+echo "highlighter-check: OK   $n surface file(s) read, none loads a second code highlighter"
