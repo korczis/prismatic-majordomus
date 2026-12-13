@@ -127,9 +127,9 @@ d
 printf '{"schema":"release/v1","version":"0.2.0","tag":"v0.2.0"}\n' > site/static/releases/latest.json
 git add -A >/dev/null; git commit -qm "release: publish the pointer"
 DEPLOYED="$(git rev-parse HEAD)"
-observe_deployment() { # sha state
-  printf '{"schema":1,"repository":"someone/fixture","repository_url":"https://example.invalid/f","observed_at":"2026-10-16T09:00:00Z","deployments":[{"id":"1","environment":"github-pages","sha":"%s","created_at":"2026-10-16T08:30:00Z","state":"%s"}],"releases":[]}\n' \
-    "$1" "$2" > .ai/local/state/integration/deployments.json
+observe_deployment() { # sha state; observed now, since an observation past 24 h is stale (I4894)
+  printf '{"schema":1,"repository":"someone/fixture","repository_url":"https://example.invalid/f","observed_at":"%s","deployments":[{"id":"1","environment":"github-pages","sha":"%s","created_at":"2026-10-16T08:30:00Z","state":"%s"}],"releases":[]}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" > .ai/local/state/integration/deployments.json
 }
 observe_deployment "$DEPLOYED" success
 d

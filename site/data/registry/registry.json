@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "c9660d2cb0cf0a9cf2da00a9a2d619d807f643be6867d4af2b03762cecaa85b8",
     "summary": {
       "total": 4387,
       "builtin": 241,
@@ -70783,7 +70783,7 @@
         "module": "plan",
         "kind": "query",
         "title": "How far each issue's work has travelled",
-        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
+        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. The deployment observation (`majordomus served forge`) is read only within a day of the answer: an older one leaves `publication` and `merged_titles` `stale`, with when it was observed, its age and the command that records a current one, and nothing is read from it (I4894). Inferred on every call and stored nowhere; it never writes a stamp.",
         "input": {
           "name": "PlanDeliveryInput",
           "schema": {
@@ -70979,7 +70979,16 @@
                       "string",
                       "null"
                     ],
-                    "description": "When what was read was observed, RFC 3339, when it was read."
+                    "description": "When what was read was observed, RFC 3339, when it was read — or, for a stale source,\nwhen the reading that was refused was made."
+                  },
+                  "age_seconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How old a stale source is, in seconds, at the moment of the answer; absent otherwise."
                   }
                 },
                 "required": [
@@ -71000,6 +71009,11 @@
                     "type": "string",
                     "const": "unread",
                     "description": "It was not read, and `reason` says why. Nothing it could have proved is claimed or\ndenied."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stale",
+                    "description": "It exists, and it is older than the bound it may be read within\n(`OBSERVATION_BOUND_SECONDS`), so it was not read: an answer from it would present a\npast state as the present one. `observed_at` and `age_seconds` say how old it is and\n`detail` the command that records a current one. Not read, like `Self::Unread`."
                   }
                 ],
                 "description": "Whether one source of the answer was read."
@@ -71343,7 +71357,7 @@
         "module": "plan",
         "kind": "query",
         "title": "Where the plan's stamps contradict the delivered work",
-        "description": "Every contradiction between an issue's declared status and its delivery (plan.delivery), each with the objects that prove it: `merged_not_recorded` — READY, BLOCKED or ACTIVE, with a merge on the trunk naming it (pull request, merge commit, release) and no open pull request naming it; `active_without_work` — ACTIVE since before the window, with no branch, pull request, merge or live mesh claim naming it; `done_without_trace` — DONE with no merge naming it, advisory because record-only issues exist. Each finding carries its age, whether it is past the window `.ai/repo/ci/plan.yaml` declares (`drift.window`, seconds), the sources that were not read and could have dissolved it, and the command that settles it (`majordomus plan verify|done <id>`). With `gate`, judged as a gate: on a `head` every merged_not_recorded is pending; on the `trunk` one merged longer than the window ago is refused and a younger one pending; the other classes never refuse; a missing or unreadable window refuses (exit 12); refusals fail the gate (exit 10) only under `drift.enforcement: blocking`, and are reported with exit 0 under `advisory`. Observed live, or `at` a commit as plan.delivery is. Inferred on every call; it never writes a stamp.",
+        "description": "Every contradiction between an issue's declared status and its delivery (plan.delivery), each with the objects that prove it: `merged_not_recorded` — READY, BLOCKED or ACTIVE, with a merge on the trunk naming it (pull request, merge commit, release) and no open pull request naming it; `active_without_work` — ACTIVE since before the window, with no branch, pull request, merge or live mesh claim naming it; `done_without_trace` — DONE with no merge naming it, advisory because record-only issues exist. Each finding carries its age, whether it is past the window `.ai/repo/ci/plan.yaml` declares (`drift.window`, seconds), the sources that were not read and could have dissolved it (a `stale` deployment observation, older than a day, among them: its `merged_titles` are not read, and the source names its age and `majordomus served forge`), and the command that settles it (`majordomus plan verify|done <id>`). With `gate`, judged as a gate: on a `head` every merged_not_recorded is pending; on the `trunk` one merged longer than the window ago is refused and a younger one pending; the other classes never refuse; a missing or unreadable window refuses (exit 12); refusals fail the gate (exit 10) only under `drift.enforcement: blocking`, and are reported with exit 0 under `advisory`. Observed live, or `at` a commit as plan.delivery is. Inferred on every call; it never writes a stamp.",
         "input": {
           "name": "PlanDriftInput",
           "schema": {
@@ -71580,6 +71594,11 @@
                     "type": "string",
                     "const": "unread",
                     "description": "It was not read, and `reason` says why. Nothing it could have proved is claimed or\ndenied."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stale",
+                    "description": "It exists, and it is older than the bound it may be read within\n(`OBSERVATION_BOUND_SECONDS`), so it was not read: an answer from it would present a\npast state as the present one. `observed_at` and `age_seconds` say how old it is and\n`detail` the command that records a current one. Not read, like `Self::Unread`."
                   }
                 ],
                 "description": "Whether one source of the answer was read."
@@ -71619,7 +71638,16 @@
                       "string",
                       "null"
                     ],
-                    "description": "When what was read was observed, RFC 3339, when it was read."
+                    "description": "When what was read was observed, RFC 3339, when it was read — or, for a stale source,\nwhen the reading that was refused was made."
+                  },
+                  "age_seconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How old a stale source is, in seconds, at the moment of the answer; absent otherwise."
                   }
                 },
                 "required": [
@@ -72289,6 +72317,11 @@
                     "type": "string",
                     "const": "unread",
                     "description": "It was not read, and `reason` says why. Nothing it could have proved is claimed or\ndenied."
+                  },
+                  {
+                    "type": "string",
+                    "const": "stale",
+                    "description": "It exists, and it is older than the bound it may be read within\n(`OBSERVATION_BOUND_SECONDS`), so it was not read: an answer from it would present a\npast state as the present one. `observed_at` and `age_seconds` say how old it is and\n`detail` the command that records a current one. Not read, like `Self::Unread`."
                   }
                 ],
                 "description": "Whether one source of the answer was read."
@@ -72313,7 +72346,16 @@
                       "string",
                       "null"
                     ],
-                    "description": "When what was read was observed, RFC 3339, when it was read."
+                    "description": "When what was read was observed, RFC 3339, when it was read — or, for a stale source,\nwhen the reading that was refused was made."
+                  },
+                  "age_seconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How old a stale source is, in seconds, at the moment of the answer; absent otherwise."
                   }
                 },
                 "required": [
@@ -102991,7 +103033,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "1201ec18fda4de61620ac0da6690481bd995bebd16edbbf6937fcd986e632de2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110891,7 +110933,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 51907
+        "bytes": 53069
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -130472,7 +130514,7 @@
         "path": ".ai/repo/project/issues/I4894.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3761
+        "bytes": 3892
       },
       {
         "uri": "majordomus://issue/I4895",
@@ -144197,7 +144239,7 @@
         "identity": "test/cases/3100_an_issue_delivery_is_inferred.sh",
         "path": "test/cases/3100_an_issue_delivery_is_inferred.sh",
         "source_class": "case",
-        "bytes": 11166
+        "bytes": 11244
       },
       {
         "uri": "majordomus://test/test/cases/3101_merged_work_unrecorded_is_drift.sh",
@@ -144205,7 +144247,7 @@
         "identity": "test/cases/3101_merged_work_unrecorded_is_drift.sh",
         "path": "test/cases/3101_merged_work_unrecorded_is_drift.sh",
         "source_class": "case",
-        "bytes": 11175
+        "bytes": 11257
       },
       {
         "uri": "majordomus://test/test/cases/3102_a_milestone_version_is_inferred.sh",
@@ -189147,7 +189189,7 @@
         "name": "majordomus_plan_delivery",
         "id": "plan.delivery",
         "title": "How far each issue's work has travelled",
-        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. Inferred on every call and stored nowhere; it never writes a stamp.",
+        "description": "For every issue (or one), the furthest delivery stage proved — none, branch, pr_open, merged, released, deployed — each with the object that proved it and when it was observed: the branch that names the issue (by id, the I1405 rule, or by its slug), the open pull request in the recorded forge observation, the newest commit in the trunk's history that names it (a merge by its pull-request title or branch, any other commit by its subject, never by its body), the first release record (`.ai/repo/releases/v*.yaml`) whose commit contains that merge, and the published `latest.json` that names that release or a later one. Beside it, the issue's declared status, so a contradiction between the stamps and the work is one comparison away. Live by default: the trunk this clone knows, every branch, the forge observation `majordomus prs refresh` recorded, the release records, and the `latest.json` of the commit the last Pages deployment published. With `at`, the merges of that commit's history and the tree's release records and nothing live — every branch, forge and deployment source is reported unread — so only merged and released can be proved and the answer is a function of the commit alone. With `at` and `merge_title`, `merge_branch` or `merge_number`, that commit is read as the merge into the trunk of that pull request, as the forge's merge commit will name it, judged against its first parent when it is a merge (a test merge) and against where it leaves the trunk otherwise (a head), and the source `anticipated_merge` says so: a pull request is judged by what its merge will prove before it lands (I4634). A merge subject of the landing seat's combined top, `Merge #<n> (<branch>) into the combined top on <sha>`, names its member's pull request and branch. A source that was not read is reported unread with its reason, never as none: an issue it could have moved further is not settled and names it. The deployment observation (`majordomus served forge`) is read only within a day of the answer: an older one leaves `publication` and `merged_titles` `stale`, with when it was observed, its age and the command that records a current one, and nothing is read from it (I4894). Inferred on every call and stored nowhere; it never writes a stamp.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -189164,7 +189206,7 @@
         "name": "majordomus_plan_drift",
         "id": "plan.drift",
         "title": "Where the plan's stamps contradict the delivered work",
-        "description": "Every contradiction between an issue's declared status and its delivery (plan.delivery), each with the objects that prove it: `merged_not_recorded` — READY, BLOCKED or ACTIVE, with a merge on the trunk naming it (pull request, merge commit, release) and no open pull request naming it; `active_without_work` — ACTIVE since before the window, with no branch, pull request, merge or live mesh claim naming it; `done_without_trace` — DONE with no merge naming it, advisory because record-only issues exist. Each finding carries its age, whether it is past the window `.ai/repo/ci/plan.yaml` declares (`drift.window`, seconds), the sources that were not read and could have dissolved it, and the command that settles it (`majordomus plan verify|done <id>`). With `gate`, judged as a gate: on a `head` every merged_not_recorded is pending; on the `trunk` one merged longer than the window ago is refused and a younger one pending; the other classes never refuse; a missing or unreadable window refuses (exit 12); refusals fail the gate (exit 10) only under `drift.enforcement: blocking`, and are reported with exit 0 under `advisory`. Observed live, or `at` a commit as plan.delivery is. Inferred on every call; it never writes a stamp.",
+        "description": "Every contradiction between an issue's declared status and its delivery (plan.delivery), each with the objects that prove it: `merged_not_recorded` — READY, BLOCKED or ACTIVE, with a merge on the trunk naming it (pull request, merge commit, release) and no open pull request naming it; `active_without_work` — ACTIVE since before the window, with no branch, pull request, merge or live mesh claim naming it; `done_without_trace` — DONE with no merge naming it, advisory because record-only issues exist. Each finding carries its age, whether it is past the window `.ai/repo/ci/plan.yaml` declares (`drift.window`, seconds), the sources that were not read and could have dissolved it (a `stale` deployment observation, older than a day, among them: its `merged_titles` are not read, and the source names its age and `majordomus served forge`), and the command that settles it (`majordomus plan verify|done <id>`). With `gate`, judged as a gate: on a `head` every merged_not_recorded is pending; on the `trunk` one merged longer than the window ago is refused and a younger one pending; the other classes never refuse; a missing or unreadable window refuses (exit 12); refusals fail the gate (exit 10) only under `drift.enforcement: blocking`, and are reported with exit 0 under `advisory`. Observed live, or `at` a commit as plan.delivery is. Inferred on every call; it never writes a stamp.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

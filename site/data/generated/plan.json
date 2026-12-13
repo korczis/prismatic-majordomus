@@ -90827,6 +90827,9 @@
         "apps/majordomus-cli/src/plan/drift.rs",
         "apps/majordomus-cli/src/deploy",
         "apps/majordomus-cli/src/capability/builtin/plan.rs",
+        "apps/majordomus-cli/src/plan/flight.rs",
+        "apps/majordomus-cli/src/commands/plan.rs",
+        "site/data",
         "docs/PLANNING.md",
         "docs/generated",
         "test/cases/4894_plan_drift_reads_what_is_published.sh"
@@ -156787,6 +156790,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3280",
+      "message": "shares apps/majordomus-cli/src/commands/plan.rs with I4894; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3288",
       "message": "shares apps/majordomus-cli/src/economics/usage.rs with I3292; they may not run concurrently"
     },
@@ -159662,6 +159671,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3350",
+      "message": "shares site/data/homepage.toml with I4894; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3350",
       "message": "shares site/data/homepage.toml with I4895; they may not run concurrently"
     },
     {
@@ -161144,7 +161159,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3400",
-      "message": "shares docs/generated/artifacts.json with I4894; they may not run concurrently"
+      "message": "shares site/data/generated/skills.json with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164636,7 +164651,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3752",
-      "message": "shares docs/generated/graph.json with I4894; they may not run concurrently"
+      "message": "shares site/data/registry/product.json with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165093,6 +165108,12 @@
       "code": "scope_conflict",
       "subject": "I3760",
       "message": "shares site/templates/index.html with I4873; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3760",
+      "message": "shares site/data/marketing.toml with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165602,6 +165623,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3764",
+      "message": "shares site/data/marketing.toml with I4894; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3764",
       "message": "shares site/data/marketing.toml with I4895; they may not run concurrently"
     },
     {
@@ -165650,6 +165677,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3765",
+      "message": "shares site/data/marketing.toml with I4894; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3765",
       "message": "shares site/data/marketing.toml with I4895; they may not run concurrently"
     },
     {
@@ -165693,6 +165726,12 @@
       "code": "scope_conflict",
       "subject": "I3766",
       "message": "shares site/templates/index.html with I4873; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3766",
+      "message": "shares site/data/marketing.toml with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -167456,7 +167495,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3841",
-      "message": "shares docs/generated with I4894; they may not run concurrently"
+      "message": "shares site/data/generated with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -177686,7 +177725,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4622",
-      "message": "shares apps/majordomus-cli/src/capability/builtin with I4894; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/commands with I4894; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -180368,6 +180407,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4873",
+      "message": "shares site/data/marketing.toml with I4894; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4873",
       "message": "shares site/data/marketing.toml with I4895; they may not run concurrently"
     },
     {
@@ -180464,7 +180509,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4894",
-      "message": "shares docs/generated with I4895; they may not run concurrently"
+      "message": "shares site/data with I4895; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -180488,13 +180533,19 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4894",
+      "message": "shares site/data with I5053; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4894",
       "message": "shares docs/generated with I5059; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4894",
-      "message": "shares docs/generated with I5079; they may not run concurrently"
+      "message": "shares site/data with I5079; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -180687,7 +180738,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13253,
+      "count": 13261,
       "examples": [
         {
           "level": "WARN",

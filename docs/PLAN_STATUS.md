@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `5004c386796b`.
+Generated from canonical inputs `92b403fedb62`.
 
 ## Milestones
 
@@ -608,7 +608,7 @@ Generated from canonical inputs `5004c386796b`.
 
 ## Findings
 
-13291 finding(s), each on the page of the milestone its subject is or belongs to:
+13299 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -624,7 +624,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
 | [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 20 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
-| [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
+| [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 24 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 94 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 200 |
 | [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 85 |
@@ -634,7 +634,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 231 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
-| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 12 |
+| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 13 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 841 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
@@ -672,7 +672,7 @@ Generated from canonical inputs `5004c386796b`.
 | [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 2 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
-| [`public-proof`](plan-status/public-proof.md) | 141 |
+| [`public-proof`](plan-status/public-proof.md) | 144 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 2 |
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 37 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
@@ -686,13 +686,13 @@ Generated from canonical inputs `5004c386796b`.
 | [`the-mesh-is-operated-from-any-device`](plan-status/the-mesh-is-operated-from-any-device.md) | 6 |
 | [`the-mesh-works-out-of-the-box`](plan-status/the-mesh-works-out-of-the-box.md) | 194 |
 | [`the-plan-says-what-a-fix-unblocks`](plan-status/the-plan-says-what-a-fix-unblocks.md) | 43 |
-| [`the-proof-scorecard-is-published`](plan-status/the-proof-scorecard-is-published.md) | 3 |
+| [`the-proof-scorecard-is-published`](plan-status/the-proof-scorecard-is-published.md) | 4 |
 | [`the-proof-tests-are-registered-before-they-run`](plan-status/the-proof-tests-are-registered-before-they-run.md) | 11 |
 | [`the-server-runs-on-an-async-stack`](plan-status/the-server-runs-on-an-async-stack.md) | 2 |
 | [`the-session-domain-is-written-once`](plan-status/the-session-domain-is-written-once.md) | 10 |
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 25 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 20 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 364 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 366 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 57 |

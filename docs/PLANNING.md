@@ -546,6 +546,20 @@ published site at Pages build time, as the UI snapshot is, is left to the plan s
 
 A source that was not read is reported unread with its reason, never as none. An issue an
 unread source could have moved further is not `settled` and names that source in `unread`.
+
+The deployment observation is read only while it is current (I4894). Its `observed_at` must be
+within one day of the answer, the bound `OBSERVATION_BOUND_SECONDS` declared once in
+`apps/majordomus-cli/src/plan/delivery.rs`. An older observation is not read: `publication`
+and `merged_titles` are reported with the state `stale`, the time the observation was made
+(`observed_at`), its age (`age_seconds`) and the remedy, `majordomus served forge`. No version
+is published and no merged pull request is matched from it, so no issue reaches `deployed`
+or `merged` by it, and `plan drift` lists `merged_titles` as unread in the findings it could
+have dissolved. A stale source is not read, as an unread one is not. The bound exists because
+of what happened on 2026-11-30, when a 33-day-old observation reported 0.30.2 as published
+while 1.4.0 was, and every merge in November was matched only by subject and branch. Drift does
+not fetch the forge itself; refreshing stays `majordomus served forge`, and a stale source says
+when it is due. `plan flight` reads the published version through the same reader, so its
+latest release also leaves out a stale publication.
 The same answer is `GET /api/v1/plan/delivery` and the MCP tool `majordomus_plan_delivery`.
 
 A pull request merged inside a combined top reaches the trunk through an octopus merge that

@@ -381,6 +381,28 @@ mod tests {
     }
 
     #[test]
+    fn a_stale_source_is_said_with_its_remedy() {
+        let v = json!({
+            "observed": {"mode": "live", "trunk": "origin/master", "commit": "0123456789abcdef", "observed_at": "t"},
+            "window": {"model": "m", "state": "read", "detail": "d"},
+            "sources": [{"name": "publication", "state": "stale", "observed_at": "2026-10-28T00:00:00Z",
+                         "age_seconds": 2851200,
+                         "detail": "the deployment observation of 2026-10-28T00:00:00Z is 33d old, past the 24h bound, so the published version is not read from it; `majordomus served forge` records a current one"}],
+            "classes": [], "tallies": {}, "findings": [],
+            "refused": 0, "pending": 0, "verdict": "report", "exit_code": 0
+        });
+        let t = drift_text(&v);
+        assert!(
+            t.contains("  publication  stale   the deployment observation of 2026-10-28T00:00:00Z is 33d old"),
+            "{t}"
+        );
+        assert!(
+            t.contains("`majordomus served forge` records a current one"),
+            "{t}"
+        );
+    }
+
+    #[test]
     fn every_verdict_has_its_tag_and_a_report_names_no_gate() {
         let v = json!({
             "observed": {"mode": "at", "trunk": "abc", "commit": "abc", "observed_at": "t"},

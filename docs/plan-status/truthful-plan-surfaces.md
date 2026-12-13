@@ -385,6 +385,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3764` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I4873; they may not run concurrently |
+| WARN | `scope_conflict` | `I3764` | shares site/data/marketing.toml with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I3764` | shares site/templates/index.html with I5053; they may not run concurrently |
@@ -434,10 +435,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4862` | shares docs/UI.md with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5010; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5011; they may not run concurrently |
-| WARN | `scope_conflict` | `I4894` | shares docs/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4894` | shares site/data with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/PLANNING.md with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares apps/majordomus-cli/src/plan/delivery.rs with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
+| WARN | `scope_conflict` | `I4894` | shares site/data with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I4894` | shares docs/generated with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4894` | shares site/data with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I5048` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |

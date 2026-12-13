@@ -94,6 +94,14 @@ pub(crate) const DELIVERY_SCHEMA: u32 = 1;
 /// The environment the published site is deployed to, in the forge's words.
 pub(crate) const PAGES_ENVIRONMENT: &str = "github-pages";
 
+/// How old the deployment observation (`majordomus served forge`) may be, in seconds, for the
+/// live answer to read the published version and the forge's merged pull requests from it:
+/// one day (I4894). An older one is reported `stale` with when it was observed and its age,
+/// and nothing is read from it: a release that has been published since, and every pull
+/// request merged since, would otherwise be answered from a reading that cannot know them.
+/// Declared once here; docs/PLANNING.md names it.
+pub(crate) const OBSERVATION_BOUND_SECONDS: u64 = 24 * 60 * 60;
+
 /// The separator between the fields of one commit in a `git log` this module reads.
 const FIELD: char = '\u{0}';
 /// The separator between commits: a commit body may hold any line, never this byte.
@@ -155,6 +163,11 @@ pub(crate) enum DeliveryReading {
     /// It was not read, and `reason` says why. Nothing it could have proved is claimed or
     /// denied.
     Unread,
+    /// It exists, and it is older than the bound it may be read within
+    /// ([`OBSERVATION_BOUND_SECONDS`]), so it was not read: an answer from it would present a
+    /// past state as the present one. `observed_at` and `age_seconds` say how old it is and
+    /// `detail` the command that records a current one. Not read, like [`Self::Unread`].
+    Stale,
 }
 
 /// One source the answer is built from, and whether it was read.
@@ -167,9 +180,13 @@ pub(crate) struct DeliverySource {
     /// What was read, or why nothing was: the ref, the file, the command that would record
     /// it.
     pub detail: String,
-    /// When what was read was observed, RFC 3339, when it was read.
+    /// When what was read was observed, RFC 3339, when it was read — or, for a stale source,
+    /// when the reading that was refused was made.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observed_at: Option<String>,
+    /// How old a stale source is, in seconds, at the moment of the answer; absent otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub age_seconds: Option<u64>,
 }
 
 /// A branch that names the issue.
@@ -809,14 +826,101 @@ fn latest_paths() -> [String; 2] {
     [served, source]
 }
 
-/// The published version in live mode: the `latest.json` of the commit the newest
-/// successful Pages deployment published, at the path that commit carries it.
-pub(crate) fn published_live(root: &Path) -> Result<(String, String, String), String> {
+/// Why a source of the deployment observation was not read: a reason, and, when it was
+/// refused for its age rather than for being absent, when it was observed and how old it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct NotRead {
+    /// Why, with the command that would record a current reading.
+    pub detail: String,
+    /// When the refused observation was made, and its age in seconds; `None` when nothing
+    /// was there to refuse.
+    pub stale: Option<(String, u64)>,
+}
+
+impl From<String> for NotRead {
+    fn from(detail: String) -> Self {
+        NotRead {
+            detail,
+            stale: None,
+        }
+    }
+}
+
+/// The deployment observation, when it is within [`OBSERVATION_BOUND_SECONDS`] of `now` (unix
+/// seconds). An older one, or one whose time cannot be read, is refused by its age with the
+/// remedy named, never read; an absent one is refused with the command that records it.
+fn current_observation(
+    root: &Path,
+    now: u64,
+    what: &str,
+) -> Result<crate::deploy::observed::DeploymentObservation, NotRead> {
     let observation = crate::deploy::observed::load(root)?.ok_or_else(|| {
-        "no deployment of this repository has been observed from this checkout; \
-         `majordomus served forge` records one"
-            .to_string()
+        format!(
+            "{what} {} not been observed from this checkout; `majordomus served forge` \
+             records {}",
+            if what.ends_with('s') { "have" } else { "has" },
+            if what.ends_with('s') { "them" } else { "it" },
+        )
     })?;
+    within_bound(&observation.observed_at, now, what)?;
+    Ok(observation)
+}
+
+/// Whether an observation made at `observed_at` may be read at `now` (unix seconds): within
+/// [`OBSERVATION_BOUND_SECONDS`], or refused as stale with its time, its age and the remedy.
+/// A time that cannot be read is refused too: its age is not known, so it cannot be called
+/// current. Pure.
+pub(crate) fn within_bound(observed_at: &str, now: u64, what: &str) -> Result<(), NotRead> {
+    let is = if what.ends_with('s') { "are" } else { "is" };
+    let Some(at) = crate::peers::parse_rfc3339(observed_at) else {
+        return Err(format!(
+            "the deployment observation's time `{observed_at}` cannot be read, so whether \
+             {what} {is} current is not known; `majordomus served forge` records a current one"
+        )
+        .into());
+    };
+    let age = now.saturating_sub(at);
+    if age <= OBSERVATION_BOUND_SECONDS {
+        return Ok(());
+    }
+    Err(NotRead {
+        detail: format!(
+            "the deployment observation of {observed_at} is {} old, past the {}h bound, so \
+             {what} {is} not read from it; `majordomus served forge` records a current one",
+            age_words(age),
+            OBSERVATION_BOUND_SECONDS / 3600
+        ),
+        stale: Some((observed_at.to_string(), age)),
+    })
+}
+
+/// An age in the largest whole unit that reads at a glance: `33d`, `5h`, `12m`, `40s`.
+fn age_words(seconds: u64) -> String {
+    match seconds {
+        s if s >= 86_400 => format!("{}d", s / 86_400),
+        s if s >= 3_600 => format!("{}h", s / 3_600),
+        s if s >= 60 => format!("{}m", s / 60),
+        s => format!("{s}s"),
+    }
+}
+
+/// Unix seconds now.
+fn now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// The published version in live mode: the `latest.json` of the commit the newest
+/// successful Pages deployment published, at the path that commit carries it, read only from
+/// an observation within the bound.
+pub(crate) fn published_live(root: &Path) -> Result<(String, String, String), String> {
+    published_at(root, now_seconds()).map_err(|e| e.detail)
+}
+
+/// [`published_live`] at `now` (unix seconds), with a stale observation told apart.
+fn published_at(root: &Path, now: u64) -> Result<(String, String, String), NotRead> {
+    let observation = current_observation(root, now, "the published version")?;
     let deployed = observation
         .deployments
         .iter()
@@ -847,13 +951,13 @@ pub(crate) fn published_live(root: &Path) -> Result<(String, String, String), St
     Ok((version, at, observation.observed_at))
 }
 
-/// The merged pull requests the deployment observation holds, and when it was made.
-fn merged_titles(root: &Path) -> Result<(Vec<ObservedMergedPullRequest>, String), String> {
-    let observation = crate::deploy::observed::load(root)?.ok_or_else(|| {
-        "the forge's merged pull requests have not been observed from this checkout; \
-         `majordomus served forge` records them"
-            .to_string()
-    })?;
+/// The merged pull requests the deployment observation holds, and when it was made, read
+/// only from an observation within the bound at `now` (unix seconds).
+fn merged_titles(
+    root: &Path,
+    now: u64,
+) -> Result<(Vec<ObservedMergedPullRequest>, String), NotRead> {
+    let observation = current_observation(root, now, "the forge's merged pull requests")?;
     let merged = observation.merged_pull_requests.ok_or_else(|| {
         format!(
             "the deployment observation of {} holds no merged pull requests; \
@@ -987,18 +1091,39 @@ impl Ordered for (MergeCommit, &'static str) {
 }
 
 fn source(name: &str, read: Result<String, String>, observed_at: Option<&str>) -> DeliverySource {
+    source_of(name, read.map_err(NotRead::from), observed_at)
+}
+
+/// One source, read, unread, or refused as stale with when it was observed and its age.
+fn source_of(
+    name: &str,
+    read: Result<String, NotRead>,
+    observed_at: Option<&str>,
+) -> DeliverySource {
     match read {
         Ok(detail) => DeliverySource {
             name: name.into(),
             state: DeliveryReading::Read,
             detail,
             observed_at: observed_at.map(str::to_string),
+            age_seconds: None,
         },
-        Err(detail) => DeliverySource {
+        Err(NotRead {
+            detail,
+            stale: Some((at, age)),
+        }) => DeliverySource {
+            name: name.into(),
+            state: DeliveryReading::Stale,
+            detail,
+            observed_at: Some(at),
+            age_seconds: Some(age),
+        },
+        Err(NotRead { detail, .. }) => DeliverySource {
             name: name.into(),
             state: DeliveryReading::Unread,
             detail,
             observed_at: None,
+            age_seconds: None,
         },
     }
 }
@@ -1136,14 +1261,15 @@ pub(crate) fn infer(
     // pull request's merge commit or head is in the history read, at that commit's time.
     // They only add to what the history proves, so an unread list leaves the history's own
     // edges deciding, and the source says it was not read.
+    let now = now_seconds();
     let titles = if mode == "live" {
-        merged_titles(root)
+        merged_titles(root, now)
     } else {
-        Err(
+        Err(NotRead::from(
             "the titles of merged pull requests are the forge's, and an answer at a commit \
              reads that commit's history only; the live answer (no `at`) reads them"
                 .to_string(),
-        )
+        ))
     };
     if let Ok((list, _)) = &titles {
         let times: BTreeMap<&str, (u64, Option<&String>)> = all_merges
@@ -1203,7 +1329,7 @@ pub(crate) fn infer(
             )),
             Some(&observed_at),
         ),
-        source(
+        source_of(
             "merged_titles",
             titles
                 .as_ref()
@@ -1259,16 +1385,16 @@ pub(crate) fn infer(
 
     // the publication: what the site serves is live state, read only by the live answer
     let published = if mode == "live" {
-        published_live(root)
+        published_at(root, now)
     } else {
-        Err(
+        Err(NotRead::from(
             "what the site publishes is live state, and an answer at a commit reads that \
              commit's history and this tree's release records only; the live answer (no `at`) \
              reads the deployment observation"
                 .to_string(),
-        )
+        ))
     };
-    sources.push(source(
+    sources.push(source_of(
         "publication",
         published
             .as_ref()
@@ -1844,6 +1970,181 @@ mod tests {
                 "releases/latest.json".to_string(),
                 "site/static/releases/latest.json".to_string()
             ]
+        );
+    }
+
+    /// A repository whose one commit publishes `site/static/releases/latest.json` naming
+    /// 1.4.0, and a deployment observation made `age` seconds ago that holds a successful Pages
+    /// deployment of that commit and one merged pull request whose title alone names I0001.
+    fn observed_repository(age: u64) -> (tempfile::TempDir, String, String) {
+        use crate::deploy::observed::{store, DeploymentObservation, ObservedDeployment, SCHEMA};
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path();
+        sh_git(d, &["init", "-q", "-b", "trunk"]);
+        std::fs::create_dir_all(d.join("site/static/releases")).unwrap();
+        std::fs::write(
+            d.join("site/static/releases/latest.json"),
+            "{\"version\":\"1.4.0\"}\n",
+        )
+        .unwrap();
+        sh_git(d, &["add", "-A"]);
+        sh_git(d, &["commit", "-q", "-m", "publish"]);
+        let sha = sh_git(d, &["rev-parse", "HEAD"]);
+        let observed_at = crate::peers::rfc3339(SystemTime::now() - Duration::from_secs(age));
+        store(
+            d,
+            &DeploymentObservation {
+                schema: SCHEMA,
+                repository: "o/p".into(),
+                repository_url: "https://forge.invalid/o/p".into(),
+                observed_at: observed_at.clone(),
+                deployments: vec![ObservedDeployment {
+                    id: "1".into(),
+                    environment: PAGES_ENVIRONMENT.into(),
+                    sha: sha.clone(),
+                    git_ref: None,
+                    created_at: observed_at.clone(),
+                    creator: None,
+                    state: "success".into(),
+                    environment_url: None,
+                    log_url: None,
+                }],
+                releases: vec![],
+                merged_pull_requests: Some(vec![ObservedMergedPullRequest {
+                    number: 7,
+                    title: "Do it (I0001)".into(),
+                    head_ref: "work".into(),
+                    head_sha: sha.clone(),
+                    merge_commit: String::new(),
+                    merged_at: observed_at.clone(),
+                }]),
+            },
+        )
+        .unwrap();
+        (dir, sha, observed_at)
+    }
+
+    fn live(d: &Path) -> IssueDeliveryReport {
+        let plan: Plan = serde_json::from_value(json!({
+            "project": {"name": "p", "repository": "o/p", "default_branch": "trunk",
+                        "active_milestone": ""},
+            "statuses": {"issue": [], "milestone": []},
+            "milestones": [], "issues": [issue("I0001", "")], "waves": [], "edges": [],
+            "milestone_edges": [], "findings": []}))
+        .unwrap();
+        let trunk = Trunk {
+            branch: Some("trunk".into()),
+            source: crate::worktree::TrunkSource::ConventionalName,
+        };
+        infer(d, &plan, &trunk, None, None, None).unwrap()
+    }
+
+    fn named<'a>(r: &'a IssueDeliveryReport, name: &str) -> &'a DeliverySource {
+        r.sources.iter().find(|s| s.name == name).unwrap()
+    }
+
+    /// I4894: a deployment observation older than the bound is not read. The published version
+    /// and the forge's merged pull requests are marked stale with when they were observed and
+    /// how old they are, the remedy is named, and nothing is answered from them: the issue
+    /// only the forge's title names is not merged, and none is deployed.
+    #[test]
+    fn an_observation_past_the_bound_is_stale_and_nothing_is_read_from_it() {
+        let age = 33 * 86_400;
+        let (dir, _, observed_at) = observed_repository(age);
+        let r = live(dir.path());
+        for name in ["publication", "merged_titles"] {
+            let s = named(&r, name);
+            assert_eq!(s.state, DeliveryReading::Stale, "{name}: {s:?}");
+            assert_eq!(
+                s.observed_at.as_deref(),
+                Some(observed_at.as_str()),
+                "{name}"
+            );
+            let seen = s.age_seconds.unwrap();
+            assert!((age..age + 120).contains(&seen), "{name}: {seen}");
+            assert!(
+                s.detail.contains("is 33d old, past the 24h bound"),
+                "{}",
+                s.detail
+            );
+            assert!(
+                s.detail.contains("`majordomus served forge`"),
+                "{}",
+                s.detail
+            );
+        }
+        let i = &r.issues[0];
+        assert_eq!(i.stage, DeliveryStage::None, "{i:?}");
+        assert!(i.merged.is_none() && i.released.is_none() && i.deployed.is_none());
+        assert_eq!(
+            serde_json::to_value(named(&r, "publication")).unwrap()["state"],
+            json!("stale")
+        );
+        // the same refusal reaches every other reader of the published version
+        assert!(published_live(dir.path())
+            .unwrap_err()
+            .contains("`majordomus served forge`"));
+    }
+
+    /// I4894: within the bound the observation is read exactly as before.
+    #[test]
+    fn an_observation_within_the_bound_is_read_as_it_was() {
+        let (dir, sha, observed_at) = observed_repository(60);
+        let r = live(dir.path());
+        let p = named(&r, "publication");
+        assert_eq!(p.state, DeliveryReading::Read);
+        assert_eq!(
+            p.detail,
+            format!("{sha}:site/static/releases/latest.json names 1.4.0")
+        );
+        assert_eq!(p.observed_at.as_deref(), Some(observed_at.as_str()));
+        assert_eq!(p.age_seconds, None);
+        let t = named(&r, "merged_titles");
+        assert_eq!(t.state, DeliveryReading::Read);
+        assert_eq!(t.detail, "1 merged pull request title(s) of the forge");
+        let i = &r.issues[0];
+        assert_eq!(i.stage, DeliveryStage::Merged, "{i:?}");
+        assert_eq!(i.merged.as_ref().unwrap().via, "forge_title");
+        assert_eq!(i.merged.as_ref().unwrap().pull_request, Some(7));
+        assert_eq!(
+            published_live(dir.path()).unwrap().0,
+            "1.4.0",
+            "flight's reader is the same"
+        );
+    }
+
+    #[test]
+    fn the_bound_refuses_an_unreadable_time_and_reads_its_own_edge() {
+        let now = 2_000_000_000;
+        let at = crate::peers::rfc3339(UNIX_EPOCH + Duration::from_secs(now));
+        let edge = now + OBSERVATION_BOUND_SECONDS;
+        assert_eq!(within_bound(&at, edge, "x"), Ok(()));
+        let past = within_bound(&at, edge + 1, "x").unwrap_err();
+        assert_eq!(
+            past.stale,
+            Some((at.clone(), OBSERVATION_BOUND_SECONDS + 1))
+        );
+        let unreadable = within_bound("yesterday", now, "x").unwrap_err();
+        assert_eq!(unreadable.stale, None);
+        assert!(unreadable.detail.contains("`yesterday` cannot be read"));
+        assert_eq!(
+            [40, 720, 18_000, 2_851_200].map(age_words),
+            ["40s", "12m", "5h", "33d"]
+        );
+        // a missing observation is unread, not stale, and names the command that records it
+        let dir = tempfile::tempdir().unwrap();
+        let none = merged_titles(dir.path(), now).unwrap_err();
+        assert_eq!(none.stale, None);
+        assert!(
+            none.detail.contains("have not been observed"),
+            "{}",
+            none.detail
+        );
+        let none = published_at(dir.path(), now).unwrap_err();
+        assert!(
+            none.detail.contains("has not been observed"),
+            "{}",
+            none.detail
         );
     }
 

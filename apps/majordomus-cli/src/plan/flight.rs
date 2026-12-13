@@ -530,12 +530,14 @@ pub(crate) fn observe(
             state: DeliveryReading::Read,
             detail: format!("{} live claim(s) naming an issue", c.len()),
             observed_at: Some(report.observed.observed_at.clone()),
+            age_seconds: None,
         },
         Err(why) => DeliverySource {
             name: "mesh".into(),
             state: DeliveryReading::Unread,
             detail: why.clone(),
             observed_at: None,
+            age_seconds: None,
         },
     });
     let forge = forge_of(root, &plan.project.repository);

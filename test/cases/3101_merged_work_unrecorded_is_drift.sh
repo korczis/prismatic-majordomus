@@ -76,9 +76,10 @@ cat > .ai/local/state/integration/observation.json <<'J'
   "head_sha":"1111111111111111111111111111111111111111","base_ref":"master","draft":false,
   "created_at":"2026-10-16T07:00:00Z","updated_at":"2026-10-16T07:30:00Z"}]}
 J
-observe_merged() { # merged_pull_requests JSON, or nothing for an observation without them
-  printf '{"schema":1,"repository":"someone/fixture","repository_url":"https://example.invalid/f","observed_at":"2026-10-16T09:00:00Z","deployments":[],"releases":[]%s}\n' \
-    "${1:+,\"merged_pull_requests\":$1}" > .ai/local/state/integration/deployments.json
+observe_merged() { # merged_pull_requests JSON, or nothing for an observation without them;
+  # observed now, since an observation past 24 h is stale (I4894)
+  printf '{"schema":1,"repository":"someone/fixture","repository_url":"https://example.invalid/f","observed_at":"%s","deployments":[],"releases":[]%s}\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${1:+,\"merged_pull_requests\":$1}" > .ai/local/state/integration/deployments.json
 }
 observe_merged "[{\"number\":8,\"title\":\"feat: a piece merged in a top (I0006)\",\"head_ref\":\"feature/in-a-top\",\"head_sha\":\"$MEMBER\",\"merge_commit\":\"$TOP\",\"merged_at\":\"2026-10-16T08:00:00Z\"}]"
 

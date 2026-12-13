@@ -89967,12 +89967,16 @@
             "apps/majordomus-cli/src/plan/drift.rs",
             "apps/majordomus-cli/src/deploy",
             "apps/majordomus-cli/src/capability/builtin/plan.rs",
+            "apps/majordomus-cli/src/plan/flight.rs",
+            "apps/majordomus-cli/src/commands/plan.rs",
+            "site/data",
             "docs/PLANNING.md",
             "docs/generated",
             "test/cases/4894_plan_drift_reads_what_is_published.sh"
           ],
           "serves": [],
           "slug": "plan-drift-reads-what-is-published",
+          "updated_at": "2026-12-13",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --lib plan::delivery plan::drift"

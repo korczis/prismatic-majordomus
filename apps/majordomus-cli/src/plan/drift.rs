@@ -449,6 +449,7 @@ mod tests {
             },
             detail: String::new(),
             observed_at: None,
+            age_seconds: None,
         }
     }
 
@@ -727,6 +728,41 @@ mod tests {
         assert_eq!(w.state, DeliveryReading::Unread);
         assert_eq!(w.detail, format!("{MODEL}: it declares no `drift` block"));
         assert_eq!((w.seconds, w.enforcement), (None, None));
+    }
+
+    /// I4894: a stale title list is not read, so the finding it could have dissolved names it
+    /// unread, and the report carries the stale source with its time, age and remedy.
+    #[test]
+    fn a_stale_title_list_is_unread_and_names_its_remedy() {
+        let mut delivery = report(vec![issue("I3", "DONE")], true);
+        delivery.sources[1] = DeliverySource {
+            name: "merged_titles".into(),
+            state: DeliveryReading::Stale,
+            detail: "the deployment observation of 2026-10-28T00:00:00Z is 33d old, past the \
+                     24h bound, so the forge's merged pull requests are not read from it; \
+                     `majordomus served forge` records a current one"
+                .into(),
+            observed_at: Some("2026-10-28T00:00:00Z".into()),
+            age_seconds: Some(33 * 86_400),
+        };
+        let r = judge(
+            delivery,
+            &BTreeMap::new(),
+            None,
+            source("claims", false),
+            window(60, "blocking"),
+            None,
+        );
+        assert_eq!(r.findings[0].unread, ["merged_titles"]);
+        assert!(!r.findings[0].settled);
+        let stale = r
+            .sources
+            .iter()
+            .find(|s| s.name == "merged_titles")
+            .unwrap();
+        assert_eq!(stale.state, DeliveryReading::Stale);
+        assert_eq!(stale.age_seconds, Some(33 * 86_400));
+        assert!(stale.detail.contains("`majordomus served forge`"));
     }
 
     #[test]

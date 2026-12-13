@@ -15,6 +15,9 @@ scope:
   - "apps/majordomus-cli/src/plan/drift.rs"
   - "apps/majordomus-cli/src/deploy"
   - "apps/majordomus-cli/src/capability/builtin/plan.rs"
+  - "apps/majordomus-cli/src/plan/flight.rs"
+  - "apps/majordomus-cli/src/commands/plan.rs"
+  - "site/data"
   - "docs/PLANNING.md"
   - "docs/generated"
   - "test/cases/4894_plan_drift_reads_what_is_published.sh"
@@ -35,3 +38,4 @@ evidence_required:
   - "plan_drift_reads_what_is_published"
 serves: []
 created_at: 2026-11-30
+updated_at: 2026-12-13
