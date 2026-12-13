@@ -34,4 +34,15 @@ validation:
 evidence_required:
   - "zero_coverage_case"
 created_at: 2026-10-30
-updated_at: 2026-11-12
+updated_at: 2026-12-13T03:24:18Z
+started_at: 2026-12-13T02:03:01Z
+started_event: sha256:10dd341c00f777d60944d1b818bc62502bdad1b0b6665aa106394d32b0f4b4a4
+completed_at: 2026-12-13T03:24:18Z
+completed_event: sha256:1c343b2e729ef807ab5dd763146ec393fd08dc20febe81d120d784f33274a067
+evidence:
+  - covers: "zero_coverage_case"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4462_no_use_case_coverage_never_reads_ok; MJ_TEST_JOBS=1 bash test/run.sh 94_use_cases; then case 4462 against origin/master's lib/usecase.sh"
+    result: "on this branch's working tree over origin/master 3332d7b19e36 (macOS): 4462 and 94 pass (exit 0 each). With no use case under the skeleton's advisory policy doctor prints 'INFO use-case 0 of 31 target(s) covered - the policy requires none (use_cases.coverage: commands=advisory, claims=advisory, mcp_tools=advisory)' with the scaffold remedy and no 'OK use-case 0 of'; one active use case brings back 'OK use-case 1 of'; commands=required fails the use-case line with the scaffold remedy. Against origin/master's lib/usecase.sh case 4462 fails at its first assertion: 'doctor reads zero use-case coverage as OK' (OK use-case 0 of 31)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:22:54Z

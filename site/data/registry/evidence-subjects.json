@@ -15020,6 +15020,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4462_no_use_case_coverage_never_reads_ok",
+          "path": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:44_model_doctrine",
           "path": "test/cases/44_model_doctrine.sh",
           "category": "e2e"

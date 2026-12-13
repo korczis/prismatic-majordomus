@@ -1007,7 +1007,14 @@ mj_validate_use_case_coverage() {
 $rows
 EOF
   [ -z "$advisory" ] || mj_info use-case "$(printf '%s\n' $advisory | wc -l | tr -d ' ') advisory gap(s)" "not covered by an active use case, and the policy does not require it:$advisory" "majordomus usecase coverage"
-  [ "$gaps" = 0 ] && mj_doctrine_ok use-case "$covered of $total target(s) covered" "every public command the policy requires is named and run by an active use case (policy use_cases.coverage)"
+  [ "$gaps" = 0 ] || return 0
+  # Zero coverage of a non-empty list is never a pass (I4462): it is reported with the
+  # count and the policy entries that make it acceptable, so a reader sees zero as zero.
+  if [ "$covered" = 0 ] && [ "$total" -gt 0 ]; then
+    mj_info use-case "0 of $total target(s) covered" "the policy requires none (use_cases.coverage: commands=$(mj_uc_policy commands), claims=$(mj_uc_policy claims), mcp_tools=$(mj_uc_policy mcp_tools))" "majordomus usecase scaffold, or majordomus usecase coverage"
+    return 0
+  fi
+  mj_doctrine_ok use-case "$covered of $total target(s) covered" "every public command the policy requires is named and run by an active use case (policy use_cases.coverage)"
   return 0
 }
 

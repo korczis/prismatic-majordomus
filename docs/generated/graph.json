@@ -79262,6 +79262,8 @@
         "route": "/cockpit/objects/issue/i4462",
         "source": ".ai/repo/project/issues/I4462.yaml",
         "facts": {
+          "completed_at": "2026-12-13T03:24:18Z",
+          "completed_event": "sha256:1c343b2e729ef807ab5dd763146ec393fd08dc20febe81d120d784f33274a067",
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -79284,7 +79286,9 @@
           ],
           "serves": [],
           "slug": "no-use-case-coverage-never-reads-ok",
-          "updated_at": "2026-11-12",
+          "started_at": "2026-12-13T02:03:01Z",
+          "started_event": "sha256:10dd341c00f777d60944d1b818bc62502bdad1b0b6665aa106394d32b0f4b4a4",
+          "updated_at": "2026-12-13T03:24:18Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 4462_no_use_case_coverage_never_reads_ok 94_use_cases",
             "bin/majordomus shell check",
@@ -122416,6 +122420,13 @@
         "label": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
         "route": "/cockpit/objects/test/test-cases-4406-a-chart-is-read-by-pointing-at-it-sh",
         "source": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "kind": "test",
+        "label": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "route": "/cockpit/objects/test/test-cases-4462-no-use-case-coverage-never-reads-ok-sh",
+        "source": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh"
       },
       {
         "id": "majordomus://test/test/cases/44_model_doctrine.sh",
@@ -176453,6 +176464,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/44_model_doctrine.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181865,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

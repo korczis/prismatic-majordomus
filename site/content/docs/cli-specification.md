@@ -2297,6 +2297,9 @@ responsibility and every MCP tool the executable projects against the active use
 that name it, run it, and have passing evidence; the policy's `use_cases.coverage` says,
 per class, whether a gap is `required`, `advisory` or `off`; `--check` exits 10 on a
 required gap, as `doctor`, `check` and `finish` do under `majordomus.use-case-coverage`.
+Zero coverage of a non-empty list is never an `OK` there: with no target covered and no
+required gap, `doctor` prints `INFO use-case 0 of <N> target(s) covered` naming the
+`use_cases.coverage` entries that allow it (case 4462).
 `impact` maps the files changed since `--base` (the upstream by default) and in the work
 tree to the commands, rules, use cases, scenarios and behavioural cases they reach, and
 names the run to do next. `scaffold` writes a draft use case for a gap from what the
