@@ -116,6 +116,10 @@ Four things the command refuses, each met by a worker who followed this step:
 
 ## 2. Decide each candidate
 
+First close the episode the candidates were derived in, with `majordomus session close`:
+its tracked session record is what every other checkout resolves their `session:` and
+`task:` ids through, and `promote` refuses a candidate whose episode is still open (I2694).
+
 A candidate is a claim somebody has to stand behind. Read its record and what it names,
 then one of two things, never a third:
 
@@ -139,11 +143,15 @@ Its jobs (`gh run view <id> --json jobs`) had failed coverage, structure and the
 shards before the cancel, and the correction was wrong where the first statement had been right.
 
 A promoted record is tracked, so its provenance must resolve in a clean clone. `promote`
-keeps the candidate's `session:` and `task:` ids, which live only in this machine's
-`.ai/local`; a fresh checkout's doctor fails them as unresolved references, and the
-structure gate fails the train. Replace them with the issue the work serves and the files,
-tests or commits the lesson rests on before committing, until `promote` does it itself
-(planned in pull request 2677).
+keeps the candidate's `session:` and `task:` ids and adds this episode's `session:` id. A
+clone resolves a `session:` id through the episode's tracked session record and a `task:` id
+through the session record that lists it (`task_id:`, `tasks:`), never through the ledger or
+the task store, which stay in this machine's `.ai/local` (I2694). So `promote` refuses a
+candidate whose episode is still open, naming `majordomus session close`; and when an episode
+was open while you promoted, close it too after the last promotion and before the commit, and
+commit the session records with the promoted notes. A note committed
+without it fails `knowledge check` in every other checkout, and the structure gate fails the
+train.
 
 Every issue record this run writes names the criterion it serves (`serves:`) of the intent
 its milestone realises; `majordomus intent validate` refuses one that serves none, and

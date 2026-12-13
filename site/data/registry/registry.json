@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "baf60707b748a257ca81c8d36b334966c0c361ba4a6d3a89ecd386c6521d8c42",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "0990643caa1669c4e66c36f204bca33447a22ad5410671208940d0ec825dec20",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110783,7 +110783,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 29658
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -114294,7 +114294,7 @@
         "identity": "lib/knowledge.sh",
         "path": "lib/knowledge.sh",
         "source_class": "library",
-        "bytes": 121678
+        "bytes": 123973
       },
       {
         "uri": "majordomus://implementation/lib/machine_lock.sh",
@@ -141958,7 +141958,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18375,
+        "bytes": 18987,
         "tags": [
           "knowledge",
           "review",
@@ -143725,7 +143725,7 @@
         "identity": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "path": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "source_class": "case",
-        "bytes": 8310
+        "bytes": 8458
       },
       {
         "uri": "majordomus://test/test/cases/3006_diagrams_are_interactive_and_linkable.sh",
@@ -146536,6 +146536,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "kind": "test",
+        "identity": "test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "path": "test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "source_class": "case",
+        "bytes": 4622
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -147005,7 +147013,7 @@
         "identity": "test/cases/709_knowledge_promotion_is_an_act.sh",
         "path": "test/cases/709_knowledge_promotion_is_an_act.sh",
         "source_class": "case",
-        "bytes": 8339
+        "bytes": 8872
       },
       {
         "uri": "majordomus://test/test/cases/70_context_impact.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

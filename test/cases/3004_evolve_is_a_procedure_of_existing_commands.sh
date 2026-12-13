@@ -110,7 +110,9 @@ expect_exit 0 "$MJ" knowledge candidates
 expect_grep "$ID1"
 expect_grep "$ID2"
 
-# step 2: decide each — an act without evidence is refused, then one of two things
+# step 2: decide each — the episode the candidates came from is closed first (I2694), an
+# act without evidence is refused, then one of two things
+"$MJ" session close >/dev/null 2>&1 || { echo "    session close failed"; exit 1; }
 expect_exit 10 sh -c "printf '' | \"$MJ\" knowledge promote $ID1"
 printf 'Proved by test/cases/3002: a blocked build is moved at the bound.\n' \
   | "$MJ" knowledge promote "$ID1" --class lesson >"$S/promote.out" 2>"$S/promote.err" \

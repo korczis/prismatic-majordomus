@@ -122859,6 +122859,13 @@
         "source": "test/cases/51_derived_artifacts_committed.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "kind": "test",
+        "label": "test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "route": "/cockpit/objects/test/test-cases-5292-a-promoted-note-resolves-in-a-second-clone-sh",
+        "source": "test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -176768,6 +176775,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
