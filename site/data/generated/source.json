@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5de3f0311dec42fe4ab6d18239b394bd61cc51fba7ea27c81ff79f2d9b15f50c",
+  "source_hash": "9b4cf0e330102aa2fa449b18f8290bdebc42e5bfc2aad40811845b53bcd636e9",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -117,6 +117,7 @@
     "docs/CONTINUITY.md",
     "docs/COVERAGE.md",
     "docs/DELIVERY.md",
+    "docs/DEPLOYMENT.md",
     "docs/DESIGN.md",
     "docs/DESIGN_SYSTEM.md",
     "docs/DEVELOPMENT_RUNTIME.md",
@@ -477,6 +478,7 @@
     "test/cases/07_watch.sh",
     "test/cases/08_no_forbidden_constructs.sh",
     "test/cases/09_site_mobile_first.sh",
+    "test/cases/1007_the_site_reads_the_canonical_entities.sh",
     "test/cases/100_environment.sh",
     "test/cases/100_execution_plane.sh",
     "test/cases/1015_one_malformed_rule_is_one_finding.sh",
@@ -626,6 +628,7 @@
     "test/cases/2721_a_node_follows_the_stable_release.sh",
     "test/cases/272_diagrams_are_drawn.sh",
     "test/cases/273_navigation_is_declared_once.sh",
+    "test/cases/2747_no_surface_loads_a_second_highlighter.sh",
     "test/cases/274_commit_policy.sh",
     "test/cases/275_publication_is_current.sh",
     "test/cases/276_disk_is_bounded.sh",
@@ -1012,9 +1015,14 @@
     "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
     "test/cases/529_the_preflight_reads_the_one_verdict.sh",
     "test/cases/52_generated_artifact_typing.sh",
+    "test/cases/5302_a_path_only_invocation_is_wired.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
     "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
+    "test/cases/5330_the_deployment_page_retypes_no_value.sh",
+    "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
     "test/cases/533_source_links_name_the_built_commit.sh",
+    "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+    "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
     "test/cases/534_the_overview_answers_four_questions.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -1453,6 +1461,7 @@
     "site/content-src/vsechno-v-jednom-proudu.md",
     "site/content-src/written-once-derived-everywhere.md",
     "site/content-src/zabrano-driv-nez-se-stavi.md",
+    "site/content-src/academy/_index.md",
     "site/content-src/kit/_index.md",
     "site/content-src/kit/architecture.md",
     "site/content-src/kit/cli.md",
@@ -3129,6 +3138,10 @@
     ".ai/repo/project/issues/I5142.yaml",
     ".ai/repo/project/issues/I5143.yaml",
     ".ai/repo/project/issues/I5147.yaml",
-    ".ai/repo/project/issues/I5153.yaml"
+    ".ai/repo/project/issues/I5153.yaml",
+    ".ai/repo/project/issues/I5169.yaml",
+    ".ai/repo/project/issues/I5170.yaml",
+    ".ai/repo/project/issues/I5171.yaml",
+    ".ai/repo/project/issues/I5188.yaml"
   ]
 }

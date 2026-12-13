@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [merging-and-referencing-are-enforced](https://majordomus.dev/plan/merging-and-referencing-are-enforced/) | ACTIVE | 2/17 | 8 | 7 | 0 | 0 | 0 | Merging and referencing are projections, typed commands and gates: every pull request carries its metadata from the records, every reference resolves on master, every number is taken once. |
+| [merging-and-referencing-are-enforced](https://majordomus.dev/plan/merging-and-referencing-are-enforced/) | ACTIVE | 2/17 | 9 | 6 | 0 | 0 | 0 | Merging and referencing are projections, typed commands and gates: every pull request carries its metadata from the records, every reference resolves on master, every number is taken once. |
 
 ## Issues
 
@@ -22,7 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3974](https://majordomus.dev/plan/i3974/) | READY | 0 | — | One allocator surveys every number (issue ids, ADR numbers, case numbers), and two branches adding one number under different names are refused |
 | [I3975](https://majordomus.dev/plan/i3975/) | READY | 2 | I3970, I3979 | GitHub issues are created only by github-sync: an agent's raw create is refused, an issue nobody projected is reported on GitHub, and an unmarked issue is never adopted |
 | [I3976](https://majordomus.dev/plan/i3976/) | BLOCKED | 2 | I3973, I3915 | Every commit names the issue it serves, outside narrow machine-verifiable exemptions, with the earlier history as a baseline |
-| [I3977](https://majordomus.dev/plan/i3977/) | BLOCKED | 1 | I3449 | Every page a deployment serves names only versions of the release model, checked after the deploy |
+| [I3977](https://majordomus.dev/plan/i3977/) | READY | 1 | I3449 | Every page a deployment serves names only versions of the release model, checked after the deploy |
 | [I3978](https://majordomus.dev/plan/i3978/) | BLOCKED | 2 | I3915 | Each train member is judged on its merged tree, and a fix member joins only with a test and its changed-code coverage |
 | [I3979](https://majordomus.dev/plan/i3979/) | DONE | 0 | — | Every label, branch prefix and commit type is declared once, projected to GitHub, described in CONTRIBUTING and checked |
 | [I4350](https://majordomus.dev/plan/i4350/) | READY | 0 | — | plan validate refuses a scope that names a directory holding a file another issue plans, so its warnings never publish a path nobody has written |

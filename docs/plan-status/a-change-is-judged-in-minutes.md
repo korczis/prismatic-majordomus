@@ -53,7 +53,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I3160; they may not run concurrently |
@@ -135,6 +134,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares docs/generated with I5169; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares scripts/site-check with I5188; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |

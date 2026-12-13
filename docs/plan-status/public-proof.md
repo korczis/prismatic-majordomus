@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
+| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 16/28 | 6 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I1600](https://majordomus.dev/plan/i1600/) | DONE | 0 | — | The challenge is one recorded run, and every public surface replays it |
-| [I2374](https://majordomus.dev/plan/i2374/) | READY | 0 | — | The site shows what changed since its previously deployed commit, computed at build time and never committed |
+| [I2374](https://majordomus.dev/plan/i2374/) | DONE | 0 | — | The site shows what changed since its previously deployed commit, computed at build time and never committed |
 | [I2417](https://majordomus.dev/plan/i2417/) | DONE | 0 | — | The landing page is a click-through story: an editorial hero and an evidence chain a visitor steps through |
 | [I3074](https://majordomus.dev/plan/i3074/) | DONE | 2 | I3436, I3437 | Every article ends with the articles related to it, in its reader's language, and each answers it back |
 | [I3075](https://majordomus.dev/plan/i3075/) | DONE | 3 | I3074 | An article explains the cooperation model in both languages: seats are claims, tops are judged once, stale work is brought current |
@@ -36,7 +36,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3438](https://majordomus.dev/plan/i3438/) | DONE | 1 | I3436 | A translation records the digest of its source, and site-check refuses one its source has moved past |
 | [I3753](https://majordomus.dev/plan/i3753/) | READY | 0 | — | The Czech copy says what the English says, in one vocabulary, with no segment of the homepage or the roadmap left in English |
 | [I3758](https://majordomus.dev/plan/i3758/) | BLOCKED | 1 | I3753 | A number in a segment is a placeholder, so a changed count keeps its translation, and site-check reports each copy's untranslated share |
-| [I3759](https://majordomus.dev/plan/i3759/) | READY | 0 | — | Every language's homepage is held to the declared weight budget, and the capability list is fetched rather than inlined |
+| [I3759](https://majordomus.dev/plan/i3759/) | DONE | 0 | — | Every language's homepage is held to the declared weight budget, and the capability list is fetched rather than inlined |
 | [I3760](https://majordomus.dev/plan/i3760/) | READY | 0 | — | Each evidence-chain node says its own thing, and every homepage figure links to a page that counts the same number |
 | [I3765](https://majordomus.dev/plan/i3765/) | READY | 0 | — | The homepage's provider figure says what it counts, and every provider it names is a name a visitor can recognise |
 | [I3766](https://majordomus.dev/plan/i3766/) | READY | 0 | — | The install section links each page once, and the recorded refusals are grouped by the use case they prove |
@@ -59,110 +59,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `no_evidence_required` | `I3086` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3088` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3860` | requires no evidence; nothing gates its completion |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-deploy with I2660; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2661; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2662; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2714; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I2747; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I2826; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2842; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I2846; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I2848; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I2867; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2918; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I2919; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3005; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3116; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I3120; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3155; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3160; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3241; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3246; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3298; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3299; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3317; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I3318; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3319; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3373; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3400; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3442; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3443; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I3447; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-deploy with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3752; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3757; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3759; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3760; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3762; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3763; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3766; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4298; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/GITHUB_PAGES_ARCHITECTURE.md with I4306; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4349; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4418; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4466; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I4532; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I4533; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4597; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4599; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4680; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I4873; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4896; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/changelog.html with I4966; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I5053; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares docs/generated with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I5188; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3760; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3766; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares site/templates/index.html with I4873; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares site/templates/index.html with I4966; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares site/templates/index.html with I5053; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares site/templates/index.html with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3764; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3765; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3766; they may not run concurrently |

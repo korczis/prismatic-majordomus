@@ -32,6 +32,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2672; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2674; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2700; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2709; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2722; they may not run concurrently |
@@ -43,7 +45,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3303; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3396; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares docs/CAPABILITIES.md with I3935; they may not run concurrently |
-| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4332; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4880; they may not run concurrently |
@@ -66,7 +67,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3246; they may not run concurrently |

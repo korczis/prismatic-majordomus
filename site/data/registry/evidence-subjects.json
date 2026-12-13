@@ -15032,6 +15032,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5302_a_path_only_invocation_is_wired",
+          "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15226,6 +15232,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5302_a_path_only_invocation_is_wired",
+          "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
           "category": "e2e"
         },
         {
@@ -31244,6 +31256,7 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
+    "suite:1007_the_site_reads_the_canonical_entities",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -31299,6 +31312,7 @@
     "suite:241_merge_policy_claims_only_generator_output",
     "suite:2484_majordomus_ui_opens_the_dashboard",
     "suite:2720_self_update_wraps_the_installer",
+    "suite:2747_no_surface_loads_a_second_highlighter",
     "suite:278_the_gate_runner_clears_the_share",
     "suite:279_the_publication_age_is_the_oldest_debt",
     "suite:280_capture_status_states_its_denominator",
@@ -31500,7 +31514,11 @@
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",
+    "suite:5330_the_deployment_page_retypes_no_value",
+    "suite:5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links",
     "suite:533_source_links_name_the_built_commit",
+    "suite:5340_an_academy_term_page_is_within_a_weight_and_depth_budget",
+    "suite:5341_the_external_link_allowlist_is_enforced",
     "suite:534_the_overview_answers_four_questions",
     "suite:535_content_links_name_the_built_commit",
     "suite:536_the_coverage_gate_names_the_failing_test",

@@ -31,10 +31,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3932` | shares docs/COVERAGE.md with I3935; they may not run concurrently |
 | WARN | `scope_conflict` | `I3932` | shares .github/workflows/validate.yml with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I3932` | shares .github/workflows/validate.yml with I4353; they may not run concurrently |
-| WARN | `scope_conflict` | `I3935` | shares docs with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares docs with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares docs with I3994; they may not run concurrently |
-| WARN | `scope_conflict` | `I3935` | shares share with I4001; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares docs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares share with I4313; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares docs with I4332; they may not run concurrently |
@@ -47,7 +45,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3935` | shares share with I4870; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares share with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I3935` | shares docs with I5016; they may not run concurrently |
-| WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4006; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4327; they may not run concurrently |
 | WARN | `scope_conflict` | `I3941` | shares apps/majordomus-cli/src/capability/builtin/delivery.rs with I4468; they may not run concurrently |
