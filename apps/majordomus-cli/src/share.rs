@@ -967,13 +967,15 @@ pub(crate) mod tests {
     pub(crate) fn two_worktrees() -> (tempfile::TempDir, PathBuf, PathBuf) {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().canonicalize().unwrap().join("repo");
-        std::fs::create_dir_all(root.join("share/schemas")).unwrap();
+        // git keeps no empty directory, so the schemas directory carries a file; one the
+        // tool's own share has, since a schema path is only ever one the tree can hold
+        std::fs::create_dir_all(root.join("share/schemas/generated")).unwrap();
         std::fs::write(
             root.join("share").join(KINDS_FILE),
             "version: 1\nkinds: []\n",
         )
         .unwrap();
-        std::fs::write(root.join("share/schemas/.keep"), "").unwrap();
+        std::fs::write(root.join("share/schemas/generated/README.md"), "").unwrap();
         git(&root, &["init", "-q", "."]);
         git(&root, &["add", "-A"]);
         git(
