@@ -960,16 +960,6 @@
       "external": false
     },
     {
-      "id": ".ai/local/cache/use-cases",
-      "kind": "artifact",
-      "label": "local/cache/use-cases",
-      "command": null,
-      "summary": null,
-      "read_only": null,
-      "route": null,
-      "external": false
-    },
-    {
       "id": ".ai/local/evidence/live",
       "kind": "artifact",
       "label": "local/evidence/live",
@@ -2489,11 +2479,6 @@
     {
       "source": "lib/update.sh",
       "target": ".ai/local/prompts",
-      "kind": "writes"
-    },
-    {
-      "source": "lib/usecase.sh",
-      "target": ".ai/local/cache/use-cases",
       "kind": "writes"
     },
     {

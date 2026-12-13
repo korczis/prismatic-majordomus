@@ -87,6 +87,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares .ai/repo/ci/gates.yaml with I2846; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares .ai/repo/ci/gates.yaml with I2848; they may not run concurrently |
+| WARN | `scope_conflict` | `I2115` | shares test/cases with I2867; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I3040; they may not run concurrently |
@@ -293,6 +294,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2826; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2846; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2848; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares test/cases with I2867; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I2903; they may not run concurrently |

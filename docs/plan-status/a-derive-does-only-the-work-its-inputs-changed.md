@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-derive-does-only-the-work-its-inputs-changed](https://majordomus.dev/plan/a-derive-does-only-the-work-its-inputs-changed/) | ACTIVE | 2/12 | 4 | 6 | 0 | 0 | 0 | The derivation is a typed graph the executable owns: every producer is a node with declared inputs and outputs, every node has a key computed from the bytes it reads, a read-only plan says for each node whether it would be reused or regenerated and why, and an incremental run regenerates only the nodes whose keys moved. The full derivation stays as the oracle, and a test holds the incremental result byte-identical to it. |
+| [a-derive-does-only-the-work-its-inputs-changed](https://majordomus.dev/plan/a-derive-does-only-the-work-its-inputs-changed/) | ACTIVE | 2/12 | 3 | 6 | 1 | 0 | 0 | The derivation is a typed graph the executable owns: every producer is a node with declared inputs and outputs, every node has a key computed from the bytes it reads, a read-only plan says for each node whether it would be reused or regenerated and why, and an incremental run regenerates only the nodes whose keys moved. The full derivation stays as the oracle, and a test holds the incremental result byte-identical to it. |
 
 ## Issues
 
@@ -26,7 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2847](https://majordomus.dev/plan/i2847/) | DONE | 0 | — | every file the site generator reads by a literal path is one of its declared inputs |
 | [I2865](https://majordomus.dev/plan/i2865/) | READY | 1 | I2521 | The eight kinds of derive are measured cold on a host of their own, each with its sample count |
 | [I2866](https://majordomus.dev/plan/i2866/) | READY | 1 | I2521 | Each node of a measured derive reports its fingerprint, cache status and times, and each run its critical path and peak memory |
-| [I2867](https://majordomus.dev/plan/i2867/) | READY | 0 | — | A passing scenario's evidence is reused by every checkout of the repository whose tool is the same |
+| [I2867](https://majordomus.dev/plan/i2867/) | ACTIVE | 0 | — | A passing scenario's evidence is reused by every checkout of the repository whose tool is the same |
 
 ## Findings
 
@@ -60,7 +60,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3246; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3373; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3930; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |

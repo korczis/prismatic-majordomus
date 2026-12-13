@@ -47394,10 +47394,13 @@
             "lib/usecase.sh",
             ".github/workflows/validate.yml",
             ".github/workflows/pages.yml",
-            ".ai/repo/project/issues/I2867.yaml"
+            ".ai/repo/project/issues/I2867.yaml",
+            "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh"
           ],
           "slug": "the-scenario-cache-is-shared-by-every-checkout",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:19:22Z",
+          "started_event": "sha256:6edb35c0c75770439fda5830399f375a5f0a72934233080612ec2d998168f24e",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "bin/majordomus plan validate",
             "bash test/run.sh 3836_a_repeated_scenario_is_read_from_its_cache",
