@@ -174,6 +174,12 @@
           "route": "/docs/cli/monitor/"
         },
         {
+          "about": "Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen",
+          "command": "majordomus saver",
+          "name": "saver",
+          "route": "/docs/cli/saver/"
+        },
+        {
           "about": "The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate",
           "command": "majordomus models",
           "name": "models",
@@ -29650,6 +29656,293 @@
       "usage": "majordomus monitor [OPTIONS]"
     },
     {
+      "about": "Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "rain"
+          ],
+          "global": false,
+          "help": "The scene to start with: rain, spectrum, scope or plasma",
+          "long": "scene",
+          "name": "scene",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "SCENE"
+        },
+        {
+          "defaults": [
+            "30"
+          ],
+          "global": false,
+          "help": "Seconds a scene is held before the next fades in; 0 holds one scene",
+          "long": "cycle",
+          "name": "cycle",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "CYCLE"
+        },
+        {
+          "defaults": [
+            "60"
+          ],
+          "global": false,
+          "help": "Seconds between readings of the capabilities (at least 5)",
+          "long": "interval",
+          "name": "interval",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "INTERVAL"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "A further capability to read, with an empty input, besides dashboard.overview (repeatable)",
+          "long": "source",
+          "name": "sources",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "CAPABILITY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Do not ask the running server for the bus (monitor.stream)",
+          "long": "no-bus",
+          "name": "no_bus",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "NO_BUS"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The Rhai derivation to run instead of share/saver/derive.rhai",
+          "long": "script",
+          "name": "script",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FILE"
+        },
+        {
+          "defaults": [
+            "24"
+          ],
+          "global": false,
+          "help": "Frames per second (1 to 60)",
+          "long": "fps",
+          "name": "fps",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FPS"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Any key ends it, as a screensaver",
+          "long": "screensaver",
+          "name": "screensaver",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "s",
+          "takes_value": false,
+          "value_name": "SCREENSAVER"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Draw one frame to standard output and exit",
+          "long": "once",
+          "name": "once",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "ONCE"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Print the model the derivation inferred, as JSON, and exit",
+          "long": "model",
+          "name": "model",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "MODEL"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "List the scenes and exit",
+          "long": "list",
+          "name": "list",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "LIST"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Columns of the `--once` frame (default: the terminal's)",
+          "long": "width",
+          "name": "width",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "WIDTH"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Rows of the `--once` frame (default: the terminal's)",
+          "long": "height",
+          "name": "height",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "HEIGHT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Seed the placement of marks, so a frame can be drawn again",
+          "long": "seed",
+          "name": "seed",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "SEED"
+        }
+      ],
+      "children": [],
+      "command": "majordomus saver",
+      "depth": 1,
+      "examples": [
+        {
+          "argv": [
+            "saver",
+            "--list"
+          ],
+          "command": "majordomus saver --list",
+          "description": "Every scene the saver cycles, by the name `--scene` takes. `majordomus saver` animates them in a terminal; `--once` draws one frame and `--model` prints the data under it.",
+          "expectation": "exits 0; prints rain, spectrum, scope, plasma",
+          "id": "saver-scenes",
+          "setup": [],
+          "title": "The saver's scenes"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "saver",
+      "parent_route": "/docs/cli/",
+      "path": [
+        "majordomus",
+        "saver"
+      ],
+      "route": "/docs/cli/saver/",
+      "usage": "majordomus saver [OPTIONS]"
+    },
+    {
       "about": "The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate",
       "ancestors": [
         {
@@ -43564,10 +43857,10 @@
     }
   ],
   "counts": {
-    "arguments": 1894,
-    "commands": 273,
-    "examples": 271,
-    "runnable": 237
+    "arguments": 1912,
+    "commands": 274,
+    "examples": 272,
+    "runnable": 238
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.5.0",
