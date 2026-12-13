@@ -93243,6 +93243,58 @@
         }
       },
       {
+        "id": "majordomus://issue/I5168",
+        "kind": "issue",
+        "label": "I5168",
+        "summary": "A hand deploy builds the committed derived data, as the Pages workflow does, so the build never dirties the tree or strips the source links",
+        "route": "/cockpit/objects/issue/i5168",
+        "source": ".ai/repo/project/issues/I5168.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/site-deploy builds with --no-data, and only after `scripts/generate-site-data --check` has passed",
+            "A derived-data check that fails stops the deploy before any build and pushes nothing",
+            "During a deploy the generator never runs in write mode, the tree is clean afterwards, and gh-pages carries a build recorded clean with its source links",
+            "The new case fails against origin/master's scripts/site-deploy (3332d7b) and passes with the fix"
+          ],
+          "completed_at": "2026-12-13T03:39:32Z",
+          "completed_event": "sha256:6c98f61659775d2bdfa8e9b169f7ff0f1c3747064eed0f6162b48d1719340343",
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [
+            "site_deploy_builds_committed_data_case"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Changing what `scripts/generate-site-data --check` compares, or which commit a generation observes",
+            "The --skip-build path the Pages workflow runs, which is unchanged"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "scripts/site-deploy",
+            ".ai/repo/skills/deploy-site/SKILL.md",
+            "docs/claims/site-deploy-one-path.md",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md",
+            "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+            ".ai/repo/project/issues/I5168.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "site-deploy-builds-from-committed-data",
+          "started_at": "2026-12-13T03:37:23Z",
+          "started_event": "sha256:9753582bf0c7c9e249bd398320f9d7ad446f65700a954e61c23e4791adf0931c",
+          "updated_at": "2026-12-13T03:39:32Z",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 5168_a_hand_deploy_builds_the_committed_data",
+            "MJ_TEST_JOBS=1 bash test/run.sh 2983_the_published_ui_is_the_trunks",
+            "MJ_TEST_JOBS=1 bash test/run.sh 3045_the_site_shows_what_changed_since_it_was_deployed",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -122850,6 +122902,13 @@
         "label": "test/cases/50_blocker_across_handover.sh",
         "route": "/cockpit/objects/test/test-cases-50-blocker-across-handover-sh",
         "source": "test/cases/50_blocker_across_handover.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "kind": "test",
+        "label": "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "route": "/cockpit/objects/test/test-cases-5168-a-hand-deploy-builds-the-committed-data-sh",
+        "source": "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh"
       },
       {
         "id": "majordomus://test/test/cases/51_derived_artifacts_committed.sh",
@@ -168373,6 +168432,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5168",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5168",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -176763,6 +176832,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/51_derived_artifacts_committed.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181923,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4874,
+      "edges": 11019,
       "acyclic": false,
       "truncated": false
     }

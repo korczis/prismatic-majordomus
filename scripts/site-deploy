@@ -6,7 +6,7 @@
 # Pages workflow and a person at a terminal run this same script, so there is one deploy
 # path, and the person's is the fast one: no Actions queue in front of it.
 #
-#   scripts/site-deploy                 gate, build, check, publish
+#   scripts/site-deploy                 gate, build from the committed data, check, publish
 #   scripts/site-deploy --dry-run       everything but the push; prints what would be pushed
 #   scripts/site-deploy --probe         also run the browser probe before publishing
 #   scripts/site-deploy --skip-build    publish site/public as it is (CI: already built and checked)
@@ -167,7 +167,13 @@ if [ "$ANY_REF" != 1 ]; then
 fi
 
 # ---------------------------------------------------------------- build and check
-CLEAN_BEFORE=0; [ -z "$(git status --porcelain --untracked-files=no)" ] && CLEAN_BEFORE=1
+# The build publishes the committed derived data, as the Pages workflow's `scripts/pages build`
+# does: `generate-site-data --check` proves it current, and the build then runs with --no-data.
+# Regenerating here instead rewrote what the check had just accepted: --check reproduces the
+# commit the committed delivery.json observes, a generation observes HEAD, so on master 3332d7b
+# (2026-12-13) the build rewrote delivery.json, recorded the tree dirty in build.json, the
+# templates dropped every forge link, and scripts/site-check failed 374 times (I5168). The
+# delivery read at HEAD is the build's own, in build.json, either way.
 if [ "$SKIP_BUILD" != 1 ]; then
   step "derived data is in sync"; scripts/generate-site-data --check
   if command -v cargo >/dev/null 2>&1; then
@@ -180,12 +186,9 @@ if [ "$SKIP_BUILD" != 1 ]; then
   fi
   # the changelog's "Since the last deploy" starts at the source the deploy branch names
   git fetch -q "$REMOTE" "$BRANCH" 2>/dev/null || true
-  step "build"; scripts/site-build --previous-deploy "$REMOTE/$BRANCH"
+  step "build"; scripts/site-build --previous-deploy "$REMOTE/$BRANCH" --no-data
   step "check"; scripts/site-check
   if [ "$PROBE" = 1 ]; then step "probe"; scripts/site-probe; fi
-  # the build rewrote site/data/generated/source.json with its generation time; a tree that
-  # was clean before the deploy is clean after it
-  [ "$CLEAN_BEFORE" = 1 ] && git checkout -q -- site/data/generated/source.json 2>/dev/null || true
 fi
 [ -f site/public/index.html ] || refuse "site/public/index.html is missing; run scripts/site-build"
 grep -q "/commit/$HEAD_SHA" site/public/index.html \

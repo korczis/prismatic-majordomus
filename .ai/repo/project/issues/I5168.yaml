@@ -1,0 +1,49 @@
+id: I5168
+milestone: surfaces-never-disagree
+title: "A hand deploy builds the committed derived data, as the Pages workflow does, so the build never dirties the tree or strips the source links"
+slug: site-deploy-builds-from-committed-data
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "scripts/site-deploy, after `scripts/generate-site-data --check` has proved the committed derived data current, runs `scripts/site-build --no-data`, so a hand deploy publishes the committed data exactly as the Pages workflow's `scripts/pages build` does, and leaves the tree as clean as it found it."
+why: "On 2026-12-13, deploying master 3332d7b by hand, `scripts/site-deploy` (without --skip-build) ran `scripts/generate-site-data --check`, which passed, and then `scripts/site-build --previous-deploy \"$REMOTE/$BRANCH\"` without --no-data. scripts/site-build therefore ran scripts/generate-site-data in write mode, which rewrote site/data/generated/delivery.json: --check reproduces the commit the committed file observes (0922d83), a generation observes HEAD, and the issues' facts at HEAD differ. The tree became dirty, site-build recorded `dirty: true` in build.json, the templates emitted no forge links (site/templates/source-links.html), and scripts/site-check failed with 374 FAILs ('<case> is not linked on the page', 'does not link <file> as blob'). The Pages workflow builds from the committed data, and so does `scripts/site-build --no-data`: run on a clean tree it gave `dirty: false` and site-check reported 0 failures. The existing CLEAN_BEFORE restore after the build covered only site/data/generated/source.json."
+current_state: "scripts/site-deploy runs `scripts/site-build --previous-deploy \"$REMOTE/$BRANCH\"`, which regenerates site/data/generated; a generation that observes a newer HEAD than the committed delivery.json dirties the tree, and the build publishes pages without their source links that scripts/site-check refuses. Only source.json is restored afterwards."
+desired_state: "scripts/site-deploy runs `scripts/site-build --previous-deploy \"$REMOTE/$BRANCH\" --no-data` after the derived-data check, so the generator never runs in write mode during a deploy, build.json records a clean tree, the pages carry their source links, and the tree is clean after the deploy; the source.json restore, which nothing writes any more, is gone. The deploy-site skill, docs/claims/site-deploy-one-path.md and docs/GITHUB_PAGES_ARCHITECTURE.md say the build uses the committed data."
+scope:
+  - "scripts/site-deploy"
+  - ".ai/repo/skills/deploy-site/SKILL.md"
+  - "docs/claims/site-deploy-one-path.md"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh"
+  - ".ai/repo/project/issues/I5168.yaml"
+non_scope:
+  - "Changing what `scripts/generate-site-data --check` compares, or which commit a generation observes"
+  - "The --skip-build path the Pages workflow runs, which is unchanged"
+depends_on: []
+acceptance_criteria:
+  - "scripts/site-deploy builds with --no-data, and only after `scripts/generate-site-data --check` has passed"
+  - "A derived-data check that fails stops the deploy before any build and pushes nothing"
+  - "During a deploy the generator never runs in write mode, the tree is clean afterwards, and gh-pages carries a build recorded clean with its source links"
+  - "The new case fails against origin/master's scripts/site-deploy (3332d7b) and passes with the fix"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5168_a_hand_deploy_builds_the_committed_data"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 2983_the_published_ui_is_the_trunks"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 3045_the_site_shows_what_changed_since_it_was_deployed"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "site_deploy_builds_committed_data_case"
+serves:
+  - "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+created_at: 2026-12-13
+started_at: 2026-12-13T03:37:23Z
+started_event: sha256:9753582bf0c7c9e249bd398320f9d7ad446f65700a954e61c23e4791adf0931c
+updated_at: 2026-12-13T03:39:32Z
+completed_at: 2026-12-13T03:39:32Z
+completed_event: sha256:6c98f61659775d2bdfa8e9b169f7ff0f1c3747064eed0f6162b48d1719340343
+evidence:
+  - covers: "site_deploy_builds_committed_data_case"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 5168_a_hand_deploy_builds_the_committed_data 2983_the_published_ui_is_the_trunks 3045_the_site_shows_what_changed_since_it_was_deployed 1041_a_release_publishes_its_metadata 3222_an_alpha_publishes_beside_the_latest_release 26_ci_wiring 87_release_pipeline 638_a_documented_command_is_run"
+    result: "all pass, each run alone; with origin/master's scripts/site-deploy (3332d7b) case 5168 fails: the build ran without --no-data, the stand-in generator rewrote delivery.json, the build was recorded dirty and the check refused its pages (exit 10)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:39:05Z

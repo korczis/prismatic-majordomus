@@ -44,8 +44,15 @@ scripts/site-deploy --probe        # add the browser probe (every route at 320, 
 ```
 
 `just site-deploy` is the same command. The gate is: derived data in sync, generated
-projections in sync (`majordomus generate --check`), `site-build`, `site-check`. A failure
-anywhere stops before the push, with the reason; fix the source, never the output.
+projections in sync (`majordomus generate --check`), `site-build --no-data`, `site-check`. A
+failure anywhere stops before the push, with the reason; fix the source, never the output.
+
+The build renders the committed derived data, which the first step has just proved current, as
+the Pages workflow's `scripts/pages build` does; it never regenerates it. A generation observes
+HEAD while the check reproduces the commit the committed `delivery.json` names, so a build that
+regenerated rewrote that file, recorded the tree dirty in `build.json`, and the pages lost every
+forge link (374 `site-check` failures on master 3332d7b, I5168). The tree is as clean after a
+deploy as before it.
 
 The site build does not compose the UI's snapshot (ADR 0141): the pages workflow writes it in a
 job of its own and its deploy job places it. A deploy from a terminal has no such job, so the

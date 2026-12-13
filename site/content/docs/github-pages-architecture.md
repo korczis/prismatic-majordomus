@@ -702,7 +702,9 @@ dependency order.
 GitHub Pages serves the `gh-pages` branch (source: branch, path `/`), and whoever pushes
 that branch deploys. One script does it, `scripts/site-deploy`: it refuses a dirty tree and a
 commit `origin/master` does not contain, runs the gate (`generate-site-data --check`,
-`majordomus generate --check`, `site-build`, `site-check`, `--probe` on request), copies
+`majordomus generate --check`, `site-build --no-data`, `site-check`, `--probe` on request:
+the build renders the committed derived data the first step proved current, as the workflow's
+`scripts/pages build` does, and never regenerates it, so it cannot dirty the tree), copies
 `site/public` into a worktree of `gh-pages` with `.nojekyll`, commits it with the source
 commit in the message, and pushes. GitHub's own "pages build and deployment" then serves it
 in under a minute; the footer of every page names the commit it was built from, so the

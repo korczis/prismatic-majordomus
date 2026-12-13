@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "f78621f44e8cdbd3c4de9d4e9de4ffe1579782be5caf5c4174d44e22b1cb01df",
     "summary": {
-      "total": 4387,
+      "total": 4389,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4148,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4148
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4158
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4206,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "b17214863c194329c131cf2a13b1aad338c07e69033dbd10c659cc4d65cc43ba",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
+      "issue": 1477,
       "knowledge": 256,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69869
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161810
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113177,7 +113177,7 @@
         "title": "The site is deployed by one script, from a terminal or from the Pages workflow, and the deploy names its source",
         "path": "docs/claims/site-deploy-one-path.md",
         "source_class": "claim_page",
-        "bytes": 3304
+        "bytes": 3784
       },
       {
         "uri": "majordomus://document/docs/claims/site-deploys-from-verified-run.md",
@@ -131267,6 +131267,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5168",
+        "kind": "issue",
+        "identity": "I5168",
+        "title": "A hand deploy builds the committed derived data, as the Pages workflow does, so the build never dirties the tree or strips the source links",
+        "description": "scripts/site-deploy, after `scripts/generate-site-data --check` has proved the committed derived data current, runs `scripts/site-build --no-data`, so a hand deploy publishes the committed data exactly as the Pages workflow's `scripts/pages build` does, and leaves the tree as clean as it found it.",
+        "path": ".ai/repo/project/issues/I5168.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4965
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -141942,7 +141953,7 @@
         "path": ".ai/repo/skills/deploy-site/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 8149,
+        "bytes": 8659,
         "tags": [
           "site",
           "deploy",
@@ -146528,6 +146539,14 @@
         "bytes": 5510
       },
       {
+        "uri": "majordomus://test/test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "path": "test/cases/5168_a_hand_deploy_builds_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 7290
+      },
+      {
         "uri": "majordomus://test/test/cases/51_derived_artifacts_committed.sh",
         "kind": "test",
         "identity": "test/cases/51_derived_artifacts_committed.sh",
@@ -148861,7 +148880,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1477
     },
     {
       "name": "knowledge",
@@ -149023,7 +149042,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",
