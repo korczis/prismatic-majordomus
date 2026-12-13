@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "en"
 tags = ["NAT", "STUN", "ICE", "hole-punching", "traversal"]
-related = ["academy/papers/mj-tr-0257/", "academy/glossary/derp/", "academy/glossary/wireguard/"]
+related = ["academy/papers/mj-tr-0257/", "academy/glossary/derp/", "academy/glossary/wireguard/", "academy/glossary/stun/", "academy/glossary/ice/", "academy/glossary/hole-punching/", "academy/glossary/overlay-tailnet/"]
 [extra.translations]
 cs = "academy/glossary/pruchod-nat/"
 +++
@@ -79,6 +79,28 @@ effective reachability between nodes is checked with real negative probes — at
 that policy should forbid and confirming it fails — rather than assumed from the fact that two
 nodes are on the same overlay. This is understanding and verification, not an attack procedure:
 the point is to know, and to be able to prove, which paths exist and which do not.
+
+## Worked example
+
+Take proton behind NAT P and the edge slug behind NAT E (illustrative addresses). Proton's private
+address is `10.0.0.12:41641`. A STUN query returns its server-reflexive address `203.0.113.7:51820`
+— the mapping NAT P opened for that outbound query. The edge learns its own reflexive address
+`198.51.100.9:51820` the same way. The coordinator hands each peer the other's reflexive candidate.
+If both NATs keep the same external port for new destinations (endpoint-independent mapping), the
+simultaneous outbound packets land on the open mappings and a direct path forms. If NAT P assigns a
+*new* external port per destination (address-and-port-dependent, "symmetric"), the port the edge was
+told is already stale by the time it sends, the direct attempt fails, and ICE keeps the relayed
+candidate instead. Both outcomes are correct; only the path differs.
+
+## Use it live
+
+The overlay a node joins, the candidate path it selected and whether it is direct or relayed are
+observable through the running product: the capability registry over
+[the JSON API](@/docs/api-capabilities.md) and [MCP](@/docs/mcp.md), its contract the
+[OpenAPI document](/openapi.json), and the delivery at [/ui/](/ui/). The priority-ordered candidate
+search is a best-first search over a small graph — run
+[Dijkstra and A* side by side](https://korczis.github.io/algoglyph/#/p/pathfinding-compare) to see
+why the first succeeding candidate is the one kept.
 
 ## Related work and references
 

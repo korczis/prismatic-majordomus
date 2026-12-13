@@ -5,9 +5,9 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/nat-traversal/"
-source_digest = "9ddc0b4b250bcc825a8f11f810861dfbdb1499f07063de4e4093847c323c5fa1"
+source_digest = "c9170968b0fd16847f09e726afd4186b810ce28582e43b0356ffab6df5e08ca1"
 tags = ["NAT", "STUN", "ICE", "proražení-díry", "průchod"]
-related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/derp-rele/", "academy/glossary/co-je-wireguard/"]
+related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/derp-rele/", "academy/glossary/co-je-wireguard/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
 en = "academy/glossary/nat-traversal/"
 +++
@@ -81,6 +81,27 @@ dosažitelnost mezi uzly se ověřuje skutečnými negativními sondami — poku
 politika měla zakázat, s potvrzením, že selže — ne předpokladem z toho, že dva uzly jsou ve stejném
 overlayi. To je pochopení a ověření, ne útočný postup: jde o to vědět a umět doložit, které cesty
 existují a které ne.
+
+## Příklad krok za krokem
+
+Vezměme proton za NAT P a edge slug za NAT E (ilustrativní adresy). Privátní adresa protonu je
+`10.0.0.12:41641`. Dotaz STUN vrátí jeho server-reflexní adresu `203.0.113.7:51820` — mapování,
+které NAT P otevřel pro onen odchozí dotaz. Edge se stejně dozví svou reflexní adresu
+`198.51.100.9:51820`. Koordinátor předá každému peeru reflexního kandidáta toho druhého. Pokud oba
+NATy drží pro nové cíle stejný vnější port (mapování nezávislé na koncovém bodu), současné odchozí
+pakety dopadnou na otevřená mapování a vznikne přímá cesta. Pokud NAT P přiděluje *nový* vnější port
+pro každý cíl (závislé na adrese a portu, „symetrické"), port, který edge dostal, je v okamžiku
+odeslání už neplatný, přímý pokus selže a ICE místo toho ponechá relayovaného kandidáta. Oba výsledky
+jsou správné; liší se jen cesta.
+
+## Vyzkoušejte to naživo
+
+Overlay, do něhož uzel vstupuje, vybraná cesta a to, zda je přímá nebo přes relé, jsou pozorovatelné
+v běžícím produktu: registr schopností přes [JSON API](@/docs/api-capabilities.md) a
+[MCP](@/docs/mcp.md), jeho kontrakt je [dokument OpenAPI](/openapi.json) a dodávka je na
+[/ui/](/ui/). Prioritně řazené prohledávání kandidátů je best-first prohledávání malého grafu —
+spusťte si [Dijkstru a A* vedle sebe](https://korczis.github.io/algoglyph/#/p/pathfinding-compare)
+a uvidíte, proč se ponechává první úspěšný kandidát.
 
 ## Související práce a reference
 

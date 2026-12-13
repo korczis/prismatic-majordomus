@@ -5,9 +5,9 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/wireguard/"
-source_digest = "a4da75cd26c9823b780d73f29f69caaf59cbfdc23f975b01cb3d079fe765f3fc"
+source_digest = "8e58b4448bd088e572a2bdac8baab90f1e9b712863274c3203aec35e0d6f3586"
 tags = ["WireGuard", "overlay", "VPN", "userspace", "kryptoklíčové-směrování"]
-related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/derp-rele/"]
+related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/derp-rele/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
 en = "academy/glossary/wireguard/"
 +++
@@ -68,6 +68,25 @@ přihlášení má být **efemérní** — krátkodobé, na jedno použití — 
 udělil trvalý přístup; odvolání připojovacího klíče však samo o sobě neodstraní uzly, které se už
 připojily, což je vlastnost k ověření, ne k předpokladu. To je obranné pochopení: znát a doložit
 členství overlaye, ne ho obcházet.
+
+## Příklad — kryptoklíčové směrování
+
+WireGuard rozhoduje, kterému peeru paket patří, podle klíče, nikoli podle spojení — to je
+*kryptoklíčové směrování*. Každý peer si pro každý vzdálený peer nastaví veřejný klíč a množinu
+povolených IP. Edge slug uvádí veřejný klíč protonu proti overlay adrese `100.64.0.12/32`; proton
+uvádí klíč edge proti `100.64.0.9/32`. Příchozí šifrovaný paket je přijat jen tehdy, autentizuje-li
+se pod klíčem svázaným s jeho zdrojem, a odchozí paket na `100.64.0.12` se šifruje jen klíčem
+protonu. Paket, jehož vnitřní zdrojová adresa není v povolených IP odesílatele, se zahodí, takže
+ukradená relace si nemůže nárokovat jinou overlay adresu. Není tu žádný samostatný řídicí kanál,
+který by šlo podvrhnout: klíč *je* identita.
+
+## Vyzkoušejte to naživo
+
+Identity uzlů overlaye a efektivní dosažitelnost mezi nimi jsou pozorovatelné v běžícím produktu:
+registr schopností přes [JSON API](@/docs/api-capabilities.md) a [MCP](@/docs/mcp.md), jeho kontrakt
+je [dokument OpenAPI](/openapi.json) a dodávka je na [/ui/](/ui/). Tailnet je graf; otázky jeho
+dosažitelnosti jsou [grafové algoritmy](https://korczis.github.io/algoglyph/#/graph), které si lze
+interaktivně spustit.
 
 ## Související práce a reference
 

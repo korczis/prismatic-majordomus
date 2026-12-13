@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d1552f1d91ba2f32f6c3088165db1300a19478ddddcf8390de69f186ab502763",
+    "fingerprint": "d94b4a897c3bd9ef4160d968e2c7f18a0980659b638447ab04389f031fed595b",
     "summary": {
-      "total": 4389,
+      "total": 4391,
       "builtin": 241,
-      "declarative": 4148,
+      "declarative": 4150,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4148
+        "resource": 4150
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4158
+        "implemented": 4160
       },
       "mcp_tools": 220,
-      "mcp_resources": 4206,
+      "mcp_resources": 4208,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 740,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b155848124b7daf60a3d459b082ae91fa44657f20f191fd7199f712358a8fb08",
+    "fingerprint": "dd69ef8511fdb47e6c2c1a4cc4c016ff14f38c7c7a5ea21e1fe1b8d4c80607a5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 740,
       "use-case": 50,
       "workspace": 1
     },
@@ -131275,7 +131275,7 @@
         "path": ".ai/repo/project/issues/I5188.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5095
+        "bytes": 6702
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -146584,7 +146584,7 @@
         "identity": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
         "path": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
         "source_class": "case",
-        "bytes": 4257
+        "bytes": 6219
       },
       {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -146593,6 +146593,22 @@
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
         "bytes": 9891
+      },
+      {
+        "uri": "majordomus://test/test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "kind": "test",
+        "identity": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "path": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "source_class": "case",
+        "bytes": 3071
+      },
+      {
+        "uri": "majordomus://test/test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "kind": "test",
+        "identity": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "path": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "source_class": "case",
+        "bytes": 4499
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -149042,7 +149058,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 740
     },
     {
       "name": "use-case",

@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "en"
 tags = ["deny-by-default", "authorization", "exposure-policy", "blast-radius", "security"]
-related = ["academy/papers/mj-tr-0257/"]
+related = ["academy/papers/mj-tr-0257/", "academy/glossary/reverse-proxy/", "academy/glossary/load-balancing/"]
 [extra.translations]
 cs = "academy/glossary/vychozi-odepreni/"
 +++
@@ -66,6 +66,29 @@ must be corroborated at the origin that nothing was executed, because a refusal 
 the origin is a different fact from one that did not. Analysis here is about proving the refusals
 hold under the stated threats, which is understanding and testing — never a recipe for defeating
 them.
+
+## Worked example — four requests at the gate
+
+An authorisation decision binds caller identity, the capability, its effect, and the target project
+and runtime. In v1 the edge authorises only the owner, and only reads. Four illustrative requests:
+
+| Caller | Capability | Effect | Decision |
+| --- | --- | --- | --- |
+| owner | `plan status` | read | allow |
+| owner | `plan transition` | mutation | refuse — v1 grants reads only |
+| limited client | `plan status` of another project | read | refuse — not its project |
+| anonymous | any | any | refuse — a missing decision denies |
+
+The same capability must get the same decision whether it arrives over REST, over MCP, or through
+the execution wrapper; a `401` at the edge is not evidence that nothing reached the origin, which is
+why the gate's proof needs origin-side correlation.
+
+## Use it live
+
+The decision the gate makes is the registry's, and the registry is open in the running product: the
+capability registry over [the JSON API](@/docs/api-capabilities.md) and [MCP](@/docs/mcp.md), its
+contract the [OpenAPI document](/openapi.json), and the delivery rendered for a person at
+[/ui/](/ui/) and [/cockpit/](/cockpit/).
 
 ## Related work and references
 

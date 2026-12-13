@@ -5,9 +5,9 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/deny-by-default/"
-source_digest = "ff919091b7d147b463e60ccc3b979b881460157e7197e7b9160bc17ecb0a90da"
+source_digest = "102bcb3aba5df91448356d20bf2c82ebf93c55e0caaab2d04e5533d1efcbe69d"
 tags = ["výchozí-odepření", "autorizace", "politika-vystavení", "dosah-škod", "bezpečnost"]
-related = ["academy/papers/predsazeni-domaciho-serveru/"]
+related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]
 en = "academy/glossary/deny-by-default/"
 +++
@@ -66,6 +66,29 @@ téže schopnosti. `401` na okraji je nutné, ne postačující: musí být potv
 nevykonalo, protože odmítnutí, které přesto dorazilo k originu, je jiný fakt než odmítnutí, které ne.
 Analýza je zde o prokázání, že odmítnutí drží pod uvedenými hrozbami, což je pochopení a testování —
 nikdy ne recept, jak je obejít.
+
+## Příklad — čtyři požadavky na bráně
+
+Autorizační rozhodnutí váže identitu volajícího, schopnost, její účinek a cílový projekt a runtime.
+Ve verzi 1 edge autorizuje pouze vlastníka a pouze čtení. Čtyři ilustrativní požadavky:
+
+| Volající | Schopnost | Účinek | Rozhodnutí |
+| --- | --- | --- | --- |
+| vlastník | `plan status` | čtení | povolit |
+| vlastník | `plan transition` | mutace | odepřít — v1 povoluje jen čtení |
+| omezený klient | `plan status` jiného projektu | čtení | odepřít — není jeho projekt |
+| anonym | cokoli | cokoli | odepřít — chybějící rozhodnutí odpírá |
+
+Táž schopnost musí dostat totéž rozhodnutí, ať přijde přes REST, přes MCP, nebo skrze obal
+provádění; `401` na edge není důkaz, že k origin nic nedošlo, a proto důkaz brány potřebuje korelaci
+na straně originu.
+
+## Vyzkoušejte to naživo
+
+Rozhodnutí, které brána dělá, je rozhodnutí registru, a registr je v běžícím produktu otevřený:
+registr schopností přes [JSON API](@/docs/api-capabilities.md) a [MCP](@/docs/mcp.md), jeho kontrakt
+je [dokument OpenAPI](/openapi.json) a dodávka vykreslená pro člověka je na [/ui/](/ui/) a
+[/cockpit/](/cockpit/).
 
 ## Související práce a reference
 

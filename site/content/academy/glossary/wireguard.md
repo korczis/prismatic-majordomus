@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "en"
 tags = ["WireGuard", "overlay", "VPN", "userspace", "cryptokey-routing"]
-related = ["academy/papers/mj-tr-0257/", "academy/glossary/nat-traversal/", "academy/glossary/derp/"]
+related = ["academy/papers/mj-tr-0257/", "academy/glossary/nat-traversal/", "academy/glossary/derp/", "academy/glossary/overlay-tailnet/"]
 [extra.translations]
 cs = "academy/glossary/co-je-wireguard/"
 +++
@@ -67,6 +67,25 @@ appears. Join credentials should be **ephemeral** — short-lived, single-use �
 expires rather than granting lasting access; revoking a join key, however, does not by itself
 remove nodes that already joined, which is a property to verify, not assume. This is defensive
 understanding: knowing and proving the membership of the overlay, not circumventing it.
+
+## Worked example — cryptokey routing
+
+WireGuard decides which peer a packet belongs to by its key, not by a connection — this is
+*cryptokey routing*. Each peer configures, per remote peer, a public key and a set of allowed IPs.
+The edge slug lists proton's public key against proton's overlay address `100.64.0.12/32`; proton
+lists the edge's key against `100.64.0.9/32`. An inbound encrypted packet is accepted only if it
+authenticates under the key bound to its source, and an outbound packet to `100.64.0.12` is
+encrypted only to proton's key. A packet whose inner source address is not in the sender's allowed
+IPs is dropped, so a stolen session cannot claim another overlay address. There is no separate
+control channel to spoof: the key *is* the identity.
+
+## Use it live
+
+The overlay's node identities and the effective reachability between them are observable in the
+running product: the capability registry over [the JSON API](@/docs/api-capabilities.md) and
+[MCP](@/docs/mcp.md), its contract the [OpenAPI document](/openapi.json), and the delivery at
+[/ui/](/ui/). The tailnet is a graph; its reachability questions are the
+[graph algorithms](https://korczis.github.io/algoglyph/#/graph) a reader can run interactively.
 
 ## Related work and references
 

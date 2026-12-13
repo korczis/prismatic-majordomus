@@ -5,9 +5,9 @@ template = "paper.html"
 [extra]
 lang = "cs"
 translated_from = "academy/papers/mj-tr-0257/"
-source_digest = "c64fb562c0409edef0cf35c010b9b27ad7432d7ba18c48efdb64ad4fc2995416"
+source_digest = "8c244924ee98c56d6937190f7fe09f2536558c1e0e16dc9e48472f90ee866e32"
 tags = ["MJ-TR-0257", "ADR 0257", "okraj", "overlay", "NAT", "WireGuard"]
-related = ["academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/vychozi-odepreni/"]
+related = ["academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/vychozi-odepreni/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]
 en = "academy/papers/mj-tr-0257/"
 +++
@@ -308,6 +308,17 @@ vztahuje se k [ADR 0202](@/adrs/adr-0202.md) (routa k identitě, adresy jako poz
 [ADR 0204](@/adrs/adr-0204.md) (tailnet především; veřejně přes řízený tunel a vrstvu přístupu) a
 [ADR 0251](@/adrs/adr-0251.md) (prohlížeč se připojí do meshe přes WebRTC skrze důvěryhodný hub).
 Autorizační brána je I5155.
+
+## 9 Otevřete běžící systém
+
+Akademie popisuje systém, který si čtenář může otevřít. Registr schopností je dostupný jako
+[JSON API a nástroje MCP](@/academy/glossary/reverzni-proxy.md), které edge předsazuje — popsáno v
+[registru schopností](@/docs/api-capabilities.md) a na [ploše MCP](@/docs/mcp.md) — jeho strojový
+kontrakt je [dokument OpenAPI](/openapi.json) a dodávka se pro člověka vykresluje na
+[/ui/](/ui/) a [/cockpit/](/cockpit/). Tokové obrázky výše jsou orientované, vrstvené grafy;
+prioritně řazené prohledávání kandidátů, které provádí ICE, a výběr podle ceny, který dělá volič
+relé, jsou tytéž best-first a shortest-path algoritmy, jež si lze interaktivně vyzkoušet na
+[algoglyphu](https://korczis.github.io/algoglyph/#/p/pathfinding-compare).
 
 ## Reference
 

@@ -122941,6 +122941,20 @@
         "source": "test/cases/533_source_links_name_the_built_commit.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "kind": "test",
+        "label": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "route": "/cockpit/objects/test/test-cases-5340-an-academy-term-page-is-within-a-weight-and-depth-budget-sh",
+        "source": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "kind": "test",
+        "label": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "route": "/cockpit/objects/test/test-cases-5341-the-external-link-allowlist-is-enforced-sh",
+        "source": "test/cases/5341_the_external_link_allowlist_is_enforced.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -176855,6 +176869,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181911,8 +181935,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4874,
-      "edges": 11019,
+      "nodes": 4876,
+      "edges": 11021,
       "acyclic": false,
       "truncated": false
     }

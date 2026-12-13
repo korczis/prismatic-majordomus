@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "en"
 tags = ["DERP", "relay", "TURN", "fallback", "control-plane"]
-related = ["academy/papers/mj-tr-0257/", "academy/glossary/nat-traversal/", "academy/glossary/wireguard/"]
+related = ["academy/papers/mj-tr-0257/", "academy/glossary/nat-traversal/", "academy/glossary/wireguard/", "academy/glossary/ice/", "academy/glossary/hole-punching/", "academy/glossary/overlay-tailnet/"]
 [extra.translations]
 cs = "academy/glossary/derp-rele/"
 +++
@@ -68,6 +68,24 @@ relay is one the policy permits. For a security review the useful questions are 
 the relay see only ciphertext (it should), is the set of relays known and bounded, and does an
 unexpected relay appear — all of which are answered by observation, not by probing the relay for
 weaknesses.
+
+## Worked example — region selection and fallback
+
+Suppose the direct attempt between the edge and proton fails (a symmetric NAT on proton's side).
+Both peers already hold a list of DERP regions, each with a round-trip estimate: region `fra` at
+18 ms, `ams` at 24 ms, `lhr` at 29 ms (illustrative). Each peer picks its lowest-latency region as
+its home region and advertises it; the relayed path runs through a region both can agree on. The
+bytes stay end-to-end encrypted under the peers' WireGuard keys, so the relay forwards ciphertext it
+cannot read. If the chosen region degrades, the chooser fails over to the next-best region — the
+same cost-ordered selection a shortest-path search makes.
+
+## Use it live
+
+Whether a peer's path is direct or relayed, and which region a relay chose, are observable through
+the running product: the capability registry over [the JSON API](@/docs/api-capabilities.md) and
+[MCP](@/docs/mcp.md), its contract the [OpenAPI document](/openapi.json), and the delivery at
+[/ui/](/ui/). Region selection is a cost-based choice over a weighted graph — see
+[Dijkstra and A* compared](https://korczis.github.io/algoglyph/#/p/pathfinding-compare).
 
 ## Related work and references
 

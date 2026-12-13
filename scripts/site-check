@@ -412,18 +412,22 @@ article_counterparts() { # content-dir nav-toml config-toml shown
 # academy article is a page under content-dir/academy that declares a language (an index, which
 # declares none, is skipped). Each owes a perex or an abstract (a `## Perex` / `## Abstract` /
 # `## Abstrakt` heading), a figure its template can draw (a ```mermaid fence or an ECharts
-# `data-chart` table), and at least one cross-link to another academy page that resolves to a
-# file this tree holds. The bilingual counterparts and the reciprocal related links are check
-# 21's; this is the rest. Read from content-src so it needs no build; `--academy <content-dir>`
-# runs it alone. Reports through the caller's ok and bad.
+# `data-chart` table), at least one cross-link to another academy page that resolves to a file
+# this tree holds, a bilingual counterpart declared in [extra.translations], and a link to a live
+# Majordomus backend surface (the MCP/API docs, /openapi.json, or the /ui or /cockpit the
+# publication carries) — an academy page explains a system the reader can open. The reciprocal,
+# fresh translation link and the reciprocal related links are check 21's; this is the rest. Read
+# from content-src so it needs no build; `--academy <content-dir>` runs it alone. Reports through
+# the caller's ok and bad.
 academy_pages() { # content-dir shown
-  local dir="${1%/}" shown="${2%/}" f rel body n=0 before="$fails" t target links found_link
+  local dir="${1%/}" shown="${2%/}" f rel fm body n=0 before="$fails" t target links found_link
   [ -d "$dir/academy" ] || { ok academy "no academy section under $shown; nothing owed"; return 0; }
   while IFS= read -r f; do
     rel="${f#"$dir"/}"
     # an article declares its language in [extra]; an index (_index.md) does not and is skipped
     grep -Eq '^lang = "' "$f" || continue
     n=$((n + 1))
+    fm="$(awk 'BEGIN{n=0} /^\+\+\+/{n++; if(n==2){exit}} n>=1{print}' "$f")"
     body="$(awk 'BEGIN{n=0} /^\+\+\+/{n++; next} n>=2{print}' "$f")"
     printf '%s\n' "$body" | grep -Eq '^## +(Perex|Abstract|Abstrakt)' \
       || bad academy "$rel carries no perex or abstract (a '## Perex' or '## Abstract' heading)"
@@ -439,10 +443,55 @@ academy_pages() { # content-dir shown
 $links
 EOF
     [ "$found_link" = 1 ] || bad academy "$rel names no academy cross-link (@/academy/.../*.md); an academy article interlinks"
+    # It is bilingual: the front matter declares its counterpart in the other language, so a
+    # reader of either language reaches the same article (check 21 proves the link is reciprocal
+    # and fresh; this proves an academy article declares one at all).
+    printf '%s\n' "$fm" | grep -Eq '^(cs|en|de|fr|es) = "academy/' \
+      || bad academy "$rel declares no bilingual counterpart ([extra.translations]); an academy article reads in both languages"
+    # It is wired to the running product: the page links at least one live Majordomus surface —
+    # the MCP tools or the capability registry (a @/docs page), the OpenAPI document, or the UI or
+    # Cockpit the publication carries. An academy page explains a system the reader can open.
+    printf '%s\n' "$body" | grep -Eq '@/docs/(mcp|api|api-capabilities|capabilities)\.md|\]\(/openapi\.json|\]\(/ui/|\]\(/cockpit/' \
+      || bad academy "$rel links no live backend surface (the MCP/API docs, /openapi.json, /ui/ or /cockpit/); an academy page is wired to the running product"
   done < <(find "$dir/academy" -type f -name '*.md' | LC_ALL=C sort)
-  if [ "$fails" = "$before" ]; then ok academy "every academy article ($n) carries a perex or abstract, a diagram, and resolvable academy cross-links"; fi
+  if [ "$fails" = "$before" ]; then ok academy "every academy article ($n) carries a perex or abstract, a diagram, resolvable academy cross-links, a bilingual counterpart and a live backend link"; fi
   return 0
 }
+# A benchmark, not only a check (I5188, case 5340): a glossary term page is held to a weight and
+# depth budget, so the academy deepens rather than sprouting stubs and no page balloons past what
+# a reader can take in one sitting. Each glossary page that declares a language (an index does
+# not) owes a source weight within [MIN_BYTES, MAX_BYTES] and at least MIN_SECTIONS `## ` sections
+# — the floor refuses a stub, the ceiling keeps a term legible. The bands are derived from the
+# finished pages with headroom and are the budget a new page is measured against. Read from
+# content-src so it needs no build; `--academy-weight <content-dir>` runs it alone. Reports
+# through the caller's ok and bad.
+academy_weight() { # content-dir shown
+  local dir="${1%/}" shown="${2%/}" f rel bytes sections n=0 before="$fails"
+  local min_bytes=4000 max_bytes=16000 min_sections=6
+  [ -d "$dir/academy/glossary" ] || { ok academy-weight "no academy glossary under $shown; nothing owed"; return 0; }
+  while IFS= read -r f; do
+    rel="${f#"$dir"/}"
+    grep -Eq '^lang = "' "$f" || continue   # an index declares no language and is not a term page
+    n=$((n + 1))
+    bytes="$(wc -c < "$f" | tr -d ' ')"
+    sections="$(grep -cE '^## ' "$f" || true)"
+    [ "$bytes" -ge "$min_bytes" ] \
+      || bad academy-weight "$rel is $bytes bytes, below the ${min_bytes}-byte depth floor; a term page is a finished article, not a stub"
+    [ "$bytes" -le "$max_bytes" ] \
+      || bad academy-weight "$rel is $bytes bytes, over the ${max_bytes}-byte legibility ceiling; split it or tighten it"
+    [ "$sections" -ge "$min_sections" ] \
+      || bad academy-weight "$rel has $sections '## ' section(s), below the $min_sections a deep term page owes (perex, mechanism, figure, detection, role, references)"
+  done < <(find "$dir/academy/glossary" -type f -name '*.md' | LC_ALL=C sort)
+  if [ "$fails" = "$before" ]; then ok academy-weight "every glossary term page ($n) is within the ${min_bytes}-${max_bytes}-byte weight budget with at least $min_sections sections"; fi
+  return 0
+}
+if [ "${1:-}" = --academy-weight ]; then
+  [ -d "${2:-}" ] || { echo "site-check: --academy-weight needs a content directory" >&2; exit 12; }
+  fails=0; ok() { printf 'OK   %-12s %s\n' "$1" "$2"; }; bad() { printf 'FAIL %-12s %s\n' "$1" "$2"; fails=$((fails + 1)); }
+  academy_weight "$2" "$2"
+  [ "$fails" = 0 ] && exit 0
+  exit 10
+fi
 if [ "${1:-}" = --roadmap ]; then
   [ $# -ge 3 ] || { echo "site-check: --roadmap PAGE DATA_DIR [BUILD_JSON]" >&2; exit 2; }
   [ -f "$2" ] && [ -f "$3/plan.json" ] && [ -f "$3/roadmap.json" ] \
@@ -2233,5 +2282,11 @@ since_deploy_check "$ROOT" "$PUB"
 # The rule is academy_pages, above, read from site/content-src so it needs no build, and
 # `--academy <content-dir>` runs it alone (I5188).
 academy_pages "$SITE/content-src" site/content-src
+
+# 25. academy weight: a benchmark on the glossary term pages — each within a source weight and
+# depth budget, so the academy deepens rather than sprouting stubs and no page balloons past what
+# a reader can take in. The rule is academy_weight, above; `--academy-weight <content-dir>` runs
+# it alone (I5188, case 5340).
+academy_weight "$SITE/content-src" site/content-src
 
 printf 'site-check: %s failure(s)\n' "$fails"; [ "$fails" = 0 ] && exit 0 || exit 10

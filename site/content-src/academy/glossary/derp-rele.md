@@ -5,9 +5,9 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/derp/"
-source_digest = "721fa82b7f1731c94d469a9441a133e48b1f29aa3c5dd24ded84542b72dc933a"
+source_digest = "b573bdcd5765bd267047464a2ba36d6c836724aca779630350857bdf0b48ca03"
 tags = ["DERP", "relé", "TURN", "záloha", "řídicí-plán"]
-related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/"]
+related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
 en = "academy/glossary/derp/"
 +++
@@ -65,6 +65,24 @@ auditovatelným: lze potvrdit, že daný tok je přes relé, přes které relé,
 politika povoluje. Pro bezpečnostní přezkum jsou užitečné otázky obranné — vidí relé jen šifrotext
 (mělo by), je množina relé známá a ohraničená a neobjeví se nečekané relé — a všechny se odpovídají
 pozorováním, ne zkoušením relé na slabiny.
+
+## Příklad — výběr regionu a záloha
+
+Předpokládejme, že přímý pokus mezi edge a protonem selže (symetrický NAT na straně protonu). Oba
+peeři už drží seznam regionů DERP, každý s odhadem round-tripu: region `fra` 18 ms, `ams` 24 ms,
+`lhr` 29 ms (ilustrativní). Každý peer si zvolí region s nejnižší latencí jako svůj domovský a
+oznámí jej; relayovaná cesta vede regionem, na němž se oba shodnou. Bajty zůstávají end-to-end
+šifrované pod klíči WireGuardu peerů, takže relé přeposílá šifrovaný text, který nedokáže přečíst.
+Zhorší-li se zvolený region, volič přejde na druhý nejlepší — tentýž podle ceny řazený výběr, jaký
+dělá hledání nejkratší cesty.
+
+## Vyzkoušejte to naživo
+
+Zda je cesta peeru přímá nebo přes relé a který region relé zvolilo, je pozorovatelné v běžícím
+produktu: registr schopností přes [JSON API](@/docs/api-capabilities.md) a [MCP](@/docs/mcp.md),
+jeho kontrakt je [dokument OpenAPI](/openapi.json) a dodávka je na [/ui/](/ui/). Výběr regionu je
+podle ceny vedená volba nad váženým grafem — viz
+[Dijkstra a A* porovnané](https://korczis.github.io/algoglyph/#/p/pathfinding-compare).
 
 ## Související práce a reference
 
