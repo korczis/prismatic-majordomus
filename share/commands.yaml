@@ -646,6 +646,24 @@ commands:
     demo: archive-profiles
     note: The file set is the git index, so nothing untracked — no build output, no cache, no .ai/local/ — can travel. What a profile drops beyond that is declared in share/archive.yaml; a profile that drops the derived paths reads .gitattributes rather than keeping a second list of generated paths. Every entry's mode is taken from the index and written into the archive's manifest, and the restore script inside the archive puts the modes back and builds a local git index, because a copy whose scripts are not executable fails checks for reasons of its own.
 
+  - id: workspace
+    title: workspace
+    summary: Survey every repository under a directory before work fans out across it.
+    category: system
+    stage: inspect
+    visibility: public
+    class: read-only
+    requires_repository: false
+    requires_installed: false
+    requires_task: none
+    json: true
+    syntax: majordomus workspace survey <dir> [--json] [--no-probe]
+    reads: [<dir>/*/.git, <dir>/*/.ai/manifest.yaml, .ai/local/state/current.yaml, .ai/local/state/ledger.jsonl]
+    writes: []
+    exit_codes: [0, 2, 12]
+    demo: workspace-survey
+    note: "One row per repository directly under the directory: the layer state (tracked on the trunk, tracked only on a branch, personal under info/exclude, present but untracked, absent), the trunk and origin, the primary checkout's branch and uncommitted files, its linked worktrees, every active task in any of its checkouts with the session that opened it, whether this session can reach origin, and the step that moves it on. A linked worktree is read with its primary checkout. Git is asked with optional locks off, so not even an index is refreshed; the origin probe is git ls-remote under GIT_TERMINAL_PROMPT=0 and ssh BatchMode, bounded per repository (I4803)."
+
   - id: help
     title: help
     summary: Print the usage text, which is the list of every public command.

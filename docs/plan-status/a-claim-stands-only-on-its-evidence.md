@@ -97,7 +97,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4706; they may not run concurrently |
-| WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4804; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4808; they may not run concurrently |
@@ -140,7 +139,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3110` | shares lib/commands.sh with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares lib/commands.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/ci/rule-proof-check with I4781; they may not run concurrently |
-| WARN | `scope_conflict` | `I3110` | shares lib/commands.sh with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/ci/rule-proof-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/generate-site-data with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I4895; they may not run concurrently |

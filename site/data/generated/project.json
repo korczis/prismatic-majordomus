@@ -166,6 +166,11 @@
       "name": "archive",
       "summary": "a snapshot of the tracked tree, for reading or checking elsewhere",
       "read_only": false
+    },
+    {
+      "name": "workspace",
+      "summary": "survey every repository under a directory before work fans out",
+      "read_only": true
     }
   ],
   "exit_codes": [

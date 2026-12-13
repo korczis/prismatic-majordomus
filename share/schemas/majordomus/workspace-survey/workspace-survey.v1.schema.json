@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://majordomus.dev/schemas/majordomus/workspace-survey/workspace-survey.v1.schema.json",
+  "x-majordomus-schema": "majordomus.workspace-survey/v1",
+  "title": "Workspace survey",
+  "description": "The output of `majordomus workspace survey <dir> --json`: one row per git repository directly under a directory, with its layer state, its checkouts, the active tasks in any of them and whether this session can reach its origin (I4803).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "directory", "repositories", "count"],
+  "properties": {
+    "schema": { "const": "majordomus.workspace-survey/v1" },
+    "directory": { "type": "string" },
+    "count": { "type": "integer", "minimum": 0 },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path", "layer", "trunk", "remote", "branch", "dirty", "worktrees", "origin", "tasks", "next"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "layer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "branch"],
+            "properties": {
+              "state": { "enum": ["trunk", "branch", "personal", "untracked", "absent"] },
+              "branch": { "type": ["string", "null"] }
+            }
+          },
+          "trunk": { "type": "string" },
+          "remote": { "type": ["string", "null"] },
+          "branch": { "type": "string" },
+          "dirty": { "type": "integer", "minimum": 0 },
+          "worktrees": { "type": "integer", "minimum": 0 },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "reason"],
+            "properties": {
+              "state": { "enum": ["reachable", "unreachable", "none", "unprobed"] },
+              "reason": { "type": ["string", "null"] }
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "task", "worktree", "session"],
+              "properties": {
+                "id": { "type": "string" },
+                "task": { "type": "string" },
+                "worktree": { "type": "string" },
+                "session": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "next": { "type": "string" }
+        }
+      }
+    }
+  }
+}

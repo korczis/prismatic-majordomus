@@ -31,3 +31,15 @@ evidence_required:
   - "a_workspace_survey_lists_every_repository"
 serves: []
 created_at: 2026-11-25
+started_at: 2026-12-13T02:07:17Z
+started_event: sha256:b6f90b335c5df55397fdb63b1634048eeb0940924a5bbc5278b5209e32867145
+updated_at: 2026-12-13T03:10:00Z
+completed_at: 2026-12-13T03:10:00Z
+completed_event: sha256:94d82154b048a446d126a98e99a47200307e6a2f2e0a5e5108b15154e66c816a
+evidence:
+  - covers: "a_workspace_survey_lists_every_repository"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4803_a_workspace_survey_lists_every_repository"
+    result: "on this branch's working tree over origin/master 3332d7b19e36 (macOS): tests 1 passed, 0 failed. Six fixture repositories get six rows whose layer states match (trunk, personal, untracked, absent, trunk+busy, branch); the busy row names the task id and its session; --json validates against workspace-survey.v1; an origin that refuses reads unreachable with the probe's reason, a silent one ends within MAJORDOMUS_PROBE_SECONDS, ssh runs in BatchMode with no prompt; every fixture's status and index read the same before and after; the mutant without the task lookup reports the busy repository free. scripts/ci/command-furnished exit 0; usecase validate 0 failures"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:08:38Z

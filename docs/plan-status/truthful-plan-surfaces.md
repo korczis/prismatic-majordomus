@@ -416,7 +416,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares docs/PLANNING.md with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4804; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I4806; they may not run concurrently |

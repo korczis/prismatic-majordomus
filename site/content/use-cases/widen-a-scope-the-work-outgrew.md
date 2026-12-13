@@ -1,7 +1,7 @@
 +++
 title = "Widen a scope the work outgrew, and say why"
 description = "A change lands outside the scope the task claimed; widen the scope with a reason instead of closing the task, and see check accept the change under the same task id."
-weight = 37
+weight = 38
 [extra]
 id = "widen-a-scope-the-work-outgrew"
 source = ".ai/repo/use-cases/widen-a-scope-the-work-outgrew.md"

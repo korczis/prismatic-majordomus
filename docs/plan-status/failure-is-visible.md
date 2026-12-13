@@ -56,7 +56,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/common.sh with I4789; they may not run concurrently |
-| WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4804; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares lib/start.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3310` | shares docs/CLI.md with I4808; they may not run concurrently |

@@ -3769,6 +3769,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:workspace",
+      "path": "/evidence/commands/workspace/"
+    },
+    {
+      "kind": "command",
       "subject": "command:worktree branches",
       "path": "/evidence/commands/worktree-branches/"
     },
@@ -4236,6 +4241,11 @@
       "kind": "use_case",
       "subject": "use_case:serve-the-layer-to-ai-clients",
       "path": "/evidence/use-cases/serve-the-layer-to-ai-clients/"
+    },
+    {
+      "kind": "use_case",
+      "subject": "use_case:survey-a-workspace-before-fanning-out",
+      "path": "/evidence/use-cases/survey-a-workspace-before-fanning-out/"
     },
     {
       "kind": "use_case",
@@ -20534,6 +20544,31 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:workspace": {
+      "kind": "command",
+      "id": "workspace",
+      "page": "/evidence/commands/workspace/",
+      "programs": [
+        "shell"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "behaviour",
+          "test": "suite:4803_a_workspace_survey_lists_every_repository",
+          "path": "test/cases/4803_a_workspace_survey_lists_every_repository.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4803_a_workspace_survey_lists_every_repository",
+          "path": "test/cases/4803_a_workspace_survey_lists_every_repository.sh",
+          "category": "e2e"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:worktree": {
       "kind": "command",
       "id": "worktree",
@@ -30974,6 +31009,25 @@
         {
           "via": "scenario",
           "path": ".ai/repo/use-cases/serve-the-layer-to-ai-clients.md",
+          "category": "scenario"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "use_case:survey-a-workspace-before-fanning-out": {
+      "kind": "use_case",
+      "id": "survey-a-workspace-before-fanning-out",
+      "status": "active",
+      "page": "/evidence/use-cases/survey-a-workspace-before-fanning-out/",
+      "programs": [],
+      "members": [
+        "command:workspace"
+      ],
+      "routes": [
+        {
+          "via": "scenario",
+          "path": ".ai/repo/use-cases/survey-a-workspace-before-fanning-out.md",
           "category": "scenario"
         }
       ],

@@ -988,6 +988,16 @@
       "read_only": true,
       "route": "/commands/watch/",
       "external": false
+    },
+    {
+      "id": "lib/workspace.sh",
+      "kind": "module",
+      "label": "workspace",
+      "command": "workspace",
+      "summary": "survey every repository under a directory before work fans out",
+      "read_only": true,
+      "route": "/commands/workspace/",
+      "external": false
     }
   ],
   "edges": [
@@ -1344,6 +1354,11 @@
     {
       "source": "bin/majordomus",
       "target": "lib/watch.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "bin/majordomus",
+      "target": "lib/workspace.sh",
       "kind": "sources"
     },
     {

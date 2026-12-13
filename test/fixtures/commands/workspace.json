@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "command": "workspace",
+  "title": "Every repository under a directory, read before work fans out across it",
+  "intro": "A coordinator about to send workers into a directory of repositories needs to know, before the first branch is made, which are supervised and how, which hold somebody's uncommitted work, which are busy with another session's task and which cannot be pushed from here. The survey reads all of that from git and from each checkout's own task record, writes nothing, and names the next step for every repository.",
+  "scenarios": [
+    {
+      "id": "survey",
+      "title": "One row per repository, each with the step that moves it on",
+      "given": {
+        "a directory of two repositories": true
+      },
+      "setup": "workspace",
+      "run": [
+        "workspace",
+        "survey",
+        "ws",
+        "--no-probe"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout_contains": [
+          "layer: tracked on the trunk",
+          "layer: absent",
+          "1 uncommitted file",
+          "next: majordomus init on a branch in a worktree of its own",
+          "2 repositories"
+        ]
+      },
+      "explain": "The supervised repository is told how new work starts there; the one with no layer and an uncommitted file is told to be adopted on a branch of its own, because an init in its primary checkout would mix the layer with somebody's work in progress. --no-probe leaves every origin unasked; without it each origin is probed once, non-interactively and within a bound."
+    },
+    {
+      "id": "no-directory",
+      "title": "A survey of nothing is refused",
+      "given": {
+        "a directory of two repositories": true
+      },
+      "setup": "workspace",
+      "run": [
+        "workspace",
+        "survey"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout_contains": [
+          "name the directory to survey"
+        ]
+      },
+      "explain": "The directory is the whole question, so there is no default: the current directory is usually a repository, not a workspace of them."
+    }
+  ]
+}

@@ -91,6 +91,7 @@ SYSTEM
   version              print the version
   bench                time every public command, cold and warm, against the baseline
   archive              a snapshot of the tracked tree, for reading or checking elsewhere
+  workspace            survey every repository under a directory before work fans out (read-only)
 
 global options:
   --repo <path>        repository to operate on (default: the git toplevel of the cwd)
@@ -311,7 +312,7 @@ case "$cmd" in
     # version is dispatched before the option parser and has to say so for itself
     [ "$nargs" -eq 0 ] || { mj_err "version: unknown option $1"; exit "$MJ_EX_USAGE"; }
     echo "majordomus $MJ_VERSION"; exit 0 ;;
-  init|doctor|start|check|watch|update|handover|finish|doctrine|context|checkpoint|history|decision|question|prompt|skills|capture|search|plan|session|knowledge|migrate|recover|rules|bench|usecase|adr|evidence|archive)
+  init|doctor|start|check|watch|update|handover|finish|doctrine|context|checkpoint|history|decision|question|prompt|skills|capture|search|plan|session|knowledge|migrate|recover|rules|bench|usecase|adr|evidence|archive|workspace)
     # a word this command does not take, which the other program has under the same name:
     # that program's, arguments unchanged, as for a command that is wholly its own
     if mj_words_are_the_executables "$cmd" && [ -n "$MJ_FIRST_WORD" ] \

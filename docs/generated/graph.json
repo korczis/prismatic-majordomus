@@ -2456,6 +2456,13 @@
         "external": true
       },
       {
+        "id": "command:workspace",
+        "kind": "command",
+        "label": "workspace",
+        "summary": "named by the layer; not an object of this index",
+        "external": true
+      },
+      {
         "id": "file:.ai/repo/ci/gates.yaml",
         "kind": "file",
         "label": "gates.yaml",
@@ -16062,6 +16069,39 @@
         }
       },
       {
+        "id": "majordomus://command/workspace",
+        "kind": "command",
+        "label": "workspace",
+        "summary": "workspace",
+        "route": "/cockpit/objects/command/workspace",
+        "source": "share/commands.yaml",
+        "facts": {
+          "category": "system",
+          "class": "read-only",
+          "demo": "workspace-survey",
+          "exit_codes": [
+            "0",
+            "2",
+            "12"
+          ],
+          "json": true,
+          "reads": [
+            "<dir>/*/.git",
+            "<dir>/*/.ai/manifest.yaml",
+            ".ai/local/state/current.yaml",
+            ".ai/local/state/ledger.jsonl"
+          ],
+          "requires_installed": false,
+          "requires_repository": false,
+          "requires_task": "none",
+          "stage": "inspect",
+          "summary": "Survey every repository under a directory before work fans out across it.",
+          "syntax": "majordomus workspace survey <dir> [--json] [--no-probe]",
+          "visibility": "public",
+          "writes": []
+        }
+      },
+      {
         "id": "majordomus://context/ai.layer",
         "kind": "context",
         "label": "ai.layer",
@@ -22993,6 +23033,13 @@
         "label": "lib/watch.sh",
         "route": "/cockpit/objects/implementation/lib-watch-sh",
         "source": "lib/watch.sh"
+      },
+      {
+        "id": "majordomus://implementation/lib/workspace.sh",
+        "kind": "implementation",
+        "label": "lib/workspace.sh",
+        "route": "/cockpit/objects/implementation/lib-workspace-sh",
+        "source": "lib/workspace.sh"
       },
       {
         "id": "majordomus://intent/a-brief-is-reconciled-into-the-plan",
@@ -87244,6 +87291,8 @@
         "route": "/cockpit/objects/issue/i4803",
         "source": ".ai/repo/project/issues/I4803.yaml",
         "facts": {
+          "completed_at": "2026-12-13T03:10:00Z",
+          "completed_event": "sha256:94d82154b048a446d126a98e99a47200307e6a2f2e0a5e5108b15154e66c816a",
           "created_at": "2026-11-25",
           "depends_on": [],
           "evidence_required": [
@@ -87266,6 +87315,9 @@
           ],
           "serves": [],
           "slug": "a-workspace-survey-lists-every-repository",
+          "started_at": "2026-12-13T02:07:17Z",
+          "started_event": "sha256:b6f90b335c5df55397fdb63b1634048eeb0940924a5bbc5278b5209e32867145",
+          "updated_at": "2026-12-13T03:10:00Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4803_a_workspace_survey_lists_every_repository"
@@ -122621,6 +122673,13 @@
         "source": "test/cases/47_mutation.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4803_a_workspace_survey_lists_every_repository.sh",
+        "kind": "test",
+        "label": "test/cases/4803_a_workspace_survey_lists_every_repository.sh",
+        "route": "/cockpit/objects/test/test-cases-4803-a-workspace-survey-lists-every-repository-sh",
+        "source": "test/cases/4803_a_workspace_survey_lists_every_repository.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
         "kind": "test",
         "label": "test/cases/4832_hand_written_links_resolve.sh",
@@ -126135,6 +126194,35 @@
           ],
           "target": "guaranteed",
           "weight": 7
+        }
+      },
+      {
+        "id": "majordomus://use-case/survey-a-workspace-before-fanning-out",
+        "kind": "use-case",
+        "label": "survey-a-workspace-before-fanning-out",
+        "summary": "Survey a directory of repositories before sending workers into it",
+        "route": "/cockpit/objects/use-case/survey-a-workspace-before-fanning-out",
+        "source": ".ai/repo/use-cases/survey-a-workspace-before-fanning-out.md",
+        "status": "active",
+        "facts": {
+          "actors": [
+            "operator",
+            "agent"
+          ],
+          "applications": [],
+          "category": "adoption",
+          "claims": [],
+          "commands": [
+            "workspace"
+          ],
+          "difficulty": "basic",
+          "doctrines": [],
+          "responsibilities": [
+            "state"
+          ],
+          "summary": "Read every repository under a directory, its layer, its checkouts, the tasks active in them and whether origin answers, before the first branch is made anywhere.",
+          "target": "guaranteed",
+          "weight": 61
         }
       },
       {
@@ -131824,7 +131912,7 @@
       },
       {
         "source": "majordomus://adr/adr-0038",
-        "target": "majordomus://command/watch",
+        "target": "majordomus://command/workspace",
         "kind": "put_in_force"
       },
       {
@@ -139924,7 +140012,7 @@
       },
       {
         "source": "majordomus://claim/command-surface",
-        "target": "majordomus://command/watch",
+        "target": "majordomus://command/workspace",
         "kind": "implemented_by"
       },
       {
@@ -144368,6 +144456,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://command/workspace",
+        "target": "kind:command",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://context/ai.layer",
         "target": "kind:context",
         "kind": "is_a"
@@ -147419,6 +147512,11 @@
       },
       {
         "source": "majordomus://implementation/lib/watch.sh",
+        "target": "kind:implementation",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://implementation/lib/workspace.sh",
         "target": "kind:implementation",
         "kind": "is_a"
       },
@@ -176598,6 +176696,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4803_a_workspace_survey_lists_every_repository.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -180378,6 +180481,16 @@
         "kind": "exercises"
       },
       {
+        "source": "majordomus://use-case/survey-a-workspace-before-fanning-out",
+        "target": "command:workspace",
+        "kind": "runs"
+      },
+      {
+        "source": "majordomus://use-case/survey-a-workspace-before-fanning-out",
+        "target": "kind:use-case",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://use-case/trace-a-change-to-the-context-it-affects",
         "target": "command:context",
         "kind": "runs"
@@ -181849,8 +181962,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4877,
+      "edges": 11021,
       "acyclic": false,
       "truncated": false
     }

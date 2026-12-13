@@ -4050,6 +4050,98 @@
         ]
       },
       "doc_md": "\nTake a snapshot of the tracked tree that can be read, or checked, somewhere else.\n\nA repository leaves the machine more often than it looks: to a language model that will\nread all of it at once, to a reviewer who cannot clone, to an auditor who has to run the\ngates on a copy. Those were being done by hand, differently each time, and the hand-made\nversion got two things wrong that only surface at the far end.\n\n**What travels is the git index and only the git index.** Nothing untracked is ever\narchived — not the build output, not the caches, and not `.ai/local/`, which is this\ncheckout's own state and is never shared. That is one rule instead of a list of\nexclusions, and it is what makes the command safe to point at a repository nobody has\nread.\n\n**What is left out beyond that is declared, not coded.** `share/archive.yaml` holds the\nprofiles; a repository may add or replace one in an `archive.yaml` of its own under `.ai/repo/`. A profile that\ndrops the derived paths reads `.gitattributes` — every projection in this repository is\nalready marked `merge=derived` there, for a different reason — rather than keeping a\nsecond list of generated paths, which is the duplication\n`.ai/repo/rules/project/commands-are-projections.v1.md` refuses.\n\n**Modes are carried explicitly.** `zip -X` strips the extra fields that hold the Unix\nmode, and the unpacked tree then has no executable in it: every script fails to run, and\nat the far end that is indistinguishable from the repository being broken. So the mode of\neach entry is read from the index — the authority, not the working tree — written into\n`_ARCHIVE/MANIFEST.txt`, and `_ARCHIVE/restore.sh` inside the archive puts the modes back\nand creates a local git index, because the checks here enumerate the repository with\n`git ls-files` and without an index they examine nothing and report that nothing is wrong.\n\nEvery archive is read back before the command returns: the entry count must match what\nwas staged, and if executables went in and none came out, that is a failure rather than a\nsurprise for the recipient.\n\n**Reads:** `share/archive.yaml`, an `archive.yaml` under `.ai/repo/` when the repository has one,\n`.gitattributes`, and the git index.\n**Writes:** `tmp/archives/` — or wherever `--out` says.\n\n**The profiles shipped:**\n\n| Profile | For |\n|---|---|\n| `context` | A model that will read the repository. Every tracked source, without the projections generated from it. |\n| `audit` | Running the repository's own checks on a copy. Every tracked file, nothing dropped, modes and a git index restored. |\n| `governance` | The operating contract alone: `.ai/`, `docs/`, `AGENTS.md`, `CLAUDE.md`, and no code. |\n\n```\n$ majordomus archive --dry-run\narchive: profile context — 2299 of 2757 tracked file(s), 12919 KB of content\n         left out: 10 (binary)\n         left out: 443 (derived)\n         left out: 5 (excluded)\n         nothing written (--dry-run)\n\n$ majordomus archive\nOK   archive     prismatic-majordomus-context-20260911.zip — 2303 entr(ies) read back, 76 of them executable\narchive: profile context — 2299 of 2757 tracked file(s), 12919 KB of content\n         wrote tmp/archives/prismatic-majordomus-context-20260911.zip (5044 KB)\n```\n\n**Behaviour:**\n- `--list` prints the profiles with what each one is for, and marks the default.\n- `--dry-run` reports the selection and the reason every file was left out, and writes\n  nothing.\n- `--out` overrides the destination; `--format zip|tar.gz` overrides the container.\n- An existing output file is refused with `15` unless `--force` is given, so an archive\n  someone is uploading cannot be replaced underneath them.\n- A path the index names and the working tree no longer has is counted and reported, not\n  silently absent.\n- `--json` emits one object with the counts, the reasons and the path.\n\nExit `2` on a usage error, `12` when there is no such profile or `zip` is not on `PATH`,\n`10` when a profile selects none of the tracked files, `15` when the output exists, `13`\nwhen the container could not be written or does not read back as what went in."
+    },
+    {
+      "name": "workspace",
+      "summary": "Survey every repository under a directory before work fans out across it.",
+      "category": "system",
+      "stage": "inspect",
+      "class": "read-only",
+      "read_only": true,
+      "requires_task": "none",
+      "requires_repository": false,
+      "requires_installed": false,
+      "json_output": true,
+      "syntax": "majordomus workspace survey <dir> [--json] [--no-probe]",
+      "demo": "workspace-survey",
+      "note": "One row per repository directly under the directory: the layer state (tracked on the trunk, tracked only on a branch, personal under info/exclude, present but untracked, absent), the trunk and origin, the primary checkout's branch and uncommitted files, its linked worktrees, every active task in any of its checkouts with the session that opened it, whether this session can reach origin, and the step that moves it on. A linked worktree is read with its primary checkout. Git is asked with optional locks off, so not even an index is refreshed; the origin probe is git ls-remote under GIT_TERMINAL_PROMPT=0 and ssh BatchMode, bounded per repository (I4803).",
+      "reads": [
+        "<dir>/*/.git",
+        "<dir>/*/.ai/manifest.yaml",
+        ".ai/local/state/current.yaml",
+        ".ai/local/state/ledger.jsonl"
+      ],
+      "writes": [],
+      "exit_codes": [
+        0,
+        2,
+        12
+      ],
+      "tests": {
+        "behaviour": [
+          "4803_a_workspace_survey_lists_every_repository"
+        ],
+        "negative": [
+          "4803_a_workspace_survey_lists_every_repository"
+        ]
+      },
+      "demo_data": {
+        "schema": 1,
+        "command": "workspace",
+        "title": "Every repository under a directory, read before work fans out across it",
+        "intro": "A coordinator about to send workers into a directory of repositories needs to know, before the first branch is made, which are supervised and how, which hold somebody's uncommitted work, which are busy with another session's task and which cannot be pushed from here. The survey reads all of that from git and from each checkout's own task record, writes nothing, and names the next step for every repository.",
+        "scenarios": [
+          {
+            "id": "survey",
+            "title": "One row per repository, each with the step that moves it on",
+            "given": {
+              "a directory of two repositories": true
+            },
+            "setup": "workspace",
+            "run": [
+              "workspace",
+              "survey",
+              "ws",
+              "--no-probe"
+            ],
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "layer: tracked on the trunk",
+                "layer: absent",
+                "1 uncommitted file",
+                "next: majordomus init on a branch in a worktree of its own",
+                "2 repositories"
+              ]
+            },
+            "explain": "The supervised repository is told how new work starts there; the one with no layer and an uncommitted file is told to be adopted on a branch of its own, because an init in its primary checkout would mix the layer with somebody's work in progress. --no-probe leaves every origin unasked; without it each origin is probed once, non-interactively and within a bound.",
+            "setup_sh": "# A directory of two repositories beside the one the demonstration runs in: one whose layer\n# is committed on its trunk, and one with no layer and a file nobody has committed.\nmkdir -p ws/supervised ws/plain\n( cd ws/supervised && git init -q . && git config user.email t@example.com && git config user.name Test \\\n  && \"$MJ\" init >/dev/null && \"$MJ\" update >/dev/null && git add -A && git commit -qm base )\n( cd ws/plain && git init -q . && git config user.email t@example.com && git config user.name Test \\\n  && echo a > a && git add a && git commit -qm base && echo b > notes.txt )",
+            "stdin_body": null
+          },
+          {
+            "id": "no-directory",
+            "title": "A survey of nothing is refused",
+            "given": {
+              "a directory of two repositories": true
+            },
+            "setup": "workspace",
+            "run": [
+              "workspace",
+              "survey"
+            ],
+            "expect": {
+              "exit": 2,
+              "stdout_contains": [
+                "name the directory to survey"
+              ]
+            },
+            "explain": "The directory is the whole question, so there is no default: the current directory is usually a repository, not a workspace of them.",
+            "setup_sh": "# A directory of two repositories beside the one the demonstration runs in: one whose layer\n# is committed on its trunk, and one with no layer and a file nobody has committed.\nmkdir -p ws/supervised ws/plain\n( cd ws/supervised && git init -q . && git config user.email t@example.com && git config user.name Test \\\n  && \"$MJ\" init >/dev/null && \"$MJ\" update >/dev/null && git add -A && git commit -qm base )\n( cd ws/plain && git init -q . && git config user.email t@example.com && git config user.name Test \\\n  && echo a > a && git add a && git commit -qm base && echo b > notes.txt )",
+            "stdin_body": null
+          }
+        ]
+      },
+      "doc_md": "\nSurvey every repository under a directory before work fans out across it (I4803).\n\n```\nmajordomus workspace survey <dir> [--json] [--no-probe]\n```\n\nA coordinator about to send workers into a directory of repositories has to know, before\nthe first branch is made, which repositories are supervised and how, which primary\ncheckouts hold somebody's uncommitted work, which are busy with another session's task, and\nwhich cannot be pushed from this session. On 2026-11-25 that picture of 22 repositories was\nassembled by a loop written for the occasion, which missed the fact that mattered most: in\none of them another session held an active task, and an agent made a branch and a worktree\nthere anyway.\n\nThe survey reads every git repository directly under `<dir>`, one row each:\n\n| field | read from |\n|---|---|\n| layer | `.ai/manifest.yaml`: tracked on the trunk, tracked only on a branch (named), personal (covered by `info/exclude`), present but untracked, or absent |\n| trunk | `origin/HEAD`, else a local `main` or `master`, else the checked-out branch; with origin's URL or `no remote` |\n| primary | the primary checkout's branch, its uncommitted files and its linked worktrees |\n| origin | `reachable`, `unreachable (<reason>)`, `none` (no origin) or `unprobed` |\n| task | every active task in any checkout of the repository, with the session its `task.started` names |\n| next | the step that moves it on: leave a busy repository to its session; `majordomus init` (on a branch in a worktree of its own when the primary is dirty), `init --shared` for a personal layer, landing the branch that carries the layer; and a push that is the owner's when origin does not answer |\n\nA linked worktree, and a `<repo>-wt/` directory of them, is read with its primary checkout,\nnever as a repository of its own; a plain folder is skipped.\n\nIt writes nothing, runs no hook and starts no server. Git is asked with optional locks off,\nso not even an index is refreshed. The one network call is the origin probe: `git ls-remote\n--exit-code origin HEAD` under `GIT_TERMINAL_PROMPT=0` and ssh `BatchMode=yes`, through the\nssh command the repository already configures, so no credential the session does not hold\nis offered and no other key is tried. It is bounded by `MAJORDOMUS_PROBE_SECONDS` (default\n15) per repository; `--no-probe` asks no origin at all. `--json` prints the rows as\n`majordomus.workspace-survey/v1` (`share/schemas/majordomus/workspace-survey/`).\n\nExit codes: 0 surveyed (whatever it found), 2 usage, 12 the directory does not exist.\nCovered by `test/cases/4803_a_workspace_survey_lists_every_repository.sh`."
     }
   ]
 }

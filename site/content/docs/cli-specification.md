@@ -2467,6 +2467,52 @@ Exit `2` on a usage error, `12` when there is no such profile or `zip` is not on
 `10` when a profile selects none of the tracked files, `15` when the output exists, `13`
 when the container could not be written or does not read back as what went in.
 
+## `majordomus workspace`
+
+Survey every repository under a directory before work fans out across it (I4803).
+
+```
+majordomus workspace survey <dir> [--json] [--no-probe]
+```
+
+A coordinator about to send workers into a directory of repositories has to know, before
+the first branch is made, which repositories are supervised and how, which primary
+checkouts hold somebody's uncommitted work, which are busy with another session's task, and
+which cannot be pushed from this session. On 2026-11-25 that picture of 22 repositories was
+assembled by a loop written for the occasion, which missed the fact that mattered most: in
+one of them another session held an active task, and an agent made a branch and a worktree
+there anyway.
+
+The survey reads every git repository directly under `<dir>`, one row each:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| field | read from |
+|---|---|
+| layer | `.ai/manifest.yaml`: tracked on the trunk, tracked only on a branch (named), personal (covered by `info/exclude`), present but untracked, or absent |
+| trunk | `origin/HEAD`, else a local `main` or `master`, else the checked-out branch; with origin's URL or `no remote` |
+| primary | the primary checkout's branch, its uncommitted files and its linked worktrees |
+| origin | `reachable`, `unreachable (<reason>)`, `none` (no origin) or `unprobed` |
+| task | every active task in any checkout of the repository, with the session its `task.started` names |
+| next | the step that moves it on: leave a busy repository to its session; `majordomus init` (on a branch in a worktree of its own when the primary is dirty), `init --shared` for a personal layer, landing the branch that carries the layer; and a push that is the owner's when origin does not answer |
+
+</div>
+
+
+A linked worktree, and a `<repo>-wt/` directory of them, is read with its primary checkout,
+never as a repository of its own; a plain folder is skipped.
+
+It writes nothing, runs no hook and starts no server. Git is asked with optional locks off,
+so not even an index is refreshed. The one network call is the origin probe: `git ls-remote
+--exit-code origin HEAD` under `GIT_TERMINAL_PROMPT=0` and ssh `BatchMode=yes`, through the
+ssh command the repository already configures, so no credential the session does not hold
+is offered and no other key is tried. It is bounded by `MAJORDOMUS_PROBE_SECONDS` (default
+15) per repository; `--no-probe` asks no origin at all. `--json` prints the rows as
+`majordomus.workspace-survey/v1` (`share/schemas/majordomus/workspace-survey/`).
+
+Exit codes: 0 surveyed (whatever it found), 2 usage, 12 the directory does not exist.
+Covered by `test/cases/4803_a_workspace_survey_lists_every_repository.sh`.
+
 ## `majordomus version`
 
 Print the version and exit. `--version` is accepted as a synonym, and `version` works
