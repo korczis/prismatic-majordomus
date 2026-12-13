@@ -87638,12 +87638,13 @@
           "scope": [
             "lib/start.sh",
             "lib/intent_binding.sh",
+            ".ai/repo/project/issues/I4814.yaml",
             "test/cases/960_a_task_starts_bound_to_what_it_serves.sh",
             "docs/CLI.md"
           ],
           "serves": [],
           "slug": "start-issue-carries-what-the-issue-owes",
-          "updated_at": "2026-11-28",
+          "updated_at": "2026-12-13",
           "validation": [
             "bash test/run.sh 960_a_task_starts_bound_to_what_it_serves",
             "bash test/run.sh 04_start_check"

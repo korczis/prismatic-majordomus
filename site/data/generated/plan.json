@@ -88014,6 +88014,7 @@
       "scope": [
         "lib/start.sh",
         "lib/intent_binding.sh",
+        ".ai/repo/project/issues/I4814.yaml",
         "test/cases/960_a_task_starts_bound_to_what_it_serves.sh",
         "docs/CLI.md"
       ],
@@ -88022,7 +88023,7 @@
       ],
       "objective": "When a task starts with --issue, write the issue's evidence_required and the obligations its paths imply into the task's requires, so check and finish hold them without a hand-typed --requires; case 960 proves it, for the bounded task/coordination row of milestone a-bounded-task-is-carried-to-accepted-work.",
       "why": "The row 'bounded task/coordination: exists-unwired' of milestone a-bounded-task-is-carried-to-accepted-work found that start --issue takes neither the issue's evidence_required nor the obligations its paths imply. Commit 984034fbc2b (2026-10-30) wrote that gap into I2001 as an extra acceptance criterion, after I2001's binding work had landed (4f4136ea60b). On 2026-11-28 it moved here, because it is the row's work, not the binding's: as a criterion of I2001 it kept I2001, and through it I2002, I2003 and milestone intent-bound-work, from being recorded on the evidence they have.",
-      "current_state": "On master 649e41282d4, lib/start.sh writes requires only from --requires, and neither lib/start.sh nor lib/intent_binding.sh reads an issue's evidence_required. Case 960 names evidence_required only in its fixture records.",
+      "current_state": "Slice 1 (2026-12-13, branch fix/I4814-start-issue-carries-implied-obligations): start --issue writes into requires every obligation of share/obligations.yaml one of whose inputs selects a path of the issue's scope, after the --requires tokens and never twice; the task record and task.started carry them, check reports them (case 960, two steps). What remains is the evidence_required half. An issue's evidence_required tokens are not obligations: start refuses an undeclared token in --requires, and mj_validate_obligations (lib/evidence.sh) refuses one in a record as 'does not declare'. Carrying them needs a second kind of requires token, held by the issue record's evidence covering it, with lib/evidence.sh, the task record schema and docs/CLI.md changed together; that is outside this issue's scope as written and is a decision to record before building it.",
       "desired_state": "start --issue I<n> writes requires from the issue's evidence_required plus the obligations share/obligations.yaml derives from the issue's scope, merged with any --requires; check and finish hold them; the task record and task.started carry them.",
       "acceptance_criteria": [
         "start --issue writes the issue's evidence_required and the obligations its paths imply into the task's requires, merged with --requires and with no duplicate",
@@ -128936,7 +128937,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2906",
-      "message": "shares docs with I4814; they may not run concurrently"
+      "message": "shares .ai/repo/project with I4814; they may not run concurrently"
     },
     {
       "level": "WARN",

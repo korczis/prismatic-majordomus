@@ -1251,7 +1251,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5100; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5147; they may not run concurrently |
-| WARN | `scope_conflict` | `I2906` | shares docs with I4814; they may not run concurrently |
+| WARN | `scope_conflict` | `I2906` | shares .ai/repo/project with I4814; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares apps/majordomus-cli/src/ui/idd.rs with I2909; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares apps/majordomus-cli/src/ui/idd.rs with I2910; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares apps/majordomus-cli/src/ui/idd.rs with I2911; they may not run concurrently |

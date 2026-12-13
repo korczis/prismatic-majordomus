@@ -342,6 +342,12 @@ when the binding is asked.
   three ways through. Under `advisory` a refusal is a warning. The record keeps what was
   named, the standing, and two pins (`plan_revision`, `evidence_standing`); nothing of the
   intent itself is stored. [Planning](@/docs/planning.md) has the standings and causes.
+- With `--issue`, writes into `requires` every obligation of `share/obligations.yaml` one
+  of whose `inputs` selects a path of the issue's `scope` (a file, a directory, or a
+  glob), after the `--requires` tokens and never twice; a remote obligation has no inputs
+  and no path implies it. `check` and `finish` hold them as they hold a typed
+  `--requires`. The issue's `evidence_required` is not carried yet: its tokens are not
+  obligations, and `check` would refuse them as undeclared (I4814).
 
 ```
 $ majordomus start "fix OAuth callback" --scope lib/auth --profile debugging

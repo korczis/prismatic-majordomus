@@ -19,6 +19,9 @@
 #
 # and reads `context` for the bound task: statement, invariant, the served criterion with
 # the state of its evidence, the critique — and for the exempt one, the class and reason.
+# A task started with `--issue` owes what the issue's paths imply (I4814): every obligation
+# whose inputs select a path of the issue's scope is in its requires, record and ledger,
+# after the `--requires` tokens and never twice, and `check` holds them.
 #
 # It never skips: an executable is required, so a machine without one fails here instead of
 # reporting a pass it never measured.
@@ -100,6 +103,10 @@ YAML
 }
 commit() { git add -A >/dev/null && git commit -qm "$1"; }
 cur() { sed -n "s/^$1: //p" .ai/local/state/current.yaml; }
+requires() { # the task record's requires, space-separated, in order
+  awk '/^requires:$/ { on=1; next } on && /^  - / { sub(/^  - /, ""); printf "%s%s", sep, $0; sep=" "; next } { on=0 }' \
+    .ai/local/state/current.yaml
+}
 end_task() { "$MJ" handover --derive --close >/dev/null 2>&1 || true; }
 started() { # the last task.started event, as JSON
   grep '"event":"task.started"' .ai/local/state/ledger.jsonl | tail -n 1
@@ -180,9 +187,16 @@ plan_pin="$(cur plan_revision)"; ev_pin="$(cur evidence_standing)"
 expect_no_grep '^(stage|verdict|criteria|statement):' .ai/local/state/current.yaml
 started | jq -e --arg p "$plan_pin" '.issue == "I0001" and .binding == "bound" and .plan_revision == $p' >/dev/null \
   || { echo "    the ledger does not carry the binding:"; started; exit 1; }
-# the record still loads without a warning about unknown keys
+# what the issue's path implies is owed (I4814): src/probe is selected by `implementation`'s
+# `*` and by no other obligation's inputs
+[ "$(requires)" = implementation ] \
+  || { echo "    --issue I0001 did not carry the obligation its scope implies: '$(requires)'"; cat .ai/local/state/current.yaml; exit 1; }
+started | jq -e '.requires == "implementation"' >/dev/null \
+  || { echo "    the ledger does not carry the implied obligation:"; started; exit 1; }
+# the record still loads without a warning about unknown keys, and check holds the token
 expect_exit 0 "$MJ" check
 expect_no_grep 'unknown key|not in the allowlist'
+expect_grep 'obligation +implementation'
 
 # --- the worker is briefed from the binding
 expect_exit 0 "$MJ" context
@@ -256,3 +270,19 @@ critique planned; commit "critiqued again"
 "$MJ" doctor > "$T/doctor.out" 2>&1 || true
 expect_no_grep '^FAIL +policy' "$T/doctor.out"
 expect_no_grep 'unknown key' "$T/doctor.out"
+
+# --- an issue's paths imply what it owes, merged with --requires and never twice (I4814):
+# a directory of cases selects `tests`, a document `docs`, both `implementation`; `docs`
+# was typed, so it comes first and once, and nothing remote is implied by a path
+issue I0003 ops 'test/cases
+  - docs/probe.md' 'serves: []'
+commit "an issue over cases and a document"
+expect_exit 0 "$MJ" start "cases work" --scope test/cases --issue I0003 --requires docs,docs
+[ "$(requires)" = "docs implementation tests" ] \
+  || { echo "    --issue I0003 --requires docs did not merge to docs implementation tests: '$(requires)'"; cat .ai/local/state/current.yaml; exit 1; }
+expect_grep 'requires=docs,implementation,tests'
+started | jq -e '.requires == "docs implementation tests"' >/dev/null \
+  || { echo "    the ledger does not carry the merged requires:"; started; exit 1; }
+expect_exit 0 "$MJ" check
+expect_grep 'obligation +tests'
+end_task

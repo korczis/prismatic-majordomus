@@ -11,6 +11,32 @@
 # the judgement `context` makes of a path, asked of every scope entry before it is recorded
 # shellcheck source=context_docs.sh
 . "$MJ_LIB_DIR/context_docs.sh"
+# mj_start_issue_obligations <issue> — the obligations the issue's scope implies, one per
+# line in the vocabulary's order: each token one of whose inputs selects a path the issue
+# names, a file, a directory or a glob. A remote token has no inputs, so no path implies it.
+# An issue with no record here, or with no scope, implies nothing. The match is a pattern
+# match in `[[ ]]`, which globs nothing on disk: `**` is read as `*`, which crosses `/`,
+# and a directory is matched as the paths below it (`docs` selects `docs/**`).
+mj_start_issue_obligations() {
+  local rec="$MJ_ROOT/.ai/repo/project/issues/$1.yaml" flat scope tok spec pat path
+  [ -f "$rec" ] || return 0
+  flat="$(mktemp "${TMPDIR:-/tmp}/mj.is.XXXXXX")"
+  mj_yaml_flatten "$rec" > "$flat" 2>/dev/null || { rm -f "$flat"; return 0; }
+  scope="$(mj_ylist "$flat" scope)"; rm -f "$flat"
+  [ -n "$scope" ] || return 0
+  mj_obligations_load
+  while IFS= read -r tok; do
+    while IFS= read -r spec; do
+      [ -n "$spec" ] || continue
+      pat="${spec//\*\*/*}"
+      while IFS= read -r path; do
+        # shellcheck disable=SC2053  # the right side is a pattern on purpose
+        if [[ $path == $pat || $path/- == $pat ]]; then printf '%s\n' "$tok"; continue 3; fi
+      done <<< "$scope"
+    done < <(mj_obligation_inputs "$tok")
+  done < <(mj_obligation_ids)
+}
+
 mj_cmd_start() {
   local task="" scope="" requires="" profile="" owner="${USER:-unknown}"
   local issue="" intent="" exempt="" because=""
@@ -49,6 +75,8 @@ usage: majordomus start "<task>" --scope <path>[,<path>...] [--requires <token>[
               under advisory it is reported, and with the key absent it is asked only when
               one of these flags is given. The record keeps what was named and two pins a
               handover carries; the intent itself is derived on every read (ADR 0111).
+              --issue also adds to requires every obligation whose inputs select a path
+              of the issue's scope, after the --requires tokens and never twice.
 H
       return 0 ;;
     -*) mj_die "$MJ_EX_USAGE" "start: unknown option $1" ;;
@@ -94,7 +122,7 @@ H
       tok="$(printf '%s' "$tok" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
       [ -n "$tok" ] || { IFS=','; continue; }
       mj_obligation_known "$tok" || mj_die "$MJ_EX_USAGE" "start: '$tok' is not an obligation ($(mj_obligation_ids | paste -sd, -))"
-      req_norm="$req_norm $tok"; IFS=','
+      case " $req_norm " in *" $tok "*) ;; *) req_norm="$req_norm $tok" ;; esac; IFS=','
     done; IFS="$IFS_save"
   fi
 
@@ -123,6 +151,14 @@ H
     else
       mj_warn intent "-" "$MJ_BIND_WHY; the binding is unknown and policy intent.binding is advisory, so the task starts unbound" "$MJ_BIND_FIX"
     fi
+  fi
+
+  # What the named issue owes by its paths (I4814): merged after --requires, never twice.
+  # Asked only once the binding let the task start, so a refused start writes nothing.
+  if [ -n "$issue" ]; then
+    for tok in $(mj_start_issue_obligations "$issue"); do
+      case " $req_norm " in *" $tok "*) ;; *) req_norm="$req_norm $tok" ;; esac
+    done
   fi
 
   local id; id="t-$(mj_now_compact | tr -d 'TZ')-$(mj_rand16 | cut -c1-4)"
