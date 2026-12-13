@@ -97,7 +97,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4357` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4804; they may not run concurrently |
-| WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares scripts/ci/collision-gate with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4357` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |

@@ -738,6 +738,16 @@ mj_report_clone() {
     mj_ok clone "unpushed" "every local commit is on a remote"
   fi
 
+  # Whether a push from this session can succeed at all (I4805): said before work is planned
+  # around one, not found when it fails. INFO, because it is a fact about this session's
+  # credentials rather than about the repository; a reachable origin says nothing. The commit
+  # hook asks no network and reads only what this session's last probe found.
+  if [ "${MAJORDOMUS_DOCTOR_CONTEXT:-}" = commit ]; then mj_origin_probe cached; else mj_origin_probe; fi
+  if [ "$MJ_ORIGIN_STATE" = unreachable ]; then
+    mj_info clone "origin" "origin: unreachable from this session ($MJ_ORIGIN_REASON); plan local commits, and a push is the owner's" \
+      "GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code origin HEAD"
+  fi
+
   # Records a trunk episode staged and no branch has carried yet (ADR 0091, amendment of
   # 2026-10-15). Named, not judged: the outbox is the trunk's correct place for them, and a
   # clone that never branches again must still say what it holds. Silent when empty.

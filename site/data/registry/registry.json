@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "5152875e488fd85acf5f576f008aebf1ea6058a0eede726f1e3510f9047fe1a5",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "31044b97d9da8e93cdda977c5abf1565e9d383b5f39e06e7e95a70f7e001972c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110477,7 +110477,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152908
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 161646
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114142,7 +114142,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 128188
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -114190,7 +114190,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 122529
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -114214,7 +114214,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 27251
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -114454,7 +114454,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 16572
+        "bytes": 16928
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -129856,7 +129856,7 @@
         "path": ".ai/repo/project/issues/I4805.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3034
+        "bytes": 4373
       },
       {
         "uri": "majordomus://issue/I4806",
@@ -146264,6 +146264,14 @@
         "bytes": 13421
       },
       {
+        "uri": "majordomus://test/test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "kind": "test",
+        "identity": "test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "path": "test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "source_class": "case",
+        "bytes": 8088
+      },
+      {
         "uri": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
         "kind": "test",
         "identity": "test/cases/4832_hand_written_links_resolve.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

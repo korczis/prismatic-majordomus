@@ -31,3 +31,15 @@ evidence_required:
   - "a_session_knows_it_cannot_push"
 serves: []
 created_at: 2026-11-25
+updated_at: 2026-12-13T03:15:47Z
+started_at: 2026-12-13T03:14:18Z
+started_event: sha256:50a4e2074910b7ba50707f14fa2f5116b1247cb2bb189f799afd377fef22c5b8
+completed_at: 2026-12-13T03:15:47Z
+completed_event: sha256:f2ddec91c0c12938ab5a30c2c0bd036737ae33b257e00d71a173481b9091a733
+evidence:
+  - covers: "a_session_knows_it_cannot_push"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4805_a_session_knows_it_cannot_push"
+    result: "on this branch's working tree over origin/master 3332d7b19e36 (macOS): tests 1 passed, 0 failed. An origin path that refuses reads makes doctor print INFO clone origin 'origin: unreachable from this session (fatal: ...)'; the commit hook's doctor reads only the kept answer; start says the push will be the owner's; finish --outcome completed names 'delivery: local commits, not pushed: 2 ahead of origin/main' (and of the upstream when set); a reachable origin and no origin add nothing; a silent ext:: origin ends within MAJORDOMUS_PROBE_SECONDS=2; ssh runs with BatchMode=yes and GIT_TERMINAL_PROMPT=0; the mutant whose probe always answers reachable leaves unpushed work unnamed. The first run failed on the case's own no-origin block (a trailing 'grep && exit' left status 1), fixed before this run"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:12:28Z

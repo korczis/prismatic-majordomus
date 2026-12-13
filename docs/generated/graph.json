@@ -87316,6 +87316,8 @@
         "route": "/cockpit/objects/issue/i4805",
         "source": ".ai/repo/project/issues/I4805.yaml",
         "facts": {
+          "completed_at": "2026-12-13T03:15:47Z",
+          "completed_event": "sha256:f2ddec91c0c12938ab5a30c2c0bd036737ae33b257e00d71a173481b9091a733",
           "created_at": "2026-11-25",
           "depends_on": [],
           "desired_state": "Before a task plans its delivery, it knows whether this session can reach origin, and its report never calls unpushed commits delivered.",
@@ -87339,6 +87341,9 @@
           ],
           "serves": [],
           "slug": "a-session-knows-it-cannot-push",
+          "started_at": "2026-12-13T03:14:18Z",
+          "started_event": "sha256:50a4e2074910b7ba50707f14fa2f5116b1247cb2bb189f799afd377fef22c5b8",
+          "updated_at": "2026-12-13T03:15:47Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4805_a_session_knows_it_cannot_push"
@@ -122619,6 +122624,13 @@
         "label": "test/cases/47_mutation.sh",
         "route": "/cockpit/objects/test/test-cases-47-mutation-sh",
         "source": "test/cases/47_mutation.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "kind": "test",
+        "label": "test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "route": "/cockpit/objects/test/test-cases-4805-a-session-knows-it-cannot-push-sh",
+        "source": "test/cases/4805_a_session_knows_it_cannot_push.sh"
       },
       {
         "id": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
@@ -176598,6 +176610,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4805_a_session_knows_it_cannot_push.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4832_hand_written_links_resolve.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181866,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

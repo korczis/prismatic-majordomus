@@ -230,7 +230,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4804; they may not run concurrently |
-| WARN | `scope_conflict` | `I3318` | shares test/cases with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4806; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4807; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4808; they may not run concurrently |
@@ -429,7 +428,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4804; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4806; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4807; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4808; they may not run concurrently |
@@ -556,7 +554,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4329` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4804; they may not run concurrently |
-| WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4329` | shares docs/CLI.md with I4865; they may not run concurrently |

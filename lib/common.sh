@@ -755,6 +755,75 @@ mj_sha256() {
 mj_lines() { awk 'END{ print NR + 0 }' "$1"; }
 mj_has()   { command -v "$1" >/dev/null 2>&1; }
 
+# ---------------------------------------------------------------- can this session push?
+# Whether this session can reach origin at all (I4805), asked before a task plans a delivery
+# that needs a push. On 2026-11-25, 12 of 22 repositories of one adopter workspace lived on a
+# forge whose SSH key the sessions could not use; that was found only when a push failed,
+# after the work had been planned around a pull request, and a trunk with five unpushed
+# commits was reported as integrated.
+#
+# `git ls-remote --exit-code origin HEAD` under GIT_TERMINAL_PROMPT=0 and ssh BatchMode,
+# through the ssh command the repository already configures — so no credential the session
+# does not hold is offered and no other key is tried — bounded by MAJORDOMUS_PROBE_SECONDS
+# (default 15). Exit 2 (origin has no HEAD) is an origin that answered.
+#
+# Sets MJ_ORIGIN_STATE (reachable, unreachable or none) and MJ_ORIGIN_REASON. The answer is
+# kept per checkout, origin URL and session, for an hour, in the temporary directory and never
+# in the layer, so doctor stays read-only and start, doctor and finish of one session probe
+# once. `mj_origin_probe cached` reads that answer and asks nothing: the commit hook's way.
+MJ_ORIGIN_STATE=""; MJ_ORIGIN_REASON=""
+mj_origin_probe() {
+  local only_cached="${1:-}" url key dir file bound="${MAJORDOMUS_PROBE_SECONDS:-15}" ssh err pid ticks=0 rc=0
+  MJ_ORIGIN_STATE=""; MJ_ORIGIN_REASON=""
+  url="$(git -C "$MJ_ROOT" remote get-url origin 2>/dev/null)" || { MJ_ORIGIN_STATE=none; return 0; }
+  key="$(printf '%s\n%s\n%s\n' "$MJ_ROOT" "$url" "$(mj_open_session_id 2>/dev/null || true)" | cksum | tr -d ' ')"
+  dir="${TMPDIR:-/tmp}/majordomus-origin-probe"; file="$dir/$key"
+  if [ -f "$file" ] && [ -n "$(find "$file" -mmin -60 2>/dev/null)" ]; then
+    MJ_ORIGIN_STATE="$(sed -n 1p "$file")"; MJ_ORIGIN_REASON="$(sed -n 2p "$file")"
+    case "$MJ_ORIGIN_STATE" in reachable|unreachable) return 0 ;; esac
+    MJ_ORIGIN_STATE=""; MJ_ORIGIN_REASON=""
+  fi
+  [ "$only_cached" = cached ] && return 0
+  case "$bound" in ''|*[!0-9]*) bound=15 ;; esac
+  ssh="${GIT_SSH_COMMAND:-$(git -C "$MJ_ROOT" config core.sshCommand 2>/dev/null || echo ssh)}"
+  err="$(mktemp "${TMPDIR:-/tmp}/mj.origin.XXXXXX")"
+  ( cd "$MJ_ROOT" && GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="$ssh -o BatchMode=yes -o ConnectTimeout=$bound" \
+      exec git ls-remote --exit-code origin HEAD ) </dev/null >/dev/null 2>"$err" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$ticks" -ge $((bound * 10)) ]; then
+      kill "$pid" 2>/dev/null || true
+      rc=124; break
+    fi
+    sleep 0.1; ticks=$((ticks + 1))
+  done
+  if [ "$rc" = 124 ]; then
+    wait "$pid" 2>/dev/null || true
+    MJ_ORIGIN_STATE=unreachable; MJ_ORIGIN_REASON="no answer within ${bound}s"
+  else
+    wait "$pid" || rc=$?
+    case "$rc" in
+      0|2) MJ_ORIGIN_STATE=reachable ;;
+      *) MJ_ORIGIN_STATE=unreachable
+         MJ_ORIGIN_REASON="$(awk 'NF { print substr($0, 1, 200); exit }' "$err")"
+         [ -n "$MJ_ORIGIN_REASON" ] || MJ_ORIGIN_REASON="git ls-remote exited $rc" ;;
+    esac
+  fi
+  rm -f "$err"
+  mkdir -p "$dir" 2>/dev/null && printf '%s\n%s\n' "$MJ_ORIGIN_STATE" "$MJ_ORIGIN_REASON" > "$file" 2>/dev/null || true
+  return 0
+}
+# What a push would publish when origin is out of reach: "<n> ahead of <where>", counting the
+# commits HEAD reaches that no remote-tracking branch does, against the upstream when there is
+# one and origin/<branch> otherwise.
+mj_origin_unpushed() {
+  local up n
+  up="$(git -C "$MJ_ROOT" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
+  [ -n "$up" ] || up="origin/$(git -C "$MJ_ROOT" symbolic-ref -q --short HEAD 2>/dev/null || echo HEAD)"
+  n="$(git -C "$MJ_ROOT" rev-list --count HEAD --not --remotes 2>/dev/null || echo 0)"
+  printf '%s ahead of %s' "$n" "$up"
+}
+
 # policy + profiles, in that order, for the policy hash. An empty profiles/ is a policy
 # error that doctor reports, not a cat(1) failure that aborts whoever asked for the hash.
 #

@@ -15032,6 +15032,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4805_a_session_knows_it_cannot_push",
+          "path": "test/cases/4805_a_session_knows_it_cannot_push.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -16077,6 +16083,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4805_a_session_knows_it_cannot_push",
+          "path": "test/cases/4805_a_session_knows_it_cannot_push.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:572_verification_records_the_tree_it_proved",
           "path": "test/cases/572_verification_records_the_tree_it_proved.sh",
           "category": "e2e"
@@ -16169,6 +16181,12 @@
           "via": "negative",
           "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
           "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4805_a_session_knows_it_cannot_push",
+          "path": "test/cases/4805_a_session_knows_it_cannot_push.sh",
           "category": "e2e"
         },
         {
@@ -19833,6 +19851,12 @@
           "via": "behaviour",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4805_a_session_knows_it_cannot_push",
+          "path": "test/cases/4805_a_session_knows_it_cannot_push.sh",
           "category": "e2e"
         },
         {

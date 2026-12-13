@@ -159,6 +159,12 @@ H
   fi
   mj_report_overlap "$norm"
   mj_mesh_task_start_claim "$id" "$(printf '%s' "$norm" | sed 's/^ //')" "$task" "$issue"
+  # Before the delivery is planned: whether this session can push at all (I4805).
+  mj_origin_probe
+  if [ "$MJ_ORIGIN_STATE" = unreachable ]; then
+    mj_info push "$id" "origin: unreachable from this session ($MJ_ORIGIN_REASON); plan local commits: the push will be the owner's" \
+      "GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code origin HEAD"
+  fi
   # continuity: name the prior record this checkout would resolve to, without injecting it
   if mj_resolve_latest "$MJ_STATE_DIR/handovers" ""; then
     mj_info handover "${MJ_RES_PATH#"$MJ_ROOT/"}" \

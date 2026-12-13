@@ -310,6 +310,21 @@ $ echo $?
 10
 ```
 
+### Whether this session can push
+
+`doctor`, `start` and `finish` ask whether this session can reach origin at all, before work is
+planned around a push (I4805): `git ls-remote --exit-code origin HEAD` under
+`GIT_TERMINAL_PROMPT=0` and ssh `BatchMode=yes`, through the ssh command the repository already
+configures, bounded by `MAJORDOMUS_PROBE_SECONDS` (default 15). No credential the session does
+not hold is offered and no other key is tried. The answer is kept per checkout, origin and
+session for an hour in the temporary directory, never in the layer, so one session probes once;
+the commit hook's `doctor` reads only that kept answer and asks no network.
+
+When origin does not answer, `doctor` reports `INFO clone origin — origin: unreachable from this
+session (<reason>)`, `start` says the push will be the owner's, and `finish` names the work
+`delivery: local commits, not pushed: <n> ahead of <upstream>`, never as delivered. A reachable
+origin, or none, adds nothing. Covered by `test/cases/4805_a_session_knows_it_cannot_push.sh`.
+
 ## `majordomus start <task>`
 
 Begin a scoped task.

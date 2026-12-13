@@ -170,6 +170,13 @@ H
   mj_ledger_append task.finished "$fields,\"verify\":$vj,\"checkpoints\":$cps" "$sid"
   mj_mesh_task_release "$id"
   [ "$MJ_JSON" = 1 ] || { mj_finish_verify_report; printf 'finish: %s %s\n' "$id" "$outcome"; }
+  # What was delivered, named for what it is (I4805): with origin out of this session's reach,
+  # the work is local commits the owner pushes, never a delivery.
+  mj_origin_probe
+  if [ "$MJ_ORIGIN_STATE" = unreachable ] && [ "$MJ_JSON" != 1 ]; then
+    printf 'delivery: local commits, not pushed: %s; the push is the owner'"'"'s (origin unreachable from this session: %s)\n' \
+      "$(mj_origin_unpushed)" "$MJ_ORIGIN_REASON"
+  fi
 }
 
 # mj_finish_pushed_tree <given> <commits>
