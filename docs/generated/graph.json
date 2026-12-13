@@ -93029,6 +93029,8 @@
             "A verify that never passes prints a JSON line with ok, the peer count and the failed checks to stderr before the scenario fails",
             "bash -n test/mesh-lab/run passes, and the mesh-lab job passes on this pull request"
           ],
+          "completed_at": "2026-12-13T00:27:33Z",
+          "completed_event": "sha256:2d18b14ef006716d5e982a53dc46d884a588ad66d2fd5d5e24f38a7e7742ede1",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -93051,7 +93053,9 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "the-mesh-lab-cli-verify-waits",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-13T00:24:35Z",
+          "started_event": "sha256:7314fef2146820306a1bb81b4caaaa3b4068dd87856802d7d93914e6ea397462",
+          "updated_at": "2026-12-13T00:27:33Z",
           "validation": [
             "bash -n test/mesh-lab/run",
             "test/mesh-lab/run",

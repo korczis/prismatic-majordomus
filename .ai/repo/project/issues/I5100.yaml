@@ -31,4 +31,16 @@ depends_on: []
 serves:
   - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-13T00:27:33Z
+started_at: 2026-12-13T00:24:35Z
+started_event: sha256:7314fef2146820306a1bb81b4caaaa3b4068dd87856802d7d93914e6ea397462
+completed_at: 2026-12-13T00:27:33Z
+completed_event: sha256:2d18b14ef006716d5e982a53dc46d884a588ad66d2fd5d5e24f38a7e7742ede1
+evidence:
+  - covers: "the mesh-lab job of this pull request passing cli_verify"
+    type: ci
+    command: "gh run view --job 149029683457 --log | grep cli_verify"
+    result: "validate run 48394929962 on master at df45c5240d2c (the I5100 merge), mesh-lab job 149029683457 success: pass cli_verify, mesh verify on a ok, 2 peers verified live 15465ms after the convergence; again in run 48555260845 job 149706629976 at 560220456eb7 (4762ms)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48394929962/job/149029683457"
+    commit: df45c5240d2cfd1cfe806e41c63c6f6ac0079999
+    recorded_at: 2026-12-13T00:26:15Z
