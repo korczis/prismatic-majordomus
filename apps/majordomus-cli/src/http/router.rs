@@ -733,7 +733,7 @@ impl Router {
     /// browser sends no `Origin` and is unaffected.
     ///
     /// A process that is the origin of an edge decides a request the edge delivered first
-    /// ([`crate::edge::origin`]): refused there, it reaches no surface at all.
+    /// (`crate::edge::origin`): refused there, it reaches no surface at all.
     pub fn handle(&self, req: &Request) -> Response {
         let Some(trust) = &self.edge else {
             return self.dispatch(req);
