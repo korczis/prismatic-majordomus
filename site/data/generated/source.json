@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "5004c386796b26a42e5a29a06f6d4e69182346ce0c883ae4a155ab7ed7ffc891",
+  "source_hash": "097f04d597785fca48a2a8a2d4934b2b64b0db690fb385dbc0d4734a6058541e",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -117,6 +117,7 @@
     "docs/CONTINUITY.md",
     "docs/COVERAGE.md",
     "docs/DELIVERY.md",
+    "docs/DEPLOYMENT.md",
     "docs/DESIGN.md",
     "docs/DESIGN_SYSTEM.md",
     "docs/DEVELOPMENT_RUNTIME.md",
@@ -1009,6 +1010,7 @@
     "test/cases/52_generated_artifact_typing.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
     "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
+    "test/cases/5330_the_deployment_page_retypes_no_value.sh",
     "test/cases/533_source_links_name_the_built_commit.sh",
     "test/cases/534_the_overview_answers_four_questions.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",

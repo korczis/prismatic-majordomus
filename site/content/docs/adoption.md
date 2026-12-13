@@ -1,7 +1,7 @@
 +++
 title = "Adoption"
 description = "day one, week one, several workers, removal"
-weight = 34
+weight = 35
 [extra]
 source = "docs/ADOPTION.md"
 +++

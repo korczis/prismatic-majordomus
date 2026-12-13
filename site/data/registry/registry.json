@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "b71f5672e11876a97fa67ecb1cc1f57e3dda84ffbf9536af655155e8520b6791",
     "summary": {
-      "total": 4387,
+      "total": 4389,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4148,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4148
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4158
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4206,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101959,7 +101959,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 370,
+        "capabilities": 371,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "12a53e6115748e43bd5b10465754f44e23ea0f86593ed2a3fb6f595647939bad",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103025,7 +103025,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 370,
+      "document": 371,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110561,6 +110561,15 @@
         "bytes": 4326
       },
       {
+        "uri": "majordomus://document/docs/DEPLOYMENT.md",
+        "kind": "document",
+        "identity": "docs/DEPLOYMENT.md",
+        "title": "Deployment",
+        "path": "docs/DEPLOYMENT.md",
+        "source_class": "document",
+        "bytes": 8165
+      },
+      {
         "uri": "majordomus://document/docs/DESIGN.md",
         "kind": "document",
         "identity": "docs/DESIGN.md",
@@ -110954,7 +110963,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 27942
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -146568,6 +146577,14 @@
         "bytes": 5726
       },
       {
+        "uri": "majordomus://test/test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "kind": "test",
+        "identity": "test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "path": "test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "source_class": "case",
+        "bytes": 4979
+      },
+      {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
@@ -148804,7 +148821,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 370
+      "objects": 371
     },
     {
       "name": "domain",
@@ -149023,7 +149040,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

@@ -128,6 +128,12 @@
       "route": "/docs/build-cache/"
     },
     {
+      "path": "DEPLOYMENT.md",
+      "audience": "operators, contributors",
+      "summary": "how the executable is hosted: the provider and why, the container and the files generated from the one deployment object, the workflow, CI publication and rollback, security, cost, the failures met, and scaling; every value is a field of the object, never retyped",
+      "route": "/docs/deployment/"
+    },
+    {
       "path": "DISTRIBUTION.md",
       "audience": "contributors, AI workers",
       "summary": "how the tool is packaged, published and installed: the one canonical model, what derives from it, the trust path, adding a platform, releasing, and recovering from a bad release",
