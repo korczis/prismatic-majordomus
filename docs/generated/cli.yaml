@@ -299,6 +299,16 @@ cli:
           global: false
           possible_values: []
           defaults: []
+        - name: edge
+          long: edge
+          positional: false
+          help: "Serve as the public edge the policy file describes (ADR 0257), not as this repository's server: authenticate each request, refuse what the policy does not publish, and forward the rest once to the one origin over the tailnet with a signed context. The repository is not read; the credentials are read from the environment variables the policy names. What a deployment's generated edge start script passes"
+          value_name: POLICY
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
       examples:
         - id: serve-ephemeral-port
           title: Serve the same capabilities over HTTP on a free port

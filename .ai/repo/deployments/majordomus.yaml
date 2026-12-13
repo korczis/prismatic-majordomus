@@ -97,5 +97,53 @@ provider:
   stack: gigalixir-24
   url: https://prismatic-majordomus.gigalixirapp.com
 
+# The public edge the provider runs in front of proton (ADR 0257). With this block the
+# Gigalixir Procfile runs `edge/start` and nothing else: a userspace tailnet node, then
+# `serve --edge`, which authenticates the owner's bearer, forwards only the routes below,
+# signs each request into a context the origin verifies, and sends it once. Every
+# credential is the name of a variable in the platform config, never a value. `stage: dark`
+# means built and proved locally, nothing public: the app stays at 0 replicas until the
+# owner's §11 matrix holds with evidence recorded under `evidence:` (I5181).
+edge:
+  id: prismatic-majordomus-edge
+  audience: proton
+  stage: dark
+  backbone:
+    kind: tailscale
+    version: 1.106.5
+    sha256: 260dac5f494b7cac5f15afcf52231295e225d7d4200d3cee5af8ba53bc6ccf60
+    socks5_port: 1055
+    hostname: prismatic-majordomus-edge
+    tags:
+      - tag:edge
+    authkey_env: TS_AUTHKEY
+  origin:
+    address: proton:8741
+  principals:
+    - name: owner
+      token_env: MAJORDOMUS_EDGE_OWNER_TOKEN
+  key_env: MAJORDOMUS_EDGE_KEY
+  routes:
+    - path: /api/v1/ready
+      methods:
+        - GET
+      effect: read
+    - path: /api/v1/executions/get
+      methods:
+        - GET
+      effect: read
+    - path: /api/v1/executions/start
+      methods:
+        - POST
+      effect: mutation
+    - path: /mcp
+      methods:
+        - POST
+      effect: mutation
+    - path: /events
+      methods:
+        - GET
+      effect: stream
+
 created_at: 2026-09-06
-updated_at: 2026-10-21
+updated_at: 2026-12-13

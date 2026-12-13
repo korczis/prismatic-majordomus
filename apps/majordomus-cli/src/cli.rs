@@ -5497,6 +5497,14 @@ pub struct ServeArgs {
     /// deployment's generated start command passes
     #[arg(long, value_name = "URL")]
     pub advertise: Option<String>,
+
+    /// Serve as the public edge the policy file describes (ADR 0257), not as this
+    /// repository's server: authenticate each request, refuse what the policy does not
+    /// publish, and forward the rest once to the one origin over the tailnet with a signed
+    /// context. The repository is not read; the credentials are read from the environment
+    /// variables the policy names. What a deployment's generated edge start script passes
+    #[arg(long, value_name = "POLICY", conflicts_with_all = ["deployment", "node_seed_env", "advertise", "fallback"])]
+    pub edge: Option<std::path::PathBuf>,
 }
 
 /// How long a server started by `serve ensure` outlives its last peer, in seconds: long

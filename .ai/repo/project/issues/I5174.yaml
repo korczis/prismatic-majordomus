@@ -24,9 +24,10 @@ acceptance_criteria:
   - "A backend holding another repository or runtime is never used as a substitute"
   - "Only reads declared interchangeable are spread across origins, and new reads, unsent requests, executed mutations, broken streams and an all-down fleet each get a defined answer"
 validation:
-  - "cargo test -p majordomus-cli edge_balance"
+  - "cargo test --test edge"
 evidence_required:
-  - "edge_balances_and_fails_over"
+  - "an_origin_outage_mid_mutation_does_not_double_it"
+  - "an_origin_that_cannot_be_reached_is_told_apart_from_a_lost_answer"
 serves:
-  - "the-public-edge-fronts-the-home-origin#the-origin-is-balanced-and-health-aware"
+  - "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
 created_at: 2026-12-13

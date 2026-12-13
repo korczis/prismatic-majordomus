@@ -722,6 +722,20 @@
       "source": ".ai/repo/deployments/majordomus.yaml"
     },
     {
+      "document": "deployment",
+      "format": "json",
+      "path": "deploy/gigalixir/edge/policy.json",
+      "schema": null,
+      "source": ".ai/repo/deployments/majordomus.yaml"
+    },
+    {
+      "document": "deployment",
+      "format": "text",
+      "path": "deploy/gigalixir/edge/start",
+      "schema": null,
+      "source": ".ai/repo/deployments/majordomus.yaml"
+    },
+    {
       "document": "install-guide",
       "format": "markdown",
       "path": "docs/INSTALL.md",
@@ -2459,7 +2473,8 @@
     },
     {
       "formats": [
-        "text"
+        "text",
+        "json"
       ],
       "id": "deployment",
       "source": ".ai/repo/deployments/majordomus.yaml"

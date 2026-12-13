@@ -458,6 +458,7 @@
     "schema-DependencyCertainty": "docs/api/integration/",
     "schema-DependencyState": "docs/api/integration/",
     "schema-DeploymentCheck": "docs/api/deploy/",
+    "schema-DeploymentEdge": "docs/api/deploy/",
     "schema-DeploymentList": "docs/api/deploy/",
     "schema-DeploymentStanding": "docs/api/served/",
     "schema-DeploymentStatus": "docs/api/shared/",
@@ -542,7 +543,16 @@
     "schema-EconomicsVariant": "docs/api/economics/",
     "schema-EconomicsVerdict": "docs/api/economics/",
     "schema-Edge": "docs/api/graph/",
+    "schema-EdgeBackbone": "docs/api/deploy/",
+    "schema-EdgeBackboneKind": "docs/api/deploy/",
+    "schema-EdgeEffect": "docs/api/deploy/",
+    "schema-EdgeMethod": "docs/api/deploy/",
+    "schema-EdgeOrigin": "docs/api/deploy/",
+    "schema-EdgePrincipal": "docs/api/deploy/",
+    "schema-EdgeRoute": "docs/api/deploy/",
     "schema-EdgeRule": "docs/api/devcontext/",
+    "schema-EdgeStage": "docs/api/deploy/",
+    "schema-EdgeStageEvidence": "docs/api/deploy/",
     "schema-EditVerdict": "docs/api/guard/",
     "schema-EditorAdapter": "docs/api/editors/",
     "schema-EditorCapability": "docs/api/editors/",
@@ -1454,7 +1464,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1174,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2013,6 +2023,7 @@
     "DependencyCertainty": "integration",
     "DependencyState": "integration",
     "DeploymentCheck": "deploy",
+    "DeploymentEdge": "deploy",
     "DeploymentList": "deploy",
     "DeploymentStanding": "served",
     "DeploymentStatus": "shared",
@@ -2097,7 +2108,16 @@
     "EconomicsVariant": "economics",
     "EconomicsVerdict": "economics",
     "Edge": "graph",
+    "EdgeBackbone": "deploy",
+    "EdgeBackboneKind": "deploy",
+    "EdgeEffect": "deploy",
+    "EdgeMethod": "deploy",
+    "EdgeOrigin": "deploy",
+    "EdgePrincipal": "deploy",
+    "EdgeRoute": "deploy",
     "EdgeRule": "devcontext",
+    "EdgeStage": "deploy",
+    "EdgeStageEvidence": "deploy",
     "EditVerdict": "guard",
     "EditorAdapter": "editors",
     "EditorCapability": "editors",
@@ -15621,6 +15641,96 @@
       "variants": []
     },
     {
+      "description": "The `edge:` block of a deployment.\n\n```\nuse majordomus_cli::deploy::edge::{Edge, Stage};\nlet edge: Edge = serde_json::from_value(serde_json::json!({\n    \"id\": \"gigalixir-edge\", \"audience\": \"proton\", \"stage\": \"dark\",\n    \"backbone\": { \"kind\": \"tailscale\", \"version\": \"1.106.5\",\n                  \"sha256\": \"260dac5f494b7cac5f15afcf52231295e225d7d4200d3cee5af8ba53bc6ccf60\",\n                  \"socks5_port\": 1055, \"hostname\": \"gigalixir-edge\", \"tags\": [\"tag:edge\"],\n                  \"authkey_env\": \"TS_AUTHKEY\" },\n    \"origin\": { \"address\": \"proton:8741\" },\n    \"principals\": [{ \"name\": \"owner\", \"token_env\": \"MAJORDOMUS_EDGE_OWNER_TOKEN\" }],\n    \"key_env\": \"MAJORDOMUS_EDGE_KEY\",\n    \"routes\": [{ \"path\": \"/api/v1/ready\", \"methods\": [\"GET\"], \"effect\": \"read\" }],\n})).unwrap();\nassert_eq!(edge.stage, Stage::Dark);\nassert!(edge.check(\"x.yaml\").is_empty(), \"{:?}\", edge.check(\"x.yaml\"));\nassert_eq!(edge.policy_revision().len(), 64);\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "DeploymentEdge",
+      "properties": [
+        {
+          "description": "The edge's identity, signed into every context it mints.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The origin identity the contexts are addressed to; the origin refuses another.",
+          "name": "audience",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where exposure stands.",
+          "name": "stage",
+          "refs": [
+            "EdgeStage"
+          ],
+          "required": true,
+          "type": "EdgeStage"
+        },
+        {
+          "description": "The overlay it joins.",
+          "name": "backbone",
+          "refs": [
+            "EdgeBackbone"
+          ],
+          "required": true,
+          "type": "EdgeBackbone"
+        },
+        {
+          "description": "The one origin.",
+          "name": "origin",
+          "refs": [
+            "EdgeOrigin"
+          ],
+          "required": true,
+          "type": "EdgeOrigin"
+        },
+        {
+          "description": "Who it authenticates.",
+          "name": "principals",
+          "refs": [
+            "EdgePrincipal"
+          ],
+          "required": true,
+          "type": "array of EdgePrincipal"
+        },
+        {
+          "description": "The environment variable holding the edge's ed25519 signing seed (64 hex).",
+          "name": "key_env",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it publishes; everything else is refused.",
+          "name": "routes",
+          "refs": [
+            "EdgeRoute"
+          ],
+          "required": true,
+          "type": "array of EdgeRoute"
+        },
+        {
+          "description": "The runs that proved each stage.",
+          "name": "evidence",
+          "refs": [
+            "EdgeStageEvidence"
+          ],
+          "required": false,
+          "type": "array of EdgeStageEvidence"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Every deployment the layer declares.",
       "home": "deploy",
       "is_enum": false,
@@ -15870,6 +15980,15 @@
           ],
           "required": false,
           "type": "Provider | null"
+        },
+        {
+          "description": "The public edge the provider runs in front of one origin (ADR 0257); absent, the\nprovider runs the application itself.",
+          "name": "edge",
+          "refs": [
+            "DeploymentEdge"
+          ],
+          "required": false,
+          "type": "DeploymentEdge | null"
         },
         {
           "description": "When the object was written.",
@@ -20729,6 +20848,234 @@
       "variants": []
     },
     {
+      "description": "The pinned overlay release and how the edge joins it.\n\n```\nuse majordomus_cli::deploy::edge::{Backbone, BackboneKind};\nlet b: Backbone = serde_json::from_value(serde_json::json!({\n    \"kind\": \"tailscale\", \"version\": \"1.106.5\", \"sha256\": \"0\".repeat(64),\n    \"socks5_port\": 1055, \"hostname\": \"edge\", \"tags\": [\"tag:edge\"], \"authkey_env\": \"TS_AUTHKEY\",\n})).unwrap();\nassert_eq!((b.kind, b.socks5_port.get()), (BackboneKind::Tailscale, 1055));\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "EdgeBackbone",
+      "properties": [
+        {
+          "description": "Which overlay.",
+          "name": "kind",
+          "refs": [
+            "EdgeBackboneKind"
+          ],
+          "required": true,
+          "type": "EdgeBackboneKind"
+        },
+        {
+          "description": "The release the compile hook fetches, `major.minor.patch`.",
+          "name": "version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The SHA-256 of that release's amd64 tarball, checked before it is unpacked.",
+          "name": "sha256",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The loopback port the userspace daemon offers SOCKS5 on; the edge dials through it.",
+          "name": "socks5_port",
+          "refs": [
+            "Port"
+          ],
+          "required": true,
+          "type": "Port"
+        },
+        {
+          "description": "The node's name on the tailnet.",
+          "name": "hostname",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The ACL tags the node joins with (`tag:edge`).",
+          "name": "tags",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The environment variable holding the ephemeral, tagged join key. A name, never a key.",
+          "name": "authkey_env",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The overlay the edge joins. Only Tailscale's userspace mode is known: it needs no TUN\ndevice and no `CAP_NET_ADMIN`, which a PaaS slug does not have, and WireGuard's STUN,\nhole punching and DERP relay are its NAT traversal, not something rebuilt here.\n\n```\nuse majordomus_cli::deploy::edge::BackboneKind;\nlet k: BackboneKind = serde_json::from_value(serde_json::json!(\"tailscale\")).unwrap();\nassert_eq!(k, BackboneKind::Tailscale);\nassert!(serde_json::from_value::<BackboneKind>(serde_json::json!(\"ngrok\")).is_err());\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "EdgeBackboneKind",
+      "properties": [],
+      "type": "\"tailscale\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "EdgeBackbone"
+      ],
+      "values": [
+        {
+          "description": "`tailscaled --tun=userspace-networking` with a SOCKS5 port.",
+          "value": "tailscale"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "What forwarding a route's request can do, which decides the answer when the origin is\nlost mid-request (I5174).\n\n```\nuse majordomus_cli::deploy::edge::Effect;\nlet e: Effect = serde_json::from_value(serde_json::json!(\"mutation\")).unwrap();\nassert_eq!(e, Effect::Mutation);\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "EdgeEffect",
+      "properties": [],
+      "type": "\"read\" | \"mutation\" | \"stream\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "EdgeRoute"
+      ],
+      "values": [
+        {
+          "description": "Reads only: a lost answer is `502 origin_failed`.",
+          "value": "read"
+        },
+        {
+          "description": "May change state: a lost answer is `504 unknown_outcome`, never retried.",
+          "value": "mutation"
+        },
+        {
+          "description": "A stream (server-sent events or the live channel), relayed as it arrives.",
+          "value": "stream"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "An HTTP method a route admits.\n\n```\nuse majordomus_cli::deploy::edge::EdgeMethod;\nlet m: EdgeMethod = serde_json::from_value(serde_json::json!(\"POST\")).unwrap();\nassert_eq!(m.as_str(), \"POST\");\nassert_eq!(EdgeMethod::Get.as_str(), \"GET\");\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "EdgeMethod",
+      "properties": [],
+      "type": "\"GET\" | \"POST\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "EdgeRoute"
+      ],
+      "values": [
+        {
+          "description": "A read.",
+          "value": "GET"
+        },
+        {
+          "description": "A call with a body.",
+          "value": "POST"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "The one origin the edge fronts (I5174: one origin first, never a fleet chosen by\nreadiness), as `host:port` on the tailnet.\n\n```\nuse majordomus_cli::deploy::edge::EdgeOrigin;\nlet o: EdgeOrigin = serde_json::from_value(serde_json::json!({ \"address\": \"proton:8741\" })).unwrap();\nassert_eq!(o.address, \"proton:8741\");\nassert!(serde_json::from_value::<EdgeOrigin>(serde_json::json!({ \"address\": \"a:1\", \"weight\": 2 })).is_err(),\n    \"one origin: there is nothing to weigh\");\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "EdgeOrigin",
+      "properties": [
+        {
+          "description": "`host:port`: a tailnet name or address and the origin server's port.",
+          "name": "address",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Someone the edge authenticates, and where their bearer is read from.\n\n```\nuse majordomus_cli::deploy::edge::Principal;\nlet p: Principal = serde_json::from_value(serde_json::json!({\n    \"name\": \"owner\", \"token_env\": \"MAJORDOMUS_EDGE_OWNER_TOKEN\",\n})).unwrap();\nassert_eq!(p.name, \"owner\");\nassert!(serde_json::from_value::<Principal>(serde_json::json!({\n    \"name\": \"owner\", \"token\": \"a-secret\",\n})).is_err(), \"a bearer is never a field\");\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "EdgePrincipal",
+      "properties": [
+        {
+          "description": "The principal's name, carried in the signed context: `owner` in v1.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The environment variable holding the principal's bearer token (32 bytes or more).",
+          "name": "token_env",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One published route: a canonical path (a prefix when it ends in `/`), the methods it\nadmits, and its effect.\n\n```\nuse majordomus_cli::deploy::edge::{Effect, EdgeMethod, EdgeRoute};\nlet r: EdgeRoute = serde_json::from_value(serde_json::json!({\n    \"path\": \"/api/v1/executions/start\", \"methods\": [\"POST\"], \"effect\": \"mutation\",\n})).unwrap();\nassert_eq!((r.methods[0], r.effect), (EdgeMethod::Post, Effect::Mutation));\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "EdgeRoute",
+      "properties": [
+        {
+          "description": "The canonical path; ending in `/` makes it a prefix.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The methods it admits.",
+          "name": "methods",
+          "refs": [
+            "EdgeMethod"
+          ],
+          "required": true,
+          "type": "array of EdgeMethod"
+        },
+        {
+          "description": "What forwarding it can do.",
+          "name": "effect",
+          "refs": [
+            "EdgeEffect"
+          ],
+          "required": true,
+          "type": "EdgeEffect"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One edge of the composed graph, and what the compiler does with it.\n\nEvery edge kind the graph declares gets a row, followed or not, which is the property\nthat makes this projection worth reading: an edge added to the graph and not to the\ntraversal table appears here as `refused` with a reason saying the compiler has no rule\nfor it, rather than being silently unfollowed. A table that only listed the edges it\nfollowed could not tell you what it was ignoring.\n\n`forward` and `reverse` are absent rather than zero when the edge is not followed that\nway, so \"not followed\" is one representation and not two. `means` is the graph's own\naccount of the relation; `reason` is this compiler's account of why it is or is not\ncontext, in both directions.\n\n```\nuse majordomus_cli::devcontext::{edge_policy, policy, EdgeRule};\nuse majordomus_cli::synthetic::SyntheticRepository;\n\nlet repo = SyntheticRepository::small().unwrap();\nlet ctx = repo.context().unwrap();\nlet rules = policy(&ctx).unwrap();\n\n// one row per edge kind the graph declares, followed or refused\nlet edges: &[EdgeRule] = &rules.edges;\nassert!(!edges.is_empty(), \"the graph declares edges\");\nfor e in edges {\n    // the row always says what the relation is and what was decided about it\n    assert!(!e.means.is_empty() && !e.reason.is_empty(), \"{}\", e.edge);\n\n    if e.refused {\n        // not followed in either direction, and absent rather than zero\n        assert!(e.forward.is_none() && e.reverse.is_none(), \"{}\", e.edge);\n        assert!(edge_policy(&e.edge).is_none(), \"{} is refused and in the table\", e.edge);\n    } else {\n        // followed at least one way, at a weight the table declares\n        assert!(e.forward.is_some() || e.reverse.is_some(), \"{}\", e.edge);\n        let p = edge_policy(&e.edge).expect(\"a followed edge has a policy\");\n        assert_eq!(e.forward, (p.forward > 0.0).then_some(p.forward));\n        assert_eq!(e.reverse, (p.reverse > 0.0).then_some(p.reverse));\n    }\n}\n```",
       "home": "devcontext",
       "is_enum": false,
@@ -20781,6 +21128,122 @@
       "used_by": [],
       "used_by_schemas": [
         "CompilerPolicy"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Where exposure stands (I5181). `dark`: the artifact and its local proof, nothing public.\n`candidate`: the same artifact on the real ingress for verification traffic only.\n`verified`: positive and negative evidence for the target configuration. `published`:\nthe allowed scope is public. `withdrawn`: pulled because an assumption broke; the edge\nrefuses everything but its own health.\n\n```\nuse majordomus_cli::deploy::edge::Stage;\nlet s: Stage = serde_json::from_value(serde_json::json!(\"candidate\")).unwrap();\nassert_eq!(s, Stage::Candidate);\nassert!(Stage::Published > Stage::Verified, \"the stages are ordered\");\nassert_eq!(Stage::Verified.as_str(), \"verified\");\n```",
+      "home": "deploy",
+      "is_enum": true,
+      "name": "EdgeStage",
+      "properties": [],
+      "type": "\"dark\" | \"candidate\" | \"verified\" | \"published\" | \"withdrawn\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge",
+        "EdgeStageEvidence"
+      ],
+      "values": [
+        {
+          "description": "Built and proved locally; nothing public.",
+          "value": "dark"
+        },
+        {
+          "description": "On the real ingress for verification traffic only.",
+          "value": "candidate"
+        },
+        {
+          "description": "Proved for the target configuration, positively and negatively.",
+          "value": "verified"
+        },
+        {
+          "description": "Public within the routes.",
+          "value": "published"
+        },
+        {
+          "description": "Pulled; the edge answers nothing but its health.",
+          "value": "withdrawn"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "One recorded run that proved a stage for one policy revision (I5181).\n\n```\nuse majordomus_cli::deploy::edge::{Stage, StageEvidence};\nlet e: StageEvidence = serde_json::from_value(serde_json::json!({\n    \"stage\": \"candidate\", \"commit\": \"0\".repeat(40), \"artifact_sha256\": \"0\".repeat(64),\n    \"policy_revision\": \"0\".repeat(64), \"origin\": \"proton\", \"environment\": \"gigalixir\",\n    \"at\": \"2026-12-13T00:00:00Z\", \"command\": \"cargo test --test edge\", \"result\": \"pass\",\n})).unwrap();\nassert_eq!(e.stage, Stage::Candidate);\n```",
+      "home": "deploy",
+      "is_enum": false,
+      "name": "EdgeStageEvidence",
+      "properties": [
+        {
+          "description": "The stage it proves.",
+          "name": "stage",
+          "refs": [
+            "EdgeStage"
+          ],
+          "required": true,
+          "type": "EdgeStage"
+        },
+        {
+          "description": "The commit the artifact was built from.",
+          "name": "commit",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The SHA-256 of the executable that ran.",
+          "name": "artifact_sha256",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The policy revision it ran under (`Edge::policy_revision`).",
+          "name": "policy_revision",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The origin's identity that answered.",
+          "name": "origin",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where it ran: the ingress and the host the probes came from.",
+          "name": "environment",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When, RFC 3339.",
+          "name": "at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The command that reproduces it.",
+          "name": "command",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`pass`, or what failed.",
+          "name": "result",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DeploymentEdge"
       ],
       "values": [],
       "variants": []
@@ -45342,6 +45805,7 @@
       "type": "integer (uint16)",
       "used_by": [],
       "used_by_schemas": [
+        "EdgeBackbone",
         "Listen"
       ],
       "values": [],

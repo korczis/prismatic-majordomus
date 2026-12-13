@@ -35,6 +35,7 @@ pub mod diagram;
 pub mod discovery;
 pub(crate) mod distribution;
 pub mod economics;
+pub(crate) mod edge;
 pub(crate) mod editors;
 pub mod entity;
 pub mod environment;

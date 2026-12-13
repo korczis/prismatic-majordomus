@@ -7,3 +7,11 @@
 
 chmod 755 "$1/.majordomus/bin/majordomus"
 "$1/.majordomus/bin/majordomus" --version
+set -eu
+ts="$1/.majordomus/tailscale"
+mkdir -p "$ts"
+curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_1.106.5_amd64.tgz" -o "$ts/tailscale_1.106.5_amd64.tgz"
+echo "260dac5f494b7cac5f15afcf52231295e225d7d4200d3cee5af8ba53bc6ccf60  $ts/tailscale_1.106.5_amd64.tgz" | sha256sum -c -
+tar -xzf "$ts/tailscale_1.106.5_amd64.tgz" -C "$ts" --strip-components=1 tailscale_1.106.5_amd64/tailscale tailscale_1.106.5_amd64/tailscaled
+rm "$ts/tailscale_1.106.5_amd64.tgz"
+"$ts/tailscale" version

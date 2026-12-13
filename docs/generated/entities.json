@@ -88,7 +88,7 @@
       "route": "/context/",
       "title": null,
       "reason": null,
-      "count": 42
+      "count": 43
     },
     {
       "kind": "critique",
@@ -184,7 +184,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 257
+      "count": 259
     },
     {
       "kind": "mesh-declaration",
@@ -15799,7 +15799,7 @@
       "identity": "adr-0257",
       "slug": "adr-0257",
       "cockpit": "/cockpit/objects/adr/adr-0257",
-      "title": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton (plus the fleet) is the origin it reverse-proxies and balances to, over a WireGuard path it never has to accept inbound",
+      "title": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
       "status": "proposed",
       "tags": [
         "deployment",

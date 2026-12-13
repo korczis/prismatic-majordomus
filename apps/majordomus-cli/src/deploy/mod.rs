@@ -29,6 +29,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::Object;
 
+pub mod edge;
 pub(crate) mod observed;
 pub mod render;
 pub mod slug;
@@ -516,6 +517,10 @@ pub struct Deployment {
     /// The hosting provider that runs it, when one does; absent, nobody hosts it.
     #[serde(default)]
     pub provider: Option<Provider>,
+    /// The public edge the provider runs in front of one origin (ADR 0257); absent, the
+    /// provider runs the application itself.
+    #[serde(default)]
+    pub edge: Option<edge::Edge>,
     /// When the object was written.
     #[serde(default)]
     pub created_at: Option<String>,
@@ -766,6 +771,21 @@ impl Deployment {
                 &problem,
                 "state `interface: all`, which is what a hosted process means",
             ));
+        }
+
+        // --- an edge is rendered into a provider's files, so it needs one, and it holds
+        // its own refusals (ADR 0257)
+        if let Some(edge) = &self.edge {
+            if self.provider.is_none() {
+                out.push(Refusal::new(
+                    file,
+                    "edge",
+                    &edge.id,
+                    "an edge with no provider to run it",
+                    "name the provider under `provider:`, or remove the edge",
+                ));
+            }
+            out.extend(edge.check(file));
         }
 
         // --- the provider's public address is https, or a caller's traffic travels in clear
@@ -1101,6 +1121,27 @@ mod tests {
             let d = tree();
             let dep = deployment(super::with_provider());
             assert_eq!(dep.check("x.yaml", &workspace(d.path())), Vec::new());
+        }
+
+        #[test]
+        fn an_edge_needs_a_provider_and_its_own_refusals_are_the_deployments() {
+            let d = tree();
+            let mut with = deployment(super::with_provider());
+            with.edge = Some(super::super::edge::sample());
+            assert_eq!(with.check("x.yaml", &workspace(d.path())), Vec::new());
+            with.edge.as_mut().unwrap().key_env = "tskey-not-a-name".into();
+            let out = with.check("x.yaml", &workspace(d.path()));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(out[0].key, "edge.key_env");
+            let mut without = deployment(super::object_text());
+            without.edge = Some(super::super::edge::sample());
+            let out = without.check("x.yaml", &workspace(d.path()));
+            assert_eq!(out.len(), 1, "{out:?}");
+            assert_eq!(
+                (out[0].key.as_str(), out[0].found.as_str()),
+                ("edge", "gigalixir-edge")
+            );
+            assert!(out[0].problem.contains("no provider"));
         }
 
         #[test]

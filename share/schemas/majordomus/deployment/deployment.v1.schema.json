@@ -86,6 +86,9 @@
     },
     "updated_at": {
       "type": "string"
+    },
+    "edge": {
+      "$ref": "#/$defs/edge"
     }
   },
   "$defs": {
@@ -331,6 +334,247 @@
           "description": "The public URL the deployment answers on. Always https.",
           "type": "string",
           "pattern": "^https://"
+        }
+      }
+    },
+    "edge": {
+      "description": "The public edge the provider runs in front of one origin (ADR 0257). The provider then runs `serve --edge` and nothing else: every request is authenticated, held to the routes, signed into a context and forwarded once to the origin over a userspace tailnet node. Every credential is the name of an environment variable, never a value.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "audience",
+        "stage",
+        "backbone",
+        "origin",
+        "principals",
+        "key_env",
+        "routes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$",
+          "description": "The edge's identity, signed into every context it mints."
+        },
+        "audience": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$",
+          "description": "The origin identity the contexts are addressed to; the origin refuses another."
+        },
+        "stage": {
+          "enum": [
+            "dark",
+            "candidate",
+            "verified",
+            "published",
+            "withdrawn"
+          ],
+          "description": "Where exposure stands (I5181): every stage from candidate up needs passing evidence for the current policy revision."
+        },
+        "backbone": {
+          "description": "The overlay the edge dials the origin through.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "version",
+            "sha256",
+            "socks5_port",
+            "hostname",
+            "tags",
+            "authkey_env"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "tailscale"
+              ],
+              "description": "The overlay."
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "description": "The pinned release."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The SHA-256 of the release archive the compile hook fetches."
+            },
+            "socks5_port": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 65535,
+              "description": "The loopback port of the daemon's SOCKS5 server."
+            },
+            "hostname": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$",
+              "description": "The node's name on the tailnet."
+            },
+            "tags": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^tag:[a-z0-9-]+$"
+              },
+              "description": "The ACL tags the node advertises; its key must be allowed to."
+            },
+            "authkey_env": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+              "description": "The environment variable holding the ephemeral, tagged auth key."
+            }
+          }
+        },
+        "origin": {
+          "description": "The one origin (I5174): no balancing, no retry elsewhere.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^[^\\s:]+:[0-9]+$",
+              "description": "host:port on the tailnet."
+            }
+          }
+        },
+        "principals": {
+          "description": "Who the edge authenticates; v1 is the owner alone.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "token_env"
+            ],
+            "properties": {
+              "name": {
+                "const": "owner"
+              },
+              "token_env": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+                "description": "The environment variable holding the bearer."
+              }
+            }
+          }
+        },
+        "key_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+          "description": "The environment variable holding the edge's ed25519 signing seed (64 hex)."
+        },
+        "routes": {
+          "description": "The exposure policy (I5178): what a route does not name is refused.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "methods",
+              "effect"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "Exact, or a prefix when it ends with /."
+              },
+              "methods": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "GET",
+                    "POST"
+                  ]
+                }
+              },
+              "effect": {
+                "enum": [
+                  "read",
+                  "mutation",
+                  "stream"
+                ],
+                "description": "A mutation whose answer is lost is unknown_outcome, never retried."
+              }
+            }
+          }
+        },
+        "evidence": {
+          "description": "The runs that proved each stage.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage",
+              "commit",
+              "artifact_sha256",
+              "policy_revision",
+              "origin",
+              "environment",
+              "at",
+              "command",
+              "result"
+            ],
+            "properties": {
+              "stage": {
+                "enum": [
+                  "dark",
+                  "candidate",
+                  "verified",
+                  "published",
+                  "withdrawn"
+                ]
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "artifact_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "policy_revision": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "origin": {
+                "type": "string",
+                "minLength": 1
+              },
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            }
+          }
         }
       }
     }

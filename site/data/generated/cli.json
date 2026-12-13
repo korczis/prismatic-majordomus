@@ -715,6 +715,18 @@
           "required": false,
           "takes_value": true,
           "value_name": "URL"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "Serve as the public edge the policy file describes (ADR 0257), not as this repository's server: authenticate each request, refuse what the policy does not publish, and forward the rest once to the one origin over the tailnet with a signed context. The repository is not read; the credentials are read from the environment variables the policy names. What a deployment's generated edge start script passes",
+          "long": "edge",
+          "name": "edge",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "POLICY"
         }
       ],
       "children": [
@@ -43564,7 +43576,7 @@
     }
   ],
   "counts": {
-    "arguments": 1894,
+    "arguments": 1895,
     "commands": 273,
     "examples": 271,
     "runnable": 237

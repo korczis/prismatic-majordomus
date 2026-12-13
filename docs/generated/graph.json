@@ -3168,6 +3168,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/edge",
+        "kind": "file",
+        "label": "edge",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/edge",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/editors/claude.rs",
         "kind": "file",
         "label": "claude.rs",
@@ -4077,6 +4085,14 @@
         "label": "cockpit.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/tests/cockpit.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/tests/edge.rs",
+        "kind": "file",
+        "label": "edge.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/tests/edge.rs",
         "external": true
       },
       {
@@ -10236,7 +10252,7 @@
         "id": "majordomus://adr/adr-0257",
         "kind": "adr",
         "label": "adr-0257",
-        "summary": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton (plus the fleet) is the origin it reverse-proxies and balances to, over a WireGuard path it never has to accept inbound",
+        "summary": "The public edge fronts the home origin — Gigalixir becomes a dumb authenticated edge on the tailnet, and proton is the one origin it reverse-proxies to, over a WireGuard path it never has to accept inbound",
         "route": "/cockpit/objects/adr/adr-0257",
         "source": ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
         "status": "proposed",
@@ -16264,6 +16280,31 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.benchmarks.edge",
+        "kind": "context",
+        "label": "ai.repo.benchmarks.edge",
+        "summary": "Edge benchmark runs",
+        "route": "/cockpit/objects/context/ai-repo-benchmarks-edge",
+        "source": ".ai/repo/benchmarks/edge/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree",
+          "tracks": [
+            "apps/majordomus-cli/src/edge",
+            "apps/majordomus-cli/tests/edge.rs"
+          ]
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.benchmarks.observatory",
         "kind": "context",
         "label": "ai.repo.benchmarks.observatory",
@@ -17659,7 +17700,7 @@
           "application": "majordomus",
           "created_at": "2026-09-06",
           "region": "fra",
-          "updated_at": "2026-10-21"
+          "updated_at": "2026-12-13"
         }
       },
       {
@@ -24331,7 +24372,7 @@
         "id": "majordomus://intent/the-public-edge-fronts-the-home-origin",
         "kind": "intent",
         "label": "the-public-edge-fronts-the-home-origin",
-        "summary": "The public edge fronts the home origin — Gigalixir is a dumb authenticated edge on the tailnet, proton and the fleet are the origin it reverse-proxies and balances to, built in full but dark behind the I5155 auth gate",
+        "summary": "The public edge fronts the home origin — Gigalixir is a dumb authenticated edge on the tailnet, proton is the one origin it reverse-proxies to, built in full but dark behind the I5155 auth gate",
         "route": "/cockpit/objects/intent/the-public-edge-fronts-the-home-origin",
         "source": ".ai/repo/project/intents/the-public-edge-fronts-the-home-origin.yaml",
         "facts": {
@@ -93498,7 +93539,8 @@
           ],
           "desired_state": "Tests show a lost answer never produces a second execution, a wrong repository or runtime is never used as a substitute, and only operations declared interchangeable are balanced.",
           "evidence_required": [
-            "edge_balances_and_fails_over"
+            "an_origin_outage_mid_mutation_does_not_double_it",
+            "an_origin_that_cannot_be_reached_is_told_apart_from_a_lost_answer"
           ],
           "milestone": "the-edge-is-declared-and-generated",
           "non_scope": [
@@ -93515,11 +93557,11 @@
             ".ai/repo/project/issues/I5174.yaml"
           ],
           "serves": [
-            "the-public-edge-fronts-the-home-origin#the-origin-is-balanced-and-health-aware"
+            "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
           ],
           "slug": "work-reaches-its-owning-runtime",
           "validation": [
-            "cargo test -p majordomus-cli edge_balance"
+            "cargo test --test edge"
           ],
           "why": "Review 1 (P0-2): an execution's idempotence key holds only while one server retains it, so a lost answer retried on lundra starts a second task; /ready = 200 proves none of the suitability conditions."
         }
@@ -93872,7 +93914,7 @@
             ".ai/repo/project/issues/I5182.yaml"
           ],
           "serves": [
-            "the-public-edge-fronts-the-home-origin#the-origin-is-balanced-and-health-aware"
+            "the-public-edge-fronts-the-home-origin#work-reaches-one-origin-and-is-never-doubled"
           ],
           "slug": "the-edge-is-measured",
           "validation": [
@@ -93970,6 +94012,45 @@
           "tags": [
             "ui-surfaces",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-loaded-derive-host-times-out-just-dump",
+        "kind": "knowledge",
+        "label": "a-loaded-derive-host-times-out-just-dump",
+        "summary": "An offload derive on a loaded host fails in stage C because `just --dump` exceeds its 2-second bound",
+        "route": "/cockpit/objects/knowledge/a-loaded-derive-host-times-out-just-dump",
+        "source": ".ai/repo/knowledge/curated/a-loaded-derive-host-times-out-just-dump.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "inferred",
+          "tags": [
+            "derive",
+            "offload",
+            "lundra",
+            "i5189"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-local-version-surface-reads-the-local-tags",
+        "kind": "knowledge",
+        "label": "a-local-version-surface-reads-the-local-tags",
+        "summary": "A local version-surface gate reads the checkout's own tags, so stale tags give a false BLOCKED",
+        "route": "/cockpit/objects/knowledge/a-local-version-surface-reads-the-local-tags",
+        "source": ".ai/repo/knowledge/curated/a-local-version-surface-reads-the-local-tags.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "tags": [
+            "gates",
+            "release",
+            "run-plan"
           ]
         }
       },
@@ -103918,7 +103999,7 @@
         "id": "majordomus://milestone/the-edge-is-declared-and-generated",
         "kind": "milestone",
         "label": "the-edge-is-declared-and-generated",
-        "summary": "The public edge is declared on the deployment object, generated, authenticated, balanced and documented, and stays dark until I5155 is verified",
+        "summary": "The public edge is declared on the deployment object, generated, authenticated, sent to one origin and documented, and stays dark until I5155 is verified",
         "route": "/cockpit/objects/milestone/the-edge-is-declared-and-generated",
         "source": ".ai/repo/project/milestones/the-edge-is-declared-and-generated.yaml",
         "facts": {
@@ -145202,6 +145283,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://context/ai.repo.benchmarks.edge",
+        "target": "file:apps/majordomus-cli/src/edge",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.benchmarks.edge",
+        "target": "file:apps/majordomus-cli/tests/edge.rs",
+        "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.benchmarks.edge",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://context/ai.repo.benchmarks.observatory",
         "target": "kind:context",
         "kind": "is_a"
@@ -169357,6 +169453,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/a-loaded-derive-host-times-out-just-dump",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/a-local-version-surface-reads-the-local-tags",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/a-merge-reached-production-an-hour-later",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182818,8 +182924,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4893,
-      "edges": 11067,
+      "nodes": 4898,
+      "edges": 11072,
       "acyclic": false,
       "truncated": false
     }

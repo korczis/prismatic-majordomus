@@ -71,6 +71,15 @@ pub(crate) fn discover(args: &RepoArgs) -> Result<Repository> {
 
 /// Run `majordomus serve`.
 pub fn run(args: ServeArgs) -> Result<u8> {
+    if let (Some(policy), None) = (&args.edge, &args.command) {
+        // the edge holds no repository: its policy file and its environment are all it reads
+        return crate::edge::proxy::run(
+            policy,
+            args.host.as_deref().unwrap_or("127.0.0.1"),
+            args.port.unwrap_or(0),
+        )
+        .map_err(|reason| Error::Http { reason });
+    }
     let repo = discover(&args.repo)?;
     let layer = layer_args(&args.repo)?;
     match &args.command {

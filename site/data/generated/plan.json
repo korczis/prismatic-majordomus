@@ -7949,7 +7949,7 @@
       "status": "PLANNED",
       "order": 96,
       "priority": "p1",
-      "title": "The public edge is declared on the deployment object, generated, authenticated, balanced and documented, and stays dark until I5155 is verified",
+      "title": "The public edge is declared on the deployment object, generated, authenticated, sent to one origin and documented, and stays dark until I5155 is verified",
       "problem": "The hosted application was scaled to zero on 2026-12-12 because anonymous callers read its control surfaces, and proton, the on-prem mothership with the compute and the fleet, has no public address. Nothing declares how the two compose: the slug can only be the whole application or nothing, and reaching proton from outside the tailnet has no supported path. ADR 0257 decides the composition (a dumb authenticated edge on the slug, proton as the origin over a userspace tailnet) and nothing implements it yet.",
       "outcome": "An authorized person or agent on the internet safely calls a named capability on a named runtime; an unauthorized request executes nothing; an outage never doubles a mutation; the deployed artifact and its rules have reproducible evidence (review 1 of MJ-TR-0257). The first release is an authenticated HTTP ingress over the overlay to one origin; balancing, DNS, NAT and a browser direct path are later contracts.",
       "current_state": "ADR 0257, docs/EDGE.md and the intent the-public-edge-fronts-the-home-origin record the design; the deployment object has no edge: block, serve has no edge mode, and the slug runs the whole application (replicas 0).",
@@ -94861,10 +94861,11 @@
         "Only reads declared interchangeable are spread across origins, and new reads, unsent requests, executed mutations, broken streams and an all-down fleet each get a defined answer"
       ],
       "validation": [
-        "cargo test -p majordomus-cli edge_balance"
+        "cargo test --test edge"
       ],
       "evidence_required": [
-        "edge_balances_and_fails_over"
+        "an_origin_outage_mid_mutation_does_not_double_it",
+        "an_origin_that_cannot_be_reached_is_told_apart_from_a_lost_answer"
       ],
       "evidence": [],
       "risk": "",

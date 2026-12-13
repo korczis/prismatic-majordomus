@@ -365,6 +365,10 @@ pub struct Router {
     /// Which git repository the served checkout belongs to, asked once: the index route
     /// answers it on every probe, and a probe must not cost a subprocess.
     git: Arc<std::sync::OnceLock<Option<crate::repository::GitIdentity>>>,
+    /// The edges this process is the origin of, when `MAJORDOMUS_EDGE_TRUST` names them
+    /// (ADR 0257, I5177): a request that carries an edge context is decided here before it
+    /// reaches any surface.
+    edge: Option<Arc<crate::edge::origin::OriginTrust>>,
 }
 
 /// Which checkout a router is answering for, read from the repository model: the identity
@@ -453,6 +457,86 @@ impl Router {
             ui: None,
             served: Arc::new(Memo::default()),
             git: Arc::new(std::sync::OnceLock::new()),
+            edge: None,
+        }
+    }
+
+    /// The same router, the origin of the edges `trust` names.
+    pub(crate) fn with_edge_trust(
+        mut self,
+        trust: Option<Arc<crate::edge::origin::OriginTrust>>,
+    ) -> Self {
+        self.edge = trust;
+        self
+    }
+
+    /// What a request reaches, as the capabilities it would run, for the origin's decision
+    /// on a request an edge delivered (I5177): the route's capability for the API, the tool's
+    /// or the resource's for MCP, the capability `executions.start` would start beside it,
+    /// and the surface for everything else. Derived here, from the request, so REST, MCP and
+    /// `executions.start` reach one decision and an edge cannot name its own.
+    fn edge_targets(&self, req: &Request) -> Result<Vec<String>, String> {
+        if req.path == events::PATH {
+            return Ok(vec!["live:events".into()]);
+        }
+        let held = self.resolution();
+        let resolution = held.as_ref().as_ref().map_err(Clone::clone)?;
+        let registry = &resolution.ctx.registry;
+        let started = |input: &Value| {
+            let name = input
+                .get("capability")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            match registry.get(name) {
+                Some(c) => c.id.as_str().to_string(),
+                None => format!("unknown:{name}"),
+            }
+        };
+        let body = || serde_json::from_slice::<Value>(&req.body).unwrap_or(Value::Null);
+        match resolution.served.owner(&req.path) {
+            Some((_, Bound::Route(Native::Api))) => {
+                let c = HttpMethod::parse(&req.method)
+                    .and_then(|m| registry.by_http(m, &req.path))
+                    .ok_or_else(|| format!("no route {} {}", req.method, req.path))?;
+                let mut out = vec![c.id.as_str().to_string()];
+                if c.id.as_str() == "executions.start" {
+                    out.push(started(&body()));
+                }
+                Ok(out)
+            }
+            Some((_, Bound::Route(Native::Mcp))) => {
+                let message = body();
+                if !message.is_object() {
+                    return Err(
+                        "an MCP request through an edge is one JSON-RPC message, never a batch"
+                            .into(),
+                    );
+                }
+                let params = &message["params"];
+                match message["method"].as_str().unwrap_or_default() {
+                    "tools/call" => {
+                        let name = params["name"].as_str().unwrap_or_default();
+                        let c = registry
+                            .by_mcp_tool(name)
+                            .ok_or_else(|| format!("no tool {name}"))?;
+                        let mut out = vec![c.id.as_str().to_string()];
+                        if c.id.as_str() == "executions.start" {
+                            out.push(started(&params["arguments"]));
+                        }
+                        Ok(out)
+                    }
+                    "resources/read" => {
+                        let uri = params["uri"].as_str().unwrap_or_default();
+                        let (c, _) = registry
+                            .by_mcp_uri(uri)
+                            .ok_or_else(|| format!("no resource {uri}"))?;
+                        Ok(vec![c.id.as_str().to_string()])
+                    }
+                    method => Ok(vec![format!("mcp:{method}")]),
+                }
+            }
+            Some((surface, _)) => Ok(vec![format!("surface:{}", surface.id)]),
+            None => Ok(vec![format!("path:{}", req.path)]),
         }
     }
 
@@ -559,12 +643,33 @@ impl Router {
     /// the one thing a router cannot answer: it hands the socket over. `None` means the
     /// request is not for the live channel at all and is routed normally.
     pub fn websocket(&self, req: &Request) -> Option<Result<events::Accepted, Response>> {
-        if req.path != events::PATH {
+        if req.path != events::PATH || !super::ws::is_upgrade(req) {
             return None;
         }
-        if !super::ws::is_upgrade(req) {
-            return None;
+        let Some(trust) = &self.edge else {
+            return self.live_channel(req);
+        };
+        use crate::edge::origin::Admission;
+        match trust.admit(req, |r| self.edge_targets(r)) {
+            Admission::Pass => self.live_channel(req),
+            Admission::Remote(remote) => self.live_channel(&remote),
+            Admission::Refused(refusal) => Some(Err(refusal)),
+            Admission::Admitted(admitted, request_id) => {
+                let accepted = self.live_channel(&admitted);
+                let status = match &accepted {
+                    Some(Ok(_)) => 101,
+                    Some(Err(r)) => r.status,
+                    None => 404,
+                };
+                trust.answered(&request_id, status);
+                accepted
+            }
         }
+    }
+
+    /// The live channel for an upgrade request, judged as its caller: what
+    /// [`Router::websocket`] answers once an edge, when there is one, has been decided.
+    fn live_channel(&self, req: &Request) -> Option<Result<events::Accepted, Response>> {
         // the upgrade is answered before `handle`, so it is refused here for the reason
         // `handle` refuses every other request a DNS-rebinding page sends: otherwise a page
         // whose domain was made to resolve to this machine follows every execution
@@ -626,7 +731,28 @@ impl Router {
     /// so a read is already contained; a request that changes something is not, and one
     /// from another origin is refused before it reaches a handler. A client that is not a
     /// browser sends no `Origin` and is unaffected.
+    ///
+    /// A process that is the origin of an edge decides a request the edge delivered first
+    /// ([`crate::edge::origin`]): refused there, it reaches no surface at all.
     pub fn handle(&self, req: &Request) -> Response {
+        let Some(trust) = &self.edge else {
+            return self.dispatch(req);
+        };
+        use crate::edge::origin::Admission;
+        match trust.admit(req, |r| self.edge_targets(r)) {
+            Admission::Pass => self.dispatch(req),
+            Admission::Remote(remote) => self.dispatch(&remote),
+            Admission::Refused(refusal) => refusal,
+            Admission::Admitted(admitted, request_id) => {
+                let response = self.dispatch(&admitted);
+                trust.answered(&request_id, response.status);
+                response
+            }
+        }
+    }
+
+    /// Answer one request as its caller: the surface that owns its path, or nothing.
+    fn dispatch(&self, req: &Request) -> Response {
         if let Some(refusal) = Self::rebound(req) {
             return refusal;
         }

@@ -367,6 +367,12 @@ pub const GIGALIXIR_DETECT: &str = "deploy/gigalixir/bin/detect";
 pub const GIGALIXIR_COMPILE: &str = "deploy/gigalixir/bin/compile";
 /// The inline buildpack's release hook: no add-ons, no default process beyond the Procfile.
 pub const GIGALIXIR_RELEASE: &str = "deploy/gigalixir/bin/release";
+/// The runtime policy of the edge, when the deployment declares one (ADR 0257).
+pub const GIGALIXIR_EDGE_POLICY: &str = "deploy/gigalixir/edge/policy.json";
+/// The edge's start script: the userspace tailnet daemon first, then `serve --edge`.
+pub const GIGALIXIR_EDGE_START: &str = "deploy/gigalixir/edge/start";
+/// Where the slug carries the tailnet daemon and its client, fetched by the compile hook.
+pub const SLUG_TAILSCALE_DIR: &str = ".majordomus/tailscale";
 /// Where the assembled slug carries the deployment's executable, relative to the slug root:
 /// a directory of its own, so the executable never shadows a file of the layer it serves.
 pub const SLUG_BIN_DIR: &str = ".majordomus/bin";
@@ -455,6 +461,12 @@ pub fn gigalixir_procfile(d: &Deployment, source: &str) -> String {
         source,
         "The Gigalixir Procfile of this repository's deployment.",
     );
+    if d.edge.is_some() {
+        // the provider runs the edge and nothing else: the application is the origin, and
+        // the origin is reached only over the tailnet (ADR 0257)
+        out.push_str("web: ./edge/start\n");
+        return out;
+    }
     out.push_str(&format!(
         "web: ./{exe} serve --repo . --discovery filesystem --host {host} --port ${{PORT:-{port}}} --idle 0{mesh}\n",
         exe = slug_executable(d),
@@ -521,11 +533,116 @@ pub fn gigalixir_detect(source: &str) -> String {
 /// ```
 pub fn gigalixir_compile(d: &Deployment, source: &str) -> String {
     let exe = slug_executable(d);
+    let mut body = format!("chmod 755 \"$1/{exe}\"\n\"$1/{exe}\" --version\n");
+    if let Some(edge) = &d.edge {
+        body.push_str(&tailscale_fetch(&edge.backbone));
+    }
     hook(
         source,
         "The inline buildpack's compile hook: it compiles nothing and proves the executable runs.",
-        &format!("chmod 755 \"$1/{exe}\"\n\"$1/{exe}\" --version\n"),
+        &body,
     )
+}
+
+/// The lines of the compile hook that fetch the tailnet daemon an edge dials through: the
+/// pinned release, refused unless its SHA-256 is the declared one, unpacked into
+/// [`SLUG_TAILSCALE_DIR`]. The provider runs amd64, and the declared checksum is of that
+/// archive.
+fn tailscale_fetch(b: &crate::deploy::edge::Backbone) -> String {
+    let v = &b.version;
+    let name = format!("tailscale_{v}_amd64");
+    format!(
+        "set -eu\n\
+         ts=\"$1/{SLUG_TAILSCALE_DIR}\"\n\
+         mkdir -p \"$ts\"\n\
+         curl -fsSL \"https://pkgs.tailscale.com/stable/{name}.tgz\" -o \"$ts/{name}.tgz\"\n\
+         echo \"{sha}  $ts/{name}.tgz\" | sha256sum -c -\n\
+         tar -xzf \"$ts/{name}.tgz\" -C \"$ts\" --strip-components=1 {name}/tailscale {name}/tailscaled\n\
+         rm \"$ts/{name}.tgz\"\n\
+         \"$ts/tailscale\" version\n",
+        sha = b.sha256,
+    )
+}
+
+/// The edge's start script: it joins the tailnet as a userspace node whose only door is a
+/// SOCKS5 port on loopback, with the auth key handed over in a file the process alone can
+/// read and removed once used, and then becomes `serve --edge`. State is in memory, so a
+/// restarted dyno is a new node, which is what an ephemeral, tagged key is for (I5179).
+///
+/// ```
+/// # let d: majordomus_cli::deploy::Deployment = serde_json::from_value(serde_json::json!({
+/// #     "schema": "deployment/v1", "kind": "deployment", "id": "x", "title": "x",
+/// #     "application": "x",
+/// #     "build": { "package": "majordomus-cli", "binary": "majordomus", "profile": "release",
+/// #                "inputs": ["share"] },
+/// #     "listen": { "port": 8080, "interface": "all" },
+/// #     "health": { "liveness": "/api/v1/live", "readiness": "/api/v1/ready" },
+/// #     "resources": { "cpu_kind": "shared", "cpus": 1, "memory_mb": 256 },
+/// #     "machines": { "count": 1, "min_running": 0, "autostart": true, "autostop": true },
+/// #     "region": "fra",
+/// #     "provider": { "name": "gigalixir", "app": "x-app", "stack": "gigalixir-24",
+/// #                   "url": "https://x-app.gigalixirapp.com" },
+/// #     "edge": { "id": "e", "audience": "o", "stage": "dark",
+/// #       "backbone": { "kind": "tailscale", "version": "1.106.5", "sha256": "00",
+/// #                     "socks5_port": 1055, "hostname": "x-edge", "tags": ["tag:edge"],
+/// #                     "authkey_env": "TS_AUTHKEY" },
+/// #       "origin": { "address": "proton:8741" },
+/// #       "principals": [{ "name": "owner", "token_env": "OWNER_TOKEN" }],
+/// #       "key_env": "EDGE_KEY",
+/// #       "routes": [{ "path": "/mcp", "methods": ["POST"], "effect": "mutation" }] },
+/// # })).unwrap();
+/// use majordomus_cli::deploy::render::gigalixir_edge_start;
+///
+/// let start = gigalixir_edge_start(&d, ".ai/repo/deployments/x.yaml").unwrap();
+/// assert!(start.starts_with("#!/bin/sh\n"));
+/// assert!(start.contains("--tun=userspace-networking --socks5-server=127.0.0.1:1055"));
+/// assert!(start.contains("--hostname=x-edge --advertise-tags=tag:edge"));
+/// assert!(start.contains("serve --edge \"$root/edge/policy.json\" --host 0.0.0.0"));
+/// assert!(!start.contains("tskey-"), "the key is read from the environment, never written");
+/// ```
+pub fn gigalixir_edge_start(d: &Deployment, source: &str) -> Option<String> {
+    let edge = d.edge.as_ref()?;
+    let b = &edge.backbone;
+    let key = &b.authkey_env;
+    Some(hook(
+        source,
+        "The edge's start script: the userspace tailnet daemon, then `serve --edge`.",
+        &format!(
+            "set -eu\n\
+             root=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\n\
+             ts=\"$root/{SLUG_TAILSCALE_DIR}\"\n\
+             run=\"$(mktemp -d)\"\n\
+             chmod 700 \"$run\"\n\
+             : \"${{{key}:?{key} is not set: the edge cannot join the tailnet}}\"\n\
+             (umask 077 && printf '%s' \"${key}\" > \"$run/authkey\")\n\
+             unset {key}\n\
+             \"$ts/tailscaled\" --tun=userspace-networking --socks5-server=127.0.0.1:{port} \
+             --state=mem: --socket=\"$run/tailscaled.sock\" &\n\
+             \"$ts/tailscale\" --socket=\"$run/tailscaled.sock\" up --auth-key=\"file:$run/authkey\" \
+             --hostname={hostname} --advertise-tags={tags} --timeout=60s\n\
+             rm -f \"$run/authkey\"\n\
+             exec \"$root/{exe}\" serve --edge \"$root/edge/policy.json\" --host {host} --port \"${{PORT:-{listen}}}\"\n",
+            port = b.socks5_port,
+            hostname = b.hostname,
+            tags = b.tags.join(","),
+            exe = slug_executable(d),
+            host = d.listen.interface.host(),
+            listen = d.listen.port,
+        ),
+    ))
+}
+
+/// The edge's runtime policy as the slug carries it: [`crate::deploy::edge::Edge::
+/// runtime_policy`] with the provenance member every generated JSON file carries.
+fn gigalixir_edge_policy(edge: &crate::deploy::edge::Edge, source: &str) -> String {
+    let mut p = edge.runtime_policy();
+    p["generated"] = serde_json::json!(format!(
+        "{} GENERATED by `majordomus generate deployment` from {source}; do not edit",
+        crate::generate::HEADER
+    ));
+    let mut out = serde_json::to_string_pretty(&p).unwrap_or_default();
+    out.push('\n');
+    out
 }
 
 /// The release hook: no add-ons and no process beyond the Procfile's.
@@ -570,7 +687,7 @@ pub fn gigalixir_release(source: &str) -> String {
 /// assert!(all.iter().all(|a| a.source == ".ai/repo/deployments/x.yaml"));
 /// ```
 pub fn gigalixir_artifacts(d: &Deployment, source: &str) -> Vec<Artifact> {
-    [
+    let mut out: Vec<Artifact> = [
         (GIGALIXIR_PROCFILE, gigalixir_procfile(d, source)),
         (GIGALIXIR_DETECT, gigalixir_detect(source)),
         (GIGALIXIR_COMPILE, gigalixir_compile(d, source)),
@@ -578,7 +695,19 @@ pub fn gigalixir_artifacts(d: &Deployment, source: &str) -> Vec<Artifact> {
     ]
     .into_iter()
     .map(|(path, content)| text_artifact(path, source, content))
-    .collect()
+    .collect();
+    if let (Some(edge), Some(start)) = (&d.edge, gigalixir_edge_start(d, source)) {
+        out.push(text_artifact(GIGALIXIR_EDGE_START, source, start));
+        out.push(Artifact {
+            path: GIGALIXIR_EDGE_POLICY.into(),
+            document: "deployment".into(),
+            format: ArtifactFormat::Json,
+            schema: None,
+            source: source.into(),
+            content: gigalixir_edge_policy(edge, source),
+        });
+    }
+    out
 }
 
 fn text_artifact(path: &str, source: &str, content: String) -> Artifact {
