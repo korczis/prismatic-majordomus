@@ -23480,7 +23480,7 @@
             "A second product catalogue for the site",
             "Audience-specific copies of facts"
           ],
-          "updated_at": "2026-11-29"
+          "updated_at": "2026-12-13"
         }
       },
       {
@@ -90011,6 +90011,7 @@
             ".ai/repo/project/issues/I4895.yaml",
             ".ai/repo/project/intents",
             "apps/majordomus-cli/src/intent.rs",
+            "apps/majordomus-cli/src/capability/builtin/intents.rs",
             "docs/generated",
             "site/data",
             "test/cases/4895_intent_criteria_name_what_judges_them.sh"
@@ -90019,6 +90020,7 @@
             "intent-lifecycle#stage-is-derived"
           ],
           "slug": "intent-criteria-name-what-judges-them",
+          "updated_at": "2026-12-13",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
@@ -122661,6 +122663,13 @@
         "label": "test/cases/488_rustdoc_discoverable.sh",
         "route": "/cockpit/objects/test/test-cases-488-rustdoc-discoverable-sh",
         "source": "test/cases/488_rustdoc_discoverable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "kind": "test",
+        "label": "test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "route": "/cockpit/objects/test/test-cases-4895-intent-criteria-name-what-judges-them-sh",
+        "source": "test/cases/4895_intent_criteria_name_what_judges_them.sh"
       },
       {
         "id": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
@@ -176628,6 +176637,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181863,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }

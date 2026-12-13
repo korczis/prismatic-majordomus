@@ -449,7 +449,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4965; they may not run concurrently |

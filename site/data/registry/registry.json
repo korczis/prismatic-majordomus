@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "bdb4b50b59414d40af8095281df1dbc5ccd941e6b719c2b584ae262504687ad2",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -49702,7 +49702,7 @@
         "module": "intents",
         "kind": "query",
         "title": "What the intent model refuses",
-        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning.",
+        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "58989a2a14e11c34b11cabcd56d65328766acfb1e8efd0e4b3cd146056fcdf08",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -114665,7 +114665,7 @@
         "path": ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 3459
+        "bytes": 3313
       },
       {
         "uri": "majordomus://intent/an-authorised-node-connects-from-anywhere",
@@ -130483,7 +130483,7 @@
         "path": ".ai/repo/project/issues/I4895.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3944
+        "bytes": 4749
       },
       {
         "uri": "majordomus://issue/I4896",
@@ -146312,6 +146312,14 @@
         "bytes": 12982
       },
       {
+        "uri": "majordomus://test/test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "kind": "test",
+        "identity": "test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "path": "test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "source_class": "case",
+        "bytes": 4210
+      },
+      {
         "uri": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
         "kind": "test",
         "identity": "test/cases/489_rustdoc_deploy.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",
@@ -188161,7 +188169,7 @@
         "name": "majordomus_intent_validate",
         "id": "intents.validate",
         "title": "What the intent model refuses",
-        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning.",
+        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

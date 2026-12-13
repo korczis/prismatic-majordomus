@@ -1125,6 +1125,23 @@ pub fn stage(
     IntentStage::Planned
 }
 
+/// Whether a `command` ref is `majordomus intent explain <intent>` of the intent that declares
+/// it, spelt by the installed name or by a path to the launcher, with any spacing: the
+/// placeholder that reads as a proof and can never be one.
+fn explains_itself(intent: &str, reference: &str) -> bool {
+    let words: Vec<&str> = reference.split_whitespace().collect();
+    match words.as_slice() {
+        [program, "intent", "explain", id] => {
+            *id == intent
+                && program
+                    .rsplit('/')
+                    .next()
+                    .is_some_and(|name| name == "majordomus")
+        }
+        _ => false,
+    }
+}
+
 fn criterion_of(
     intent: &str,
     c: &CriterionRecord,
@@ -1226,6 +1243,24 @@ fn criterion_of(
             }
             // `command`: the schema admits nothing else
             _ => {
+                // The placeholder the intents were planned with (I4895): a criterion whose
+                // proof is its own intent's explain command judges nothing, so it is never
+                // met and the intent can never close, whatever is delivered.
+                if explains_itself(intent, r) {
+                    finding(
+                        findings,
+                        WARN,
+                        "placeholder_evidence_ref",
+                        intent,
+                        format!(
+                            "criterion `{}`: its ref `{r}` is its own intent's explain command, \
+                             which judges nothing, so the criterion is never met: name the test, \
+                             case, claim or recorded command that judges it, or keep its planned \
+                             proof in the text and list it as unproven",
+                            c.id
+                        ),
+                    );
+                }
                 reproduce = Some(r.to_string());
                 IntentEvidenceState::NotDerivable
             }
@@ -3152,6 +3187,51 @@ mod tests {
         assert_eq!(i.findings[0].level, WARN);
         assert_eq!(i.failures(), 0);
         assert_eq!(i.warnings(), 1);
+    }
+
+    #[test]
+    fn a_criterion_proved_by_its_own_explain_command_is_a_warning() {
+        let p = plan(vec![milestone("m", "ACTIVE")], vec![]);
+        let ev = Table::new();
+        let own = ("own", "command", "majordomus intent explain x");
+        let spaced = ("spaced", "command", "  bin/majordomus  intent explain   x ");
+        let i = Intents::derive(vec![record("x", &["m"], &[own, spaced])], &p, &ev);
+        assert_eq!(
+            codes(&i),
+            ["placeholder_evidence_ref", "placeholder_evidence_ref"]
+        );
+        assert!(i
+            .findings
+            .iter()
+            .all(|f| f.level == WARN && f.subject == "x"));
+        assert!(i.findings[0].message.contains("criterion `own`"));
+        assert_eq!(i.failures(), 0);
+        // still a command criterion: never met by itself, reproduced by its ref
+        let c = &i.intents[0].satisfaction[0];
+        assert_eq!(c.state, IntentEvidenceState::NotDerivable);
+        assert_eq!(c.reproduce.as_deref(), Some("majordomus intent explain x"));
+    }
+
+    #[test]
+    fn a_command_that_judges_something_else_is_not_a_placeholder() {
+        let p = plan(vec![milestone("m", "ACTIVE")], vec![]);
+        let ev = Table::new();
+        let other = ("other", "command", "majordomus intent explain y");
+        let check = ("check", "command", "scripts/ci/homepage-check");
+        let longer = (
+            "longer",
+            "command",
+            "majordomus intent explain x --format json",
+        );
+        let foreign = ("foreign", "command", "notmajordomus intent explain x");
+        let i = Intents::derive(
+            vec![record("x", &["m"], &[other, check, longer, foreign])],
+            &p,
+            &ev,
+        );
+        assert!(codes(&i).is_empty(), "{:?}", codes(&i));
+        assert!(explains_itself("x", "/opt/bin/majordomus intent explain x"));
+        assert!(!explains_itself("x", "majordomus intent show x"));
     }
 
     #[test]
