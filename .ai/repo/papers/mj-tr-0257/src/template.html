@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fronting a Home Origin from a PaaS Edge</title>
+<meta name="claude:search" content="A bilingual English and Czech technical paper and knowledge base on fronting a home server from a PaaS edge over a WireGuard tailnet. Every chapter and every piece of technology (NAT, STUN, ICE, DERP, the home lab, the Majordomus mesh, discovery, WebMCP, DNS resilience, onion services) has its own page with a perex, key points, sources, animated flow diagrams, a NAT traversal simulator and charts of measured round trips. Reads like an academic report crossed with a wiki.">
+<meta name="description" content="An authenticated HTTP ingress over an overlay: one PaaS slug in front of one home server, where neither accepts an inbound connection.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/style.css">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<a href="#main" class="skip" id="skipLink">Skip to content</a>
+
+<nav class="topbar" aria-label="Top">
+  <div class="flex items-center justify-between gap-3 px-3 py-2.5 lg:px-5">
+    <div class="flex items-center gap-2 min-w-0">
+      <button type="button" id="navToggle" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" aria-expanded="false" class="icon-btn lg:hidden">
+        <span class="sr-only" id="navToggleLabel">Open navigation</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#home" class="brand"><span class="logo" aria-hidden="true"></span><span class="truncate"><span class="brand-id">MJ-TR-0257</span><span class="brand-t hidden sm:inline" id="brandShort">Edge and origin</span></span></a>
+    </div>
+    <div class="seg" role="group" aria-label="Language" id="langGroup">
+      <button type="button" id="langEn" lang="en" aria-pressed="true">EN</button><button type="button" id="langCs" lang="cs" aria-pressed="false">CS</button>
+    </div>
+  </div>
+</nav>
+
+<aside id="sidebar" class="sidebar -translate-x-full lg:translate-x-0" aria-label="Pages" tabindex="-1">
+  <div class="h-full px-3 pb-8 overflow-y-auto">
+    <label for="navSearch" class="sr-only" id="navSearchLabel">Filter pages</label>
+    <input id="navSearch" type="search" class="nav-search" placeholder="Filter pages" autocomplete="off">
+    <div id="navList"></div>
+  </div>
+</aside>
+
+<div class="lg:ml-72 pt-16">
+  <main id="main" tabindex="-1">
+    <div id="view" class="page-grid"><p class="loading">Fronting a Home Origin from a PaaS Edge. Loading the paper.</p></div>
+  </main>
+  <footer class="site-foot" id="foot"></footer>
+</div>
+
+<script data-inline-src="flowbite/dist/flowbite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reactflow@11.11.4/dist/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script>/*__DATA__*/</script>
+<script>/*__TYPESET__*/</script>
+<script>/*__MODELS__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

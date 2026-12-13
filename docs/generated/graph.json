@@ -16552,6 +16552,111 @@
         }
       },
       {
+        "id": "majordomus://context/ai.repo.papers",
+        "kind": "context",
+        "label": "ai.repo.papers",
+        "summary": "Papers",
+        "route": "/cockpit/objects/context/ai-repo-papers",
+        "source": ".ai/repo/papers/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257",
+        "summary": "MJ-TR-0257 artifact build",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257",
+        "source": ".ai/repo/papers/mj-tr-0257/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257.data",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257.data",
+        "summary": "MJ-TR-0257 measurements",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257-data",
+        "source": ".ai/repo/papers/mj-tr-0257/data/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257.src",
+        "summary": "MJ-TR-0257 artifact sources",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257-src",
+        "source": ".ai/repo/papers/mj-tr-0257/src/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
+        "id": "majordomus://context/ai.repo.papers.mj-tr-0257.src.content",
+        "kind": "context",
+        "label": "ai.repo.papers.mj-tr-0257.src.content",
+        "summary": "MJ-TR-0257 content",
+        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257-src-content",
+        "source": ".ai/repo/papers/mj-tr-0257/src/content/README.md",
+        "status": "active",
+        "facts": {
+          "audience": [
+            "human",
+            "agent"
+          ],
+          "composition": "extend",
+          "order": 100,
+          "providers": [
+            "*"
+          ],
+          "scope": "subtree"
+        }
+      },
+      {
         "id": "majordomus://context/ai.repo.profiles",
         "kind": "context",
         "label": "ai.repo.profiles",
@@ -109669,6 +109774,28 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-paper-meets-the-reading-bar@1",
+        "kind": "rule",
+        "label": "project.a-paper-meets-the-reading-bar@1",
+        "summary": "A paper under .ai/repo/papers is built from its data and meets the reading bar in a real browser",
+        "route": "/cockpit/objects/rule/project-a-paper-meets-the-reading-bar-1",
+        "source": ".ai/repo/rules/project/a-paper-meets-the-reading-bar.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.a-diagram-is-drawn-not-typed@2"
+          ],
+          "tags": [
+            "documentation",
+            "papers",
+            "typography",
+            "accessibility",
+            "web"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-personal-layer-changes-nothing-shared@1",
         "kind": "rule",
         "label": "project.a-personal-layer-changes-nothing-shared@1",
@@ -122885,6 +123012,20 @@
         "label": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "route": "/cockpit/objects/test/test-cases-532-the-mcp-reference-links-its-capabilities-sh",
         "source": "test/cases/532_the_mcp_reference_links_its_capabilities.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "kind": "test",
+        "label": "test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "route": "/cockpit/objects/test/test-cases-5337-a-paper-meets-the-reading-bar-sh",
+        "source": "test/cases/5337_a_paper_meets_the_reading_bar.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "kind": "test",
+        "label": "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "route": "/cockpit/objects/test/test-cases-5339-a-paper-is-not-left-behind-its-subject-sh",
+        "source": "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh"
       },
       {
         "id": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -144616,6 +144757,31 @@
         "source": "majordomus://context/ai.repo.offload",
         "target": "majordomus://document/docs/OFFLOAD.md",
         "kind": "tracks"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257.data",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "target": "kind:context",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://context/ai.repo.papers.mj-tr-0257.src.content",
+        "target": "kind:context",
+        "kind": "is_a"
       },
       {
         "source": "majordomus://context/ai.repo.profiles",
@@ -171673,6 +171839,16 @@
         "kind": "depends_on"
       },
       {
+        "source": "majordomus://rule/project.a-paper-meets-the-reading-bar@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-paper-meets-the-reading-bar@1",
+        "target": "majordomus://rule/project.a-diagram-is-drawn-not-typed@2",
+        "kind": "depends_on"
+      },
+      {
         "source": "majordomus://rule/project.a-personal-layer-changes-nothing-shared@1",
         "target": "kind:rule",
         "kind": "is_a"
@@ -176788,6 +176964,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +182035,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4880,
+      "edges": 11025,
       "acyclic": false,
       "truncated": false
     }

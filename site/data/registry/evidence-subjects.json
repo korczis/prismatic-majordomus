@@ -25834,6 +25834,37 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.a-paper-meets-the-reading-bar": {
+      "kind": "rule",
+      "id": "project.a-paper-meets-the-reading-bar",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5337_a_paper_meets_the_reading_bar",
+          "path": "test/cases/5337_a_paper_meets_the_reading_bar.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5337_a_paper_meets_the_reading_bar.sh",
+            ".ai/repo/rules/project/a-paper-meets-the-reading-bar.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:5339_a_paper_is_not_left_behind_its_subject",
+          "path": "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+            ".ai/repo/rules/project/a-paper-meets-the-reading-bar.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.a-personal-layer-changes-nothing-shared": {
       "kind": "rule",
       "id": "project.a-personal-layer-changes-nothing-shared",

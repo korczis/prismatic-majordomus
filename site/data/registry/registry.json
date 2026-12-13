@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "04b6cdfd885d398dc83406be2842612398165cc95d107d9fd6f7db72a35ff5a5",
     "summary": {
-      "total": 4387,
+      "total": 4395,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4154,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4154
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4164
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4212,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101756,7 +101756,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 39,
+        "capabilities": 44,
         "capability_ids": []
       },
       {
@@ -102735,7 +102735,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "198cf5401d32a791d9e00b4f9fe739e6ac92bd9a1ff04276ce55fe92f8e9dab0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103020,7 +103020,7 @@
       "audience": 8,
       "claim": 258,
       "command": 32,
-      "context": 39,
+      "context": 44,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
@@ -103040,12 +103040,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 47,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -109335,6 +109335,56 @@
         "path": ".ai/repo/offload/README.md",
         "source_class": "context",
         "bytes": 1486
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers",
+        "kind": "context",
+        "identity": "ai.repo.papers",
+        "title": "Papers",
+        "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact, kept current by a rule.",
+        "path": ".ai/repo/papers/README.md",
+        "source_class": "context",
+        "bytes": 4962
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257",
+        "title": "MJ-TR-0257 artifact build",
+        "description": "How the published artifact of MJ-TR-0257 is built from data, typeset in two languages and checked in a browser.",
+        "path": ".ai/repo/papers/mj-tr-0257/README.md",
+        "source_class": "context",
+        "bytes": 3828
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257.data",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257.data",
+        "title": "MJ-TR-0257 measurements",
+        "description": "The measurements the paper's evaluation and home-lab chapters cite, one dated JSON file per run.",
+        "path": ".ai/repo/papers/mj-tr-0257/data/README.md",
+        "source_class": "context",
+        "bytes": 808
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257.src",
+        "title": "MJ-TR-0257 artifact sources",
+        "description": "The paper as data (core.js and content/*.js), its renderer (app.js), the models, the page shell and the styles.",
+        "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
+        "source_class": "context",
+        "bytes": 4526
+      },
+      {
+        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257.src.content",
+        "kind": "context",
+        "identity": "ai.repo.papers.mj-tr-0257.src.content",
+        "title": "MJ-TR-0257 content",
+        "description": "The paper's chapters, term pages, flowcharts, tables and interface strings, as data the renderer reads in name order.",
+        "path": ".ai/repo/papers/mj-tr-0257/src/content/README.md",
+        "source_class": "context",
+        "bytes": 964
       },
       {
         "uri": "majordomus://context/ai.repo.profiles",
@@ -138801,6 +138851,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.a-paper-meets-the-reading-bar@1",
+        "kind": "rule",
+        "identity": "project.a-paper-meets-the-reading-bar@1",
+        "title": "A paper under .ai/repo/papers is built from its data and meets the reading bar in a real browser",
+        "description": "The owner's technical papers are maintained as data under .ai/repo/papers and rendered into a bilingual, routed, interactive artifact. A paper may change only when its build passes, every page walks clean at 1280 and 390 px in English and Czech, every figure keeps the house style, and the typography holds; a check that a deliberately broken page fails proves the bar is enforced.",
+        "path": ".ai/repo/rules/project/a-paper-meets-the-reading-bar.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 5890,
+        "tags": [
+          "documentation",
+          "papers",
+          "typography",
+          "accessibility",
+          "web"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.a-personal-layer-changes-nothing-shared@1",
         "kind": "rule",
         "identity": "project.a-personal-layer-changes-nothing-shared@1",
@@ -146568,6 +146636,22 @@
         "bytes": 5726
       },
       {
+        "uri": "majordomus://test/test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "kind": "test",
+        "identity": "test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "path": "test/cases/5337_a_paper_meets_the_reading_bar.sh",
+        "source_class": "case",
+        "bytes": 3594
+      },
+      {
+        "uri": "majordomus://test/test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "kind": "test",
+        "identity": "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "path": "test/cases/5339_a_paper_is_not_left_behind_its_subject.sh",
+        "source_class": "case",
+        "bytes": 1983
+      },
+      {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
@@ -148758,7 +148842,7 @@
       "identity": [
         "id"
       ],
-      "objects": 39
+      "objects": 44
     },
     {
       "name": "critique",
@@ -148958,7 +149042,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -149023,7 +149107,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 739
     },
     {
       "name": "use-case",

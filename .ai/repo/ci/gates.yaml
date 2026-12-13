@@ -241,6 +241,19 @@ gates:
     history_reads: [heads]
     summary: no path this pull request adds is added independently, with different content, by another unmerged branch; related work and same-bytes copies are listed, and a checkout that cannot see the other branches says so instead of passing
 
+  # A paper is not left behind its subject (project.a-paper-meets-the-reading-bar, I5176, owner
+  # order 2026-12-13). Each paper under .ai/repo/papers names what it describes in its
+  # front-matter `related:`; a change that touches one of those paths and not the paper is
+  # refused, unless a commit carries `Paper-unaffected: <id>: <why>`, which is listed. Git
+  # plumbing and file reads only; a base it cannot read answers 12, never a pass.
+  - id: paper-freshness
+    job: structure
+    lane: feedback
+    always: true
+    runs: node .ai/repo/papers/freshness.mjs
+    history_reads: [heads]
+    summary: a change to a path a paper describes updates the paper in the same change, or says in a commit trailer why the paper is unaffected
+
   # The second identifier this repository allocates by hand: a behavioural case's number. Two
   # files of one identity in one tree is the defect this refuses; the collisions of the day it
   # was written sit on the baseline, because they are spread across other sessions' branches

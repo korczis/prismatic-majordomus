@@ -359,6 +359,28 @@
       ]
     },
     {
+      "id": "ai.repo.papers",
+      "path": ".ai/repo/papers/README.md",
+      "dir": ".ai/repo/papers",
+      "depth": 2,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "Papers",
+      "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact, kept current by a rule.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
       "id": "ai.repo.profiles",
       "path": ".ai/repo/profiles/README.md",
       "dir": ".ai/repo/profiles",
@@ -774,6 +796,50 @@
       "tracks": []
     },
     {
+      "id": "ai.repo.papers.mj-tr-0257",
+      "path": ".ai/repo/papers/mj-tr-0257/README.md",
+      "dir": ".ai/repo/papers/mj-tr-0257",
+      "depth": 3,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "MJ-TR-0257 artifact build",
+      "description": "How the published artifact of MJ-TR-0257 is built from data, typeset in two languages and checked in a browser.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
+      "id": "ai.repo.papers.mj-tr-0257.style",
+      "path": ".ai/repo/papers/mj-tr-0257/STYLE.md",
+      "dir": ".ai/repo/papers/mj-tr-0257",
+      "depth": 3,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "House style of the paper's figures and pages",
+      "description": "How MJ-TR-0257 draws a flow, sets its type and words a page; geom.mjs and typo-check.mjs refuse a page that breaks it.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
       "id": "ai.repo.project.critiques",
       "path": ".ai/repo/project/critiques/README.md",
       "dir": ".ai/repo/project/critiques",
@@ -938,6 +1004,72 @@
         "site/templates/domains-section.html",
         "site/templates/partials/domain-map.html"
       ]
+    },
+    {
+      "id": "ai.repo.papers.mj-tr-0257.data",
+      "path": ".ai/repo/papers/mj-tr-0257/data/README.md",
+      "dir": ".ai/repo/papers/mj-tr-0257/data",
+      "depth": 4,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "MJ-TR-0257 measurements",
+      "description": "The measurements the paper's evaluation and home-lab chapters cite, one dated JSON file per run.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
+      "id": "ai.repo.papers.mj-tr-0257.src",
+      "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
+      "dir": ".ai/repo/papers/mj-tr-0257/src",
+      "depth": 4,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "MJ-TR-0257 artifact sources",
+      "description": "The paper as data (core.js and content/*.js), its renderer (app.js), the models, the page shell and the styles.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
+    },
+    {
+      "id": "ai.repo.papers.mj-tr-0257.src.content",
+      "path": ".ai/repo/papers/mj-tr-0257/src/content/README.md",
+      "dir": ".ai/repo/papers/mj-tr-0257/src/content",
+      "depth": 5,
+      "scope": "subtree",
+      "composition": "extend",
+      "order": 100,
+      "status": "active",
+      "title": "MJ-TR-0257 content",
+      "description": "The paper's chapters, term pages, flowcharts, tables and interface strings, as data the renderer reads in name order.",
+      "children_require_contract": null,
+      "providers": [
+        "*"
+      ],
+      "audience": [
+        "human",
+        "agent"
+      ],
+      "supersedes": [],
+      "tracks": []
     }
   ],
   "directories": [
@@ -1147,7 +1279,7 @@
       "depth": 3,
       "name": "economics",
       "contract": {
-        "index": 27,
+        "index": 28,
         "id": "ai.repo.benchmarks.economics",
         "path": ".ai/repo/benchmarks/economics/README.md",
         "dir": ".ai/repo/benchmarks/economics",
@@ -1282,7 +1414,7 @@
       "depth": 3,
       "name": "observatory",
       "contract": {
-        "index": 28,
+        "index": 29,
         "id": "ai.repo.benchmarks.observatory",
         "path": ".ai/repo/benchmarks/observatory/README.md",
         "dir": ".ai/repo/benchmarks/observatory",
@@ -1333,7 +1465,7 @@
       "depth": 3,
       "name": "pages",
       "contract": {
-        "index": 29,
+        "index": 30,
         "id": "ai.repo.benchmarks.pages",
         "path": ".ai/repo/benchmarks/pages/README.md",
         "dir": ".ai/repo/benchmarks/pages",
@@ -1368,7 +1500,7 @@
       "depth": 3,
       "name": "rust",
       "contract": {
-        "index": 30,
+        "index": 31,
         "id": "ai.repo.benchmarks.rust",
         "path": ".ai/repo/benchmarks/rust/README.md",
         "dir": ".ai/repo/benchmarks/rust",
@@ -1549,7 +1681,7 @@
       "depth": 3,
       "name": "domains",
       "contract": {
-        "index": 39,
+        "index": 42,
         "id": "ai.repo.features.domains",
         "path": ".ai/repo/features/domains/README.md",
         "dir": ".ai/repo/features/domains",
@@ -1625,7 +1757,7 @@
       "depth": 3,
       "name": "candidates",
       "contract": {
-        "index": 31,
+        "index": 32,
         "id": "ai.repo.knowledge.candidates",
         "path": ".ai/repo/knowledge/candidates/README.md",
         "dir": ".ai/repo/knowledge/candidates",
@@ -1658,7 +1790,7 @@
       "depth": 3,
       "name": "curated",
       "contract": {
-        "index": 32,
+        "index": 33,
         "id": "ai.repo.knowledge.curated",
         "path": ".ai/repo/knowledge/curated/README.md",
         "dir": ".ai/repo/knowledge/curated",
@@ -1791,6 +1923,171 @@
       }
     },
     {
+      "dir": ".ai/repo/papers",
+      "document": "ai.repo.papers",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 2,
+      "name": "papers",
+      "contract": {
+        "index": 16,
+        "id": "ai.repo.papers",
+        "path": ".ai/repo/papers/README.md",
+        "dir": ".ai/repo/papers",
+        "depth": 2,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "Papers",
+        "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact, kept current by a rule.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "fc25cca7082984917dd979ba7e59f7d092e775ac700afa59a1ccac5853dee6af"
+      }
+    },
+    {
+      "dir": ".ai/repo/papers/mj-tr-0257",
+      "document": "ai.repo.papers.mj-tr-0257.style",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 3,
+      "name": "mj-tr-0257",
+      "contract": {
+        "index": 34,
+        "id": "ai.repo.papers.mj-tr-0257",
+        "path": ".ai/repo/papers/mj-tr-0257/README.md",
+        "dir": ".ai/repo/papers/mj-tr-0257",
+        "depth": 3,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "MJ-TR-0257 artifact build",
+        "description": "How the published artifact of MJ-TR-0257 is built from data, typeset in two languages and checked in a browser.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "3251bb23ef77c64a6170748c6cfd206bb23f861302dc491f682e94bf8b3a87f0"
+      }
+    },
+    {
+      "dir": ".ai/repo/papers/mj-tr-0257/data",
+      "document": "ai.repo.papers.mj-tr-0257.data",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 4,
+      "name": "data",
+      "contract": {
+        "index": 43,
+        "id": "ai.repo.papers.mj-tr-0257.data",
+        "path": ".ai/repo/papers/mj-tr-0257/data/README.md",
+        "dir": ".ai/repo/papers/mj-tr-0257/data",
+        "depth": 4,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "MJ-TR-0257 measurements",
+        "description": "The measurements the paper's evaluation and home-lab chapters cite, one dated JSON file per run.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "5c7491188fba49c6df6cb2e63615c9aa03357f0e44779d7fbaf0f5fd60896b3e"
+      }
+    },
+    {
+      "dir": ".ai/repo/papers/mj-tr-0257/src",
+      "document": "ai.repo.papers.mj-tr-0257.src",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 4,
+      "name": "src",
+      "contract": {
+        "index": 44,
+        "id": "ai.repo.papers.mj-tr-0257.src",
+        "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
+        "dir": ".ai/repo/papers/mj-tr-0257/src",
+        "depth": 4,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "MJ-TR-0257 artifact sources",
+        "description": "The paper as data (core.js and content/*.js), its renderer (app.js), the models, the page shell and the styles.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "4b477960c3175ce10122e5d4cd83957f40ad385f7c60cf54ac53bf095645aa8f"
+      }
+    },
+    {
+      "dir": ".ai/repo/papers/mj-tr-0257/src/content",
+      "document": "ai.repo.papers.mj-tr-0257.src.content",
+      "requires_contract": true,
+      "governed_by": null,
+      "depth": 5,
+      "name": "content",
+      "contract": {
+        "index": 45,
+        "id": "ai.repo.papers.mj-tr-0257.src.content",
+        "path": ".ai/repo/papers/mj-tr-0257/src/content/README.md",
+        "dir": ".ai/repo/papers/mj-tr-0257/src/content",
+        "depth": 5,
+        "scope": "subtree",
+        "composition": "extend",
+        "order": 100,
+        "status": "active",
+        "title": "MJ-TR-0257 content",
+        "description": "The paper's chapters, term pages, flowcharts, tables and interface strings, as data the renderer reads in name order.",
+        "children_require_contract": null,
+        "providers": [
+          "*"
+        ],
+        "audience": [
+          "human",
+          "agent"
+        ],
+        "supersedes": [],
+        "tracks": [],
+        "paths": [],
+        "sha256": "bfd4463bfc093fef99c29bb28b31239c438f59a1d8d178782df9152eaaf3b647"
+      }
+    },
+    {
       "dir": ".ai/repo/profiles",
       "document": "ai.repo.profiles",
       "requires_contract": true,
@@ -1798,7 +2095,7 @@
       "depth": 2,
       "name": "profiles",
       "contract": {
-        "index": 16,
+        "index": 17,
         "id": "ai.repo.profiles",
         "path": ".ai/repo/profiles/README.md",
         "dir": ".ai/repo/profiles",
@@ -1834,7 +2131,7 @@
       "depth": 2,
       "name": "project",
       "contract": {
-        "index": 17,
+        "index": 18,
         "id": "ai.repo.project",
         "path": ".ai/repo/project/README.md",
         "dir": ".ai/repo/project",
@@ -1871,7 +2168,7 @@
       "depth": 3,
       "name": "critiques",
       "contract": {
-        "index": 33,
+        "index": 36,
         "id": "ai.repo.project.critiques",
         "path": ".ai/repo/project/critiques/README.md",
         "dir": ".ai/repo/project/critiques",
@@ -1904,7 +2201,7 @@
       "depth": 3,
       "name": "gaps",
       "contract": {
-        "index": 34,
+        "index": 37,
         "id": "ai.repo.project.gaps",
         "path": ".ai/repo/project/gaps/README.md",
         "dir": ".ai/repo/project/gaps",
@@ -1937,7 +2234,7 @@
       "depth": 3,
       "name": "intents",
       "contract": {
-        "index": 35,
+        "index": 38,
         "id": "ai.repo.project.intents",
         "path": ".ai/repo/project/intents/README.md",
         "dir": ".ai/repo/project/intents",
@@ -1973,7 +2270,7 @@
       "depth": 3,
       "name": "issues",
       "contract": {
-        "index": 36,
+        "index": 39,
         "id": "ai.repo.project.issues",
         "path": ".ai/repo/project/issues/README.md",
         "dir": ".ai/repo/project/issues",
@@ -2008,7 +2305,7 @@
       "depth": 3,
       "name": "milestones",
       "contract": {
-        "index": 37,
+        "index": 40,
         "id": "ai.repo.project.milestones",
         "path": ".ai/repo/project/milestones/README.md",
         "dir": ".ai/repo/project/milestones",
@@ -2043,7 +2340,7 @@
       "depth": 2,
       "name": "prompts",
       "contract": {
-        "index": 18,
+        "index": 19,
         "id": "ai.repo.prompts",
         "path": ".ai/repo/prompts/README.md",
         "dir": ".ai/repo/prompts",
@@ -2079,7 +2376,7 @@
       "depth": 2,
       "name": "providers",
       "contract": {
-        "index": 19,
+        "index": 20,
         "id": "ai.repo.providers",
         "path": ".ai/repo/providers/README.md",
         "dir": ".ai/repo/providers",
@@ -2148,7 +2445,7 @@
       "depth": 2,
       "name": "rules",
       "contract": {
-        "index": 20,
+        "index": 21,
         "id": "ai.repo.rules",
         "path": ".ai/repo/rules/README.md",
         "dir": ".ai/repo/rules",
@@ -2186,7 +2483,7 @@
       "depth": 3,
       "name": "project",
       "contract": {
-        "index": 38,
+        "index": 41,
         "id": "ai.repo.rules.project",
         "path": ".ai/repo/rules/project/README.md",
         "dir": ".ai/repo/rules/project",
@@ -2219,7 +2516,7 @@
       "depth": 2,
       "name": "sessions",
       "contract": {
-        "index": 21,
+        "index": 22,
         "id": "ai.repo.sessions",
         "path": ".ai/repo/sessions/README.md",
         "dir": ".ai/repo/sessions",
@@ -2255,7 +2552,7 @@
       "depth": 2,
       "name": "skills",
       "contract": {
-        "index": 22,
+        "index": 23,
         "id": "ai.repo.skills",
         "path": ".ai/repo/skills/README.md",
         "dir": ".ai/repo/skills",
@@ -2486,7 +2783,7 @@
       "depth": 2,
       "name": "use-cases",
       "contract": {
-        "index": 23,
+        "index": 24,
         "id": "ai.repo.use-cases",
         "path": ".ai/repo/use-cases/README.md",
         "dir": ".ai/repo/use-cases",
@@ -2519,7 +2816,7 @@
       "depth": 2,
       "name": "why",
       "contract": {
-        "index": 24,
+        "index": 25,
         "id": "ai.repo.why",
         "path": ".ai/repo/why/README.md",
         "dir": ".ai/repo/why",
@@ -2582,7 +2879,7 @@
       "depth": 2,
       "name": "workflows",
       "contract": {
-        "index": 25,
+        "index": 26,
         "id": "ai.repo.workflows",
         "path": ".ai/repo/workflows/README.md",
         "dir": ".ai/repo/workflows",
@@ -2621,7 +2918,7 @@
       "depth": 2,
       "name": "workspaces",
       "contract": {
-        "index": 26,
+        "index": 27,
         "id": "ai.repo.workspaces",
         "path": ".ai/repo/workspaces/README.md",
         "dir": ".ai/repo/workspaces",
@@ -2651,8 +2948,8 @@
     }
   ],
   "counts": {
-    "directories": 77,
-    "documented": 39,
+    "directories": 82,
+    "documented": 44,
     "exempt": 38
   }
 }
