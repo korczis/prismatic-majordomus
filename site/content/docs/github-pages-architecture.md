@@ -457,7 +457,7 @@ derived from the English build.
 |---|---|
 | `site/i18n/languages.json` | the source language, the languages offered, each named in itself |
 | `site/i18n/<lang>/memory/*.jsonl` | the translation memory: one line per English segment, keyed by its hash |
-| `site/i18n/<lang>/guide.json` | the style and glossary every translator of that language is given |
+| `site/i18n/<lang>/guide.json` | the style and glossary every translator of that language is given: one rendering per term, command names verbatim (case 5240 holds the Czech guide to it) |
 | `site/i18n/<lang>/edition.toml` | the language the directory declares, which `english-only-check` holds to its declaration |
 | `scripts/lib/site-i18n.mjs` | the `== languages` pass of `scripts/site-build`: segments every page, writes `/<lang>/` |
 | `scripts/site-translate` | carries the missing segments to a translator and its answers into the memory |

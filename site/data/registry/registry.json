@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4cf2c77c1fe68181f1aae5beb2e9ba1ed0b3b970916b3ad3f178092120de8973",
+    "fingerprint": "cac8c456dfec8a3cff4417e5538e846c5948bb46569924aa9cb0a8c92b1bd380",
     "summary": {
-      "total": 4387,
+      "total": 4388,
       "builtin": 241,
-      "declarative": 4146,
+      "declarative": 4147,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4146
+        "resource": 4147
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4156
+        "implemented": 4157
       },
       "mcp_tools": 220,
-      "mcp_resources": 4204,
+      "mcp_resources": 4205,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "17b5b24186e7bfce4b122670cee241e4df24f8508a8e560d1bf4e6933e0edb7c",
+    "fingerprint": "0370327051538091946f77ec04f0a4933765ced4877c4c7d02ff0e519a4450b3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69770
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -124983,7 +124983,7 @@
         "path": ".ai/repo/project/issues/I3753.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5326
+        "bytes": 5452
       },
       {
         "uri": "majordomus://issue/I3754",
@@ -146536,6 +146536,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5240_the_czech_copy_says_it_right.sh",
+        "kind": "test",
+        "identity": "test/cases/5240_the_czech_copy_says_it_right.sh",
+        "path": "test/cases/5240_the_czech_copy_says_it_right.sh",
+        "source_class": "case",
+        "bytes": 3490
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -149023,7 +149031,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

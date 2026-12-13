@@ -66716,12 +66716,12 @@
           "scope": [
             "site/i18n/cs/memory",
             "site/i18n/cs/guide.json",
-            "test/cases/3726_the_czech_copy_says_it_right.sh",
+            "test/cases/5240_the_czech_copy_says_it_right.sh",
             ".ai/repo/project/issues/I3753.yaml"
           ],
           "slug": "the-czech-copy-says-it-right",
           "validation": [
-            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3726_the_czech_copy_says_it_right",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5240_the_czech_copy_says_it_right",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3590_the_site_is_derived_in_every_language",
             "scripts/site-build && scripts/site-check"
           ]
@@ -122859,6 +122859,13 @@
         "source": "test/cases/51_derived_artifacts_committed.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5240_the_czech_copy_says_it_right.sh",
+        "kind": "test",
+        "label": "test/cases/5240_the_czech_copy_says_it_right.sh",
+        "route": "/cockpit/objects/test/test-cases-5240-the-czech-copy-says-it-right-sh",
+        "source": "test/cases/5240_the_czech_copy_says_it_right.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -176768,6 +176775,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5240_the_czech_copy_says_it_right.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181849,8 +181861,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4873,
+      "edges": 11017,
       "acyclic": false,
       "truncated": false
     }
