@@ -29,7 +29,7 @@ expect_grep "stale" # the finding names what is stale
 missing=0
 for route in $(jq -r '[.terms[].backend.capabilities[].route] + [.chapters[].backend.capabilities[].route] | unique[]' \
       "$ROOT/site/data/generated/glossary.json" "$ROOT/site/data/generated/academy.json" 2>/dev/null \
-    | sort -u); do
+    | LC_ALL=C sort -u); do
   rel="${route#/}"; rel="${rel%/}"
   [ -f "$ROOT/site/content/$rel.md" ] || [ -f "$ROOT/site/content/$rel/_index.md" ] \
     || { echo "    backend link $route resolves to no page under site/content"; missing=$((missing+1)); }

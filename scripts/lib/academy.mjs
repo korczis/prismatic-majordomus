@@ -133,7 +133,7 @@ function namesNamespace(toks, ns) {
 function backendFor(term) {
   const toks = idTokens(term);
   const matched = capList.filter((c) => namesNamespace(toks, c.id.split('.')[0].toLowerCase()));
-  matched.sort((a, b) => a.id.localeCompare(b.id));
+  matched.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const capabilities = matched.slice(0, 6).map((c) => ({
     id: c.id,
     mcp: c.mcp,
@@ -188,7 +188,7 @@ const byTerm = new Map(snap.terms.map((t) => [t.slug, t]));
 // ===== tags index =====
 const tagMap = new Map(); // tag -> [slug]
 for (const t of snap.terms) for (const tg of t.tags || []) { if (!tagMap.has(tg)) tagMap.set(tg, []); tagMap.get(tg).push(t.slug); }
-const tags = [...tagMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, slugs]) => ({ name, slug: slug(name), count: slugs.length, terms: slugs }));
+const tags = [...tagMap.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([name, slugs]) => ({ name, slug: slug(name), count: slugs.length, terms: slugs }));
 
 // ===== GLOSSARY json + pages =====
 const groupOrder = Object.keys(snap.groups);
@@ -295,7 +295,7 @@ for (const f of blogFiles) {
     body: m[2].trim(),
   });
 }
-posts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+posts.sort((a, b) => { const x = b.date || '', y = a.date || ''; return x < y ? -1 : x > y ? 1 : 0; });
 const blogTags = {};
 for (const p of posts) for (const tg of p.tags) { blogTags[tg] = (blogTags[tg] || 0) + 1; }
 plan('site/data/generated/blog.json', J({ schema: 'blog/v1', posts, tags: Object.entries(blogTags).map(([name, count]) => ({ name, count })) }));
