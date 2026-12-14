@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "fa76cca3e5e70b7e16fd4dbd9b0de9e5460575a57746874233d1d88f0de3b492",
     "summary": {
-      "total": 4400,
+      "total": 4401,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4160,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4160
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4170
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4218,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1478,
+        "capabilities": 1479,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "db5079b904ac292127a5a10fa484b4e00ab69148e8df66338bd60e430084b530",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1478,
+      "issue": 1479,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162033
+        "bytes": 162164
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131289,6 +131289,17 @@
         "bytes": 1856
       },
       {
+        "uri": "majordomus://issue/I5207",
+        "kind": "issue",
+        "identity": "I5207",
+        "title": "Two updates at once meet at the lock however far apart the runner lets them arrive",
+        "description": "Make the two-updates-at-once step of test/cases/4798_an_interrupted_update_recovers.sh order the two installers by the lock alone: the one that takes it holds at its staging unpack until the other has said that it waits, bounded far beyond any runner's stagger, instead of going on alone after the fault shim's fixed 30 s.",
+        "path": ".ai/repo/project/issues/I5207.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3069
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146443,7 +146454,7 @@
         "identity": "test/cases/4798_an_interrupted_update_recovers.sh",
         "path": "test/cases/4798_an_interrupted_update_recovers.sh",
         "source_class": "case",
-        "bytes": 26716
+        "bytes": 27357
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -149051,7 +149062,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1478
+      "objects": 1479
     },
     {
       "name": "knowledge",
