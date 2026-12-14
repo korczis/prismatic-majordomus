@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "81634d7b1417cad6fa8f861496823a0473b89dc784ed8f12016414b7469d92e0",
     "summary": {
-      "total": 4400,
+      "total": 4402,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4161,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4161
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4171
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4219,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1478,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "6750e6ade371333c3bd6ed965bf22d66d453b77c9098baf780f51cb457345ce8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1478,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110369,7 +110369,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 52023
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162033
+        "bytes": 163272
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -119285,7 +119285,7 @@
         "path": ".ai/repo/project/issues/I2670.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1883
+        "bytes": 3604
       },
       {
         "uri": "majordomus://issue/I2671",
@@ -126006,7 +126006,7 @@
         "path": ".ai/repo/project/issues/I3950.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3383
+        "bytes": 4938
       },
       {
         "uri": "majordomus://issue/I3951",
@@ -131289,6 +131289,28 @@
         "bytes": 1856
       },
       {
+        "uri": "majordomus://issue/I5209",
+        "kind": "issue",
+        "identity": "I5209",
+        "title": "A node with no entry of its own reuses a store another trusted node offers: mesh build-cache env and ensure select from the signed offers",
+        "description": "Make the offers mesh build-cache env and mesh build-cache ensure select among include every trusted, fresh build_cache_offered record the runtime's journal holds, beside the node file's provider and known entries, so a node that was never given a hand entry selects the store another node offers.",
+        "path": ".ai/repo/project/issues/I5209.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3506
+      },
+      {
+        "uri": "majordomus://issue/I5210",
+        "kind": "issue",
+        "identity": "I5210",
+        "title": "Provisioning a cache provider runs on any declared node: it installs a supported store, never rewrites a file it did not write, and the node then offers its store",
+        "description": "Make mesh build-cache provision provision the node it runs on rather than one compiled-in host: install or detect a supported S3 server, call the MinIO client only when the executable is that client, leave a service manager's configuration it did not write untouched, and write the node file's provider entry so the runtime's heartbeat publishes the signed offer.",
+        "path": ".ai/repo/project/issues/I5210.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3320
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135815,7 +135837,7 @@
         "path": ".ai/repo/project/milestones/builds-reuse-the-mesh-cache.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 3311
+        "bytes": 4882
       },
       {
         "uri": "majordomus://milestone/campaigns-are-read-as-provenance",
@@ -149051,7 +149073,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1478
+      "objects": 1480
     },
     {
       "name": "knowledge",

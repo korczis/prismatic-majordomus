@@ -43036,6 +43036,8 @@
             "No offers selects none and says so",
             "The serialized form cannot carry a credential"
           ],
+          "completed_at": "2026-12-14T18:08:06Z",
+          "completed_event": "sha256:03c355018ba3b5aac8a0f05a869f36ad6412f590e2d4f9ec2099f7ffe809151b",
           "created_at": "2026-10-13",
           "evidence_required": [
             "build_cache_model_unit_tests"
@@ -43054,7 +43056,9 @@
             "share/schemas/majordomus/mesh-declaration/"
           ],
           "slug": "a-build-cache-offer-is-a-typed-model-and-selection-is-a-pure-function",
-          "updated_at": "2026-10-13",
+          "started_at": "2026-12-14T18:06:18Z",
+          "started_event": "sha256:de6ed5a9c210fc89b01128f0eaacb0f3109faa911c080793fed30fe5ae502c9e",
+          "updated_at": "2026-12-14T18:08:06Z",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
@@ -70887,6 +70891,8 @@
         "route": "/cockpit/objects/issue/i3950",
         "source": ".ai/repo/project/issues/I3950.yaml",
         "facts": {
+          "completed_at": "2026-12-14T18:12:54Z",
+          "completed_event": "sha256:cf15070fd0e5c24eabe47a7230a8462b8d3706a752da484d7b94e10527a06958",
           "created_at": "2026-10-22",
           "current_state": "Measured on master 2034d4a3f0b on 2026-10-22: no key derivation, no S3 client and no dependency cache exist in the crate; I2670 (#1118) holds the offer model and the pure selection only.",
           "depends_on": [
@@ -70919,7 +70925,9 @@
             "a-build-reuses-what-the-mesh-already-built#key-is-a-derived-triplet"
           ],
           "slug": "a-cache-key-is-a-derived-triplet",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-14T18:10:33Z",
+          "started_event": "sha256:b1f91ae602d791d21063f9cdfeaa95addc585cfbf71385fa11ad97d71e913d97",
+          "updated_at": "2026-12-14T18:12:54Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 3950_a_cache_key_is_a_derived_triplet"
@@ -93318,6 +93326,105 @@
         }
       },
       {
+        "id": "majordomus://issue/I5209",
+        "kind": "issue",
+        "label": "I5209",
+        "summary": "A node with no entry of its own reuses a store another trusted node offers: mesh build-cache env and ensure select from the signed offers",
+        "route": "/cockpit/objects/issue/i5209",
+        "source": ".ai/repo/project/issues/I5209.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two runtimes of one platform, the first offering a stub store and the second with an empty node file: the second's mesh build-cache env selects the first's store and names its node",
+            "An offer from an untrusted key, a stale offer and an offer whose stream stopped beating are listed as passed over with their reason and never selected",
+            "With no runtime answering, env and ensure answer from the node file alone and say that the journal was not read",
+            "A store offered and then withdrawn is no longer selected within one offer lifetime, and the build that would have used it stays local-only and succeeds",
+            "No credential reaches an offer, an answer or a log: the client still reads its key from its own 0600 file"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [],
+          "evidence_required": [
+            "journal_offer_selection_case"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Selecting the store a node's own credential was provisioned for (I5198)",
+            "Provisioning a store (I5210)",
+            "Placing builds or derives on peers (mesh-peers-execute-assigned-work)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/build_cache.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/env.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/ensure.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/offer.rs",
+            "docs/BUILD_CACHE.md",
+            "docs/MESH.md",
+            "test/cases"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses",
+            "a-build-reuses-what-the-mesh-already-built#store-absent-is-only-a-miss"
+          ],
+          "slug": "a-node-selects-from-the-signed-offers",
+          "updated_at": "2026-12-14",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5210",
+        "kind": "issue",
+        "label": "I5210",
+        "summary": "Provisioning a cache provider runs on any declared node: it installs a supported store, never rewrites a file it did not write, and the node then offers its store",
+        "route": "/cockpit/objects/issue/i5210",
+        "source": ".ai/repo/project/issues/I5210.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Run with a stand-in mc that is not the MinIO client, provision refuses before any step and names the executable it found",
+            "An existing /etc/docker/daemon.json that provision did not write is left byte-identical, and the step says so",
+            "Against a store that already answers, provision installs nothing and writes only the provider entry; applied twice, the second run changes nothing",
+            "After provision, the node's runtime offers the store in a signed build_cache_offered record within one heartbeat",
+            "No credential appears in the node file, an answer, a log or the repository"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [
+            "I2674"
+          ],
+          "evidence_required": [
+            "provision_on_a_declared_node_case"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Naming no machine in policy.json (I5199)",
+            "Selecting among offers (I5209)",
+            "Storing the store's credentials: they stay outside the repository (systemd-creds or Vault on proton)"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/assets/mesh-cache-provider",
+            "docs/BUILD_CACHE.md",
+            "test/cases"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses",
+            "a-build-reuses-what-the-mesh-already-built#nothing-secret-nothing-unbounded"
+          ],
+          "slug": "provisioning-runs-on-any-declared-node",
+          "updated_at": "2026-12-14",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -100708,9 +100815,7 @@
             "Every criterion of intent a-build-reuses-what-the-mesh-already-built has its proof in the tree"
           ],
           "created_at": "2026-10-22",
-          "depends_on": [
-            "development-runtime"
-          ],
+          "depends_on": [],
           "desired_state": "majordomus mesh build-cache key|status|ensure|env on every surface, the store found through a trusted node's signed offer, the local build paths routed through it, and a second node's reuse measured.",
           "evidence_required": [],
           "non_scope": [
@@ -100735,7 +100840,7 @@
             "docs/CLI.md"
           ],
           "slug": "builds-reuse-the-mesh-cache",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-14",
           "validation": [
             "majordomus plan validate",
             "majordomus intent validate"
@@ -168687,6 +168792,31 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5209",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5209",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "majordomus://issue/I2674",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170305,11 +170435,6 @@
         "source": "majordomus://milestone/builds-reuse-the-mesh-cache",
         "target": "kind:milestone",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://milestone/builds-reuse-the-mesh-cache",
-        "target": "majordomus://milestone/development-runtime",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://milestone/campaigns-are-read-as-provenance",
@@ -182218,8 +182343,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4885,
-      "edges": 11031,
+      "nodes": 4887,
+      "edges": 11035,
       "acyclic": false,
       "truncated": false
     }

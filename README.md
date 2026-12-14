@@ -455,6 +455,17 @@ repository's declaration also lists one public hub over TLS: the server on Gigal
 with no path between them meet through it. It is optional, and the mesh works without it
 ([`docs/MESH.md`](docs/MESH.md), "The hosted hub").
 
+A node may also offer a shared build cache
+([ADR 157](.ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md)): a runtime whose own S3 store answers says so in a signed record that goes stale by itself
+once the store stops, every node selects among the trusted offers by health, priority and
+headroom, and its sccache takes that store as the second level after its local disk
+(`majordomus mesh build-cache env`). With no offer a build is local-only and exactly as
+correct ([`docs/BUILD_CACHE.md`](docs/BUILD_CACHE.md)). What the mesh does not do yet is
+place work by capacity: `majordomus offload` chooses among the hosts the repository declares
+by free disk and queue depth alone ([`docs/OFFLOAD.md`](docs/OFFLOAD.md)), and no peer runs
+a derive, a build or a CI job the mesh assigned to it (milestone
+`mesh-peers-execute-assigned-work`).
+
 ```mermaid
 flowchart LR
   subgraph A["Machine A · one Ed25519 node identity"]

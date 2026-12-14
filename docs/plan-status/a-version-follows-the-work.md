@@ -63,8 +63,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/commands/release.rs with I4848; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/cli.rs with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/release/landing.rs with I4857; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/release/landing.rs with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/cli.rs with I5010; they may not run concurrently |
 | WARN | `scope_conflict` | `I4838` | shares apps/majordomus-cli/src/cli.rs with I5021; they may not run concurrently |
+| WARN | `scope_conflict` | `I4838` | shares test/cases/4830_a_pull_request_does_not_raise_the_version.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I4841` | shares test/cases/353_the_version_bump_has_an_actor.sh with I4857; they may not run concurrently |
+| WARN | `scope_conflict` | `I4841` | shares test/cases/353_the_version_bump_has_an_actor.sh with I5209; they may not run concurrently |
