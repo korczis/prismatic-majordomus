@@ -94130,6 +94130,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "kind": "knowledge",
+        "label": "proton-joins-the-mesh-as-the-owners-server",
+        "summary": "Owner decision 2026-12-12: proton is reinstalled as Ubuntu Server 24.04, joins the mesh as a trusted tailnet hub (320fa1cb), and is the on-premises half of the hosted tandem",
+        "route": "/cockpit/objects/knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "source": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-12",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/public-writing-is-evidence-led",
         "kind": "knowledge",
         "label": "public-writing-is-evidence-led",
@@ -168768,6 +168787,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/public-writing-is-evidence-led",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182044,8 +182068,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4878,
-      "edges": 11024,
+      "nodes": 4879,
+      "edges": 11025,
       "acyclic": false,
       "truncated": false
     }
