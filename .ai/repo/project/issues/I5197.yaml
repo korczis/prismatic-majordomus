@@ -1,0 +1,35 @@
+id: I5197
+milestone: an-authorised-node-connects-from-anywhere
+title: "A hub declared after the newest release stays up: its update follower does not move it back to a tag whose declaration does not trust it"
+slug: a-hub-declared-after-the-release-stays-up
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Decide, and then implement, how a change to the mesh declaration that adds a hub or a trusted key takes effect on hubs before the next release, so that the documented hub procedure keeps a newly declared hub up and its update follower never undoes it. The candidates to decide between: mesh hub update does not activate a release whose committed declaration does not declare this machine a hub or trust its key (it holds and says why, as Failed or a new Held decision); decide() treats a hub checkout at a commit that descends from the installed release's tag as current rather than behind; or every merge that changes .ai/repo/mesh/majordomus.yaml's hubs or trust.allow is followed by a release, enforced by a gate. Whichever is chosen, mesh hub status names the state instead of reporting the unit as differing from what install renders."
+why: "Observed on proton on 2026-12-14. Pull request 3628 (merge 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa on master) declared proton a hub and added its key to trust.allow; the newest published release, v1.5.0, predates it. mesh hub install --apply wants the hub checkout detached at a release tag (apps/majordomus-cli/src/mesh/hub_service.rs:675-710, docs/MESH.md:1006) and at v1.5.0 refuses: 'this machine is not a declared hub: no address of it is under rendezvous.endpoints'. With the hub checkout detached at 653ef6d6637d instead, install succeeded and the mesh came up. But the hourly majordomus-hub-update.service (I4816, ADR 0161 and ADR 0235) reads a checkout at no tag as behind the executable (decide(), hub_service.rs:1075-1077), decides Activate, runs git checkout --detach v1.5.0 and restarts the hub; its re-render then fails because at v1.5.0 install refuses again (hub_service.rs:1620-1636), and the hub logs 'mesh closed: the declaration in force no longer trusts this machine's key' (apps/majordomus-cli/src/live.rs:798). This happened at 03:28 and again at 04:00 CET (02:28Z, 03:00Z). The owner ordered the workaround: the update timer stopped and disabled on proton and the hub checkout pinned at 653ef6d6637d; mesh hub status then fails 'unit ... differs from what install renders'. The trust root is narrowed to the trunk's committed copy (I2135), so a checkout at an older tag cannot widen trust to a key the tag does not hold, which is right, but it means a trust or declaration change reaches hubs and peers only through a release, and nothing says so or prevents the follower from reverting a hand fix. Related symptom, not confirmed per peer: mesh verify on proton fails refusals, with six outbound dials to the LAN hubs on port 8791 (and one on 9309) refused 'untrusted: the peer's key is not trusted here', consistent with those peers serving checkouts at v1.5.0 that lack the trust entry of pull request 3628. I3827 adds the hosted hub to the declaration the same way and meets the same gap; I4816 wrote the follower and I2722 owns activation and rollback, neither of which considers the declaration."
+current_state: "Verified 2026-12-14 on proton at master 653ef6d6637d: a hub declared after the newest release cannot be installed at a release tag, and when installed at the declaring commit its update follower moves it back to the tag and closes its mesh. The update timer is disabled on proton by the owner's order as a workaround."
+desired_state: "One recorded decision (an ADR or a decision under ADR 0161) says how a declaration change reaches hubs before a release, and the code follows it: mesh hub update on a hub whose machine the installed release's declaration does not declare or trust leaves the hub where it is and reports why, or the release follows every such change by a gate; mesh hub status and mesh doctor name the state; docs/MESH.md (Adding a machine, The hubs as services) says the order of declaring, releasing and installing."
+scope:
+  - ".ai/repo/project/issues/I5197.yaml"
+  - "apps/majordomus-cli/src/mesh/hub_service.rs"
+  - "apps/majordomus-cli/src/mesh/hub_service/tests.rs"
+  - "docs/MESH.md"
+non_scope:
+  - "Widening the trust root: a checkout never trusts a key its trunk's committed declaration does not hold (I2135)"
+  - "The activation and rollback machinery itself (I2722)"
+  - "Re-enabling the update timer on proton; that is the owner's act once this lands"
+depends_on: []
+acceptance_criteria:
+  - "A unit test of decide() or of the update run: a hub whose machine is declared and trusted only at a commit after the installed release's tag is not moved back to that tag, and the run's result names why"
+  - "mesh hub status on such a hub reports the held state, not 'differs from what install renders'"
+  - "docs/MESH.md states the order in which a new hub is declared, released and installed"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::hub_service"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "test_update_holds_a_hub_declared_after_the_release"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-14
+updated_at: 2026-12-14

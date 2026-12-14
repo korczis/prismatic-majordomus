@@ -93243,6 +93243,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5197",
+        "kind": "issue",
+        "label": "I5197",
+        "summary": "A hub declared after the newest release stays up: its update follower does not move it back to a tag whose declaration does not trust it",
+        "route": "/cockpit/objects/issue/i5197",
+        "source": ".ai/repo/project/issues/I5197.yaml",
+        "facts": {
+          "created_at": "2026-12-14",
+          "depends_on": [],
+          "evidence_required": [
+            "test_update_holds_a_hub_declared_after_the_release"
+          ],
+          "milestone": "an-authorised-node-connects-from-anywhere",
+          "non_scope": [
+            "Widening the trust root: a checkout never trusts a key its trunk's committed declaration does not hold (I2135)",
+            "The activation and rollback machinery itself (I2722)",
+            "Re-enabling the update timer on proton; that is the owner's act once this lands"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5197.yaml",
+            "apps/majordomus-cli/src/mesh/hub_service.rs",
+            "apps/majordomus-cli/src/mesh/hub_service/tests.rs",
+            "docs/MESH.md"
+          ],
+          "serves": [
+            "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+          ],
+          "slug": "a-hub-declared-after-the-release-stays-up",
+          "updated_at": "2026-12-14",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::hub_service",
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -98029,6 +98069,26 @@
           "about": "capability:mesh.hub",
           "class": "lesson",
           "date": "2026-12-05",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261214032546-dc28-185d9794c356",
+        "kind": "knowledge",
+        "label": "s-20261214032546-dc28-185d9794c356",
+        "summary": "A hub declared after the newest release is undone by its own update follower: at the release tag (v1.5.0, before PR 3628) mesh hub install --apply refuses 'not a declared hub'; detached at the declaring merge 653ef6d6637d it installs and links, but mesh hub update reads a checkout at no tag as behind, activates v1.5.0, the re-render fails and the hub logs 'mesh closed: the declaration in force no longer trusts this machine's key' (proton, 2026-12-14, twice). A declaration or trust change reaches hubs only through a release; I5197 owes the decision.",
+        "route": "/cockpit/objects/knowledge/s-20261214032546-dc28-185d9794c356",
+        "source": ".ai/repo/knowledge/candidates/s-20261214032546-dc28-185d9794c356.md",
+        "status": "candidate",
+        "facts": {
+          "about": "command:mesh.hub",
+          "class": "lesson",
+          "date": "2026-12-14",
           "epistemics": "observed",
           "route": "platform",
           "tags": [
@@ -168412,6 +168472,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5197",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5197",
+        "target": "majordomus://milestone/an-authorised-node-connects-from-anywhere",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169633,6 +169703,11 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261214032546-dc28-185d9794c356",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181898,8 +181973,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4874,
-      "edges": 11018,
+      "nodes": 4876,
+      "edges": 11021,
       "acyclic": false,
       "truncated": false
     }

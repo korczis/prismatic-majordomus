@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "a08e35c49ac4084faf75bd00967f4ae4f8163c8057e7827c9d6541215e64b03c",
+    "fingerprint": "3d787446de03ab17b5507be6df835bea637ff62e1a5a6e3e1a7b99c248dd1a26",
     "summary": {
-      "total": 4389,
+      "total": 4391,
       "builtin": 241,
-      "declarative": 4148,
+      "declarative": 4150,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4148
+        "resource": 4150
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4158
+        "implemented": 4160
       },
       "mcp_tools": 220,
-      "mcp_resources": 4206,
+      "mcp_resources": 4208,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1477,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 258,
+        "capabilities": 259,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c21567d0a0d0013a2d860200322ff1628c44821dbdc94ea8fec39282d351e4f3",
+    "fingerprint": "667652bbcf07c5dc1cb46c40cca6098e64fad09e59518c42a9dd7e8a29d32a69",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
-      "knowledge": 258,
+      "issue": 1477,
+      "knowledge": 259,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 162013
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131267,6 +131267,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5197",
+        "kind": "issue",
+        "identity": "I5197",
+        "title": "A hub declared after the newest release stays up: its update follower does not move it back to a tag whose declaration does not trust it",
+        "description": "Decide, and then implement, how a change to the mesh declaration that adds a hub or a trusted key takes effect on hubs before the next release, so that the documented hub procedure keeps a newly declared hub up and its update follower never undoes it. The candidates to decide between: mesh hub update does not activate a release whose committed declaration does not declare this machine a hub or trust its key (it holds and says why, as Failed or a new Held decision); decide() treats a hub checkout at a commit that descends from the installed release's tag as current rather than behind; or every merge that changes .ai/repo/mesh/majordomus.yaml's hubs or trust.allow is followed by a release, enforced by a gate. Whichever is chosen, mesh hub status names the state instead of reporting the unit as differing from what install renders.",
+        "path": ".ai/repo/project/issues/I5197.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5404
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -134957,6 +134968,21 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1921,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261214032546-dc28-185d9794c356",
+        "kind": "knowledge",
+        "identity": "s-20261214032546-dc28-185d9794c356",
+        "title": "A hub declared after the newest release is undone by its own update follower: at the release tag (v1.5.0, before PR 3628) mesh hub install --apply refuses 'not a declared hub'; detached at the declaring merge 653ef6d6637d it installs and links, but mesh hub update reads a checkout at no tag as behind, activates v1.5.0, the re-render fails and the hub logs 'mesh closed: the declaration in force no longer trusts this machine's key' (proton, 2026-12-14, twice). A declaration or trust change reaches hubs only through a release; I5197 owes the decision.",
+        "description": "Observed as defect about command:mesh.hub in episode s-20261214032546-dc28.",
+        "path": ".ai/repo/knowledge/candidates/s-20261214032546-dc28-185d9794c356.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1847,
         "tags": [
           "derived",
           "observation"
@@ -148894,7 +148920,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1477
     },
     {
       "name": "knowledge",
@@ -148904,7 +148930,7 @@
       "identity": [
         "id"
       ],
-      "objects": 258
+      "objects": 259
     },
     {
       "name": "mesh-declaration",
