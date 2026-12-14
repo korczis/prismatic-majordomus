@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "fe95810418a83088edb8380767e4ab0d881d6983",
+  "commit": "82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6",
   "source_version": "1.5.0",
-  "registry_fingerprint": "4e3d6aa23c8e286432ed59a49d109c6e03ac06b4b3190883ecfb83cb2948f1f5"
+  "registry_fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f"
  },
  "counts": {
-  "pages": 7076,
-  "capabilities": 4395,
+  "pages": 7080,
+  "capabilities": 4400,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4212,
+  "mcp_resources": 4217,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1476
+   "count": 1478
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 264
+   "count": 267
   },
   {
    "kind": "mesh-declaration",
@@ -17598,6 +17598,18 @@
    "route": "/cs/plan/i5153/",
    "title": "I5153 — The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
    "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5193/",
+   "title": "I5193 — An offload derive returns the executable it built, keyed to the tree's generation",
+   "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5194/",
+   "title": "I5194 — An offload derive outlives a lost SSH session",
+   "description": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36633,6 +36645,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5193/",
+   "title": "I5193 — An offload derive returns the executable it built, keyed to the tree's generation",
+   "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5194/",
+   "title": "I5194 — An offload derive outlives a lost SSH session",
+   "description": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40706,7 +40730,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit fe95810418a83088edb8380767e4ab0d881d6983: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
