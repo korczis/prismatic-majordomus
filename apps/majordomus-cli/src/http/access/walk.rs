@@ -390,7 +390,9 @@ fn a_token_holder_reads_no_local_only_capability_through_any_surface() {
             Ok(_) => panic!("{} was read by a caller on another host", resource.uri),
         }
         assert!(
-            surface.read_from(&resource.uri, &crate::capability::Caller::Local).is_ok(),
+            surface
+                .read_from(&resource.uri, &crate::capability::Caller::Local)
+                .is_ok(),
             "{}",
             resource.uri
         );
@@ -644,16 +646,26 @@ fn a_granted_principal_runs_its_grant_and_nothing_else_however_deep_the_call() {
     let ctx = context_with(&repo, vec![local(), embeds(), write()]);
     let owner = granted(&ctx, "owner", &["dummy.write", "dummy.local"]);
     let reader = granted(&ctx, "reader", &[]);
-    assert!(owner.is_remote() && reader.is_remote(), "never this machine");
+    assert!(
+        owner.is_remote() && reader.is_remote(),
+        "never this machine"
+    );
     // the wider grant first, so a shared cache entry would hand it to the narrower one
     let wide = owner.execute("dummy.embeds", json!({})).expect("a read");
     assert_eq!(wide["embedded"], json!("this machine's secret"), "{wide}");
     let narrow = reader.execute("dummy.embeds", json!({})).expect("a read");
-    assert_eq!(narrow["embedded"], Value::Null, "nested and ungranted: {narrow}");
+    assert_eq!(
+        narrow["embedded"],
+        Value::Null,
+        "nested and ungranted: {narrow}"
+    );
     let remote = ctx.for_remote().execute("dummy.embeds", json!({})).unwrap();
     assert_eq!(remote["embedded"], Value::Null, "{remote}");
     // a mutation the grant names runs; one it does not is refused, naming the principal
-    assert_eq!(owner.execute("dummy.write", json!({})).unwrap()["answered"], true);
+    assert_eq!(
+        owner.execute("dummy.write", json!({})).unwrap()["answered"],
+        true
+    );
     match reader.execute("dummy.write", json!({})) {
         Err(CapabilityError::Forbidden(m)) => {
             assert!(m.contains("not granted to 'reader'"), "{m}")
@@ -708,8 +720,15 @@ fn one_capability_one_decision_on_every_projection_through_an_edge() {
     let router = router(&ctx, Access::default()).with_edge_trust(Some(Arc::new(trust)));
     let seq = std::sync::atomic::AtomicU64::new(0);
     let send = |principal: &str, method: &str, target: &str, body: Value, session: Option<&str>| {
-        let body = if body.is_null() { Vec::new() } else { body.to_string().into_bytes() };
-        let mut c = claims(&format!("r-{}", seq.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let body = if body.is_null() {
+            Vec::new()
+        } else {
+            body.to_string().into_bytes()
+        };
+        let mut c = claims(&format!(
+            "r-{}",
+            seq.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
         c.principal = principal.into();
         c.method = method.into();
         c.target = target.into();
@@ -718,7 +737,10 @@ fn one_capability_one_decision_on_every_projection_through_an_edge() {
             (CONTEXT_HEADER.to_string(), minter.mint(&c)),
             (REQUEST_ID_HEADER.to_string(), c.request_id.clone()),
             ("Content-Type".to_string(), "application/json".to_string()),
-            ("Accept".to_string(), "application/json, text/event-stream".to_string()),
+            (
+                "Accept".to_string(),
+                "application/json, text/event-stream".to_string(),
+            ),
         ];
         if let Some(id) = session {
             headers.push(("Mcp-Session-Id".to_string(), id.to_string()));
@@ -739,7 +761,13 @@ fn one_capability_one_decision_on_every_projection_through_an_edge() {
     // executions.start: the reader's grant does not name it, and the owner's names the
     // capability it would start; neither starts what its grant does not name
     let start = json!({ "capability": "dummy.write", "input": {} });
-    let r = send("reader", "POST", "/api/v1/executions/start", start.clone(), None);
+    let r = send(
+        "reader",
+        "POST",
+        "/api/v1/executions/start",
+        start.clone(),
+        None,
+    );
     assert_eq!(r.status, 403, "{}", r.body.text());
     let r = send("owner", "POST", "/api/v1/executions/start", start, None);
     assert!(r.status < 300, "{}", r.body.text());
@@ -763,10 +791,19 @@ fn one_capability_one_decision_on_every_projection_through_an_edge() {
         send(principal, "POST", "/mcp", call, Some(&session))
     };
     let r = mcp_call("reader");
-    assert_eq!(r.status, 403, "the reader's grant names no such tool: {}", r.body.text());
+    assert_eq!(
+        r.status,
+        403,
+        "the reader's grant names no such tool: {}",
+        r.body.text()
+    );
     let r = mcp_call("owner");
     assert_eq!(r.status, 200, "{}", r.body.text());
-    assert!(r.body.text().contains("\"isError\":false"), "{}", r.body.text());
+    assert!(
+        r.body.text().contains("\"isError\":false"),
+        "{}",
+        r.body.text()
+    );
     // the edge's own address, with no context, is a stranger: the access gate answers it
     let bare = router.handle(&from(
         EDGE,

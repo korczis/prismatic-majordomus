@@ -765,7 +765,10 @@ impl Router {
         // the live channel carries every execution of this process, and those are not the
         // repository: a caller on another host never follows them (ADR 0220 decision 4, I3842),
         // unless an edge delivered it for a principal whose grant names the channel (I5177)
-        let granted = req.grant.as_ref().is_some_and(|g| g.names(LIVE_EVENTS_TARGET));
+        let granted = req
+            .grant
+            .as_ref()
+            .is_some_and(|g| g.names(LIVE_EVENTS_TARGET));
         if req.is_remote() && !granted {
             return Some(Err(Response::error(
                 403,

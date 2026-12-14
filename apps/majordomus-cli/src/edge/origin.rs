@@ -299,13 +299,13 @@ impl OriginTrust {
             .remote
             .filter(|ip| !ip.to_canonical().is_loopback())
             .unwrap_or(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED));
-        let mut admitted = req
-            .clone()
-            .with_remote(Some(peer))
-            .with_grant(crate::capability::Grant::new(
-                &claims.principal,
-                granted.iter().cloned(),
-            ));
+        let mut admitted =
+            req.clone()
+                .with_remote(Some(peer))
+                .with_grant(crate::capability::Grant::new(
+                    &claims.principal,
+                    granted.iter().cloned(),
+                ));
         admitted
             .headers
             .retain(|(k, _)| !k.eq_ignore_ascii_case(super::CONTEXT_HEADER));
@@ -418,10 +418,19 @@ mod tests {
         };
         assert_eq!(id, "r-ok");
         // the principal's, never this machine's: a caller beyond loopback with its grant
-        assert!(admitted.is_remote(), "an admitted request is never this machine's");
-        let grant = admitted.grant.as_ref().expect("the grant travels with the request");
+        assert!(
+            admitted.is_remote(),
+            "an admitted request is never this machine's"
+        );
+        let grant = admitted
+            .grant
+            .as_ref()
+            .expect("the grant travels with the request");
         assert_eq!(grant.principal, "owner");
-        assert!(matches!(admitted.caller(), crate::capability::Caller::Granted(_)));
+        assert!(matches!(
+            admitted.caller(),
+            crate::capability::Caller::Granted(_)
+        ));
         assert!(admitted.header(super::super::CONTEXT_HEADER).is_none());
         f.trust.answered(&id, 200);
         let lines = journal(&f);

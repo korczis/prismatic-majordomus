@@ -282,6 +282,13 @@ pub enum Caller {
 
 impl Caller {
     /// Whether the call came from beyond this machine; a granted principal did.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::{Caller, Grant};
+    /// assert!(!Caller::Local.is_remote());
+    /// assert!(Caller::Remote.is_remote());
+    /// assert!(Caller::Granted(Grant::new("owner", ["a"]).into()).is_remote());
+    /// ```
     pub fn is_remote(&self) -> bool {
         !matches!(self, Caller::Local)
     }
@@ -336,7 +343,14 @@ pub struct Grant {
 }
 
 impl Grant {
-    /// The grant of `capabilities` to `principal`.
+    /// The grant of `capabilities` to `principal`; a capability named twice is named once.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::Grant;
+    /// let g = Grant::new("owner", ["a", "b", "a"]);
+    /// assert_eq!(g.principal, "owner");
+    /// assert_eq!(g.capabilities.len(), 2);
+    /// ```
     pub fn new<I, S>(principal: &str, capabilities: I) -> Self
     where
         I: IntoIterator<Item = S>,
@@ -348,7 +362,15 @@ impl Grant {
         }
     }
 
-    /// Whether this grant names `id`.
+    /// Whether this grant names `id`, exactly: an id is a name, never a prefix or a pattern,
+    /// so granting `plan` grants nothing of `plan.transition`.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::Grant;
+    /// let g = Grant::new("owner", ["plan"]);
+    /// assert!(g.names("plan"));
+    /// assert!(!g.names("plan.transition"));
+    /// ```
     pub fn names(&self, id: &str) -> bool {
         self.capabilities.contains(id)
     }
@@ -517,6 +539,16 @@ impl Context {
     /// The same context, asked by `caller`: what a transport hands the capabilities it runs
     /// for a request, once it knows who sent it ([`crate::http::Request::caller`]). A local
     /// caller keeps this context's authority; any other replaces it.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::Caller;
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    ///
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let ctx = repo.context().unwrap();
+    /// assert_eq!(ctx.authority(), &Caller::Local);
+    /// assert_eq!(ctx.for_authority(&Caller::Remote).authority(), &Caller::Remote);
+    /// ```
     pub fn for_authority(&self, caller: &Caller) -> Self {
         match caller {
             Caller::Local => self.same(),
@@ -533,7 +565,8 @@ impl Context {
         self.authority.is_remote()
     }
 
-    /// Who asked this call.
+    /// Who asked this call: this machine, another host, or a principal an edge delivered
+    /// with its grant. A cached answer is kept apart per authority ([`Caller::cache_scope`]).
     pub fn authority(&self) -> &Caller {
         &self.authority
     }
@@ -551,6 +584,24 @@ impl Context {
     ///
     /// An id the registry does not hold is left to the executor, which answers it as not
     /// found.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::{Caller, Grant};
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    ///
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let ctx = repo.context().unwrap();
+    /// // a mutation: this machine runs it, another host does not, a grant must name it
+    /// assert!(ctx.admits("plan.transition").is_ok());
+    /// assert!(ctx.for_authority(&Caller::Remote).admits("plan.transition").is_err());
+    /// let reader = Caller::Granted(Grant::new("reader", Vec::<String>::new()).into());
+    /// let e = ctx.for_authority(&reader).admits("plan.transition").unwrap_err();
+    /// assert!(e.to_string().contains("not granted to 'reader'"));
+    /// let owner = Caller::Granted(Grant::new("owner", ["plan.transition"]).into());
+    /// assert!(ctx.for_authority(&owner).admits("plan.transition").is_ok());
+    /// // a read is admitted to every caller
+    /// assert!(ctx.for_authority(&reader).admits("repository.info").is_ok());
+    /// ```
     pub fn admits(&self, id: &str) -> Result<(), CapabilityError> {
         let grant = match &self.authority {
             Caller::Local => return Ok(()),
