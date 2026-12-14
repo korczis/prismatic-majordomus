@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "0cf2a6a6af8ddd9d3b1648831a536e339afac7ad341d4de405f66947372584bc",
+    "fingerprint": "9b4b475754b6c06f30ca33d01cc6d3c9e106c7febce04b6a78bd136320f04938",
     "summary": {
-      "total": 4389,
+      "total": 4390,
       "builtin": 241,
-      "declarative": 4148,
+      "declarative": 4149,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4148
+        "resource": 4149
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4158
+        "implemented": 4159
       },
       "mcp_tools": 220,
-      "mcp_resources": 4206,
+      "mcp_resources": 4207,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102400,7 +102400,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 257,
+        "capabilities": 258,
         "capability_ids": []
       },
       {
@@ -103123,7 +103123,7 @@
     ]
   },
   "index": {
-    "fingerprint": "08367f70f2c9ad9fe4ce5a161ef3c77774ca95f245afe8c3b39e5424ae172489",
+    "fingerprint": "15ae1584f43445d9fec8ae3d13fbaa2f7970e6188e645af89b0bf8dfd0bffa50",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103164,7 +103164,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1477,
-      "knowledge": 257,
+      "knowledge": 258,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110951,7 +110951,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118024
+        "bytes": 118121
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -132090,6 +132090,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "kind": "knowledge",
+        "identity": "proton-joins-the-mesh-as-the-owners-server",
+        "title": "Owner decision 2026-12-12: proton is reinstalled as Ubuntu Server 24.04, joins the mesh as a trusted tailnet hub (320fa1cb), and is the on-premises half of the hosted tandem",
+        "description": "When a session asks what proton is, who decided to reinstall it and trust it, why it is listed by its tailnet address, or how it relates to the hosted hub",
+        "path": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3064,
+        "tags": [
+          "decision",
+          "mesh",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/public-writing-is-evidence-led",
         "kind": "knowledge",
         "identity": "public-writing-is-evidence-led",
@@ -135301,7 +135317,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 5903
+        "bytes": 6195
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -149031,7 +149047,7 @@
       "identity": [
         "id"
       ],
-      "objects": 257
+      "objects": 258
     },
     {
       "name": "mesh-declaration",
