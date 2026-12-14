@@ -1094,4 +1094,29 @@ fn an_unresolved_topology_tells_a_stranger_nothing_and_admits_no_edge_request() 
     let (status, message) = refused(&edge.send("reader", "GET", "/api/v1/repository", Value::Null));
     assert_eq!(status, 403, "{message}");
     assert!(message.contains("a broken topology"), "{message}");
+    // the live channel serves nothing either, even to this machine: the same answer
+    let local = Request::parse_target("GET", events_path(), Vec::new())
+        .with_headers(
+            [
+                ("Upgrade", "websocket"),
+                ("Connection", "Upgrade"),
+                ("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ=="),
+                ("Sec-WebSocket-Version", "13"),
+            ]
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
+        )
+        .with_remote(Some("127.0.0.1".parse().unwrap()));
+    match edge.router.websocket(&local) {
+        Some(Err(r)) => {
+            assert_eq!(r.status, 500, "{}", r.body.text());
+            assert!(
+                r.body.text().contains("a broken topology"),
+                "{}",
+                r.body.text()
+            );
+        }
+        _ => panic!("a process whose topology does not resolve opened the live channel"),
+    }
 }
