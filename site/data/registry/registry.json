@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "29dfc7c05d058c78205dab663e7b466a88beeb4be8e36d280ceb5323effa8b46",
+    "fingerprint": "248093773bc68cb139e8b955ee3824b88902e5f32955544c0ef942fcfbd7f9b3",
     "summary": {
-      "total": 4425,
+      "total": 4423,
       "builtin": 241,
-      "declarative": 4184,
+      "declarative": 4182,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4184
+        "resource": 4182
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4194
+        "implemented": 4192
       },
       "mcp_tools": 220,
-      "mcp_resources": 4242,
+      "mcp_resources": 4240,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101759,7 +101759,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 42,
+        "capabilities": 40,
         "capability_ids": []
       },
       {
@@ -102994,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9fe89c3a37bc4924525ab269fb83b02347368bf79e5fd0cb2edd01b750a6f2d5",
+    "fingerprint": "09d17b2d60ad13bee0e65555eb8fa8e50eb71ab27c88849bc7dd4604ef221a9f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103023,7 +103023,7 @@
       "audience": 8,
       "claim": 258,
       "command": 32,
-      "context": 42,
+      "context": 40,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
@@ -109383,26 +109383,6 @@
         "path": ".ai/repo/papers/README.md",
         "source_class": "context",
         "bytes": 1548
-      },
-      {
-        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257",
-        "kind": "context",
-        "identity": "ai.repo.papers.mj-tr-0257",
-        "title": "MJ-TR-0257 artifact build",
-        "description": "How the published artifact of MJ-TR-0257 is built from data and checked in a browser.",
-        "path": ".ai/repo/papers/mj-tr-0257/README.md",
-        "source_class": "context",
-        "bytes": 2156
-      },
-      {
-        "uri": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
-        "kind": "context",
-        "identity": "ai.repo.papers.mj-tr-0257.src",
-        "title": "MJ-TR-0257 artifact sources",
-        "description": "The paper as data (data.js), its renderer (app.js), the page shell and the styles.",
-        "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
-        "source_class": "context",
-        "bytes": 1051
       },
       {
         "uri": "majordomus://context/ai.repo.profiles",
@@ -149246,7 +149226,7 @@
       "identity": [
         "id"
       ],
-      "objects": 42
+      "objects": 40
     },
     {
       "name": "critique",

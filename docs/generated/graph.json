@@ -16689,48 +16689,6 @@
         }
       },
       {
-        "id": "majordomus://context/ai.repo.papers.mj-tr-0257",
-        "kind": "context",
-        "label": "ai.repo.papers.mj-tr-0257",
-        "summary": "MJ-TR-0257 artifact build",
-        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257",
-        "source": ".ai/repo/papers/mj-tr-0257/README.md",
-        "status": "active",
-        "facts": {
-          "audience": [
-            "human",
-            "agent"
-          ],
-          "composition": "extend",
-          "order": 100,
-          "providers": [
-            "*"
-          ],
-          "scope": "subtree"
-        }
-      },
-      {
-        "id": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
-        "kind": "context",
-        "label": "ai.repo.papers.mj-tr-0257.src",
-        "summary": "MJ-TR-0257 artifact sources",
-        "route": "/cockpit/objects/context/ai-repo-papers-mj-tr-0257-src",
-        "source": ".ai/repo/papers/mj-tr-0257/src/README.md",
-        "status": "active",
-        "facts": {
-          "audience": [
-            "human",
-            "agent"
-          ],
-          "composition": "extend",
-          "order": 100,
-          "providers": [
-            "*"
-          ],
-          "scope": "subtree"
-        }
-      },
-      {
         "id": "majordomus://context/ai.repo.profiles",
         "kind": "context",
         "label": "ai.repo.profiles",
@@ -145976,16 +145934,6 @@
         "kind": "is_a"
       },
       {
-        "source": "majordomus://context/ai.repo.papers.mj-tr-0257",
-        "target": "kind:context",
-        "kind": "is_a"
-      },
-      {
-        "source": "majordomus://context/ai.repo.papers.mj-tr-0257.src",
-        "target": "kind:context",
-        "kind": "is_a"
-      },
-      {
         "source": "majordomus://context/ai.repo.profiles",
         "target": "file:share/allow/profile.txt",
         "kind": "tracks"
@@ -183502,8 +183450,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4915,
-      "edges": 11110,
+      "nodes": 4913,
+      "edges": 11108,
       "acyclic": false,
       "truncated": false
     }

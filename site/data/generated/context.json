@@ -796,28 +796,6 @@
       "tracks": []
     },
     {
-      "id": "ai.repo.papers.mj-tr-0257",
-      "path": ".ai/repo/papers/mj-tr-0257/README.md",
-      "dir": ".ai/repo/papers/mj-tr-0257",
-      "depth": 3,
-      "scope": "subtree",
-      "composition": "extend",
-      "order": 100,
-      "status": "active",
-      "title": "MJ-TR-0257 artifact build",
-      "description": "How the published artifact of MJ-TR-0257 is built from data and checked in a browser.",
-      "children_require_contract": null,
-      "providers": [
-        "*"
-      ],
-      "audience": [
-        "human",
-        "agent"
-      ],
-      "supersedes": [],
-      "tracks": []
-    },
-    {
       "id": "ai.repo.project.critiques",
       "path": ".ai/repo/project/critiques/README.md",
       "dir": ".ai/repo/project/critiques",
@@ -982,28 +960,6 @@
         "site/templates/domains-section.html",
         "site/templates/partials/domain-map.html"
       ]
-    },
-    {
-      "id": "ai.repo.papers.mj-tr-0257.src",
-      "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
-      "dir": ".ai/repo/papers/mj-tr-0257/src",
-      "depth": 4,
-      "scope": "subtree",
-      "composition": "extend",
-      "order": 100,
-      "status": "active",
-      "title": "MJ-TR-0257 artifact sources",
-      "description": "The paper as data (data.js), its renderer (app.js), the page shell and the styles.",
-      "children_require_contract": null,
-      "providers": [
-        "*"
-      ],
-      "audience": [
-        "human",
-        "agent"
-      ],
-      "supersedes": [],
-      "tracks": []
     }
   ],
   "directories": [
@@ -1615,7 +1571,7 @@
       "depth": 3,
       "name": "domains",
       "contract": {
-        "index": 41,
+        "index": 40,
         "id": "ai.repo.features.domains",
         "path": ".ai/repo/features/domains/README.md",
         "dir": ".ai/repo/features/domains",
@@ -1890,72 +1846,6 @@
       }
     },
     {
-      "dir": ".ai/repo/papers/mj-tr-0257",
-      "document": "ai.repo.papers.mj-tr-0257",
-      "requires_contract": true,
-      "governed_by": null,
-      "depth": 3,
-      "name": "mj-tr-0257",
-      "contract": {
-        "index": 34,
-        "id": "ai.repo.papers.mj-tr-0257",
-        "path": ".ai/repo/papers/mj-tr-0257/README.md",
-        "dir": ".ai/repo/papers/mj-tr-0257",
-        "depth": 3,
-        "scope": "subtree",
-        "composition": "extend",
-        "order": 100,
-        "status": "active",
-        "title": "MJ-TR-0257 artifact build",
-        "description": "How the published artifact of MJ-TR-0257 is built from data and checked in a browser.",
-        "children_require_contract": null,
-        "providers": [
-          "*"
-        ],
-        "audience": [
-          "human",
-          "agent"
-        ],
-        "supersedes": [],
-        "tracks": [],
-        "paths": [],
-        "sha256": "533d2135dfde1485ee61ca84f4b1acc75287de0109e043963350cd689434e5b2"
-      }
-    },
-    {
-      "dir": ".ai/repo/papers/mj-tr-0257/src",
-      "document": "ai.repo.papers.mj-tr-0257.src",
-      "requires_contract": true,
-      "governed_by": null,
-      "depth": 4,
-      "name": "src",
-      "contract": {
-        "index": 42,
-        "id": "ai.repo.papers.mj-tr-0257.src",
-        "path": ".ai/repo/papers/mj-tr-0257/src/README.md",
-        "dir": ".ai/repo/papers/mj-tr-0257/src",
-        "depth": 4,
-        "scope": "subtree",
-        "composition": "extend",
-        "order": 100,
-        "status": "active",
-        "title": "MJ-TR-0257 artifact sources",
-        "description": "The paper as data (data.js), its renderer (app.js), the page shell and the styles.",
-        "children_require_contract": null,
-        "providers": [
-          "*"
-        ],
-        "audience": [
-          "human",
-          "agent"
-        ],
-        "supersedes": [],
-        "tracks": [],
-        "paths": [],
-        "sha256": "e97bf18fef8a68f2b057092807cacce45b0acac9c63e4dc64005ae21fe3b1d3b"
-      }
-    },
-    {
       "dir": ".ai/repo/profiles",
       "document": "ai.repo.profiles",
       "requires_contract": true,
@@ -2036,7 +1926,7 @@
       "depth": 3,
       "name": "critiques",
       "contract": {
-        "index": 35,
+        "index": 34,
         "id": "ai.repo.project.critiques",
         "path": ".ai/repo/project/critiques/README.md",
         "dir": ".ai/repo/project/critiques",
@@ -2069,7 +1959,7 @@
       "depth": 3,
       "name": "gaps",
       "contract": {
-        "index": 36,
+        "index": 35,
         "id": "ai.repo.project.gaps",
         "path": ".ai/repo/project/gaps/README.md",
         "dir": ".ai/repo/project/gaps",
@@ -2102,7 +1992,7 @@
       "depth": 3,
       "name": "intents",
       "contract": {
-        "index": 37,
+        "index": 36,
         "id": "ai.repo.project.intents",
         "path": ".ai/repo/project/intents/README.md",
         "dir": ".ai/repo/project/intents",
@@ -2138,7 +2028,7 @@
       "depth": 3,
       "name": "issues",
       "contract": {
-        "index": 38,
+        "index": 37,
         "id": "ai.repo.project.issues",
         "path": ".ai/repo/project/issues/README.md",
         "dir": ".ai/repo/project/issues",
@@ -2173,7 +2063,7 @@
       "depth": 3,
       "name": "milestones",
       "contract": {
-        "index": 39,
+        "index": 38,
         "id": "ai.repo.project.milestones",
         "path": ".ai/repo/project/milestones/README.md",
         "dir": ".ai/repo/project/milestones",
@@ -2351,7 +2241,7 @@
       "depth": 3,
       "name": "project",
       "contract": {
-        "index": 40,
+        "index": 39,
         "id": "ai.repo.rules.project",
         "path": ".ai/repo/rules/project/README.md",
         "dir": ".ai/repo/rules/project",
@@ -2816,8 +2706,8 @@
     }
   ],
   "counts": {
-    "directories": 80,
-    "documented": 42,
+    "directories": 78,
+    "documented": 40,
     "exempt": 38
   }
 }

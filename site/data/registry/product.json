@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "9bde275e369ba9ed3e2801ca6a22abb08dc5713feb66cf6c3809b371b473b59c",
+  "fingerprint": "eedaa91ede1b970ec2b90f35f6d5239859f0904389806c099be4d59efa685f65",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -14272,7 +14272,7 @@
       "kind_refs": [
         {
           "name": "context",
-          "objects": 42
+          "objects": 40
         },
         {
           "name": "scope",
@@ -14565,11 +14565,11 @@
       "counts": {
         "capabilities": 9,
         "mcp_tools": 9,
-        "mcp_resources": 48,
+        "mcp_resources": 46,
         "http_routes": 9,
         "cli_paths": 6,
         "commands": 1,
-        "objects": 44,
+        "objects": 42,
         "rules": 6,
         "enforced_rules": 5,
         "docs": 2,
@@ -17930,7 +17930,7 @@
       },
       {
         "id": "context",
-        "title": "context (42)",
+        "title": "context (40)",
         "features": [
           "context"
         ]
@@ -19053,17 +19053,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4425,
+    "capabilities": 4423,
     "builtin": 241,
-    "declarative": 4184,
+    "declarative": 4182,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4242,
+    "mcp_resources": 4240,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4184,
+    "objects": 4182,
     "by_kind": {
       "adr": 178,
       "application": 5,
@@ -19071,7 +19071,7 @@
       "audience": 8,
       "claim": 258,
       "command": 32,
-      "context": 42,
+      "context": 40,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
