@@ -12,6 +12,55 @@ A local build of this repository reuses what the mesh already compiled, without 
 variable (ADR 0157, intent `a-build-reuses-what-the-mesh-already-built`). This page is what you
 see; the derivation of the configuration is [MESH.md](@/docs/mesh.md#the-sccache-client-of-a-node).
 
+## Where the store is
+
+One store serves every node: MinIO on proton, its data on the korytnacka NAS, reached over the
+tailnet only through proton's Caddy, `https://proton.<tailnet>.ts.net:9450` (S3 path-style,
+bucket `mesh-build-cache`; ccache's HTTP storage on `:9452`). The homenet repository runs it
+(its ADR 0005, runbook `docs/runbooks/buildcache.md`); this repository names no machine as the
+store (ADR 0157, amended 2026-12-14). A node knows the store because the store's rollout wrote
+two files of its own, outside every checkout:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| File | What it holds |
+| --- | --- |
+| `~/.config/mesh-build-cache/credentials` | this node's own key, mode 0600, AWS format, profile `mesh-build-cache` |
+| `~/.config/mesh-build-cache/env` | the store that key opens: `MESH_CACHE_ENDPOINT`, `MESH_CACHE_BUCKET`, `MESH_CACHE_REGION`, optionally `MESH_CACHE_ARCHIVE_BUCKET` for dependency archives |
+
+</div>
+
+
+`majordomus mesh build-cache env` ranks the store named beside the credential first, because it
+is the one the key opens; a store `~/.config/majordomus/build-cache.json` declares or knows (the
+Jetson's MinIO, lundra's) is a fallback while it answers and until the owner retires it. TLS is
+spoken with the certificate verified for the store's name. Rust (sccache) and dependency
+archives (`mesh build-cache ensure`) use the same store.
+
+### Setting up a node (Linux or macOS)
+
+The store's rollout writes both files (homenet: `just buildcache-rollout <node>`). What the node
+itself needs:
+
+```sh
+brew install sccache            # macOS; on Linux: cargo install sccache (0.17 or newer)
+grep rustc-wrapper ~/.cargo/config.toml   # must name ~/.local/bin/sccache-mesh, not sccache
+unset RUSTC_WRAPPER                       # a plain sccache here bypasses the store
+```
+
+### Checking it
+
+<!-- majordomus:unrun it reads this node's own store and credential, and starts an sccache server -->
+```sh
+majordomus mesh build-cache env | head -3   # "# build cache: mesh: ... the store this node's credential opens"
+                                            # "# store: https://...:9450 bucket mesh-build-cache"
+majordomus mesh doctor | grep build_cache   # WARN when cargo's wrapper is plain sccache
+sccache --stop-server                       # the next build starts with the store
+cargo build && sccache --show-stats         # "Cache location  Multi-level: disk, s3"; remote hits on a cold build
+```
+
+A local-only answer says why on its first line and what to do on a `# next:` line.
+
 ## Rust
 
 Every script that builds Rust goes through `mj_cargo_bounded` in `lib/rust_bin.sh`
@@ -41,8 +90,8 @@ one, is left alone.
 ## The gate
 
 `scripts/ci/build-cache-check` (gate `build-cache-check`, job `structure`) refuses a tracked
-script or `just` recipe that runs `cargo build|test|run`, `npm ci|install` or `mix deps.get`
-outside the choke points unless the line, or the comment line before it, says why:
+script or `just` recipe that runs `cargo build|test|run`, `npm ci|install`, `mix deps.get` or
+`mix compile` outside the choke points unless the line, or the comment line before it, says why:
 
 ```sh
 npm ci   # build-cache: the lockfile is generated here, nothing to reuse
@@ -52,9 +101,11 @@ GitHub workflows are a declared exemption: their runners cannot reach the store.
 JavaScript and Elixir dependencies through `majordomus mesh build-cache ensure` (`scripts/site-build`)
 follows once that command lands.
 
+An Elixir project's `_build/<MIX_ENV>` goes through `majordomus mesh build-cache ensure mix-build -- mix compile`; see [MESH.md](@/docs/mesh.md), "A mix build directory through the cache".
+
 ## The build host's own guard
 
-The host that serves the store and runs CI (lundra) bounds its own disk with `disk-guard`, a
+The host that runs CI (lundra) bounds its own disk with `disk-guard`, a
 timer every five minutes; `build-host-observe.timer` runs `majordomus mesh doctor --build-host`
 on the same cadence to prove the guard is still running rather than assume it (I4343). It fails,
 naming each item, while disk-guard.timer or its own timer is not active, the ballast is missing,
@@ -73,7 +124,10 @@ runner units stayed active throughout: inside each one `runsvc.sh` kept relaunch
 listener that crashed, so systemd had nothing to restart while GitHub showed the runners
 offline. Recovering a listener that crash-loops inside an active unit is I4345's watchdog,
 not this provisioning. `majordomus mesh build-cache provision` now covers the runners from the
-same declared policy (`apps/majordomus-cli/assets/mesh-cache-provider/policy.json`):
+same declared policy (`apps/majordomus-cli/assets/mesh-cache-provider/policy.json`). That
+policy declares no store since 2026-12-14: the store is homenet's, on the NAS, so provisioning
+no longer makes node identities, buckets or client env files, and a test fails if the policy
+names a store again. A host that serves a store of its own declares it in the policy's `store`:
 
 <div class="overflow-x-auto" tabindex="0">
 

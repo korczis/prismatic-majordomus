@@ -37758,12 +37758,53 @@ capabilities:
               home:
                 type: string
                 description: "That user's home directory."
+              store:
+                anyOf:
+                  - "$ref": "#/$defs/ProvisionedStore"
+                  - type: "null"
+                description: "The store this host serves and provisions, when it serves one. The mesh's store is the\nNAS-backed one homenet provisions (its ADR 0005), so the declared policy has none: a\ncanonical file names no machine as the store (ADR 0157 decision 1, amended\n2026-12-14). A host that serves a store of its own declares it here."
+              local_node:
+                type: string
+                description: "The node this host is: its builds use the loopback endpoint."
+              critical_services:
+                type: array
+                items:
+                  type: string
+                description: The services that restart always and are the last the OOM killer takes.
+              runner_homes:
+                type: array
+                items:
+                  type: string
+                description: "The homes of the CI runners' users: the disk guard reclaims the cargo build output\nanywhere under them, with the same safety as under `home`."
+              runner_units:
+                type: array
+                items:
+                  type: string
+                description: "The CI runner services, as unit name patterns (`*` matches any run of characters):\nevery observed unit that matches one restarts always, without a start limit."
+              build_host_tenants:
+                type: array
+                items:
+                  "$ref": "#/$defs/Tenant"
+                description: "The build host's baseline tenants (I4343): a path and the size, in GiB, it must not\noutgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is\nI4352's."
+                default: []
+            required:
+              - user
+              - home
+              - local_node
+              - critical_services
+              - runner_homes
+              - runner_units
+            description: "What the provisioning declares: who runs the builds, which store, how bounded, which\nnodes receive an identity."
+          ProvisionedStore:
+            type: object
+            additionalProperties: false
+            properties:
               alias:
                 type: string
                 description: "The `mc` alias of the store."
               tailnet_address:
                 type: string
-                description: The address other nodes reach the store at.
+                description: "The address other nodes reach the store at: the host's own fact, written by whoever\ndeclares a store here, never by this repository's canonical policy."
               port:
                 type: integer
                 format: uint16
@@ -37797,38 +37838,12 @@ capabilities:
               policy_name:
                 type: string
                 description: The name of the least-privilege policy every node identity carries.
-              local_node:
-                type: string
-                description: "The node this host is: its builds use the loopback endpoint."
               nodes:
                 type: array
                 items:
                   type: string
                 description: Every node that receives an identity.
-              critical_services:
-                type: array
-                items:
-                  type: string
-                description: The services that restart always and are the last the OOM killer takes.
-              runner_homes:
-                type: array
-                items:
-                  type: string
-                description: "The homes of the CI runners' users: the disk guard reclaims the cargo build output\nanywhere under them, with the same safety as under `home`."
-              runner_units:
-                type: array
-                items:
-                  type: string
-                description: "The CI runner services, as unit name patterns (`*` matches any run of characters):\nevery observed unit that matches one restarts always, without a start limit."
-              build_host_tenants:
-                type: array
-                items:
-                  "$ref": "#/$defs/Tenant"
-                description: "The build host's baseline tenants (I4343): a path and the size, in GiB, it must not\noutgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is\nI4352's."
-                default: []
             required:
-              - user
-              - home
               - alias
               - tailnet_address
               - port
@@ -37839,12 +37854,8 @@ capabilities:
               - gitlab_bucket
               - gitlab_quota_gib
               - policy_name
-              - local_node
               - nodes
-              - critical_services
-              - runner_homes
-              - runner_units
-            description: "What the provisioning declares: who runs the builds, which store, how bounded, which\nnodes receive an identity."
+            description: "A store a build host serves itself: its bucket, bounds, and an identity per node."
           Tenant:
             type: object
             additionalProperties: false

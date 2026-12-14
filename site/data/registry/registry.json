@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "d74db96503f09c9e753675fa17af426f07a40583e180731bc4d3d4d9e147b255",
     "summary": {
-      "total": 4400,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -53077,13 +53077,72 @@
                     "type": "string",
                     "description": "That user's home directory."
                   },
+                  "store": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ProvisionedStore"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The store this host serves and provisions, when it serves one. The mesh's store is the\nNAS-backed one homenet provisions (its ADR 0005), so the declared policy has none: a\ncanonical file names no machine as the store (ADR 0157 decision 1, amended\n2026-12-14). A host that serves a store of its own declares it here."
+                  },
+                  "local_node": {
+                    "type": "string",
+                    "description": "The node this host is: its builds use the loopback endpoint."
+                  },
+                  "critical_services": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The services that restart always and are the last the OOM killer takes."
+                  },
+                  "runner_homes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The homes of the CI runners' users: the disk guard reclaims the cargo build output\nanywhere under them, with the same safety as under `home`."
+                  },
+                  "runner_units": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The CI runner services, as unit name patterns (`*` matches any run of characters):\nevery observed unit that matches one restarts always, without a start limit."
+                  },
+                  "build_host_tenants": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Tenant"
+                    },
+                    "description": "The build host's baseline tenants (I4343): a path and the size, in GiB, it must not\noutgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is\nI4352's.",
+                    "default": []
+                  }
+                },
+                "required": [
+                  "user",
+                  "home",
+                  "local_node",
+                  "critical_services",
+                  "runner_homes",
+                  "runner_units"
+                ],
+                "description": "What the provisioning declares: who runs the builds, which store, how bounded, which\nnodes receive an identity."
+              },
+              "ProvisionedStore": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
                   "alias": {
                     "type": "string",
                     "description": "The `mc` alias of the store."
                   },
                   "tailnet_address": {
                     "type": "string",
-                    "description": "The address other nodes reach the store at."
+                    "description": "The address other nodes reach the store at: the host's own fact, written by whoever\ndeclares a store here, never by this repository's canonical policy."
                   },
                   "port": {
                     "type": "integer",
@@ -53126,50 +53185,15 @@
                     "type": "string",
                     "description": "The name of the least-privilege policy every node identity carries."
                   },
-                  "local_node": {
-                    "type": "string",
-                    "description": "The node this host is: its builds use the loopback endpoint."
-                  },
                   "nodes": {
                     "type": "array",
                     "items": {
                       "type": "string"
                     },
                     "description": "Every node that receives an identity."
-                  },
-                  "critical_services": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "The services that restart always and are the last the OOM killer takes."
-                  },
-                  "runner_homes": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "The homes of the CI runners' users: the disk guard reclaims the cargo build output\nanywhere under them, with the same safety as under `home`."
-                  },
-                  "runner_units": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "The CI runner services, as unit name patterns (`*` matches any run of characters):\nevery observed unit that matches one restarts always, without a start limit."
-                  },
-                  "build_host_tenants": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/Tenant"
-                    },
-                    "description": "The build host's baseline tenants (I4343): a path and the size, in GiB, it must not\noutgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is\nI4352's.",
-                    "default": []
                   }
                 },
                 "required": [
-                  "user",
-                  "home",
                   "alias",
                   "tailnet_address",
                   "port",
@@ -53180,13 +53204,9 @@
                   "gitlab_bucket",
                   "gitlab_quota_gib",
                   "policy_name",
-                  "local_node",
-                  "nodes",
-                  "critical_services",
-                  "runner_homes",
-                  "runner_units"
+                  "nodes"
                 ],
-                "description": "What the provisioning declares: who runs the builds, which store, how bounded, which\nnodes receive an identity."
+                "description": "A store a build host serves itself: its bucket, bounds, and an identity per node."
               },
               "Tenant": {
                 "type": "object",
@@ -102260,7 +102280,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1478,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102268,7 +102288,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 268,
         "capability_ids": []
       },
       {
@@ -102991,7 +103011,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "fe806f7447b5e4857e4f81829ce2d2722a05a529763f0e66a5a7a78d4538eb55",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103051,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1478,
-      "knowledge": 267,
+      "issue": 1480,
+      "knowledge": 268,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -104832,7 +104852,7 @@
         "path": ".ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 11625,
+        "bytes": 14887,
         "tags": [
           "mesh",
           "build",
@@ -110369,7 +110389,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51178
+        "bytes": 51711
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110441,7 +110461,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7677
+        "bytes": 10610
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110900,7 +110920,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162033
+        "bytes": 162049
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131289,6 +131309,28 @@
         "bytes": 1856
       },
       {
+        "uri": "majordomus://issue/I5198",
+        "kind": "issue",
+        "identity": "I5198",
+        "title": "Every node selects the NAS-backed store its credential opens, over TLS, for sccache and dependency archives alike",
+        "description": "`mesh build-cache env` and `mesh build-cache ensure` on every node select the store the node's own credential was provisioned for (`~/.config/mesh-build-cache/env` beside the credential: the NAS-backed MinIO behind proton's Caddy, homenet ADR 0005), ahead of the Jetson's and lundra's MinIO, speaking TLS with the certificate verified; the canonical provisioning policy names no machine as the store, and a test fails if it does again; `mesh doctor` warns when cargo's wrapper is plain sccache.",
+        "path": ".ai/repo/project/issues/I5198.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4221
+      },
+      {
+        "uri": "majordomus://issue/I5199",
+        "kind": "issue",
+        "identity": "I5199",
+        "title": "The build cache's selected store and hit rate are shown on the mesh UI, and the build host is derived, not named",
+        "description": "The mesh page (`/ui/mesh`) and `mesh status` show, per node, the store `mesh build-cache env` selects and the sccache hit rate it reports; the provisioning policy stops naming lundra as `local_node` and finds the build host from what the host runs (its runner units, its guard).",
+        "path": ".ai/repo/project/issues/I5199.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1713
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131395,6 +131437,23 @@
         "tags": [
           "derive-performance",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/a-node-missed-the-mesh-cache-through-a-plain-sccache",
+        "kind": "knowledge",
+        "identity": "a-node-missed-the-mesh-cache-through-a-plain-sccache",
+        "title": "Both MacBooks missed the mesh build cache for weeks, and every one of their builds succeeded",
+        "description": "The finding of 2026-12-14 - why nodes with a credential never used the store, why the NAS store could not have been selected, and what now says so.",
+        "path": ".ai/repo/knowledge/curated/a-node-missed-the-mesh-cache-through-a-plain-sccache.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2924,
+        "tags": [
+          "post-mortem",
+          "build",
+          "cache",
+          "mesh"
         ]
       },
       {
@@ -145723,7 +145782,7 @@
         "identity": "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
         "path": "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
         "source_class": "case",
-        "bytes": 6770
+        "bytes": 6310
       },
       {
         "uri": "majordomus://test/test/cases/3957_every_process_is_traced_to_its_session.sh",
@@ -149051,7 +149110,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1478
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149061,7 +149120,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 268
     },
     {
       "name": "mesh-declaration",

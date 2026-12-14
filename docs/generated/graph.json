@@ -93318,6 +93318,103 @@
         }
       },
       {
+        "id": "majordomus://issue/I5198",
+        "kind": "issue",
+        "label": "I5198",
+        "summary": "Every node selects the NAS-backed store its credential opens, over TLS, for sccache and dependency archives alike",
+        "route": "/cockpit/objects/issue/i5198",
+        "source": ".ai/repo/project/issues/I5198.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a provisioned env file beside the credential, `mesh build-cache env` chooses its store over a declared or known one of any scope or priority, and falls back to them when it does not answer",
+            "An https:// store is probed and read and written over TLS with its certificate verified; an untrusted certificate is Unknown and no request is written",
+            "`mesh build-cache ensure` restores from and saves to the provisioned store, into MESH_CACHE_ARCHIVE_BUCKET when it is set",
+            "The declared provisioning policy declares no store; a unit test and case 3956 fail when it does",
+            "`mesh doctor` warns when RUSTC_WRAPPER or cargo's rustc-wrapper is plain sccache",
+            "On proton, a second cold build with the local level wiped is served by the NAS store"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [
+            "I3953"
+          ],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Running the store, its keys or its rollout: homenet's (ADR 0005)",
+            "Editing a node's ~/.cargo/config.toml or its node file",
+            "Retiring the Jetson's or lundra's MinIO: the owner's call"
+          ],
+          "parallel_safe": false,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5198.yaml",
+            ".ai/repo/project/issues/I5199.yaml",
+            ".ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md",
+            "apps/majordomus-cli/src/mesh/build_cache.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/src/mcp/bridge.rs",
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            "apps/majordomus-cli/assets/mesh-cache-provider/policy.json",
+            "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
+            "docs/BUILD_CACHE.md",
+            "site/content/docs/build-cache.md"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it",
+            "a-build-reuses-what-the-mesh-already-built#store-absent-is-only-a-miss"
+          ],
+          "slug": "the-build-cache-is-the-nas-store",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision",
+            "MJ_TEST_JOBS=2 bash test/run.sh 3956_a_node_is_provisioned_as_a_cache_provider"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5199",
+        "kind": "issue",
+        "label": "I5199",
+        "summary": "The build cache's selected store and hit rate are shown on the mesh UI, and the build host is derived, not named",
+        "route": "/cockpit/objects/issue/i5199",
+        "source": ".ai/repo/project/issues/I5199.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The mesh page shows each node's selected store and sccache hit rate, read from the node, never typed",
+            "policy.json names no machine, and the build_host check still runs on the CI runner host alone"
+          ],
+          "created_at": "2026-12-14",
+          "current_state": "I5198 shows the store in `mesh build-cache env` and the wrapper bypass in `mesh doctor`; no UI card reads them; policy.json names lundra as local_node.",
+          "depends_on": [
+            "I5198"
+          ],
+          "desired_state": "The mesh UI's node card names the store and the hit rate; policy.json names no machine.",
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "The store itself (homenet ADR 0005)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5199.yaml",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/assets/mesh-cache-provider/policy.json"
+          ],
+          "slug": "the-build-cache-store-is-shown-and-the-build-host-derived",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -93444,6 +93541,26 @@
           "tags": [
             "derive-performance",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/a-node-missed-the-mesh-cache-through-a-plain-sccache",
+        "kind": "knowledge",
+        "label": "a-node-missed-the-mesh-cache-through-a-plain-sccache",
+        "summary": "Both MacBooks missed the mesh build cache for weeks, and every one of their builds succeeded",
+        "route": "/cockpit/objects/knowledge/a-node-missed-the-mesh-cache-through-a-plain-sccache",
+        "source": ".ai/repo/knowledge/curated/a-node-missed-the-mesh-cache-through-a-plain-sccache.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-14",
+          "epistemics": "observed",
+          "tags": [
+            "post-mortem",
+            "build",
+            "cache",
+            "mesh"
           ]
         }
       },
@@ -168687,6 +168804,36 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5198",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5198",
+        "target": "majordomus://issue/I3953",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5198",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5199",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5199",
+        "target": "majordomus://issue/I5198",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5199",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168718,6 +168865,11 @@
       },
       {
         "source": "majordomus://knowledge/a-metadata-fingerprint-is-not-content-identity",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/a-node-missed-the-mesh-cache-through-a-plain-sccache",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -182218,8 +182370,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4885,
-      "edges": 11031,
+      "nodes": 4888,
+      "edges": 11038,
       "acyclic": false,
       "truncated": false
     }
