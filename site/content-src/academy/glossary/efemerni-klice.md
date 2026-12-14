@@ -57,7 +57,49 @@ které je dlouhodobé, není široce vystaveno.
    ho odebere, takže slug, který platforma odškáluje, za sebou nenechá zastaralou identitu k
    zneužití.
 
-**Řešený příklad (ilustrační).** Operátor vyrazí klíč pro edge slug:
+## Klíče na jedno použití, opakovatelné klíče a odvolání
+
+Vstupní klíč z ukázky je **na jedno použití** a to je bezpečný výchozí stav, ale koordinační server
+umí vyrazit i **opakovatelný** předautorizační klíč — takový, který lze týmž řetězcem uplatnit
+mnohokrát, dokud neprošumí nebo není odvolán. Oba odpovídají jiným potřebám a nesou velmi odlišný
+dopad:
+
+- **Jedno použití.** Jednou uplatněn, pak mrtvý. Ideální pro jeden pojmenovaný uzel (edge slug)
+  nastartovaný automatizovaným krokem, který umí při každém bootu vyrazit čerstvý klíč. Uniklý klíč
+  na jedno použití, jenž už byl uplatněn, nepovoluje nic; jediným oknem nebezpečí je mezera mezi
+  vyražením a prvním uplatněním, kterou TTL omezuje shora.
+- **Opakovatelný.** Pohodlný pro zápis *flotily* z jednoho klíče — škálovací skupiny, dávky
+  totožných workerů — ale opakovatelný klíč, který unikne, dovolí útočníkovi zapsat se **opakovaně**
+  pod jeho tagy, dokud si toho někdo nevšimne a neodvolá ho, nebo dokud neprošumí. Pohodlí se platí
+  dopadem, takže opakovatelný klíč chce obzvlášť krátké TTL, těsné tagy a aktivní sledování toho, co
+  zapisuje.
+
+Každý klíč bez ohledu na typ omezují dvoje hodiny. **Prošumění** je pasivní: TTL je dáno při
+vyražení a klíč prostě přestane být uplatnitelný, jakmile uplyne, bez jakékoli akce — záchrana,
+která zapomenutý klíč nakonec zneškodní. **Odvolání** je aktivní: operátor nebo automatizovaná
+politika označí klíč za mrtvý *dřív* než jeho TTL, což je to, na čem záleží ve chvíli podezření na
+únik — ale odvolání je jen tak dobré jako jeho **propagace**, protože klíč, který koordinátor
+odvolal, je stále nebezpečný na každé replice, jež se to ještě nedozvěděla. Prošumění nepotřebuje
+nikoho; odvolání potřebuje, aby zpráva dorazila.
+
+**Tagy se přidělují při zápisu a ony — ne klíč — drží autoritu.** Klíč nese sadu tagů; při uplatnění
+koordinátor zaregistruje uzel *pod těmi tagy* a [ACL oprávnění](@/academy/glossary/acl-opravneni.md)
+uzlu se odvozují z tagů, ne z řetězce klíče ani z názvu uzlu. Proto může být klíč malý a krátký,
+zatímco skutečná, trvalá autorita leží v politice tag-na-ACL: rotace klíče nemění nic na tom, co smí
+`tag:edge` dosáhnout, a úprava politiky znovu řídí každý uzel, který tag už drží, bez vyražení
+jediného klíče.
+
+Závěr, který z toho návrh edge vyvozuje, je úzký a pevný: **nejvíce vystavený uzel má držet
+nejméně trvalé pověření.** Stálý klíč na slugu by uložil dlouhodobé tajemství do nejméně důvěryhodné
+krabice systému; klíč na jedno použití s krátkým TTL a těsnými tagy je opak — pověření, jehož únik je
+skoro vždy neudálost, protože je už spotřebované, už prošlé a nikdy neudělilo víc, než dovolily jeho
+tagy.
+
+## Řešený příklad
+
+*Ilustrační; řetězec klíče i časy jsou vymyšlené, aby ukázaly životní cyklus, ne změřené.*
+
+Operátor vyrazí klíč pro edge slug:
 
 > `tskey-auth-k7Q…`  · ttl = 90m · jedno-použití = ano · tagy = `tag:edge` · efemérní = ano
 
@@ -118,6 +160,17 @@ Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti js
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
 [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+
+## Jak se to měří — testy a benchmarky
+
+Vlastnost pod testem zní *nalezený klíč je mrtvý klíč* a kontroluje se tvrzením, ne předpokladem.
+Test vyrazí klíč na jedno použití, jednou ho uplatní a potvrdí úspěch, pak uplatní tentýž klíč znovu
+a potvrdí, že je druhý pokus **odmítnut a zaznamenán** — signál opakování, na němž auditní stopa
+stojí. Druhý test vyrazí klíč s krátkým TTL, počká za něj a potvrdí, že je uplatnění odmítnuto kvůli
+prošumění. Tvrzení o dosažitelnosti pak potvrdí, že tagy každého zapsaného uzlu odpovídají jeho
+skutečným ACL oprávněním, takže se přetagovaný klíč zachytí. Cena, na níž provozně záleží, je latence
+uplatnění, položka studeného startu [škálování na nulu](@/academy/glossary/skalovani-na-nulu.md) a
+měřená tam, ne zde; **čas propagace odvolání napříč replikami se dosud neměří a je *odložen*.**
 
 ## Související práce a reference
 

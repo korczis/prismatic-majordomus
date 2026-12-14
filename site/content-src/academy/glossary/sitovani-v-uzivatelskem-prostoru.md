@@ -22,18 +22,14 @@ ani sahat na routovací tabulku hostitele. Síťování v uživatelském prostor
 běžet tam přesto. Celý zásobník — sestavení paketů, handshake WireGuardu, tabulka spojení — žije
 uvnitř vlastní paměti procesu a jediné, oč platformu žádá, je obyčejný odchozí socket.
 
-## Co jádro normálně dělá a proč o to slug nemůže žádat
+## Jak to funguje
 
 V běžném uspořádání zavolá aplikace `connect()` a zbytek obstará jádro: nahlédne do routovací
 tabulky, rozhodne, že paket patří na VPN rozhraní, předá jej zařízení TUN, z něhož jej VPN démon
 přečte, zašifruje a pošle šifrovaný text ven skutečným rozhraním. Tři z těchto kroků vyžadují
 oprávnění, které slug nemá: **vytvoření** zařízení TUN, **zápis** routovací tabulky, aby byl provoz
 na ně nasměrován, a **navázání** nízkoúrovňových socketů. V uzamčeném kontejneru tyto operace rovnou
-selžou. Návrh nemůže vyžadovat, aby platforma udělila `NET_ADMIN`, jednak protože mnohé platformy
-odmítnou, jednak protože proces, který *umí* přepsat routovací tabulku hostitele, má mnohem větší
-dosah škod, než by autentizovaný edge mít měl.
-
-## Mechanismus: netstack v procesu
+selžou.
 
 Klient v uživatelském prostoru (v dohlíženém overlayi `tailscaled` v režimu *userspace-networking*)
 nese vlastní implementaci TCP/IP — **netstack** — a nikdy se nedotkne zařízení TUN. Spojení se
@@ -51,13 +47,44 @@ naváže přes vlastní API klienta, ne přes jádro:
 Jádro vidí jen šifrovaný UDP na jednu adresu a z ní. Nikdy se nedozví, že vůbec existuje nějaký
 overlay, což je přesně důvod, proč není potřeba žádné oprávnění.
 
-**Řešený příklad (ilustrační).** Edge slug běží jako PID 1 v kontejneru bez přidaných schopností
-(`CAP_NET_ADMIN` chybí, `/dev/net/tun` není). Dorazí požadavek, který musí dosáhnout serveru na
-overlayové adrese `100.64.0.12:443`. Reverzní proxy k ní nevolá `connect()`; požádá klienta v
-uživatelském prostoru, aby vytočil `100.64.0.12:443`. Netstack zarámuje SYN, engine WireGuardu jej
-zašifruje do UDP datagramu adresovaného na objevený koncový bod serveru `198.51.100.7:41641` a jeden
-povolený socket slugu jej pošle. Pro platformu je slug normální proces dělající normální odchozí UDP
-tok.
+## Směrování na proces, subnet routery a exit uzly a kompromis proti WireGuardu v jádře
+
+Toto je prohloubení — důsledky toho, že je zásobník v procesu, ne v jádře.
+
+**Směrování je na proces, ne celosystémové.** Protože není zařízení TUN ani hostitelská cesta,
+overlay nezachytává provoz celého stroje; po overlayi jedou jen spojení vytočená *přes API klienta*.
+Ve slugu je to přednost: reverzní proxy záměrně vytočí server přes overlay, zatímco její obyčejné
+odchozí HTTPS k platformě jde normální cestou. Není žádná nejasnost o tom, který provoz je
+tunelován, protože aniž rozhodovala hostitelská routovací tabulka za každý proces na stroji, zvolila
+to aplikace volání po volání.
+
+**Subnet routery a exit uzly rozšiřují dosažitelnost, pod výslovným schválením.** Uzel může ohlásit,
+že bude přeposílat provoz pro celou podsíť za sebou (**subnet router**) nebo pro veškerý egress
+(**exit uzel**). Obranně je třeba pochopit, že ohlášená cesta nenabývá účinnosti na ničí slovo:
+řídicí rovina musí ohlášené cesty **schválit**, než je peeři použijí. Ohlášení je žádost; schválení
+je rozhodnutí. To brání jedinému kompromitovanému či chybně nastavenému uzlu tiše se vložit do cest,
+které nikdy nést neměl — tentýž postoj „nic není důvěryhodné, dokud to politika neudělí" jako
+[výchozí odepření](@/academy/glossary/vychozi-odepreni.md).
+
+**Kompromis proti WireGuardu v jádře je přenositelnost a laditelnost za propustnost.** WireGuard v
+jádře je rychlejší: zpracovává pakety v optimalizované cestě jádra bez kopie na paket do
+uživatelského prostoru. Netstack v uživatelském prostoru kopíruje a zpracovává každý paket v procesu,
+takže má nižší strop propustnosti a vyšší CPU na paket. Co za to získá, je pro tento návrh rozhodující:
+běží **bez modulu jádra, bez roota a bez `NET_ADMIN`**, na jakékoli platformě, která udělí odchozí
+socket, a celý zásobník je obyčejný proces, k němuž lze připojit debugger, trasovat jej a uvažovat o
+něm bez nástrojů jádra. Pro edge, jehož úkolem je autentizovaný vstup, ne hromadný přenos, mají
+přenositelnost a auditovatelnost větší cenu než propustnost, kterou by tunel v jádře přidal.
+
+## Řešený příklad
+
+Edge slug běží jako PID 1 v kontejneru bez přidaných schopností (`CAP_NET_ADMIN` chybí, `/dev/net/tun`
+není). Dorazí požadavek, který musí dosáhnout serveru na overlayové adrese `100.64.0.12:443`.
+Reverzní proxy k ní nevolá `connect()`; požádá klienta v uživatelském prostoru, aby vytočil
+`100.64.0.12:443`. Netstack zarámuje SYN, engine WireGuardu jej zašifruje do UDP datagramu adresovaného
+na objevený koncový bod serveru `198.51.100.7:41641` a jeden povolený socket slugu jej pošle. Pro
+platformu je slug normální proces dělající normální odchozí UDP tok. Kdyby server ohlásil subnet
+cestu pro hosty za sebou, slug by do té podsítě mohl vytočit až *poté*, co řídicí rovina ohlášenou
+cestu schválila — použitelnou ji učinilo schválení, ne ohlášení.
 
 ## Diagram
 
@@ -75,17 +102,9 @@ flowchart LR
   WG -->|"šifrovaný datagram"| SOCK
   SOCK -->|"na 198.51.100.7:41641"| NET["peer overlaye"]
 ```
-
-## Jak se to rozpoznává a analyzuje
-
-Cestu, kterou spojení prošlo, lze přečíst z vlastní diagnostiky klienta: klient v uživatelském
-prostoru hlásí svá netstacková spojení a objevené koncové body, na nichž jedou, odlišně od jakéhokoli
-rozhraní v režimu jádra. Dvě věci stojí za ověření, ne za předpoklad. Zaprvé, **že slug je opravdu
-neprivilegovaný** — návrh, který tiše spadl zpět k vyžadování `NET_ADMIN`, by měl větší hrozbovou
-plochu, než se tvrdí, takže se nepřítomnost schopnosti kontroluje, nevěří se jí. Zadruhé, **cena
-propustnosti** — zásobník v uživatelském prostoru kopíruje a zpracovává každý paket v procesu, ne v
-optimalizované cestě jádra, takže má nižší strop a vyšší CPU na paket; to se čte z vlastních čítačů
-běhu, neodvozuje se. Analýza je o vlastním slugu, na úrovni porozumění a měření.
+<p class="fig-cap text-sm text-body-subtle">Zásobník žije v procesu: aplikace vytáčí přes API
+klienta, netstack zarámuje segmenty, engine WireGuardu je zašifruje a jeden obyčejný UDP socket nese
+šifrovaný text. Jádro vidí jen UDP.</p>
 
 ## Role v návrhu edge
 
@@ -95,20 +114,34 @@ prostoru je ten umožňující fakt: je to důvod, proč „slug je uzel tailnet
 privilegovaný. Zpřesňuje to i jedno upřímné tvrzení článku — slug je *aplikace plus její klient
 overlaye v uživatelském prostoru v jednom procesu*, takže jeho spotřeba zdrojů se musí měřit přes
 celý běh, což přímo souvisí se studenými starty [škálování na nulu](@/academy/glossary/skalovani-na-nulu.md)
-a s tím, jak se overlay staví v [tailnetu](@/academy/glossary/prekryvova-sit.md).
+a s tím, jak se overlay staví v [tailnetu](@/academy/glossary/prekryvova-sit.md). Vytáčení na proces,
+jež umožňuje, je přesně to, co [směrování](@/academy/glossary/smerovani.md) váže na identitu služby, a
+schválení cest, jež vyžaduje, je tentýž postoj jako [výchozí odepření](@/academy/glossary/vychozi-odepreni.md).
 
 ## Vyzkoušejte to naživo
 
 Klient overlaye, jejž řídicí rovina koordinuje, je dostupný přes plochy Majordomu: nástroje MCP na
 [ploše MCP](@/docs/mcp.md), [registr schopností](@/docs/api-capabilities.md), [dokument OpenAPI](/openapi.json)
-a běžící doručení na [/ui/](/ui/).
+a běžící doručení na [/ui/](/ui/). Graf schválených cest, jejž overlay tvoří — uzly a podsítě, jež
+každý smí nést — je ten druh struktury uzlů a hran, který lze rozložit a prozkoumat v
+[algoglyphově ploše grafů](https://korczis.github.io/algoglyph/#/graph).
+
+## Jak se to měří — testy a benchmarky
+
+Dvě věci se ověřují, ne předpokládají. Zaprvé, **že slug je opravdu neprivilegovaný** — metodou je
+přečíst množinu schopností procesu a potvrdit, že `CAP_NET_ADMIN` chybí a `/dev/net/tun` není, místo
+aby se věřilo nasazovacímu souboru. Zadruhé, **cena propustnosti** — nižší strop a vyšší CPU na paket
+zásobníku v uživatelském prostoru se čtou z vlastních čítačů běhu přes celý proces. Skutečný strop
+propustnosti, CPU na paket a režie proti základní lince WireGuardu v jádře jsou *odloženy* — dosud
+nezaznamenány pod zátěží.
 
 ## Související práce a reference
 
 - *gVisor netstack* — implementace TCP/IP v uživatelském prostoru, na níž se vzor běžně staví.
 - WireGuard — *Next Generation Kernel Network Tunnel* (Donenfeld), jehož protokol běží stejně dobře v
   enginu v uživatelském prostoru.
-- Tailscale — režim *userspace networking*, nasazovací tvar, na nějž tento návrh ve slugu spoléhá.
+- Tailscale — režim *userspace networking*, nasazovací tvar, na nějž tento návrh ve slugu spoléhá; a
+  jeho model schvalování cest subnet routerů a exit uzlů.
 
 Viz také [WireGuard](@/academy/glossary/co-je-wireguard.md), tunel, který netstack nese;
 [overlay / tailnet](@/academy/glossary/prekryvova-sit.md), do nějž se připojí; a

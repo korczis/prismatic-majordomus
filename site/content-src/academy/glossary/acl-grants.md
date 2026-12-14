@@ -1,6 +1,6 @@
 +++
 title = "ACL grants"
-description = "The overlay's access-control list: which node may reach which, on which ports, bound to a service identity rather than an address — and why the edge design confirms reachability with real negative probes, never assuming it from presence on the tailnet."
+description = "The overlay's access-control list: which node may reach which, on which ports, bound to a service identity rather than an address — least privilege, tag-scoped grants, default-deny composition, grant review, and why the edge design confirms reachability with real negative probes, never assuming it from presence on the tailnet."
 template = "page.html"
 [extra]
 lang = "en"
@@ -46,7 +46,31 @@ granted.
 4. **Least privilege.** A grant names the narrowest ports that the function needs. The edge needs the
    origin's HTTPS port; it does not need the origin's SSH port, so no grant mentions it.
 
-**Worked example (illustrative).** The ACL grants exactly one edge-to-origin path:
+## Grant review and default-deny composition
+
+Two properties keep an ACL honest as it grows.
+
+**Default-deny composition.** Because the list is allow-only over a default of refusal, grants
+*compose* without the ordering hazards that plague firewalls built from interleaved allow and deny
+rules. There are no deny rules to shadow an allow, no "first match wins" to reason about, and no rule
+whose effect depends on its position in the file: the set of permitted paths is simply the union of
+the grants, and everything else is denied. Adding a grant can only widen reachability by exactly the
+path it names; removing one can only narrow it. That compositionality is what makes an ACL auditable
+at all — the permitted set can be read straight off the grants, rather than simulated through an
+ordered evaluation.
+
+**Grant review.** Least privilege is not a one-time act; grants rot. A tag is retired but its grants
+linger; a port range was widened "temporarily" for a migration that finished; a node that earned a
+grant is long gone. Review is the discipline of periodically re-deriving which grants are still
+*needed* — each grant owes a live function that requires it — and removing those that outlived their
+reason. The review pairs naturally with the probes: a grant that no function needs and no probe
+exercises is a candidate for removal, and a destination that is reachable but matches no current
+function is a finding. The goal state is that every grant is both necessary (some function needs it)
+and effective (a probe confirms it), with nothing left over.
+
+## A worked example
+
+The ACL grants exactly one edge-to-origin path:
 
 > `grant: src = tag:edge, dst = tag:origin, ports = [443]`
 
@@ -83,8 +107,11 @@ flowchart LR
   E -->|"grant: 443 ✓ (probed, works)"| O
   E -.->|"no grant: 22 ✗ (probed, DENIED)"| X
 ```
+<p class="fig-cap text-sm text-body-subtle">The whole of what the edge may reach: one granted,
+probe-confirmed path, and a forbidden one proven closed. The union of grants is the permitted set;
+everything else is denied by default.</p>
 
-## Its role in the edge design
+## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), the ACL is what gives
 the claim "a compromised edge has a bounded blast radius" its teeth. The paper insists that effective
@@ -100,7 +127,20 @@ refuses every path no grant allows, and the design proves it by trying one and w
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+is the [OpenAPI document](/openapi.json); the running delivery for a person is at [/ui/](/ui/); and
+the reachability-graph reasoning is runnable in the
+[algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
+
+## How it is measured — tests and benchmarks
+
+An ACL is measured by **paired probes over its declared graph**: every granted edge owes a positive
+probe that the authorised path opens, and every forbidden path that matters owes a negative probe
+that the overlay refuses it before the destination's own service is reached. The countable figure is
+coverage — the fraction of declared grants with a confirming positive probe, and of the relevant
+non-edges with a confirming negative probe — which should reach complete, with any gap named rather
+than hidden. A second, review-side figure is the count of grants that no live function needs
+(stale-grant debt), which should trend to zero. The per-connection cost of evaluating a grant at the
+overlay is a benchmark that is *deferred* until there is a reason to track it.
 
 ## Related work and references
 

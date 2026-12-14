@@ -51,7 +51,39 @@ Cena je provozní: certifikáty se musí vydávat, distribuovat, rotovat a odvol
 kontrolujícímu konci skutečně dorazit. mTLS odpovídá na „kdo" mnohem silnějším důkazem než bearer, za
 cenu infrastruktury veřejných klíčů, kterou někdo musí provozovat.
 
-**Řešený příklad (ilustrační).** Klient volá edge dvěma způsoby. V prvním předloží
+## Svázání tokenu, rotace a kdy stačí co
+
+Mezeru přehrání holého bearer tokenu lze zúžit, aniž by se všude platilo za plné mTLS, a přesně to
+dělá **svázání tokenu**: token je kryptograficky připoután ke kanálu nebo ke klíči, který klient
+drží, takže kopie zvednutá z logu nejde předložit z jiného spojení. Stojí za to pojmenovat dva
+veřejné mechanismy. **Certifikátem svázané přístupové tokeny** (RFC 8705) připoutají bearer ke
+klientskému certifikátu použitému v TLS handshaku, takže je token použitelný jen na spojení, které
+prokáže odpovídající klíč — pohodlí bearer s kotvou mTLS. **DPoP** (RFC 9449) sváže token s klíčem,
+jehož držení klient prokazuje při každém požadavku, což sedí klientům, kteří mTLS provozovat neumí.
+Oba promění „kdo drží řetězec" na „kdo drží řetězec *a* klíč", což je většina problému přehrání
+vyřešena.
+
+**Rotace je druhá půlka toho, jak udržet kterékoli pověření upřímným.** Bearer má být krátkodobý a
+obnovovaný, aby byl uniklý token platný jen krátce; dlouhodobý bearer je stálá zátěž. Certifikáty se
+musí rotovat dřív, než prošumí, s **překryvným oknem**, v němž se přijímá starý i nový, jinak se z
+rotace stane výpadek; a cokoli je vydává, musí umět **odvolat** — přes CRL, OCSP, nebo prostě
+vydáváním certifikátů tak krátkodobých, že prošumění *je* odvoláním. Opakovanou pastí je odvolání,
+které ke kontrolujícímu konci nikdy nedorazí: pověření je odvolané jen natolik, nakolik tomu věří
+nejpomalejší ověřovatel.
+
+**Kdy stačí bearer a kdy je nutné mTLS?** Bearer je přijatelný, když je hodnota v sázce omezená a
+token je krátkodobý, nesený jen přes TLS, nikdy nelogovaný ani v URL a ideálně svázaný s kanálem —
+lidská session, zúžené volání API, čtení s nízkou sázkou. mTLS (nebo svázaný token, jenž ho
+přibližuje) je nutné, když identita musí být *stroj*, jenž přežije zachycení svého provozu, když se
+oba konce musí autentizovat navzájem, nebo když je efektem hodnotná mutace, kterou přehraný požadavek
+nesmí umět spustit. Návrh edge přijímá na vstupu v první verzi bearer právě proto, že je tam přijatý
+efekt úzký; rozšířit ten efekt je to, co by laťku zvedlo na svázaný nebo vzájemný důkaz.
+
+## Řešený příklad
+
+*Ilustrační; hodnoty tokenu a certifikátu jsou vymyšlené, aby oba důkazy postavily proti sobě.*
+
+Klient volá edge dvěma způsoby. V prvním předloží
 `Authorization: Bearer k2f9…` přes TLS; edge token ověří (kontrola podpisu nebo introspekční dotaz) a
 dozví se *token je platný*. Vložíte-li tentýž řetězec do druhého klienta na jiném stroji, edge jej
 přijme identicky — nemá jak oba rozlišit. Ve druhém otevře klient TLS spojení s certifikátem pro
@@ -122,6 +154,18 @@ popsány na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/do
 strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na
 [/ui/](/ui/).
 
+## Jak se to měří — testy a benchmarky
+
+Kontroly jsou ověření, nikdy padělky. Rozhodující je **negativní sonda**: požadavek bez pověření a
+požadavek s pozměněným pověřením musí být každý odmítnut a odmítnutí zaznamenáno, aby se ukázalo, že
+brána nese zátěž, a ne že se jen předpokládá. U mTLS test přečte *vyjednaný* certifikátový řetězec
+protistrany ze spojení a potvrdí, že se ověřil k očekávané autoritě — nikdy nevěří hlavičce, která
+jen tvrdí, že byl klientský certifikát viděn. Test přehrání zachytí přijatý bearer a přehraje ho z
+druhého klienta: holý bearer je přijat identicky (což ukazuje mezeru popsanou na této stránce),
+zatímco certifikátem svázaný token je mimo své svázané spojení odmítnut. Test rotace potvrdí, že je
+staré pověření po přepnutí odmítnuto a překryvné okno ctěno. Cena handshaku mTLS proti ověření bearer
+a jeho příspěvek ke studenému startu se **dosud neměří a jsou *odloženy*.**
+
 ## Související práce a reference
 
 - RFC 6750 — *The OAuth 2.0 Authorization Framework: Bearer Token Usage*.
@@ -130,6 +174,8 @@ strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící 
 - RFC 7235 — *Hypertext Transfer Protocol (HTTP/1.1): Authentication*.
 - RFC 8705 — *OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens*, který
   sváže bearer s identitou TLS, a tak zúží mezeru přehrání popsanou výše.
+- RFC 9449 — *OAuth 2.0 Demonstrating Proof of Possession (DPoP)*, svázání s klíčem na každý
+  požadavek pro klienty, kteří nemohou předložit klientský certifikát TLS.
 
 Viz také [hygiena hlaviček](@/academy/glossary/hygiena-hlavicek.md), která zabrání padělané hlavičce
 důvěry; [oprávnění ACL](@/academy/glossary/acl-opravneni.md), vlastní kdo-smí-dosáhnout-koho overlaye;

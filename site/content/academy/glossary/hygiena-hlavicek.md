@@ -1,6 +1,6 @@
 +++
 title = "Hygiena hlaviček"
-description = "Odstraňování a přepisování hlaviček, které reverzní proxy přeposílá, aby klient nemohl zfalšovat důvěru, jíž by server jinak uvěřil — které hlavičky jsou nebezpečné, proč připojení není totéž co přepsání a jak provozovatel dokáže, že server dostal jen to, co proxy nastavila."
+description = "Odstraňování a přepisování hlaviček, které reverzní proxy přeposílá, aby klient nemohl zfalšovat důvěru, jíž by server jinak uvěřil — které hlavičky jsou nebezpečné, řetěz důvěryhodných proxy a proč připojení není totéž co přepsání, útoky na hlavičku Host a jak provozovatel dokáže, že server dostal jen to, co proxy nastavila."
 template = "page.html"
 [extra]
 lang = "cs"
@@ -53,8 +53,32 @@ jsou ty, které proxy napsala. Tou zárukou je hygiena hlaviček.
    hlavičky, jež `Connection` jmenuje, mají rozsah spojení a nesmějí se slepě přeposílat — jejich
    chybné zacházení je kořenem tříd chyb pašování požadavků.
 
-**Řešený příklad (ilustrační).** Klient otevře prostý požadavek na edge a přiloží zfalšovanou
-hlavičku:
+## Řetěz důvěryhodných proxy a útoky na hlavičku Host
+
+Dvě upřesnění oddělují pouze správné pravidlo odstranění od hygienického edge.
+
+**Kolika skokům důvěřovat.** `X-Forwarded-For` je seznam právě proto, že požadavek může legitimně
+projít několika proxy, z nichž každá připojí protějšek, jejž viděla. Skutečnou adresou klienta je pak
+*záznam přidaný posledním nedůvěryhodným skokem* — což znamená, že server musí vědět, přesně kolik
+důvěryhodných proxy před ním stojí, a počítat dovnitř zprava, ignoruje vše, co klient mohl umístit
+vlevo. Důvěřovat nejlevějšímu záznamu znamená důvěřovat klientu; důvěřovat pevnému odstupu zprava
+znamená důvěřovat jen infrastruktuře, kterou provozovatel ovládá. Na edge je řetěz krátký a známý —
+router platformy, pak slug — takže hygienické pravidlo je ze všech nejprostší: první skok, který
+provozovatel ovládá, hlavičku **přepíše** jedinou adresou, již pozoroval, a nic, co klient poslal,
+nepřežije.
+
+**Hlavička Host je také vstup důvěry.** `Host` (a jeho přeposlaný bratranec `X-Forwarded-Host`)
+rozhoduje, pro který web je požadavek určen, jaké absolutní URL aplikace staví a často pod jakým
+klíčem je odpověď uložena do cache. Odrazí-li server útočníkem zvolený `Host` do generovaného odkazu
+— řekněme URL pro reset hesla — nebo cache uloží odpověď pod otráveným klíčem, zfalšovaná hlavička
+dosáhla za proxy do aplikační logiky. Na úrovni detekce je příznakem týž tvar jako u každého jiného
+selhání hygieny: hodnota, kterou klient zvolil, přežívající na místo, jež má kdy držet jen hodnotu,
+kterou provozovatel ustavil. Hygienický edge `Host` připne k tomu, co server očekává, místo aby
+přeposlal cokoli dorazilo, takže aplikace nikdy nemusí rozhodovat, zda mu věřit.
+
+## Řešený příklad
+
+Klient otevře prostý požadavek na edge a přiloží zfalšovanou hlavičku:
 
 > `X-Forwarded-For: 10.0.0.1`
 
@@ -89,8 +113,8 @@ nikdy návod k obcházení: nálezem je hlavička, která přežít neměla, a o
 flowchart LR
   C["Klient&lt;br/&gt;falšuje X-Forwarded-For: 10.0.0.1"]
   subgraph P["Reverzní proxy — hranice důvěry"]
-    S["Odstranit příchozí trust hlavičky"]
-    W["Nastavit X-Forwarded-For: 203.0.113.77&lt;br/&gt;(přepsat, nepřipojovat)"]
+    S["Odstranit příchozí trust hlavičky&lt;br/&gt;(XFF, Proto, Host, Forwarded, auth)"]
+    W["Nastavit X-Forwarded-For: 203.0.113.77&lt;br/&gt;připnout Host (přepsat, nepřipojovat)"]
     S --&gt; W
   end
   O["Server&lt;br/&gt;čte jen hodnoty proxy"]
@@ -98,8 +122,11 @@ flowchart LR
   W --&gt;|"přeposláno přes overlay"| O
 </pre>
 
+<p class="fig-cap text-sm text-body-subtle">Hranice odstranit-pak-nastavit. Každá hlavička nesoucí
+důvěru, kterou klient poslal, je smazána a nahrazena tou, již proxy pozorovala; jediné slovo, jež činí
+edge nepodvrhnutelným, je <em>přepsat</em>.</p>
 
-## Role v návrhu edge
+## Jeho místo v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
 je reverzní proxy *dodanou* funkcí a hygiena hlaviček je jmenována jako součást toho, co „reverzní
@@ -119,12 +146,24 @@ jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr 
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
 [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
 
+## Jak se to měří — testy a benchmarky
+
+Hygiena hlaviček se měří ze serverova místa **baterií zfalšovaných hlaviček**: externí klient pošle
+požadavek nesoucí `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, `Forwarded`, zvolený
+`Host` a aplikační trust hlavičku, vše nastavené na útočníkem zvolené hodnoty, a test zaznamená přesnou
+množinu hlaviček, již server dostal. Tvrzením je pozitivně-negativní dvojice — legitimní hodnota, již
+proxy pozorovala, musí dorazit, a každá zfalšovaná hodnota musí chybět — takže měřitelným číslem je
+počet úniků, jenž musí být napříč baterií nulový. Doplňkový diferenční test pašování požadavků (čelní
+a zadní strana parsují tytéž bajty shodně) patří také sem. Cena odstranění a nastavení hlaviček na
+požadavek je zanedbatelná a jako benchmark je *odložena*, dokud nebude důvod ji sledovat.
+
 ## Související práce a reference
 
 - RFC 7239 — *Forwarded HTTP Extension* (standard, jejž hlavičky `X-Forwarded-*` předešly).
 - RFC 9110 — *HTTP Semantics*, o hlavičkách hop-by-hop oproti end-to-end.
 - RFC 7230 §6.1 — zacházení s hlavičkami v rozsahu spojení, kořen tříd pašování požadavků.
-- OWASP — *HTTP Request Smuggling* a *Host header injection* jako pozadí hrozeb.
+- OWASP — *HTTP Request Smuggling* a *Host header injection* (otrava cache a otrava resetu hesla) jako
+  pozadí hrozeb.
 
 Viz také [reverzní proxy](@/academy/glossary/reverzni-proxy.md), jejíž hranici toto vynucuje;
 [bearer a mTLS](@/academy/glossary/bearer-a-mtls.md), identitu, kterou odstraněné hlavičky nesmějí

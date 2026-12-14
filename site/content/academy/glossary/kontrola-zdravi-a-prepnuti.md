@@ -51,7 +51,40 @@ jen metody prohlášené za idempotentní, cti klíč idempotence, dodá-li jej 
 **rozpočtem na opakování**, aby se bojující backend nezasypal opakováními, jež zesilují jeho zátěž —
 mechanismus, který z krátkého zakolísání udělá bouři opakování a celou cestu položí.
 
-**Řešený příklad (ilustrační).** Edge sonduje server každých 5 s na `/__health` (jenž sám kontroluje
+## Živost, připravenost, start — a opakování, jež se nezbláznila
+
+Jediné slovo „zdraví" skrývá tři různé otázky a jejich smíchání je klasická chyba.
+
+- **Sonda startu** — *dokončil boot?* Propouští druhé dvě a musí snést pomalý studený start, aby se
+  backend, který se teprve zahřívá, nespletl s rozbitým.
+- **Sonda připravenosti** — *umí obsloužit požadavek právě teď?* Její výsledek propouští provoz:
+  backend, jenž připravenost nesplní, se vyřadí z rotace, ale **nezabije**, takže okamžitá neschopnost
+  (plný pool spojení, zakolísání závislosti) shodí zátěž a pak se sama zotaví.
+- **Sonda živosti** — *zasekl se nad možnost zotavení?* Selhání živosti proces **restartuje**.
+  Nebezpečím je sonda živosti, která je tajně sondou připravenosti: restartuje zaneprázdněný, ale
+  zdravý backend pod zátěží a z přechodného zpomalení udělá smyčku pádů. Kontrola živosti má testovat
+  jen to, že proces není zablokován, nic hlubšího.
+
+**Opakování musí couvat a jitterovat, jinak se stanou výpadkem.** Okamžitá opakování s pevným
+intervalem od mnoha klientů se zarovnají do synchronizované vlny, jež udeří na zotavující se backend
+naráz. **Exponenciální backoff** rozprostře vlastní pokusy každého klienta v čase; **jitter** —
+náhodný posun přičtený ke každému intervalu — klienty navzájem rozsynchronizuje, takže se jejich vlny
+nikdy nezarovnají. Backoff a jitter dohromady, ohraničené rozpočtem na opakování z předchozí části,
+jsou to, co brání krátkému zakolísání zesílit v bouři opakování.
+
+**Split-brain je selhání, jež umí způsobit samo přepnutí.** Rozhodují-li dva edge o zdraví serveru
+nezávisle, mohou se neshodnout — jeden směruje na backend A, druhý na backend B — nebo, hůř, oba
+naráz „povýší" záskok a dva servery přijímají zápisy. Vyhnutím je jediný autoritativní pohled na
+zdraví, nebo **fencing token**, jenž nechá jednat na povýšení vždy jen jednoho rozhodovatele. V první
+verzi je to bezpředmětné — je jeden server a není co povyšovat — ale je to předběžná podmínka, kterou
+každý skutečný návrh přepnutí musí splnit, než je bezpečný, což je součást toho, proč se přepnutí
+odkládá.
+
+## Řešený příklad
+
+*Ilustrační; endpoint, interval a stavové kódy zastupují skutečnou politiku, ne měření.*
+
+Edge sonduje server každých 5 s na `/__health` (jenž sám kontroluje
 databázi serveru). Tři selhání za sebou (≈15 s) překlopí přesvědčení na *nezdravý*. Klientův rozběhlý
 `GET /report/42`, jenž selže, je bezpečné opakovat — ale s jedním serverem není kam, takže edge vrátí
 `502 Bad Gateway`. Klientův `POST /transfer`, jenž vypršel, se **neopakuje**, s klíčem idempotence či
@@ -101,6 +134,18 @@ Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti js
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
 [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+
+## Jak se to měří — testy a benchmarky
+
+Vlastnosti pod testem jsou, že je kontrola *smysluplná* a politika opakování *bezpečná*, prokázané
+**injektáží poruch**, ne předpokladem. Jeden test shodí závislost, kterou backend potřebuje, a
+potvrdí, že `/__health` selže (ne `200` z prázdného handleru); jiný udělá backend nezdravým a potvrdí,
+že na něj edge přestane směrovat a vrátí správný stav v detekčním okně. Test opakování nechá vypršet
+neidempotentní požadavek a potvrdí, že ho edge **neopakuje**, a že se klientův klíč idempotence ctí
+tam, kde je dodán. Test backoffu potvrdí, že po sobě jdoucí intervaly opakování rostou a nesou jitter
+a že rozpočet na opakování zastropuje celkový počet pokusů. Detekční latence je přímou funkcí
+intervalu sondy krát práh selhání a je měřitelná; skutečná korektnost přepnutí a chování split-brain
+se **v první verzi necvičí — jeden server, není kam přepnout — a jsou *odloženy*.**
 
 ## Související práce a reference
 

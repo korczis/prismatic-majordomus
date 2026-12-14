@@ -62,7 +62,41 @@ degraded mode. Neither is wrong — both buy real things — but a design that c
 while resting on a scaled-to-zero slug in front of a single origin would be claiming something it has
 not built.
 
-**Worked example (illustrative).** Trace one request and mark each hop that is a SPOF for it. A
+## Blast radius and the redundancy patterns that retire a SPOF
+
+A SPOF is the start of the question, not the end; the next question is **blast radius** — how far the
+failure spreads once the single point goes. Two components can each be a SPOF and yet differ wildly in
+blast radius: losing the slug fails one path, while losing a credential, a shared host, a region or
+the control plane can fail *many* paths at once because they are **shared fate**. Narrowing blast
+radius is the work of **bulkheads** — isolating components so one failure cannot cascade into its
+neighbours — and it is why the table above records not just *is it a SPOF* but *what its loss costs*.
+
+Retiring a SPOF means adding a second way to make its hop, and the standard patterns differ in cost
+and in what they demand:
+
+- **Active–passive.** A standby takes over when the primary fails. Cheap to reason about, but the
+  failover itself costs *detection + promotion* time, and the standby's readiness must be proven, not
+  assumed.
+- **Active–active.** Two or more members serve at once. It removes the failover delay but demands
+  **provably interchangeable** members and a defence against
+  [split-brain](@/academy/glossary/health-check-failover.md).
+- **N+1 / N+k.** Enough spare capacity to absorb one (or k) losses without the survivors overloading
+  — redundancy sized to the load, not merely to the count.
+- **Quorum.** An odd-sized set that stays correct as long as a majority survives, the pattern for
+  state that must not split.
+
+Every one of these needs members that are genuinely interchangeable, which is exactly the
+precondition v1 does not yet meet — and so the single-slug and single-origin SPOFs are **named and
+their mitigation marked *deferred*** rather than quietly papered over. That honesty is the point: a
+named SPOF with a deferred mitigation is a truthful design a reader can plan around; an *unnamed* one
+is a latent outage waiting to surprise someone. The table on this page is that honesty made legible.
+
+## A worked example
+
+*Illustrative; the hops and their SPOF status are read from the v1 topology, not from a measurement
+of uptime.*
+
+Trace one request and mark each hop that is a SPOF for it. A
 client reaches the slug over HTTPS (the slug is a SPOF — no slug, no ingress); the slug authenticates
 and forwards over the overlay; if the direct path is open, the origin is the next and only other SPOF;
 if the direct path is blocked and the request goes via the relay, the relay joins the list for *this*
@@ -114,7 +148,22 @@ balance across. The design states which SPOFs it accepts and why, rather than cl
 The control plane that coordinates the edge and its overlay is reachable as tools and as HTTP. The
 MCP tools are at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
-[OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+[OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/). The
+dependency walk this page describes is itself a graph — components as nodes, "depends on" as edges —
+and the path and reachability reasoning over it can be explored interactively in the
+[algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
+
+## How it is measured — tests and benchmarks
+
+A SPOF is found by two complementary methods and then checked, not asserted. **Dependency analysis**
+walks the path statically — list every component a request touches and, for each, read from the
+topology whether an alternative exists — which yields the candidate SPOFs and their blast radius.
+**Fault injection** proves the list dynamically: a negative probe removes or blocks one component on
+purpose and records what breaks and how far the damage reaches, confirming the design degrades the
+way it claimed. The honest availability headline is bounded by the **product** of the per-hop
+availabilities on the path in use, so the method measures each hop rather than asserting the product.
+Per-hop availability and mean-time-to-recover figures for the deployed slug, relay and origin are
+**not yet measured and *deferred***; the accounting here is structural and its numbers illustrative.
 
 ## Related work and references
 

@@ -60,7 +60,39 @@ než se probudí. Jediný server znamená, že není druhý server, na nějž by
 režim. Ani jedno není špatně — obojí něco kupuje — ale návrh, který by tvrdil vysokou dostupnost, a
 přitom stál na slugu škálovaném na nulu před jediným serverem, by tvrdil něco, co nepostavil.
 
-**Řešený příklad (ilustrační).** Vystopuj jeden požadavek a označ každý skok, který je pro něj SPOF.
+## Dopad a vzory redundance, které SPOF odstraní
+
+SPOF je začátek otázky, ne její konec; další otázkou je **dopad** (blast radius) — jak daleko se
+selhání rozšíří, jakmile jediný bod padne. Dvě komponenty mohou být každá SPOF, a přitom se dopadem
+divoce lišit: ztráta slugu položí jednu cestu, zatímco ztráta pověření, sdíleného hostitele, regionu
+nebo řídicí roviny umí položit *mnoho* cest naráz, protože jsou **sdíleným osudem**. Zúžit dopad je
+práce **přepážek** — izolovat komponenty tak, aby jedno selhání nemohlo kaskádovat do sousedů — a
+proto tabulka výše zaznamenává nejen *je to SPOF*, ale i *co stojí její ztráta*.
+
+Odstranit SPOF znamená přidat druhý způsob, jak udělat její skok, a standardní vzory se liší cenou i
+tím, co vyžadují:
+
+- **Aktivní–pasivní.** Záskok převezme, když primár selže. Snadné na úvahu, ale samo přepnutí stojí
+  čas *detekce + povýšení* a připravenost záskoku se musí prokázat, ne předpokládat.
+- **Aktivní–aktivní.** Dva či více členů obsluhuje naráz. Odstraní zpoždění přepnutí, ale vyžaduje
+  **prokazatelně zaměnitelné** členy a obranu proti
+  [split-brain](@/academy/glossary/kontrola-zdravi-a-prepnuti.md).
+- **N+1 / N+k.** Dost rezervní kapacity, aby vstřebala jednu (nebo k) ztrát, aniž by se přeživší
+  přetížili — redundance dimenzovaná na zátěž, ne jen na počet.
+- **Kvórum.** Lichá sada, jež zůstane správná, dokud přežívá většina, vzor pro stav, jenž se nesmí
+  rozdělit.
+
+Každý z nich potřebuje členy, kteří jsou opravdu zaměnitelní, což je přesně ta předběžná podmínka,
+již první verze dosud nesplňuje — a tak jsou SPOFy jediného slugu a jediného serveru **pojmenovány a
+jejich zmírnění označeno jako *odložené***, místo aby se tiše zalepily. V té upřímnosti je pointa:
+pojmenovaný SPOF s odloženým zmírněním je pravdivý návrh, s nímž čtenář počítá; *nepojmenovaný* je
+skrytý výpadek, jenž někoho čeká překvapit. Tabulka na této stránce je ta upřímnost učiněná čitelnou.
+
+## Řešený příklad
+
+*Ilustrační; skoky a jejich SPOF status se čtou z topologie první verze, ne z měření dostupnosti.*
+
+Vystopuj jeden požadavek a označ každý skok, který je pro něj SPOF.
 Klient dosáhne slugu přes HTTPS (slug je SPOF — bez slugu žádný vstup); slug autentizuje a přepošle přes
 overlay; je-li přímá cesta otevřená, server je další a jediný další SPOF; je-li přímá cesta blokovaná a
 požadavek jde přes relé, relé se pro *tento* požadavek přidá na seznam. Relé cesta má tedy tři SPOFy
@@ -108,7 +140,21 @@ odstranil, a odkládá se, dokud není prokazatelně zaměnitelný druhý server
 Řídicí rovina, která koordinuje edge a jeho overlay, je dostupná jako nástroje i jako HTTP. Nástroje MCP
 jsou na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/docs/api-capabilities.md);
 strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na
-[/ui/](/ui/).
+[/ui/](/ui/). Procházení závislostí, které tato stránka popisuje, je samo grafem — komponenty jako
+uzly, „závisí na" jako hrany — a úvahu o cestách a dosažitelnosti nad ním lze interaktivně prozkoumat
+v [grafové dílně algoglyph](https://korczis.github.io/algoglyph/#/graph).
+
+## Jak se to měří — testy a benchmarky
+
+SPOF se najde dvěma doplňujícími se metodami a pak se kontroluje, ne tvrdí. **Analýza závislostí**
+projde cestu staticky — vyjmenuj každou komponentu, které se požadavek dotkne, a u každé přečti z
+topologie, zda existuje alternativa — což dá kandidátní SPOFy a jejich dopad. **Injektáž poruch** ten
+seznam prokáže dynamicky: negativní sonda záměrně odstraní nebo zablokuje jednu komponentu a
+zaznamená, co se zlomí a jak daleko škoda dosáhne, čímž potvrdí, že návrh degraduje tak, jak tvrdil.
+Upřímná výsledná dostupnost je omezena **součinem** dostupností jednotlivých skoků na té cestě, která
+se právě používá, takže metoda měří každý skok, místo aby součin tvrdila. Čísla dostupnosti
+jednotlivých skoků a středního času do zotavení pro nasazený slug, relé a server se **dosud neměří a
+jsou *odložena***; účetnictví je zde strukturální a jeho čísla ilustrační.
 
 ## Související práce a reference
 

@@ -1,6 +1,6 @@
 +++
 title = "DNS s děleným horizontem"
-description = "Poskytnutí jiné odpovědi na stejné jméno podle toho, kdo se ptá, aby interní volající dosáhl serveru přímo a externí dosáhl edge — proč je to mocné, proč je to ve verzi 1 odloženo a jak pozorovatel pasivního DNS rozpozná, že se dva horizonty neshodují."
+description = "Poskytnutí jiné odpovědi na stejné jméno podle toho, kdo se ptá, aby interní volající dosáhl serveru přímo a externí dosáhl edge — legitimní horizont oproti klamnému (na úrovni rozpoznání), proč je to ve verzi 1 odloženo a jak pozorovatel pasivního DNS rozpozná, že se dva horizonty neshodují."
 template = "page.html"
 [extra]
 lang = "cs"
@@ -52,8 +52,34 @@ jediným faktem a oba fakty se mohou rozejít.
    Jméno existující jen interně nesmí být zvenčí přeložitelné, jinak unikne už jeho pouhá existence (a
    často i adresa).
 
-**Řešený příklad (ilustrační).** Overlayový resolver (dosahovaný z `100.64.0.0/10`, rozsahu tailnetu)
-je dotázán na `app.example.org` a odpoví:
+## Legitimní horizont a klamný horizont
+
+Odpovídat na jedno jméno jinak podle tazatele je jediný mechanismus se dvěma velmi odlišnými záměry a
+obránce musí umět oba zvenčí rozlišit.
+
+**Legitimní horizont** je deklarovaný a viditelný v auditu: provozovatel *chce*, aby interní i externí
+volající dosáhli správné adresy, každý pohled je zdokumentován a externí pohled je striktní podmnožina,
+jež zamlčuje jen-interní jména. Před vlastním auditem provozovatele není nic skryto; rozdělení existuje,
+aby ušetřilo skok, ne aby klamalo. To je zamýšlené užití edge.
+
+**Klamný horizont** používá tutéž mašinérii k tomu, aby různým volajícím záměrně ukazoval protichůdné
+pravdy — klasickou podobou je *cloaking*, kdy se jméno (nebo stránka, k níž vede) přeloží jinak pro
+skener, crawler či výzkumníka a jinak pro cílenou návštěvu, takže kdokoli kontroluje vidí něco
+neškodného, zatímco skutečné publikum vidí něco jiného. Zkoumáno čistě na úrovni **rozpoznání** je
+příznakem týž nesoulad, jejž pozorovatel pasivního DNS už tak sleduje: dvě stanoviště dostanou množiny
+odpovědí, jež samo jméno nevysvětluje, a rozdělení koreluje s tím, *kdo se ptá*, spíš než se zátěží či
+geografií. Tato stránka zůstává na té úrovni detekce — jde o to rozpoznat, že se dva horizonty
+neshodují, a uvažovat *proč*, nikdy ne provozovat kterýkoli druh.
+
+Rozdílem, na němž u dohlíženého systému záleží, je auditovatelnost. Legitimní horizont lze z každého
+stanoviště vyčíslit a sondovat a ukázat, že odpovídá jen to, co má; klamný horizont spoléhá na to, že
+*nejde* z každého místa vyčíslit stejně. Dokázat, že vlastní rozdělení je ten legitimní druh, je proto
+pozitivní závazek — o důvod víc, proč edge funkci odkládá, dokud ten důkaz neunese.
+
+## Řešený příklad
+
+Overlayový resolver (dosahovaný z `100.64.0.0/10`, rozsahu tailnetu) je dotázán na `app.example.org`
+a odpoví:
 
 > `app.example.org.  A  100.96.0.12   (TTL 30)`  — overlayová adresa serveru
 
@@ -63,7 +89,8 @@ Veřejný resolver je dotázán na totožné jméno a odpoví:
 
 Interní klient tak otevře přímé overlayové spojení na `100.96.0.12`; externí klient dosáhne
 `203.0.113.50`, je na edge autorizován a přeposlán dál. Nic ve jméně ani jednomu klientu neřeklo,
-kterou odpověď dostane; povědělo mu to jen jeho stanoviště.
+kterou odpověď dostane; povědělo mu to jen jeho stanoviště. Obránce, který obě pozorování porovná,
+vidí přesně ten nesoulad, jenž odlišuje dělený horizont od obyčejného jména.
 
 ## Jak se to rozpoznává a analyzuje
 
@@ -106,8 +133,11 @@ flowchart LR
   EC -->|"autorizováno"| E
   E -->|"přeposláno přes overlay"| O
 ```
+<p class="fig-cap text-sm text-body-subtle">Totéž jméno, dvě stanoviště, dvě odpovědi. Nesoulad, jenž
+ušetří internímu klientu vlásenku, je týž nesoulad, který pozorovatel pasivního DNS čte jako signaturu
+děleného horizontu.</p>
 
-## Role v návrhu edge
+## Jeho místo v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
 je DNS s děleným horizontem mezi funkcemi edge, které jsou **odloženy**, ne dodány. Důvodem je právě
@@ -126,7 +156,20 @@ jména a druhý podle hostitele a cesty.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje i
 jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [/ui/](/ui/); a úvahu o rozdělení
+dosažitelnosti lze spustit v [grafové dílně algoglyphu](https://korczis.github.io/algoglyph/#/graph).
+
+## Jak se to měří — testy a benchmarky
+
+Protože je dělený horizont odložen, jsou jeho přímá čísla *odložena* také — v produkci není horizont,
+který by se měřil. Metoda, jež by jej, až bude postaven, řídila, je dvojice sond vázaných na
+stanoviště: **externí** sonda, jež musí selhat při překladu každého jen-interního jména (negativní
+sonda, která dokazuje, že externí pohled je výchozí odepření), a **interní** sonda, jež musí přeložit
+server přímo. Diferenční kontrola pak seskupí pozorované odpovědi podle stanoviště a tvrdí, že
+rozdělení odpovídá deklarovaným pohledům, a označí každé jméno, jež prosakuje napříč. Veličiny, které
+stojí za sledování — okno rozvratu cache (jak dlouho může zastaralý horizont přežít přepnutí při daném
+TTL) a počet úniků napříč jedním průchodem sond — jsou zde pojmenovány jako zamýšlená míra, ne vymyšlená
+čísla.
 
 ## Související práce a reference
 

@@ -1,6 +1,6 @@
 +++
 title = "Split-horizon DNS"
-description = "Serving a different answer for the same name depending on who is asking, so an internal caller reaches the origin directly and an external one reaches the edge — why it is powerful, why it is deferred in v1, and how a passive-DNS observer recognises that two horizons disagree."
+description = "Serving a different answer for the same name depending on who is asking, so an internal caller reaches the origin directly and an external one reaches the edge — the legitimate horizon versus the deception horizon (at detection level), why it is deferred in v1, and how a passive-DNS observer recognises that two horizons disagree."
 template = "page.html"
 [extra]
 lang = "en"
@@ -52,8 +52,35 @@ needed it. The cost is that the name is no longer a single fact, and the two fac
    public. A name that exists only internally must not be resolvable from outside, or its mere
    existence (and often its address) leaks.
 
-**Worked example (illustrative).** The overlay resolver (reached from `100.64.0.0/10`, the tailnet
-range) is asked for `app.example.org` and answers:
+## The legitimate horizon and the deception horizon
+
+Answering one name differently by asker is a single mechanism with two very different intents, and a
+defender has to be able to tell them apart from the outside.
+
+The **legitimate horizon** is declared and audit-visible: the operator *wants* internal and external
+callers to reach the right address, every view is documented, and the external view is a strict
+subset that withholds internal-only names. Nothing is hidden from the operator's own audit; the split
+exists to save a hop, not to mislead. This is the edge's intended use.
+
+The **deception horizon** uses the same machinery to show different callers contradictory truths on
+purpose — the classic form is *cloaking*, where a name (or the page it leads to) resolves one way for
+a scanner, crawler or researcher and another way for a targeted visitor, so that whoever is checking
+sees something benign while the real audience sees something else. Studied purely at the level of
+**recognition**, the tell is the same disagreement a passive-DNS observer already watches for: two
+vantages receive answer sets the name itself does not explain, and the partition correlates with *who
+is asking* rather than with load or geography. This page stays at that detection level — the point is
+to recognise that two horizons disagree and to reason about *why*, never to operate either kind.
+
+The difference that matters to a supervised system is auditability. A legitimate horizon can be
+enumerated and probed from each vantage and shown to answer only what it should; a deception horizon
+relies on *not* being enumerable the same way from every seat. Proving your own split is the
+legitimate kind is therefore a positive obligation — one more reason the edge defers the feature
+until it can carry that proof.
+
+## A worked example
+
+The overlay resolver (reached from `100.64.0.0/10`, the tailnet range) is asked for `app.example.org`
+and answers:
 
 > `app.example.org.  A  100.96.0.12   (TTL 30)`  — the origin's overlay address
 
@@ -63,7 +90,8 @@ The public resolver is asked the identical name and answers:
 
 An internal client therefore opens a direct overlay connection to `100.96.0.12`; an external client
 reaches `203.0.113.50`, is authorised at the edge, and is forwarded on. Nothing in the name told
-either client which answer it would get; only its vantage point did.
+either client which answer it would get; only its vantage point did. A defender comparing the two
+observations sees exactly the disagreement that distinguishes a split horizon from an ordinary name.
 
 ## How it is recognised and analysed
 
@@ -109,8 +137,11 @@ flowchart LR
   E --&gt;|"forwarded over overlay"| O
 </pre>
 
+<p class="fig-cap text-sm text-body-subtle">The same name, two vantages, two answers. The disagreement
+that saves the internal client a hairpin is the same disagreement a passive-DNS observer reads as the
+signature of a split horizon.</p>
 
-## Its role in the edge design
+## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), split-horizon DNS is
 listed among the edge functions that are **deferred**, not delivered. The reason is exactly its
@@ -129,7 +160,20 @@ both decide *where a request goes*, one by name resolution and one by host and p
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+is the [OpenAPI document](/openapi.json); the running delivery for a person is at [/ui/](/ui/); and
+the reachability-partition reasoning is runnable in the
+[algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
+
+## How it is measured — tests and benchmarks
+
+Because split-horizon is deferred, its direct figures are *deferred* too — there is no horizon in
+production to measure. The method that would govern it, once built, is a pair of vantage-bound
+probes: an **external** probe that must fail to resolve every internal-only name (the negative probe
+that proves the external view is default-deny) and an **internal** probe that must resolve the origin
+directly. A differential check then groups observed answers by vantage and asserts the partition
+matches the declared views, flagging any name that bleeds across. The quantities worth tracking —
+the cache divergence window (how long a stale horizon can survive a cutover under a given TTL) and
+the leak count across a probe sweep — are named here as the intended measure, not invented numbers.
 
 ## Related work and references
 

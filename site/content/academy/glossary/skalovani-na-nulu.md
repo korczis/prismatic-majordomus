@@ -40,7 +40,39 @@ Teprve po čtvrtém kroku může slug autorizovat a předávat. U slugu, jehož 
 nastartování `tailscaled` a znovunavázání overlayové konektivity, což není okamžité. Každý krok je
 rozdělení, ne konstanta, a bolí ocas: p99 studený start může být několikanásobkem mediánu.
 
-**Řešený příklad (ilustrační).** Dejme tomu, že zahřátý požadavek na přímé cestě trvá nominálních
+## Slučování, udržování v teple a problém sondy
+
+O tom, zda je škálování na nulu v praxi přežitelné, rozhodují tři fakta a každé je návrhovou volbou,
+ne daností platformy.
+
+**Slučování požadavků (fronta při probuzení).** Když je workload na nule a dorazí několik požadavků
+najednou, naivní platforma nastartuje studenou kopii pro každý — vlastnoručně způsobená bouře stád,
+jež znásobí právě tu cenu, kterou se snažila ušetřit. Správná platforma **slučuje**: první požadavek
+spustí jeden boot, ostatní se *zařadí do fronty při probuzení* a uvolní se jediné nové instanci,
+jakmile ohlásí připravenost. Vlastnost, kterou chceme, zní „N souběžných prvních požadavků způsobí
+jeden studený start, ne N", a stojí za to ji potvrdit, ne předpokládat.
+
+**Strategie udržování v teple vyměňují peníze zpět za latenci ocasu.** Možnosti tvoří spektrum.
+Minimum jedné stále zapnuté instance studený start úplně odstraní a odstraní i úsporu — už to není
+škálování na *nulu*. Naplánovaný ohřívač (periodický požadavek nebo rezervovaná/předehřátá
+souběžnost) udrží instanci naživu přes nečinná okna, na nichž záleží, a přitom přes noc škáluje dolů.
+Prediktivní předehřívání boota před očekávaným provozem. Každé kupuje kratší ocas ustálenou útratou a
+poctivý návrh řekne, který bod spektra zvolil a proč.
+
+**Problém sondy je důvod, proč kontrola zdraví a škálování na nulu spolu vycházejí špatně.** Sonda
+zdraví je provoz. Udeří-li externí sonda na server škálovaný na nulu, buď ho **probudí při každé
+sondě** — čímž zmaří úsporu, protože ta věc nikdy nesmí spát — nebo musí být odpovězena bez probuzení
+workloadu, a pak sonda testuje vstupní dveře platformy, ne aplikaci. Hůř, sonda *živosti* neumí
+rozlišit „spí (zdravý, škálovaný na nulu)" od „mrtvý (nezdravý)". To je konkrétní důvod, proč návrh
+edge zakazuje serveru škálovat na nulu: komponenta, jež musí být nepřetržitě sondována na živost,
+nesmí zároveň mizet pro nedostatek provozu. Tato interakce se zkoumá ze strany kontrolora v
+[kontrole zdraví a přepnutí](@/academy/glossary/kontrola-zdravi-a-prepnuti.md).
+
+## Řešený příklad
+
+*Ilustrační; časy jsou model z uvedených předpokladů, ne měření.*
+
+Dejme tomu, že zahřátý požadavek na přímé cestě trvá nominálních
 ~101 ms z konce na konec. Stejný požadavek dorazivší na slug odškálovaný na nulu po nečinném okně by
 mohl přidat, ilustračně: naplánování 150 ms, image v cache takže stažení ≈ 0, boot 400 ms, zahřátí
 overlaye 650 ms — asi **1200 ms** studeného startu před prvním bajtem skutečné práce, tj. zhruba
@@ -100,6 +132,17 @@ Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti js
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
 [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+
+## Jak se to měří — testy a benchmarky
+
+Škálování na nulu se měří v *tvaru* rozdělení latence, nikdy v jediném průměru. Metoda označí každý
+požadavek jako zahřátý, nebo studený — ze signálu studeného startu platformy, nebo odvozením z mezery
+v logu požadavků — a oba vrcholy ohlásí nezávisle: zahřátý p95, studený p95 a míru studených
+požadavků. Smíchaný průměr napříč zahřátými a studenými požadavky nic neznamená a odmítá se. Test
+slučování vystřelí N souběžných požadavků na studený workload a potvrdí, že nastal přesně jeden
+studený start, ne N. Čísla v grafu latence článku jsou **ilustrační model z uvedených předpokladů,
+ne měření**; skutečné rozdělení zahřátý/studený na nasazeném slugu a křivka ustálené ceny proti míře
+studených požadavků u každé strategie udržování v teple se **dosud neměří a jsou *odloženy*.**
 
 ## Související práce a reference
 

@@ -55,7 +55,49 @@ secret that is widely exposed is short-lived; the secret that is long-lived is n
    the coordinator removes it, so a slug that the platform scales away leaves no stale identity behind
    to be impersonated.
 
-**Worked example (illustrative).** An operator mints a key for the edge slug:
+## Single-use keys, reusable keys, and revocation
+
+The join key in the walkthrough is **single-use**, and that is the safe default, but the
+coordination server can also mint a **reusable** pre-auth key — one the same string can redeem many
+times until it expires or is revoked. The two answer different needs and carry very different blast
+radii:
+
+- **Single-use.** Redeemed once, then dead. Ideal for one named node (the edge slug) brought up by
+  an automated step that can mint a fresh key on each boot. A leaked single-use key that has already
+  been redeemed authorises nothing; the only window of danger is the gap between mint and first
+  redemption, which the TTL bounds from above.
+- **Reusable.** Convenient for enrolling a *fleet* from one key — a scale-out group, a batch of
+  identical workers — but a reusable key that leaks lets an attacker enrol **repeatedly** under its
+  tags until someone notices and revokes it, or until it expires. The convenience is paid for in
+  blast radius, so a reusable key wants an especially short TTL, tight tags, and active watching of
+  what it enrols.
+
+Two clocks bound every key regardless of type. **Expiry** is passive: the TTL is fixed at mint and
+the key simply stops being redeemable once it passes, with no action required — the backstop that
+makes a forgotten key eventually harmless. **Revocation** is active: an operator or an automated
+policy marks a key dead *before* its TTL, which is what matters the instant a leak is suspected — but
+revocation is only as good as its **propagation**, because a key the coordinator has revoked is still
+dangerous on any replica that has not yet learned so. Expiry needs nobody; revocation needs the news
+to arrive.
+
+**Tags are assigned at enrolment, and they — not the key — hold the authority.** The key carries a
+set of tags; at redemption the coordinator registers the node *under those tags*, and the node's
+[ACL grants](@/academy/glossary/acl-grants.md) are derived from the tags, not from the key string or
+the node's name. This is why the key can be small and brief while the real, durable authority lives
+in the tag-to-ACL policy: rotating the key changes nothing about what `tag:edge` may reach, and
+editing the policy re-governs every node that already holds the tag without re-issuing a single key.
+
+The conclusion the edge design draws is narrow and firm: **the most exposed node should hold the
+least durable credential.** A standing key on the slug would place a long-lived secret in the
+system's least trustworthy box; a single-use, short-TTL, tightly tagged key is the opposite — a
+credential whose leak is almost always a non-event, because it is already spent, already expired, and
+never granted more than its tags allowed.
+
+## A worked example
+
+*Illustrative; the key string and the timings are invented to show the lifecycle, not measured.*
+
+An operator mints a key for the edge slug:
 
 > `tskey-auth-k7Q…`  · ttl = 90m · single-use = true · tags = `tag:edge` · ephemeral = true
 
@@ -115,6 +157,18 @@ The edge and its overlay are coordinated by the Majordomus control plane, whose 
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
 is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+
+## How it is measured — tests and benchmarks
+
+The property under test is *a found key is a dead key*, and it is checked by assertion rather than
+assumed. A test mints a single-use key, redeems it once and asserts success, then redeems the same
+key again and asserts the second attempt is **refused and recorded** — the reuse signal the audit
+trail depends on. A second test mints a key with a short TTL, waits past it, and asserts redemption
+is refused for expiry. A reachability assertion then confirms each enrolled node's tags match its
+actual ACL grants, so an over-tagged key is caught. The cost that matters operationally is
+redemption latency, a line item of the [scale-to-zero](@/academy/glossary/scale-to-zero.md) cold
+start and measured there rather than here; **revocation propagation time across replicas is not yet
+measured and is *deferred*.**
 
 ## Related work and references
 

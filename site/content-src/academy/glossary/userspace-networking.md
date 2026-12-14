@@ -21,18 +21,14 @@ there anyway. The whole stack — packet assembly, the WireGuard handshake, the 
 lives inside the process's own memory, and the only thing it asks of the platform is an ordinary
 outbound socket.
 
-## What the kernel normally does, and why the slug cannot ask
+## How it works
 
 In the ordinary arrangement, an application calls `connect()` and the kernel does the rest: it
 consults the routing table, decides the packet belongs on the VPN interface, hands it to the TUN
 device, from which the VPN daemon reads it, encrypts it, and sends the ciphertext out a real
 interface. Three of those steps need privilege the slug does not have: **creating** the TUN device,
 **writing** the routing table so traffic is steered onto it, and **binding** low-level sockets. In a
-locked-down container these operations fail outright. The design cannot require the platform to grant
-`NET_ADMIN`, both because many platforms refuse and because a process that *can* rewrite the host's
-routing table has a far larger blast radius than an authenticated edge should.
-
-## The mechanism: a netstack in the process
+locked-down container these operations fail outright.
 
 The userspace client (in the supervised overlay, `tailscaled` in *userspace-networking* mode) carries
 its own TCP/IP implementation — a **netstack** — and never touches a TUN device. A connection is made
@@ -50,13 +46,45 @@ through the client's own API rather than the kernel's:
 The kernel sees only encrypted UDP to and from one address. It never learns there is an overlay at
 all, which is precisely why no privilege is required.
 
-**Worked example (illustrative).** The edge slug runs as PID 1 in a container with no added
-capabilities (`CAP_NET_ADMIN` absent, `/dev/net/tun` not present). A request arrives that must reach
-the origin at the overlay address `100.64.0.12:443`. The reverse proxy does not `connect()` to it;
-it asks the userspace client to dial `100.64.0.12:443`. The netstack frames the SYN, the WireGuard
-engine encrypts it into a UDP datagram addressed to the origin's discovered endpoint
-`198.51.100.7:41641`, and the slug's one allowed socket sends it. To the platform, the slug is a
-normal process making a normal outbound UDP flow.
+## Per-process routing, subnet routers and exit nodes, and the trade against kernel WireGuard
+
+This is the deepening — the consequences of putting the stack in the process rather than the kernel.
+
+**Routing becomes per-process, not system-wide.** Because there is no TUN device and no host route,
+the overlay does not capture traffic for the whole machine; only connections dialed *through the
+client's API* ride the overlay. That is a feature in a slug: the reverse proxy explicitly dials the
+origin over the overlay, while its ordinary outbound HTTPS to the platform goes out the normal path.
+There is no ambiguity about which traffic is tunnelled, because the application chose, call by call,
+rather than a kernel routing table deciding for every process on the host.
+
+**Subnet routers and exit nodes extend reachability, under explicit approval.** A node can advertise
+that it will relay traffic for an entire subnet behind it (a **subnet router**) or for all egress
+traffic (an **exit node**). The point to understand defensively is that an advertised route does not
+take effect on anyone's say-so: the control plane must **approve** the advertised routes before peers
+will use them. Advertising is a request; approval is the decision. This keeps a single compromised or
+misconfigured node from silently inserting itself into paths it was never meant to carry — the same
+"nothing is trusted until a policy grants it" posture as [deny-by-default](@/academy/glossary/deny-by-default.md).
+
+**The trade against kernel WireGuard is portability and debuggability for throughput.** Kernel
+WireGuard is faster: it processes packets in the kernel's optimised path with no per-packet copy into
+userspace. A userspace netstack copies and processes each packet in the process, so it has a lower
+throughput ceiling and higher per-packet CPU. What it buys is decisive for this design: it runs with
+**no kernel module, no root and no `NET_ADMIN`**, on any platform that grants an outbound socket, and
+the whole stack is an ordinary process you can attach a debugger to, trace, and reason about without
+kernel tooling. For an edge whose job is authenticated ingress rather than bulk transfer, portability
+and auditability are worth more than the throughput a kernel tunnel would add.
+
+## A worked example
+
+The edge slug runs as PID 1 in a container with no added capabilities (`CAP_NET_ADMIN` absent,
+`/dev/net/tun` not present). A request arrives that must reach the origin at the overlay address
+`100.64.0.12:443`. The reverse proxy does not `connect()` to it; it asks the userspace client to dial
+`100.64.0.12:443`. The netstack frames the SYN, the WireGuard engine encrypts it into a UDP datagram
+addressed to the origin's discovered endpoint `198.51.100.7:41641`, and the slug's one allowed socket
+sends it. To the platform, the slug is a normal process making a normal outbound UDP flow. Had the
+origin advertised a subnet route for the hosts behind it, the slug could only dial into that subnet
+*after* the control plane approved the advertised route — the approval, not the advertisement, is what
+made the path usable.
 
 ## A diagram
 
@@ -74,20 +102,11 @@ flowchart LR
   WG -->|"encrypted datagram"| SOCK
   SOCK -->|"to 198.51.100.7:41641"| NET["overlay peer"]
 ```
+<p class="fig-cap text-sm text-body-subtle">The stack lives in the process: the application dials
+through the client's API, the netstack frames the segments, the WireGuard engine encrypts them, and
+one ordinary UDP socket carries the ciphertext. The kernel sees only UDP.</p>
 
-## How it is recognised and analysed
-
-The path a connection took is readable from the client's own diagnostics: a userspace client reports
-its netstack connections and the discovered endpoints they ride on, distinct from any kernel-mode
-interface. Two things are worth verifying rather than assuming. First, **that the slug really is
-unprivileged** — a design that quietly fell back to requiring `NET_ADMIN` would have a larger threat
-surface than claimed, so the absence of the capability is checked, not trusted. Second, **the
-throughput cost** — a userspace stack copies and processes each packet in the process rather than in
-the kernel's optimised path, so it has a lower ceiling and higher per-packet CPU; this is read from
-the runtime's own counters, not inferred. The analysis is of one's own slug, at the level of
-understanding and measurement.
-
-## Its role in the edge design
+## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), the edge is a single
 process on a platform that grants no network privilege. Userspace networking is the enabling fact:
@@ -95,20 +114,34 @@ it is why "the slug is a node of the tailnet" is true without the slug being pri
 sharpens an honest claim in the paper — the slug is *the application plus its userspace overlay
 client in one process*, so its resource use must be measured over the whole runtime, which ties
 directly to [scale-to-zero](@/academy/glossary/scale-to-zero.md) cold starts and to how the overlay is
-built in [the tailnet](@/academy/glossary/overlay-tailnet.md).
+built in [the tailnet](@/academy/glossary/overlay-tailnet.md). The per-process dialing it enables is
+exactly what [routing](@/academy/glossary/routing.md) binds to a service identity, and the route
+approval it requires is the same posture as [deny-by-default](@/academy/glossary/deny-by-default.md).
 
 ## Use it live
 
 The overlay client the control plane coordinates is reachable through the Majordomus surfaces: the
 MCP tools at [the MCP surface](@/docs/mcp.md), the [capability registry](@/docs/api-capabilities.md),
-the [OpenAPI document](/openapi.json), and the running delivery at [/ui/](/ui/).
+the [OpenAPI document](/openapi.json), and the running delivery at [/ui/](/ui/). The approved-route
+graph an overlay forms — nodes and the subnets each may carry — is the kind of node/edge structure you
+can lay out and explore in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
+
+## How it is measured — tests and benchmarks
+
+Two things are verified rather than assumed. First, **that the slug really is unprivileged** — the
+method is to read the process's capability set and confirm `CAP_NET_ADMIN` is absent and
+`/dev/net/tun` does not exist, rather than trusting the deployment file. Second, **the throughput
+cost** — a userspace stack's lower ceiling and higher per-packet CPU are read from the runtime's own
+counters over the whole process. The actual throughput ceiling, per-packet CPU, and the overhead
+against a kernel-WireGuard baseline are *deferred* — not yet recorded under load.
 
 ## Related work and references
 
 - *gVisor netstack* — the userspace TCP/IP implementation the pattern is commonly built on.
 - WireGuard — *Next Generation Kernel Network Tunnel* (Donenfeld), whose protocol runs equally in a
   userspace engine.
-- Tailscale — *userspace networking mode*, the deployment shape this design relies on in a slug.
+- Tailscale — *userspace networking mode*, the deployment shape this design relies on in a slug;
+  and its subnet-router and exit-node route-approval model.
 
 See also [WireGuard](@/academy/glossary/wireguard.md), the tunnel the netstack carries;
 [the overlay / tailnet](@/academy/glossary/overlay-tailnet.md) it joins; and

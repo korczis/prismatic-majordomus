@@ -49,7 +49,40 @@ the client supplies one, and bound the attempts with a **retry budget** so a str
 buried under retries that amplify its load — the mechanism that turns a brief wobble into a retry
 storm and takes the whole path down.
 
-**Worked example (illustrative).** An edge probes the origin every 5 s on `/__health` (which itself
+## Liveness, readiness, startup — and retries that don't stampede
+
+The single word "health" hides three different questions, and conflating them is a classic fault.
+
+- **Startup probe** — *has it finished booting?* It gates the other two and must tolerate a slow cold
+  start, so a backend that is merely still warming is not mistaken for one that is broken.
+- **Readiness probe** — *can it serve a request this instant?* Its result gates traffic: a backend
+  that fails readiness is taken out of rotation but **not** killed, so a momentary inability (a full
+  connection pool, a dependency blip) sheds load and then recovers on its own.
+- **Liveness probe** — *is it wedged beyond recovery?* A liveness failure **restarts** the process.
+  The danger is a liveness probe that is secretly a readiness probe: it restarts a busy-but-healthy
+  backend under load, turning a transient slowdown into a crash loop. A liveness check must test only
+  that the process is not deadlocked, nothing deeper.
+
+**Retries must back off and jitter, or they become the outage.** Immediate, fixed-interval retries
+from many clients align into a synchronised wave that hits a recovering backend all at once.
+**Exponential backoff** spreads each client's own attempts out in time; **jitter** — a random offset
+added to each interval — de-synchronises the clients from one another so their waves never align.
+Backoff and jitter together, bounded by the retry budget from the previous section, are what keep a
+brief wobble from amplifying into a retry storm.
+
+**Split-brain is the failure that failover itself can cause.** If two edges each decide the origin's
+health independently they can disagree — one routes to backend A, the other to backend B — or, worse,
+both "promote" a standby at once and two origins accept writes. The avoidance is a single
+authoritative health view, or a **fencing token** that lets only one decider act on a promotion at a
+time. In v1 this is moot — there is one origin and nothing to promote — but it is the precondition any
+real failover design must meet before it is safe, which is part of why failover is deferred.
+
+## A worked example
+
+*Illustrative; the endpoint, interval and status codes stand in for the real policy, not a
+measurement.*
+
+An edge probes the origin every 5 s on `/__health` (which itself
 checks the origin's database). Three consecutive failures (≈15 s) flip the belief to *unhealthy*. A
 client's in-flight `GET /report/42` that fails is safe to retry — but with one origin there is nowhere
 to retry *to*, so the edge returns `502 Bad Gateway`. A client's `POST /transfer` that timed out is
@@ -99,6 +132,19 @@ The edge and its overlay are coordinated by the Majordomus control plane, whose 
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
 is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+
+## How it is measured — tests and benchmarks
+
+The properties under test are that the check is *meaningful* and the retry policy is *safe*, proven
+by **fault injection** rather than assumed. One test takes down a dependency the backend needs and
+asserts `/__health` fails (not a `200` from an empty handler); another makes the backend unhealthy
+and asserts the edge stops routing to it and returns the correct status within the detection window.
+A retry test times out a non-idempotent request and asserts the edge does **not** retry it, and that
+a client idempotency key is honoured where it is supplied. A backoff test asserts successive retry
+intervals grow and carry jitter, and that the retry budget caps total attempts. Detection latency is
+a direct function of probe interval times the failure threshold and is measurable; true failover
+correctness and split-brain behaviour are **not exercised in v1 — single origin, nothing to fail over
+to — and are *deferred*.**
 
 ## Related work and references
 

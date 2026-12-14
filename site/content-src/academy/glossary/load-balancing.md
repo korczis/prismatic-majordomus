@@ -28,20 +28,43 @@ distinct state, distinct projects, or distinct effects — "balancing" silently 
 request to the wrong place*, and the equivalent-answer promise is broken. The edge design will not
 grant interchangeability by default, so it will not balance by default.
 
-## Strategies, briefly
+## Selection strategies, from round-robin to consistent hashing
 
-The common strategies differ only in how they pick among backends assumed interchangeable:
+The common strategies differ only in how they pick among backends assumed interchangeable, and the
+choice trades evenness of spread against locality and tolerance of a changing pool:
 
-- **Round-robin** — each backend in turn; simplest, ignores load.
+- **Round-robin** — each backend in turn; simplest, ignores load, assumes equal cost and capacity.
 - **Least-connections** — the backend with the fewest in-flight requests; adapts to uneven request
-  cost.
-- **Hashing / affinity** — a key (client address, session) is hashed to a fixed backend, so a
-  client keeps landing on the same one; trades even spread for locality.
-- **Weighted** — backends receive shares proportional to a declared capacity; the general case of
-  which round-robin is the equal-weight instance.
+  cost without having to model it.
+- **Weighted** — backends receive shares proportional to a declared capacity; round-robin is its
+  equal-weight instance.
+- **Hashing / affinity** — a key (client address, session) is hashed to a fixed backend so a client
+  keeps landing on the same one; trades even spread for locality and cache warmth.
 
-None of these is a tutorial concern here; what matters is that each one *presumes* the backends are
-equivalent, and each one is wrong the moment they are not.
+Plain modulo hashing has a fatal property once the pool can change: adding or removing one backend
+remaps almost every key, dumping caches and breaking affinity across the board. The techniques that
+repair it are the advanced core of the subject, and all three minimise *disruption* — how many keys
+move when membership changes:
+
+- **Consistent hashing** places both backends and keys on one hash ring; a key is served by the next
+  backend clockwise, so adding or removing a backend remaps only the keys in its arc — roughly `1/N`
+  of them — rather than all of them. Virtual nodes (several ring positions per backend) smooth out
+  the otherwise lumpy spread. It is the standard answer to "keep affinity stable while the pool
+  changes."
+- **Rendezvous (highest-random-weight) hashing** scores every `(key, backend)` pair with a hash and
+  picks the highest-scoring backend. It needs no ring, gives the same minimal-disruption property,
+  and weights cleanly by capacity — at the cost of scoring every candidate per lookup.
+- **Maglev hashing** builds a fixed-size lookup table that is both evenly balanced and nearly
+  disruption-free when a backend drops; the trade is a larger precomputed table for `O(1)` lookup,
+  which is why it is favoured at very high request rates where per-lookup scoring is too costly.
+
+**Health-aware steering** sits on top of any of these. Rather than treat "in rotation" as a binary,
+a mature balancer biases *away* from slow or erratic backends while they recover: *outlier
+detection* ejects a backend whose error or latency rate crosses a threshold and re-admits it
+tentatively; an *EWMA* of each backend's latency lets the balancer prefer the consistently faster
+ones; and *power-of-two-choices* samples two backends at random and sends the request to the less
+loaded of the pair — a cheap approximation of least-connections that avoids the herd effect of every
+request stampeding onto the single "best" backend at once.
 
 ## Health checks and failover
 
@@ -55,7 +78,12 @@ dominate:
   request on another — is only correct if the operation is **idempotent**. Replaying a
   non-idempotent *mutation* can execute it twice.
 
-### Worked example — what may and may not be retried
+Idempotence is therefore not a detail of the retry logic; it is the *precondition* for failover to
+be safe at all. A balancer that cannot tell a read from a mutation cannot retry anything without
+risking a double effect, which is exactly why the edge reads each call's effect from the registry
+before it would ever consider a replay.
+
+## A worked example — what may and may not be retried
 
 Consider two requests to Majordomus through the edge:
 
@@ -69,7 +97,7 @@ Consider two requests to Majordomus through the edge:
 The rule the edge keeps is: a balancer may auto-retry only operations proven retry-safe; for
 everything else, a clean error or an honest "unknown" beats a silent re-route.
 
-## Why the edge defers it
+## Why the edge defers it — and what would make it built
 
 The paper is explicit (§3.1 and §8): version one fronts **one** origin — the named runtime
 *proton* — and backends are *not* interchangeable. Balancing therefore applies only to provably
@@ -79,6 +107,14 @@ balancing honestly means: it is named in the design, its semantics are stated, a
 claimed as delivered. The posture that makes "not yet decided" safe here is the same one that gates
 the ingress — [deny-by-default](@/academy/glossary/deny-by-default.md): nothing is balanced,
 re-routed or retried unless a decision says it is sound.
+
+Deferred is not permanent. Turning balancing from *deferred* to *built* needs four things to become
+true and demonstrable, not assumed: (1) a **declared set of equivalent backends** — more than one
+runtime that provably returns the same answer for the same request; (2) **per-capability retry
+safety** read from the registry's effect (read versus mutation), so the balancer knows what it may
+replay; (3) **health checks that catch the false-healthy** backend rather than only the dead one;
+and (4) an **outcome protocol** that lets a client reconcile an unknown result by id instead of
+having it silently retried. Until those hold, there is nothing honest to balance.
 
 ## A diagram
 
@@ -93,9 +129,9 @@ flowchart TB
   NOTE["v1 of the edge: DEFERRED —<br/>a single named origin (proton),<br/>backends are NOT a pool"]
   C --> LB
   LB -->|"round-robin / least-conn / weighted"| B1
-  LB --> B2
+  LB -->|"consistent / rendezvous / Maglev hash"| B2
   LB -->|"failover (retry only if idempotent)"| B3
-  H -.->|"marks down"| LB
+  H -.->|"marks down / ejects outliers"| LB
   NOTE -.-> LB
 ```
 <p class="fig-cap text-sm text-body-subtle">A load balancer in front of interchangeable backends,
@@ -103,7 +139,7 @@ with health probes and a failover arrow — and the note the edge design insists
 deferred, because the one origin is not a pool. Failover may retry only operations proven
 idempotent.</p>
 
-## Its role in the edge design
+## Its place in the edge design
 
 In the paper's table of edge functions, load balancing is **named but deferred** — one of the
 functions the edge is *not* delivering in v1, stated so it is not smuggled in. Deferring it
@@ -132,11 +168,33 @@ under stated conditions, not a recipe for inducing misbehaviour.
   versus mutation), which is exactly what decides whether a call is retry-safe.
 - [The OpenAPI document](/openapi.json) — the contract the JSON API is generated from.
 - [The delivery UI](/ui/) — the interface a person opens.
+- [The algoglyph pathfinding comparison](https://korczis.github.io/algoglyph/#/p/pathfinding-compare)
+  — backend selection as a cost-based search, run interactively.
+
+## How it is measured — tests and benchmarks
+
+Because balancing is deferred, most of its numbers are honestly *deferred* too — there is no pool to
+measure. What *is* testable today is the safety precondition: a test reads each capability's effect
+from the registry and asserts that a non-idempotent (mutation) call is never auto-retried on
+failover, and that a backend which answers a probe but fails real work would be drained rather than
+fed traffic. The figures that would exist once balancing is *built* — spread evenness (the
+coefficient of variation of load across backends), failover latency, and the fraction of keys
+remapped on a membership change under consistent versus modulo hashing — are named here as the
+intended method, to be measured against a real pool rather than invented. All three remain
+*deferred*.
 
 ## Related work and references
 
 - HAProxy and Envoy documentation — L4 versus L7 balancing, health checking and outlier detection
   as implemented in production proxies.
+- D. Karger et al., *Consistent Hashing and Random Trees* — the ring construction that bounds how
+  many keys move when the pool changes.
+- D. Thaler & C. Ravishankar, *Using Name-Based Mappings to Increase Hit Rates* — rendezvous
+  (highest-random-weight) hashing.
+- D. Eisenbud et al., *Maglev: A Fast and Reliable Software Network Load Balancer* — the lookup-table
+  scheme for high request rates.
+- M. Mitzenmacher, *The Power of Two Choices in Randomized Load Balancing* — why sampling two
+  backends avoids the herd effect.
 - The idempotence and retry literature — why only safe/idempotent methods may be replayed, and the
   notion of an "at-most-once" versus "at-least-once" effect.
 - The Model Context Protocol specification — cancellation and outcome semantics, which is what lets

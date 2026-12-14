@@ -1,6 +1,6 @@
 +++
 title = "Oprávnění ACL"
-description = "Pravidla přístupového seznamu overlaye: který uzel smí dosáhnout kterého, na kterých portech, vázaná na identitu služby místo na adresu — a proč návrh edge potvrzuje dosažitelnost skutečnými negativními sondami, nikdy ji nepředpokládá z přítomnosti na tailnetu."
+description = "Pravidla přístupového seznamu overlaye: který uzel smí dosáhnout kterého, na kterých portech, vázaná na identitu služby místo na adresu — nejmenší oprávnění, oprávnění vázaná na tagy, kompozice výchozího odepření, revize oprávnění, a proč návrh edge potvrzuje dosažitelnost skutečnými negativními sondami, nikdy ji nepředpokládá z přítomnosti na tailnetu."
 template = "page.html"
 [extra]
 lang = "cs"
@@ -47,7 +47,31 @@ nic jiného, protože nic jiného oprávněno nebylo.
 4. **Nejmenší oprávnění.** Oprávnění jmenuje nejužší porty, jež funkce potřebuje. Edge potřebuje HTTPS
    port serveru; nepotřebuje SSH port serveru, takže jej žádné oprávnění nezmiňuje.
 
-**Řešený příklad (ilustrační).** ACL uděluje přesně jednu cestu edge-server:
+## Revize oprávnění a kompozice výchozího odepření
+
+Dvě vlastnosti drží ACL poctivou, jak roste.
+
+**Kompozice výchozího odepření.** Protože seznam je jen povolení nad výchozím odmítnutím, oprávnění se
+*skládají* bez rizik pořadí, jež sužují firewally stavěné z proložených pravidel povolení a odepření.
+Nejsou žádná pravidla odepření, jež by zastínila povolení, žádné „vyhrává první shoda", o němž by se
+muselo uvažovat, a žádné pravidlo, jehož účinek závisí na jeho pozici v souboru: množina povolených
+cest je prostě sjednocením oprávnění a vše ostatní je odepřeno. Přidání oprávnění může rozšířit
+dosažitelnost jen přesně o cestu, již jmenuje; odebrání ji může jen zúžit. Tato skladatelnost je to,
+co vůbec činí ACL auditovatelnou — povolenou množinu lze vyčíst rovnou z oprávnění, místo aby se
+simulovalo uspořádané vyhodnocení.
+
+**Revize oprávnění.** Nejmenší oprávnění není jednorázový akt; oprávnění hnijí. Tag je vyřazen, ale
+jeho oprávnění přetrvávají; rozsah portů byl rozšířen „dočasně" kvůli migraci, jež skončila; uzel,
+jenž oprávnění získal, je dávno pryč. Revize je kázní pravidelně znovu odvozovat, která oprávnění jsou
+ještě *potřeba* — každé oprávnění dluží živou funkci, jež je vyžaduje — a odebírat ta, jež přežila svůj
+důvod. Revize se přirozeně páruje se sondami: oprávnění, jež žádná funkce nepotřebuje a žádná sonda
+neprocvičuje, je kandidátem na odebrání, a cíl, jenž je dosažitelný, ale neodpovídá žádné současné
+funkci, je nálezem. Cílovým stavem je, že každé oprávnění je zároveň nutné (nějaká funkce je
+potřebuje) i efektivní (sonda je potvrdí), a nic nezbývá.
+
+## Řešený příklad
+
+ACL uděluje přesně jednu cestu edge-server:
 
 > `grant: src = tag:edge, dst = tag:origin, ports = [443]`
 
@@ -84,8 +108,11 @@ flowchart LR
   E -.-&gt;|"bez oprávnění: 22 ✗ (sondováno, ODEPŘENO)"| X
 </pre>
 
+<p class="fig-cap text-sm text-body-subtle">Vše, co edge smí dosáhnout: jedna udělená, sondou potvrzená
+cesta, a jedna zakázaná, prokázaná jako uzavřená. Sjednocení oprávnění je povolená množina; vše ostatní
+je výchozím odepřením odepřeno.</p>
 
-## Role v návrhu edge
+## Jeho místo v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
 je ACL to, co dává tvrzení „kompromitovaný edge má omezený dosah" jeho zuby. Článek trvá na tom, aby
@@ -102,7 +129,19 @@ selže.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje i
 jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [/ui/](/ui/); a úvahu o grafu
+dosažitelnosti lze spustit v [grafové dílně algoglyphu](https://korczis.github.io/algoglyph/#/graph).
+
+## Jak se to měří — testy a benchmarky
+
+ACL se měří **párovanými sondami nad jejím deklarovaným grafem**: každá udělená hrana dluží pozitivní
+sondu, že se autorizovaná cesta otevře, a každá zakázaná cesta, na níž záleží, dluží negativní sondu,
+že ji overlay odmítne dřív, než se zapojí vlastní služba cíle. Spočitatelným číslem je pokrytí — podíl
+deklarovaných oprávnění s potvrzující pozitivní sondou a relevantních nehran s potvrzující negativní
+sondou — jež by mělo dosáhnout úplnosti, s každou mezerou pojmenovanou, ne skrytou. Druhým číslem na
+straně revize je počet oprávnění, jež žádná živá funkce nepotřebuje (dluh zastaralých oprávnění), jenž
+by měl směřovat k nule. Cena vyhodnocení oprávnění na overlayi na jedno spojení je benchmark, jenž je
+*odložen*, dokud nebude důvod jej sledovat.
 
 ## Související práce a reference
 

@@ -51,7 +51,40 @@ The cost is operational: certificates must be issued, distributed, rotated and r
 revocation has to actually reach the checking end. mTLS answers "who" with far stronger evidence than
 a bearer, at the price of a public-key infrastructure that someone has to run.
 
-**Worked example (illustrative).** A client calls the edge two ways. In the first,
+## Token binding, rotation, and when each is enough
+
+The replay gap of a bare bearer can be narrowed without paying for full mTLS everywhere, and that is
+what **token binding** does: the token is cryptographically tied to the channel or to a key the
+client holds, so a copy lifted from a log cannot be presented from a different connection. Two public
+mechanisms are worth naming. **Certificate-bound access tokens** (RFC 8705) bind the bearer to the
+client certificate used in the TLS handshake, so the token is usable only on a connection that proves
+the matching key — bearer convenience with an mTLS anchor. **DPoP** (RFC 9449) binds the token to a
+key the client proves possession of on each request, which suits clients that cannot run mTLS. Both
+turn "whoever holds the string" into "whoever holds the string *and* the key", which is most of the
+replay problem solved.
+
+**Rotation is the other half of keeping either credential honest.** A bearer should be short-lived
+and refreshed, so a leaked token is valid only briefly; a long-lived bearer is a standing liability.
+Certificates must be rotated before they expire, with an **overlap window** in which both the old and
+the new are accepted, or a rotation becomes an outage; and whatever issues them must be able to
+**revoke** — through a CRL, OCSP, or simply by issuing certificates short-lived enough that expiry
+*is* the revocation. The recurring trap is a revocation that never reaches the checking end: a
+credential is only as revoked as the slowest verifier believes it to be.
+
+**When is a bearer enough, and when is mTLS required?** A bearer is acceptable when the value at risk
+is bounded and the token is short-lived, carried only over TLS, never logged or placed in a URL, and
+ideally channel-bound — a human session, a scoped API call, a low-stakes read. mTLS (or a bound token
+that approximates it) is required when the identity must be a *machine* that survives capture of its
+traffic, when both ends must authenticate each other, or when the effect is a high-value mutation
+that a replayed request must not be able to trigger. The edge design accepts a bearer at the ingress
+in v1 precisely because the accepted effect there is narrow; widening that effect is what would raise
+the bar to a bound or mutual proof.
+
+## A worked example
+
+*Illustrative; the token and certificate values are invented to contrast the two proofs.*
+
+A client calls the edge two ways. In the first,
 `Authorization: Bearer k2f9…` is presented over TLS; the edge validates the token (a signature check
 or an introspection call) and learns *the token is valid*. If that same string is pasted into a
 second client on another machine, the edge accepts it identically — it has no way to tell the two
@@ -124,6 +157,19 @@ documented at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
 [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
 
+## How it is measured — tests and benchmarks
+
+The checks are verifications, never forgeries. The decisive one is a **negative probe**: a request
+with no credential, and a request with a tampered one, must each be refused and the refusal recorded,
+so the gate is shown to be load-bearing rather than presumed. For mTLS a test reads the *negotiated*
+peer certificate chain from the connection and asserts it verified to the expected CA — never
+trusting a header that merely claims a client certificate was seen. A replay test captures an
+accepted bearer and replays it from a second client: a bare bearer is accepted identically
+(demonstrating the gap this page describes), while a certificate-bound token is refused off its bound
+connection. A rotation test asserts the old credential is refused after cutover and the overlap
+window is honoured. The handshake cost of mTLS against bearer validation, and its contribution to the
+cold start, are **not yet measured and *deferred*.**
+
 ## Related work and references
 
 - RFC 6750 — *The OAuth 2.0 Authorization Framework: Bearer Token Usage*.
@@ -132,6 +178,8 @@ documented at [the MCP surface](@/docs/mcp.md) and the registry at
 - RFC 7235 — *Hypertext Transfer Protocol (HTTP/1.1): Authentication*.
 - RFC 8705 — *OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens*, which
   binds a bearer to the TLS identity and so narrows the replay gap described above.
+- RFC 9449 — *OAuth 2.0 Demonstrating Proof of Possession (DPoP)*, a per-request key binding for
+  clients that cannot present a TLS client certificate.
 
 See also [header hygiene](@/academy/glossary/header-hygiene.md), which stops a forged trust header;
 [ACL grants](@/academy/glossary/acl-grants.md), the overlay's own who-may-reach-whom; and the paper
