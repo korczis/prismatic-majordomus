@@ -98978,6 +98978,126 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-7790a53c9a3b",
+        "summary": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its timeout at 3603 s of wall time: timeout arms a wall-clock timer that keeps running whether timeout itself is stopped or not, so a pause spends the deadline and a resume can be followed at once by the kill; the governed pause I4668 specifies (machine pause <pgid>) says nothing about a group that runs under a deadline",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-7790a53c9a3b.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/project/issues/I4668.yaml",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-83cae7460e22",
+        "summary": "on 2026-12-13 test/cases/391_skills_are_proven_capabilities.sh run as bash <case> from a worktree, not through test/run.sh, found ROOT and T unset: '. $ROOT/test/lib.sh' failed, the case went on without set -e, and its fixture steps committed twice (base, alpha) on the worktree's own branch, sweeping that branch's staged work into the first commit and leaving a fixture skill that the next derive published; a case does not refuse to run outside the runner",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-83cae7460e22.md",
+        "status": "verified",
+        "facts": {
+          "about": "test/run.sh",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-84615bae13e2",
+        "summary": "on 2026-12-13 two sessions sharing one gh token on one workstation spent GitHub's REST core quota (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, gh api rate_limit costs nothing, and per-minute REST polling from several sessions on one token is what spends it; pull request 3645 makes the monitor hold GitHub's runs on a spent REST quota and still read the pull requests",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "source": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-84615bae13e2.md",
+        "status": "superseded",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-8b6a5438b628",
+        "summary": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its own timeout at 3603 s: a stopped process keeps its deadline's clock running, so the governed pause I4668 specifies (machine pause <pgid>) must name a group that runs under a deadline and either refuse it, pause the deadline too, or say that resume may find it killed",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "source": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-8b6a5438b628.md",
+        "status": "superseded",
+        "facts": {
+          "about": ".ai/repo/project/issues/I4668.yaml",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-c141f42cb305",
+        "summary": "on 2026-12-13 knowledge observe refused --evidence 'claim:pull request 3645' as not a reference and took 'claim:PR-3645': what follows an evidence prefix is one token, and step 1 of the evolve skill did not say so",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c141f42cb305.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-c57cc218d46a",
+        "summary": "on 2026-12-13 two sessions sharing one gh token on one workstation found GitHub's REST core quota spent (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, and gh api rate_limit costs nothing; what spent the REST quota was not measured (repeated REST polling by several sessions on one token is the hypothesis); pull request 3645, open, is the monitor's fix in flight",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c57cc218d46a.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -171076,6 +171196,36 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -183352,8 +183502,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4909,
-      "edges": 11104,
+      "nodes": 4915,
+      "edges": 11110,
       "acyclic": false,
       "truncated": false
     }
