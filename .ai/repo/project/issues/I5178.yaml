@@ -12,8 +12,7 @@ desired_state: "Adding a capability or a surface.json without an exposure decisi
 scope:
   - ".ai/repo/deployments/majordomus.yaml"
   - "apps/majordomus-cli/src/deploy"
-  - "apps/majordomus-cli/src/http"
-  - "test/cases"
+  - "apps/majordomus-cli/src/http/router.rs"
   - ".ai/repo/project/issues/I5178.yaml"
 non_scope:
   - "A hand-kept route list beside the registry"

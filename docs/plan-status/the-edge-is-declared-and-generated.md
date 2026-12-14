@@ -31,9 +31,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I5172` | shares test/cases with I5176; they may not run concurrently |
-| WARN | `scope_conflict` | `I5172` | shares test/cases with I5177; they may not run concurrently |
 | WARN | `scope_conflict` | `I5172` | shares apps/majordomus-cli/src/deploy with I5178; they may not run concurrently |
-| WARN | `scope_conflict` | `I5176` | shares test/cases with I5177; they may not run concurrently |
-| WARN | `scope_conflict` | `I5176` | shares test/cases with I5178; they may not run concurrently |
-| WARN | `scope_conflict` | `I5177` | shares apps/majordomus-cli/src/http with I5178; they may not run concurrently |
+| WARN | `scope_conflict` | `I5177` | shares apps/majordomus-cli/src/http/router.rs with I5178; they may not run concurrently |

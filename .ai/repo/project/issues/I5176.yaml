@@ -11,9 +11,7 @@ current_state: "The source of record and the artifact build (.ai/repo/papers/mj-
 desired_state: "The paper's front-matter names the artifact; every chapter and term of the source is a page of the artifact in both languages; a browser check reads every page at 390 px and 1280 px wide in light and dark and finds body text contrast at or above 4.5:1, no horizontal scroll, every model mounted and every internal link resolved."
 scope:
   - ".ai/repo/papers"
-  - ".ai/repo/rules/project"
   - ".ai/repo/ci/gates.yaml"
-  - "test/cases"
   - ".ai/repo/project/issues/I5176.yaml"
 non_scope:
   - "Publishing the paper outside a Claude artifact"

@@ -12,7 +12,6 @@ desired_state: "A restart with no node state either joins under control or fails
 scope:
   - "docs/EDGE.md"
   - "apps/majordomus-cli/src/deploy"
-  - "test/cases"
   - ".ai/repo/project/issues/I5179.yaml"
 non_scope:
   - "A general secrets framework"

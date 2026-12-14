@@ -12,7 +12,6 @@ desired_state: "A test case plants each violation and the check refuses it namin
 scope:
   - "docs/EDGE.md"
   - "apps/majordomus-cli/src/deploy"
-  - "test/cases"
   - ".ai/repo/project/issues/I5175.yaml"
 non_scope:
   - "Writing or reading any secret"

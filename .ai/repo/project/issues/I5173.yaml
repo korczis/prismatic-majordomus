@@ -12,7 +12,6 @@ desired_state: "End-to-end tests stand up a stub origin and assert: anonymous ca
 scope:
   - "apps/majordomus-cli/src/http"
   - "apps/majordomus-cli/src/serve"
-  - "test/cases"
   - ".ai/repo/project/issues/I5173.yaml"
 non_scope:
   - "Balancing across several origins (I5174)"

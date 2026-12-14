@@ -93554,8 +93554,7 @@
           "scope": [
             "scripts",
             ".github/workflows",
-            "apps/majordomus-cli/src/capability/builtin/served.rs",
-            "test/cases"
+            "apps/majordomus-cli/src/capability/builtin/served.rs"
           ],
           "serves": [
             "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
@@ -93600,7 +93599,6 @@
             ".ai/repo/deployments/majordomus.yaml",
             "deploy/gigalixir",
             "deploy/Dockerfile",
-            "test/cases",
             ".ai/repo/project/issues/I5172.yaml"
           ],
           "serves": [
@@ -93647,7 +93645,6 @@
           "scope": [
             "apps/majordomus-cli/src/http",
             "apps/majordomus-cli/src/serve",
-            "test/cases",
             ".ai/repo/project/issues/I5173.yaml"
           ],
           "serves": [
@@ -93693,7 +93690,6 @@
           "scope": [
             "apps/majordomus-cli/src/http",
             "apps/majordomus-cli/src/serve",
-            "test/cases",
             ".ai/repo/project/issues/I5174.yaml"
           ],
           "serves": [
@@ -93740,7 +93736,6 @@
           "scope": [
             "docs/EDGE.md",
             "apps/majordomus-cli/src/deploy",
-            "test/cases",
             ".ai/repo/project/issues/I5175.yaml"
           ],
           "serves": [
@@ -93782,9 +93777,7 @@
           "profile": "implementation",
           "scope": [
             ".ai/repo/papers",
-            ".ai/repo/rules/project",
             ".ai/repo/ci/gates.yaml",
-            "test/cases",
             ".ai/repo/project/issues/I5176.yaml"
           ],
           "serves": [
@@ -93824,10 +93817,22 @@
           "priority": "p0",
           "profile": "implementation",
           "scope": [
-            "apps/majordomus-cli/src/http",
-            "apps/majordomus-cli/src/capability",
+            "apps/majordomus-cli/src/capability/executor.rs",
+            "apps/majordomus-cli/src/capability/handler.rs",
+            "apps/majordomus-cli/src/capability/mod.rs",
+            "apps/majordomus-cli/src/cockpit/mod.rs",
+            "apps/majordomus-cli/src/edge",
+            "apps/majordomus-cli/src/http/access",
+            "apps/majordomus-cli/src/http/mcp.rs",
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/src/mcp/surface.rs",
+            "apps/majordomus-cli/src/shared.rs",
+            "apps/majordomus-cli/src/ui/mod.rs",
             "docs/EDGE.md",
-            "test/cases",
+            "test/cases/1086_a_remote_caller_cannot_write.sh",
+            "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
+            "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
             ".ai/repo/project/issues/I5177.yaml"
           ],
           "serves": [
@@ -93869,8 +93874,7 @@
           "scope": [
             ".ai/repo/deployments/majordomus.yaml",
             "apps/majordomus-cli/src/deploy",
-            "apps/majordomus-cli/src/http",
-            "test/cases",
+            "apps/majordomus-cli/src/http/router.rs",
             ".ai/repo/project/issues/I5178.yaml"
           ],
           "serves": [
@@ -93915,7 +93919,6 @@
           "scope": [
             "docs/EDGE.md",
             "apps/majordomus-cli/src/deploy",
-            "test/cases",
             ".ai/repo/project/issues/I5179.yaml"
           ],
           "serves": [
@@ -93961,7 +93964,6 @@
             "apps/majordomus-cli/src/http",
             "docs/EDGE.md",
             "docs/MCP.md",
-            "test/cases",
             ".ai/repo/project/issues/I5180.yaml"
           ],
           "serves": [
@@ -94007,7 +94009,6 @@
             "apps/majordomus-cli/src/deploy",
             ".ai/repo/deployments/majordomus.yaml",
             "docs/EDGE.md",
-            "test/cases",
             ".ai/repo/project/issues/I5181.yaml"
           ],
           "serves": [
