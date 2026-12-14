@@ -1984,6 +1984,92 @@ mod tests {
         assert_eq!(judge_live(&dead, root, Some("t")), Some(false));
     }
 
+    /// A loopback HTTP server that answers `connections` requests, each by the status and
+    /// body `route` gives its path, and then stops listening, so a later request is refused.
+    fn serve(
+        connections: usize,
+        route: impl Fn(&str) -> (u16, String) + Send + 'static,
+    ) -> String {
+        use std::io::Read;
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for stream in listener.incoming().take(connections) {
+                let Ok(mut stream) = stream else { return };
+                let mut buffer = [0u8; 4096];
+                let n = stream.read(&mut buffer).unwrap_or(0);
+                let request = String::from_utf8_lossy(&buffer[..n]);
+                let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+                let (status, body) = route(&path);
+                let _ = stream.write_all(
+                    format!(
+                        "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\n\
+                         Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    )
+                    .as_bytes(),
+                );
+            }
+        });
+        url
+    }
+
+    /// A leaseholder that answers the liveness route but whose index is not there keeps no
+    /// index: the verdict was yes, and the surfaces it would list are simply absent (I2700).
+    #[test]
+    fn a_leaseholder_without_an_index_keeps_none() {
+        let root = Path::new("/r");
+        let live = live_of(root, true, None).to_string();
+        let url = serve(2, move |path| {
+            if path == crate::capability::builtin::health::LIVE_PATH {
+                (200, live.clone())
+            } else {
+                (404, String::new())
+            }
+        });
+        assert!(probe_reply(&url, root, None, Duration::from_secs(5)).is_none());
+    }
+
+    /// The server a lease names is the one serving the checkout when it answers the
+    /// liveness route as the leaseholder of that lease, and only then (I2700).
+    #[test]
+    fn serving_names_the_server_that_answers_for_its_lease() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join(".ai/repo")).unwrap();
+        fs::write(
+            dir.path().join(".ai/manifest.yaml"),
+            "schema: ai-repository/v1\nrepo:\n  path: repo\nlocal:\n  path: local\n  \
+             tracked: false\n  implicit_context: false\nsections:\n  policy: repo/policy.yaml\n",
+        )
+        .unwrap();
+        let repo = Repository::discover(dir.path()).unwrap();
+        let live = live_of(repo.root(), true, Some("t")).to_string();
+        let url = serve(1, move |_| (200, live.clone()));
+        let path = lease_path(&repo);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, lease_text("t", Some(&url))).unwrap();
+        assert_eq!(serving(&repo).as_deref(), Some(url.as_str()));
+        // a server answering for the checkout under another lease's token is not this one
+        let other = live_of(repo.root(), true, Some("t")).to_string();
+        let url2 = serve(1, move |_| (200, other.clone()));
+        fs::write(&path, lease_text("u", Some(&url2))).unwrap();
+        assert_eq!(serving(&repo), None);
+    }
+
+    /// An older server is asked its index once the liveness route names no checkout; when
+    /// that second request fails, and not by timing out, nothing that is this checkout's
+    /// server answered (I2700).
+    #[test]
+    fn an_index_that_cannot_be_asked_is_not_ours() {
+        let root = Path::new("/r");
+        // one connection only: the liveness route says nothing, then the listener is gone
+        let url = serve(1, |_| (404, String::new()));
+        assert!(matches!(
+            ask(&url, root, Some("t"), Duration::from_secs(5)),
+            Answer::NotOurs
+        ));
+    }
+
     /// The identity of `path` as it stands now, the way [`executable_identity`] records the
     /// running executable.
     fn identity_of(path: &Path) -> ExecutableIdentity {
