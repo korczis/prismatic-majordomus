@@ -72,8 +72,8 @@ one, is left alone.
 ## The gate
 
 `scripts/ci/build-cache-check` (gate `build-cache-check`, job `structure`) refuses a tracked
-script or `just` recipe that runs `cargo build|test|run`, `npm ci|install` or `mix deps.get`
-outside the choke points unless the line, or the comment line before it, says why:
+script or `just` recipe that runs `cargo build|test|run`, `npm ci|install`, `mix deps.get` or
+`mix compile` outside the choke points unless the line, or the comment line before it, says why:
 
 ```sh
 npm ci   # build-cache: the lockfile is generated here, nothing to reuse
@@ -82,6 +82,8 @@ npm ci   # build-cache: the lockfile is generated here, nothing to reuse
 GitHub workflows are a declared exemption: their runners cannot reach the store. Installing
 JavaScript and Elixir dependencies through `majordomus mesh build-cache ensure` (`scripts/site-build`)
 follows once that command lands.
+
+An Elixir project's `_build/<MIX_ENV>` goes through `majordomus mesh build-cache ensure mix-build -- mix compile`; see [MESH.md](MESH.md), "A mix build directory through the cache".
 
 ## The build host's own guard
 
