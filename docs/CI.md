@@ -695,6 +695,18 @@ change that is likely to be platform-dependent — the shell tool, the distribut
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
 
+## Where the jobs run
+
+Every job runs on a hosted runner unless a repository variable names a runner label.
+`MJ_SHARD_RUNNER` covers validate.yml's five Linux shard matrices, `MJ_AGGREGATE_RUNNER`
+covers the `ci` verdict and `MJ_PAGES_RUNNER` covers pages.yml's publication jobs. A fork's
+pull request is always hosted, and case 5057 holds each workflow to these expressions.
+Setting a variable is the owner's call. A labelled job never falls back to a hosted runner,
+so a variable is pointed only at a pool that can drain everything it names. All three
+variables have been unset since 2026-12-14. The self-hosted runners (lundra's pool, and
+proton's capped `proton-ci`) are listed with their labels, limits and the measured headroom
+in `docs/MESH.md`, "The self-hosted CI workers".
+
 ## Telemetry and budgets
 
 Every job writes a summary (`scripts/ci/summary`): the plan's selection, the cache hits,

@@ -590,9 +590,11 @@ jobs:
     # vars.MJ_SHARD_RUNNER (a runner label), as the ci verdict reads vars.MJ_AGGREGATE_RUNNER.
     # Unset, they are hosted exactly as before, and a fork's pull request always is: a fork
     # never runs on the repository's own machines. A runner the variable names must carry what
-    # the hosted image gives these jobs: passwordless sudo apt-get (zsh below) and google-chrome
-    # (the probes and the ui audit). The install matrix and the macOS jobs never read it: they
-    # prove a hosted runner of their own kind. Case 5057 holds every matrix job to this.
+    # the hosted image gives these jobs: zsh (below) and google-chrome (the probes and the ui
+    # audit). zsh is installed with sudo apt-get only where it is missing, so an unprivileged
+    # runner that already has it (proton-ci, whose user has no sudo) runs the shards too. The
+    # install matrix and the macOS jobs never read it: they prove a hosted runner of their own
+    # kind. Case 5057 holds every matrix job to this.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       # the whole history, blobs included: shell-suite declares history_reads heads, tags and
@@ -633,7 +635,7 @@ jobs:
       # case runs here; nothing is skipped, and no failure is swallowed. test/run.sh exits
       # non-zero when any case fails, and this step has no `|| true` to hide it.
       # 102_completion_shell reads the completion zsh loads, and skipped "no zsh" on every run.
-      - run: sudo apt-get install -y zsh >/dev/null
+      - run: command -v zsh >/dev/null || sudo apt-get install -y zsh >/dev/null
       # --no-skips: a case that declines fails the job. The one excuse is a case whose subject
       # only another job has, declared in its header ("# majordomus-skip-runs-in: <job>") and
       # run there with --runs-in, where no skip is excused (409's rendered half, in the site job).
