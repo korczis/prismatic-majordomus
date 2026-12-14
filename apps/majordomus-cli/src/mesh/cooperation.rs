@@ -5854,6 +5854,54 @@ mod tests {
         assert_eq!(p.peers()[0].instances[0].instance, z.card.instance);
     }
 
+    /// The other order of the same two processes: y calls the peer first, then the peer
+    /// dials x. x is a new instance beside y's live inbound link, so dialing it is no
+    /// restart, and the peer names both (I3606).
+    #[test]
+    fn an_instance_dialed_beside_a_calling_one_is_no_restart_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            0,
+            "x dialed beside a calling y is no restart"
+        );
+        let mut named: Vec<String> = p.peers()[0]
+            .instances
+            .iter()
+            .map(|i| i.instance.clone())
+            .collect();
+        named.sort();
+        let mut expected = vec![x.card.instance.clone(), y.card.instance.clone()];
+        expected.sort();
+        assert_eq!(named, expected, "both instances are linked");
+    }
+
+    /// An outbound link that has not exchanged within the expiry does not make its instance
+    /// live: a new instance that calls after the dialed one went quiet is a restart, even
+    /// before the quiet link is expired (I3606).
+    #[test]
+    fn a_quiet_dialed_instance_is_not_live_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (_x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        std::thread::sleep(p.expiry() + Duration::from_millis(500));
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            1,
+            "y after the dialed x went quiet is a restart"
+        );
+    }
+
     /// An instance the journal hears beating but no link of this runtime reaches is named
     /// beside the linked ones with no endpoint, and a runtime only the journal hears as
     /// doubled is named too; the check says which endpoints are not linked here (I3606).
