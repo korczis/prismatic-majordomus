@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `6921b46ab8a0`.
+Generated from canonical inputs `8698ed28c603`.
 
 ## Milestones
 
@@ -609,14 +609,14 @@ Generated from canonical inputs `6921b46ab8a0`.
 
 ## Findings
 
-13330 finding(s), each on the page of the milestone its subject is or belongs to:
+13336 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 40 |
 | [`M003`](plan-status/M003.md) | 11 |
 | [`M004`](plan-status/M004.md) | 383 |
-| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 324 |
+| [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 325 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 152 |
 | [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 282 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
@@ -628,14 +628,14 @@ Generated from canonical inputs `6921b46ab8a0`.
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 94 |
 | [`a-registered-corpus-judges-majordomus`](plan-status/a-registered-corpus-judges-majordomus.md) | 201 |
-| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 85 |
+| [`a-review-is-published-at-its-commit`](plan-status/a-review-is-published-at-its-commit.md) | 86 |
 | [`a-screen-is-fast-bounded-and-says-why`](plan-status/a-screen-is-fast-bounded-and-says-why.md) | 8 |
 | [`a-second-adopter-is-served`](plan-status/a-second-adopter-is-served.md) | 548 |
 | [`a-session-proceeds`](plan-status/a-session-proceeds.md) | 93 |
 | [`a-session-proceeds-through-the-mesh`](plan-status/a-session-proceeds-through-the-mesh.md) | 231 |
 | [`a-test-fails-when-the-code-is-wrong`](plan-status/a-test-fails-when-the-code-is-wrong.md) | 66 |
 | [`a-version-follows-the-work`](plan-status/a-version-follows-the-work.md) | 36 |
-| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 14 |
+| [`a-visitor-understands-and-checks-majordomus`](plan-status/a-visitor-understands-and-checks-majordomus.md) | 15 |
 | [`adopter-upgrades`](plan-status/adopter-upgrades.md) | 844 |
 | [`an-authorised-node-connects-from-anywhere`](plan-status/an-authorised-node-connects-from-anywhere.md) | 10 |
 | [`an-outcome-becomes-a-reviewed-plan`](plan-status/an-outcome-becomes-a-reviewed-plan.md) | 21 |
@@ -659,7 +659,7 @@ Generated from canonical inputs `6921b46ab8a0`.
 | [`fly-deployment`](plan-status/fly-deployment.md) | 28 |
 | [`idd-reads-at-a-glance`](plan-status/idd-reads-at-a-glance.md) | 4680 |
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
-| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 28 |
+| [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 29 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
 | [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 143 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 18 |
@@ -669,7 +669,7 @@ Generated from canonical inputs `6921b46ab8a0`.
 | [`merging-and-referencing-are-enforced`](plan-status/merging-and-referencing-are-enforced.md) | 80 |
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 269 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 15 |
-| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 9 |
+| [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 10 |
 | [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 2 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 13 |
@@ -694,6 +694,6 @@ Generated from canonical inputs `6921b46ab8a0`.
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 2 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 25 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 20 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 364 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 365 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 57 |

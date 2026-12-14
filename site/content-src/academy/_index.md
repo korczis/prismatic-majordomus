@@ -21,45 +21,26 @@ behind NAT and has no public address, reachable only across an encrypted overlay
 glossary is one piece of that picture. The map below is the picture; the figure is maximizable
 (press Expand, or <kbd>f</kbd>) and the terms beneath it link to their pages.
 
-```mermaid
-flowchart LR
-  subgraph NET["Public internet"]
-    direction TB
-    C["Client<br/>browser · curl · MCP client"]
-  end
-
-  subgraph EDGE["PaaS edge — the exposed slug"]
-    direction TB
-    RP["Reverse proxy<br/>(one axum process)"]
-    GATE{"Authorise<br/>deny by default"}
-    RP --> GATE
-  end
-
-  subgraph OV["Encrypted overlay — WireGuard tailnet"]
-    direction TB
-    subgraph CP["Control plane"]
-      direction TB
-      TRAV["NAT traversal:<br/>STUN · ICE · hole punching"]
-    end
-    subgraph DP["Data plane"]
-      direction TB
-      DIRECT(["Direct path<br/>(when NAT allows)"])
-      RELAY(["DERP relay<br/>(when it does not)"])
-    end
-    TRAV -. chooses .-> DIRECT
-    TRAV -. chooses .-> RELAY
-  end
-
-  subgraph HOME["Home — origin (proton), behind NAT"]
-    direction TB
-    O["Majordomus control plane"]
-  end
-
-  C -->|"HTTPS request / response"| RP
-  GATE -->|"authorised, over WireGuard"| DP
-  DIRECT --> O
-  RELAY --> O
-```
+<figure id="academy-concept" data-academy-graph="concept" class="not-format my-8">
+  <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
+    <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
+      <span class="font-mono text-xs uppercase tracking-wide text-body-subtle">The role inversion, as a layered graph</span>
+      <div class="ms-auto flex flex-wrap items-center gap-2">
+        <div class="inline-flex" role="group" aria-label="Zoom">
+          <button type="button" data-academy-graph-zoom="out" hidden aria-label="Zoom out" title="Zoom out" class="rounded-s-base border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">&minus;</button>
+          <button type="button" data-academy-graph-zoom="in" hidden aria-label="Zoom in" title="Zoom in" class="-ms-px border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">+</button>
+          <button type="button" data-academy-graph-fit hidden title="Fit the whole graph" class="-ms-px rounded-e-base border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">Fit</button>
+        </div>
+        <button type="button" data-academy-graph-expand hidden aria-pressed="false" class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Expand</button>
+      </div>
+    </div>
+    <div class="relative min-w-0"><div class="h-80 min-w-0 sm:h-96 lg:h-[32rem]" data-academy-graph-canvas aria-hidden="true"></div></div>
+    <p class="border-t border-default px-4 py-2 text-xs text-body-subtle" data-academy-graph-note>Loading the interactive layered graph; the text map below is the same picture.</p>
+  </div>
+  <figcaption class="mt-3 text-sm text-body-subtle">The role inversion as a directed, layered graph, drawn with Cytoscape and laid out by ELK: a request flows client &rarr; edge &rarr; overlay &rarr; origin, and the overlay chooses a direct or a DERP-relayed path. Oriented, non-crossing and theme-aware; press <kbd>Expand</kbd> (or <kbd>f</kbd>) to maximise. Each box links to its glossary term.</figcaption>
+  <details class="mt-4 rounded-base border border-default bg-neutral-primary-soft"><summary class="cursor-pointer px-4 py-3 text-sm font-medium text-heading">The same map as text — 7 nodes, 7 edges</summary><ul class="divide-y divide-default border-t border-default text-sm"><li class="px-4 py-3"><strong class="text-heading">Client</strong> (public internet) — HTTPS &rarr; Reverse proxy</li><li class="px-4 py-3"><strong class="text-heading">Reverse proxy</strong> (PaaS edge) &rarr; Authorise</li><li class="px-4 py-3"><strong class="text-heading">Authorise — deny by default</strong> (PaaS edge) — authorised, over WireGuard &rarr; NAT traversal</li><li class="px-4 py-3"><strong class="text-heading">NAT traversal</strong> (overlay) — chooses &rarr; Direct path; chooses &rarr; DERP relay</li><li class="px-4 py-3"><strong class="text-heading">Direct path</strong> (overlay) &rarr; Majordomus control plane</li><li class="px-4 py-3"><strong class="text-heading">DERP relay</strong> (overlay) &rarr; Majordomus control plane</li><li class="px-4 py-3"><strong class="text-heading">Majordomus control plane</strong> (home origin, behind NAT)</li></ul></details>
+  <script type="application/json" class="academy-graph-data">{"direction":"RIGHT","nodes":[{"id":"net","label":"Public internet","kind":"group"},{"id":"edge","label":"PaaS edge — the exposed slug","kind":"group"},{"id":"overlay","label":"Encrypted overlay — WireGuard tailnet","kind":"group"},{"id":"home","label":"Home — origin (proton), behind NAT","kind":"group"},{"id":"client","parent":"net","label":"Client — browser · curl · MCP client"},{"id":"rp","parent":"edge","label":"Reverse proxy (one axum process)","route":"/academy/glossary/reverse-proxy/"},{"id":"gate","parent":"edge","label":"Authorise — deny by default","route":"/academy/glossary/deny-by-default/"},{"id":"trav","parent":"overlay","label":"NAT traversal — STUN · ICE · hole punching","route":"/academy/glossary/nat-traversal/"},{"id":"direct","parent":"overlay","label":"Direct path (when NAT allows)"},{"id":"relay","parent":"overlay","label":"DERP relay (when it does not)","route":"/academy/glossary/derp/"},{"id":"origin","parent":"home","label":"Majordomus control plane","route":"/ui/"}],"edges":[{"source":"client","target":"rp","label":"HTTPS"},{"source":"rp","target":"gate","label":""},{"source":"gate","target":"trav","label":"authorised, over WireGuard"},{"source":"trav","target":"direct","label":"chooses"},{"source":"trav","target":"relay","label":"chooses"},{"source":"direct","target":"origin","label":""},{"source":"relay","target":"origin","label":""}]}</script>
+</figure>
 
 The figures throughout the academy are laid out as **directed, layered graphs**, so their edges are
 oriented and do not cross; the same layered ordering and the shortest-path selection that ICE and a
@@ -109,7 +90,30 @@ cross-links, and references — in both languages.
 &middot; [load balancing](@/academy/glossary/load-balancing.md) `deferred` `idempotence`
 &middot; [deny by default](@/academy/glossary/deny-by-default.md) `authorization` `blast-radius`
 
-The glossary index lists every term the paper leans on, including the ones still being written into
-their own pages — relay/TURN variants, userspace networking, routing, split-horizon DNS, header
-hygiene, ACL grants, ephemeral auth keys, scale-to-zero, health checks and failover, bearer/mTLS and
-the single point of failure. See the full **[glossary](@/academy/glossary/_index.md)**.
+**The relay and the transport**
+&middot; [TURN](@/academy/glossary/turn.md) `relay` `fallback`
+&middot; [userspace networking](@/academy/glossary/userspace-networking.md) `tailscaled` `netstack`
+&middot; [routing and routes](@/academy/glossary/routing.md) `identity` `route-table`
+
+**Names, headers and the gate's trust**
+&middot; [split-horizon DNS](@/academy/glossary/split-horizon-dns.md) `horizon` `deferred`
+&middot; [header hygiene](@/academy/glossary/header-hygiene.md) `X-Forwarded-For` `spoofing`
+&middot; [ACL grants](@/academy/glossary/acl-grants.md) `least-privilege` `negative-probe`
+
+**Keys, tokens and identity**
+&middot; [ephemeral auth keys](@/academy/glossary/ephemeral-auth-keys.md) `single-use` `TTL`
+&middot; [bearer / mTLS](@/academy/glossary/bearer-mtls.md) `possession` `identity`
+
+**Availability and failure**
+&middot; [scale-to-zero](@/academy/glossary/scale-to-zero.md) `cold-start` `cost`
+&middot; [health check / failover](@/academy/glossary/health-check-failover.md) `idempotence` `retry`
+&middot; [single point of failure](@/academy/glossary/single-point-of-failure.md) `SPOF` `blast-radius`
+
+**Studied as a defender — OSINT and detection**
+&middot; [DNS fast-flux](@/academy/glossary/dns-fast-flux.md) `passive-DNS` `clustering`
+&middot; [onion routing / Tor](@/academy/glossary/onion-routing-tor.md) `circuits` `attribution`
+
+Every term the paper leans on now has its own bilingual, paper-quality page. The two OSINT entries —
+fast-flux and onion routing — are explained strictly at the level of understanding and detection: how
+the technique works, and how an investigator **recognises, clusters and attributes** it, never as an
+operational recipe. See the full **[glossary](@/academy/glossary/_index.md)**.

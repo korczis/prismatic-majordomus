@@ -47,6 +47,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I4966; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/homepage.toml with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares scripts/site-build with I5188; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4966` | shares site/templates with I5188; they may not run concurrently |

@@ -93268,9 +93268,20 @@
             "site/templates/academy.html",
             "site/templates/academy-index.html",
             "site/templates/paper.html",
+            "site/templates/partials/academy-graph.html",
+            "site/templates/partials/p5.html",
+            "site/academy-graph.js",
+            "site/p5-path.js",
+            "scripts/lib/interaction-specs/academy-graph.mjs",
+            "scripts/lib/interaction-specs/p5-path.mjs",
             "site/data/nav.toml",
             "scripts/site-check",
+            "scripts/site-build",
+            "scripts/ci/english-only-allow.txt",
+            "package.json",
+            "package-lock.json",
             "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+            "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
             ".ai/repo/project/issues/I5188.yaml"
           ],
           "serves": [],
@@ -122953,6 +122964,13 @@
         "label": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
         "route": "/cockpit/objects/test/test-cases-5341-the-external-link-allowlist-is-enforced-sh",
         "source": "test/cases/5341_the_external_link_allowlist_is_enforced.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "kind": "test",
+        "label": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "route": "/cockpit/objects/test/test-cases-5342-the-academy-cytoscape-graphs-are-wired-to-render-sh",
+        "source": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh"
       },
       {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -176879,6 +176897,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181935,8 +181958,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4876,
-      "edges": 11021,
+      "nodes": 4877,
+      "edges": 11022,
       "acyclic": false,
       "truncated": false
     }

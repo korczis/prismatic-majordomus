@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "d94b4a897c3bd9ef4160d968e2c7f18a0980659b638447ab04389f031fed595b",
+    "fingerprint": "7028fbc897fc16f649e510b16b57c91df10d6ba8dbae1990cea910b1f164a706",
     "summary": {
-      "total": 4391,
+      "total": 4392,
       "builtin": 241,
-      "declarative": 4150,
+      "declarative": 4151,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4150
+        "resource": 4151
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4160
+        "implemented": 4161
       },
       "mcp_tools": 220,
-      "mcp_resources": 4208,
+      "mcp_resources": 4209,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "dd69ef8511fdb47e6c2c1a4cc4c016ff14f38c7c7a5ea21e1fe1b8d4c80607a5",
+    "fingerprint": "aa304c7e57483251cfd889b40f50e686372010083188d73204a41227f8b5ac0e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161968
+        "bytes": 161969
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131275,7 +131275,7 @@
         "path": ".ai/repo/project/issues/I5188.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6702
+        "bytes": 8903
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -146584,7 +146584,7 @@
         "identity": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
         "path": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
         "source_class": "case",
-        "bytes": 6219
+        "bytes": 7101
       },
       {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -146609,6 +146609,14 @@
         "path": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
         "source_class": "case",
         "bytes": 4499
+      },
+      {
+        "uri": "majordomus://test/test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "kind": "test",
+        "identity": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "path": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "source_class": "case",
+        "bytes": 7697
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -149058,7 +149066,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",

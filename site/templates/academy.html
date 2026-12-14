@@ -15,7 +15,10 @@
 {% block ogtitle %}{{ section.title }} — {{ project.name }}{% endblock ogtitle %}
 {% block description %}{{ section.description }}{% endblock description %}
 {% block ogdescription %}{{ section.description }}{% endblock ogdescription %}
-{% block scripts %}{% if section is defined and 'class="mermaid"' in section.content %}{% include "partials/mermaid.html" %}{% endif %}{% endblock scripts %}
+{% block scripts %}
+{%- if section is defined and 'class="mermaid"' in section.content %}{% include "partials/mermaid.html" %}{% endif -%}
+{%- if section is defined and 'data-academy-graph' in section.content %}{% include "partials/academy-graph.html" %}{% endif -%}
+{% endblock scripts %}
 {% block content %}
 {%- set crumb_title = section.title -%}{%- set crumb_parent = false -%}
 {%- set base = config.base_url | trim_end(pat="/") -%}

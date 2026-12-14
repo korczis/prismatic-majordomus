@@ -411,8 +411,9 @@ article_counterparts() { # content-dir nav-toml config-toml shown
 # Check 24 as a function (I5188): what an article of the academy owes beyond an ordinary one. An
 # academy article is a page under content-dir/academy that declares a language (an index, which
 # declares none, is skipped). Each owes a perex or an abstract (a `## Perex` / `## Abstract` /
-# `## Abstrakt` heading), a figure its template can draw (a ```mermaid fence or an ECharts
-# `data-chart` table), at least one cross-link to another academy page that resolves to a file
+# `## Abstrakt` heading), a figure its template can draw (a ```mermaid fence, an ECharts
+# `data-chart` table, or a `data-academy-graph` Cytoscape+ELK layered graph, ADR 0257), at least
+# one cross-link to another academy page that resolves to a file
 # this tree holds, a bilingual counterpart declared in [extra.translations], and a link to a live
 # Majordomus backend surface (the MCP/API docs, /openapi.json, or the /ui or /cockpit the
 # publication carries) — an academy page explains a system the reader can open. The reciprocal,
@@ -431,8 +432,8 @@ academy_pages() { # content-dir shown
     body="$(awk 'BEGIN{n=0} /^\+\+\+/{n++; next} n>=2{print}' "$f")"
     printf '%s\n' "$body" | grep -Eq '^## +(Perex|Abstract|Abstrakt)' \
       || bad academy "$rel carries no perex or abstract (a '## Perex' or '## Abstract' heading)"
-    printf '%s\n' "$body" | grep -Eq '```mermaid|data-chart=' \
-      || bad academy "$rel renders no diagram container (a mermaid fence or a data-chart figure)"
+    printf '%s\n' "$body" | grep -Eq '```mermaid|data-chart=|data-academy-graph' \
+      || bad academy "$rel renders no diagram container (a mermaid fence, a data-chart figure or a data-academy-graph Cytoscape graph)"
     links="$(printf '%s\n' "$body" | grep -oE '@/academy/[A-Za-z0-9_./-]+\.md' || true)"
     found_link=0; [ -n "$links" ] && found_link=1
     while IFS= read -r t; do
