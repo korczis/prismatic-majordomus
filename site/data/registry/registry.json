@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "4e3d6aa23c8e286432ed59a49d109c6e03ac06b4b3190883ecfb83cb2948f1f5",
+    "fingerprint": "b513fc57b18ae9ebcda2e08b077775fe8bc81a28c108a83e77875526782f2742",
     "summary": {
-      "total": 4395,
+      "total": 4396,
       "builtin": 241,
-      "declarative": 4154,
+      "declarative": 4155,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4154
+        "resource": 4155
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4164
+        "implemented": 4165
       },
       "mcp_tools": 220,
-      "mcp_resources": 4212,
+      "mcp_resources": 4213,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 264,
+        "capabilities": 265,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "753df3a882c89444c3643e1c343da67fee00cd85ea915745ca97cf203e95e30f",
+    "fingerprint": "1278b765873c210ce52e814af2e3fd5950951b1e621ce39cf99e83f2737d790c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1476,
-      "knowledge": 264,
+      "knowledge": 265,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110819,7 +110819,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118121
+        "bytes": 118192
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -135167,6 +135167,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/the-imac-is-a-declared-hub",
+        "kind": "knowledge",
+        "identity": "the-imac-is-a-declared-hub",
+        "title": "Owner order 2026-12-14: the owner's iMac (aaba18ea) is a declared tailnet hub, installed by `mesh hub install` instead of a hand-written agent",
+        "description": "When a session asks why the iMac is under rendezvous.endpoints, why its hub was reinstalled, or why it is listed by its tailnet address",
+        "path": ".ai/repo/knowledge/curated/the-imac-is-a-declared-hub.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2017,
+        "tags": [
+          "decision",
+          "mesh",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/the-intent-loop-was-built-on-branches-that-never-landed",
         "kind": "knowledge",
         "identity": "the-intent-loop-was-built-on-branches-that-never-landed",
@@ -135264,7 +135280,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 6195
+        "bytes": 6377
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -148994,7 +149010,7 @@
       "identity": [
         "id"
       ],
-      "objects": 264
+      "objects": 265
     },
     {
       "name": "mesh-declaration",

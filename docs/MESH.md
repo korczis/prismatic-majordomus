@@ -941,7 +941,7 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), rpi4 (tailnet `100.122.140.61`) and proton (tailnet `100.111.146.102`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), rpi4 (tailnet `100.122.140.61`), proton (tailnet `100.111.146.102`) and the owner's iMac (tailnet `100.122.86.48`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
 | trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4) and `320fa1cb` (proton, the owner's server). The hosted hub's key `99ccc362…ff3e` is revoked |
@@ -955,16 +955,17 @@ share that machine's key and link as itself; two machines link only when both ke
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
 
-**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4, proton or
-one of the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
-listed by their LAN and their tailnet address; a MacBook, rpi4 and proton by their tailnet address alone,
+**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4, proton,
+the owner's iMac or one of the owner's two MacBook Pros, listening beyond loopback on port 8791.
+jetson and lundra are listed by their LAN and their tailnet address; a MacBook, the iMac, rpi4 and
+proton by their tailnet address alone,
 because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
 router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
 — the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
-server whose eight hub addresses are all unreachable starts, discovers and links over multicast, and
+server whose nine hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 

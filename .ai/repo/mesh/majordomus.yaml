@@ -21,7 +21,8 @@
 # The rendezvous endpoints are the hubs: servers of this repository on the owner's jetson
 # and lundra, listening beyond loopback on port 8791, each listed by its LAN and its
 # tailnet address, and on the owner's two MacBook Pros, rpi4 and proton, each listed by its
-# tailnet address alone — the hubs the Macs reach when jetson and lundra are off. A Mac's LAN address is
+# tailnet address alone — the hubs the Macs reach when jetson and lundra are off; and on
+# the owner's iMac (aaba18ea), also by its tailnet address alone. A Mac's LAN address is
 # leased by DHCP and moves (641bdb94 was declared at .93 and is now at .91); its tailnet
 # address does not. Multicast cannot cross the tailnet, and the macOS firewall drops it
 # inbound, which is why the hubs exist. Every server registers with every hub it can
@@ -88,6 +89,8 @@ rendezvous:
     - http://100.122.140.61:8791
     # proton, the owner's server (320fa1cb): tailnet (its LAN address is a DHCP lease)
     - http://100.111.146.102:8791
+    # the owner's iMac (aaba18ea): tailnet (its LAN address is a DHCP lease)
+    - http://100.122.86.48:8791
   interval_seconds: 30
 trust:
   policy: deny_unknown
