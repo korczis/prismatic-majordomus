@@ -1,0 +1,27 @@
+id: I5199
+milestone: builds-reuse-the-mesh-cache
+title: "The build cache's selected store and hit rate are shown on the mesh UI, and the build host is derived, not named"
+slug: the-build-cache-store-is-shown-and-the-build-host-derived
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The mesh page (`/ui/mesh`) and `mesh status` show, per node, the store `mesh build-cache env` selects and the sccache hit rate it reports; the provisioning policy stops naming lundra as `local_node` and finds the build host from what the host runs (its runner units, its guard)."
+why: "Follow-up of I5198 (2026-12-14): the owner's definition of done wants the selected store visible where the mesh is drawn, and ADR 0157 rule 1 still meets one machine name in the canonical policy, lundra as the CI build host."
+current_state: "I5198 shows the store in `mesh build-cache env` and the wrapper bypass in `mesh doctor`; no UI card reads them; policy.json names lundra as local_node."
+desired_state: "The mesh UI's node card names the store and the hit rate; policy.json names no machine."
+scope:
+  - ".ai/repo/project/issues/I5199.yaml"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "apps/majordomus-cli/assets/mesh-cache-provider/policy.json"
+non_scope:
+  - "The store itself (homenet ADR 0005)"
+depends_on:
+  - I5198
+acceptance_criteria:
+  - "The mesh page shows each node's selected store and sccache hit rate, read from the node, never typed"
+  - "policy.json names no machine, and the build_host check still runs on the CI runner host alone"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+evidence_required:
+  - ci
+created_at: 2026-12-14

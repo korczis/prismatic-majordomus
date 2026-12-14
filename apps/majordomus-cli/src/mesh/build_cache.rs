@@ -169,6 +169,12 @@ pub struct Policy {
     /// so it is usable only when this names the offering node; unset, none is.
     #[serde(default)]
     pub own_node: Option<String>,
+    /// The endpoint the asking node's own credential file was issued for, when it says
+    /// (`mesh-build-cache/env` beside it). A usable offer of that endpoint ranks before every
+    /// other: it is the one store this node holds a key for, and any other would refuse the
+    /// key or, worse, accept a write the owner never provisioned (homenet ADR 0005).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub credential_endpoint: Option<String>,
 }
 
 impl Default for Policy {
@@ -179,6 +185,7 @@ impl Default for Policy {
             max_age_seconds: 90,
             min_headroom_gib: 20,
             own_node: None,
+            credential_endpoint: None,
         }
     }
 }
@@ -266,12 +273,22 @@ fn refusal(offer: &Offer, policy: &Policy) -> Option<String> {
     None
 }
 
+/// Whether `endpoint` is the one the asking node's credential was issued for. A trailing
+/// slash is not a difference.
+fn credentialed(endpoint: &str, policy: &Policy) -> bool {
+    policy
+        .credential_endpoint
+        .as_deref()
+        .is_some_and(|c| c.trim_end_matches('/') == endpoint.trim_end_matches('/'))
+}
+
 /// The ranking key among usable offers; smaller is better. Total, because the node id
-/// ends it.
+/// ends it. The store the asking node's credential opens comes first, then scope.
 fn rank<'a>(
     o: &'a Offer,
     policy: &Policy,
 ) -> (
+    bool,
     Scope,
     std::cmp::Reverse<i32>,
     std::cmp::Reverse<u64>,
@@ -281,6 +298,7 @@ fn rank<'a>(
     // the asking node's own store is no round trip away; a probe leaves it unmeasured
     let own = policy.own_node.as_deref() == Some(o.node.as_str());
     (
+        !credentialed(&o.endpoint, policy),
         o.scope,
         std::cmp::Reverse(o.priority),
         std::cmp::Reverse(o.headroom_gib.unwrap_or(0)),
@@ -329,7 +347,7 @@ pub fn select(offers: &[Offer], policy: &Policy) -> Selection {
         if Some(i) != best {
             passed.push(PassedOver {
                 node: o.node.clone(),
-                why: "usable, ranked lower: scope, then priority, headroom, round trip, node id"
+                why: "usable, ranked lower: the credentialed store, then scope, priority, headroom, round trip, node id"
                     .into(),
             });
         }
@@ -337,8 +355,13 @@ pub fn select(offers: &[Offer], policy: &Policy) -> Selection {
     crate::order::canonical(&mut passed);
     let reason = match (&chosen, offers.len()) {
         (Some(c), _) => format!(
-            "{} ({}, {} scope, priority {}) is the best of {} usable offer(s) of {}",
+            "{}{} ({}, {} scope, priority {}) is the best of {} usable offer(s) of {}",
             c.node,
+            if credentialed(&c.endpoint, policy) {
+                ", the store this node's credential opens,"
+            } else {
+                ""
+            },
             c.provider,
             match c.scope {
                 Scope::Host => "host",
@@ -363,8 +386,7 @@ pub fn select(offers: &[Offer], policy: &Policy) -> Selection {
 
 // ---------------------------------------------------------------- what this node offers
 
-use std::io::{Read, Write};
-use std::net::{IpAddr, SocketAddr, TcpStream};
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -412,56 +434,49 @@ fn default_ready_path() -> String {
 }
 
 /// Whether the store at `endpoint` answers its readiness route with a success within
-/// `budget`. Only an IP-literal endpoint is probed. A refusal or a non-success answer is
-/// `Unhealthy`; a probe that ran out of time or could not be made is `Unknown`, never
-/// `Healthy` and never a verdict it did not earn.
+/// `budget` per step. A plain `http://` endpoint (or a bare `host:port`) is probed only when
+/// its host is an IP literal, so that no cleartext probe reaches DNS. An `https://` endpoint
+/// may name its host — the certificate is verified for that name, which is what makes a name
+/// safe to follow — and the name is resolved within the budget. A refusal or a non-success
+/// answer is `Unhealthy`; a probe that ran out of time, could not be made, or met a
+/// certificate it could not verify is `Unknown`, never `Healthy` and never a verdict it did
+/// not earn.
 ///
 /// # Example
 ///
 /// ```
 /// use majordomus_cli::mesh::build_cache::{probe_health, Health};
 /// use std::time::Duration;
-/// // a name is never resolved: only an IP literal is probed
+/// // a name is never resolved for a cleartext probe: only an IP literal is probed
 /// let h = probe_health("http://example.invalid:9000", "/ready", Duration::from_millis(50));
 /// assert_eq!(h, Health::Unknown);
+/// // a TLS endpoint may name its host; one that does not resolve is not known, never healthy
+/// let t = probe_health("https://example.invalid:9450", "/ready", Duration::from_millis(50));
+/// assert_eq!(t, Health::Unknown);
 /// ```
 pub fn probe_health(endpoint: &str, ready_path: &str, budget: Duration) -> Health {
-    let authority = endpoint
-        .strip_prefix("http://")
-        .unwrap_or(endpoint)
-        .split('/')
-        .next()
-        .unwrap_or_default();
-    let Some((host, port)) = authority.rsplit_once(':') else {
+    let url = if endpoint.contains("://") {
+        endpoint.to_string()
+    } else {
+        format!("http://{endpoint}")
+    };
+    let Ok(target) = s3::Endpoint::parse(&url) else {
         return Health::Unknown;
     };
-    let (Ok(ip), Ok(port)) = (host.parse::<IpAddr>(), port.parse::<u16>()) else {
-        return Health::Unknown;
-    };
-    let addr = SocketAddr::new(ip, port);
-    let mut stream = match TcpStream::connect_timeout(&addr, budget) {
-        Ok(s) => s,
-        Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => return Health::Unhealthy,
-        Err(_) => return Health::Unknown,
-    };
-    // A zero budget is the one value a timeout refuses, and connecting with it already
-    // answered `Unknown` above, so setting it here cannot fail. A request that cannot be
-    // written is not a verdict either: the read below then gets nothing and says `Unknown`.
-    let _ = stream.set_read_timeout(Some(budget));
-    let request =
-        format!("GET {ready_path} HTTP/1.0\r\nHost: {authority}\r\nConnection: close\r\n\r\n");
-    let _ = stream.write_all(request.as_bytes());
-    let mut head = [0u8; 32];
-    let n = match stream.read(&mut head) {
-        Ok(n) if n > 0 => n,
-        _ => return Health::Unknown,
-    };
-    let line = String::from_utf8_lossy(&head[..n]);
-    // "HTTP/1.x 200 ..."
-    match line.split_whitespace().nth(1) {
-        Some(code) if code.starts_with('2') => Health::Healthy,
-        Some(_) => Health::Unhealthy,
-        None => Health::Unknown,
+    if !target.tls {
+        let ip_literal = target
+            .host
+            .rsplit_once(':')
+            .is_some_and(|(h, _)| h.trim_matches(['[', ']']).parse::<IpAddr>().is_ok());
+        if !ip_literal {
+            return Health::Unknown;
+        }
+    }
+    match s3::status(&target, ready_path, budget) {
+        Ok(code) if (200..300).contains(&code) => Health::Healthy,
+        Ok(_) => Health::Unhealthy,
+        Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => Health::Unhealthy,
+        Err(_) => Health::Unknown,
     }
 }
 
@@ -639,9 +654,138 @@ pub fn offers_of(file: &NodeFile, own_node: &str, budget: Duration) -> Vec<Offer
     out
 }
 
+// ---------------------------------------------------------------- the provisioned store
+
+/// The store a node was provisioned for: what `mesh-build-cache/env` beside the node's
+/// credential file says. The provisioning that issued the key (homenet's `buildcache
+/// rollout`, or `mesh build-cache provision`) wrote both, over the owner's SSH, so the file
+/// names the one store that key opens. It holds an endpoint and a bucket, no secret (the
+/// access key id it may carry names an identity and is not read here).
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::mesh::build_cache::Provisioned;
+/// let p = Provisioned::parse(
+///     "MESH_CACHE_ENDPOINT=https://core.example.ts.net:9450\nMESH_CACHE_BUCKET=mesh-build-cache\n",
+/// ).unwrap();
+/// assert_eq!(p.known.node, "core.example.ts.net");
+/// assert_eq!(p.archive_bucket, "mesh-build-cache");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Provisioned {
+    /// The store, as a provider this node knows: `node` is `MESH_CACHE_NODE`, else the
+    /// endpoint's host; scope `mesh`; priority `MESH_CACHE_PRIORITY`, else 0.
+    pub known: KnownProvider,
+    /// The bucket dependency archives (`mesh build-cache ensure`) go to:
+    /// `MESH_CACHE_ARCHIVE_BUCKET`, else the sccache bucket. One store, any buckets.
+    pub archive_bucket: String,
+    /// The region a signature names: `MESH_CACHE_REGION`, else `us-east-1`.
+    pub region: String,
+}
+
+impl Provisioned {
+    /// Read the `KEY=VALUE` lines of a provisioned env file (`export ` and quotes allowed,
+    /// `#` comments skipped). An endpoint and a bucket are required.
+    pub fn parse(text: &str) -> Result<Provisioned, String> {
+        let mut vars = std::collections::BTreeMap::new();
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let line = line.strip_prefix("export ").unwrap_or(line);
+            if let Some((k, v)) = line.split_once('=') {
+                let v = v.trim().trim_matches('"').trim_matches('\'');
+                vars.insert(k.trim().to_string(), v.to_string());
+            }
+        }
+        let get = |k: &str| vars.get(k).filter(|v| !v.is_empty()).cloned();
+        let endpoint = get("MESH_CACHE_ENDPOINT").ok_or("names no MESH_CACHE_ENDPOINT")?;
+        let bucket = get("MESH_CACHE_BUCKET").ok_or("names no MESH_CACHE_BUCKET")?;
+        let host = endpoint
+            .split_once("://")
+            .map_or(endpoint.as_str(), |(_, rest)| rest)
+            .split('/')
+            .next()
+            .unwrap_or_default();
+        let host = host.rsplit_once(':').map_or(host, |(h, _)| h).to_string();
+        let priority = match get("MESH_CACHE_PRIORITY") {
+            Some(p) => p
+                .parse::<i32>()
+                .map_err(|_| format!("MESH_CACHE_PRIORITY {p} is not an integer"))?,
+            None => 0,
+        };
+        Ok(Provisioned {
+            known: KnownProvider {
+                node: get("MESH_CACHE_NODE").unwrap_or(host),
+                offer: LocalProvider {
+                    provider: get("MESH_CACHE_PROVIDER").unwrap_or_else(|| "minio".into()),
+                    scope: Scope::Mesh,
+                    endpoint,
+                    bucket: bucket.clone(),
+                    priority,
+                    data_path: None,
+                    ready_path: get("MESH_CACHE_READY_PATH").unwrap_or_else(default_ready_path),
+                },
+            },
+            archive_bucket: get("MESH_CACHE_ARCHIVE_BUCKET").unwrap_or(bucket),
+            region: get("MESH_CACHE_REGION").unwrap_or_else(|| "us-east-1".into()),
+        })
+    }
+
+    /// The provisioned env file beside a credential file: the two are written together.
+    pub fn beside(credentials: &Path) -> PathBuf {
+        credentials.with_file_name("env")
+    }
+
+    /// The store provisioned beside `credentials`: `Ok(None)` when no env file is there (a
+    /// node provisioned by hand, or not at all), an error naming the file when it is unusable.
+    pub fn read_beside(credentials: &Path) -> Result<Option<Provisioned>, String> {
+        let path = Self::beside(credentials);
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Self::parse(&text)
+                .map(Some)
+                .map_err(|why| format!("{}: {why}", path.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(format!("{} cannot be read: {e}", path.display())),
+        }
+    }
+}
+
+/// [`offers_of`], with the provisioned store added as a known provider when the node file
+/// does not already declare its endpoint, probed from here with `budget`.
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::mesh::build_cache::{offers_with, NodeFile};
+/// use std::time::Duration;
+/// assert!(offers_with(&NodeFile::default(), None, "n1", Duration::from_millis(50)).is_empty());
+/// ```
+pub fn offers_with(
+    file: &NodeFile,
+    provisioned: Option<&Provisioned>,
+    own_node: &str,
+    budget: Duration,
+) -> Vec<Offer> {
+    let mut file = file.clone();
+    if let Some(p) = provisioned {
+        let same =
+            |e: &str| e.trim_end_matches('/') == p.known.offer.endpoint.trim_end_matches('/');
+        let declared = file.provider.iter().any(|o| same(&o.endpoint))
+            || file.known.iter().any(|k| same(&k.offer.endpoint));
+        if !declared {
+            file.known.push(p.known.clone());
+        }
+    }
+    offers_of(&file, own_node, budget)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
 
     /// A loopback port nothing listens on: bound, released, then asked and found refusing.
     /// A released port 0 can be taken by another test's listener before the caller probes
@@ -778,6 +922,84 @@ mod tests {
             select(&[theirs, mine], &p).chosen.map(|o| o.node),
             Some("mine".into())
         );
+    }
+
+    #[test]
+    fn the_store_the_credential_opens_ranks_before_scope_and_priority() {
+        let mut own = offer("jetson");
+        own.scope = Scope::Host;
+        own.priority = 1000;
+        let mut lan = offer("lundra");
+        lan.scope = Scope::Lan;
+        let mut nas = offer("core");
+        nas.endpoint = "https://core.example.ts.net:9450".into();
+        let p = Policy {
+            own_node: Some("jetson".into()),
+            credential_endpoint: Some("https://core.example.ts.net:9450/".into()),
+            ..Policy::default()
+        };
+        let all = vec![own.clone(), lan.clone(), nas.clone()];
+        for order in permutations(&all) {
+            let s = select(&order, &p);
+            assert_eq!(s.chosen.map(|o| o.node), Some("core".into()));
+            assert!(s.reason.contains("credential opens"), "{}", s.reason);
+        }
+        // the credentialed store unhealthy: the rest rank as before, nearest scope first
+        nas.health = Health::Unhealthy;
+        assert_eq!(
+            select(&[own, lan, nas], &p).chosen.map(|o| o.node),
+            Some("jetson".into())
+        );
+    }
+
+    #[test]
+    fn a_provisioned_env_file_is_read_and_its_gaps_are_named() {
+        let p = Provisioned::parse(
+            "# written by the rollout\nexport MESH_CACHE_ENDPOINT='https://core.example.ts.net:9450'\n\
+             MESH_CACHE_BUCKET=\"mesh-build-cache\"\nMESH_CACHE_REGION=us-east-1\n\
+             MESH_CACHE_ACCESS_KEY=node-a\nMESH_CACHE_PRIORITY=50\n",
+        )
+        .unwrap();
+        assert_eq!(p.known.node, "core.example.ts.net");
+        assert_eq!(p.known.offer.endpoint, "https://core.example.ts.net:9450");
+        assert_eq!(p.known.offer.scope, Scope::Mesh);
+        assert_eq!(p.known.offer.priority, 50);
+        assert_eq!(p.known.offer.ready_path, "/minio/health/ready");
+        assert_eq!(
+            (p.archive_bucket.as_str(), p.region.as_str()),
+            ("mesh-build-cache", "us-east-1")
+        );
+        assert!(Provisioned::parse("MESH_CACHE_BUCKET=b")
+            .unwrap_err()
+            .contains("ENDPOINT"));
+        assert!(
+            Provisioned::parse("MESH_CACHE_ENDPOINT=http://1.2.3.4:9000")
+                .unwrap_err()
+                .contains("BUCKET")
+        );
+        assert!(Provisioned::parse(
+            "MESH_CACHE_ENDPOINT=http://1.2.3.4:9000\nMESH_CACHE_BUCKET=b\nMESH_CACHE_PRIORITY=high"
+        )
+        .unwrap_err()
+        .contains("not an integer"));
+        let dir = tempfile::tempdir().unwrap();
+        let creds = dir.path().join("credentials");
+        assert_eq!(Provisioned::read_beside(&creds), Ok(None));
+        std::fs::write(Provisioned::beside(&creds), "MESH_CACHE_BUCKET=b").unwrap();
+        assert!(Provisioned::read_beside(&creds)
+            .unwrap_err()
+            .contains("env: names no"));
+    }
+
+    #[test]
+    fn a_provisioned_store_the_node_file_already_declares_is_offered_once() {
+        let p = Provisioned::parse("MESH_CACHE_ENDPOINT=http://192.0.2.1:9\nMESH_CACHE_BUCKET=b")
+            .unwrap();
+        let mut file = NodeFile::default();
+        let budget = Duration::from_millis(50);
+        assert_eq!(offers_with(&file, Some(&p), "me", budget).len(), 1);
+        file.known.push(p.known.clone());
+        assert_eq!(offers_with(&file, Some(&p), "me", budget).len(), 1);
     }
 
     #[test]

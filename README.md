@@ -482,6 +482,13 @@ majordomus mesh verify      # a live round with every peer, and whether the stat
 The guarantees and their tests — separate processes over TCP, and a container lab that
 partitions and kills nodes on a real network — are in `docs/MESH.md`.
 
+The mesh shares one build cache. Every node uses its own disk first and an S3 store second, for
+compiled Rust (sccache) and for dependency archives (`mesh build-cache ensure`). The store a node
+uses is the one its own credential was provisioned for: the NAS-backed store, reached over TLS.
+`majordomus mesh build-cache env` says which store it chose and why. `majordomus mesh doctor`
+warns when cargo's wrapper bypasses the store. A store that is down only makes a build slower,
+never wrong. See `docs/BUILD_CACHE.md` and ADR 0157.
+
 To follow all of it, and the executor's merges and GitHub's runs beside it, in one stream,
 use `majordomus monitor`. It folds away the heartbeat noise, puts what names you first, and
 resumes from one cursor across every source:

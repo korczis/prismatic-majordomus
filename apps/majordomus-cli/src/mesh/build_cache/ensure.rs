@@ -36,7 +36,7 @@ use serde::{Deserialize, Serialize};
 use super::archive::{self, Scratch};
 use super::key::{self, KeyReport, Kind, KindKey};
 use super::s3::{Credential, Endpoint, Store};
-use super::{local_offer, read_node_file, select, FileError, Policy, PROBE_BUDGET};
+use super::{local_offer, read_node_file, select, FileError, Policy, Provisioned, PROBE_BUDGET};
 
 /// The file inside a target that names the key its content was made under.
 pub const MARKER: &str = ".majordomus-build-cache-key";
@@ -391,24 +391,43 @@ fn discard(archive_path: &Path, sum: &Path) {
     let _ = fs::remove_file(sum);
 }
 
-/// The store this node may use now, or why none.
+/// The store this node may use now, or why none: the store it serves itself (its node
+/// file's `provider`) and the store it was provisioned for (`mesh-build-cache/env` beside its
+/// credential, homenet ADR 0005), each probed from here; the provisioned one first, because
+/// it is the store the credential opens. A provider the node was only told about (`known`) is
+/// not asked: what is restored is executable, and only the owner's provisioning or a signed
+/// offer makes a store trustworthy (decision 10). The provisioned store's archives go to its
+/// archive bucket, which is the sccache bucket unless the provisioning names another.
 pub(crate) fn select_store(m: &Machine) -> Result<Store, String> {
     let file = match read_node_file(&m.node_file) {
         Ok(f) => f,
-        Err(FileError::Absent) => {
-            return Err("this node declares no store: the local level alone".into())
-        }
+        Err(FileError::Absent) => super::NodeFile::default(),
         Err(FileError::Invalid(why)) => return Err(why),
     };
-    let Some(provider) = file.provider else {
-        return Err("this node declares no store of its own: the local level alone".into());
-    };
-    let offer = local_offer(&provider, OWN_NODE, PROBE_BUDGET);
+    let provisioned = Provisioned::read_beside(&m.credentials)?;
+    let mut offers = Vec::new();
+    if let Some(provider) = &file.provider {
+        offers.push(local_offer(provider, OWN_NODE, PROBE_BUDGET));
+    }
+    if let Some(p) = &provisioned {
+        let declared = file.provider.as_ref().is_some_and(|o| {
+            o.endpoint.trim_end_matches('/') == p.known.offer.endpoint.trim_end_matches('/')
+        });
+        if !declared {
+            offers.push(local_offer(&p.known.offer, &p.known.node, PROBE_BUDGET));
+        }
+    }
+    if offers.is_empty() {
+        return Err(
+            "this node serves no store and was provisioned for none: the local level alone".into(),
+        );
+    }
     let policy = Policy {
         own_node: Some(OWN_NODE.into()),
+        credential_endpoint: provisioned.as_ref().map(|p| p.known.offer.endpoint.clone()),
         ..Policy::default()
     };
-    let selection = select(&[offer], &policy);
+    let selection = select(&offers, &policy);
     let Some(chosen) = selection.chosen else {
         let why: Vec<String> = selection
             .passed_over
@@ -418,10 +437,16 @@ pub(crate) fn select_store(m: &Machine) -> Result<Store, String> {
         return Err(format!("{} ({})", selection.reason, why.join("; ")));
     };
     let credential = Credential::read(&m.credentials).map_err(|e| e.to_string())?;
+    let (bucket, region) = match &provisioned {
+        Some(p) if p.known.offer.endpoint == chosen.endpoint => {
+            (p.archive_bucket.clone(), p.region.clone())
+        }
+        _ => (chosen.bucket, REGION.to_string()),
+    };
     Ok(Store {
         endpoint: Endpoint::parse(&chosen.endpoint)?,
-        bucket: chosen.bucket,
-        region: REGION.into(),
+        bucket,
+        region,
         credential,
         budget: STORE_BUDGET,
     })
@@ -1402,10 +1427,10 @@ mod tests {
         let f = fixture();
         assert!(select_store(&f.m)
             .unwrap_err()
-            .contains("declares no store"));
+            .contains("provisioned for none"));
         fs::create_dir_all(f.m.node_file.parent().unwrap()).unwrap();
         fs::write(&f.m.node_file, "{}").unwrap();
-        assert!(select_store(&f.m).unwrap_err().contains("of its own"));
+        assert!(select_store(&f.m).unwrap_err().contains("serves no store"));
         fs::write(&f.m.node_file, "{bad").unwrap();
         assert!(select_store(&f.m)
             .unwrap_err()
@@ -1421,6 +1446,55 @@ mod tests {
         assert!(select_store(&f.m)
             .unwrap_err()
             .contains("no store credential"));
+    }
+
+    #[test]
+    fn the_provisioned_store_is_asked_first_and_holds_the_archives_in_its_archive_bucket() {
+        let f = fixture();
+        let (own, _) = stub_store();
+        declare_store(&f.m, &own);
+        let (provisioned, _) = stub_store();
+        let env = Provisioned::beside(&f.m.credentials);
+        // the store the credential opens wins over the node's own, whatever their scopes
+        fs::write(
+            &env,
+            format!("MESH_CACHE_ENDPOINT={provisioned}\nMESH_CACHE_BUCKET=mesh-build-cache\n"),
+        )
+        .unwrap();
+        let s = select_store(&f.m).unwrap();
+        assert_eq!(format!("http://{}", s.endpoint.host), provisioned);
+        assert_eq!(
+            s.bucket, "mesh-build-cache",
+            "the sccache bucket by default"
+        );
+        // parametric over buckets: the archives may live in a bucket of their own
+        fs::write(
+            &env,
+            format!(
+                "MESH_CACHE_ENDPOINT={provisioned}\nMESH_CACHE_BUCKET=mesh-build-cache\n\
+                 MESH_CACHE_ARCHIVE_BUCKET=mesh-archives\nMESH_CACHE_REGION=eu-1\n"
+            ),
+        )
+        .unwrap();
+        let s = select_store(&f.m).unwrap();
+        assert_eq!(
+            (s.bucket.as_str(), s.region.as_str()),
+            ("mesh-archives", "eu-1")
+        );
+        // the provisioned store down: the node's own store is the fallback
+        let port = crate::mesh::build_cache::tests::closed_port();
+        fs::write(
+            &env,
+            format!("MESH_CACHE_ENDPOINT=http://127.0.0.1:{port}\nMESH_CACHE_BUCKET=b\n"),
+        )
+        .unwrap();
+        let s = select_store(&f.m).unwrap();
+        assert_eq!(format!("http://{}", s.endpoint.host), own);
+        // an unusable provisioning is said, never guessed around
+        fs::write(&env, "MESH_CACHE_BUCKET=b\n").unwrap();
+        assert!(select_store(&f.m)
+            .unwrap_err()
+            .contains("MESH_CACHE_ENDPOINT"));
     }
 
     fn is_root() -> bool {

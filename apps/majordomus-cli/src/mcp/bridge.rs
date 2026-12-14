@@ -438,6 +438,36 @@ fn handshake(
     Ok(StreamOwned::new(connection, socket))
 }
 
+/// A verified TLS client stream over a TCP socket.
+pub(crate) type TlsStream = StreamOwned<ClientConnection, TcpStream>;
+
+/// The TLS client configuration this executable trusts by default: the Mozilla roots compiled
+/// in (ADR 0220). Other modules that speak TLS take it from here rather than build their own.
+pub(crate) fn default_tls_config() -> std::io::Result<Arc<ClientConfig>> {
+    default_tls()
+}
+
+/// Complete a TLS handshake with `host` (a DNS name or an IP address, the name the certificate
+/// must be valid for and SNI carries) on `socket`, every read and write bounded by `timeout`.
+/// `authority` names the endpoint in an error. The build cache's S3 client (ADR 0157) speaks
+/// to a store behind a TLS proxy through this, with the same verification as the mesh client.
+pub(crate) fn tls_client(
+    socket: TcpStream,
+    host: &str,
+    authority: &str,
+    config: Arc<ClientConfig>,
+    timeout: Duration,
+) -> std::io::Result<TlsStream> {
+    let endpoint = Endpoint {
+        tls: true,
+        host: host.to_string(),
+        port: 0,
+        authority: authority.to_string(),
+    };
+    let name = server_name(&endpoint)?;
+    handshake(socket, &endpoint, name, config, timeout)
+}
+
 /// Bound every read and write on `socket` by `timeout`. A zero timeout is refused by the
 /// platform, and so here, rather than read as "no bound".
 fn bound(socket: &TcpStream, timeout: Duration) -> std::io::Result<()> {
@@ -1293,7 +1323,7 @@ fn first_initialize_params(message: &Value) -> Value {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Every `initialize` a bridge forwards carries the address of the worker that started
@@ -1810,7 +1840,7 @@ mod tests {
 
     /// A certificate authority minted for one test, the roots that trust it, and a server
     /// configuration presenting a certificate it signed for `names`.
-    fn authority(names: &[&str]) -> (RootCertStore, Arc<ServerConfig>) {
+    pub(crate) fn authority(names: &[&str]) -> (RootCertStore, Arc<ServerConfig>) {
         let ca_key = rcgen::KeyPair::generate().unwrap();
         let mut ca = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();
         ca.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);

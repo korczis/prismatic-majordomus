@@ -13,9 +13,11 @@
 //! access key id — which names the node's identity in the store and is no secret — appears in
 //! an answer.
 //!
-//! **Plain HTTP only, on purpose.** The store is reached on the mesh's private network, and
-//! the endpoint's scheme is checked: `https://` is refused with its cause rather than spoken
-//! in clear by mistake. TLS joins when a provider needs it.
+//! **Plain HTTP on the mesh's network, TLS behind a proxy.** An `http://` endpoint is spoken
+//! in clear on the mesh's private network; an `https://` one — the NAS-backed store fronted
+//! by its host's proxy (homenet ADR 0005) — over rustls with the certificate verified for the
+//! endpoint's name against the roots compiled in (`mcp::bridge`, ADR 0220), and no byte of a
+//! request is written before it verifies. Any other scheme is refused with its cause.
 //!
 //! **Bounded.** Connecting, every read and every write carry the caller's budget. A store that
 //! does not answer within it is `Probe::Unknown` — never "down" — and a transfer that
@@ -260,44 +262,176 @@ pub(crate) fn authorization(
     )
 }
 
-/// Where a store answers: `host:port`, from an `http://` endpoint.
+/// Where a store answers: `host:port`, and whether it is reached over TLS.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Endpoint {
+    /// `host:port`: what is resolved and what the `Host` header (and so the signature) carries.
     pub(crate) host: String,
+    /// `https://`: the store is reached over TLS, its certificate verified for the host.
+    pub(crate) tls: bool,
+    /// The roots a TLS certificate is verified against: the executable's own unless a test
+    /// hands its authority in.
+    pub(crate) trust: Trust,
+}
+
+/// The TLS client configuration of an [`Endpoint`]; every value compares equal, because it is
+/// not part of what the endpoint *is*.
+#[derive(Clone, Default)]
+pub(crate) struct Trust(pub(crate) Option<std::sync::Arc<rustls::ClientConfig>>);
+
+impl fmt::Debug for Trust {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(if self.0.is_some() {
+            "Trust(given)"
+        } else {
+            "Trust(default)"
+        })
+    }
+}
+
+impl PartialEq for Trust {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for Trust {}
+
+/// A connection to a store: plain on the mesh's private network, or TLS to a store behind a
+/// proxy that terminates it (homenet ADR 0005: the NAS-backed store on `https://<core>:9450`).
+pub(crate) enum Conn {
+    Plain(TcpStream),
+    Tls(Box<crate::mcp::bridge::TlsStream>),
+}
+
+impl io::Read for Conn {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        match self {
+            Conn::Plain(s) => s.read(buf),
+            Conn::Tls(s) => match s.read(buf) {
+                // a proxy that closes without close_notify ends the body here: what was read
+                // is judged against its declared length by the caller
+                Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
+                other => other,
+            },
+        }
+    }
+}
+
+impl Write for Conn {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        match self {
+            Conn::Plain(s) => s.write(buf),
+            Conn::Tls(s) => s.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self {
+            Conn::Plain(s) => s.flush(),
+            Conn::Tls(s) => s.flush(),
+        }
+    }
 }
 
 impl Endpoint {
-    /// Parse `http://host:port[/]`. Any other scheme, a path or a missing port is refused
-    /// with its cause.
+    /// A plain endpoint at `host:port`.
+    pub(crate) fn plain(host: impl Into<String>) -> Endpoint {
+        Endpoint {
+            host: host.into(),
+            tls: false,
+            trust: Trust::default(),
+        }
+    }
+
+    /// Parse `http://host:port[/]` or `https://host[:port][/]` (443 when no port is named).
+    /// Any other scheme, a path or a plain endpoint without a port is refused with its cause.
     pub(crate) fn parse(url: &str) -> Result<Endpoint, String> {
-        let rest = url.strip_prefix("http://").ok_or_else(|| {
-            format!("{url}: only http:// endpoints on the mesh's network are spoken")
-        })?;
+        let (tls, rest) = if let Some(rest) = url.strip_prefix("https://") {
+            (true, rest)
+        } else if let Some(rest) = url.strip_prefix("http://") {
+            (false, rest)
+        } else {
+            return Err(format!(
+                "{url}: only http:// (the mesh's private network) and https:// endpoints are spoken"
+            ));
+        };
         let host = rest.trim_end_matches('/');
         if host.is_empty() || host.contains('/') {
             return Err(format!(
                 "{url}: an endpoint is a host and a port, without a path"
             ));
         }
-        if !host
+        let has_port = host
             .rsplit_once(':')
-            .is_some_and(|(_, p)| p.parse::<u16>().is_ok())
-        {
-            return Err(format!("{url}: the endpoint names no port"));
-        }
+            .is_some_and(|(_, p)| p.parse::<u16>().is_ok());
+        let host = match (has_port, tls) {
+            (true, _) => host.to_string(),
+            (false, true) => format!("{host}:443"),
+            (false, false) => return Err(format!("{url}: the endpoint names no port")),
+        };
         Ok(Endpoint {
-            host: host.to_string(),
+            host,
+            tls,
+            trust: Trust::default(),
         })
     }
 
-    fn address(&self) -> io::Result<SocketAddr> {
-        first_address(self.host.to_socket_addrs()?)
+    /// The host without its port: the name a certificate must be valid for.
+    fn name(&self) -> &str {
+        self.host
+            .rsplit_once(':')
+            .map_or(self.host.as_str(), |(h, _)| h)
+            .trim_start_matches('[')
+            .trim_end_matches(']')
     }
 
-    fn connect(&self, budget: Duration) -> io::Result<TcpStream> {
-        let stream = TcpStream::connect_timeout(&self.address()?, budget)?;
-        bounded(stream, budget)
+    fn address(&self, budget: Duration) -> io::Result<SocketAddr> {
+        resolve_within(&self.host, budget)
     }
+
+    pub(crate) fn connect(&self, budget: Duration) -> io::Result<Conn> {
+        let stream = bounded(
+            TcpStream::connect_timeout(&self.address(budget)?, budget)?,
+            budget,
+        )?;
+        if !self.tls {
+            return Ok(Conn::Plain(stream));
+        }
+        let config = match &self.trust.0 {
+            Some(c) => c.clone(),
+            None => crate::mcp::bridge::default_tls_config()?,
+        };
+        let tls = crate::mcp::bridge::tls_client(
+            stream,
+            self.name(),
+            &format!("https://{}", self.host),
+            config,
+            budget,
+        )?;
+        Ok(Conn::Tls(Box::new(tls)))
+    }
+}
+
+/// The first address `host_port` resolves to, within `budget`. An address literal answers at
+/// once; a name is resolved on a thread of its own, because the system resolver takes no
+/// deadline, and a resolver that has not answered within the budget is `TimedOut` — the probe
+/// stays bounded (ADR 0157 decision 5) even when the name's server is away.
+pub(crate) fn resolve_within(host_port: &str, budget: Duration) -> io::Result<SocketAddr> {
+    if let Ok(addr) = host_port.parse::<SocketAddr>() {
+        return Ok(addr);
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let name = host_port.to_string();
+    std::thread::spawn(move || {
+        let _ = tx.send(name.to_socket_addrs().and_then(first_address));
+    });
+    rx.recv_timeout(budget).unwrap_or_else(|_| {
+        Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            format!("{host_port}: the name did not resolve within the budget"),
+        ))
+    })
 }
 
 /// `stream` with every read and write bounded by `budget`, and no delay on small writes; the
@@ -481,8 +615,9 @@ impl Store {
             )
             .as_bytes(),
         )?;
-        // a TcpStream writes through: there is nothing to flush before the answer is read
+        // a TcpStream writes through; a TLS stream holds its last record until flushed
         io::copy(&mut file, &mut stream)?;
+        stream.flush()?;
         let head = read_head(&mut BufReader::new(stream))?;
         match head.status {
             200 => Ok(()),
@@ -503,23 +638,27 @@ fn refused(status: u16) -> io::Error {
 /// Ask a store's unauthenticated liveness path, within `budget`.
 pub(crate) fn probe(endpoint: &Endpoint, budget: Duration) -> Probe {
     let started = Instant::now();
-    let answer = endpoint.connect(budget).and_then(|mut stream| {
-        stream
-            .write_all(
-                format!(
-                    "GET /minio/health/live HTTP/1.1\r\nhost: {}\r\nconnection: close\r\n\r\n",
-                    endpoint.host
-                )
-                .as_bytes(),
-            )
-            .and_then(|()| read_head(&mut BufReader::new(stream)))
-            .map(|head| head.status)
-    });
-    match answer {
+    match status(endpoint, "/minio/health/live", budget) {
         Ok(200) => Probe::Healthy(u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX)),
         Ok(status) => Probe::Unhealthy(status),
         Err(_) => Probe::Unknown,
     }
+}
+
+/// The status a `GET` of `path` answers with, unauthenticated, over the endpoint's own
+/// transport (plain or TLS), within `budget` per step. The error is the connection's, so a
+/// caller can tell a refusal from silence.
+pub(crate) fn status(endpoint: &Endpoint, path: &str, budget: Duration) -> io::Result<u16> {
+    let mut stream = endpoint.connect(budget)?;
+    stream.write_all(
+        format!(
+            "GET {path} HTTP/1.1\r\nhost: {}\r\nconnection: close\r\n\r\n",
+            endpoint.host
+        )
+        .as_bytes(),
+    )?;
+    stream.flush()?;
+    read_head(&mut BufReader::new(stream)).map(|head| head.status)
 }
 
 #[cfg(test)]
@@ -653,12 +792,21 @@ mod tests {
     }
 
     #[test]
-    fn endpoints_are_plain_http_host_and_port() {
+    fn endpoints_are_http_or_https_host_and_port() {
+        let plain = Endpoint::parse("http://10.0.0.1:9000/").unwrap();
+        assert_eq!((plain.host.as_str(), plain.tls), ("10.0.0.1:9000", false));
+        // a store behind a TLS proxy (homenet ADR 0005): the name is kept, for the certificate
+        let tls = Endpoint::parse("https://core.example.ts.net:9450").unwrap();
         assert_eq!(
-            Endpoint::parse("http://10.0.0.1:9000/").unwrap().host,
-            "10.0.0.1:9000"
+            (tls.host.as_str(), tls.tls),
+            ("core.example.ts.net:9450", true)
         );
-        assert!(Endpoint::parse("https://h:9000")
+        assert_eq!(tls.name(), "core.example.ts.net");
+        assert_eq!(
+            Endpoint::parse("https://s3.example/").unwrap().host,
+            "s3.example:443"
+        );
+        assert!(Endpoint::parse("ftp://h:9000")
             .unwrap_err()
             .contains("only http://"));
         assert!(Endpoint::parse("http://h:9000/bucket")
@@ -728,7 +876,117 @@ mod tests {
                 tx.send(seen).unwrap();
             }
         });
-        (Endpoint { host }, rx)
+        (Endpoint::plain(host), rx)
+    }
+
+    /// [`serve`] over TLS: a server presenting a certificate for `127.0.0.1` signed by an
+    /// authority minted for the test, and an endpoint that trusts that authority alone.
+    fn serve_tls(responses: Vec<Vec<u8>>) -> (Endpoint, mpsc::Receiver<Vec<u8>>) {
+        let (roots, server) = crate::mcp::bridge::tests::authority(&["127.0.0.1"]);
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            for response in responses {
+                let (socket, _) = listener.accept().unwrap();
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let conn = rustls::ServerConnection::new(server.clone()).unwrap();
+                let mut tls = rustls::StreamOwned::new(conn, socket);
+                let mut seen = Vec::new();
+                let mut buf = [0u8; 65536];
+                while let Ok(n) = tls.read(&mut buf) {
+                    if n == 0 {
+                        break;
+                    }
+                    seen.extend_from_slice(&buf[..n]);
+                    let text = String::from_utf8_lossy(&seen);
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let declared = text[..end]
+                            .lines()
+                            .find_map(|l| l.strip_prefix("content-length: "))
+                            .and_then(|n| n.trim().parse::<usize>().ok())
+                            .unwrap_or(0);
+                        if seen.len() >= end + 4 + declared {
+                            break;
+                        }
+                    }
+                }
+                let _ = tls.write_all(&response);
+                tls.conn.send_close_notify();
+                let _ = tls.flush();
+                let _ = tx.send(seen);
+            }
+        });
+        let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
+            rustls::crypto::ring::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+        let mut endpoint = Endpoint::parse(&format!("https://127.0.0.1:{port}")).unwrap();
+        endpoint.trust = Trust(Some(std::sync::Arc::new(config)));
+        (endpoint, rx)
+    }
+
+    #[test]
+    fn a_store_behind_tls_is_probed_written_and_read_with_its_certificate_verified() {
+        let dir = temp("tls");
+        let (endpoint, seen) = serve_tls(vec![
+            b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".to_vec(),
+            b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".to_vec(),
+            b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello".to_vec(),
+        ]);
+        assert!(matches!(
+            probe(&endpoint, Duration::from_secs(5)),
+            Probe::Healthy(_)
+        ));
+        let probe_request = String::from_utf8(seen.recv().unwrap()).unwrap();
+        assert!(probe_request.starts_with("GET /minio/health/live HTTP/1.1"));
+        assert!(probe_request.contains(&format!("host: {}", endpoint.host)));
+        let s = store(endpoint);
+        let source = dir.join("in");
+        std::fs::write(&source, b"hello").unwrap();
+        s.put("rust/k", &source).unwrap();
+        let put = String::from_utf8(seen.recv().unwrap()).unwrap();
+        assert!(
+            put.starts_with("PUT /mesh-build-cache/rust/k HTTP/1.1"),
+            "{put}"
+        );
+        assert!(put.contains("authorization: AWS4-HMAC-SHA256"), "{put}");
+        assert!(
+            put.ends_with("hello"),
+            "the body crossed the TLS stream whole: {put}"
+        );
+        let dest = dir.join("out");
+        assert!(s.get("rust/k", &dest).unwrap());
+        assert_eq!(std::fs::read(&dest).unwrap(), b"hello");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_store_whose_certificate_is_not_trusted_is_never_spoken_to() {
+        let (mut endpoint, seen) = serve_tls(vec![b"HTTP/1.1 200 OK\r\n\r\n".to_vec()]);
+        // the executable's own roots do not trust the test's authority
+        endpoint.trust = Trust::default();
+        assert_eq!(probe(&endpoint, Duration::from_secs(5)), Probe::Unknown);
+        assert!(
+            seen.recv().unwrap().is_empty(),
+            "no request was written before the certificate was verified"
+        );
+    }
+
+    #[test]
+    fn a_name_resolves_within_its_budget_and_a_literal_at_once() {
+        let at: SocketAddr = "127.0.0.1:9".parse().unwrap();
+        assert_eq!(resolve_within("127.0.0.1:9", Duration::ZERO).unwrap(), at);
+        assert!(resolve_within("localhost:9", Duration::from_secs(5))
+            .unwrap()
+            .ip()
+            .is_loopback());
+        assert!(resolve_within("no-port-at-all", Duration::from_secs(5)).is_err());
     }
 
     fn store(endpoint: Endpoint) -> Store {
@@ -839,15 +1097,13 @@ mod tests {
                 drop(socket);
             }
         });
-        Endpoint { host }
+        Endpoint::plain(host)
     }
 
     /// A loopback endpoint nothing listens on, from the build cache's one source of them.
     fn closed_port() -> Endpoint {
         let port = crate::mesh::build_cache::tests::closed_port();
-        Endpoint {
-            host: format!("127.0.0.1:{port}"),
-        }
+        Endpoint::plain(format!("127.0.0.1:{port}"))
     }
 
     fn quick(endpoint: Endpoint) -> Store {
@@ -894,9 +1150,7 @@ mod tests {
         );
         let one: SocketAddr = "127.0.0.1:9".parse().unwrap();
         assert_eq!(first_address(std::iter::once(one)).unwrap(), one);
-        let malformed = Endpoint {
-            host: "no-port-at-all".into(),
-        };
+        let malformed = Endpoint::plain("no-port-at-all");
         assert!(malformed.connect(Duration::from_millis(100)).is_err());
         assert!(
             closed_port().connect(Duration::from_millis(200)).is_err(),

@@ -339,6 +339,10 @@ fn mesh_doctor_on(
     report
         .checks
         .extend(crate::mesh::cache_provision::this_host_check());
+    // on every node: whether cargo's wrapper asks for the build cache's store at all (I3953)
+    report
+        .checks
+        .push(crate::mesh::build_cache::env::this_wrapper_check());
     // what this node's follow setting does, and how far the stable release has rolled out
     // over the runtimes it knows (I2721, I2723)
     report

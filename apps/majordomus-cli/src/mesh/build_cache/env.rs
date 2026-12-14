@@ -49,7 +49,9 @@ use std::time::Duration;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::{offers_of, read_node_file, select, FileError, NodeFile, PassedOver, Policy};
+use super::{
+    offers_with, read_node_file, select, FileError, NodeFile, PassedOver, Policy, Provisioned,
+};
 use crate::environment::probe::bounded_output;
 use crate::environment::shell::quote_posix;
 
@@ -567,17 +569,35 @@ fn report_with_disk(
         }
         Some(Err(FileError::Absent)) | None => NodeFile::default(),
     };
-    let offers = offers_of(&file, OWN_NODE, health);
+    let credentials = opts
+        .credentials
+        .clone()
+        .or_else(|| config.map(credentials_under));
+    // the store the credential was issued for, written beside it by the provisioning
+    let (provisioned, unusable) = match credentials.as_deref().map(Provisioned::read_beside) {
+        Some(Ok(p)) => (p, None),
+        Some(Err(why)) => (None, Some(why)),
+        None => (None, None),
+    };
+    let offers = offers_with(&file, provisioned.as_ref(), OWN_NODE, health);
     let selection = select(
         &offers,
         &Policy {
             own_node: Some(OWN_NODE.into()),
+            credential_endpoint: provisioned.as_ref().map(|p| p.known.offer.endpoint.clone()),
             ..Policy::default()
         },
     );
+    let mut passed_over = selection.passed_over.clone();
+    if let Some(why) = unusable {
+        passed_over.push(PassedOver {
+            node: "provisioned".into(),
+            why: format!("the provisioned store file is unusable: {why}"),
+        });
+    }
     let Some(chosen) = selection.chosen.clone() else {
         let mut r = local_only(selection.reason.clone(), sccache);
-        r.passed_over = selection.passed_over;
+        r.passed_over = passed_over;
         return r;
     };
     let store = Store {
@@ -587,17 +607,13 @@ fn report_with_disk(
         bucket: chosen.bucket.clone(),
     };
 
-    let credentials = opts
-        .credentials
-        .clone()
-        .or_else(|| config.map(credentials_under));
     let Some(credentials) = credentials else {
         let mut r = local_only(
             "this process has no home to find a credential file in".into(),
             sccache,
         );
         r.store = Some(store);
-        r.passed_over = selection.passed_over;
+        r.passed_over = passed_over;
         return r;
     };
     if let Some(problem) = credentials_problem(&credentials) {
@@ -606,7 +622,7 @@ fn report_with_disk(
             sccache,
         );
         r.store = Some(store);
-        r.passed_over = selection.passed_over;
+        r.passed_over = passed_over.clone();
         return r;
     }
 
@@ -620,7 +636,7 @@ fn report_with_disk(
         };
         let mut r = local_only(reason.into(), sccache);
         r.store = Some(store);
-        r.passed_over = selection.passed_over;
+        r.passed_over = passed_over.clone();
         return r;
     }
 
@@ -631,7 +647,7 @@ fn report_with_disk(
             sccache,
         );
         r.store = Some(store);
-        r.passed_over = selection.passed_over;
+        r.passed_over = passed_over.clone();
         return r;
     };
     let variables = variables_for(&store, &credentials, &host_triple(), &disk);
@@ -645,8 +661,47 @@ fn report_with_disk(
         store: Some(store),
         credentials_file: Some(credentials.display().to_string()),
         variables,
-        passed_over: selection.passed_over,
+        passed_over,
     }
+}
+
+/// What a person does about a local-only answer, in one line; `None` when the answer is the
+/// mesh, or when the reason already is the remedy.
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::mesh::build_cache::env::{next_step, report, EnvOptions};
+/// let answer = report(&EnvOptions {
+///     sccache: "/no/such/sccache".into(), node_file: None, credentials: None,
+/// });
+/// assert!(next_step(&answer).unwrap().contains("sccache"));
+/// ```
+pub fn next_step(r: &EnvReport) -> Option<String> {
+    if r.mode == Mode::Mesh {
+        return None;
+    }
+    if !r.sccache.found {
+        return Some(
+            "install sccache 0.17 or newer (cargo install sccache, or brew install sccache)".into(),
+        );
+    }
+    if r.store.is_none() {
+        return Some(
+            "no store answers: provision this node (~/.config/mesh-build-cache/env and its 0600 \
+             credentials, written by the store's rollout), or check the store's health; \
+             docs/BUILD_CACHE.md"
+                .into(),
+        );
+    }
+    if r.sccache.multilevel == Some(false) {
+        return Some("upgrade sccache to one with SCCACHE_MULTILEVEL_CHAIN (0.17 or newer)".into());
+    }
+    Some(
+        "fix the credential file the reason names (mode 0600, profile mesh-build-cache), then \
+         `sccache --stop-server` so the next build starts with the store"
+            .into(),
+    )
 }
 
 /// The report as a POSIX script that `eval` can read: one comment line and one `export` per
@@ -669,10 +724,110 @@ pub fn script(r: &EnvReport) -> String {
         Mode::LocalOnly => "local-only",
     };
     let mut out = format!("# build cache: {mode}: {}\n", one_line(&r.reason));
+    if let Some(store) = &r.store {
+        out.push_str(&format!(
+            "# store: {} bucket {} ({}, {})\n",
+            store.endpoint, store.bucket, store.node, store.provider
+        ));
+    }
+    if let Some(next) = next_step(r) {
+        out.push_str(&format!("# next: {}\n", one_line(&next)));
+    }
     for v in &r.variables {
         out.push_str(&format!("export {}={}\n", v.name, quote_posix(&v.value)));
     }
     out
+}
+
+// ---------------------------------------------------------------- the wrapper cargo runs
+
+/// The `rustc-wrapper` a cargo configuration's text sets, when it sets one.
+fn configured_wrapper(config: &str) -> Option<String> {
+    config.lines().find_map(|line| {
+        let line = line.split('#').next().unwrap_or_default().trim();
+        let (k, v) = line.split_once('=')?;
+        (k.trim() == "rustc-wrapper")
+            .then(|| v.trim().trim_matches('"').trim_matches('\'').to_string())
+    })
+}
+
+/// The `build_cache_wrapper` check of `mesh doctor`: which wrapper cargo runs rustc through,
+/// from `RUSTC_WRAPPER` (`env`) or else cargo's configuration (`config`, its text), and
+/// whether that is `sccache-mesh`. A plain `sccache` there compiles with the local level alone
+/// and never asks for the store, silently: the cause, on 2026-12-14, of both MacBooks missing
+/// the mesh cache. It is a warning (`ok` with a remediation), never a failure: the build is
+/// correct either way (ADR 0157 decision 5).
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::mesh::build_cache::env::wrapper_check;
+/// let bypass = wrapper_check(Some("/opt/homebrew/bin/sccache"), None);
+/// assert!(bypass.ok && bypass.remediation.unwrap().contains("sccache-mesh"));
+/// let good = wrapper_check(None, Some("[build]\nrustc-wrapper = \"/home/u/.local/bin/sccache-mesh\"\n"));
+/// assert!(good.ok && good.remediation.is_none());
+/// ```
+pub fn wrapper_check(env: Option<&str>, config: Option<&str>) -> crate::mesh::doctor::DoctorCheck {
+    let (wrapper, from) = match env {
+        Some(w) => (Some(w.to_string()), "RUSTC_WRAPPER"),
+        None => (config.and_then(configured_wrapper), "cargo's rustc-wrapper"),
+    };
+    let base = wrapper
+        .as_deref()
+        .map(|w| w.rsplit('/').next().unwrap_or(w).to_string());
+    let check = |detail: String, remediation: Option<String>| crate::mesh::doctor::DoctorCheck {
+        check: "build_cache_wrapper".into(),
+        ok: true,
+        detail,
+        impact: remediation.as_ref().map(|_| {
+            "rustc runs through sccache without the store: every build of this node misses \
+             what the mesh compiled, and nothing says so"
+                .to_string()
+        }),
+        remediation,
+    };
+    match (wrapper.as_deref(), base.as_deref()) {
+        (Some(w), Some("sccache")) => check(
+            format!("{from} is {w}: plain sccache, which never asks for the mesh store"),
+            Some(format!(
+                "point {from} at sccache-mesh (`rustc-wrapper = \"$HOME/.local/bin/sccache-mesh\"` \
+                 in ~/.cargo/config.toml, and unset RUSTC_WRAPPER), then `sccache --stop-server`"
+            )),
+        ),
+        (Some(w), Some("sccache-mesh")) => check(
+            format!("{from} is {w}: the store is asked when an sccache server starts"),
+            None,
+        ),
+        (Some(""), _) => check(
+            format!("{from} is empty: rustc runs without a cache, by choice"),
+            None,
+        ),
+        (Some(w), _) => check(
+            format!("{from} is {w}, which this check does not judge"),
+            None,
+        ),
+        (None, _) => check(
+            "no rustc wrapper: this repository's own builds start sccache-mesh through \
+             lib/rust_bin.sh; other builds compile without a cache"
+                .into(),
+            None,
+        ),
+    }
+}
+
+/// [`wrapper_check`] for this process: `RUSTC_WRAPPER`, then `$CARGO_HOME/config.toml`
+/// (default `~/.cargo`).
+pub fn this_wrapper_check() -> crate::mesh::doctor::DoctorCheck {
+    let env = std::env::var("RUSTC_WRAPPER").ok();
+    let cargo_home = std::env::var_os("CARGO_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cargo")));
+    let config = cargo_home.and_then(|h| {
+        std::fs::read_to_string(h.join("config.toml"))
+            .or_else(|_| std::fs::read_to_string(h.join("config")))
+            .ok()
+    });
+    wrapper_check(env.as_deref(), config.as_deref())
 }
 
 #[cfg(test)]
@@ -798,6 +953,128 @@ mod tests {
             .iter()
             .find(|v| v.name == name)
             .map(|v| v.value.as_str())
+    }
+
+    #[test]
+    fn the_store_the_credential_was_provisioned_for_is_chosen_over_a_known_one() {
+        let d = tempfile::tempdir().unwrap();
+        // the node file knows a store with a high priority, nearer in scope (host)
+        let known = store_up();
+        let provisioned = store_up();
+        let creds = good_credentials(d.path());
+        std::fs::write(
+            Provisioned::beside(&creds),
+            format!(
+                "MESH_CACHE_ENDPOINT=http://127.0.0.1:{provisioned}\nMESH_CACHE_BUCKET=mesh-build-cache\nMESH_CACHE_NODE=core\n"
+            ),
+        )
+        .unwrap();
+        let r = patient(&opts(
+            capable(d.path()),
+            Some(node_file(d.path(), known)),
+            Some(creds.clone()),
+        ));
+        assert_eq!(r.mode, Mode::Mesh, "{}", r.reason);
+        assert_eq!(
+            value(&r, "SCCACHE_ENDPOINT"),
+            Some(format!("http://127.0.0.1:{provisioned}").as_str())
+        );
+        assert_eq!(value(&r, "SCCACHE_BUCKET"), Some("mesh-build-cache"));
+        assert!(
+            r.reason.contains("the store this node's credential opens"),
+            "{}",
+            r.reason
+        );
+        assert!(r
+            .passed_over
+            .iter()
+            .any(|p| p.why.contains("credentialed store")));
+        let text = script(&r);
+        assert!(
+            text.lines()
+                .nth(1)
+                .is_some_and(|l| l.starts_with("# store: http://127.0.0.1:")),
+            "{text}"
+        );
+        // the provisioned store down: the known one is the fallback, and it says so
+        std::fs::write(
+            Provisioned::beside(&creds),
+            format!(
+                "MESH_CACHE_ENDPOINT=http://127.0.0.1:{}\nMESH_CACHE_BUCKET=b\n",
+                store_down()
+            ),
+        )
+        .unwrap();
+        let r = patient(&opts(
+            capable(d.path()),
+            Some(node_file(d.path(), known)),
+            Some(creds),
+        ));
+        assert_eq!(
+            value(&r, "SCCACHE_ENDPOINT"),
+            Some(format!("http://127.0.0.1:{known}").as_str())
+        );
+        assert!(
+            r.passed_over.iter().any(|p| p.why.contains("unhealthy")),
+            "{:?}",
+            r.passed_over
+        );
+    }
+
+    #[test]
+    fn the_wrapper_check_warns_on_plain_sccache_and_passes_sccache_mesh() {
+        let warn = wrapper_check(Some("sccache"), None);
+        assert!(warn.ok, "a warning, never a failure");
+        assert!(
+            warn.detail.contains("RUSTC_WRAPPER is sccache"),
+            "{}",
+            warn.detail
+        );
+        assert!(warn.impact.is_some() && warn.remediation.is_some());
+        // the environment outranks cargo's configuration, as it does for cargo
+        let env_wins = wrapper_check(
+            Some("/x/sccache-mesh"),
+            Some("rustc-wrapper = \"/opt/homebrew/bin/sccache\""),
+        );
+        assert!(env_wins.remediation.is_none(), "{}", env_wins.detail);
+        let config = wrapper_check(
+            None,
+            Some("[build]\n# rustc-wrapper = \"x\"\nrustc-wrapper = '/opt/homebrew/bin/sccache' # brew\n"),
+        );
+        assert!(
+            config
+                .detail
+                .contains("cargo's rustc-wrapper is /opt/homebrew/bin/sccache"),
+            "{}",
+            config.detail
+        );
+        assert!(config.remediation.is_some());
+        assert!(wrapper_check(Some(""), None).detail.contains("by choice"));
+        assert!(wrapper_check(None, Some("[build]\njobs = 2\n"))
+            .remediation
+            .is_none());
+        assert!(wrapper_check(Some("/usr/bin/ccache"), None)
+            .detail
+            .contains("does not judge"));
+        assert_eq!(this_wrapper_check().check, "build_cache_wrapper");
+    }
+
+    #[test]
+    fn a_local_only_answer_says_what_to_do_next() {
+        let d = tempfile::tempdir().unwrap();
+        let creds = good_credentials(d.path());
+        let r = patient(&opts(
+            capable(d.path()),
+            Some(d.path().join("absent.json")),
+            Some(creds),
+        ));
+        assert_eq!(r.mode, Mode::LocalOnly);
+        let text = script(&r);
+        assert!(
+            text.contains("# next: no store answers: provision this node"),
+            "{text}"
+        );
+        assert!(!text.contains("export"));
     }
 
     #[test]

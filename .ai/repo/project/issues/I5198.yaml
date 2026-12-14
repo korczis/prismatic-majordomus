@@ -1,0 +1,47 @@
+id: I5198
+milestone: builds-reuse-the-mesh-cache
+title: "Every node selects the NAS-backed store its credential opens, over TLS, for sccache and dependency archives alike"
+slug: the-build-cache-is-the-nas-store
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "`mesh build-cache env` and `mesh build-cache ensure` on every node select the store the node's own credential was provisioned for (`~/.config/mesh-build-cache/env` beside the credential: the NAS-backed MinIO behind proton's Caddy, homenet ADR 0005), ahead of the Jetson's and lundra's MinIO, speaking TLS with the certificate verified; the canonical provisioning policy names no machine as the store, and a test fails if it does again; `mesh doctor` warns when cargo's wrapper is plain sccache."
+why: "The owner's order of 2026-12-14: the fleet's shared build cache must use the store on proton, backed by the korytnacka NAS, as soon as possible, and every cache uses that S3 store where possible. Before this, every client selected the Jetson's MinIO from a hand-written node file, `probe_health` and the S3 client spoke plain HTTP to IP literals only (so an https store behind a proxy was never healthy), `ensure` asked only a store the node served itself, the provisioning policy named lundra with its tailnet address and MinIO alias against ADR 0157 rule 1, and both MacBooks bypassed the store with a plain sccache as RUSTC_WRAPPER, unseen."
+current_state: "master 82fe48b341d: selection ranks scope first; the provisioned env file is read by no Majordomus command; s3.rs refuses https://; apps/majordomus-cli/assets/mesh-cache-provider/policy.json carries local_node lundra, tailnet_address 100.65.22.118, alias vtminio."
+desired_state: "The store the credential opens ranks first (ADR 0157 decision 14); https stores are probed and spoken to over rustls (decision 15); ensure archives go to the same store, into a bucket the provisioning may name (decision 16); the declared policy has no `store` (decision 17); `mesh doctor` has a build_cache_wrapper check and `env` says which store and what to do next (decision 18)."
+scope:
+  - ".ai/repo/project/issues/I5198.yaml"
+  - ".ai/repo/project/issues/I5199.yaml"
+  - ".ai/repo/adrs/0157-the-mesh-offers-a-shared-build-cache.md"
+  - "apps/majordomus-cli/src/mesh/build_cache.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/assets/mesh-cache-provider/policy.json"
+  - "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh"
+  - "docs/BUILD_CACHE.md"
+  - "site/content/docs/build-cache.md"
+non_scope:
+  - "Running the store, its keys or its rollout: homenet's (ADR 0005)"
+  - "Editing a node's ~/.cargo/config.toml or its node file"
+  - "Retiring the Jetson's or lundra's MinIO: the owner's call"
+depends_on:
+  - I3953
+acceptance_criteria:
+  - "With a provisioned env file beside the credential, `mesh build-cache env` chooses its store over a declared or known one of any scope or priority, and falls back to them when it does not answer"
+  - "An https:// store is probed and read and written over TLS with its certificate verified; an untrusted certificate is Unknown and no request is written"
+  - "`mesh build-cache ensure` restores from and saves to the provisioned store, into MESH_CACHE_ARCHIVE_BUCKET when it is set"
+  - "The declared provisioning policy declares no store; a unit test and case 3956 fail when it does"
+  - "`mesh doctor` warns when RUSTC_WRAPPER or cargo's rustc-wrapper is plain sccache"
+  - "On proton, a second cold build with the local level wiped is served by the NAS store"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 3956_a_node_is_provisioned_as_a_cache_provider"
+evidence_required:
+  - ci
+serves:
+  - "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it"
+  - "a-build-reuses-what-the-mesh-already-built#store-absent-is-only-a-miss"
+created_at: 2026-12-14

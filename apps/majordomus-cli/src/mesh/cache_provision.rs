@@ -109,9 +109,57 @@ pub struct Policy {
     pub user: String,
     /// That user's home directory.
     pub home: String,
+    /// The store this host serves and provisions, when it serves one. The mesh's store is the
+    /// NAS-backed one homenet provisions (its ADR 0005), so the declared policy has none: a
+    /// canonical file names no machine as the store (ADR 0157 decision 1, amended
+    /// 2026-12-14). A host that serves a store of its own declares it here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store: Option<ProvisionedStore>,
+    /// The node this host is: its builds use the loopback endpoint.
+    pub local_node: String,
+    /// The services that restart always and are the last the OOM killer takes.
+    pub critical_services: Vec<String>,
+    /// The homes of the CI runners' users: the disk guard reclaims the cargo build output
+    /// anywhere under them, with the same safety as under `home`.
+    pub runner_homes: Vec<String>,
+    /// The CI runner services, as unit name patterns (`*` matches any run of characters):
+    /// every observed unit that matches one restarts always, without a start limit.
+    pub runner_units: Vec<String>,
+    /// The build host's baseline tenants (I4343): a path and the size, in GiB, it must not
+    /// outgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is
+    /// I4352's.
+    #[serde(default)]
+    pub build_host_tenants: Vec<Tenant>,
+}
+
+impl ProvisionedStore {
+    fn endpoint(&self, node: &str, local_node: &str) -> String {
+        if node == local_node {
+            format!("http://127.0.0.1:{}", self.port)
+        } else {
+            format!("http://{}:{}", self.tailnet_address, self.port)
+        }
+    }
+
+    fn node_env(&self, node: &str, local_node: &str) -> String {
+        format!(
+            "MESH_CACHE_ENDPOINT={}\nMESH_CACHE_BUCKET={}\nMESH_CACHE_REGION={}\nMESH_CACHE_ACCESS_KEY={}\n",
+            self.endpoint(node, local_node),
+            self.bucket,
+            self.region,
+            Policy::identity(node)
+        )
+    }
+}
+
+/// A store a build host serves itself: its bucket, bounds, and an identity per node.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ProvisionedStore {
     /// The `mc` alias of the store.
     pub alias: String,
-    /// The address other nodes reach the store at.
+    /// The address other nodes reach the store at: the host's own fact, written by whoever
+    /// declares a store here, never by this repository's canonical policy.
     pub tailnet_address: String,
     /// The store's port.
     pub port: u16,
@@ -129,23 +177,8 @@ pub struct Policy {
     pub gitlab_quota_gib: u32,
     /// The name of the least-privilege policy every node identity carries.
     pub policy_name: String,
-    /// The node this host is: its builds use the loopback endpoint.
-    pub local_node: String,
     /// Every node that receives an identity.
     pub nodes: Vec<String>,
-    /// The services that restart always and are the last the OOM killer takes.
-    pub critical_services: Vec<String>,
-    /// The homes of the CI runners' users: the disk guard reclaims the cargo build output
-    /// anywhere under them, with the same safety as under `home`.
-    pub runner_homes: Vec<String>,
-    /// The CI runner services, as unit name patterns (`*` matches any run of characters):
-    /// every observed unit that matches one restarts always, without a start limit.
-    pub runner_units: Vec<String>,
-    /// The build host's baseline tenants (I4343): a path and the size, in GiB, it must not
-    /// outgrow. Observed, never reclaimed by this: which homes disk-guard itself sweeps is
-    /// I4352's.
-    #[serde(default)]
-    pub build_host_tenants: Vec<Tenant>,
 }
 
 /// One baseline tenant of the build host, observed against its bound (I4343).
@@ -166,26 +199,8 @@ impl Policy {
         serde_json::from_str(POLICY).expect("assets/mesh-cache-provider/policy.json parses")
     }
 
-    fn endpoint(&self, node: &str) -> String {
-        if node == self.local_node {
-            format!("http://127.0.0.1:{}", self.port)
-        } else {
-            format!("http://{}:{}", self.tailnet_address, self.port)
-        }
-    }
-
     fn identity(node: &str) -> String {
         format!("mesh-cache-{node}")
-    }
-
-    fn node_env(&self, node: &str) -> String {
-        format!(
-            "MESH_CACHE_ENDPOINT={}\nMESH_CACHE_BUCKET={}\nMESH_CACHE_REGION={}\nMESH_CACHE_ACCESS_KEY={}\n",
-            self.endpoint(node),
-            self.bucket,
-            self.region,
-            Self::identity(node)
-        )
     }
 
     fn cargo_config(&self) -> String {
@@ -424,12 +439,6 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
             DAEMON,
             "daemon.json",
         ),
-        declared(
-            format!("{NODE_DIR}/{}.json", policy.policy_name),
-            0o644,
-            RW_POLICY,
-            "mesh-build-cache-rw.json",
-        ),
         Want {
             path: GUARD_HOMES.into(),
             mode: 0o644,
@@ -454,39 +463,47 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
             "runner.conf",
         ));
     }
-    for node in &policy.nodes {
-        let env = policy.node_env(node);
+    let home = &policy.home;
+    if let Some(store) = &policy.store {
+        let local = &policy.local_node;
+        out.push(declared(
+            format!("{NODE_DIR}/{}.json", store.policy_name),
+            0o644,
+            RW_POLICY,
+            "mesh-build-cache-rw.json",
+        ));
+        for node in &store.nodes {
+            let env = store.node_env(node, local);
+            out.push(Want {
+                path: format!("{NODE_DIR}/{node}/credentials"),
+                mode: 0o600,
+                owner: None,
+                content: Content::Generated,
+                source: "generated".into(),
+            });
+            out.push(Want {
+                path: format!("{NODE_DIR}/{node}/env"),
+                mode: 0o600,
+                owner: None,
+                content: Content::Text(env),
+                source: "declared:policy".into(),
+            });
+        }
         out.push(Want {
-            path: format!("{NODE_DIR}/{node}/credentials"),
-            mode: 0o600,
-            owner: None,
-            content: Content::Generated,
-            source: "generated".into(),
-        });
-        out.push(Want {
-            path: format!("{NODE_DIR}/{node}/env"),
-            mode: 0o600,
-            owner: None,
-            content: Content::Text(env),
+            path: format!("{home}/.config/mesh-build-cache/env"),
+            mode: 0o644,
+            owner: Some(policy.user.clone()),
+            content: Content::Text(store.node_env(local, local)),
             source: "declared:policy".into(),
         });
+        out.push(Want {
+            path: format!("{home}/.config/mesh-build-cache/credentials"),
+            mode: 0o600,
+            owner: Some(policy.user.clone()),
+            content: Content::CopyOf(format!("{NODE_DIR}/{local}/credentials")),
+            source: format!("copy:{NODE_DIR}/{local}/credentials"),
+        });
     }
-    let home = &policy.home;
-    let local = &policy.local_node;
-    out.push(Want {
-        path: format!("{home}/.config/mesh-build-cache/env"),
-        mode: 0o644,
-        owner: Some(policy.user.clone()),
-        content: Content::Text(policy.node_env(local)),
-        source: "declared:policy".into(),
-    });
-    out.push(Want {
-        path: format!("{home}/.config/mesh-build-cache/credentials"),
-        mode: 0o600,
-        owner: Some(policy.user.clone()),
-        content: Content::CopyOf(format!("{NODE_DIR}/{local}/credentials")),
-        source: format!("copy:{NODE_DIR}/{local}/credentials"),
-    });
     out.push(Want {
         path: format!("{home}/.local/bin/sccache-mesh"),
         mode: 0o755,
@@ -715,8 +732,6 @@ fn mc(policy: &Policy, rest: &str) -> String {
 }
 
 fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
-    let a = &policy.alias;
-    let b = &policy.bucket;
     let s = |id: &str, line: String, when: &str| Step {
         id: id.into(),
         line,
@@ -758,19 +773,25 @@ fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
             "always",
         ));
     }
+    v.push(s(
+        "observe-timer",
+        "systemctl enable --now build-host-observe.timer".into(),
+        "always",
+    ));
+    // the store's own steps, only on a host that serves one
+    let Some(store) = &policy.store else {
+        return finish(v, &s);
+    };
+    let a = &store.alias;
+    let b = &store.bucket;
     v.extend([
-        s(
-            "observe-timer",
-            "systemctl enable --now build-host-observe.timer".into(),
-            "always",
-        ),
         s(
             "ci-cache-quota",
             mc(
                 policy,
                 &format!(
                     "quota set {a}/{} --size {}GiB",
-                    policy.gitlab_bucket, policy.gitlab_quota_gib
+                    store.gitlab_bucket, store.gitlab_quota_gib
                 ),
             ),
             "always",
@@ -786,7 +807,7 @@ fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
                 policy,
                 &format!(
                     "ilm rule add --expire-days {} {a}/{b} (only when no such rule)",
-                    policy.expire_days
+                    store.expire_days
                 ),
             ),
             "always",
@@ -795,7 +816,7 @@ fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
             "quota",
             mc(
                 policy,
-                &format!("quota set {a}/{b} --size {}GiB", policy.bucket_quota_gib),
+                &format!("quota set {a}/{b} --size {}GiB", store.bucket_quota_gib),
             ),
             "always",
         ),
@@ -805,13 +826,13 @@ fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
                 policy,
                 &format!(
                     "admin policy create {a} {} {NODE_DIR}/{}.json",
-                    policy.policy_name, policy.policy_name
+                    store.policy_name, store.policy_name
                 ),
             ),
             "always",
         ),
     ]);
-    for node in &policy.nodes {
+    for node in &store.nodes {
         let id = Policy::identity(node);
         v.push(s(
             &format!("identity-{node}"),
@@ -825,11 +846,16 @@ fn steps(policy: &Policy, runners: &[String]) -> Vec<Step> {
             &format!("attach-{node}"),
             mc(
                 policy,
-                &format!("admin policy attach {a} {} --user {id}", policy.policy_name),
+                &format!("admin policy attach {a} {} --user {id}", store.policy_name),
             ),
             "always",
         ));
     }
+    finish(v, &s)
+}
+
+/// The last steps of every provisioning: the guard's liveness predicate, then its first run.
+fn finish(mut v: Vec<Step>, s: &dyn Fn(&str, String, &str) -> Step) -> Vec<Step> {
     v.push(s(
         "guard-liveness",
         install_liveness_line(std::env::current_exe().ok()),
@@ -1523,8 +1549,11 @@ fn run_steps(
                 .push(format!("{}: no file of its group changed", step.id));
             continue;
         }
-        let a = &policy.alias;
-        let b = &policy.bucket;
+        // a store's steps are planned only when the policy declares one
+        let store = policy.store.as_ref();
+        let a = store.map_or("", |s| s.alias.as_str());
+        let b = store.map_or("", |s| s.bucket.as_str());
+        let expire_days = store.map_or(0, |s| s.expire_days);
         match step.id.as_str() {
             "docker-restart" => {
                 let (ok, out) = run(&sh("docker ps -q"), None);
@@ -1544,7 +1573,7 @@ fn run_steps(
             }
             "expiry" => {
                 let (_, out) = run(&mcv(&format!("ilm rule ls {a}/{b}")), None);
-                if out.contains(&format!("{} ", policy.expire_days)) {
+                if out.contains(&format!("{expire_days} ")) {
                     report
                         .skipped
                         .push("expiry: the rule is already there".into());
@@ -1552,10 +1581,7 @@ fn run_steps(
                     push(
                         report,
                         &step.line,
-                        mcv(&format!(
-                            "ilm rule add --expire-days {} {a}/{b}",
-                            policy.expire_days
-                        )),
+                        mcv(&format!("ilm rule add --expire-days {expire_days} {a}/{b}")),
                         None,
                     );
                 }
@@ -1603,11 +1629,70 @@ mod tests {
         d
     }
 
+    /// The declared policy with a store of its own, as a host that serves one would declare
+    /// it: the provisioning of a store is proved against this. Its address is a documentation
+    /// address (RFC 5737); the declared policy itself names no store (ADR 0157, amended
+    /// 2026-12-14).
+    fn with_store() -> Policy {
+        let mut p = Policy::declared();
+        p.store = Some(ProvisionedStore {
+            alias: "vtminio".into(),
+            tailnet_address: "192.0.2.10".into(),
+            port: 9000,
+            bucket: "mesh-build-cache".into(),
+            region: "us-east-1".into(),
+            expire_days: 30,
+            bucket_quota_gib: 120,
+            gitlab_bucket: "prismatic-gitlab-cache".into(),
+            gitlab_quota_gib: 80,
+            policy_name: "mesh-build-cache-rw".into(),
+            nodes: ["lundra", "mbp", "mb2", "imac", "jetson"]
+                .map(String::from)
+                .to_vec(),
+        });
+        p
+    }
+
+    /// Rule 1 of ADR 0157, enforced on the canonical policy: the store is a capability a node
+    /// offers or is provisioned for, never a machine this repository names. The declared
+    /// provisioning serves no store, carries no address, and plans no store identity, bucket
+    /// or client env; the mesh's store is the NAS-backed one homenet provisions (ADR 0005).
     #[test]
-    fn the_declared_policy_names_every_node_with_its_own_identity() {
+    fn the_declared_policy_names_no_machine_as_the_store() {
         let p = Policy::declared();
+        assert!(
+            p.store.is_none(),
+            "the canonical policy declares a store: {:?}",
+            p.store
+        );
+        let text = POLICY.to_ascii_lowercase();
+        for forbidden in [
+            "tailnet_address",
+            "endpoint",
+            "\"alias\"",
+            "\"bucket\"",
+            ":9000",
+            "100.",
+        ] {
+            assert!(!text.contains(forbidden), "policy.json carries {forbidden}");
+        }
         let planned = plan(&p, &BTreeMap::new());
-        for node in &p.nodes {
+        assert!(
+            !planned.files.iter().any(|f| f.path.starts_with(NODE_DIR)
+                || f.path.ends_with("/.config/mesh-build-cache/env")
+                || f.path.ends_with("/.config/mesh-build-cache/credentials")),
+            "a plan without a store writes no store identity and no client env"
+        );
+        assert!(!planned.steps.iter().any(|s| s.line.contains(" mc ")));
+        // the build host's own guard is still planned
+        assert!(planned.files.iter().any(|f| f.path == GUARD_HOMES));
+    }
+
+    #[test]
+    fn a_policy_with_a_store_names_every_node_with_its_own_identity() {
+        let p = with_store();
+        let planned = plan(&p, &BTreeMap::new());
+        for node in &p.store.as_ref().unwrap().nodes {
             assert!(planned
                 .files
                 .iter()
@@ -1622,7 +1707,7 @@ mod tests {
 
     #[test]
     fn a_plan_never_carries_a_secret_or_a_credential_content() {
-        let p = Policy::declared();
+        let p = with_store();
         let json = serde_json::to_string(&plan(&p, &BTreeMap::new())).unwrap();
         assert!(!json.contains("aws_secret_access_key"));
         assert!(json.contains("<secret of jetson>"));
@@ -1633,13 +1718,13 @@ mod tests {
                 .iter()
                 .filter(|f| f.path.ends_with("/credentials") && f.source == "generated")
                 .count()
-                == p.nodes.len()
+                == p.store.as_ref().unwrap().nodes.len()
         );
     }
 
     #[test]
     fn an_unreadable_file_is_not_a_change() {
-        let p = Policy::declared();
+        let p = with_store();
         let mut seen = BTreeMap::new();
         let path = format!("{NODE_DIR}/lundra/credentials");
         seen.insert(
@@ -1659,7 +1744,7 @@ mod tests {
 
     #[test]
     fn a_wrong_mode_on_a_credential_is_a_change() {
-        let p = Policy::declared();
+        let p = with_store();
         let w = wants(&p, &[])
             .into_iter()
             .find(|w| w.content == Content::Generated)
@@ -1681,10 +1766,10 @@ mod tests {
     #[test]
     fn apply_into_a_staging_root_is_idempotent_and_keeps_credentials() {
         let root = scratch("idem");
-        let p = Policy::declared();
+        let p = with_store();
         let first = apply(&p, &root);
         assert!(first.ok, "{first:?}");
-        assert_eq!(first.generated.len(), p.nodes.len());
+        assert_eq!(first.generated.len(), p.store.as_ref().unwrap().nodes.len());
         let cred = physical(&root, &format!("{NODE_DIR}/mbp/credentials"));
         assert_eq!(
             std::fs::metadata(&cred).unwrap().permissions().mode() & 0o777,
@@ -1718,7 +1803,7 @@ mod tests {
     #[test]
     fn apply_repairs_drift_and_edits_the_cargo_wrapper_once() {
         let root = scratch("drift");
-        let p = Policy::declared();
+        let p = with_store();
         apply(&p, &root);
         let daemon = physical(&root, "/etc/docker/daemon.json");
         std::fs::write(&daemon, "{}").unwrap();
@@ -1742,7 +1827,7 @@ mod tests {
             *called.borrow_mut() += 1;
             (true, String::new())
         };
-        let r = apply_with(&Policy::declared(), Path::new("/"), false, &run);
+        let r = apply_with(&with_store(), Path::new("/"), false, &run);
         assert!(!r.ok && r.refused.is_some() && r.written.is_empty());
         assert_eq!(*called.borrow(), 0);
     }
@@ -1750,7 +1835,7 @@ mod tests {
     #[test]
     fn steps_run_in_order_with_the_secret_redacted_from_every_record() {
         let root = scratch("steps");
-        let p = Policy::declared();
+        let p = with_store();
         // files first, so the credentials exist; then only the steps run through a recorder
         apply(&p, &root);
         let lines = RefCell::new(Vec::<String>::new());
@@ -1777,6 +1862,9 @@ mod tests {
     fn a_node_secret_is_the_standard_input_of_its_identity_step_and_in_no_argv() {
         let (root, p) = staged("stdin");
         let secrets: Vec<(String, String)> = p
+            .store
+            .as_ref()
+            .unwrap()
             .nodes
             .iter()
             .map(|n| {
@@ -1804,7 +1892,11 @@ mod tests {
         }
         for (node, secret) in &secrets {
             let id = Policy::identity(node);
-            let tail = ["add".to_string(), p.alias.clone(), id.clone()];
+            let tail = [
+                "add".to_string(),
+                p.store.as_ref().unwrap().alias.clone(),
+                id.clone(),
+            ];
             let add: Vec<_> = calls
                 .iter()
                 .filter(|(argv, _)| argv.ends_with(&tail))
@@ -1883,7 +1975,7 @@ mod tests {
 
     fn staged(name: &str) -> (PathBuf, Policy) {
         let root = scratch(name);
-        let p = Policy::declared();
+        let p = with_store();
         apply(&p, &root);
         (root, p)
     }
@@ -1932,7 +2024,7 @@ mod tests {
     #[test]
     fn the_expiry_rule_is_added_once() {
         let (root, p) = staged("expiry");
-        let has = format!("{} ", p.expire_days);
+        let has = format!("{} ", p.store.as_ref().unwrap().expire_days);
         let (present, lines) = run_all(&root, &p, &[], |l, _| {
             if l.contains("ilm rule ls") {
                 (true, format!("rule {has}days"))
@@ -2008,7 +2100,7 @@ mod tests {
     #[test]
     fn a_directory_the_process_cannot_enter_is_unobservable_not_missing() {
         let root = scratch("denied");
-        let p = Policy::declared();
+        let p = with_store();
         let etc = root.join("etc");
         std::fs::create_dir_all(&etc).unwrap();
         std::fs::set_permissions(&etc, std::fs::Permissions::from_mode(0o000)).unwrap();
@@ -2030,6 +2122,9 @@ mod tests {
         let (root, p) = staged("seen-not-read");
         let local = &p.local_node;
         let mut closed: Vec<PathBuf> = p
+            .store
+            .as_ref()
+            .unwrap()
             .nodes
             .iter()
             .map(|n| physical(&root, &format!("{NODE_DIR}/{n}/env")))
@@ -2059,7 +2154,7 @@ mod tests {
                 .find(|f| f.path == path)
                 .map(|f| f.state)
         };
-        for n in &p.nodes {
+        for n in &p.store.as_ref().unwrap().nodes {
             assert_eq!(
                 state(&format!("{NODE_DIR}/{n}/env")),
                 Some(FileState::Unobservable)
@@ -2194,7 +2289,7 @@ mod tests {
     #[test]
     fn a_file_that_cannot_be_written_fails_the_report_and_is_named() {
         let root = scratch("applyfail");
-        let p = Policy::declared();
+        let p = with_store();
         // /etc is a file, so nothing under it can be created
         std::fs::write(root.join("etc"), "x").unwrap();
         let r = apply(&p, &root);
@@ -2209,7 +2304,7 @@ mod tests {
     #[test]
     fn no_entropy_for_a_new_credential_skips_it_and_fails_the_report() {
         let root = scratch("noentropy");
-        let p = Policy::declared();
+        let p = with_store();
         let run = |_: &[String], _: Option<&str>| (true, String::new());
         let r = apply_in(&p, &root, false, &run, &|| Err("no entropy: test".into()));
         assert!(!r.ok, "{r:?}");
@@ -2223,7 +2318,7 @@ mod tests {
     #[test]
     fn the_host_itself_gets_ownership_and_commands_and_a_staging_root_does_not() {
         let root = scratch("system");
-        let p = Policy::declared();
+        let p = with_store();
         let lines = RefCell::new(Vec::<String>::new());
         let run = |argv: &[String], _: Option<&str>| {
             lines.borrow_mut().push(argv.join(" "));
@@ -2257,7 +2352,7 @@ mod tests {
     #[test]
     fn a_failed_chown_fails_the_report() {
         let root = scratch("chownfail");
-        let p = Policy::declared();
+        let p = with_store();
         let run =
             |argv: &[String], _: Option<&str>| (argv[0] != "chown", "no such user".to_string());
         let r = apply_in(&p, &root, true, &run, &secret_hex);
@@ -2279,7 +2374,7 @@ mod tests {
     /// directory and an unrelated unit are not.
     #[test]
     fn a_runner_unit_is_named_by_a_declared_pattern() {
-        let p = Policy::declared();
+        let p = with_store();
         assert!(p.is_runner_unit("actions.runner.korczis-prismatic-majordomus.lundra-1.service"));
         assert!(!p.is_runner_unit("actions.runner.korczis-prismatic-majordomus.lundra-1.service.d"));
         assert!(p.is_runner_unit("gitlab-runner.service"));
@@ -2297,7 +2392,7 @@ mod tests {
     /// directory whichever directory holds the unit, and a start after the timer.
     #[test]
     fn the_plan_names_the_drop_in_for_an_observed_runner_unit() {
-        let p = Policy::declared();
+        let p = with_store();
         let mut seen = BTreeMap::new();
         let one = "actions.runner.korczis-prismatic-majordomus.lundra-1.service";
         let two = "actions.runner.korczis-prismatic-majordomus.lundra-2.service";
@@ -2348,7 +2443,7 @@ mod tests {
     /// the script reads, as shell the script can source.
     #[test]
     fn the_guard_homes_carry_the_runner_homes() {
-        let p = Policy::declared();
+        let p = with_store();
         assert!(p.runner_homes.iter().any(|h| h == "/home/ghrunner"));
         assert!(p.runner_homes.iter().any(|h| h == "/home/gitlab-runner"));
         let planned = plan(&p, &BTreeMap::new());
@@ -2634,7 +2729,7 @@ mod tests {
     #[test]
     fn a_runner_host_applied_twice_changes_nothing_the_second_time() {
         let root = scratch("runners");
-        let p = Policy::declared();
+        let p = with_store();
         let units = physical(&root, "/etc/systemd/system");
         std::fs::create_dir_all(&units).unwrap();
         let one = "actions.runner.korczis-prismatic-majordomus.lundra-1.service";
@@ -2689,7 +2784,7 @@ mod tests {
     /// changes is a warning naming how many and the command, and one that owes none passes.
     #[test]
     fn the_doctor_warns_on_the_build_host_while_provisioning_is_owed() {
-        let p = Policy::declared();
+        let p = with_store();
         let owed = plan(&p, &BTreeMap::new());
         assert!(doctor_check("mbp", &p, &owed, "cmd").is_none());
         let warn = doctor_check(&p.local_node, &p, &owed, &apply_command()).unwrap();
@@ -2786,7 +2881,7 @@ mod tests {
     }
 
     fn whole_build_host_policy() -> Policy {
-        let mut p = Policy::declared();
+        let mut p = with_store();
         p.critical_services = vec!["minio".into()];
         p.build_host_tenants = vec![Tenant {
             name: "korczis home".into(),
@@ -2877,7 +2972,7 @@ mod tests {
     /// (I4343's acceptance criterion 3).
     #[test]
     fn the_provision_plan_installs_and_enables_the_observe_timer() {
-        let p = Policy::declared();
+        let p = with_store();
         let planned = plan(&p, &BTreeMap::new());
         assert!(planned
             .files
@@ -2984,7 +3079,7 @@ mod tests {
     /// file and a directory named like a unit are none, and a pattern's middle must match.
     #[test]
     fn only_a_unit_file_under_a_unit_directory_is_a_runner() {
-        let p = Policy::declared();
+        let p = with_store();
         let mut seen = BTreeMap::new();
         unit(&mut seen, "gitlab-runner.service");
         unit(
