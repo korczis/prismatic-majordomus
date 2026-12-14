@@ -988,6 +988,7 @@ jobs:
   # defect is worth seeing without reading it as the publication itself having failed
   # (deploy already succeeded; this going red says the served bytes are wrong, which is the point).
   verify-production:
+    name: Verify production
     needs: deploy
     if: ${{ !cancelled() && needs.deploy.result == 'success' }}
     runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
