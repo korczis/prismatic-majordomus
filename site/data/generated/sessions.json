@@ -2,8 +2,22 @@
   "schema": 1,
   "source": ".ai/repo/sessions/",
   "contract": "share/schemas/majordomus/session-record/session-record.v1.schema.json",
-  "count": 96,
+  "count": 97,
   "sessions": [
+    {
+      "session_id": "s-20261214032546-dc28",
+      "closed_at": "2026-12-14T04:44:19Z",
+      "started_at": "2026-12-14T03:25:46Z",
+      "outcome": "closed",
+      "branch": "plan/a-hub-declared-after-the-release-stays-up",
+      "path": ".ai/repo/sessions/20261214T044421Z--s-20261214032546-dc28--plan-a-hub-declared-after-the-release-stays-up--7cb6591--d294ec0dfc81c08c.md",
+      "route": "/sessions/s-20261214032546-dc28/",
+      "summary": "# What Happened\n\n1 commit(s) on plan/a-hub-declared-after-the-release-stays-up, 653ef6d..7cb6591:\n\n- 7cb6591899d9 chore(plan): a hub declared after the newest release is undone by its update follower (I5197)\n\n41 file(s) changed since the episode opened.\nPlan issues this episode moved: I5197.\n\n# Progress Notes\n\nThis episode recorded no checkpoint, so it left no note of its own about what it was doing or why. Everything above and below is derived.\n\nA worker that records progress with `majordomus checkpoint` puts its own words here; one that does not leaves this paragraph.\n\n# Decisions\n\nThis episode recorded no decision. `majordomus decision` is what puts one here and in the durable record; nothing infers one from a diff.\n\n# Open Questions\n\nNone. Nothing on this branch is blocking acceptance.\n\n# Outcome\n\nThe episode ended on a close the provider reported: the window was closed, cleared or logged out of deliberately.\n\nAt the close: on plan/a-hub-declared-after-the-release-stays-up at 7cb6591, working tree clean.\nTask t-20261214033506-6348 (profile implementation) was active.\nNothing was left blocking acceptance.\n\n\nComposed by `majordomus session close` from what this episode wrote down and what git and the ledger can prove. Every statement above is one or the other; nothing here is a summary a model was asked for after the fact.",
+      "commits": [
+        "7cb6591"
+      ],
+      "changed_files": []
+    },
     {
       "session_id": "s-20261205192831-2e72",
       "closed_at": "2026-12-05T23:02:06Z",
