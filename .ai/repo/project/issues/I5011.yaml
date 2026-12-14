@@ -33,4 +33,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-14T18:05:20Z
+started_at: 2026-12-14T17:49:05Z
+started_event: sha256:57c5de9c655078570a3b2aaf371bcc7091a08e326fe2e789a4edf749bc54f175
+verified_at: 2026-12-14T18:04:20Z
+verified_event: sha256:07779158874adf80a8ae6733dea760961c6c3873d61f14eed33c48ce583318ea
+completed_at: 2026-12-14T18:05:20Z
+completed_event: sha256:02d6b866131482d894e56022030b6dfc28861223c6eed9ac2119b061847e4385
+evidence:
+  - covers: "slow_runner_case"
+    type: ci
+    command: "bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof"
+    result: "validate run 49187015730 on master 653ef6d (contains #3620 3332d7b; test/run.sh, scripts/ci/summary and both cases unchanged through fe95810): suite-shard (1) job 151351118887 ok 5011_a_slow_runner_is_not_a_failing_case (60 s) and ok 413_a_skipped_case_is_not_a_proof (17 s); case 5011 asserts the k-times scaling with its cap, the one retry to SLOW never FAIL, a SLOW case leaving the run not green (serial and parallel), and the summary's slow-runner count and per-shard runner speed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-14T18:01:55Z

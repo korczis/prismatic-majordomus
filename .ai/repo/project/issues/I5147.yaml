@@ -32,4 +32,18 @@ evidence_required:
 serves:
   - "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
 created_at: 2026-12-10
-updated_at: 2026-12-10
+updated_at: 2026-12-14T18:07:10Z
+started_at: 2026-12-14T17:50:00Z
+started_event: sha256:7be64d3ed3ec28f017c7b1069767688c8951dc31fde099d8935b49aab99299d9
+verified_at: 2026-12-14T18:06:15Z
+verified_event: sha256:72d652791bc24236e9cfa03922427a311754508d364b5f6995b12589cfb7f62c
+completed_at: 2026-12-14T18:07:10Z
+completed_event: sha256:cbe9a82f1a9b0fbaaf455b1ef0b204fc1759be55a78ba7a3051a364018a2bcf4
+evidence:
+  - covers: "case 391 and tests/skills.rs passing with the skill named"
+    type: ci
+    command: "bash test/run.sh 391_skills_are_proven_capabilities; cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test skills; majordomus generate --check; majordomus skills verify"
+    result: "validate run 49187015730 on master 653ef6d (contains #3620 3332d7b; case 391, tests/skills.rs and the skill unchanged through fe95810): suite-shard (4) job 151351118917 ok 391_skills_are_proven_capabilities (36 s); rust (3) job 151344819983 ok tests/skills.rs (the_command_line_http_and_mcp_answer_the_same_skills, a_skill_is_tested_only_by_a_recorded_passing_run_of_the_test_that_names_it, a_skill_tested_documented_enforced_and_used_is_proven_and_each_debt_names_itself, an_orphan_a_binding_to_nothing_and_a_broken_contract_are_refused_naming_each_finding) and generate --check: OK .claude/skills/progress-report/SKILL.md and .agents/skills/progress-report/SKILL.md match the registry; skills verify at fe95810: 12 skill(s), 0 failure(s), valid; marker lines 391:3 and skills.rs:6 name progress-report"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-14T18:02:15Z

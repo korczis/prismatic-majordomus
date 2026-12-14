@@ -91190,6 +91190,8 @@
         "route": "/cockpit/objects/issue/i5010",
         "source": ".ai/repo/project/issues/I5010.yaml",
         "facts": {
+          "completed_at": "2026-12-14T18:03:31Z",
+          "completed_event": "sha256:492057f6a9d332684e18b73e158b238c1216eb6278b13d680c76c3b7d64d1209",
           "created_at": "2026-12-04",
           "depends_on": [],
           "evidence_required": [
@@ -91217,12 +91219,16 @@
           ],
           "serves": [],
           "slug": "the-queue-janitor-cancels-what-decides-nothing",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-14T17:48:03Z",
+          "started_event": "sha256:010120c88abc80bbb4ee0a189cfcd14aab002da62e7d4afe59dc88617748ebde",
+          "updated_at": "2026-12-14T18:03:31Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:02:43Z",
+          "verified_event": "sha256:ebe64714adeb2c272496f5500b7c7d1153c959f00a04d318dbfc35ac6550d4a0"
         }
       },
       {
@@ -91239,6 +91245,8 @@
             "The run is not green while a case is SLOW",
             "CI's suite summary counts slow-runner apart from failures and shows the measurement of every shard"
           ],
+          "completed_at": "2026-12-14T18:05:20Z",
+          "completed_event": "sha256:02d6b866131482d894e56022030b6dfc28861223c6eed9ac2119b061847e4385",
           "created_at": "2026-12-04",
           "current_state": "test/run.sh bounds each case by its header or case_bound_seconds, unscaled; a case killed at its bound is TIMEOUT, a failure; scripts/ci/summary counts it as failed.",
           "depends_on": [],
@@ -91264,11 +91272,15 @@
           ],
           "serves": [],
           "slug": "a-slow-runner-is-not-a-failing-case",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-14T17:49:05Z",
+          "started_event": "sha256:57c5de9c655078570a3b2aaf371bcc7091a08e326fe2e789a4edf749bc54f175",
+          "updated_at": "2026-12-14T18:05:20Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:04:20Z",
+          "verified_event": "sha256:07779158874adf80a8ae6733dea760961c6c3873d61f14eed33c48ce583318ea"
         }
       },
       {
@@ -93162,6 +93174,8 @@
             "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines",
             "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
           ],
+          "completed_at": "2026-12-14T18:07:10Z",
+          "completed_event": "sha256:cbe9a82f1a9b0fbaaf455b1ef0b204fc1759be55a78ba7a3051a364018a2bcf4",
           "created_at": "2026-12-10",
           "depends_on": [],
           "evidence_required": [
@@ -93187,11 +93201,15 @@
             "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
           ],
           "slug": "the-progress-report-is-drawn-from-live-answers",
-          "updated_at": "2026-12-10",
+          "started_at": "2026-12-14T17:50:00Z",
+          "started_event": "sha256:7be64d3ed3ec28f017c7b1069767688c8951dc31fde099d8935b49aab99299d9",
+          "updated_at": "2026-12-14T18:07:10Z",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus skills verify"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:06:15Z",
+          "verified_event": "sha256:72d652791bc24236e9cfa03922427a311754508d364b5f6995b12589cfb7f62c"
         }
       },
       {
