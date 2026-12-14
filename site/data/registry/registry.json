@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "b513fc57b18ae9ebcda2e08b077775fe8bc81a28c108a83e77875526782f2742",
+    "fingerprint": "03194aa4d570b74b60f0d51a947f8749652077ee25a0ccc02bd8100e9367f07d",
     "summary": {
-      "total": 4396,
+      "total": 4401,
       "builtin": 241,
-      "declarative": 4155,
+      "declarative": 4160,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4155
+        "resource": 4160
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4165
+        "implemented": 4170
       },
       "mcp_tools": 220,
-      "mcp_resources": 4213,
+      "mcp_resources": 4218,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1478,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 265,
+        "capabilities": 268,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1278b765873c210ce52e814af2e3fd5950951b1e621ce39cf99e83f2737d790c",
+    "fingerprint": "35fbd9fbf3b6d343a21a52b7aac81fae52b6b7899277d31494dc992a04e653ea",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
-      "knowledge": 265,
+      "issue": 1478,
+      "knowledge": 268,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 162033
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131267,6 +131267,28 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5193",
+        "kind": "issue",
+        "identity": "I5193",
+        "title": "An offload derive returns the executable it built, keyed to the tree's generation",
+        "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
+        "path": ".ai/repo/project/issues/I5193.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2463
+      },
+      {
+        "uri": "majordomus://issue/I5194",
+        "kind": "issue",
+        "identity": "I5194",
+        "title": "An offload derive outlives a lost SSH session",
+        "description": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
+        "path": ".ai/repo/project/issues/I5194.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1856
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135047,6 +135069,51 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 2349,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-7e92984bddf4",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-7e92984bddf4",
+        "title": "a Rust change below the disk floor was committed and pushed three times on 2026-12-13 only by copying the offload run's debug/majordomus out of its private target dir while the run was alive (a remote loop that copies the file once its mtime is stable for 20 s and newer than a marker): the run removes that dir on exit whatever --keep says, and the commit and push hooks refuse any executable not of the tree's generation, so the offload builds the one binary the slice needs and throws it away",
+        "description": "Observed as workaround about apps/majordomus-cli/src/offload/run.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-7e92984bddf4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2096,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-aca2efaaed84",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-aca2efaaed84",
+        "title": "an offload derive to a 4-core host at load 68 lost its SSH session ('Read from remote host: Operation timed out'); the remote derive was taken down by SIGTERM 30 min into the build and the run record stayed behind until the next run reclaimed the lock; the derive's whole life hangs on one interactive SSH session, so an overloaded host turns a slow derive into a lost one",
+        "description": "Observed as defect about apps/majordomus-cli/src/offload/run.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-aca2efaaed84.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1822,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-eecce598651e",
+        "title": "an offload derive builds the executable without rustdoc, so a doc comment left above the wrong item and a pub(crate) helper used only by tests (missing_docs, dead_code under -D warnings) passed three derives and surfaced only in the pre-push's report-only rust-check --doc on the build host; a second full derive cycle (about 40 min) was spent on a two-line fix",
+        "description": "Observed as friction about apps/majordomus-cli/src/capability/handler.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-eecce598651e.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1851,
         "tags": [
           "derived",
           "observation"
@@ -149000,7 +149067,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1478
     },
     {
       "name": "knowledge",
@@ -149010,7 +149077,7 @@
       "identity": [
         "id"
       ],
-      "objects": 265
+      "objects": 268
     },
     {
       "name": "mesh-declaration",
