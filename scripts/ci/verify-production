@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# verify-production — walk the LIVE production site in a real browser, as a reader does, after a
+# Pages deploy, and hold every page it carries to four facts. Rule: a production check sees what
+# a reader sees (global CLAUDE.md "Merged, deployed, verified"; korczis.github.io's
+# project.deployed-is-current wants exactly this — a real browser, from another host, walking the
+# links the site carries rather than a typed list).
+#
+#   scripts/ci/verify-production                             walk https://<base_url>/ of site/config.toml
+#   scripts/ci/verify-production --url URL                   another origin (a preview, a fixture over http)
+#   scripts/ci/verify-production --public DIR                serve DIR at the site's origin instead of the
+#                                                            network (a case), and skip the deploy wait
+#   scripts/ci/verify-production --expected-commit SHA       production must serve SHA at /build.json, and
+#                                                            the run is void if it moves off SHA mid-walk
+#   scripts/ci/verify-production --wait SECONDS              before walking, wait (bounded) for production to
+#                                                            serve --expected-commit, reusing pages-check
+#   scripts/ci/verify-production --max-pages N               stop after N pages (default 200)
+#   scripts/ci/verify-production --budget SECONDS            stop walking after SECONDS of wall clock (default 600)
+#   scripts/ci/verify-production --out DIR                   result.json and the screenshots land here
+#                                                            (default target/verify-production)
+#
+# What it does, from the homepage outward, breadth-first over the same-origin anchors each page
+# carries — never a typed list of routes — under both bounds above:
+#   (a) the page answered an HTTP 2xx status;
+#   (b) the page logged no browser console error;
+#   (c) the page made no failed network request (a request that errored, or answered >= 400);
+#   (d) the origin serves /build.json with the expected commit (--expected-commit), read once
+#       before the walk and once after it: a commit that changed under the walk means production
+#       redeployed, and the walk it carried is void.
+# A finding names the page and which of (a)-(c) it broke; (d) is one run-level fact.
+#
+# Without a browser: SKIP and exit 0 locally, exit 12 under CI=true (the convention of the other
+# probes: scripts/release-probe, scripts/site-probe, case 337).
+# Exit: 0 every page held · 10 a finding (named, with its page) · 12 a surface that could not be
+# read, no browser under CI, or a redeploy that voided the walk · 2 usage.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+LIB="$ROOT/scripts/lib"
+# shellcheck source=../../lib/runnable.sh disable=SC1091
+. "$ROOT/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; }
+
+URL="" PUBLIC="" EXPECTED="" WAIT=0 MAX_PAGES=200 BUDGET=600 OUT="$ROOT/target/verify-production"
+while [ $# -gt 0 ]; do case "$1" in
+  --url) URL="${2:?--url needs a value}"; shift 2 ;;
+  --public) PUBLIC="${2:?--public needs a directory}"; shift 2 ;;
+  --expected-commit) EXPECTED="${2:?--expected-commit needs a sha}"; shift 2 ;;
+  --wait) WAIT="${2:?--wait needs seconds}"; shift 2 ;;
+  --max-pages) MAX_PAGES="${2:?--max-pages needs a count}"; shift 2 ;;
+  --budget) BUDGET="${2:?--budget needs seconds}"; shift 2 ;;
+  --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
+  -h|--help) sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "verify-production: unknown option $1" >&2; exit 2 ;;
+esac; done
+case "$WAIT" in *[!0-9]*|'') echo "verify-production: --wait takes a non-negative integer" >&2; exit 2 ;; esac
+case "$MAX_PAGES" in *[!0-9]*|'') echo "verify-production: --max-pages takes a non-negative integer" >&2; exit 2 ;; esac
+case "$BUDGET" in *[!0-9]*|'') echo "verify-production: --budget takes a non-negative integer" >&2; exit 2 ;; esac
+[ "$MAX_PAGES" -gt 0 ] || { echo "verify-production: --max-pages must be at least 1" >&2; exit 2; }
+
+[ -n "$URL" ] || URL="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$ROOT/site/config.toml")"
+[ -n "$URL" ] || { echo "verify-production: site/config.toml declares no base_url and no --url was given" >&2; exit 12; }
+if [ -n "$PUBLIC" ]; then
+  [ -d "$PUBLIC" ] || { echo "verify-production: --public $PUBLIC is not a directory" >&2; exit 12; }
+  PUBLIC="$(cd "$PUBLIC" && pwd)"
+fi
+
+# Pin to the served commit before walking: a job that judges the site for a commit runs beside
+# the deploy of that commit, and reading the site before the deploy is served judges the previous
+# one. pages-check --for ... --wait-only waits, bounded, for production to serve the commit (or a
+# newer one that carries it); it is the one place this repository waits on a deployment. Skipped
+# in --public mode (a fixture has no deployment) and when no commit is expected.
+if [ -z "$PUBLIC" ] && [ -n "$EXPECTED" ] && [ "$WAIT" -gt 0 ]; then
+  if [ -x "$ROOT/scripts/ci/pages-check" ]; then
+    rc=0
+    "$ROOT/scripts/ci/pages-check" --url "$URL" --for "$EXPECTED" --wait-only --deploy-wait "$WAIT" || rc=$?
+    case "$rc" in
+      0) ;;
+      10) echo "verify-production: production is not serving ${EXPECTED:0:12}; the walk would judge another commit" >&2; exit 10 ;;
+      *) echo "verify-production: whether production serves ${EXPECTED:0:12} could not be determined; not walking a commit nobody confirmed" >&2; exit 12 ;;
+    esac
+  else
+    echo "verify-production: scripts/ci/pages-check is absent, so the deploy of ${EXPECTED:0:12} was not waited for" >&2
+  fi
+fi
+
+mj_runs node || { echo "verify-production: node is required: $(mj_runs_why node)" >&2; exit 12; }
+[ -d "$ROOT/node_modules/playwright" ] || { echo "verify-production: playwright is not installed in $ROOT (npm ci)" >&2; [ "${CI:-}" = true ] && exit 12; echo "SKIP verify-production: no playwright"; exit 0; }
+mkdir -p "$OUT"
+export MJ_VP_URL="${URL%/}" MJ_VP_PUBLIC="$PUBLIC" MJ_VP_EXPECTED="$EXPECTED" \
+  MJ_VP_MAX_PAGES="$MAX_PAGES" MJ_VP_BUDGET="$BUDGET" MJ_VP_OUT="$OUT" MJ_PROBE_LIB="$LIB"
+cd "$ROOT" && exec node --input-type=module - <<'JS'
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const env = process.env;
+const { launch, serveSite } = await import(`${env.MJ_PROBE_LIB}/browser.mjs`);
+const url = env.MJ_VP_URL;
+const origin = new URL(url).origin;
+const pub = env.MJ_VP_PUBLIC;
+const out = env.MJ_VP_OUT;
+const expected = env.MJ_VP_EXPECTED || null;
+const maxPages = Number(env.MJ_VP_MAX_PAGES);
+const budgetMs = Number(env.MJ_VP_BUDGET) * 1000;
+
+// A same-origin page worth walking: same origin, an HTML document (no file extension, or .html),
+// never an asset or a download. The hash and the query are dropped so one page is walked once.
+const normalise = (href, base) => {
+  let u;
+  try { u = new URL(href, base); } catch { return null; }
+  if (u.origin !== origin) return null;
+  if (!/^https?:$/.test(u.protocol)) return null;
+  let path = u.pathname;
+  const ext = (path.match(/\.([a-z0-9]+)$/i) || [null, ''])[1].toLowerCase();
+  if (ext && ext !== 'html' && ext !== 'htm') return null;
+  if (!path.endsWith('/') && !ext) path += '/';
+  return origin + path;
+};
+
+// bypass every cache, so a finished deploy is never read from a CDN's copy of the old one
+const noCache = (route) => route.continue({ headers: { ...route.request().headers(), 'cache-control': 'no-cache', pragma: 'no-cache' } });
+
+const buildCommit = async () => {
+  try {
+    const r = await fetch(`${origin}/build.json?nocache=${Date.now()}`, { cache: 'no-store', headers: { 'cache-control': 'no-cache', pragma: 'no-cache' } });
+    if (!r.ok) return null;
+    return (await r.json()).commit || null;
+  } catch { return null; }
+};
+
+const browser = await launch();
+if (!browser) {
+  if (env.CI === 'true') { console.log('verify-production: no browser could be started under CI; a site nobody rendered was not checked'); process.exit(12); }
+  console.log('SKIP verify-production: no browser could be started (install Chrome, set CHROME_BIN, or: npx playwright install chromium)');
+  process.exit(0);
+}
+process.on('unhandledRejection', (e) => { console.log(`verify-production: NOT DETERMINED ${String(e && e.message || e).split('\n')[0]}`); process.exit(12); });
+
+const context = await browser.newContext({ viewport: { width: 1280, height: 1100 } });
+const foreign = [];
+// In --public mode the origin is served from the fixture directory; otherwise the network answers,
+// and build.json is read from it, so the fixture carries its own build.json beside index.html.
+const readBuild = pub
+  ? async () => { try { return JSON.parse((await import('node:fs')).readFileSync(join(pub, 'build.json'), 'utf8')).commit || null; } catch { return null; } }
+  : buildCommit;
+if (pub) await serveSite(context, pub, origin, (href) => foreign.push(href));
+else await context.route('**/*', noCache);
+
+// (d), the first half: the commit production serves before the walk
+const commitBefore = await readBuild();
+const findings = [];
+const unread = [];
+if (expected) {
+  if (!commitBefore) unread.push('/build.json could not be read, or names no commit, so the served commit could not be confirmed');
+  else if (commitBefore !== expected) findings.push(`/build.json — the origin serves ${String(commitBefore).slice(0, 12)} and ${String(expected).slice(0, 12)} was expected`);
+}
+
+const t0 = Date.now();
+const seen = new Set();
+const queue = [origin + '/'];
+const walked = [];
+let stopped = null;
+
+while (queue.length) {
+  if (walked.length >= maxPages) { stopped = `the page cap of ${maxPages} was reached`; break; }
+  if (Date.now() - t0 >= budgetMs) { stopped = `the time budget of ${budgetMs / 1000}s was reached`; break; }
+  const target = queue.shift();
+  if (seen.has(target)) continue;
+  seen.add(target);
+
+  const page = await context.newPage();
+  const consoleErrors = [];
+  const failed = [];
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().replace(/\s+/g, ' ').slice(0, 200)); });
+  page.on('pageerror', (e) => consoleErrors.push(String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 200)));
+  page.on('requestfailed', (r) => { const f = r.failure(); failed.push(`${r.method()} ${r.url()} (${f ? f.errorText : 'failed'})`); });
+  page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.request().method()} ${r.url()} (HTTP ${r.status()})`); });
+
+  let resp = null;
+  const where = target.slice(origin.length) || '/';
+  try { resp = await page.goto(`${target}${target.includes('?') ? '&' : '?'}nocache=${Date.now()}`, { waitUntil: 'networkidle', timeout: 60000 }); }
+  catch (e) {
+    findings.push(`${where} — did not load: ${String(e.message || e).split('\n')[0]}`);
+    walked.push({ page: where, status: null });
+    await page.close();
+    continue;
+  }
+  const status = resp ? resp.status() : null;
+  // (a) a 2xx status
+  if (status === null || status < 200 || status >= 300) findings.push(`${where} — HTTP status ${status === null ? '(none)' : status}, not 2xx`);
+  // same-origin anchors this page carries, enqueued breadth-first
+  if (status !== null && status < 400) {
+    const hrefs = await page.evaluate(() => Array.from(document.querySelectorAll('a[href]'), (a) => a.getAttribute('href')));
+    for (const h of hrefs) {
+      const n = h && normalise(h, target);
+      if (n && !seen.has(n) && !queue.includes(n)) queue.push(n);
+    }
+  }
+  // (b) no browser console error — reported after the network has settled
+  for (const m of consoleErrors) findings.push(`${where} — console error: ${m}`);
+  // (c) no failed network request
+  for (const m of failed) findings.push(`${where} — failed request: ${m.slice(0, 200)}`);
+  if (walked.length === 0) { try { await page.screenshot({ path: join(out, 'home.png'), fullPage: false }); } catch { /* an unloaded page has no picture */ } }
+  walked.push({ page: where, status });
+  await page.close();
+}
+
+// (d), the second half: production must still serve the same commit, or the walk is void
+const commitAfter = expected ? await readBuild() : commitBefore;
+if (expected && commitBefore && commitAfter && commitAfter !== commitBefore) {
+  unread.push(`production redeployed during the walk: /build.json named ${String(commitBefore).slice(0, 12)} at the start and ${String(commitAfter).slice(0, 12)} at the end, so the walk is void`);
+}
+
+await browser.close();
+const verdict = unread.length ? 'not determined' : findings.length ? 'findings' : 'ok';
+const result = { probed_at: new Date().toISOString(), url: `${url}/`, origin, expected,
+  commit_before: commitBefore, commit_after: commitAfter, pages_walked: walked.length,
+  max_pages: maxPages, budget_seconds: budgetMs / 1000, stopped_because: stopped,
+  foreign_requests: foreign.slice(0, 20), pages: walked, findings, unread, verdict };
+writeFileSync(join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
+
+console.log(`verify-production: ${url}/ (${verdict}; walked ${walked.length} page(s)${stopped ? `, stopped because ${stopped}` : ''}; ${out}/result.json)`);
+if (expected) console.log(`  /build.json commit      ${commitBefore ? String(commitBefore).slice(0, 12) : '(unreadable)'} expected ${String(expected).slice(0, 12)}`);
+for (const m of unread) console.log(`  NOT DETERMINED ${m}`);
+for (const m of findings) console.log(`  FAIL ${m}`);
+if (unread.length) process.exit(12);
+if (findings.length) process.exit(10);
+console.log(`  ok — every one of ${walked.length} page(s) answered 2xx with no console error and no failed request${expected ? `, and the origin served ${String(expected).slice(0, 12)} throughout` : ''}`);
+JS

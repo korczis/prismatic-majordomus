@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "ebb22656ed190727609d90b48eea6ecf329bdb2055af992adb304b5e4a528d4b",
     "summary": {
-      "total": 4400,
+      "total": 4401,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4160,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4160
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4170
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4218,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "fb50a39076edf99942f59798a727451ed91d4f333de157fc94a4864ce78daa8a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 58070
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 71799
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110720,7 +110720,7 @@
         "title": "GitHub Pages performance",
         "path": "docs/GITHUB_PAGES_PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 30392
+        "bytes": 31856
       },
       {
         "uri": "majordomus://document/docs/GUIDE.md",
@@ -146766,6 +146766,14 @@
         "bytes": 9891
       },
       {
+        "uri": "majordomus://test/test/cases/5346_verify_production_walks_the_live_site.sh",
+        "kind": "test",
+        "identity": "test/cases/5346_verify_production_walks_the_live_site.sh",
+        "path": "test/cases/5346_verify_production_walks_the_live_site.sh",
+        "source_class": "case",
+        "bytes": 6392
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -149213,7 +149221,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",

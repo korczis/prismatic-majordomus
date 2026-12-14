@@ -49,6 +49,7 @@ flowchart LR
   pages --> rustdocjob["rustdoc job<br>the crate's reference"]
   rustdocjob -->|"needs, the tree"| job["deploy job"]
   job --> checkout["checkout"] --> setup["setup"] --> build["build"] --> check["check"] --> ghpages["push gh-pages"] --> measure["measure publication"]
+  job --> verify["Verify production<br>(walk the live site<br>in a real browser)"]
 ```
 
 The two run beside each other on the same commit. Publication used to be a job *inside*
@@ -81,6 +82,22 @@ gates merging, because a route that overflows is a defect to fix rather than a d
 block: holding every publication for it would cost every commit the full probe to protect
 against the rare one that regresses, and the commit that regresses is not published any
 faster by having waited.
+
+The deploy's own probes read the public bytes from the runner that built them; the verification
+that reads them as a *reader* does is a separate job, `Verify production` (`needs: deploy`,
+`if: needs.deploy.result == 'success'`). It runs from a fresh runner — another host than the
+one that built the bytes — opens `https://majordomus.dev/` in a real browser, pins to the served
+commit (`scripts/ci/verify-production --wait`, which reuses `scripts/ci/pages-check --for
+--wait-only`), and walks the same-origin anchors the pages carry breadth-first, never a typed
+list of routes. On every page it holds a 2xx status, no browser console error and no failed
+network request, and it holds `/build.json` to this commit before and after the walk so a
+redeploy mid-walk voids the run rather than passing a mixed one. It is its own job, not a step of
+`deploy`, because it costs a browser and because a reader-side defect is worth seeing without
+reading it as the publication having failed; deploy already succeeded, and this job going red
+says the served bytes are wrong. It sits in the same push-to-trunk `pages` run that deployed,
+because the hub reads the run whose head is the served commit (`project.deployed-is-current`,
+global CLAUDE.md "merged, deployed, verified"). `scripts/ci/verify-production` is bounded by a
+page cap and a wall-clock budget, both flags with CI defaults.
 
 ## What made it slow, and the shape of each fix
 

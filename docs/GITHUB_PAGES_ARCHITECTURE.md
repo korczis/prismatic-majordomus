@@ -85,6 +85,36 @@ and fails when they disagree, whichever of them moved.
 honour the declaration fails there, naming the depth — rather than three steps later inside
 link-check, where a checkout problem presents as a link defect.
 
+## The deployment is verified as a reader sees it
+
+The deploy job proves the public site serves this commit, its reference and its UI, but it
+reads those bytes from the runner that built them. The other half — a production check that
+sees what a **reader** sees — is a job of its own, `Verify production` (`needs: deploy`,
+`if: needs.deploy.result == 'success'`), on the runner `vars.MJ_PAGES_RUNNER` names. It runs
+`scripts/ci/verify-production`, which opens `https://majordomus.dev/` in a real browser from a
+fresh runner, pins to the served commit first (`scripts/ci/pages-check --for --wait-only`, so
+it never judges the commit before this one), then follows the same-origin anchors each page
+carries breadth-first — never a typed list of routes, which is the mistake that once invented a
+404 and missed four thousand links — under a page cap and a wall-clock budget (both flags, with
+CI defaults). On every page it holds: the HTTP status is 2xx, the browser logged no console
+error, no network request failed, and `/build.json` still names this commit (read before and
+after the walk, so a redeploy mid-walk voids it). A finding names the page and the fact it
+broke, and fails the job; the walk's screenshots and `result.json` are its artifact.
+
+| what | where |
+|------|-------|
+| the script | `scripts/ci/verify-production` (browser layer `scripts/lib/browser.mjs`) |
+| the job | `Verify production` in `.github/workflows/pages.yml`, `needs: deploy` |
+| the pin to the served commit | `scripts/ci/pages-check --for <sha> --wait-only` |
+| the test | `test/cases/5346_verify_production_walks_the_live_site.sh` |
+
+It is a separate job, not a step of `deploy`, for two reasons: it costs a browser, and a
+reader-side defect is worth seeing without reading it as the publication itself having failed —
+the deploy already succeeded, and this job going red says the served bytes are wrong. It stays
+in the same push-to-trunk `pages` run that deployed, because the hub finds the check by the run
+whose head is the served commit (`project.deployed-is-current`; global CLAUDE.md "merged,
+deployed, verified").
+
 ## When a publication fails: the scheduled retry
 
 A push-triggered run that fails leaves the site where it was, and nothing asks again. On

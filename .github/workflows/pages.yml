@@ -971,6 +971,67 @@ jobs:
             --pages-build "${{ steps.public.outputs.pages_build || 'not measured' }}" \
             ${{ steps.public.outputs.end_to_end && format('--end-to-end {0}', steps.public.outputs.end_to_end) || '' }}
 
+  # Merged, deployed, VERIFIED (global CLAUDE.md; korczis.github.io's project.deployed-is-current):
+  # the deploy above pushed gh-pages and proved, from this runner, that the public site serves
+  # this commit, its reference and its UI. This job is the other half the hub asks for — a
+  # production check that sees what a READER sees. It runs from a fresh runner (another host than
+  # the one that built the bytes), opens https://majordomus.dev/ in a real browser, and walks the
+  # same-origin anchors the pages carry breadth-first — never a typed list of routes, which is how
+  # korczis.github.io's own check once missed four thousand unpinned links. On every page it
+  # holds four facts: a 2xx status, no browser console error, no failed network request, and that
+  # /build.json still names this commit (read before and after, so a redeploy mid-walk voids the
+  # run rather than passing a mixed one). It sits in the same push-to-trunk pages run that
+  # deployed — a `needs: deploy` job — because the hub finds it by the run whose head_sha is the
+  # served commit. The walk pins to the served commit first (scripts/ci/verify-production --wait,
+  # which reuses scripts/ci/pages-check --for --wait-only), so it never judges the commit before.
+  # It is its own job, not a step of deploy, because it costs a browser and because a reader-side
+  # defect is worth seeing without reading it as the publication itself having failed
+  # (deploy already succeeded; this going red says the served bytes are wrong, which is the point).
+  verify-production:
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
+    # The walk waits up to 300 s for production to serve this commit and then walks for up to
+    # 480 s (--budget); the checkout and the upload are a few minutes between them. The steps
+    # declare their own bounds, each smaller than the job's, so an overrun fails by name rather
+    # than being killed by the job and read as a cancellation (scripts/ci/step-bound-check).
+    timeout-minutes: 30
+    # only a reader's view of the public bytes; gh is read to pin to the served commit
+    permissions:
+      contents: read
+    steps:
+      # pages-check --for resolves this commit and asks whether it is on master and served, so it
+      # needs the history and no file of the past. Bounded on its own, as every full-history
+      # checkout is (scripts/ci/step-bound-check): a fetch that stalls fails here by name.
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/setup-site
+      # The walk itself. CHROME_BIN names the runner image's Chrome, which scripts/lib/browser.mjs
+      # drives (channel chrome); CI=true turns a missing browser from a skip into a failure,
+      # because a site nobody rendered is not a site that was verified; GH_TOKEN lets the pin read
+      # whether a deployment is in flight. A finding (10) or an unreadable surface or a redeploy
+      # that voided the walk (12) fails this job, which is how the reader-side defect becomes
+      # visible on the run the hub reads.
+      - name: walk the live site in a real browser
+        timeout-minutes: 15
+        env:
+          CHROME_BIN: google-chrome
+          CI: "true"
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/verify-production --expected-commit "$GITHUB_SHA" --wait 300 --budget 480 --out target/verify-production
+      - name: the walk's readings, as an artifact
+        if: always()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-production
+          path: target/verify-production
+          if-no-files-found: ignore
+          retention-days: 30
+
   # A scheduled run that found a publication owed has repaired it, or asked GitHub to, and ends
   # red anyway: the push-triggered deploy failed, was cancelled or never ran, and healing
   # without reporting would hide a fault that recurs every thirty minutes — the recurrence is

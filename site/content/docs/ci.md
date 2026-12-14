@@ -447,6 +447,19 @@ the probe and without a generation — and publishes. The duplication is deliber
 the publication path cannot depend on a job it does not wait for, and what it repeats costs
 seconds.
 
+After the deploy, a `Verify production` job (`needs: deploy`) walks the live site the way a
+reader does: `scripts/ci/verify-production` opens `https://majordomus.dev/` in a real browser
+from a fresh runner, pins to the served commit (`scripts/ci/pages-check --for --wait-only`),
+then follows the same-origin anchors each page carries breadth-first — never a typed list of
+routes — under a page cap and a time budget, holding every page to four facts: a 2xx status, no
+browser console error, no failed network request, and `/build.json` still naming this commit
+(read before and after, so a redeploy mid-walk voids the run). It sits in the same push-to-trunk
+`pages` run that deployed, because the hub finds it by the run whose head is the served commit;
+a reader-side defect turns that one job red without reading as the publication itself having
+failed. It is the "verified" half of "merged, deployed, verified", proved from another host than
+the one that built the bytes. `test/cases/5346_verify_production_walks_the_live_site.sh` holds
+the script against a served fixture.
+
 Concurrency: a pull request's runs here are superseded by its next commit; every other run of
 this workflow is its own group and neither waits for nor cancels another, so a run held up by
 a scarce runner does not hold up the next commit's evidence. Deployments are serialised —
