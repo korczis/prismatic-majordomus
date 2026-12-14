@@ -576,9 +576,21 @@ impl Router {
                     method => Ok(vec![format!("mcp:{method}")]),
                 }
             }
-            Some((surface, _)) => Ok(vec![format!("surface:{}", surface.id)]),
-            None => Ok(vec![format!("path:{}", req.path)]),
+            // the root owns every path nothing else claims, so a path no surface owns is
+            // named eagerly rather than in a branch no served topology reaches
+            other => Ok(vec![other
+                .map(|(surface, _)| format!("surface:{}", surface.id))
+                .unwrap_or(format!("path:{}", req.path))]),
         }
+    }
+
+    /// Hold `reason` as the topology of the generation there is, as a router whose surfaces
+    /// cannot be resolved holds it: for the tests of what such a router answers.
+    #[cfg(test)]
+    pub(crate) fn break_topology(&self, reason: &str) {
+        let generation = self.live.view().generation;
+        self.served
+            .get_or_init(generation, || Err(reason.to_string()));
     }
 
     /// The same router, answering a caller on another host by `access` (I5155). Without it
@@ -731,36 +743,35 @@ impl Router {
             return None;
         }
         let Some(trust) = &self.edge else {
-            return self.live_channel(req);
+            return Some(self.live_channel(req));
         };
         use crate::edge::origin::Admission;
-        match trust.admit(req, |r| self.edge_targets(r)) {
+        Some(match trust.admit(req, |r| self.edge_targets(r)) {
             Admission::Pass => self.live_channel(req),
             Admission::Remote(remote) => self.live_channel(&remote),
-            Admission::Refused(refusal) => Some(Err(refusal)),
+            Admission::Refused(refusal) => Err(refusal),
             Admission::Admitted(admitted, request_id) => {
                 let accepted = self.live_channel(&admitted);
                 let status = match &accepted {
-                    Some(Ok(_)) => 101,
-                    Some(Err(r)) => r.status,
-                    None => 404,
+                    Ok(_) => 101,
+                    Err(r) => r.status,
                 };
                 trust.answered(&request_id, status);
                 accepted
             }
-        }
+        })
     }
 
     /// The live channel for an upgrade request, judged as its caller: what
     /// [`Router::websocket`] answers once an edge, when there is one, has been decided.
-    fn live_channel(&self, req: &Request) -> Option<Result<events::Accepted, Response>> {
+    fn live_channel(&self, req: &Request) -> Result<events::Accepted, Response> {
         let classified = self.access.classify(req);
         let req = classified.as_ref().unwrap_or(req);
         // the upgrade is answered before `handle`, so it is refused here for the reason
         // `handle` refuses every other request a DNS-rebinding page sends: otherwise a page
         // whose domain was made to resolve to this machine follows every execution
         if let Some(refusal) = Self::rebound(req) {
-            return Some(Err(refusal));
+            return Err(refusal);
         }
         // the live channel carries every execution of this process, and those are not the
         // repository: a caller on another host never follows them (ADR 0220 decision 4, I3842),
@@ -770,18 +781,18 @@ impl Router {
             .as_ref()
             .is_some_and(|g| g.names(LIVE_EVENTS_TARGET));
         if req.is_remote() && !granted {
-            return Some(Err(Response::error(
+            return Err(Response::error(
                 403,
                 "forbidden",
                 "the live channel answers only a caller on this machine",
-            )));
+            ));
         }
         // a process whose topology does not resolve serves nothing, the live channel
         // included: the same answer every other path gets
         let resolution = self.resolution();
         let ctx = match &*resolution {
             Ok(resolution) => &resolution.ctx,
-            Err(reason) => return Some(Err(Response::error(500, "internal", reason))),
+            Err(reason) => return Err(Response::error(500, "internal", reason)),
         };
         // the blackboard on the same channel: a read of `blackboard.snapshot`, followed only
         // where that capability is served (a remote caller was refused above, I3842)
@@ -789,15 +800,11 @@ impl Router {
             let admitted = ctx.registry.get("blackboard.snapshot").is_some();
             if !admitted {
                 let e = CapabilityError::remote("blackboard.snapshot");
-                return Some(Err(error_response(403, e.code(), &e.to_string())));
+                return Err(error_response(403, e.code(), &e.to_string()));
             }
-            return Some(follow);
+            return follow;
         }
-        Some(events::accept(
-            ctx.executions.store(),
-            req,
-            &snapshot_route(ctx),
-        ))
+        events::accept(ctx.executions.store(), req, &snapshot_route(ctx))
     }
 
     fn openapi(&self) -> Response {

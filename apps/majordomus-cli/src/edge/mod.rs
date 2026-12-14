@@ -76,6 +76,7 @@ mod tests {
         assert_eq!(unhex("000f10ff"), Some(vec![0, 15, 16, 255]));
         assert_eq!(unhex("0"), None, "an odd length");
         assert_eq!(unhex("zz"), None, "not a digit");
+        assert_eq!(unhex("0z"), None, "the second digit of a pair is not one");
         assert_eq!(unhex(""), Some(vec![]));
     }
 

@@ -16,7 +16,7 @@ use crate::capability::builtin::Empty;
 use crate::capability::model::{Exposure, Stability};
 use crate::capability::{CapabilityError, CapabilityRegistry, Context, HttpMethod};
 use crate::http::mcp::McpEndpoint;
-use crate::http::{Request, Router};
+use crate::http::{Request, Response, Router};
 use crate::mcp::Surface;
 use crate::synthetic::SyntheticRepository;
 use crate::{capability, capability::Executable};
@@ -173,12 +173,10 @@ fn strangers_reach(
         }
         let capability = HttpMethod::parse(&asked.req.method)
             .and_then(|m| ctx.registry.by_http(m, &asked.req.path));
-        match capability {
-            Some(c) => {
-                open.insert(c.id.as_str().to_string());
-            }
-            None => leaked.push(format!("{} answered {}", asked.what, r.status)),
-        }
+        // eager, so that a walk that finds nothing leaves no branch of its own unrun
+        let leak = format!("{} answered {}", asked.what, r.status);
+        leaked.extend(capability.is_none().then_some(leak));
+        open.extend(capability.map(|c| c.id.as_str().to_string()));
     }
     (open.into_iter().collect(), leaked)
 }
@@ -811,4 +809,289 @@ fn one_capability_one_decision_on_every_projection_through_an_edge() {
         &[],
     ));
     assert_eq!(bare.status, 401, "{}", bare.body.text());
+}
+
+/// The access policy never prints its token, refuses a token too short or one a header
+/// cannot carry, and reads the environment only to close the door (I5155).
+#[test]
+fn the_access_policy_never_prints_its_token_and_refuses_a_weak_one() {
+    let shown = format!("{:?}", with_token());
+    assert!(!shown.contains(TOKEN), "{shown}");
+    assert!(shown.contains("<set>"), "{shown}");
+    let short = Access::with_token(Some("short")).unwrap_err();
+    assert!(short.contains("5 bytes"), "{short}");
+    let wide = Access::with_token(Some(&"\u{e9}".repeat(32))).unwrap_err();
+    assert!(wide.contains("not printable ASCII"), "{wide}");
+    // not behind an ingress, the process's own environment decides whether a proxy fronts it
+    let declared = Access::from_declaration(&RemoteCallers::default(), false);
+    if std::env::var_os(super::TOKEN_ENV).is_none() {
+        assert!(!declared.unwrap().configured(), "nothing declared: closed");
+    }
+}
+
+/// A holder of the token on another host reads the Cockpit's and the UI's pages as that
+/// caller: each page is drawn from a context that judges it, never this machine's.
+#[test]
+fn a_token_holder_on_another_host_reads_the_cockpit_and_the_ui_as_itself() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = repo.context().expect("a context");
+    let router = router(&ctx, with_token());
+    let bearer = format!("Bearer {TOKEN}");
+    for path in ["/cockpit/capabilities", crate::ui::PREFIX] {
+        let req = Request::parse_target("GET", path, Vec::new());
+        let r = router.handle(&from(STRANGER, &req, &[("Authorization", &bearer)]));
+        assert_eq!(r.status, 200, "{path}: {}", r.body.text());
+    }
+}
+
+/// An edge this origin trusts, its signing key and a router that trusts it: the requests a
+/// test sends are signed as the edge signs them, for the principal it names.
+struct Edge {
+    _dir: tempfile::TempDir,
+    minter: crate::edge::context::Minter,
+    router: Router,
+    seq: std::sync::atomic::AtomicU64,
+}
+
+/// The tailnet address an edge reaches this origin from.
+const EDGE_ADDRESS: &str = "100.64.0.9";
+
+impl Edge {
+    fn new(ctx: &Arc<Context>, grants: Value) -> Edge {
+        use crate::edge::context::{Minter, TEST_SEED};
+        let dir = tempfile::tempdir().unwrap();
+        let minter = Minter::from_seed_hex(TEST_SEED).unwrap();
+        let file = dir.path().join("trust.json");
+        std::fs::write(
+            &file,
+            json!({
+                "schema": "majordomus/edge-trust/v1",
+                "audience": "test-origin",
+                "edges": [{ "id": "test-edge", "public_key": minter.public_hex() }],
+                "grants": grants,
+                "journal": dir.path().join("journal.jsonl"),
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let trust = crate::edge::origin::OriginTrust::from_file(&file).expect("a trust file");
+        let router = router(ctx, Access::default()).with_edge_trust(Some(Arc::new(trust)));
+        Edge {
+            _dir: dir,
+            minter,
+            router,
+            seq: std::sync::atomic::AtomicU64::new(0),
+        }
+    }
+
+    /// `method target` with `body`, signed for `principal`, with `extra` headers.
+    fn signed(
+        &self,
+        principal: &str,
+        method: &str,
+        target: &str,
+        body: &Value,
+        extra: &[(&str, &str)],
+    ) -> Request {
+        use crate::edge::{CONTEXT_HEADER, REQUEST_ID_HEADER};
+        let body = if body.is_null() {
+            Vec::new()
+        } else {
+            body.to_string().into_bytes()
+        };
+        let n = self.seq.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mut c = crate::edge::context::claims(&format!("w-{n}"));
+        c.principal = principal.into();
+        c.method = method.into();
+        c.target = target.into();
+        c.body_sha256 = crate::edge::sha256(&body);
+        let mut headers = vec![
+            (CONTEXT_HEADER.to_string(), self.minter.mint(&c)),
+            (REQUEST_ID_HEADER.to_string(), c.request_id.clone()),
+            ("Content-Type".to_string(), "application/json".to_string()),
+        ];
+        headers.extend(extra.iter().map(|(k, v)| (k.to_string(), v.to_string())));
+        Request::parse_target(method, target, body)
+            .with_headers(headers)
+            .with_remote(Some(EDGE_ADDRESS.parse().unwrap()))
+    }
+
+    fn send(&self, principal: &str, method: &str, target: &str, body: Value) -> Response {
+        self.router
+            .handle(&self.signed(principal, method, target, &body, &[]))
+    }
+}
+
+/// The message of a refusal, and its status.
+fn refused(r: &Response) -> (u16, String) {
+    let body: Value = serde_json::from_str(&r.body.text()).unwrap_or(Value::Null);
+    let message = body["error"]["message"].as_str().unwrap_or_default();
+    (r.status, message.to_string())
+}
+
+/// What a request through an edge reaches is read from the request itself, for every kind
+/// of entry, and what cannot be read is refused before anything runs (I5177).
+#[test]
+fn what_an_edge_request_reaches_is_read_from_the_request() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = context_with(&repo, vec![write()]);
+    let reader = ["executions.start", "mcp:initialize"];
+    let edge = Edge::new(&ctx, json!({ "reader": reader }));
+    let tool = |name: &str| {
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": { "name": name, "arguments": {} } })
+    };
+    let read = |uri: &str| {
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "resources/read",
+                "params": { "uri": uri } })
+    };
+    for (method, target, body, expect) in [
+        (
+            "POST",
+            "/api/v1/nothing/here",
+            Value::Null,
+            "no route POST /api/v1/nothing/here",
+        ),
+        (
+            "POST",
+            "/api/v1/executions/start",
+            json!({ "capability": "no.such", "input": {} }),
+            "'unknown:no.such' is not granted",
+        ),
+        (
+            "POST",
+            "/mcp",
+            json!([tool("majordomus_repository")]),
+            "never a batch",
+        ),
+        (
+            "POST",
+            "/mcp",
+            tool("majordomus_no_such_tool"),
+            "no tool majordomus_no_such_tool",
+        ),
+        (
+            "POST",
+            "/mcp",
+            tool("majordomus_execution_start"),
+            "'unknown:' is not granted",
+        ),
+        (
+            "POST",
+            "/mcp",
+            read("majordomus://no-such/thing"),
+            "no resource majordomus://",
+        ),
+        (
+            "POST",
+            "/mcp",
+            read("majordomus://repository"),
+            "is not granted",
+        ),
+        (
+            "GET",
+            events_path(),
+            Value::Null,
+            "'live:events' is not granted",
+        ),
+        ("GET", "/swagger", Value::Null, "'surface:"),
+    ] {
+        let (status, message) = refused(&edge.send("reader", method, target, body));
+        assert_eq!(status, 403, "{method} {target}: {message}");
+        assert!(message.contains(expect), "{method} {target}: {message}");
+    }
+}
+
+fn events_path() -> &'static str {
+    crate::http::events::PATH
+}
+
+/// The live channel's upgrade meets the edge's decision too: no context passes as it came,
+/// a context whose grant does not name the channel is refused, one whose grant names it
+/// opens it, and a loopback upgrade a proxy forwarded is judged as the remote caller it is.
+#[test]
+fn the_live_channel_through_an_edge_opens_only_for_its_grant() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = repo.context().expect("a context");
+    let edge = Edge::new(
+        &ctx,
+        json!({ "owner": [crate::http::router::LIVE_EVENTS_TARGET], "reader": [] }),
+    );
+    let upgrade = [
+        ("Upgrade", "websocket"),
+        ("Connection", "Upgrade"),
+        ("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ=="),
+        ("Sec-WebSocket-Version", "13"),
+    ];
+    let through = |principal: &str| {
+        edge.router
+            .websocket(&edge.signed(principal, "GET", events_path(), &Value::Null, &upgrade))
+    };
+    assert!(
+        matches!(through("owner"), Some(Ok(_))),
+        "the grant names the channel"
+    );
+    // admitted, and still a handshake that cannot be made: refused, and journalled as such
+    let no_key = edge.signed("owner", "GET", events_path(), &Value::Null, &upgrade[..2]);
+    match edge.router.websocket(&no_key) {
+        Some(Err(r)) => assert_eq!(r.status, 400, "{}", r.body.text()),
+        _ => panic!("an upgrade without its key was accepted"),
+    }
+    match through("reader") {
+        Some(Err(r)) => assert_eq!(r.status, 403, "{}", r.body.text()),
+        _ => panic!("a principal whose grant does not name the channel opened it"),
+    }
+    let plain = |from: &str, more: &[(&str, &str)]| {
+        let headers: Vec<(String, String)> = upgrade
+            .iter()
+            .chain(more)
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        Request::parse_target("GET", events_path(), Vec::new())
+            .with_headers(headers)
+            .with_remote(Some(from.parse().unwrap()))
+    };
+    assert!(
+        matches!(edge.router.websocket(&plain("127.0.0.1", &[])), Some(Ok(_))),
+        "this machine, with no edge in the way, still opens it"
+    );
+    match edge
+        .router
+        .websocket(&plain("127.0.0.1", &[("X-Forwarded-For", "203.0.113.4")]))
+    {
+        Some(Err(r)) => assert_eq!(r.status, 403, "{}", r.body.text()),
+        _ => panic!("a forwarded upgrade opened the channel as this machine"),
+    }
+    // and an ordinary request a local proxy forwarded is a stranger's
+    let forwarded = Request::parse_target("GET", "/api/v1/repository", Vec::new())
+        .with_headers(vec![("X-Forwarded-For".into(), "203.0.113.4".into())])
+        .with_remote(Some("127.0.0.1".parse().unwrap()));
+    assert_eq!(edge.router.handle(&forwarded).status, 401);
+}
+
+/// A router whose topology cannot be resolved tells a stranger nothing of why, and an edge
+/// request it cannot read the targets of is refused; a method no route knows is a
+/// stranger's 401 like every other.
+#[test]
+fn an_unresolved_topology_tells_a_stranger_nothing_and_admits_no_edge_request() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = repo.context().expect("a context");
+    let stranger = |method: &str| {
+        Request::parse_target(method, "/api/v1/repository", Vec::new())
+            .with_remote(Some(STRANGER.parse().unwrap()))
+    };
+    let open = router(&ctx, Access::default());
+    assert_eq!(
+        open.handle(&stranger("BREW")).status,
+        401,
+        "an unknown method"
+    );
+    let edge = Edge::new(&ctx, json!({ "reader": ["repository.info"] }));
+    edge.router.break_topology("a broken topology");
+    let r = edge.router.handle(&stranger("GET"));
+    assert_eq!(r.status, 401, "{}", r.body.text());
+    assert!(!r.body.text().contains("broken"), "{}", r.body.text());
+    let (status, message) = refused(&edge.send("reader", "GET", "/api/v1/repository", Value::Null));
+    assert_eq!(status, 403, "{message}");
+    assert!(message.contains("a broken topology"), "{message}");
 }

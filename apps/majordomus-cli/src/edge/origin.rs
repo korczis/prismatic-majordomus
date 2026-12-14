@@ -638,4 +638,38 @@ mod tests {
             "the test process names no trust, or a sound one"
         );
     }
+
+    /// The origin says which edges it trusts when it starts, and keeps deciding when its
+    /// journal cannot be written or a thread holding one of its locks died: a lost journal
+    /// line is warned about, never a request answered differently.
+    #[test]
+    fn a_journal_that_cannot_be_written_or_a_poisoned_lock_changes_no_decision() {
+        let log = tracing_subscriber::fmt()
+            .with_writer(std::io::sink)
+            .with_max_level(tracing::Level::INFO)
+            .finish();
+        crate::logging::with_scoped(log, || {
+            let f = fixture();
+            std::thread::scope(|s| {
+                let _ = s
+                    .spawn(|| {
+                        let _held = f.trust.journal.lock().unwrap();
+                        let _seen = f.trust.seen.lock().unwrap();
+                        panic!("a thread dies holding the origin's locks");
+                    })
+                    .join();
+            });
+            assert!(f.trust.journal.is_poisoned() && f.trust.seen.is_poisoned());
+            // a journal opened for reading refuses every line written to it
+            *f.trust.journal.lock().unwrap_or_else(|e| e.into_inner()) =
+                std::fs::File::open(&f.journal).unwrap();
+            let c = claims("r-poisoned");
+            let req = signed(&f, &c, "GET", "/api/v1/ready", b"");
+            assert!(
+                matches!(f.trust.admit(&req, ready), Admission::Admitted(..)),
+                "decided as before"
+            );
+            f.trust.answered("r-poisoned", 200);
+        });
+    }
 }

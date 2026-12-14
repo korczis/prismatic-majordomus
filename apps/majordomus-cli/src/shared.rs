@@ -1123,4 +1123,69 @@ mod tests {
         );
         ctx.mesh.stop();
     }
+
+    /// A start that cannot hold what it was given stops before it binds anything: an access
+    /// token too short to be one (I5155), and an edge trust file it cannot read (I5177). In a
+    /// process of its own, because each is read from the process's environment.
+    #[cfg(unix)]
+    #[test]
+    fn a_start_given_a_weak_token_or_an_unreadable_edge_trust_stops() {
+        if std::env::var_os(CHILD).is_none() {
+            passes_in_a_process_of_its_own(
+                "a_start_given_a_weak_token_or_an_unreadable_edge_trust_stops",
+            );
+            return;
+        }
+        let start = || {
+            let fixture = SyntheticRepository::small().unwrap();
+            let app = App::load(&RepoArgs {
+                repo: Some(fixture.root().to_path_buf()),
+                discovery: DiscoveryMode::Filesystem,
+                share: Some(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../share")),
+                ..Default::default()
+            })
+            .unwrap();
+            let crate::lease::Role::Server(lease) = crate::lease::elect(&app.repository).unwrap()
+            else {
+                panic!("a fresh repository has no server");
+            };
+            let result = SharedServer::start(
+                Arc::new(crate::live::Live::pinned(app.context)),
+                crate::VERSION,
+                "127.0.0.1",
+                0,
+                false,
+                None,
+                lease,
+                None,
+                &MeshHosting::default(),
+            );
+            match result {
+                Ok(_) => panic!("the start was not refused"),
+                Err(e) => e.to_string(),
+            }
+        };
+        // this process runs this one test, on one thread
+        std::env::set_var(crate::http::access::BEHIND_PROXY_ENV, "1");
+        let behind = crate::http::access::Access::from_declaration(&Default::default(), false)
+            .expect("nothing declared and no token");
+        assert!(
+            format!("{behind:?}").contains("loopback_is_local: false"),
+            "a proxy on this machine fronts it: {behind:?}"
+        );
+        std::env::remove_var(crate::http::access::BEHIND_PROXY_ENV);
+        std::env::set_var(crate::http::access::TOKEN_ENV, "short");
+        let refused = start();
+        assert!(
+            refused.contains(crate::http::access::TOKEN_ENV),
+            "{refused}"
+        );
+        std::env::remove_var(crate::http::access::TOKEN_ENV);
+        std::env::set_var(
+            crate::edge::origin::TRUST_ENV,
+            "/nonexistent/edge-trust.json",
+        );
+        let refused = start();
+        assert!(refused.contains("cannot read the edge trust"), "{refused}");
+    }
 }
