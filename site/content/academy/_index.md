@@ -6,13 +6,22 @@ template = "academy.html"
 weight = 6
 +++
 {% raw %}
-The academy is where a design is written down in full and kept honest. A technical report states
-what was decided, why, and — as plainly — what is **not yet true**; a glossary gives every term the
-report leans on its own page, so a reader can follow one idea without reading the whole paper.
-Nothing here is a brochure. A claim that is only designed says so; a claim that is built but not yet
-proven in production says that too. Where a term is a security technique it is explained at the level
-of **understanding and detection** — what it is, how it is recognised and analysed — and never as an
-operational recipe for attacking a system.
+The academy is the **peer-reviewed layer of Majordomus**: the place where a design is written down
+in full, argued from first principles, and held to evidence. It is built like a small research
+programme rather than a manual. A **technical report** makes a thesis, states the threat model it
+must survive, derives the design, and reports an evaluation — including, as plainly as the
+successes, what is **not yet true**. A **glossary** turns every concept the report leans on into a
+self-contained paper of its own, so a single idea can be studied without reading the whole report,
+and every paper is reachable from every mark that names it.
+
+Three commitments separate this from an encyclopedia. First, **honesty of status**: each claim is
+labelled *designed*, *built*, or *deferred*, and a thing that is built but not yet proven in
+production says so. Second, **every claim is wired to the running system** — the term you read links
+to the live capability that implements it, its HTTP and MCP surface, and the data that proves it, so
+a reader can move from the definition to the evidence in one click (see *Methods* below). Third, an
+**ethics of scope**: where a concept is a security technique it is treated as an object of study for
+the **defender and the open-source investigator** — what it is, how it is *recognised, measured and
+analysed* — and never as an operational recipe for attacking a system.
 
 ## The whole system, on one map
 
@@ -44,9 +53,15 @@ glossary is one piece of that picture. The map below is the picture; the figure 
 </figure>
 
 The figures throughout the academy are laid out as **directed, layered graphs**, so their edges are
-oriented and do not cross; the same layered ordering and the shortest-path selection that ICE and a
-relay chooser rely on are interactive, as runnable algorithms, at
-[algoglyph](https://korczis.github.io/algoglyph/#/graph).
+oriented and do not cross; the same layered ordering, the shortest-path selection that ICE and a
+relay chooser rely on, and the community detection a fast-flux investigator applies are **runnable
+algorithms**, not pictures, in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph) —
+change the input and watch the layout and the path change. The control plane each box in the map
+belongs to is the **live Majordomus product**: its capabilities are callable as
+[MCP tools](@/docs/mcp.md) and over HTTP from the [capability registry](@/docs/api-capabilities.md),
+the machine-readable contract is the [OpenAPI document](/openapi.json) with Swagger UI beside it, and
+the running delivery is at [/ui/](/ui/). Every glossary paper closes with a **"Use it live"** section
+that names the exact tool, route and dataset for the concept it defines.
 
 ## Start here — a reading path
 
@@ -68,6 +83,28 @@ Read in this order and each page rests on the one before it.
    and why the gate, not the proxy, is the security boundary.
 7. The rest of **[the paper](@/academy/papers/mj-tr-0257.md)** — threat model, implementation,
    evaluation, and the limitations it refuses to hide.
+
+## How the academy is kept honest — methods, tests and benchmarks
+
+An academic claim is only as good as the evidence a reader can check, so every page here is held to
+the same standard the product is.
+
+- **Every figure is reproducible, not decorative.** The concept map and the architecture figure are
+  generated from the system's own model and laid out deterministically (Cytoscape + ELK); the
+  request-path animation (p5.js) and the latency chart (ECharts) are driven by declared data, not
+  hand-drawn. The algorithms behind the layouts and path choices are the runnable ones in
+  [algoglyph](https://korczis.github.io/algoglyph/#/graph).
+- **Every claim is marked and traceable.** *Designed / built / deferred* is not a mood but a status
+  the repository can prove; a *built* claim names the capability and the test that exercises it, and
+  a reader can follow the link to the live tool and the OpenAPI contract.
+- **The pages are tested.** The academy ships end-to-end checks that each figure renders and each
+  interactive control works (the academy-graph and request-path interaction specs, cases 5338 and
+  5342), and the whole site is walked — every internal link must resolve — before it is allowed to
+  deploy. A page whose figure or cross-link breaks fails the build; it does not ship.
+- **Numbers are benchmarked, never asserted.** Where a page gives a latency, a cold-start time or a
+  path-selection cost, that number comes from a recorded measurement with its method stated, so it
+  can be re-run and contested rather than believed. Claims the system cannot yet measure are marked
+  *deferred* instead of guessed.
 
 ## The glossary, by theme
 
