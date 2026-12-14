@@ -395,3 +395,78 @@ fn every_declared_timing_is_the_one_a_contest_is_judged_by() {
         }
     );
 }
+
+/// A server whose liveness route answers as this checkout's leaseholder and whose index
+/// cannot be read keeps the probe's yes, and `probe_reply` has no index to hand on (I2700).
+#[test]
+fn a_leaseholder_whose_index_is_not_served_gives_no_reply() {
+    let f = Fixture::new();
+    let root = f.root();
+    let live = serde_json::json!({
+        "alive": true,
+        "repository_id": majordomus_cli::repository::identity(&root),
+        lease::LEASEHOLDER_KEY: true,
+    });
+    let url = older_server(Some(live), serde_json::Value::Null);
+    assert!(
+        lease::probe(&url, &root, None),
+        "the liveness route says yes"
+    );
+    assert!(
+        lease::probe_reply(&url, &root, None, PROBE_TIMEOUT).is_none(),
+        "no index is there to keep"
+    );
+}
+
+/// A server that answers its liveness route as an older release does, and is gone before
+/// its index is asked, is no server of this checkout: a refused connection is a no, never a
+/// silence the election waits out (I2700).
+#[test]
+fn a_server_gone_before_its_index_is_asked_is_not_ours() {
+    let f = Fixture::new();
+    let root = f.root();
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free loopback port");
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let answered = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().expect("the liveness request");
+        // nothing listens once the liveness route has been asked
+        drop(listener);
+        let mut buf = [0u8; 2048];
+        let _ = stream.read(&mut buf);
+        let body = serde_json::json!({ "alive": true, "version": "0.30.0" }).to_string();
+        let _ = stream.write_all(
+            format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .as_bytes(),
+        );
+    });
+    assert!(!lease::probe(&url, &root, None));
+    answered.join().expect("the stand-in answered");
+}
+
+/// A lease whose owner is still binding names no address, so nothing serves the checkout
+/// that a caller could ask.
+#[test]
+fn a_lease_without_an_address_is_served_by_nobody() {
+    let f = Fixture::new();
+    let repo = Repository::discover(&f.root()).expect("the fixture is a repository");
+    let path = lease::lease_path(&repo);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(
+        &path,
+        serde_json::json!({
+            "schema": lease::SCHEMA,
+            "pid": std::process::id(),
+            "token": "binding",
+            "root": repo.root(),
+            "url": null,
+            "started_at": "2026-09-15T00:00:00Z",
+            "version": majordomus_cli::VERSION,
+        })
+        .to_string(),
+    )
+    .unwrap();
+    assert_eq!(lease::serving(&repo), None);
+}
