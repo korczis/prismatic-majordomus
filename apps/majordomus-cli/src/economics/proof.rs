@@ -1404,20 +1404,23 @@ fn is_spdx_id(text: &str) -> bool {
 }
 
 /// Whether `text` is a `YYYY-MM-DD` date.
+///
+/// The ten bytes are read as bytes: once the length and both dashes hold, every part lies
+/// between ASCII bytes, so a part is digits or the text is no date, and its value is the
+/// digits' own. There is no fallible slice or parse left whose failure no input can reach.
 fn is_date(text: &str) -> bool {
     let b = text.as_bytes();
-    let n = |r: std::ops::Range<usize>| {
-        let part = text.get(r)?;
-        part.bytes()
-            .all(|c| c.is_ascii_digit())
-            .then(|| part.parse::<u32>().ok())?
-    };
+    let digits = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    let value =
+        |r: std::ops::Range<usize>| b[r].iter().fold(0u32, |n, c| n * 10 + u32::from(c - b'0'));
     b.len() == 10
         && b[4] == b'-'
         && b[7] == b'-'
-        && n(0..4).is_some()
-        && n(5..7).is_some_and(|m| (1..=12).contains(&m))
-        && n(8..10).is_some_and(|d| (1..=31).contains(&d))
+        && digits(0..4)
+        && digits(5..7)
+        && digits(8..10)
+        && (1..=12).contains(&value(5..7))
+        && (1..=31).contains(&value(8..10))
 }
 
 fn check_trial(
@@ -1519,10 +1522,9 @@ fn check_trial(
             );
         }
     }
-    if !count.counts() {
-        return;
-    }
-    let Some(protocol) = &test.protocol else {
+    // only a counting record is judged against the protocol, and a record counts only under
+    // one (counts_toward), so the two conditions are one return
+    let (true, Some(protocol)) = (count.counts(), &test.protocol) else {
         return;
     };
     // the fields the protocol declares, each with the class it must have and whether a

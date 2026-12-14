@@ -2794,6 +2794,20 @@ mod proof_trials {
             "schema:\tproof-trial/v1\n",
         );
         assert_eq!(judge(&f, t1).unwrap_err()[0].0, "trial_unreadable");
+        // a name that ends in .yaml and cannot be read as a file is unreadable too, named
+        let f = fixture();
+        std::fs::create_dir_all(f.path(&format!("{}/t1-trials/dir.yaml", proof::TRIALS))).unwrap();
+        let found = judge(&f, t1).unwrap_err();
+        assert_eq!(found[0].0, "trial_unreadable", "{found:?}");
+        // a date whose parts are not digits is no date, whatever its dashes
+        refused(
+            t1,
+            &edited(|r| {
+                r["publication_basis"] = json!({ "kind": "owner_consent", "date": "2026-0a-01" })
+            }),
+            "basis_invalid",
+            "not YYYY-MM-DD",
+        );
 
         // a paired test is decided by benchmark runs, never by trial records
         let paired = edited(|r| {
