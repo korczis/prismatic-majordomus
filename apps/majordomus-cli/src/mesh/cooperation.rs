@@ -5839,6 +5839,11 @@ mod tests {
         let ky = y.dial(&["p:1".into()]).unwrap();
         y.sync_with(&ky).expect("the calling link holds again");
         std::thread::sleep(p.expiry() + Duration::from_millis(500));
+        // before any expiry pass, the quiet dialed link is already no live instance
+        assert!(
+            p.doubled_instances().is_empty(),
+            "a dialed link past the expiry is not live"
+        );
         p.expire_links();
         assert_eq!(p.counters.peers_expired.load(Ordering::Relaxed), 1);
         assert!(
@@ -5856,6 +5861,38 @@ mod tests {
             "z after silence"
         );
         assert_eq!(p.peers()[0].instances[0].instance, z.card.instance);
+    }
+
+    /// The dialer's side in the other order: y calls first, then the peer dials x, another
+    /// instance of the same runtime, while y still exchanges with it. The dialed x is a
+    /// second process beside a live one, not a restart, and the peer holds the runtime as
+    /// doubled (I3606).
+    #[test]
+    fn an_instance_dialed_while_another_calls_in_is_no_restart_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            0,
+            "x dialed beside a calling y is no restart"
+        );
+        assert_eq!(p.counters.reconnects.load(Ordering::Relaxed), 0);
+        let doubled = p.doubled_instances();
+        assert_eq!(doubled.len(), 1, "{doubled:?}");
+        let mut named: Vec<String> = doubled[0]
+            .instances
+            .iter()
+            .map(|i| i.instance.clone())
+            .collect();
+        named.sort();
+        let mut expected = vec![x.card.instance.clone(), y.card.instance.clone()];
+        expected.sort();
+        assert_eq!(named, expected);
     }
 
     /// An instance the journal hears beating but no link of this runtime reaches is named
