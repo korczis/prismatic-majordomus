@@ -444,6 +444,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I5163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I5165; they may not run concurrently |
 | WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I5167; they may not run concurrently |
+| WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I5193; they may not run concurrently |
+| WARN | `scope_conflict` | `I3601` | shares .ai/repo/project with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares docs/MESH.md with I3608; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I3609; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I3750; they may not run concurrently |
