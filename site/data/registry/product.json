@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "455d84352a67ac1543da5759b8ab1e60ecf634638f4fb1a9c18ba7ac2192872d",
+  "fingerprint": "46efebcf352329c683d9c4fca98cf0c2e9601d2317365abd42c94ebd3d961a0f",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7641,7 +7641,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 264
+          "objects": 267
         },
         {
           "name": "document",
@@ -7918,11 +7918,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 813,
+        "mcp_resources": 816,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 810,
+        "objects": 813,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -13821,7 +13821,7 @@
         },
         {
           "name": "issue",
-          "objects": 1477
+          "objects": 1479
         },
         {
           "name": "intent",
@@ -14031,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1706,
+        "mcp_resources": 1708,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1703,
+        "objects": 1705,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17993,14 +17993,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1477)",
+        "title": "issue (1479)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (264)",
+        "title": "knowledge (267)",
         "features": [
           "knowledge"
         ]
@@ -19053,17 +19053,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4396,
+    "capabilities": 4401,
     "builtin": 241,
-    "declarative": 4155,
+    "declarative": 4160,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4213,
+    "mcp_resources": 4218,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4155,
+    "objects": 4160,
     "by_kind": {
       "adr": 176,
       "application": 5,
@@ -19082,8 +19082,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1477,
-      "knowledge": 264,
+      "issue": 1479,
+      "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
