@@ -1389,4 +1389,75 @@ mod tests {
             .starts_with(".ai/repo/project/gaps/other-name.yaml: schema 'majordomus.gap/v1'"));
         assert_eq!(f[1].message, ".ai/repo/project/gaps/x.yaml: malformed yaml");
     }
+
+    /// Only a file under the gap or critique directory is an invalid record: a diagnostic of
+    /// any other file, or of a sibling directory whose name merely starts the same, is not.
+    #[test]
+    fn a_diagnostic_outside_the_review_directories_is_no_invalid_record() {
+        let sibling = format!("{CRITIQUES_DIR}-old/x.yaml");
+        for path in ["docs/x.md", sibling.as_str(), GAPS_DIR] {
+            assert!(
+                InvalidRecord::from_diagnostic(path, Some("intent: x\n"), "m").is_none(),
+                "{path}"
+            );
+        }
+    }
+
+    /// The invalid records of an index are its error diagnostics on review files, read in
+    /// path order, one per file and message: a warning, a diagnostic that names no file and
+    /// one on another file are none of them.
+    #[test]
+    fn the_invalid_records_of_an_index_are_its_errors_on_review_files() {
+        use crate::git::GitState;
+        use crate::index::{RepositoryInfo, State};
+        use crate::Diagnostic;
+        let dir = tempfile::tempdir().unwrap();
+        let gaps = dir.path().join(GAPS_DIR);
+        std::fs::create_dir_all(&gaps).unwrap();
+        std::fs::write(gaps.join("b.yaml"), "intent: declared\n").unwrap();
+        let critique = format!("{CRITIQUES_DIR}/a.yaml");
+        let gap = format!("{GAPS_DIR}/b.yaml");
+        let index = Index {
+            repository: RepositoryInfo {
+                root: dir.path().display().to_string(),
+                layer_schema: "ai-repository/v1".into(),
+                sections: Default::default(),
+                git: GitState::Unavailable {
+                    reason: "unit test".into(),
+                },
+                discovery: "filesystem".into(),
+                source_classes: vec![],
+                kind_sources: vec![],
+                scope_origin: crate::scope::Origin::Distribution,
+                scope_path: String::new(),
+                observed: Default::default(),
+            },
+            objects: vec![],
+            diagnostics: vec![
+                Diagnostic::error("schema", Some(gap.clone()), "bad gap"),
+                Diagnostic::error("schema", Some(gap.clone()), "bad gap"),
+                Diagnostic::error("schema", None, "no file named"),
+                Diagnostic::warning("schema", Some(critique.clone()), "only a warning"),
+                Diagnostic::error("schema", Some("docs/x.md".into()), "another file"),
+                Diagnostic::error("schema", Some(critique.clone()), "bad critique"),
+            ],
+            state: State::Ok,
+            fingerprint: String::new(),
+            scoped: Default::default(),
+            distribution: None,
+            providers: Default::default(),
+            share: None,
+        };
+        let got: Vec<(&str, String, String)> = InvalidRecord::all(&index)
+            .into_iter()
+            .map(|r| (r.kind, r.intent, r.source))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (CRITIQUE, "a".to_string(), critique),
+                (GAP, "declared".to_string(), gap),
+            ]
+        );
+    }
 }
