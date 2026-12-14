@@ -1,0 +1,41 @@
+id: I5010
+milestone: ci-critical-path
+title: "A queued CI run that decides nothing is cancelled, and master's starved validate gets the runners, by a declared janitor"
+slug: the-queue-janitor-cancels-what-decides-nothing
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Every tick of the release path's schedule, cancel each queued or running validate and pr-meta pull-request run whose commit is no longer its pull request's head, and the older of two runs of one workflow on one commit; and while master's validate has waited for a runner more than 30 minutes, make the queued pull-request validates yield to it through the ci:yielded path, so they run again later and nothing is lost. Never a master run, a release run, or a train top's run for its current head; every act in the job summary."
+why: "Observed on 2026-12-03 by session prismatic-majordomus-46 and reported on #3430. The account ran about three hosted jobs at once while 15 to 17 runs queued for hours, and master's validate waited about 20 h. At 19:30Z six queued runs were dead weight: two duplicates of one SHA (47184701561, 47142201162) and four on an older SHA (47165507085, 47129607449, 47100838105, and master c18a071's 47039290398, whose queued pages job would deploy an older site over a newer one). validate.yml's superseded-head cancel runs inside its plan job, so a run still queued never reaches it; its concurrency group is per pull request with cancel-in-progress false; release-path, the one scheduled job with actions: write, never favoured master's validate. An agent's hand cancel was refused as an ad hoc destructive act, so the cancel has to be a declared, tested, owner-visible mechanism."
+current_state: "scripts/ci/release-path has status, yield, preempt and resume, all about the release path; nothing cancels a superseded run before it holds a runner, nothing cancels a duplicate, and nothing gives master's validate priority."
+desired_state: "The decision is the typed capability integration.ci_janitor (`majordomus prs janitor --snapshot <file>`, ADR 0069), a pure function of one snapshot the adapter `scripts/ci/release-path janitor` writes from the forge with the policy of .ai/repo/ci/release-path.yaml (janitor section); the adapter carries each act out, writes it to the job summary, and `resume` holds the yielded runs while the trunk is starved. The scheduled job takes master's built executable instead of building one."
+scope:
+  - ".ai/repo/project/issues/I5010.yaml"
+  - "apps/majordomus-cli/src/integration/janitor.rs"
+  - "apps/majordomus-cli/src/capability/builtin/integration.rs"
+  - "apps/majordomus-cli/src/commands/prs.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "scripts/ci/release-path"
+  - ".github/workflows/release-path.yml"
+  - ".ai/repo/ci/release-path.yaml"
+  - "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh"
+  - "docs/CI.md"
+non_scope:
+  - "Changing validate.yml's concurrency group or cancelling a run in progress for a newer commit (the rule of 2026-09-15 stands)"
+  - "Buying runners or changing the pool"
+acceptance_criteria:
+  - "A pull-request run of validate or pr-meta whose commit is no longer its pull request's head is cancelled within one tick, queued or running"
+  - "Of two runs of one workflow on one commit one is cancelled, never the one holding runners for one that waits"
+  - "While master's validate has waited more than master_wait_minutes, queued pull-request validates are cancelled, labelled ci:yielded and told why, and resume re-requests them only once master is no longer starved"
+  - "A master run, a schedule or dispatch run, a release run, a record branch's run and a train top's run of its current head are never cancelled"
+  - "Every act is written to the job summary with its reason"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
+  - "majordomus plan validate"
+evidence_required:
+  - "queue_janitor_case"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

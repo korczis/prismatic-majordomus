@@ -1,0 +1,26 @@
+id: I5194
+milestone: development-runtime
+title: "An offload derive outlives a lost SSH session"
+slug: an-offload-outlives-its-ssh-session
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it."
+why: "On 2026-12-13 an offload derive to a 4-core host whose load stood at 68 lost its SSH session ('Read from remote host: Operation timed out'); the remote derive was taken down by SIGTERM 30 minutes into the build, the run record stayed behind, and the next run had to reclaim the lock from dead holders. The derive itself was healthy; only the interactive session carrying it died."
+current_state: "The remote derive runs as a child of the SSH session the requesting offload opens; when that session ends, the remote side is taken down with it."
+desired_state: "The remote derive runs detached from the SSH session (its own session and process group, output to the run's log), the run record says where it is, and the requesting side polls the record and the log over short SSH calls, so a dropped session costs a reconnect, not the build. `offload stop <tag>` still ends it."
+scope:
+  - ".ai/repo/project/issues/I5194.yaml"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Retrying a derive that failed on its own"
+depends_on: []
+acceptance_criteria:
+  - "Killing the requesting side's SSH session mid-derive leaves the remote derive running, and a second invocation reports or reattaches to it"
+  - "offload stop <tag> ends a detached derive and removes its record"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
+evidence_required:
+  - ci
+created_at: 2026-12-14
