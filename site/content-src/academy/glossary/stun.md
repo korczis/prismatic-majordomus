@@ -96,7 +96,7 @@ the attributes needed to probe the NAT deliberately. The server advertises a sec
 in `OTHER-ADDRESS`, and the client can ask — within policy — for the response to come from a
 different address or port via `CHANGE-REQUEST`, reading `MAPPED-ADDRESS`/`RESPONSE-ORIGIN` to
 classify mapping and filtering separately. This is the formal procedure behind the "issue several
-requests and compare" method above; it replaced the classic RFC 3489 cone/symmetric test.
+requests and compare" method above; it replaced the classic cone/symmetric test of the original STUN specification (RFC 3489).
 
 **Keepalives.** A NAT mapping is soft state and expires when idle — UDP mappings often after only
 ~30 seconds. A connection that must stay reachable therefore sends periodic **STUN Binding

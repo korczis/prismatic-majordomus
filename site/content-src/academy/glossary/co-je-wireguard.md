@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/wireguard/"
-source_digest = "8e58b4448bd088e572a2bdac8baab90f1e9b712863274c3203aec35e0d6f3586"
+source_digest = "4e5bbdfc5a6351719c10892140772367ad87923d83ee400ec78aca54a95f8855"
 tags = ["WireGuard", "overlay", "VPN", "userspace", "kryptoklíčové-směrování", "Noise-protokol"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/derp-rele/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]

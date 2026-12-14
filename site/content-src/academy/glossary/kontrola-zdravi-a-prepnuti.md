@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/health-check-failover/"
-source_digest = "d814a9579deba873e5d7379d4f7a5b0c743db47394cdeda5943d5a591271b0ff"
+source_digest = "f451c5d41db65aade6a5c8da672a5c888f1bb5affe8cec47cc50d0bf3d3835ab"
 tags = ["kontrola-zdraví", "přepnutí", "idempotence", "opakování", "spolehlivost"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/jediny-bod-selhani/", "academy/glossary/turn-rele/"]
 [extra.translations]

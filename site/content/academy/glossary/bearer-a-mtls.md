@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/bearer-mtls/"
-source_digest = "11f574a4133d4c4a635113ce362b6cbac023023da88e3fc0253864cabb0f0af9"
+source_digest = "acbacf9f883d3a7520967c465097aa630bfe0d07e96c3f424a5e2122adbaac7d"
 tags = ["bearer", "mTLS", "autentizace", "autorizace", "TLS"]
 related = ["academy/glossary/hygiena-hlavicek/", "academy/glossary/efemerni-klice/", "academy/glossary/acl-opravneni/"]
 [extra.translations]

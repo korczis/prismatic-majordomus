@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/ice/"
-source_digest = "4bc1c2e83b8dccc7a0e5c283e229f521d8771b501d24a84f91353f36d364a02f"
+source_digest = "9f8158934c19e17bc52fba2849b1e28263970ef683c546a1c2643c6c873a57d2"
 tags = ["ICE", "kandidát", "kontrola-spojení", "priorita", "RFC-8445", "trickle-ICE", "nominace", "restart-ICE"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-stun/", "academy/glossary/probijeni-der/", "academy/glossary/derp-rele/"]
 [extra.translations]

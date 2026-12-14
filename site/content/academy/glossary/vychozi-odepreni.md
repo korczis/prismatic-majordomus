@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/deny-by-default/"
-source_digest = "102bcb3aba5df91448356d20bf2c82ebf93c55e0caaab2d04e5533d1efcbe69d"
+source_digest = "5aa3cbeb7c72011794408269b324d81551f649a88ffb053af2f8ab8e456eb2ba"
 tags = ["výchozí-odepření", "autorizace", "autentizace", "fail-closed", "dosah-škod"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]

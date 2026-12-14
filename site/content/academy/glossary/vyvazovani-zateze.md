@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/load-balancing/"
-source_digest = "c1979290221846f361835d2f63d379bd54eb51bd49ebb5d01695ccb3cd77d069"
+source_digest = "8c97abe83fce73685cc38b9b8d019bc3eb5a8340adefcdcf1b746cf29905adfc"
 tags = ["vyvažování-zátěže", "health-check", "failover", "idempotence", "odloženo"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vychozi-odepreni/"]
 [extra.translations]

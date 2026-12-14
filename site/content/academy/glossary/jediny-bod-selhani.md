@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/single-point-of-failure/"
-source_digest = "9030b2bd2852ef2d5f06a868f81d0e8aa730d749ec36160fdc0e108b74da15ed"
+source_digest = "a87af0a0efe62ef76293007b73fe9307b750740980d214335787dd2fa95210b9"
 tags = ["SPOF", "dostupnost", "spolehlivost", "režimy-selhání", "odolnost"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/turn-rele/"]
 [extra.translations]

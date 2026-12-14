@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/acl-grants/"
-source_digest = "b58aaddb6da82134f6daaa6809ec751e200163214b03bea36ec82375814d3d00"
+source_digest = "177665d274cdaf57afe0c2ac21dceda75ee8d58921ac46d48ea4683a96ba3542"
 tags = ["ACL", "řízení-přístupu", "nejmenší-oprávnění", "overlay", "negativní-sonda"]
 related = ["academy/glossary/hygiena-hlavicek/", "academy/glossary/bearer-a-mtls/", "academy/glossary/efemerni-klice/"]
 [extra.translations]

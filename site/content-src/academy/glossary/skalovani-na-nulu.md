@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/scale-to-zero/"
-source_digest = "4f0245efb8a60bcdb151d98be7de962e444d863331671f04ea1de5f65a0576ca"
+source_digest = "e28a2e2000364e618590fa5d2aafe5ae0b68754a637d4e71173a05c413ce72a9"
 tags = ["škálování-na-nulu", "studený-start", "latence", "dostupnost", "PaaS"]
 related = ["academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/jediny-bod-selhani/", "academy/glossary/sitovani-v-uzivatelskem-prostoru/"]
 [extra.translations]

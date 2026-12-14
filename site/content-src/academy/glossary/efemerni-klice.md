@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/ephemeral-auth-keys/"
-source_digest = "29113a11ab9d9f906660f59cc8e900163606aa4ded91b65e3ba980889469237c"
+source_digest = "63c9ae2d9bc47f57e50cff7420bcd5b53b9c49f8f930ec331855ec6027eb46a3"
 tags = ["efemérní-klíče", "přístupový-klíč", "overlay", "nejmenší-oprávnění", "tajemství"]
 related = ["academy/glossary/acl-opravneni/", "academy/glossary/bearer-a-mtls/"]
 [extra.translations]

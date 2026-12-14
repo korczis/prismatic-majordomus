@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/hole-punching/"
-source_digest = "b6c2a181a0c8fbf793e7aff876364ad594468e83dd44cc586e3e2258864a06a8"
+source_digest = "4225a30a428304ef482dc19c24e51b8af17ce8182d7d46d56a206b9195d91dae"
 tags = ["probíjení-děr", "NAT", "koordinátor", "současné-otevření", "průchod", "TCP-probíjení", "predikce-portu"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/derp-rele/"]
 [extra.translations]

@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/split-horizon-dns/"
-source_digest = "cbd14b06f67d7dc37ce7079b4aa912578ae617f42987719133f98fec9848320a"
+source_digest = "e0dd129debfb59de322c8205f4830234eea5873bd74b53a00f7cdaf3a8a8b9af"
 tags = ["DNS", "dělený-horizont", "resolver", "směrování", "pasivní-DNS"]
 related = ["academy/glossary/smerovani/", "academy/glossary/rychla-rotace-dns/"]
 [extra.translations]

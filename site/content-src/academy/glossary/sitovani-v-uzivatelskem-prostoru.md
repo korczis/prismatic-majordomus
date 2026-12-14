@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/userspace-networking/"
-source_digest = "130e19e14636ba16b5c7d1b8532f006e019778bcbb75c0fd5b90551fb571f7e7"
+source_digest = "2044a01fbe5270eb92f6dc5c48f4ecf3f663d922d4e6defb97cbe081e47d4c15"
 tags = ["uživatelský-prostor", "netstack", "WireGuard", "tailscaled", "neprivilegovaný"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/smerovani/"]
 [extra.translations]

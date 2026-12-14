@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/stun/"
-source_digest = "b36fc4e223a69b205482df45d42e818b9c691ec1c62d4014377895c39064e31e"
+source_digest = "5cb202e159d984554f7b9a4d1d318fb4b14ee38043a65ff938f0da66ceca6c7c"
 tags = ["STUN", "NAT", "reflexní-adresa", "průchod", "RFC-5389", "RFC-5780", "keepalive", "STUN-přes-TLS"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/"]
 [extra.translations]

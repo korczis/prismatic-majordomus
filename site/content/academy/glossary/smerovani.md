@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/routing/"
-source_digest = "6d59461297834e16c3c27622cec87f2fbc391bb32c75011570905076ff862c53"
+source_digest = "86bd383bd2b31df9a40ac04a02eb2e772ad1943775c5b9e9004d4c523dd51704"
 tags = ["směrování", "cesty", "reverzní-proxy", "identita-služby", "cryptokey-routing"]
 related = ["academy/glossary/sitovani-v-uzivatelskem-prostoru/", "academy/glossary/dns-s-delenym-horizontem/", "academy/glossary/hygiena-hlavicek/"]
 [extra.translations]

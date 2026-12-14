@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/nat-traversal/"
-source_digest = "c9170968b0fd16847f09e726afd4186b810ce28582e43b0356ffab6df5e08ca1"
+source_digest = "a0bfd701a37fb58efa645a728d209799af31c7971b71e0fd92e2923b8beb96c6"
 tags = ["NAT", "STUN", "ICE", "proražení-díry", "průchod", "symetrický-NAT", "EIM", "EDM", "predikce-portu"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/derp-rele/", "academy/glossary/co-je-wireguard/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]

@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/overlay-tailnet/"
-source_digest = "56364bb47c873d036f4d25bcac73007d01b52b2a6f0f953456ab1515678d0c08"
+source_digest = "a9ad656f51d81c69aab7716ddc51b4487d40b77aa6c27634ee09b36046c37768"
 tags = ["překryvová-síť", "tailnet", "řídicí-plán", "datový-plán", "ACL", "WireGuard"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/pruchod-nat/", "academy/glossary/reverzni-proxy/"]
 [extra.translations]

@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/header-hygiene/"
-source_digest = "68b864cd0d3f103b8ae187e2388738f61be124cefb453e91ad400598f103671a"
+source_digest = "2b7f31a39fdf4e8d347fdc5d7e507194dbe73058271aabb14ff814543e561a98"
 tags = ["hlavičky", "reverzní-proxy", "X-Forwarded-For", "podvržení", "hranice-důvěry"]
 related = ["academy/glossary/smerovani/", "academy/glossary/bearer-a-mtls/", "academy/glossary/acl-opravneni/"]
 [extra.translations]

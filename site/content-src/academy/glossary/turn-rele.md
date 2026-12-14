@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/turn/"
-source_digest = "75e680b2e26fc59305f1fab8073b000024fc41439d54a812c8b5ef06eaa76be8"
+source_digest = "08ea94b4500be619506da01aa5e1e7283f696c9e03fa47d27dd2c0ec20898b10"
 tags = ["TURN", "relé", "NAT", "průchod", "RFC-8656"]
 related = ["academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/jediny-bod-selhani/"]
 [extra.translations]

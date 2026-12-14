@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/derp/"
-source_digest = "b573bdcd5765bd267047464a2ba36d6c836724aca779630350857bdf0b48ca03"
+source_digest = "aff644e58274f9595d92e1256ed6fec524809de1405a06cb8e74f29a67605885"
 tags = ["DERP", "relé", "TURN", "záloha", "domovský-region", "řídicí-plán"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
