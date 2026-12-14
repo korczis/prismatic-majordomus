@@ -1015,7 +1015,15 @@ fn the_live_channel_through_an_edge_opens_only_for_its_grant() {
     let ctx = repo.context().expect("a context");
     let edge = Edge::new(
         &ctx,
-        json!({ "owner": [crate::http::router::LIVE_EVENTS_TARGET], "reader": [] }),
+        json!({
+            "owner": [crate::http::router::LIVE_EVENTS_TARGET],
+            "reader": [],
+            "follower": [
+                crate::http::router::LIVE_EVENTS_TARGET,
+                "blackboard.snapshot",
+                "monitor.stream"
+            ],
+        }),
     );
     let upgrade = [
         ("Upgrade", "websocket"),
@@ -1041,6 +1049,28 @@ fn the_live_channel_through_an_edge_opens_only_for_its_grant() {
         Some(Err(r)) => assert_eq!(r.status, 403, "{}", r.body.text()),
         _ => panic!("a principal whose grant does not name the channel opened it"),
     }
+    // following the blackboard reads the board and the monitor: a grant of the channel
+    // alone does not reach them, and a grant that names all three does
+    let follow = format!("{}?follow=blackboard", events_path());
+    let following = |principal: &str| {
+        edge.router
+            .websocket(&edge.signed(principal, "GET", &follow, &Value::Null, &upgrade))
+    };
+    match following("owner") {
+        Some(Err(r)) => {
+            assert_eq!(r.status, 403, "{}", r.body.text());
+            assert!(
+                r.body.text().contains("blackboard.snapshot"),
+                "{}",
+                r.body.text()
+            );
+        }
+        _ => panic!("a grant of the channel alone followed the blackboard"),
+    }
+    assert!(
+        matches!(following("follower"), Some(Ok(_))),
+        "a grant that names the board and the monitor follows them"
+    );
     let plain = |from: &str, more: &[(&str, &str)]| {
         let headers: Vec<(String, String)> = upgrade
             .iter()

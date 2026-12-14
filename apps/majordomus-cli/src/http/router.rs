@@ -518,7 +518,12 @@ impl Router {
     /// `executions.start` reach one decision and an edge cannot name its own.
     fn edge_targets(&self, req: &Request) -> Result<Vec<String>, String> {
         if req.path == events::PATH {
-            return Ok(vec![LIVE_EVENTS_TARGET.into()]);
+            // following the blackboard on the channel reads the board and the monitor
+            // besides: the grant names those too (the security review of #3658)
+            let followed = super::follow::Follow::parse(&req.query)
+                .map(|_| super::follow::FOLLOWED.map(String::from).to_vec())
+                .unwrap_or_default();
+            return Ok([vec![LIVE_EVENTS_TARGET.into()], followed].concat());
         }
         let held = self.resolution();
         let resolution = held.as_ref().as_ref().map_err(Clone::clone)?;
@@ -795,8 +800,11 @@ impl Router {
             Err(reason) => return Err(Response::error(500, "internal", reason)),
         };
         // the blackboard on the same channel: a read of `blackboard.snapshot`, followed only
-        // where that capability is served (a remote caller was refused above, I3842)
-        if let Some(follow) = events::accept_follow(ctx, req) {
+        // where that capability is served (a stranger was refused above, I3842) and run with
+        // the caller's own authority, so an edge principal reads it only through its grant,
+        // which the origin required to name the board and the monitor (`edge_targets`)
+        let authority = Arc::new(ctx.for_authority(&req.caller()));
+        if let Some(follow) = events::accept_follow(&authority, req) {
             let admitted = ctx.registry.get("blackboard.snapshot").is_some();
             if !admitted {
                 let e = CapabilityError::remote("blackboard.snapshot");

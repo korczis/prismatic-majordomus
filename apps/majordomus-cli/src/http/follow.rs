@@ -88,6 +88,10 @@ const PAGE_LIMIT: u64 = 500;
 const SNAPSHOT: &str = "blackboard.snapshot";
 const SIGNALS: &str = "monitor.stream";
 
+/// Both, as the capabilities a follower reaches: what an edge principal's grant must name
+/// before the origin opens a follow for it (I5177).
+pub(crate) const FOLLOWED: [&str; 2] = [SNAPSHOT, SIGNALS];
+
 /// What caused a `blackboard.*` frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]

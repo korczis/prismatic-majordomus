@@ -202,7 +202,17 @@ impl OriginTrust {
         };
         let claims = match super::context::verify(header, &self.keys) {
             Ok(c) => c,
-            Err(e) => return self.refuse(req, 401, "edge_context_invalid", &e),
+            // anybody who reaches the port can send a context that does not verify: it is
+            // answered with no detail and journals nothing, so a stranger can neither learn
+            // the context's schema nor grow the journal (the security review of #3658)
+            Err(e) => {
+                tracing::debug!(reason = %e, path = %req.path, "an edge context did not verify");
+                return Admission::Refused(Response::error(
+                    401,
+                    "edge_context_invalid",
+                    "the edge context does not verify",
+                ));
+            }
         };
         let now = super::now_ms();
         if claims.aud != self.audience {
@@ -222,7 +232,7 @@ impl OriginTrust {
             );
         }
         if claims.iat > now + self.skew_ms
-            || now > claims.exp + self.skew_ms
+            || now > claims.exp.saturating_add(self.skew_ms)
             || claims.exp < claims.iat
             || claims.exp - claims.iat > MAX_VALIDITY_MS
         {
@@ -247,7 +257,7 @@ impl OriginTrust {
         }
         {
             let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
-            seen.retain(|_, exp| *exp + self.skew_ms >= now);
+            seen.retain(|_, exp| exp.saturating_add(self.skew_ms) >= now);
             if seen.insert(claims.request_id.clone(), claims.exp).is_some() {
                 drop(seen);
                 return self.refuse(req, 409, "replayed", "this request id was already received");
@@ -477,6 +487,12 @@ mod tests {
             (
                 "too long",
                 Box::new(|c| c.exp = c.iat + 400_000),
+                401,
+                "not valid now",
+            ),
+            (
+                "an expiry at the end of time",
+                Box::new(|c| c.exp = u64::MAX),
                 401,
                 "not valid now",
             ),
