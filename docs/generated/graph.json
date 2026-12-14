@@ -94093,6 +94093,44 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-answers-2026-12-13-ci-runners",
+        "kind": "knowledge",
+        "label": "owner-answers-2026-12-13-ci-runners",
+        "summary": "Owner answers 2026-12-13: proton becomes a second self-hosted runner, the MJ_*_RUNNER variables were removed by the owner on purpose, and superseded CI runs may be cancelled",
+        "route": "/cockpit/objects/knowledge/owner-answers-2026-12-13-ci-runners",
+        "source": ".ai/repo/knowledge/curated/owner-answers-2026-12-13-ci-runners.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-13",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "ci",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-answers-2026-12-13-paper-plan",
+        "kind": "knowledge",
+        "label": "owner-answers-2026-12-13-paper-plan",
+        "summary": "Owner answers 2026-12-13 (~06:4xZ): run the whole MJ-TR-0257 paper-expansion plan, every term group at once, plus the Academy",
+        "route": "/cockpit/objects/knowledge/owner-answers-2026-12-13-paper-plan",
+        "source": ".ai/repo/knowledge/curated/owner-answers-2026-12-13-paper-plan.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-13",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "paper",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "label": "owner-disk-answers-of-the-mothership-session",
@@ -168897,6 +168935,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-answers-2026-12-13-ci-runners",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-answers-2026-12-13-paper-plan",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182218,8 +182266,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4885,
-      "edges": 11031,
+      "nodes": 4887,
+      "edges": 11033,
       "acyclic": false,
       "truncated": false
     }

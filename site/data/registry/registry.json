@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "cb20034421c752696253717082b45ada08279c426ba75684c04e25458206e26a",
     "summary": {
-      "total": 4400,
+      "total": 4402,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4161,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4161
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4171
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4219,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 269,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "aa2a12638e17997a8a7d23b4be350bb087bcff1082f14156cec0b873e95ed7a2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1478,
-      "knowledge": 267,
+      "knowledge": 269,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -131938,6 +131938,38 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-13-ci-runners",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-13-ci-runners",
+        "title": "Owner answers 2026-12-13: proton becomes a second self-hosted runner, the MJ_*_RUNNER variables were removed by the owner on purpose, and superseded CI runs may be cancelled",
+        "description": "When a session asks why proton runs CI jobs, who removed the MJ_*_RUNNER variables and whether to restore them, or whether it may cancel queued runs",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-13-ci-runners.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3902,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-13-paper-plan",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-13-paper-plan",
+        "title": "Owner answers 2026-12-13 (~06:4xZ): run the whole MJ-TR-0257 paper-expansion plan, every term group at once, plus the Academy",
+        "description": "When a session weighs the scope or order of the MJ-TR-0257 paper's expansion, its glossary terms or the Academy, or asks who decided to take them all at once",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-13-paper-plan.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2166,
+        "tags": [
+          "decision",
+          "paper",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "identity": "owner-disk-answers-of-the-mothership-session",
@@ -149061,7 +149093,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 269
     },
     {
       "name": "mesh-declaration",
