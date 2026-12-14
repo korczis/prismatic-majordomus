@@ -31,6 +31,18 @@ remote:
   spool: /tmp
   derive: scripts/derive
 hosts:
+  # proton (320fa1cb): x86_64 Ubuntu 24.04, Xeon E3-1220 v6, 4 cores, 46 GB, about 700 GB free on
+  # its own disk, with the korytnacka NAS mounted at /mnt/nas. Listed first by the owner's order
+  # of 2026-12-14 ("tohle by strasne offload vsem macbooks + lundra"): it is the machine with
+  # the disk, so an idle proton takes every derive and the hosts below take the overflow.
+  # Its minimum is the 35 GiB builder floor, not the default 10: proton also runs the GitLab and
+  # GitHub runners and a NAS-backed cache, and it must never be filled the way lundra was. The
+  # queue lets one derive run here at a time. Nothing bounds the CPU load or the memory a
+  # derive meets: the probe ranks by queue length, then by this order (I4829 adds memory).
+  - id: proton
+    address: korczis@100.111.146.102
+    min_free_gib: 35
+    description: Xeon E3-1220 v6, 4 cores, 46 GB, 700 GB free, korytnacka NAS on /mnt/nas
   # lundra (25c9758f): x86_64 Linux, 8 cores, 15 GB; derives on the platform CI judges on.
   # Measured 2026-10-10 on PR #855: 699 s, build included.
   - id: lundra

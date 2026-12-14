@@ -25,6 +25,15 @@ exported.
 `MAJORDOMUS_BUILD_CACHE=off` skips all of it. A `RUSTC_WRAPPER` you set yourself, even an empty
 one, is left alone.
 
+## Where the store is, and where a build goes when the disk is short
+
+The store a node uses is whichever offer `majordomus mesh build-cache env` selects; it names the
+node it chose and why. The cache saves compile time; it does not free disk. When this machine is
+under the 35 GiB builder floor, the build itself moves: `majordomus offload derive .` runs the
+derive on a host from [OFFLOAD.md](OFFLOAD.md), and proton, the machine with the disk, comes
+first there. A store on proton, backed by the NAS, is not offered yet. Until a signed offer
+from it is selected, the cache stays whatever the selection names.
+
 ## The gate
 
 `scripts/ci/build-cache-check` (gate `build-cache-check`, job `structure`) refuses a tracked

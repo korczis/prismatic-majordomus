@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f",
+    "fingerprint": "f47eef369d659d5e6b37a26f1a8fe9a816529c7b753f7e9991fe2995f6d0c819",
     "summary": {
-      "total": 4400,
+      "total": 4401,
       "builtin": 241,
-      "declarative": 4159,
+      "declarative": 4160,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4159
+        "resource": 4160
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4169
+        "implemented": 4170
       },
       "mcp_tools": 220,
-      "mcp_resources": 4217,
+      "mcp_resources": 4218,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 737,
+        "capabilities": 738,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1ab2c9188c4bcd628e4eaedcde2acf361e4d47b3d0a1034301060ad4ef84f49f",
+    "fingerprint": "e6b5aef320b58df45e853e784c8ddd62fea43145cd44bc99475bd455991b700e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 737,
+      "test": 738,
       "use-case": 50,
       "workspace": 1
     },
@@ -110056,7 +110056,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 3184
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -110441,7 +110441,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7677
+        "bytes": 8289
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110819,7 +110819,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118121
+        "bytes": 118564
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110846,7 +110846,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21508
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -146766,6 +146766,14 @@
         "bytes": 9891
       },
       {
+        "uri": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "kind": "test",
+        "identity": "test/cases/5343_proton_is_an_offload_host.sh",
+        "path": "test/cases/5343_proton_is_an_offload_host.sh",
+        "source_class": "case",
+        "bytes": 3136
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -149213,7 +149221,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 737
+      "objects": 738
     },
     {
       "name": "use-case",
