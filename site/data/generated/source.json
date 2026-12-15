@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "280874fdd657089b477df4bd948dc072ebff0cfc5e7e3c87f1ea5a9cc06b6543",
+  "source_hash": "2c0b47c4490e7d9fc858edcabf754424c58a91d8126f290b35237a211024552a",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -356,6 +356,12 @@
     "docs/claims/prompt-assets.md",
     "docs/claims/prompt-capture.md",
     "docs/claims/prompt-continuity.md",
+    "docs/claims/proof-t1-external-onboarding.md",
+    "docs/claims/proof-t2-ab-workflow.md",
+    "docs/claims/proof-t3-delivery-economics.md",
+    "docs/claims/proof-t4-mesh-value.md",
+    "docs/claims/proof-t5-resilience.md",
+    "docs/claims/proof-t6-first-intent.md",
     "docs/claims/provider-capability-evidence.md",
     "docs/claims/provider-projections-one-renderer.md",
     "docs/claims/published-translation-is-declared.md",
@@ -434,6 +440,7 @@
     ".ai/repo/skills/integrator/SKILL.md",
     ".ai/repo/skills/pack-for-chatgpt/SKILL.md",
     ".ai/repo/skills/pack-for-review/SKILL.md",
+    ".ai/repo/skills/progress-report/SKILL.md",
     ".ai/repo/skills/project-picture/SKILL.md",
     ".ai/repo/skills/rebaser/SKILL.md",
     ".ai/repo/skills/repo-review/SKILL.md",
@@ -982,6 +989,8 @@
     "test/cases/495_the_firewall_admits_the_mesh.sh",
     "test/cases/49_roadmap_doctrine.sh",
     "test/cases/500_docs_index.sh",
+    "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+    "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
     "test/cases/501_verdict_words_are_status_words.sh",
     "test/cases/502_evidence_is_judged_at_the_presented_revision.sh",
     "test/cases/503_every_use_case_has_a_feature.sh",
@@ -3076,6 +3085,8 @@
     ".ai/repo/project/issues/I4990.yaml",
     ".ai/repo/project/issues/I4991.yaml",
     ".ai/repo/project/issues/I4992.yaml",
+    ".ai/repo/project/issues/I5010.yaml",
+    ".ai/repo/project/issues/I5011.yaml",
     ".ai/repo/project/issues/I5016.yaml",
     ".ai/repo/project/issues/I5019.yaml",
     ".ai/repo/project/issues/I5020.yaml",
@@ -3115,9 +3126,13 @@
     ".ai/repo/project/issues/I5100.yaml",
     ".ai/repo/project/issues/I5142.yaml",
     ".ai/repo/project/issues/I5143.yaml",
+    ".ai/repo/project/issues/I5147.yaml",
+    ".ai/repo/project/issues/I5153.yaml",
     ".ai/repo/project/issues/I5155.yaml",
     ".ai/repo/project/issues/I5156.yaml",
     ".ai/repo/project/issues/I5159.yaml",
-    ".ai/repo/project/issues/I5160.yaml"
+    ".ai/repo/project/issues/I5160.yaml",
+    ".ai/repo/project/issues/I5193.yaml",
+    ".ai/repo/project/issues/I5194.yaml"
   ]
 }

@@ -277,3 +277,37 @@ budget:
   # whose every case passed, after days within a few percent of it with nothing saying so.
   # A NEAR line is a warning and never the exit status; it raises no budget and no bound.
   near_percent: 5
+
+# ---------------------------------------------------------------- the runner's speed
+# I5011. Every bound above is wall clock, and wall clock is the runner's as much as the case's.
+# On 2026-12-03 master ee6581a1e02's validate run 47113579011 had its shard 3 take two hours
+# (14:44Z to 16:36Z) on a runner far slower than usual, and 430_economics hit its 600 s bound
+# at 604 s while the other 188 cases passed: the slow runner was reported as a failing test.
+#
+# So test/run.sh measures the runner before the first case (on CI, or with MJ_TEST_CALIBRATE=1):
+# a fixed workload of what cases are made of — a repository, twenty commits, the processes
+# they start, 60 000 rounds of shell arithmetic — timed against calibration_reference_ms. Every
+# declared bound, a case's `majordomus-timeout:` and case_bound_seconds alike, is multiplied by
+# measured / reference, never by less than 1 and never by more than max_factor_percent. A
+# bound that fires is measured again there and then; when either reading is at least
+# slow_percent the timeout is a slow-runner one: the case runs once more under the bound that
+# reading gives, and if that times out too it is reported SLOW — not FAIL, because nothing in
+# the case is known to be wrong, and not a pass, because nothing proved it. The run is not
+# green while a case is SLOW; scripts/ci/summary shows those cases apart from the failures.
+#
+# Measured on 2026-12-04 on a four-core Linux container like ubuntu-latest: 1785 to 1952 ms
+# idle (five readings), 2738 to 3050 ms with four busy processes on its four cores — about
+# 1.55 times, the load the suite's own MJ_TEST_JOBS=4 puts on a runner. The reference is the
+# idle reading, because the start's measurement is taken before any case runs; slow_percent
+# sits above the saturated reading, because the measurement taken when a bound fires is taken
+# beside the cases still running, and an ordinary full runner must not read as slow. The
+# figure CI measures is printed on every shard's summary ("runner speed: ..."): re-derive the
+# reference from those lines, citing the runs.
+runner_speed:
+  # the calibration workload's milliseconds on a runner of ordinary speed, idle
+  calibration_reference_ms: 1900
+  # the most any bound is scaled by, in percent: a runner three times slower than the
+  # reference still gets a verdict; one slower than that is a runner to report, not to wait on
+  max_factor_percent: 300
+  # from this factor, in percent, a runner is slow and a timeout on it is a slow-runner one
+  slow_percent: 200
