@@ -8,6 +8,11 @@
 # docs/MESH.md, "This repository's mesh", says what is on, what travels, and how to add
 # a machine.
 #
+# This repository is public, so it names no address and no host (owner's NDA rule): every
+# machine is identified here only by the opaque node id in its key's comment, never by an
+# IP address, a LAN subnet, a tailnet address or a host name. Rendezvous endpoints, where
+# a machine needs them, are that machine's own business and are never committed here.
+#
 # Least privilege: multicast on the local segment only (TTL 1), no broadcast, no seed,
 # cooperation at its defaults, and `deny_unknown` — a key that is not listed below is
 # observed and trusted for nothing, and its hellos are refused as `untrusted`. The
@@ -18,25 +23,20 @@
 # identity` prints a machine's, and `majordomus mesh doctor` fails its `trust` check on a
 # machine whose key is missing.
 #
-# The rendezvous endpoints are the hubs: servers of this repository on the owner's jetson
-# and lundra, listening beyond loopback on port 8791, each listed by its LAN and its
-# tailnet address, and on the owner's two MacBook Pros, rpi4 and proton, each listed by its
-# tailnet address alone — the hubs the Macs reach when jetson and lundra are off. A Mac's LAN address is
-# leased by DHCP and moves (641bdb94 was declared at .93 and is now at .91); its tailnet
-# address does not. Multicast cannot cross the tailnet, and the macOS firewall drops it
-# inbound, which is why the hubs exist. Every server registers with every hub it can
-# reach, one thread per hub and a 5-second bound per request; a hub that does not answer
-# is asked less and less often (the interval doubles per failure, up to eight times) and
-# stops nothing else.
+# Discovery: multicast on the local segment only (TTL 1), and the Tailscale provider,
+# which is on by default and asks every online tailnet peer at port 8791 with no address
+# written here. Multicast cannot cross the tailnet, and the macOS firewall drops it
+# inbound, which is why peers also find each other over the tailnet. A node whose own
+# rendezvous hubs matter keeps that list outside this public repository.
 #
 # What the declaration says who may link, the host firewall says what reaches the socket
-# at all, and the two drifted: on 2026-10-08 lundra, a declared hub, ran ufw with default
-# deny and no rule for port 8791 or the multicast group, and dropped every registration and
-# every advertisement from the LAN while `mesh doctor` held. The admissions this file
-# implies on a machine are derived from it — `majordomus mesh firewall` prints them and the
-# commands that admit them, `sudo majordomus mesh firewall apply` admits them, and the
-# doctor's `firewall` check fails on a machine whose firewall observably drops them
-# (docs/MESH.md, "The host firewall"). Nothing here configures a firewall; it is read.
+# at all, and the two can drift: a declared machine running a default-deny firewall with
+# no rule for port 8791 or the multicast group drops every registration and advertisement
+# while `mesh doctor` holds. The admissions this file implies on a machine are derived
+# from it — `majordomus mesh firewall` prints them and the commands that admit them,
+# `sudo majordomus mesh firewall apply` admits them, and the doctor's `firewall` check
+# fails on a machine whose firewall observably drops them (docs/MESH.md, "The host
+# firewall"). Nothing here configures a firewall; it is read.
 #
 # Self-update (ADR 0161, ADR 0235): every enrolled node's server checks the stable release
 # every five minutes and applies a newer one to an installed executable, never to a build in
@@ -73,36 +73,15 @@ multicast:
 broadcast:
   mode: disabled
 rendezvous:
-  endpoints:
-    # jetson: LAN, tailnet
-    - http://192.168.100.30:8791
-    - http://100.92.246.32:8791
-    # lundra: LAN, tailnet
-    - http://192.168.100.10:8791
-    - http://100.65.22.118:8791
-    # the owner's MacBook Pro (641bdb94): tailnet
-    - http://100.120.245.51:8791
-    # the owner's second MacBook Pro (5d81b5c9): tailnet
-    - http://100.108.237.68:8791
-    # rpi4, the owner's Raspberry Pi 4 (9bf817d5): tailnet (its LAN address is a DHCP lease)
-    - http://100.122.140.61:8791
-    # proton, the owner's server (320fa1cb): tailnet (its LAN address is a DHCP lease)
-    - http://100.111.146.102:8791
+  endpoints: []
   interval_seconds: 30
 trust:
   policy: deny_unknown
   allow:
-    # 641bdb94 — the owner's MacBook Pro (Darwin arm64)
-    - 946e8aa593fe16c58d5eb43493338810896cd10bc6bdd44ffa8e9bfebd37ca1f
-    # 5d81b5c9 — the owner's second MacBook Pro (Darwin arm64)
-    - 3f7b357805aa15ecdb3c1ace7e7ac02de263e3d0def8aafda9ad280d3af7c813
-    # aaba18ea — the owner's iMac (Darwin x86_64)
-    - aaadec268d02d8d43bfa3c3a7a5aacf8f3d80308fcbc513913f5d74d079621f7
-    # 9d652b2c — jetson (hub)
-    - f945cae627707f2df99d292285414e40635e2baa5ae3b1a5243ab854334fe6e9
-    # 25c9758f — lundra (hub)
-    - 7cf4caea612d67ac8b75ea090acd8a9d1c0051d53aac3fcfd18ee59ca8aedf4c
-    # 9bf817d5 — rpi4, the owner's Raspberry Pi 4 (Linux aarch64, hub; owner's order 2026-12-04)
-    - d4b457524f3a53df3ed708730f67bcab621b58d13e3ea9364c31e0a6abecadb2
-    # 320fa1cb — proton, the owner's server (Linux x86_64, hub; owner's order 2026-12-12)
-    - 0e60f3468013c4da59e46c63d917f17982dd05daf59cb1b2a5e03f7fb6303999
+    - 946e8aa593fe16c58d5eb43493338810896cd10bc6bdd44ffa8e9bfebd37ca1f  # node 641bdb94
+    - 3f7b357805aa15ecdb3c1ace7e7ac02de263e3d0def8aafda9ad280d3af7c813  # node 5d81b5c9
+    - aaadec268d02d8d43bfa3c3a7a5aacf8f3d80308fcbc513913f5d74d079621f7  # node aaba18ea
+    - f945cae627707f2df99d292285414e40635e2baa5ae3b1a5243ab854334fe6e9  # node 9d652b2c
+    - 7cf4caea612d67ac8b75ea090acd8a9d1c0051d53aac3fcfd18ee59ca8aedf4c  # node 25c9758f
+    - d4b457524f3a53df3ed708730f67bcab621b58d13e3ea9364c31e0a6abecadb2  # node 9bf817d5
+    - 0e60f3468013c4da59e46c63d917f17982dd05daf59cb1b2a5e03f7fb6303999  # node 320fa1cb

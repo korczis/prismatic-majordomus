@@ -3027,7 +3027,7 @@ mod tests {
     fn a_host_name_is_read_up_to_its_first_nul_and_its_first_dot() {
         assert_eq!(short_host_name(None), None);
         assert_eq!(
-            short_host_name(Some(b"lundra.tail1234.ts.net\0mbp.local")).as_deref(),
+            short_host_name(Some(b"lundra.tail1234.ts.example\0mbp.local")).as_deref(),
             Some("lundra")
         );
         assert_eq!(short_host_name(Some(b"mb2")).as_deref(), Some("mb2"));

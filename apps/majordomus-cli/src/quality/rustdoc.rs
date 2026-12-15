@@ -1388,6 +1388,7 @@ fn leak_findings(
             LeakClass::MachinePath,
             LeakClass::RunnerPath,
             LeakClass::PrivateHost,
+            LeakClass::FleetAddress,
             LeakClass::Credential,
         ],
     ) {
@@ -1400,6 +1401,14 @@ fn leak_findings(
                 RustdocFindingKind::Secret,
                 format!(
                     "line {} has the shape of a credential ({}); the value is not repeated here",
+                    leak.line,
+                    super::leaks::SOURCE
+                ),
+            ),
+            LeakClass::FleetAddress => (
+                RustdocFindingKind::MachinePath,
+                format!(
+                    "line {} names an address of the owner's private fleet ({}); the value is not repeated here",
                     leak.line,
                     super::leaks::SOURCE
                 ),

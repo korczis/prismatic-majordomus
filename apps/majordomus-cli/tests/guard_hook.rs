@@ -37,7 +37,7 @@ fn a_raw_ssh_build_on_a_declared_host_is_refused_with_the_way() {
     f.write(
         ".ai/repo/offload/derive.yaml",
         "schema: derive-offload/v1\nkind: derive-offload\nid: derive\n\
-         hosts:\n  - id: lundra\n    address: korczis@100.65.22.118\n",
+         hosts:\n  - id: lundra\n    address: korczis@100.64.0.12\n",
     );
     let run = |command: &str| {
         let payload = serde_json::json!({

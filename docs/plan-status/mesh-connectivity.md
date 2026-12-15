@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [mesh-connectivity](https://majordomus.dev/plan/mesh-connectivity/) | BLOCKED | 0/7 | 0 | 7 | 0 | 0 | 0 | A connectivity decision record, a relayed path through a trusted hub, a signed bootstrap manifest on Pages, and a NAT matrix in the mesh lab. |
+| [mesh-connectivity](https://majordomus.dev/plan/mesh-connectivity/) | BLOCKED | 0/8 | 0 | 8 | 0 | 0 | 0 | A connectivity decision record, a relayed path through a trusted hub, a signed bootstrap manifest on Pages, and a NAT matrix in the mesh lab. |
 
 ## Issues
 
@@ -22,6 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4012](https://majordomus.dev/plan/i4012/) | BLOCKED | 0 | — | A remote node's loopback runtimes are not dialed, so its hub is |
 | [I4013](https://majordomus.dev/plan/i4013/) | BLOCKED | 0 | — | A server bound to every interface advertises the addresses it has now |
 | [I5097](https://majordomus.dev/plan/i5097/) | BLOCKED | 3 | I3188, I3187 | A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub |
+| [I5213](https://majordomus.dev/plan/i5213/) | BLOCKED | 0 | — | The public repository names no fleet address |
 
 ## Findings
 

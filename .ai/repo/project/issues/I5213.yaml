@@ -1,0 +1,63 @@
+id: I5213
+milestone: mesh-connectivity
+title: "The public repository names no fleet address"
+slug: the-public-repo-names-no-fleet-address
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "No tracked file of this public repository names an address of the owner's private fleet (a tailnet host, a MagicDNS name, a home LAN address), in dotted or octet form, and a gate refuses one that does."
+why: "On 2026-12-14 a peer session found the mesh declaration listing two LAN and six tailnet addresses and five host names of the owner's machines, and the same values spread into about forty more tracked files (docs, generated OpenAPI and registry, site content, knowledge, issues, tests), in a public repository, against the owner's NDA rule that no private address is ever published. The same fix had already been applied in eight sibling public repositories."
+current_state: "The mesh declaration lists rendezvous endpoints by LAN and tailnet address and labels trust keys by machine; tests, doctests, docs and records quote real fleet addresses; no gate refuses them."
+desired_state: "rendezvous.endpoints is empty (multicast plus the Tailscale provider find every peer), trust keys keep their values and are labelled only by node id, every quoted address is a documentation placeholder, and scripts/ci/no-fleet-addresses (run by core-check, proved by case 5347) refuses the generic shapes and, from a denylist kept outside the repository, the owner-specific values. The history scrub is the owner's decision and not part of this issue."
+scope:
+  - ".ai/repo/automation/inventory.jsonl"
+  - ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md"
+  - ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md"
+  - ".ai/repo/mesh/majordomus.yaml"
+  - ".ai/repo/offload/derive.yaml"
+  - ".ai/repo/project/issues/I2123.yaml"
+  - ".ai/repo/project/issues/I4013.yaml"
+  - ".ai/repo/project/issues/I5213.yaml"
+  - ".ai/repo/rules/project/no-fleet-address.v1.md"
+  - "apps/majordomus-cli/assets/mesh-cache-provider/policy.json"
+  - "apps/majordomus-cli/src/guard/remote_build.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/env.rs"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "apps/majordomus-cli/src/mesh/config.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "apps/majordomus-cli/src/mesh/doctor.rs"
+  - "apps/majordomus-cli/src/mesh/firewall.rs"
+  - "apps/majordomus-cli/src/mesh/manager.rs"
+  - "apps/majordomus-cli/src/mesh/root.rs"
+  - "apps/majordomus-cli/src/offload/declaration.rs"
+  - "apps/majordomus-cli/src/quality/leak-patterns.tsv"
+  - "apps/majordomus-cli/src/quality/leaks.rs"
+  - "apps/majordomus-cli/src/quality/rustdoc.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/tests/guard_hook.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "docs/MESH.md"
+  - "docs/OFFLOAD.md"
+  - "scripts/ci/core-check"
+  - "scripts/ci/no-fleet-addresses"
+  - "scripts/site-check"
+  - "test/cases/3823_the_mesh_client_speaks_tls.sh"
+  - "test/cases/3957_every_process_is_traced_to_its_session.sh"
+  - "test/cases/5347_the_public_repo_names_no_fleet_address.sh"
+non_scope:
+  - "Rewriting git history or any pushed branch"
+  - "Removing machine names, which name entity pages by design"
+depends_on: []
+acceptance_criteria:
+  - "scripts/ci/no-fleet-addresses exits 0 on the tree and 1 on a committed tailnet host in dotted or octet form and on a MagicDNS name (case 5347)"
+  - "The mesh declaration carries no endpoint and the same seven trust keys"
+  - "Case 491 (the mesh is on here) still passes"
+validation:
+  - "bash test/run.sh 5347_the_public_repo_names_no_fleet_address 491_the_mesh_is_on_here"
+  - "scripts/ci/no-fleet-addresses"
+evidence_required:
+  - ci
+created_at: 2026-12-15

@@ -198,8 +198,8 @@ pub struct FirewallPlan {
 /// use std::net::Ipv4Addr;
 /// use majordomus_cli::mesh::firewall::enclosing;
 ///
-/// assert_eq!(enclosing(Ipv4Addr::new(192, 168, 100, 10)).as_deref(), Some("192.168.100.0/24"));
-/// assert_eq!(enclosing(Ipv4Addr::new(100, 92, 246, 32)).as_deref(), Some("100.64.0.0/10"));
+/// assert_eq!(enclosing(Ipv4Addr::new(192, 168, 0, 10)).as_deref(), Some("192.168.0.0/24"));
+/// assert_eq!(enclosing(Ipv4Addr::new(100, 64, 0, 32)).as_deref(), Some("100.64.0.0/10"));
 /// assert_eq!(enclosing(Ipv4Addr::new(10, 3, 2, 1)).as_deref(), Some("10.0.0.0/8"));
 /// assert_eq!(enclosing(Ipv4Addr::new(172, 20, 0, 1)).as_deref(), Some("172.16.0.0/12"));
 /// assert_eq!(enclosing(Ipv4Addr::new(8, 8, 8, 8)), None);
@@ -1467,7 +1467,7 @@ mod tests {
     fn the_networks_come_from_the_declaration_and_fall_back_to_this_machine() {
         let declared = config(serde_json::json!({
             "schema": "mesh/v1", "kind": "mesh-declaration", "id": "t", "enabled": true,
-            "rendezvous": { "endpoints": ["http://10.1.2.3:8791", "http://100.65.22.118:8791"] },
+            "rendezvous": { "endpoints": ["http://10.1.2.3:8791", "http://100.64.0.12:8791"] },
             "cooperation": { "seeds": ["http://192.168.50.4:8741"] },
         }));
         let p = plan(Some(&declared), &[Ipv4Addr::new(172, 17, 0, 1)], None);
@@ -1838,10 +1838,10 @@ mod tests {
     fn every_private_range_encloses_its_addresses_and_a_public_address_has_none() {
         let range = |a, b, c, d| enclosing(Ipv4Addr::new(a, b, c, d));
         assert_eq!(
-            range(192, 168, 100, 10).as_deref(),
-            Some("192.168.100.0/24")
+            range(192, 168, 0, 10).as_deref(),
+            Some("192.168.0.0/24")
         );
-        assert_eq!(range(100, 92, 246, 32).as_deref(), Some("100.64.0.0/10"));
+        assert_eq!(range(100, 64, 0, 32).as_deref(), Some("100.64.0.0/10"));
         assert_eq!(range(10, 3, 2, 1).as_deref(), Some("10.0.0.0/8"));
         assert_eq!(range(172, 20, 0, 1).as_deref(), Some("172.16.0.0/12"));
         // the edges of each range, and the public addresses right beside them

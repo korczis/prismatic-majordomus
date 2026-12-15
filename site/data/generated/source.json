@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "8b18f63182820fb90767bf334c20eaee21fe33588147d1e0245c8516d79d1a77",
+  "source_hash": "7269e28837a0af46b13e5083da465b9ec478a3dc0334f9426e923753c73b2fda",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1010,6 +1010,7 @@
     "test/cases/531_an_entity_names_its_public_page.sh",
     "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
     "test/cases/533_source_links_name_the_built_commit.sh",
+    "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
     "test/cases/534_the_overview_answers_four_questions.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -3126,6 +3127,7 @@
     ".ai/repo/project/issues/I5147.yaml",
     ".ai/repo/project/issues/I5153.yaml",
     ".ai/repo/project/issues/I5193.yaml",
-    ".ai/repo/project/issues/I5194.yaml"
+    ".ai/repo/project/issues/I5194.yaml",
+    ".ai/repo/project/issues/I5213.yaml"
   ]
 }

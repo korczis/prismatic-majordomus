@@ -178,8 +178,8 @@ impl Request {
     /// assert!(!r("127.0.0.1").is_remote());
     /// assert!(!r("::1").is_remote());
     /// assert!(!r("::ffff:127.0.0.1").is_remote());
-    /// assert!(r("192.168.100.30").is_remote());
-    /// assert!(r("100.92.246.32").is_remote());
+    /// assert!(r("192.168.0.30").is_remote());
+    /// assert!(r("100.64.0.11").is_remote());
     /// assert!(r("::ffff:10.0.0.2").is_remote());
     /// assert!(!Request::parse_target("POST", "/", vec![]).is_remote());
     /// ```

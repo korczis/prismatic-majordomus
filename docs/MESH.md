@@ -941,7 +941,7 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), rpi4 (tailnet `100.122.140.61`) and proton (tailnet `100.111.146.102`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
+| rendezvous hubs | jetson (`192.168.0.30`, tailnet `100.64.0.11`), lundra (`192.168.0.10`, tailnet `100.64.0.12`), the owner's two MacBook Pros (tailnet `100.64.0.16` and `100.64.0.13`), rpi4 (tailnet `100.64.0.15`) and proton (tailnet `100.64.0.14`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
 | trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4) and `320fa1cb` (proton, the owner's server). The hosted hub's key `99ccc362…ff3e` is revoked |
@@ -958,7 +958,7 @@ trusted for nothing, and refused `untrusted` if it dials.
 **Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4, proton or
 one of the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
 listed by their LAN and their tailnet address; a MacBook, rpi4 and proton by their tailnet address alone,
-because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
+because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.0.93` and the
 router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
@@ -1123,7 +1123,7 @@ follows the release by running the installer could not follow it on jetson; sinc
 (pull request 3242) it runs the verified build before installing it and, when the glibc build
 does not start, installs the musl build of the same release, naming the loader's error.
 
-jetson also serves a build-cache store (ADR 0157): MinIO on `100.92.246.32:9000`, the systemd
+jetson also serves a build-cache store (ADR 0157): MinIO on `100.64.0.11:9000`, the systemd
 unit `majordomus-build-cache.service`, bucket `majordomus-build-cache` with a 200 GiB hard quota,
 one client identity under the policy `mj-build-cache-rw` (object read, write and delete in that
 bucket, listing it), and the port admitted from loopback, the LAN and the tailnet only. Its node
@@ -1135,7 +1135,7 @@ holds the identity in its credential file. On 2026-10-25 a MacBook so configured
 wrote a 15 KiB entry under `rust/aarch64-apple-darwin/`, and a second compile with an empty disk
 level hit it in 94 ms and backfilled the disk.
 
-The port's limits are four `iptables` rules (accept loopback, `192.168.100.0/24` and
+The port's limits are four `iptables` rules (accept loopback, `192.168.0.0/24` and
 `100.64.0.0/10` on 9000, drop the rest) that the unit's `ExecStartPre` helper inserts at every
 start, since rules do not outlive a reboot. The helper could not insert them: the unit runs as
 `User=minio-cache`, a plain `ExecStartPre` runs as the unit's user, and at the boot of
@@ -1303,15 +1303,15 @@ may do. The doctor's `firewall` check, between the process's checks and the serv
 ```
 $ majordomus mesh firewall
 backend     ufw (linux)
-plan        2 rule(s) from 100.64.0.0/10, 192.168.100.0/24
+plan        2 rule(s) from 100.64.0.0/10, 192.168.0.0/24
   multicast  udp/7741 to 239.255.77.77 from any — …
-  hub        tcp/8791 from 100.64.0.0/10, 192.168.100.0/24 — …
+  hub        tcp/8791 from 100.64.0.0/10, 192.168.0.0/24 — …
 observation unobservable: ufw status needs root; run `sudo majordomus mesh firewall` to observe the rules
 blocked     7741: 81, 8791: 28 (kernel log, last 300 s)
 commands    what `sudo majordomus mesh firewall apply` runs:
   ufw allow in proto udp to 239.255.77.77 port 7741 comment 'majordomus mesh: multicast discovery'
   ufw allow in proto tcp from 100.64.0.0/10 to any port 8791 comment 'majordomus mesh: rendezvous hub'
-  ufw allow in proto tcp from 192.168.100.0/24 to any port 8791 comment 'majordomus mesh: rendezvous hub'
+  ufw allow in proto tcp from 192.168.0.0/24 to any port 8791 comment 'majordomus mesh: rendezvous hub'
 verdict     the kernel logged 109 inbound datagram(s) or connection(s) toward the mesh's ports dropped in the last 5 minutes, and the firewall could not be asked without root: run `sudo majordomus mesh firewall apply`
 ```
 

@@ -246,7 +246,7 @@ exits 2 when the command starts a build on a declared host, with the rule
 <id> <worktree>` and `majordomus offload stop <tag>`.
 
 - **The hosts are the declaration's.** A destination is a declared host by its `id`, the host
-  of its `address`, or a name whose first label is its id (`lundra.<tailnet>.ts.net`); the
+  of its `address`, or a name whose first label is its id (`lundra.<tailnet>.ts.example`); the
   login (`user@`) and the `ssh://…:port` form are read through. A host no declaration names
   is not judged.
 - **The command is read as a shell reads it**: quotes, `;`, `&&`, `|`, newlines, redirections,

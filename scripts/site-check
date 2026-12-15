@@ -1209,12 +1209,12 @@ ok mobile "every <pre> scrolls or wraps, no unprefixed grid-cols-3+, no fixed wi
 # check scans its tree for both). The shapes are the repository's one definition of what a
 # published file must never carry, apps/majordomus-cli/src/quality/leak-patterns.tsv, which
 # scripts/ci/no-machine-paths and `majordomus quality rustdoc` read as well: here its
-# machine-path and private-host classes, and its credential class with every match dropped
+# machine-path, private-host and fleet-address classes, and its credential class with every match dropped
 # that a not-credential expression finds something in. A definition that yields nothing is
 # a refusal, never a pass: a scan with nothing to look for would report the site clean.
 LEAKS="$ROOT/apps/majordomus-cli/src/quality/leak-patterns.tsv"
 leak_patterns() { LC_ALL=C awk -F'\t' -v c="$1" '$1 == c { print $3 }' "$LEAKS" 2>/dev/null | paste -sd'|' -; }
-PRIVATE_RE="$(leak_patterns machine-path)|$(leak_patterns private-host)"
+PRIVATE_RE="$(leak_patterns machine-path)|$(leak_patterns private-host)|$(leak_patterns fleet-address)"
 CREDENTIAL_RE="$(leak_patterns credential)"; NOT_CREDENTIAL_RE="$(leak_patterns not-credential)"
 case "|$PRIVATE_RE|" in *"||"*) PRIVATE_RE="" ;; esac
 [ -n "$PRIVATE_RE" ] && [ -n "$CREDENTIAL_RE" ] && [ -n "$NOT_CREDENTIAL_RE" ] \

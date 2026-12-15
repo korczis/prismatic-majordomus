@@ -95,8 +95,8 @@ pub enum Transport {
 ///
 /// ```
 /// use majordomus_cli::mcp::bridge::cleartext_allowed;
-/// assert!(cleartext_allowed("192.168.100.30".parse().unwrap()));
-/// assert!(cleartext_allowed("100.92.246.32".parse().unwrap()), "a tailnet address");
+/// assert!(cleartext_allowed("192.168.0.30".parse().unwrap()));
+/// assert!(cleartext_allowed("100.64.0.11".parse().unwrap()), "a tailnet address");
 /// assert!(cleartext_allowed("fd7a:115c:a1e0::1".parse().unwrap()), "unique-local");
 /// assert!(!cleartext_allowed("203.0.113.5".parse().unwrap()));
 /// assert!(!cleartext_allowed("2001:db8::1".parse().unwrap()));
@@ -1566,7 +1566,7 @@ mod tests {
             "10.1.2.3",
             "172.16.0.1",
             "172.31.255.254",
-            "192.168.100.30",
+            "192.168.0.30",
             "100.64.0.1",
             "100.127.255.254",
             "169.254.1.1",
@@ -1651,11 +1651,11 @@ mod tests {
             Transport::Tls
         );
         assert_eq!(
-            transport("http://192.168.100.30:8791").unwrap(),
+            transport("http://192.168.0.30:8791").unwrap(),
             Transport::Cleartext
         );
         assert_eq!(
-            transport("http://100.92.246.32:8791").unwrap(),
+            transport("http://100.64.0.11:8791").unwrap(),
             Transport::Cleartext
         );
         assert_eq!(

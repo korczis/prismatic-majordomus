@@ -52,7 +52,7 @@ evidence:
   - covers: case_1022_red_on_0_18_0_green_on_branch
     type: test
     command: "MAJORDOMUS_BIN=<v0.18.0 aarch64-apple-darwin libexec/majordomus-cli | master c0e3585dc8 build> bash test/run.sh 1086_a_remote_caller_cannot_write (case 1022 renumbered 1086 by 94ca56fe3f)"
-    result: "red on released v0.18.0 (SHA256SUMS verified): POST /api/v1/plan/transition from 192.168.100.96 answered 400 invalid_input, not 403 forbidden - the handler ran for a remote caller; green on master c0e3585dc8 (delivering commit 8d6e0c76e7): tests: 1 passed, 0 failed, 0 skipped. Run 2026-10-15 ~07:5xZ on this Mac; also ok in master validate 38635619021 suite-shard (3) job 116098148472"
+    result: "red on released v0.18.0 (SHA256SUMS verified): POST /api/v1/plan/transition from 192.168.0.96 answered 400 invalid_input, not 403 forbidden - the handler ran for a remote caller; green on master c0e3585dc8 (delivering commit 8d6e0c76e7): tests: 1 passed, 0 failed, 0 skipped. Run 2026-10-15 ~07:5xZ on this Mac; also ok in master validate 38635619021 suite-shard (3) job 116098148472"
     artifact: "https://github.com/korczis/prismatic-majordomus/releases/tag/v0.18.0"
     commit: c0e3585dc836201089d6b5dd49f5a79fe8bff798
     recorded_at: 2026-10-15T07:50:58Z

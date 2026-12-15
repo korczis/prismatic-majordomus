@@ -37,6 +37,11 @@ pub(crate) enum LeakClass {
     RunnerPath,
     /// A host name only a private network resolves.
     PrivateHost,
+    /// An address of the owner's private fleet: a Tailscale/CGNAT tailnet host, or a
+    /// Tailscale MagicDNS name. This public repository names no fleet address (owner's NDA
+    /// rule); the owner-specific values (a home LAN subnet, a tailnet domain, machine
+    /// names) stay in a denylist kept outside the repository, never committed here.
+    FleetAddress,
     /// A long opaque value assigned to a key, a secret, a token or a password.
     Credential,
     /// Applied to a credential match: a hit says the match is a name, not a value.
@@ -49,6 +54,7 @@ impl LeakClass {
             "machine-path" => LeakClass::MachinePath,
             "runner-path" => LeakClass::RunnerPath,
             "private-host" => LeakClass::PrivateHost,
+            "fleet-address" => LeakClass::FleetAddress,
             "credential" => LeakClass::Credential,
             "not-credential" => LeakClass::NotCredential,
             _ => return None,
@@ -209,6 +215,7 @@ mod tests {
             LeakClass::MachinePath,
             LeakClass::RunnerPath,
             LeakClass::PrivateHost,
+            LeakClass::FleetAddress,
             LeakClass::Credential,
             LeakClass::NotCredential,
         ] {
@@ -254,6 +261,45 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn a_fleet_address_is_found_and_the_documentation_block_is_not() {
+        // Every address is assembled at run time, and none is a real fleet address: this
+        // committed file is published as a documentation page, so a literal fleet value here
+        // would be the leak the class exists to catch. The octets below only exercise the
+        // range the pattern draws (second octet 65..=126), never the owner's own.
+        let cgnat = |second: &str, rest: &str| format!("{}{second}.{rest}", "100.");
+        let leaks = Leaks::shipped().unwrap();
+        // a tailnet host outside the documentation block (second octet 65..=126) is found
+        for addr in [cgnat("66", "0.1"), cgnat("99", "1.2"), cgnat("126", "3.4")] {
+            let text = format!("the hub answers at {addr}:8791\n");
+            let found = leaks.scan(text.as_bytes(), &[LeakClass::FleetAddress]);
+            assert_eq!(found.len(), 1, "{addr} is a fleet address: {found:?}");
+            assert_eq!(found[0].name, "tailnet-cgnat-host");
+        }
+        // the 100.64.0.0/24 documentation block, and the /10 boundary, are not fleet addresses
+        for ok in [cgnat("64", "0.1"), cgnat("64", "1.2"), cgnat("127", "255.254"), "100.64.0.0/10".to_string()] {
+            assert!(
+                leaks.scan(ok.as_bytes(), &[LeakClass::FleetAddress]).is_empty(),
+                "{ok} is a documentation address, not a fleet address"
+            );
+        }
+        // a Tailscale MagicDNS name is found; a placeholder suffix is not
+        let magicdns = format!("host.tailnet{}", ".ts.net");
+        assert_eq!(
+            leaks.scan(magicdns.as_bytes(), &[LeakClass::FleetAddress]).len(),
+            1,
+            "a .ts.net name is a fleet address"
+        );
+        assert!(leaks
+            .scan(b"host.tailnet.ts.example", &[LeakClass::FleetAddress])
+            .is_empty());
+        // a class nobody asked for is not reported
+        let addr = cgnat("66", "0.1");
+        assert!(leaks
+            .scan(addr.as_bytes(), &[LeakClass::MachinePath])
+            .is_empty());
     }
 
     #[test]
