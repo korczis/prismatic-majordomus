@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/health-check-failover/"
-source_digest = "f451c5d41db65aade6a5c8da672a5c888f1bb5affe8cec47cc50d0bf3d3835ab"
+source_digest = "7250970d3f11605cf7b5f676d5fd827e8a39028110f2050d0a3108eb69c2b128"
 tags = ["kontrola-zdraví", "přepnutí", "idempotence", "opakování", "spolehlivost"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/jediny-bod-selhani/", "academy/glossary/turn-rele/"]
 [extra.translations]
@@ -131,7 +131,7 @@ požadavkem, aby byl záskok skutečný, ne předpokládaný.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

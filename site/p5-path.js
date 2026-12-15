@@ -82,7 +82,7 @@
         nodes = {
           client: { x: w * 0.08, y: midY, label: 'Client' },
           edge: { x: w * 0.36, y: midY, label: 'Edge (slug)' },
-          origin: { x: w * 0.88, y: midY, label: 'Origin (proton)' },
+          origin: { x: w * 0.88, y: midY, label: 'Origin (homeserver)' },
           relay: { x: w * 0.62, y: h * 0.80, label: 'DERP relay' }
         };
       }

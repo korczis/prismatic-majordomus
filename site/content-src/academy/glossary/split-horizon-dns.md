@@ -81,13 +81,13 @@ until it can carry that proof.
 The overlay resolver (reached from `100.64.0.0/10`, the tailnet range) is asked for `app.example.org`
 and answers:
 
-> `app.example.org.  A  100.96.0.12   (TTL 30)`  — the origin's overlay address
+> `app.example.org.  A  100.64.0.12   (TTL 30)`  — the origin's overlay address
 
 The public resolver is asked the identical name and answers:
 
 > `app.example.org.  A  203.0.113.50  (TTL 300)`  — the edge slug's public address
 
-An internal client therefore opens a direct overlay connection to `100.96.0.12`; an external client
+An internal client therefore opens a direct overlay connection to `100.64.0.12`; an external client
 reaches `203.0.113.50`, is authorised at the edge, and is forwarded on. Nothing in the name told
 either client which answer it would get; only its vantage point did. A defender comparing the two
 observations sees exactly the disagreement that distinguishes a split horizon from an ordinary name.
@@ -125,10 +125,10 @@ flowchart LR
     EC["External client"]
     ER["Public resolver<br/>(external view)"]
   end
-  O["Origin<br/>100.96.0.12"]
+  O["Origin<br/>100.64.0.12"]
   E["Edge slug<br/>203.0.113.50"]
   IC -->|"app.example.org?"| IR
-  IR -->|"A 100.96.0.12 (TTL 30)"| IC
+  IR -->|"A 100.64.0.12 (TTL 30)"| IC
   IC -->|"direct"| O
   EC -->|"app.example.org?"| ER
   ER -->|"A 203.0.113.50 (TTL 300)"| EC
@@ -158,7 +158,7 @@ both decide *where a request goes*, one by name resolution and one by host and p
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); the running delivery for a person is at [/ui/](/ui/); and
+is the [OpenAPI document](/openapi.json); the running delivery for a person is at [`/ui/`](@/docs/ui.md); and
 the reachability-partition reasoning is runnable in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

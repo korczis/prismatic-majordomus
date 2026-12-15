@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/wireguard/"
-source_digest = "4e5bbdfc5a6351719c10892140772367ad87923d83ee400ec78aca54a95f8855"
+source_digest = "1dce83541154a4a7a75e7d70d78f8d359a1eda7c315651145d26075abbc07f85"
 tags = ["WireGuard", "overlay", "VPN", "userspace", "kryptoklíčové-směrování", "Noise-protokol"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/derp-rele/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
@@ -63,7 +63,7 @@ Zde si protokol zaslouží svou pověst a je to část, kterou se pro dohlížen
   zátěži neprozradí.
 - **Roaming podle poslední autentizované zdrojové adresy.** Peer je pevně dán svým *klíčem*, nikoli
   adresou. Když dorazí **autentizovaný** datový paket z nové zdrojové adresy, WireGuard aktualizuje
-  koncový bod toho peera na novou adresu. To je, co dovolí protonu změnit síť, nebo mobilnímu uzlu
+  koncový bod toho peera na novou adresu. To je, co dovolí homeserveru změnit síť, nebo mobilnímu uzlu
   přejít z Wi-Fi na mobilní data, aniž by se cokoli obnovovalo — tunel jde za klíčem. Bezpečnostním
   pantem je slovo *autentizovaný*: koncový bod smí posunout jen paket, který už se dešifruje a ověří
   pod relačními klíči peera, takže podvodník mimo cestu nemůže peera přesměrovat podvržením zdrojové
@@ -85,15 +85,15 @@ a doložit členství overlaye, ne jej obcházet.
 
 WireGuard rozhoduje, kterému peeru paket patří, podle klíče, nikoli podle spojení — to je
 *kryptoklíčové směrování*. Každý peer si pro každý vzdálený peer nastaví veřejný klíč a množinu
-povolených IP. Edge slug uvádí veřejný klíč protonu proti overlay adrese `100.64.0.12/32`; proton
+povolených IP. Edge slug uvádí veřejný klíč homeserveru proti overlay adrese `100.64.0.12/32`; homeserver
 uvádí klíč edge proti `100.64.0.9/32`. Příchozí šifrovaný paket je přijat jen tehdy, autentizuje-li
 se pod klíčem svázaným s jeho zdrojem, a odchozí paket na `100.64.0.12` se šifruje jen klíčem
-protonu. Paket, jehož vnitřní zdrojová adresa není v povolených IP odesílatele, se zahodí, takže
+homeserveru. Paket, jehož vnitřní zdrojová adresa není v povolených IP odesílatele, se zahodí, takže
 ukradená relace si nemůže nárokovat jinou overlay adresu.
 
-Předpokládejme teď, že protonův poskytovatel přeřadí jeho veřejnou adresu uprostřed relace. První
-datový paket z nové adresy se stále autentizuje pod protonovými stávajícími relačními klíči, takže
-edge slug aktualizuje protonův koncový bod na novou adresu a tunel pokračuje — žádný nový handshake,
+Předpokládejme teď, že homeserverův poskytovatel přeřadí jeho veřejnou adresu uprostřed relace. První
+datový paket z nové adresy se stále autentizuje pod homeserverovými stávajícími relačními klíči, takže
+edge slug aktualizuje homeserverův koncový bod na novou adresu a tunel pokračuje — žádný nový handshake,
 žádné přerušené spojení. Paket, který by si novou adresu nárokoval, ale *neautentizoval* se, by se
 zahodil a nic by nezměnil. Roaming a ověření jsou opět totéž rozhodnutí.
 
@@ -104,7 +104,7 @@ flowchart LR
   subgraph EDGE["Slug okraje (userspace)"]
     ke["klíč: veřejný okraje<br/>povolené IP: 100.64.0.12/32"]
   end
-  subgraph HOME["Origin: proton"]
+  subgraph HOME["Origin: homeserver"]
     ko["klíč: veřejný originu<br/>povolené IP: 100.64.0.9/32"]
   end
   ke <==>|"Noise_IK · handshake 1-RTT<br/>pak data ChaCha20-Poly1305"| ko
@@ -132,7 +132,7 @@ jádra. Článek se opírá právě o ono čisté oddělení řídicího a datov
 Identity uzlů overlaye a efektivní dosažitelnost mezi nimi jsou pozorovatelné v běžícím produktu,
 nikoli jen tvrzené: registr schopností přes [JSON API](@/docs/api-capabilities.md) a
 [MCP rozhraní](@/docs/mcp.md), jeho strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json) a
-dodávka je na [/ui/](/ui/). Tailnet je graf klíčovaných peerů a povolených hran, takže otázky jeho
+dodávka je na [`/ui/`](@/docs/ui.md). Tailnet je graf klíčovaných peerů a povolených hran, takže otázky jeho
 dosažitelnosti a nejkratší cesty jsou obyčejné grafové algoritmy, které si čtenář může interaktivně
 spustit v [grafovém pracovišti algoglyphu](https://korczis.github.io/algoglyph/#/graph).
 

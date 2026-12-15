@@ -122,7 +122,7 @@ approval it requires is the same posture as [deny-by-default](@/academy/glossary
 
 The overlay client the control plane coordinates is reachable through the Majordomus surfaces: the
 MCP tools at [the MCP surface](@/docs/mcp.md), the [capability registry](@/docs/api-capabilities.md),
-the [OpenAPI document](/openapi.json), and the running delivery at [/ui/](/ui/). The approved-route
+the [OpenAPI document](/openapi.json), and the running delivery at [`/ui/`](@/docs/ui.md). The approved-route
 graph an overlay forms — nodes and the subnets each may carry — is the kind of node/edge structure you
 can lay out and explore in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

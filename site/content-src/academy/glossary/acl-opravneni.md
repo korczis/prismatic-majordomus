@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/acl-grants/"
-source_digest = "177665d274cdaf57afe0c2ac21dceda75ee8d58921ac46d48ea4683a96ba3542"
+source_digest = "54527a038143af7120b2b7ce17de3474be9123ccc3aecab9423afb0623891ae1"
 tags = ["ACL", "řízení-přístupu", "nejmenší-oprávnění", "overlay", "negativní-sonda"]
 related = ["academy/glossary/hygiena-hlavicek/", "academy/glossary/bearer-a-mtls/", "academy/glossary/efemerni-klice/"]
 [extra.translations]
@@ -127,7 +127,7 @@ selže.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje i
 jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [/ui/](/ui/); a úvahu o grafu
+[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md); a úvahu o grafu
 dosažitelnosti lze spustit v [grafové dílně algoglyphu](https://korczis.github.io/algoglyph/#/graph).
 
 ## Jak se to měří — testy a benchmarky

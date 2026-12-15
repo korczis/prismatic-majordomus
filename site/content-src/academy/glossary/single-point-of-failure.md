@@ -111,7 +111,7 @@ flowchart LR
   C["Client"]
   S["Edge slug<br/>(SPOF)"]
   R(["DERP relay<br/>(SPOF for relayed path)"])
-  O["Origin (proton)<br/>(SPOF)"]
+  O["Origin (homeserver)<br/>(SPOF)"]
   C --> S
   S -->|"direct path"| O
   S -. "relayed path (adds a SPOF)" .-> R
@@ -146,7 +146,7 @@ balance across. The design states which SPOFs it accepts and why, rather than cl
 The control plane that coordinates the edge and its overlay is reachable as tools and as HTTP. The
 MCP tools are at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
-[OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/). The
+[OpenAPI document](/openapi.json); and the running delivery for a person is at [`/ui/`](@/docs/ui.md). The
 dependency walk this page describes is itself a graph — components as nodes, "depends on" as edges —
 and the path and reachability reasoning over it can be explored interactively in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).

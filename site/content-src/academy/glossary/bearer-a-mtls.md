@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/bearer-mtls/"
-source_digest = "acbacf9f883d3a7520967c465097aa630bfe0d07e96c3f424a5e2122adbaac7d"
+source_digest = "6a04e1c3abdb5d315772ddb381a49ebaf327cbfa5fbfbd0ccb6ed0fc975f9e8c"
 tags = ["bearer", "mTLS", "autentizace", "autorizace", "TLS"]
 related = ["academy/glossary/hygiena-hlavicek/", "academy/glossary/efemerni-klice/", "academy/glossary/acl-opravneni/"]
 [extra.translations]
@@ -112,7 +112,7 @@ flowchart LR
   subgraph EDGE["PaaS edge"]
     V{"autentizace:<br/>platný bearer?<br/>nebo identita mTLS?"}
   end
-  subgraph ORIGIN["Server (proton)"]
+  subgraph ORIGIN["Server (homeserver)"]
     Z{"autorizace:<br/>identita × schopnost<br/>× efekt × projekt"}
     A["efekt se děje tady"]
   end
@@ -150,7 +150,7 @@ autentizované identity k autorizovanému efektu; pojmenovat tu mezeru patří k
 Řídicí rovina, která edge zprostředkovává, je dostupná jako nástroje i jako HTTP. Nástroje MCP jsou
 popsány na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/docs/api-capabilities.md);
 strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na
-[/ui/](/ui/).
+[`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

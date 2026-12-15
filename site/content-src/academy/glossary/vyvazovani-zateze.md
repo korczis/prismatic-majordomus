@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/load-balancing/"
-source_digest = "8c97abe83fce73685cc38b9b8d019bc3eb5a8340adefcdcf1b746cf29905adfc"
+source_digest = "9f0db6738153838169a942bf7b2a30b119ae0026beb891460882d5db30d85c5b"
 tags = ["vyvažování-zátěže", "health-check", "failover", "idempotence", "odloženo"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vychozi-odepreni/"]
 [extra.translations]
@@ -101,7 +101,7 @@ k opakování; u všeho ostatního je čistá chyba nebo poctivé „neznámo" l
 ## Proč to edge odkládá — a co by to postavilo
 
 Článek je výslovný (§3.1 a §8): verze jedna stojí před **jedním** originem — jmenovaným běhovým
-prostředím *proton* — a backendy *nejsou* zaměnitelné. Vyvažování tedy platí jen pro prokazatelně
+prostředím *homeserver* — a backendy *nejsou* zaměnitelné. Vyvažování tedy platí jen pro prokazatelně
 bezpečně opakovatelné operace a pravdivé `503` nebo `unknown_outcome` je někdy jedinou správnou
 odpovědí, nikoli přesměrováním, které skryje problém nebo mutaci provede dvakrát. Poctivě odložit
 vyvažování znamená: je v návrhu pojmenováno, jeho sémantika je uvedena a **není** tvrzeno, že je
@@ -127,7 +127,7 @@ flowchart TB
   B2["Backend B<br/>(zaměnitelná replika)"]
   B3["Backend C<br/>(zaměnitelná replika)"]
   H["Sondy zdraví<br/>odeberou nezdravé"]
-  NOTE["v1 edge: ODLOŽENO —<br/>jediný jmenovaný origin (proton),<br/>backendy NEJSOU fond"]
+  NOTE["v1 edge: ODLOŽENO —<br/>jediný jmenovaný origin (homeserver),<br/>backendy NEJSOU fond"]
   C --> LB
   LB -->|"round-robin / nejméně spojení / vážené"| B1
   LB -->|"konzistentní / rendezvous / Maglev hash"| B2
@@ -166,7 +166,7 @@ postup, jak chybné chování vyvolat.
 - [Registr schopností](@/docs/api-capabilities.md) — každá schopnost s jejím efektem (čtení versus
   mutace), což přesně rozhoduje, zda je volání bezpečné k opakování.
 - [Dokument OpenAPI](/openapi.json) — smlouva, z níž je generováno JSON API.
-- [Rozhraní pro dodávku](/ui/) — rozhraní, které člověk otevírá.
+- [Rozhraní pro dodávku](@/docs/ui.md) — rozhraní, které člověk otevírá.
 - [Srovnání hledání cest v algoglyphu](https://korczis.github.io/algoglyph/#/p/pathfinding-compare)
   — výběr backendu jako hledání podle ceny, interaktivně.
 

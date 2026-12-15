@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/hole-punching/"
-source_digest = "4225a30a428304ef482dc19c24e51b8af17ce8182d7d46d56a206b9195d91dae"
+source_digest = "a8b1c90811ece5911c40bfd1b39ed7691e51bf6c27e335919cfbe8c0dac9de6a"
 tags = ["probíjení-děr", "NAT", "koordinátor", "současné-otevření", "průchod", "TCP-probíjení", "predikce-portu"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/derp-rele/"]
 [extra.translations]
@@ -132,7 +132,7 @@ flowchart TB
 ## Místo v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
-jsou vystavený slug a skrytý server (*proton*) dva uzly overlaye, které se musí navzájem dosáhnout
+jsou vystavený slug a skrytý server (*homeserver*) dva uzly overlaye, které se musí navzájem dosáhnout
 přes internet. Probíjení děr dává jejich spoji **přímou cestu datového plánu**, když to domácí NAT
 dovolí: žádný přeskok přes relé, nižší latence, o jednu stranu na cestě méně. Zařizuje jej řídicí
 plán overlaye (představení) a nese jej jeho datový plán (šifrované pakety). Když domácí síť přímou
@@ -159,7 +159,7 @@ porozumění a ověření, nikdy postup pro vynucení cesty, kterou politika odp
 
 Stav přímo/přes relé pro každého peera i ACL, který jej řídí, jsou k nahlédnutí přes běžící rozhraní
 Majordomu: [MCP rozhraní](@/docs/mcp.md) pro připojeného klienta, [registr schopností](@/docs/api-capabilities.md)
-a jeho [dokument OpenAPI](/openapi.json) pro JSON API a pohled delivery na [/ui/](/ui/).
+a jeho [dokument OpenAPI](/openapi.json) pro JSON API a pohled delivery na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

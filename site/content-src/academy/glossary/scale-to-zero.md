@@ -82,7 +82,7 @@ cold requests is meaningless, and only a distribution that separates the two say
 
 ## Why the origin must not scale to zero
 
-The paper's reliability argument rests on the home origin (*proton*) being **continuously present**:
+The paper's reliability argument rests on the home origin (*homeserver*) being **continuously present**:
 it holds the control plane, the durable state and the long-lived overlay identity. If the origin
 could be stopped for lack of traffic, every first request would pay a cold start measured not in
 hundreds of milliseconds but in whatever it takes a stateful home server to recover — and, worse, the
@@ -130,7 +130,7 @@ refuses it for the origin, and says which it is doing.
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

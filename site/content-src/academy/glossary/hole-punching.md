@@ -134,7 +134,7 @@ flowchart TB
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), the exposed slug and
-the hidden origin (*proton*) are two overlay nodes that must reach each other across the internet.
+the hidden origin (*homeserver*) are two overlay nodes that must reach each other across the internet.
 Hole punching is what gives their link a **direct data-plane path** when the home NAT permits it:
 no relay hop, lower latency, one fewer party on the path. It is coordinated by the overlay's control
 plane (the introduction) and carried by its data plane (the encrypted packets). When the home
@@ -163,7 +163,7 @@ verification, never a procedure for forcing a path a policy denies.
 The overlay's per-peer direct/relay state and the ACL that governs it are inspectable through the
 running Majordomus surfaces: [the MCP surface](@/docs/mcp.md) for an attached client, the
 [capability registry](@/docs/api-capabilities.md) and its [OpenAPI document](/openapi.json) for the
-JSON API, and the delivery view at [/ui/](/ui/).
+JSON API, and the delivery view at [`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/dns-fast-flux/"
-source_digest = "3b0df97c2342ecc3475896c2440ec098bbdde8ce0ecb0f15aa36e2f77a3d7e46"
+source_digest = "df130c12d4c2e1d335a6b3db456ac971e6fe1fcf0f148a974a98576970e3059a"
 tags = ["fast-flux", "DNS", "pasivní-DNS", "OSINT", "shlukování", "atribuce"]
 related = ["academy/glossary/dns-s-delenym-horizontem/", "academy/glossary/cibulove-smerovani-tor/"]
 [extra.translations]
@@ -143,7 +143,7 @@ Výše uvedená úvaha o shlukování je grafový výpočet a řídicí rovina M
 vystavuje své schopnosti jako nástroje i jako HTTP, takže analýzy lze řídit a zaznamenávat spíš než
 dělat ručně: nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md), registr na
 [registru schopností](@/docs/api-capabilities.md), strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json) a běžící doručení je na [/ui/](/ui/). Analýzy komponent, komunit a
+[dokument OpenAPI](/openapi.json) a běžící doručení je na [`/ui/`](@/docs/ui.md). Analýzy komponent, komunit a
 nejkratších cest jsou spustitelné a vizuální v [algoglyphově grafové dílně](https://korczis.github.io/algoglyph/#/graph).
 
 ## Související práce a reference

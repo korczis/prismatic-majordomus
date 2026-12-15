@@ -126,7 +126,7 @@ The relay-family clustering above is a graph computation over public data, and t
 plane exposes its capabilities as tools and HTTP so analyses are driven and recorded rather than done
 by hand: the MCP tools are at [the MCP surface](@/docs/mcp.md), the registry at
 [the capability registry](@/docs/api-capabilities.md), the machine-readable contract is the
-[OpenAPI document](/openapi.json), and the running delivery is at [/ui/](/ui/). The component and
+[OpenAPI document](/openapi.json), and the running delivery is at [`/ui/`](@/docs/ui.md). The component and
 community analyses are runnable and visual in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

@@ -131,7 +131,7 @@ the transport layer, with the same requirement that the fallback be real, not as
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+is the [OpenAPI document](/openapi.json); and the running delivery for a person is at [`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

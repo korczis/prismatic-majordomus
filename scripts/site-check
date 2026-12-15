@@ -1322,7 +1322,17 @@ leak_files() {
     printf '%s\n' "${f#"$PUB"/}"
   done
 }
-LEAKED="$(leak_files "$PRIVATE_RE")"
+# A vendored library is the upstream's build, not the site's own text. ELK is Java compiled to
+# JavaScript, and its package names end in `.internal` (org.eclipse.elk.….internal,
+# javaemul.internal), which the private-host shape reads as a host. A file named here is scanned
+# for every shape like any other, but a match in it is a finding only when a machine path is in
+# it: the one shape a build on a developer's machine could bake into it. A name added here is a
+# decision, not a pattern.
+LEAK_VENDORED=" js/elk.min.js "
+LEAKED="$(leak_files "$PRIVATE_RE" | while IFS= read -r f; do
+  case "$LEAK_VENDORED" in *" $f "*) grep -qaE "$(leak_patterns machine-path)" "$PUB/$f" || continue ;; esac
+  printf '%s\n' "$f"
+done)"
 if [ -n "$LEAKED" ]; then
   while IFS= read -r f; do bad private "$f: a local path or an internal host"; done <<< "$LEAKED"
 else ok private "no local paths or internal hosts"; fi
