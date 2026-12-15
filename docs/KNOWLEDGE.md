@@ -167,11 +167,16 @@ reaches no rule, skill or briefing. The evolve skill's step 1 reads it as data, 
 last evolve, and records what it finds as observations (`majordomus://skill/evolve`). A
 provider keys its memory by the primary checkout's absolute path, the directory that holds
 `git rev-parse --path-format=absolute --git-common-dir`, and never by a linked worktree's,
-so a skill run in `<repository>-wt/<branch>` reads the primary checkout's.
+so a skill run in `<repository>-wt/<branch>` reads the primary checkout's. That key holds only
+for a session launched inside the repository: Claude Code keys a session launched outside any
+repository by the directory it was launched in. On 2026-12-15 the primary checkout's memory was
+empty while the memory of the directory the owner's sessions start in, the parent of every
+checkout, held files about this repository changed since the last evolve. So the skill reads
+that directory's memory too, and only the entries that name this repository.
 
 | provider | where it remembers | for this repository |
 |---|---|---|
-| Claude Code | `~/.claude/projects/<encoded>/memory/`, where `<encoded>` is the primary checkout's absolute path with every `/` and `.` written `-` | per repository; the `<encoded>-wt-*` directories of linked worktrees hold transcripts and no `memory/` |
+| Claude Code | `~/.claude/projects/<encoded>/memory/`, where `<encoded>` is the primary checkout's absolute path with every `/` and `.` written `-`, or, for a session launched outside any repository, that directory's | per repository; the `<encoded>-wt-*` directories of linked worktrees hold transcripts and no `memory/`; a session launched in a directory above the checkout keeps what it learned about this repository under that directory's key, beside what it learned about others |
 | Codex | `~/.codex/memories/` | one store for every repository; read the entries that name this one |
 | Gemini CLI | `~/.gemini/GEMINI.md`, written by its memory tool | one file for every repository; read the lines that name this one |
 | any other | nothing the adapter declares | no memory to read |

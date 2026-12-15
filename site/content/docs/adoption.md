@@ -157,6 +157,25 @@ correct and worktrees are overhead. The README says so; believe it.
 The pre-push hook runs `finish --check`, which passes when no task is active. Nothing
 about the repository's past is judged. Start supervising from the first `start`.
 
+## A repository with no commit yet
+
+A shared `init` adds two lines to `.gitignore` (a personal one adds none) and judges nothing
+else the checkout holds. A
+directory that has never been committed has never been asked what it should not publish,
+and its first `git add -A` takes everything: on 2026-12-15 an untracked `.env` holding a
+database password sat beside the code of such a directory, which had no `.gitignore` at
+all. So the first commit of a repository is preceded by three steps, in this order:
+
+1. write a `.gitignore` that covers the secrets (`.env`, `.env.*`, key and credential
+   files) and the build output;
+2. prove each entry with `git check-ignore -v <file>` on the files that are actually there;
+3. stage, then search what is staged for the secret's literal value
+   (`git grep --cached -F -f <a file holding the value>` finds nothing; a value typed on a
+   command line is kept by the shell's history) before the commit, and long before the push.
+
+A secret that reached a commit is rotated, not removed: a public push is copied as soon as
+it lands.
+
 ## Upgrading from the pre-`.ai` layout
 
 Repositories set up before the `.ai/` layer kept everything under `.majordomus/`. Every

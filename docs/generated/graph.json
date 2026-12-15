@@ -98345,6 +98345,126 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-0c8b99de2c9d",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-0c8b99de2c9d",
+        "summary": "in zsh, exec {fd}<file 2>/dev/null without a brace group applies the 2>/dev/null to the shell itself and silences its stderr for the rest of the session; the safe form is { exec {fd}<file } 2>/dev/null",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-0c8b99de2c9d",
+        "source": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-0c8b99de2c9d.md",
+        "status": "superseded",
+        "facts": {
+          "about": ".ai/repo/rules/project/portable-shell.v1.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-1f9601af13ff",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-1f9601af13ff",
+        "summary": "on 2026-12-15 the Claude Code memory keyed by this repository's primary checkout was empty, while the memory keyed by the directory the owner's sessions are launched in, a parent of every checkout, held eight files changed since the last evolve, two of them about this repository's mesh hub and build cache; Claude Code keys a memory by the session's launch directory, not by the repository, so step 1 read nothing and docs/KNOWLEDGE.md names only the checkout's key",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-1f9601af13ff",
+        "source": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-1f9601af13ff.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-765924903c45",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-765924903c45",
+        "summary": "in zsh, a second local or typeset of an already-set parameter without a value prints NAME=value to stdout, so a script whose stdout is consumed is corrupted; declare a local once per function and assert that a silent command's stdout is empty",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-765924903c45",
+        "source": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-765924903c45.md",
+        "status": "superseded",
+        "facts": {
+          "about": ".ai/repo/rules/project/portable-shell.v1.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-b152446a8f6c",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-b152446a8f6c",
+        "summary": "a loop that repeated the owner's identical request after its work was already delivered was answered by checking the state (the branch against its upstream, the repository's visibility, CI) and stopping, not by redoing the work; the implement skill's scope step does not say to check whether the requested outcome already holds before starting",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-b152446a8f6c",
+        "source": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-b152446a8f6c.md",
+        "status": "superseded",
+        "facts": {
+          "about": ".ai/repo/skills/implement/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-b3098b241b46",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-b3098b241b46",
+        "summary": "a performance gate that failed on wall-time budgets flaked on a shared 4-core host at load 25-40, because time spent waiting in the run queue counts as wall time; measuring on-CPU time (field 1 of /proc/<pid>/schedstat, or user plus system time from getrusage) made it stable while still refusing a planted regression, so a gate that fails a change on a time measures on-CPU time and keeps wall time for latency that a person waits for",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-b3098b241b46",
+        "source": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-b3098b241b46.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/PERFORMANCE.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215150750-c3c7-df620e5c5383",
+        "kind": "knowledge",
+        "label": "s-20261215150750-c3c7-df620e5c5383",
+        "summary": "before the first commit of a repository that never had one, an untracked .env holding a database password sat beside the code and the checkout had no .gitignore, so a first git add -A would have published the password; creating a repository and pushing it first adds a .gitignore for secrets and build output, proves each entry with git check-ignore, and greps the staged tree for the secret's literal value before the commit",
+        "route": "/cockpit/objects/knowledge/s-20261215150750-c3c7-df620e5c5383",
+        "source": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-df620e5c5383.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/ADOPTION.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -170026,6 +170146,36 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-0c8b99de2c9d",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-1f9601af13ff",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-765924903c45",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-b152446a8f6c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-b3098b241b46",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215150750-c3c7-df620e5c5383",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182442,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4893,
+      "edges": 11040,
       "acyclic": false,
       "truncated": false
     }

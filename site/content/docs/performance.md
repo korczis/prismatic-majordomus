@@ -123,6 +123,18 @@ Three things that are easy to confuse and are kept apart:
 Wall-clock thresholds are noisy across machines, so the fractions in the policy are
 conservative and relative; the exact evidence is the counters.
 
+**A gate that fails a change on one measurement measures on-CPU time.** `bench --check`
+survives wall-clock noise by asking two samples to agree; a gate that takes one measurement
+of an absolute budget cannot. Wall time counts every moment the process waits in the run
+queue, and on a shared host that is most of it: on 2026-12-15 a gate holding a shell plugin's
+render to a wall-time budget failed at random on a 4-core host at load 25 to 40. Measured as
+on-CPU time (field 1 of `/proc/<pid>/schedstat`, which counts that process alone and not its
+children), the same budgets held under that load and a planted regression was still refused.
+Where `/proc` is missing that gate falls back to wall time; user plus system time from
+`getrusage`, with `RUSAGE_CHILDREN` for work that forks, is the portable measure. Wall time stays the measure of
+what a person waits for, such as the entry latency case 190 holds, and a case that measures
+it runs alone (`majordomus-exclusive`).
+
 ## Budgets
 
 The policy declares a budget for the commands the hooks pay for: `benchmark.budget.doctor_ms`

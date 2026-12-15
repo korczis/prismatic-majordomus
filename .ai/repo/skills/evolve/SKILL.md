@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: evolve
-version: 8
+version: 9
 title: Evolve the repository's know-how
 description: Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.
 status: active
@@ -60,7 +60,12 @@ origin/master -- .ai/repo/knowledge/curated`. Three places hold what no candidat
   memory by the primary checkout, never by the linked worktree this skill runs in: the
   primary checkout is the directory that holds `git rev-parse --path-format=absolute
   --git-common-dir`, and the section "What a provider remembered" of `docs/KNOWLEDGE.md`
-  names where each provider keeps it for that path, or that it keeps none;
+  names where each provider keeps it for that path, or that it keeps none. A provider that keys
+  a session launched outside any repository by its launch directory (that section names
+  which) keeps memory there too, so also read the memory
+  of each directory above the primary checkout that sessions are started in, and only its
+  entries that name this repository: on 2026-12-15 the primary checkout's memory was empty
+  and the parent directory's held the files about this repository;
 - the peers, since the last evolve: the board (`majordomus_peers`), the mesh's claims and
   handovers (`majordomus mesh state --full`) and this checkout's handovers
   (`majordomus handover --list`).

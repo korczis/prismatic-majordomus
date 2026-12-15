@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "100dc7bb755e405efaa70d7ba1dd8aa622f4c9135b55fde8697851eba9d36536",
     "summary": {
-      "total": 4402,
+      "total": 4408,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4167,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4167
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4177
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4225,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 273,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "34a0542a574df328dfeb89f1900d6f782ade5910545479fbe09b3ce1111817db",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1479,
-      "knowledge": 267,
+      "knowledge": 273,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110387,7 +110387,7 @@
         "title": "Adoption",
         "path": "docs/ADOPTION.md",
         "source_class": "document",
-        "bytes": 9210
+        "bytes": 10282
       },
       {
         "uri": "majordomus://document/docs/ADOPTION_FIRST_RUN.md",
@@ -110783,7 +110783,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 29748
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -110873,7 +110873,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14853
+        "bytes": 15828
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -135131,6 +135131,96 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-0c8b99de2c9d",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-0c8b99de2c9d",
+        "title": "in zsh, exec {fd}<file 2>/dev/null without a brace group applies the 2>/dev/null to the shell itself and silences its stderr for the rest of the session; the safe form is { exec {fd}<file } 2>/dev/null",
+        "description": "Observed as defect about .ai/repo/rules/project/portable-shell.v1.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-0c8b99de2c9d.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1590,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-1f9601af13ff",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-1f9601af13ff",
+        "title": "on 2026-12-15 the Claude Code memory keyed by this repository's primary checkout was empty, while the memory keyed by the directory the owner's sessions are launched in, a parent of every checkout, held eight files changed since the last evolve, two of them about this repository's mesh hub and build cache; Claude Code keys a memory by the session's launch directory, not by the repository, so step 1 read nothing and docs/KNOWLEDGE.md names only the checkout's key",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-1f9601af13ff.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2510,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-765924903c45",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-765924903c45",
+        "title": "in zsh, a second local or typeset of an already-set parameter without a value prints NAME=value to stdout, so a script whose stdout is consumed is corrupted; declare a local once per function and assert that a silent command's stdout is empty",
+        "description": "Observed as defect about .ai/repo/rules/project/portable-shell.v1.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-765924903c45.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1672,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-b152446a8f6c",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-b152446a8f6c",
+        "title": "a loop that repeated the owner's identical request after its work was already delivered was answered by checking the state (the branch against its upstream, the repository's visibility, CI) and stopping, not by redoing the work; the implement skill's scope step does not say to check whether the requested outcome already holds before starting",
+        "description": "Observed as repetition about .ai/repo/skills/implement/SKILL.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/candidates/s-20261215150750-c3c7-b152446a8f6c.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1647,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-b3098b241b46",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-b3098b241b46",
+        "title": "a performance gate that failed on wall-time budgets flaked on a shared 4-core host at load 25-40, because time spent waiting in the run queue counts as wall time; measuring on-CPU time (field 1 of /proc/<pid>/schedstat, or user plus system time from getrusage) made it stable while still refusing a planted regression, so a gate that fails a change on a time measures on-CPU time and keeps wall time for latency that a person waits for",
+        "description": "Observed as friction about docs/PERFORMANCE.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-b3098b241b46.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2311,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215150750-c3c7-df620e5c5383",
+        "kind": "knowledge",
+        "identity": "s-20261215150750-c3c7-df620e5c5383",
+        "title": "before the first commit of a repository that never had one, an untracked .env holding a database password sat beside the code and the checkout had no .gitignore, so a first git add -A would have published the password; creating a repository and pushing it first adds a .gitignore for secrets and build output, proves each entry with git check-ignore, and greps the staged tree for the secret's literal value before the commit",
+        "description": "Observed as defect about docs/ADOPTION.md in episode s-20261215150750-c3c7.",
+        "path": ".ai/repo/knowledge/curated/s-20261215150750-c3c7-df620e5c5383.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2146,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -142159,7 +142249,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18525,
+        "bytes": 18939,
         "tags": [
           "knowledge",
           "review",
@@ -149080,7 +149170,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 273
     },
     {
       "name": "mesh-declaration",
