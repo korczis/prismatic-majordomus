@@ -1,0 +1,28 @@
+id: I4987
+milestone: memory-and-context-intelligence
+title: "The memory benchmark harness, its recorded runs and budgeted knowledge recall are on master"
+slug: the-memory-benchmark-and-recall-are-on-master
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "Land the open pull requests that carry the harness, its runs and the recall they measured (#3401 harness and runs, #3402 BM25 recall with a token budget in lib/knowledge.sh, #3404 MCP and HTTP, #3413 and #3422 the report page, #3414 the structured adapters) through the landing queue, so that every later issue of this milestone starts from master and not from a branch."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Every scope this milestone names exists only on those branches; on master there is no scripts/memory-bench.mjs, no .ai/repo/benchmarks/memory and no recall in lib/knowledge.sh."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - "docs/MEMORY-BENCHMARK.md"
+  - ".ai/repo/project/issues/I4987.yaml"
+acceptance_criteria:
+  - "git merge-base --is-ancestor holds on origin/master for the heads of #3401, #3402, #3404, #3413, #3414 and #3422, or each one not landed is closed with its reason"
+  - "majordomus knowledge recall --budget runs on a master build"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "benchmark_and_recall_on_master"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+created_at: 2026-12-03
+updated_at: 2026-12-03

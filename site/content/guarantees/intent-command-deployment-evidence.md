@@ -1,7 +1,7 @@
 +++
 title = "A criterion settled by a command or by a deployment will be met by recorded evidence"
 description = "**This is only half implemented.** It is published so that the remaining gap is visible rather than assumed to be covered."
-weight = 122
+weight = 129
 [extra]
 claim_id = "intent-command-deployment-evidence"
 status = "planned"

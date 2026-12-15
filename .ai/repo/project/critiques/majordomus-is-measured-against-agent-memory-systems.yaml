@@ -1,0 +1,112 @@
+intent: majordomus-is-measured-against-agent-memory-systems
+reviewed_at: 97d6d97a26c
+reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author) dispatched by the session that wrote the plan, over the staged records of branch plan/memory-and-context-intelligence and the benchmark report on origin/feature/memory-benchmark-xmemory. Read only: nothing was run. 12 findings, 7 blocking; the author applied every one to the staged records before the first commit, so all are planned and none is open."
+findings:
+  - id: recall-has-no-code-path-and-no-capability
+    class: unproven_assumption
+    subject: "I4981"
+    finding: "The scope apps/majordomus-cli/src/knowledge exists on no branch. Recall is bash and awk in lib/knowledge.sh (about lines 943-1040) on origin/feature/knowledge-search-matches-terms (#3402) only; no capability declares it (capability/builtin/knowledge_base.rs:1315-1363 declares candidates, record and status). The one recall capability the integration routes through does not exist, and porting it would change the measured implementation."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4988
+      because: "Scopes now name lib/knowledge.sh and commands/knowledge.rs. I4988 ports recall to one typed capability, gated by I4984's deterministic subset so the port moves no metric; I4980 depends on I4988 and the integration issues on I4980."
+  - id: devcontext-is-the-existing-context-budgeter
+    class: regression_risk
+    subject: "I4981"
+    finding: "devcontext already compiles context under a token budget (devcontext/budget.rs, DEFAULT_BUDGET_TOKENS at devcontext/mod.rs:122) with a Knowledge tier (devcontext/model.rs:77), and the economics context suite counts its tokens with o200k_base. A budget policy for recall beside it would be a second budgeter, the parallel subsystem the owner forbade; recall telemetry would duplicate the context suite."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4988
+      because: "Recall feeds devcontext's Knowledge tier (I4988); the adopted budget is devcontext's policy for knowledge (I4980); I4983 extends the context suite's records instead of adding a record type. The intent's non-goal and the milestone's non-scope now forbid a second budgeter."
+  - id: criteria-cite-a-non-derivable-self-reference
+    class: delivery_verification
+    subject: "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+    finding: "Every criterion is evidence command with ref majordomus intent explain; by intent.rs:174-177 a command not citing verify:<name> is not_derivable and never meets a criterion, and no criterion named a planned proof."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4977
+      because: "Each criterion now names its planned proof, a case its issue adds that reads the committed run records (or a production check for I4985), following the-product-proves-it-pays; each issue's acceptance criteria name that case. The ref moves to the case when the issue lands it; until then the criterion reads not_derivable, which is the honest state."
+  - id: the-2026-12-02-half-of-the-statement-has-no-criterion
+    class: missed_requirement
+    subject: "majordomus-is-measured-against-agent-memory-systems"
+    finding: "The statement requires a second, separately versioned suite (superseded facts, contradictory sources, unevidenced success, stale verdicts, resumed sessions, conflicting peers, injected instructions; four arms) and the experiment as a Rhai script over typed capabilities runnable through the mesh, frozen at a recorded commit and binary digest. No criterion or issue carried them; the harness is Node over claude -p."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4989
+      because: "Criteria adversarial-memory-is-measured (I4989) and the-experiment-is-a-script-over-capabilities (I4990) added; I4990 waits on #3399 and #3403 and refuses a run without its commit and binary digest."
+  - id: plan-builds-on-unmerged-prs-and-collides-with-3400
+    class: insufficient_work
+    subject: "memory-and-context-intelligence"
+    finding: "Every benchmark scope and recall are absent on master; no issue depended on landing #3401, #3402, #3404, #3413 or #3422; #3414 was omitted though methodology v3 declares its structured adapters; #3400 proposes this intent file with other content; all issues were parallel_safe true over shared scopes."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4987
+      because: "I4987 is the precondition (land those PRs and #3414, or close each with its reason) and every issue depends on it directly or through I4977. I4977 reports #3414's adapters apart as assisted. This change carries #3400's intent and supersedes that PR. Every issue is parallel_safe false."
+  - id: held-out-is-not-held-out-and-no-contamination-control
+    class: unproven_assumption
+    subject: "majordomus-is-measured-against-agent-memory-systems#independent-datasets-and-real-competitors"
+    finding: "Freezing Splitwise 026-050 after its failures were seen is not holding it out, so the headline invariant could pass on a weak partition; public datasets may be in training data and no arm answers without memory."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4978
+      because: "I4978 seals held-out slices of LongMemEval_S and LoCoMo by hash, drawn by a seed recorded before any result is read; I4977 labels Splitwise 026-050 weak for good and adds a no-memory arm to every suite."
+  - id: one-judge-dependence-not-actually-removed
+    class: insufficient_work
+    subject: "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+    finding: "Two judges of one provider would pass; the harness has only claude -p at default temperature; no person-labelled sample; the deterministic strict score is not required beside the judged one."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4977
+      because: "The criterion and I4977 now require synthesis from two providers, cross-judging (no provider judges only its own answers), a pinned temperature, a second transport in llm.mjs, the strict score beside the judged one, and each judge's kappa against a person-adjudicated seeded sample."
+  - id: milestone-problem-misstates-figures
+    class: unproven_assumption
+    subject: "memory-and-context-intelligence"
+    finding: "The problem mixed directions (recall minus full history for 256 and 512, the report's full history minus recall for 1024 and for the +1.06) and called end_to_end the v3 design suite, while v3 was designed on Splitwise 001-025."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4977
+      because: "Corrected in the milestone: every difference is recall minus full history (-1.06 [-1.93, +0.06] end_to_end at 256; +0.63 [-0.94, +2.22] Splitwise at 1024), and the v3 design is attributed to Splitwise 001-025."
+  - id: budget-sweep-cost-and-feasibility-unbounded
+    class: unproven_assumption
+    subject: "I4979"
+    finding: "A LongMemEval_S full-history pass is about 57M input tokens; the grid had no money ceiling; LongMemEval_M cannot run as full history; shell recall latency at scale is unmeasured; tokens were bytes/4 only; the xmemory suites were dropped from the sweep."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4979
+      because: "I4979 declares the ceiling and a power-based subsample before the first run, measures recall latency on the largest store first, plots provider-counted tokens beside bytes/4 and keeps the xmemory suites for the small budgets; LongMemEval_M is in the milestone's non-scope with its reason."
+  - id: conflicts-with-the-product-proves-it-pays-and-overlaps-t2
+    class: regression_risk
+    subject: "I4982"
+    finding: "the-product-proves-it-pays keeps the non-goal of opening another large vertical before the six tests read a computed status, and I4982 overlaps the T2 corpus and would break the scorecard's sum of six."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4982
+      because: "That non-goal now names this milestone as the owner's exception of 2026-12-03. I4982 is a suite outside the scorecard, in the T2 registration format and computed by economics/stats.rs, with an extra arm, Majordomus without recall."
+  - id: integration-surface-list-is-wrong-and-incomplete
+    class: surface_missing
+    subject: "I4981"
+    finding: "The mesh has no knowledge exchange; orchestrate lives outside the repository; evolve is a skill and proceed is capability/builtin/proceed; the Mothership and the Intent IDE were omitted; one issue was too large."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4981
+      because: "Split into I4981 (proceed.step through devcontext), I4991 (the evolve skill) and I4992 (mesh handovers carry a recall pack; no new channel). Orchestrate, the Mothership and the Intent IDE are non-scope with their reasons: no consumer of the last two exists in the repository (only I4927 mentions the Mothership)."
+  - id: regression-gate-and-publication-underspecified
+    class: delivery_verification
+    subject: "I4984"
+    finding: "Model calls on every change need credentials, money and refuse noise; the gate's scope had no recall path; I4985 did not auto-publish and omitted the site build and pages workflow; I4975 has no record."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4984
+      because: "I4984 gates each change with a deterministic retrieval subset that calls no model, on lib/knowledge.sh, devcontext, the capability and the harness, and runs the model-judged subset nightly and at release. I4985 publishes every committed run through the pages build, with scripts/site-build and .github/workflows/pages.yml in scope, and cites #3413 and #3422 instead of I4975."

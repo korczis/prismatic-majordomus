@@ -206,6 +206,14 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
+hand-written document names, and every relative link and fragment it carries, resolves
+(`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
+[`project.hand-written-links-resolve`](../.ai/repo/rules/project/hand-written-links-resolve.v1.md)).
+`scripts/generate-site-data` refuses the same broken link in a projected document rather than
+showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
+handed a link that was silently dropped.
+
 ## The suite in parallel
 
 `test/run.sh` runs the cases through a bounded pool when `MJ_TEST_JOBS` is set: that many
@@ -215,6 +223,22 @@ case's whole log before its line. Without `MJ_TEST_JOBS` it runs serially, strea
 it always has. The semantics are the serial runner's: a failing case turns the run red, a
 filter that matches nothing is a usage error, an empty case directory is a usage error, and
 `MJ_TEST_REPORT` writes one row per case (name, result, seconds, phase) for the summary.
+
+A case's bound scales with the runner it runs on (I5011). On 2026-12-03 master ee6581a1e02's
+validate run 47113579011 had shard 3 take two hours on a runner far slower than usual, and
+430_economics hit its 600 s bound at 604 s while the other 188 cases passed. On CI (or with
+`MJ_TEST_CALIBRATE=1`) the runner first times a fixed workload — a repository, twenty commits,
+60 000 rounds of shell arithmetic — against `runner_speed.calibration_reference_ms` in
+`.ai/repo/ci/suite.yaml`, and multiplies every declared bound by measured/reference, never by
+less than 1 and never by more than `max_factor_percent`; each shard's summary says what it
+measured. A bound that fires is measured again then, beside the cases still running. When
+either reading is at least `slow_percent`, the timeout is a slow-runner one: the case runs once
+more under the bound the slower reading gives, its verdict is the retry's, and a retry that
+times out too is `SLOW` — in its line, in the report (with `slow-runner` in a fifth column for
+every retried case) and in the totals — never `FAIL`, because nothing in the case is known to be
+wrong, and never a pass, so the run stays red. `scripts/ci/summary` counts slow-runner apart from
+the failures and lists those cases; the remedy it names is a rerun of the shard. Case 5011
+holds it.
 
 ## The crate's tests in lanes
 
@@ -262,9 +286,31 @@ $ gh run download <run-id> -n ci-metrics-suite -D /tmp/s
 $ awk -F'\t' -v OFS='\t' '{print $1, $3}' /tmp/s/suite.tsv | LC_ALL=C sort > .ai/repo/ci/suite-durations.tsv
 ```
 
-The jobs that run the suite check out the whole history: a case that clones the checkout
-into a fixture and pushes cannot push a shallow clone. So does the `rust` job, for the
-other reason: `generate --check` runs there, and the changelog it checks is composed from
+A checkout fetches what its job's gates read, and nothing more (I3241). The default is HEAD's
+ancestry as commits and trees (`filter: blob:none`): a blob a gate reads is fetched when it is
+read. A gate that reads more declares it in `.ai/repo/ci/gates.yaml` as `history_reads`:
+`heads` (other branches, origin/master among them: collision-check, adr-collision, plan-drift,
+the GitHub projection, site-build's gh-pages, the pages walk), `tags` (the release tags:
+version-matches-surface, release-check, the release cases) and `blobs` (blobs in bulk, which a
+lazy fetch cannot serve). `scripts/ci/step-bound-check` holds `validate.yml` to the model: a
+`fetch-depth: 0` checkout, which fetches every head and every tag, only in a job one of whose
+gates reads heads or tags; one without `filter: blob:none` only where a gate reads blobs; a
+`git fetch` of `refs/heads/*` only where a gate reads heads, and one of the tags only where a
+gate reads tags. A job named `<job>-shard` runs the gates of `<job>`; a job with no
+history-reading gate (`evidence`) checks out one blobless commit and then
+`git fetch --no-tags --unshallow origin "$GITHUB_SHA"`. Case 3749 holds the rule. On
+2026-10-28 the seven `fetch-depth: 0` checkouts fetched 2.85 GiB each (549 heads, every tag,
+every blob; the registry alone is 1.76 GB packed) and hit their bound six times (runs
+40708407384, 40733537887); in run 42367964807 structure's blobless checkout took 18 s while the
+full ones took 159 to 347 s.
+
+The jobs that run the suite (`suite-shard`, `macos`) keep the blobs, and `shell-suite` and
+`macos` declare them: cases 51, 56 and 3048 clone the checkout with `--no-local`, which reads
+every blob its refs reach, and 489 pushes HEAD's history into a fixture, and a partial clone
+can serve neither. 96_site_deploy no longer pushes: its bare remote borrows the checkout's
+objects and takes HEAD as its master, so it passes from a partial clone. The `rust` job keeps
+them too, for `plan-record-cases` (51 and 3048), and fetches every tag for version-surface and
+the release cases: `generate --check` runs there, and the changelog it checks is composed from
 the release records, the decisions and `git log <previous>..<this>`. A checkout one commit
 deep has none of that history, so every release record names a commit the clone does not
 have, the composer writes the degraded document
@@ -464,6 +510,37 @@ lets a run proceed and touches nothing; labels that cannot be read exempt nothin
 is not known to be a train and yields as before. The label is read when the run asks, so the
 composer opens a top's pull request with `gh pr create --label train`. The model is
 `.ai/repo/ci/release-path.yaml`; case 3027 holds the decisions and the wiring.
+
+The queue janitor (I5010) keeps the pool for runs that decide something. On 2026-12-03 the
+account ran about three hosted jobs at once while 15 to 17 runs queued for hours and master's
+validate waited about 20 h; six of the queued runs were dead weight — a second run of a commit
+that already had one, or a run of a commit its pull request no longer had. validate.yml's
+superseded-head step cannot help a run that never gets a runner to reach its plan job, and its
+concurrency group does not cancel a run in progress. An agent's hand cancel was refused as an
+ad hoc destructive act, so the cancel is this declared mechanism instead. Every tick of
+`release-path.yml`'s schedule, `scripts/ci/release-path janitor` writes the unfinished runs, the
+jobs of every validate run in progress and the open pull requests, with the model's `janitor`
+policy, into one snapshot; the typed capability `integration.ci_janitor` (`majordomus prs
+janitor --snapshot <file>`) decides, and the adapter carries out each act and writes it, with
+its reason, to the job summary:
+
+- a pull-request run of `validate.yml` or `pr-meta.yml` whose commit is no longer its pull
+  request's head is cancelled, queued or running (superseded);
+- of two runs of one workflow on one commit the one furthest along is kept — a run holding
+  runners before one that waits, then the newer — and the other is cancelled (duplicate);
+- while master's validate has waited for a runner more than `master_wait_minutes` (30; a
+  queued run since its creation, a run in progress since its oldest queued job), every
+  pull-request validate holding no runner yields as above — cancelled, labelled `ci:yielded`,
+  told why — and `resume`, handed the janitor's decision, re-requests nothing until master is
+  no longer starved.
+
+Never acted on: a run whose event is not a pull request's (master, the schedule, a dispatch),
+the release workflow, a record branch, the caller, and every run of a train top's current head.
+The scheduled job takes master's built `majordomus-exe` artifact (else the latest release's
+archive) rather than building, so a tick costs seconds of one runner; with no executable that
+answers `prs janitor`, a forge that cannot be read, or a decision that fails, nothing is
+touched and the summary says why. Case 5010 holds the adapter and the wiring; the decision's
+own tests are in `apps/majordomus-cli/src/integration/janitor.rs`.
 
 The `pages` job judges the site only after the deployment of its own commit (I2711). It starts
 minutes after the push that also starts that commit's deploy, and on 2026-10-14 run
